@@ -1,0 +1,36 @@
+image: 
+  name: salesforce/cli:latest-full
+  
+pipelines:
+    pull-requests:
+      '**':
+      - step:
+          name: Code Quality - PMD 
+          deployment: Validation
+          script: 
+              # Install PMD 
+              - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+              - unzip pmd-bin-6.36.0.zip
+              # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable 
+              - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+      - step:
+          name: "Validate Pull request"
+          script:
+              # Extract server key
+            - base64 -d <<< $SERVER_KEY > server.key
+              # JWT Authentication to Val org
+            - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias $BITBUCKET_BRANCH
+              # Validate changes in Val org
+            - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p force-app/main -c -w 30
+    branches:
+      develop:
+        - step:
+            name: Deploy Source to org 
+            deployment: Develop
+            script:
+              # Extract server key
+              - base64 -d <<< $SERVER_KEY > server.key
+              # JWT Authentication to Dev org
+              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias $BITBUCKET_BRANCH
+              # Deploy changes in Dev org
+              - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p force-app/main -w 30
