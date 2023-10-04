@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Producer__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Producer User that entered this record</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Producer User that entered this record</inlineHelpText>
+    <label>Producer</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Quoting_Credentials</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

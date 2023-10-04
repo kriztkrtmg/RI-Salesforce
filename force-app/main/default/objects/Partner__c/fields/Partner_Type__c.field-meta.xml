@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Partner_Type__c</fullName>
+    <description>This field stores the type of the partner it is, such as Real Estate Agent, Mortgage Broker, Financial Advisor, Accountants, Auto Dealer, Contractor, Captive agent, Local Business Owner, Non-Profit Organization, Other - Please add</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Identifies the type of the Partner, so you can track and report on your partner types.</inlineHelpText>
+    <label>Partner Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Real Estate Agent</fullName>
+                <default>false</default>
+                <label>Real Estate Agent</label>
+            </value>
+            <value>
+                <fullName>Mortgage Broker</fullName>
+                <default>false</default>
+                <label>Mortgage Broker</label>
+            </value>
+            <value>
+                <fullName>Financial Advisor</fullName>
+                <default>false</default>
+                <label>Financial Advisor</label>
+            </value>
+            <value>
+                <fullName>Accountants</fullName>
+                <default>false</default>
+                <label>Accountants</label>
+            </value>
+            <value>
+                <fullName>Auto Dealer</fullName>
+                <default>false</default>
+                <label>Auto Dealer</label>
+            </value>
+            <value>
+                <fullName>Contractor</fullName>
+                <default>false</default>
+                <label>Contractor</label>
+            </value>
+            <value>
+                <fullName>Captive agent</fullName>
+                <default>false</default>
+                <label>Captive agent</label>
+            </value>
+            <value>
+                <fullName>Local Business Owner</fullName>
+                <default>false</default>
+                <label>Local Business Owner</label>
+            </value>
+            <value>
+                <fullName>Non-Profit Organization</fullName>
+                <default>false</default>
+                <label>Non-Profit Organization</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

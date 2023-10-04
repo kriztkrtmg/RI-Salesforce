@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Template_EDIT_after_Creation</fullName>
+    <active>true</active>
+    <description>This validation rule will prevent the user from editing the template on an inbound lead form after it has been created. SAL-446</description>
+    <errorConditionFormula>AND($Permission.Bypass_Object_Validation_Rules = FALSE,
+     NOT(ISNEW()),
+     ISCHANGED(Template__c)
+)</errorConditionFormula>
+    <errorDisplayField>Template__c</errorDisplayField>
+    <errorMessage>You cannot change the Template once the Inbound Lead Form has been created.</errorMessage>
+</ValidationRule>

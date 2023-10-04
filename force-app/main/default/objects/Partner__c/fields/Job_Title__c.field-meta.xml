@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Job_Title__c</fullName>
+    <description>This field stores the designation of the partner to their current employer.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This field stores the designation of the partner to their current employer.</inlineHelpText>
+    <label>Job Title</label>
+    <length>50</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

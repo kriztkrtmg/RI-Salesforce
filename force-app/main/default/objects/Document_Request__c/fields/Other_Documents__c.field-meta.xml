@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Other_Documents__c</fullName>
+    <description>Identify other documents that are needed</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Identify other documents that are needed</inlineHelpText>
+    <label>Other Documents</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>TextArea</type>
+</CustomField>

@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Personal Automobile</fullName>
+        <default>false</default>
+        <label>Personal Automobile</label>
+    </customValue>
+    <customValue>
+        <fullName>Homeowners</fullName>
+        <default>false</default>
+        <label>Homeowners</label>
+    </customValue>
+    <customValue>
+        <fullName>Accident</fullName>
+        <default>false</default>
+        <label>Accident</label>
+    </customValue>
+    <customValue>
+        <fullName>Accounts Receivable / Valuable Papers</fullName>
+        <default>false</default>
+        <label>Accounts Receivable / Valuable Papers</label>
+    </customValue>
+    <customValue>
+        <fullName>Agriculture Liability</fullName>
+        <default>false</default>
+        <label>Agriculture Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Agriculture Package</fullName>
+        <default>false</default>
+        <label>Agriculture Package</label>
+    </customValue>
+    <customValue>
+        <fullName>Agriculture Personal Property</fullName>
+        <default>false</default>
+        <label>Agriculture Personal Property</label>
+    </customValue>
+    <customValue>
+        <fullName>Agriculture Property</fullName>
+        <default>false</default>
+        <label>Agriculture Property</label>
+    </customValue>
+    <customValue>
+        <fullName>Annuity</fullName>
+        <default>false</default>
+        <label>Annuity</label>
+    </customValue>
+    <customValue>
+        <fullName>Auto Liability</fullName>
+        <default>false</default>
+        <label>Auto Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Aviation</fullName>
+        <default>false</default>
+        <label>Aviation</label>
+    </customValue>
+    <customValue>
+        <fullName>Bid Bond</fullName>
+        <default>false</default>
+        <label>Bid Bond</label>
+    </customValue>
+    <customValue>
+        <fullName>Boat</fullName>
+        <default>false</default>
+        <label>Boat</label>
+    </customValue>
+    <customValue>
+        <fullName>Boiler &amp; Machinery</fullName>
+        <default>false</default>
+        <label>Boiler &amp; Machinery</label>
+    </customValue>
+    <customValue>
+        <fullName>Bonds</fullName>
+        <default>false</default>
+        <label>Bonds</label>
+    </customValue>
+    <customValue>
+        <fullName>Business Auto</fullName>
+        <default>false</default>
+        <label>Business Auto</label>
+    </customValue>
+    <customValue>
+        <fullName>Business Owners Policy</fullName>
+        <default>false</default>
+        <label>Business Owners Policy</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Excess</fullName>
+        <default>false</default>
+        <label>Commercial Excess</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Farm</fullName>
+        <default>false</default>
+        <label>Commercial Farm</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Flood</fullName>
+        <default>false</default>
+        <label>Commercial Flood</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Inland Marine</fullName>
+        <default>false</default>
+        <label>Commercial Inland Marine</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Mobile Home</fullName>
+        <default>false</default>
+        <label>Commercial Mobile Home</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Package</fullName>
+        <default>false</default>
+        <label>Commercial Package</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Umbrella</fullName>
+        <default>false</default>
+        <label>Commercial Umbrella</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Wind</fullName>
+        <default>false</default>
+        <label>Commercial Wind</label>
+    </customValue>
+    <customValue>
+        <fullName>Comprehensive Personal Liability</fullName>
+        <default>false</default>
+        <label>Comprehensive Personal Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Condominium</fullName>
+        <default>false</default>
+        <label>Condominium</label>
+    </customValue>
+    <customValue>
+        <fullName>Contingent Liability</fullName>
+        <default>false</default>
+        <label>Contingent Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Contractors Pollution Liability</fullName>
+        <default>false</default>
+        <label>Contractors Pollution Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Crime (Includes Burglary)</fullName>
+        <default>false</default>
+        <label>Crime (Includes Burglary)</label>
+    </customValue>
+    <customValue>
+        <fullName>Custom Protector</fullName>
+        <default>false</default>
+        <label>Custom Protector</label>
+    </customValue>
+    <customValue>
+        <fullName>Cyber Liability</fullName>
+        <default>false</default>
+        <label>Cyber Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Dental</fullName>
+        <default>false</default>
+        <label>Dental</label>
+    </customValue>
+    <customValue>
+        <fullName>Directors and Officers</fullName>
+        <default>false</default>
+        <label>Directors and Officers</label>
+    </customValue>
+    <customValue>
+        <fullName>Dwelling Fire</fullName>
+        <default>false</default>
+        <label>Dwelling Fire</label>
+    </customValue>
+    <customValue>
+        <fullName>Electronic Data Processing</fullName>
+        <default>false</default>
+        <label>Electronic Data Processing</label>
+    </customValue>
+    <customValue>
+        <fullName>Employment Practices Liability</fullName>
+        <default>false</default>
+        <label>Employment Practices Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Equipment Floater</fullName>
+        <default>false</default>
+        <label>Equipment Floater</label>
+    </customValue>
+    <customValue>
+        <fullName>Errors and Omissions</fullName>
+        <default>false</default>
+        <label>Errors and Omissions</label>
+    </customValue>
+    <customValue>
+        <fullName>Excess Flood</fullName>
+        <default>false</default>
+        <label>Excess Flood</label>
+    </customValue>
+    <customValue>
+        <fullName>Excess Motor Truck Cargo</fullName>
+        <default>false</default>
+        <label>Excess Motor Truck Cargo</label>
+    </customValue>
+    <customValue>
+        <fullName>Farm and Ranch</fullName>
+        <default>false</default>
+        <label>Farm and Ranch</label>
+    </customValue>
+    <customValue>
+        <fullName>Foreign Liability</fullName>
+        <default>false</default>
+        <label>Foreign Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Garage &amp; Dealers (Simplified)</fullName>
+        <default>false</default>
+        <label>Garage &amp; Dealers (Simplified)</label>
+    </customValue>
+    <customValue>
+        <fullName>Garage Keepers Legal Liability</fullName>
+        <default>false</default>
+        <label>Garage Keepers Legal Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>General Liability</fullName>
+        <default>false</default>
+        <label>General Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Glass &amp; Sign</fullName>
+        <default>false</default>
+        <label>Glass &amp; Sign</label>
+    </customValue>
+    <customValue>
+        <fullName>Golf Cart</fullName>
+        <default>false</default>
+        <label>Golf Cart</label>
+    </customValue>
+    <customValue>
+        <fullName>Health Insurance</fullName>
+        <default>false</default>
+        <label>Health Insurance</label>
+    </customValue>
+    <customValue>
+        <fullName>Hired Non Owned Auto</fullName>
+        <default>false</default>
+        <label>Hired Non Owned Auto</label>
+    </customValue>
+    <customValue>
+        <fullName>Inland Marine / Personal Article</fullName>
+        <default>false</default>
+        <label>Inland Marine / Personal Article</label>
+    </customValue>
+    <customValue>
+        <fullName>Installation / Builders Risk</fullName>
+        <default>false</default>
+        <label>Installation / Builders Risk</label>
+    </customValue>
+    <customValue>
+        <fullName>Intermodal</fullName>
+        <default>false</default>
+        <label>Intermodal</label>
+    </customValue>
+    <customValue>
+        <fullName>Landlord Protection</fullName>
+        <default>false</default>
+        <label>Landlord Protection</label>
+    </customValue>
+    <customValue>
+        <fullName>Life Sciences</fullName>
+        <default>false</default>
+        <label>Life Sciences</label>
+    </customValue>
+    <customValue>
+        <fullName>Liquor Liability</fullName>
+        <default>false</default>
+        <label>Liquor Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Mobile Home</fullName>
+        <default>false</default>
+        <label>Mobile Home</label>
+    </customValue>
+    <customValue>
+        <fullName>Motor Home</fullName>
+        <default>false</default>
+        <label>Motor Home</label>
+    </customValue>
+    <customValue>
+        <fullName>Motor Truck Cargo</fullName>
+        <default>false</default>
+        <label>Motor Truck Cargo</label>
+    </customValue>
+    <customValue>
+        <fullName>Motorcycle</fullName>
+        <default>false</default>
+        <label>Motorcycle</label>
+    </customValue>
+    <customValue>
+        <fullName>Non-Trucking Liability</fullName>
+        <default>false</default>
+        <label>Non-Trucking Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Occupational Accident</fullName>
+        <default>false</default>
+        <label>Occupational Accident</label>
+    </customValue>
+    <customValue>
+        <fullName>Ocean Marine</fullName>
+        <default>false</default>
+        <label>Ocean Marine</label>
+    </customValue>
+    <customValue>
+        <fullName>Owners &amp; Contractors</fullName>
+        <default>false</default>
+        <label>Owners &amp; Contractors</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Earthquake</fullName>
+        <default>false</default>
+        <label>Personal Earthquake</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Excess</fullName>
+        <default>false</default>
+        <label>Personal Excess</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Excess Flood</fullName>
+        <default>false</default>
+        <label>Personal Excess Flood</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Flood</fullName>
+        <default>false</default>
+        <label>Personal Flood</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Liability</fullName>
+        <default>false</default>
+        <label>Personal Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Package</fullName>
+        <default>false</default>
+        <label>Personal Package</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal Umbrella</fullName>
+        <default>false</default>
+        <label>Personal Umbrella</label>
+    </customValue>
+    <customValue>
+        <fullName>Pet Insurance</fullName>
+        <default>false</default>
+        <label>Pet Insurance</label>
+    </customValue>
+    <customValue>
+        <fullName>Physical Damage</fullName>
+        <default>false</default>
+        <label>Physical Damage</label>
+    </customValue>
+    <customValue>
+        <fullName>Private Collection</fullName>
+        <default>false</default>
+        <label>Private Collection</label>
+    </customValue>
+    <customValue>
+        <fullName>Professional Liability</fullName>
+        <default>false</default>
+        <label>Professional Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Property</fullName>
+        <default>false</default>
+        <label>Property</label>
+    </customValue>
+    <customValue>
+        <fullName>Recreational Vehicle</fullName>
+        <default>false</default>
+        <label>Recreational Vehicle</label>
+    </customValue>
+    <customValue>
+        <fullName>Renters</fullName>
+        <default>false</default>
+        <label>Renters</label>
+    </customValue>
+    <customValue>
+        <fullName>Residential Builders Risk</fullName>
+        <default>false</default>
+        <label>Residential Builders Risk</label>
+    </customValue>
+    <customValue>
+        <fullName>Special Events</fullName>
+        <default>false</default>
+        <label>Special Events</label>
+    </customValue>
+    <customValue>
+        <fullName>Technology Professional Liability</fullName>
+        <default>false</default>
+        <label>Technology Professional Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Trailer Interchange</fullName>
+        <default>false</default>
+        <label>Trailer Interchange</label>
+    </customValue>
+    <customValue>
+        <fullName>Transportation</fullName>
+        <default>false</default>
+        <label>Transportation</label>
+    </customValue>
+    <customValue>
+        <fullName>Travel Insurance</fullName>
+        <default>false</default>
+        <label>Travel Insurance</label>
+    </customValue>
+    <customValue>
+        <fullName>Travel Trailer Insurance</fullName>
+        <default>false</default>
+        <label>Travel Trailer Insurance</label>
+    </customValue>
+    <customValue>
+        <fullName>Truckers</fullName>
+        <default>false</default>
+        <label>Truckers</label>
+    </customValue>
+    <customValue>
+        <fullName>UIIA Endorsement</fullName>
+        <default>false</default>
+        <label>UIIA Endorsement</label>
+    </customValue>
+    <customValue>
+        <fullName>Vision</fullName>
+        <default>false</default>
+        <label>Vision</label>
+    </customValue>
+    <customValue>
+        <fullName>Watercraft</fullName>
+        <default>false</default>
+        <label>Watercraft</label>
+    </customValue>
+    <customValue>
+        <fullName>Wind</fullName>
+        <default>false</default>
+        <label>Wind</label>
+    </customValue>
+    <customValue>
+        <fullName>Worker&apos;s Compensation</fullName>
+        <default>false</default>
+        <label>Worker&apos;s Compensation</label>
+    </customValue>
+    <customValue>
+        <fullName>Yacht</fullName>
+        <default>false</default>
+        <label>Yacht</label>
+    </customValue>
+    <description>Used for Quoting-related values</description>
+    <masterLabel>Line of Business</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

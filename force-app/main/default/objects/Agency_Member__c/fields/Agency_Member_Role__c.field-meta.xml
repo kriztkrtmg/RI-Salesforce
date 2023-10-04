@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agency_Member_Role__c</fullName>
+    <description>The role that this member performs at the Hive or Agency.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The role that this member performs at the Hive or Agency.</inlineHelpText>
+    <label>Agency Member Role</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Hive Manager</fullName>
+                <default>false</default>
+                <label>Hive Manager</label>
+            </value>
+            <value>
+                <fullName>Agency Manager</fullName>
+                <default>false</default>
+                <label>Agency Manager</label>
+            </value>
+            <value>
+                <fullName>Producer</fullName>
+                <default>false</default>
+                <label>Producer</label>
+            </value>
+            <value>
+                <fullName>Subbproducer</fullName>
+                <default>false</default>
+                <label>Subbproducer</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

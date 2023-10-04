@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Document_Types__c</fullName>
+    <description>This is used to identify any predefined document types that we should request from the prospect or customer.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This is used to identify any predefined document types that we should request from the prospect or customer.</inlineHelpText>
+    <label>Document Types</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Driver&apos;s License</fullName>
+                <default>false</default>
+                <label>Driver&apos;s License</label>
+            </value>
+            <value>
+                <fullName>Declaration page</fullName>
+                <default>false</default>
+                <label>Declaration page</label>
+            </value>
+            <value>
+                <fullName>Proof of policy document</fullName>
+                <default>false</default>
+                <label>Proof of policy document</label>
+            </value>
+            <value>
+                <fullName>Defensive driver</fullName>
+                <default>false</default>
+                <label>Defensive driver</label>
+            </value>
+            <value>
+                <fullName>Good student</fullName>
+                <default>false</default>
+                <label>Good student</label>
+            </value>
+            <value>
+                <fullName>Proof of Homeowner</fullName>
+                <default>false</default>
+                <label>Proof of Homeowner</label>
+            </value>
+            <value>
+                <fullName>Proof of Prior -- Current Declaration Page</fullName>
+                <default>false</default>
+                <label>Proof of Prior -- Current Declaration Page</label>
+            </value>
+            <value>
+                <fullName>Proof of Prior -- Renewal Offer</fullName>
+                <default>false</default>
+                <label>Proof of Prior -- Renewal Offer</label>
+            </value>
+            <value>
+                <fullName>Proof of Prior -- Non-renewal Notice</fullName>
+                <default>false</default>
+                <label>Proof of Prior -- Non-renewal Notice</label>
+            </value>
+            <value>
+                <fullName>Alarm Certificate</fullName>
+                <default>false</default>
+                <label>Alarm Certificate</label>
+            </value>
+            <value>
+                <fullName>Settlement Statement or Deed</fullName>
+                <default>false</default>
+                <label>Settlement Statement or Deed</label>
+            </value>
+            <value>
+                <fullName>Current Flood Insurance Declaration Page</fullName>
+                <default>false</default>
+                <label>Current Flood Insurance Declaration Page</label>
+            </value>
+            <value>
+                <fullName>Pet - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Pet - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Flood - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Flood - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Umbrella - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Umbrella - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Fire - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Fire - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Motorcycle - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Motorcycle - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Renters - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Renters - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Condo - Proof of prior insurance</fullName>
+                <default>false</default>
+                <label>Condo - Proof of prior insurance</label>
+            </value>
+            <value>
+                <fullName>Proof of FEIN</fullName>
+                <default>false</default>
+                <label>Proof of FEIN</label>
+            </value>
+            <value>
+                <fullName>Proof of property ownership</fullName>
+                <default>false</default>
+                <label>Proof of property ownership</label>
+            </value>
+            <value>
+                <fullName>Business License</fullName>
+                <default>false</default>
+                <label>Business License</label>
+            </value>
+            <value>
+                <fullName>Proof of prior - Dec page</fullName>
+                <default>false</default>
+                <label>Proof of prior - Dec page</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

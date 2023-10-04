@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product_Type__c</fullName>
+    <description>Use to identify what Document Types we will need based on the Product Type.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Use to identify what Document Types we will need based on the Product Type.</inlineHelpText>
+    <label>Product Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>AUTO</fullName>
+                <default>false</default>
+                <label>AUTO</label>
+            </value>
+            <value>
+                <fullName>HOME</fullName>
+                <default>false</default>
+                <label>HOME</label>
+            </value>
+            <value>
+                <fullName>RENTERS</fullName>
+                <default>false</default>
+                <label>RENTERS</label>
+            </value>
+            <value>
+                <fullName>CONDO</fullName>
+                <default>false</default>
+                <label>CONDO</label>
+            </value>
+            <value>
+                <fullName>MOTORCYCLE</fullName>
+                <default>false</default>
+                <label>MOTORCYCLE</label>
+            </value>
+            <value>
+                <fullName>FIRE</fullName>
+                <default>false</default>
+                <label>FIRE</label>
+            </value>
+            <value>
+                <fullName>FLOOD</fullName>
+                <default>false</default>
+                <label>FLOOD</label>
+            </value>
+            <value>
+                <fullName>PET</fullName>
+                <default>false</default>
+                <label>PET</label>
+            </value>
+            <value>
+                <fullName>UMBRELLA</fullName>
+                <default>false</default>
+                <label>UMBRELLA</label>
+            </value>
+            <value>
+                <fullName>CL DOCUMENTS</fullName>
+                <default>false</default>
+                <label>CL DOCUMENTS</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

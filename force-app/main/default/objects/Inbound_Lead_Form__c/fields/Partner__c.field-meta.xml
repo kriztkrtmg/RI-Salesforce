@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Partner__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>This field maintains the relationship with the partner object.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>If you have associated this Inbound Lead Form with a partner, use the lookup here to automatically set the partner on the incoming prospect.</inlineHelpText>
+    <label>Partner</label>
+    <referenceTo>Partner__c</referenceTo>
+    <relationshipLabel>Inbound Lead Forms</relationshipLabel>
+    <relationshipName>Inbound_Lead_Forms</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

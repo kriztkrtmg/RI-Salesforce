@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>Tab</actionName>
+        <content>Home_Page_Default</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+    </actionOverrides>
+    <brand>
+        <headerColor>#232A40</headerColor>
+        <logo>renegade_mark_RGB_darkblue200</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Access all your Agency essentials in one place.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>My Agency</label>
+    <navType>Standard</navType>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Small</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Individual_Account_Customer</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Individual_Account_Customer</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Small</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Individual_Account_Suspect_Prospect</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Individual_Account_Suspect_Prospect</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Small</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Business_Account_Customer</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Business_Account_Customer</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Small</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Business_Account_Suspect_Prospect</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>RNG_Agent_Account_Lightning_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Account</pageOrSobjectType>
+        <recordType>Account.VRNA__Business_Account_Suspect_Prospect</recordType>
+        <type>Flexipage</type>
+        <profile>RNG Producer</profile>
+    </profileActionOverrides>
+    <tabs>standard-home</tabs>
+    <tabs>Inbound_Lead_Form__c</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>Partner__c</tabs>
+    <tabs>VRNA__Policy__c</tabs>
+    <tabs>VRNA__Claims__c</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>My_Agency_UtilityBar</utilityBar>
+</CustomApplication>

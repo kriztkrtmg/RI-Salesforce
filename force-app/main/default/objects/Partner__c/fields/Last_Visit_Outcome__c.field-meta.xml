@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Visit_Outcome__c</fullName>
+    <description>The outcome of the last visit that was made with this partner.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The outcome of the last visit that was made with this partner.</inlineHelpText>
+    <label>Last Visit Outcome</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>Outcome</valueSetName>
+    </valueSet>
+</CustomField>

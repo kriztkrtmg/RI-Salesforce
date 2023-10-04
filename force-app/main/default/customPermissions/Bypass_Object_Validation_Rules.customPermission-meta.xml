@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This custom permission bypasses the validation rules that are configured on the salesforce objects</description>
+    <isLicensed>false</isLicensed>
+    <label>Bypass Object Validation Rules</label>
+</CustomPermission>

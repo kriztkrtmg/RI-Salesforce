@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Producer__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>When the Member Role is selected as Subproducer, then we must know who the Primary Producer is, so that we share the right records.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>When the Agency Member is a subproducer, then we need to include the Primary Producer.</inlineHelpText>
+    <label>Primary Producer</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Agency_Members_PrimaryProducer</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

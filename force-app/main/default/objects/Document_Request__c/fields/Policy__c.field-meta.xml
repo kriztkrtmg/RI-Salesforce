@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Previously the Opportunity, this is the Policy that the Document Request is related to. This is now Policy as the Veruna platform users do not have access to Opportunities</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This is the Policy that the Document Request is related to and the record the uploaded documents should be associated with.</inlineHelpText>
+    <label>Policy</label>
+    <referenceTo>VRNA__Policy__c</referenceTo>
+    <relationshipLabel>Document Requests</relationshipLabel>
+    <relationshipName>Document_Requests</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

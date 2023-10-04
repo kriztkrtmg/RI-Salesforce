@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <description>This tab tracks the Agencies that make up Renegade.</description>
+    <motif>Custom24: Building</motif>
+</CustomTab>
