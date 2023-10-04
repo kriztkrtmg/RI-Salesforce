@@ -1,0 +1,1 @@
+public enum HttpBodyTypeEnum { STRING_TYPE, BLOB_TYPE, DOC_TYPE }
