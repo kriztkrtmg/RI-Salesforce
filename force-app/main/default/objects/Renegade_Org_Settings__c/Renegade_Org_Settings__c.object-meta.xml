@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>A place to store non-credential org wide details.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>Renegade Org Wide Settings</label>
+    <visibility>Public</visibility>
+</CustomObject>
