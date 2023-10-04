@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>HttpRequest_Null</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>HttpRequest Null</shortDescription>
+        <value>HttpRequest is null.</value>
+    </labels>
+    <labels>
+        <fullName>HttpCallout_setAuthentication_Invalid_Type</fullName>
+        <categories>HttpCalloutUtility, ERROR</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error creating endpoint</shortDescription>
+        <value>Error creating endpoint</value>
+    </labels>
+    <labels>
+        <fullName>HttpRequest_Authentication_API_Settings_mdt_Null</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>HttpRequest &amp; Authentication_API_Settings__mdt Null</shortDescription>
+        <value>HttpRequest is null and Authentication_API_Settings__mdt record was not found with
+            provided Name. Please verify.</value>
+    </labels>
+    <labels>
+        <fullName>HttpResponse_ERROR</fullName>
+        <categories>HttpCalloutUtility, ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>HttpResponse is invalid</shortDescription>
+        <value>Http response is null, invalid (wrong status code) or the response type to parse the
+            response is null</value>
+    </labels>
+    <labels>
+        <fullName>HttpCallout_createEndpoint_Error</fullName>
+        <categories>HttpCalloutUtility, ERROR</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error creating endpoint</shortDescription>
+        <value>Error creating endpoint</value>
+    </labels>
+    <labels>
+        <fullName>Concatenation_ERROR</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Error while creating url string</shortDescription>
+        <value>Error concatenating strings:</value>
+    </labels>
+    <labels>
+        <fullName>HttpRequest_Body</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>HttpRequest body is not of the required type.</shortDescription>
+        <value>HttpRequest body MUST be of type String, Blob or Dom.Document</value>
+    </labels>
+    <labels>
+        <fullName>Option_is_not_JSON</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Option is not JSON</shortDescription>
+        <value>Unable to parse the Options__c field in record Authentication_API_Settings__mdt as a
+            JSON string</value>
+    </labels>
+    <labels>
+        <fullName>Options_is_blank</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Options is blank</shortDescription>
+        <value>Options__c field Authentication_API_Settings_mdt Metadata Type is required when
+            Type__c value is API Key</value>
+    </labels>
+    <labels>
+        <fullName>HttpRequest_Param_NamedCredential_BLANK</fullName>
+        <categories>HttpCalloutUtility,ERROR</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>URL or Named Credetial is null</shortDescription>
+        <value>Named Credential was not found or HttpCalloutUtilityHelper.ParamsWrapper url is empy
+            or null. Please verify.</value>
+    </labels>
+    <labels>
+        <fullName>Renegade_Password</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Renegade_Password</shortDescription>
+        <value>IXl5e1deSjdrVUY4RndYOTNzdCs=</value>
+    </labels>
+    <labels>
+        <fullName>Renegade_Username</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Renegade_Username</shortDescription>
+        <value>dWF0LnNmLnVzZXI=</value>
+    </labels>
+</CustomLabels>
