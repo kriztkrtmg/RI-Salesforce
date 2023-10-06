@@ -16,18 +16,18 @@ public with sharing class QuoteRequestSelector {
         'Property__c',
         'Property__r.Property_Street__c',
         'Property__r.Property_State__c',
-        'Opportunity__r.Id',
-        'Opportunity__r.AccountId',
-        'Opportunity__r.Effective_Date__c',
-        'Opportunity__r.Name',
-        'Opportunity__r.Primary_Contact__c',
-        'Opportunity__r.Primary_Contact__r.Id',
-        'Opportunity__r.Primary_Contact__r.AccountId',
-        'Opportunity__r.Primary_Contact__r.MailingStreet', 
-        'Opportunity__r.Primary_Contact__r.MailingCity', 
-        'Opportunity__r.Primary_Contact__r.MailingStateCode', 
-        'Opportunity__r.Primary_Contact__r.MailingPostalCode',
-        'Opportunity__r.Primary_Contact__r.Mailing_County__c',
+        'Policy__r.Id',
+        'Policy__r.VRNA__Account__c',
+        'Policy__r.VRNA__Effective_Date__c',
+        'Policy__r.Name',
+        'Policy__r.Primary_Contact__c',
+        'Policy__r.Primary_Contact__r.Id',
+        'Policy__r.Primary_Contact__r.AccountId',
+        'Policy__r.Primary_Contact__r.MailingStreet', 
+        'Policy__r.Primary_Contact__r.MailingCity', 
+        'Policy__r.Primary_Contact__r.MailingStateCode', 
+        'Policy__r.Primary_Contact__r.MailingPostalCode',
+        'Policy__r.Primary_Contact__r.Mailing_County__c',
         'Rating_Response__c',
         'Vehicles__c',
         'Current_Asset__c'
@@ -40,9 +40,9 @@ public with sharing class QuoteRequestSelector {
         return queryData(query);
     }
 
-    public static List<Quote_Request__c> getRequestsForOpportunity(Id opportunityId){
+    public static List<Quote_Request__c> getRequestsForPolicy(Id policyId){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Quote_Request__c';
-        query += ' WHERE Opportunity__c = \'' + opportunityId + '\' ORDER BY LastModifiedDate DESC';
+        query += ' WHERE Policy__c = \'' + policyId + '\' ORDER BY LastModifiedDate DESC';
         return queryData(query);
     }
 

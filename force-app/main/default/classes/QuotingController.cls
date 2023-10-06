@@ -9,7 +9,7 @@ public without sharing class QuotingController {
     @AuraEnabled
     public static List<QuoteRequestWrapper> getQuoteRequests(Id opportunityId){
         List<QuoteRequestWrapper> requests = new List<QuoteRequestWrapper>();
-        for(Quote_Request__c qr : QuoteRequestSelector.getRequestsForOpportunity(opportunityId)){
+        for(Quote_Request__c qr : QuoteRequestSelector.getRequestsForPolicy(opportunityId)){
             requests.add(new QuoteRequestWrapper(qr));
         }
         return requests;
