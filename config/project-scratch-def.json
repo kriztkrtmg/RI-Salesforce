@@ -1,13 +1,60 @@
 {
-  "orgName": "renegade company",
+  "orgName": "Renegade Insurance - Veruna",
   "edition": "Developer",
-  "features": ["EnableSetPasswordInApi"],
+  "features": ["API", "Communities", "PersonAccounts", "SalesUser", "StateAndCountryPicklist", "EnableSetPasswordInApi", "Entitlements"],
   "settings": {
     "lightningExperienceSettings": {
       "enableS1DesktopEnabled": true
     },
     "mobileSettings": {
       "enableS1EncryptedStoragePref2": false
+    },
+    "userManagementSettings": {
+      "enableNewProfileUI": true
+    },
+    "securitySettings": {
+      "enableAdminLoginAsAnyUser": true,
+      "sessionSettings": {
+        "forceRelogin": false
+      }
+    },
+    "opportunitySettings": {
+      "enableOpportunityTeam": true
+    }, 
+    "quoteSettings": {
+      "enableQuote": true
+    },
+    "accountSettings": {
+      "enableAccountTeams": true
+    },
+    "pathAssistantSettings": {
+      "pathAssistantEnabled": true
+    },
+    "enhancedNotesSettings": {
+      "enableEnhancedNotes": true
     }
-  }
+  },
+  "objectSettings": {
+    "lead": {
+       "sharingModel": "private"
+    },
+    "account": {
+        "sharingModel": "private"
+    },
+    "opportunity": {
+        "sharingModel": "private"
+    },
+    "case": {
+        "sharingModel": "private"
+    },
+    "campaign": {
+        "sharingModel": "private"
+    },
+    "user": {
+        "sharingModel": "private"
+    },
+    "individual": {
+        "sharingModel": "private"
+    }
+ }
 }
