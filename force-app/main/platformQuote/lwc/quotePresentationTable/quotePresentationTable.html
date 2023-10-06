@@ -1,0 +1,11 @@
+<template>
+    <lightning-datatable 
+        key-field="carrierName"
+        data={quotesReturnedFromApi}
+        columns={apiQuoteColumns}
+        onrowselection={handleQuoteRowSelection}
+        max-row-selection={maxQuotesForSelection}
+        hide-checkbox-column={displayOnly}
+        is-loading={loading}>
+    </lightning-datatable>
+</template>

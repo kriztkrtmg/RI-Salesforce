@@ -1,0 +1,56 @@
+<template>
+    <div class="slds-page-header slds-m-top_small slds-m-bottom_medium">
+        {message}
+    </div>
+    <lightning-combobox 
+        value={selectedAddress}
+        label="Select Account's Property"
+        options={options}
+        onchange={handlePropertyChange}
+        disabled={disablePropertySelect}>
+    </lightning-combobox>
+    <div class="slds-align_absolute-center">
+        <c-quote-address-question
+            class="addressInput"
+            state-code={stateCode}
+            country={country}
+            street={street}
+            city={city}
+            postal-code={postalCode}
+            county={county}
+            disable-inputs={disableInputs}
+            onaddresschanged={addressSelected}>
+        </c-quote-address-question>
+    </div>
+    <template if:false={showSave}>
+        <div class="slds-align_absolute-center slds-p-top_medium">
+            <lightning-button
+                variant="neutral"
+                label="Create new address"
+                onclick={createNewAddress}>
+            </lightning-button>
+            <lightning-button class="slds-p-left_medium"
+                variant="brand"
+                label="Use this address"
+                onclick={confirmAddress}>
+            </lightning-button>
+        </div>
+    </template>
+    <template if:true={showSave}>
+        <lightning-radio-group class="primary-overwrite"
+                               label={updateAddressLabel}
+                               options={booleanOptions}
+                               onchange={handleBooleanChanged}
+                               required=true
+                               value={primaryInputValue}
+                               disabled={primaryInputDisabled}>
+        </lightning-radio-group>
+        <div class="slds-align_absolute-center slds-p-top_medium">
+            <lightning-button
+                variant="brand"
+                label="Save Address"
+                onclick={saveAddress}>
+            </lightning-button>
+        </div>
+    </template>
+</template>

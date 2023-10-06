@@ -1,0 +1,8 @@
+<template>
+    <template if:true={loginDataSet}>
+        <c-carrier-selection-table key-field="carrierCode" data={providerData} selected-rows={selectedProviders} columns={columns} onrowselection={getSelectedRow} onsetlogin={handleSetLoginControl}></c-carrier-selection-table>
+    </template>
+    <template if:true={openSetLogin}>
+        <c-quoting-credential onclosemodal={handleCloseModal} onsavecreds={loadCarrierData} provider-id={selectedProviderId} provider-name={selectedProviderName} provider-sub-code-label={subCodeLabel} createlogin=true></c-quoting-credential>
+    </template>
+</template>

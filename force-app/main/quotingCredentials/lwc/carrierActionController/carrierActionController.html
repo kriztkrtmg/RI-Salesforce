@@ -1,0 +1,18 @@
+<template>
+    <div class="slds-m-top_small slds-m-bottom_medium">
+        <template if:false={carrierSelectionPage}>
+            <lightning-button label={buttonLabel} variant={buttonVariant} onclick={handleSetLogin} class="slds-m-left_x-small"></lightning-button>
+            <template if:false={setlogin}>
+                <lightning-button label="Delete" variant="destructive" class="slds-m-left_x-small" onclick={handleDelete}></lightning-button>
+            </template>
+        </template>
+        <template if:true={carrierSelectionPage}>
+            <template if:true={setlogin}>
+                <lightning-button label="Set Login" variant="brand" onclick={handleSetLogin} class="slds-m-left_x-small"></lightning-button>
+            </template>
+            <template if:false={setlogin}>
+                Credentials Saved
+            </template>
+        </template>
+    </div>
+</template>

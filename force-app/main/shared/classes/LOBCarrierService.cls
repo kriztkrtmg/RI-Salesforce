@@ -1,0 +1,127 @@
+public with sharing class LOBCarrierService {
+    public static final String LOB_CODE_HOME = 'HOME';
+    public static final String LOB_CODE_AUTO = 'AUTO';
+    public static final String STATE_PARAMS = '?stateOrProvinceCode=';
+    public static final String BASE_URL = '/phoenix/api/v2/line-of-business/{0}/carriers';
+    public static final String BASE_URL_ALL_CARRIERS = '/phoenix/api/v2/line-of-business/carriers';
+    public static final String BASE_URL_TOGGLE_CARRIERS = '/phoenix/api/v2/admin/line-of-business/{0}/carriers/{1}?enable={2}';
+    public static final String BASE_URL_UPDATE_JURISDICTION = '/phoenix/api/v2/admin/line-of-business/{0}/carriers/{1}/update-jurisdiction';
+    static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+
+    public static final Set<String> LOB_CODES = new Set<String> {
+        LOB_CODE_AUTO,
+        LOB_CODE_HOME
+    };
+
+    public static Map<String, LOBCarrier> getLOBCarriersByCarrierCode(String lineOfBusinessCode) {
+        Map<String, LOBCarrier> lobCarriersByCarrierCodes = new Map<String, LOBCarrier>();
+        List<LOBCarrier> responseCarriers = getLOBCarriers(lineOfBusinessCode, null);
+
+        for (LOBCarrier lobCarrier : responseCarriers) {
+            lobCarriersByCarrierCodes.put(lobCarrier.carrierCode, lobCarrier);
+        }
+
+        return lobCarriersByCarrierCodes;
+    }
+
+    public static List<LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String state) {
+        if (!LOB_CODES.contains(lineOfBusinessCode)) {
+            throw new LOBCarrierServiceException('LOB Code not found');
+        }
+
+        String carriersEndpoint = settings.Renegade_Base_URL__c + String.format(BASE_URL, new List<Object>{lineOfBusinessCode});
+        if(String.isNotBlank(state)){
+            carriersEndpoint += STATE_PARAMS + state;
+        }
+
+        String response = performGetRequest(carriersEndpoint);
+        List<LOBCarrier> responseCarriers = (List<LOBCarrier>) JSON.deserialize(
+            response,
+            List<LOBCarrier>.class
+        );
+        return responseCarriers;
+    }
+
+    public static List<LOBCarrier> getCarriersByStateAndlobType(String state, String lobType){
+        return getLOBCarriers(lobType,state);
+    }
+
+    public static List<LOBCarrier> getAllCarriers(){
+
+        String allCarrierEndpoint = settings.Renegade_Base_URL__c + BASE_URL_ALL_CARRIERS;
+        String response = performGetRequest(allCarrierEndpoint);
+         List<LOBCarrier> responseCarriers = (List<LOBCarrier>) JSON.deserialize(
+            response,
+            List<LOBCarrier>.class
+        );
+        return responseCarriers;
+    }
+    static String getToken(){
+        return 'Bearer ' + RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+    }
+
+    public static String toggleCarrier(Boolean enable, String carrierCode, String lineOfBusiness){
+        if(!LOB_CODES.contains(lineOfBusiness)) {
+            throw new LOBCarrierServiceException('LOB Code not found');
+        }
+
+        String carrierEndpoint = settings.Renegade_Base_URL__c + String.format(BASE_URL_TOGGLE_CARRIERS, new List<Object>{lineOfBusiness,carrierCode,enable});
+        return performPatchRequest(carrierEndpoint);
+    }
+
+
+    public static String updateJurisdiction(String lineOfBusiness,String carrierCode,List<LOBJurisdiction> jurisdictions){
+        if(!LOB_CODES.contains(lineOfBusiness)) {
+            throw new LOBCarrierServiceException('LOB Code not found');
+        }
+        String carrierEndpoint = settings.Renegade_Base_URL__c + String.format(BASE_URL_UPDATE_JURISDICTION,new List<Object>{lineOfBusiness,carrierCode});
+        return performPutRequest(carrierEndpoint,JSON.serialize(jurisdictions));
+
+    }
+
+    private static String performGetRequest(String carriersEndpoint){
+        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        params.setUrlOrNamedCredential(carriersEndpoint);
+        params.setHeaderMap(new Map<String, Object>{
+            'Content-Type' => 'application/json',
+            'Accept' => '*/*',
+            'Authorization' => getToken()
+        });
+        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+
+        String response = (String) HttpCalloutUtility.doGet(params);
+        return response;
+    }
+
+    private static String performPatchRequest(String carrierEndpoint){
+        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        params.setUrlOrNamedCredential(carrierEndpoint);
+        params.setHeaderMap(new Map<String, Object>{
+            'Content-Type' => 'application/json',
+            'Accept' => '*/*',
+            'Authorization' => getToken()
+        });
+        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        params.setPayload('{}');
+
+        String response = (String) HttpCalloutUtility.doPatch(params);
+        return response;
+    }
+
+    private static String performPutRequest(String carrierEndpoint, String payload) {
+        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        params.setUrlOrNamedCredential(carrierEndpoint);
+        params.setHeaderMap(new Map<String, Object>{
+            'Content-Type' => 'application/json',
+            'Accept' => '*/*',
+            'Authorization' => getToken()
+        });
+        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        params.setPayload(payload);
+        String response = (String) HttpCalloutUtility.doPut(params);
+        return response;
+        
+    }
+
+    public class LOBCarrierServiceException extends Exception {}
+}

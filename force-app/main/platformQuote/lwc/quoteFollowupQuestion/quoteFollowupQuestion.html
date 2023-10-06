@@ -1,0 +1,36 @@
+<template>
+    <c-quote-question
+        question={controllingQuestion}
+        onfollowup={getFollowupQuestions}
+        quote-request-id={quoteRequestId}
+        selected-asset-id={selectedAssetId}
+        selected-question={selectedQuestion}
+        onjourney={getChoicesForNextQuestion}
+        question-category={questionCategory}
+        class="quoteQuestion slds-m-bottom_medium">
+    </c-quote-question>
+    <template for:each={followupQuestions} for:item="followup">
+        <template if:true={followup.hasFollowUp}>
+            <c-quote-followup-question
+                key={followup.questionId}
+                controlling-question={followup}
+                selected-asset-id={selectedAssetId}
+                selected-form-questions={selectedFormQuestions}
+                quote-request-id={quoteRequestId}
+                class="quoteQuestion slds-m-bottom_medium">
+            </c-quote-followup-question>
+        </template>
+        <template if:false={followup.hasFollowUp}>
+            <c-quote-question 
+                key={followup.questionId}
+                question={followup}
+                quote-request-id={quoteRequestId}
+                selected-asset-id={selectedAssetId}
+                selected-question={selectedQuestion}
+                onjourney={getChoicesForNextQuestion}
+                is-followup="true"
+                class="quoteQuestion slds-m-bottom_medium">
+            </c-quote-question>
+        </template>
+    </template>
+</template>

@@ -1,0 +1,115 @@
+<template>
+    <template if:true={question.useLwcInput}>
+        <lightning-input 
+            class={inputClass}
+            value={question.value}
+            label={question.label}
+            onblur={handleOnBlur}
+            onchange={handleOnChange}
+            checked={question.checked}
+            name={question.questionId}
+            type={question.lwcInputType}
+            min={question.lwcInputMin}
+            max={question.lwcInputMax}
+            required={question.isRequired}
+            step={question.lwcInputNumberStep}
+            pattern={question.lwcInputPattern}
+            placeholder={question.placeholder}
+            formatter={question.lwcInputFormat}
+            message-when-pattern-mismatch={question.lwcInputMismatchPatternMessage}>
+        </lightning-input>
+    </template>
+    <template if:true={question.isBoolean}>
+        <span class="slds-form-element__label">
+            <template if:true={question.isRequired}>
+                <span class="slds-required">*</span>
+            </template>
+            {question.label}
+        </span>
+        <lightning-radio-group 
+            class={inputClass}
+            label={question.label}
+            options={booleanOptions}
+            value={question.value}
+            onchange={handleBooleanChanged}
+            required={question.isRequired}
+            variant="label-hidden">
+        </lightning-radio-group>
+    </template>
+    <template if:true={question.useLwcInputAddress}>
+        <div class="slds-size_medium">
+            <c-quote-address-question 
+                class={inputClass}
+                onaddresschanged={addressCompleteHandler}
+                required={question.isRequired}
+                pre-populated-payload={question.answer}>
+            </c-quote-address-question>
+        </div>
+    </template>
+    <template if:true={question.isTypeAhead}>
+        <c-quote-typeahead-question 
+            label={question.label}
+            placeholder={question.placeholder}
+            required={question.isRequired}
+            question-id={question.questionId}
+            quote-request-id={quoteRequestId}
+            onvalueselected={handleTypeaheadSelected}
+            class={inputClass}
+            search-key={question.answer}>
+        </c-quote-typeahead-question>
+    </template>
+    <template if:true={question.isListInputType}>
+        <template if:false={question.isMultiSelect}>
+            <span class="slds-form-element__label">
+                <template if:true={question.isRequired}>
+                    <span class="slds-required">*</span>
+                </template>
+                {question.label}
+            </span>
+            <lightning-combobox 
+                name={question.questionId}
+                value={question.value}
+                label={question.label}
+                options={options}
+                placeholder={question.placeholder}
+                required={question.isRequired}
+                onchange={handleOnChange}
+                class={inputClass}
+                dropdown-alignment="auto"
+                variant="label-hidden">
+            </lightning-combobox>
+        </template>
+        <template if:true={question.isMultiSelect}>
+            <span class="slds-form-element__label">
+                <template if:true={question.isRequired}>
+                    <span class="slds-required">*</span>
+                </template>
+                {question.label}
+            </span>
+            <lightning-dual-listbox 
+                name={question.questionId}
+                value={question.value}
+                label={question.label}
+                source-label="Available"
+                selected-label="Selected"
+                options={options}
+                required={question.isRequired}
+                onchange={handleOnChange}
+                class={inputClass}
+                variant="label-hidden">
+            </lightning-dual-listbox>
+        </template>
+    </template>
+    <template if:true={question.hasFormQuestions}>
+        <c-quote-question-form 
+            quote-request-id={quoteRequestId}
+            selected-asset-id={selectedAssetId}
+            selected-question={selectedQuestion}
+            question={question}
+            data-form={question.questionId}
+            question-category={questionCategory}
+            is-followup={isFollowup}
+            class={inputClass}>
+        </c-quote-question-form>
+    </template>
+</template>

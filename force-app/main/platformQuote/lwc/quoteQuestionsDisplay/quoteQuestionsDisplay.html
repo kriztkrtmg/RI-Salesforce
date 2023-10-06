@@ -1,0 +1,92 @@
+<template>
+    <lightning-layout multiple-rows="true">
+        <lightning-layout-item size="12">
+            <div style="font-size: 2rem" class="slds-align_absolute-center">
+                {questionCategory.label}
+            </div>
+        </lightning-layout-item>
+        <template if:false={singleColumnLayout}>
+            <lightning-layout-item size="6" padding="left-medium">
+                <div class="slds-size_medium">
+                    <template for:each={firstColumnQuestions} for:item="question">
+                        <template if:true={question.hasFollowUp}>
+                            <c-quote-followup-question
+                                key={question.questionId}
+                                prefill-questions={prefillFollowUps}
+                                quote-request-id={quoteRequestId}
+                                controlling-question={question}
+                                class="quoteQuestion slds-m-bottom_medium">
+                            </c-quote-followup-question>
+                        </template>
+                        <template if:false={question.hasFollowUp}>
+                            <c-quote-question 
+                                key={question.questionId}
+                                question={question}
+                                onfollowup={getFollowupQuestions}
+                                quote-request-id={quoteRequestId}
+                                onjourney={getChoicesForNextQuestion}
+                                question-category={questionCategory}
+                                class="quoteQuestion slds-m-bottom_medium">
+                            </c-quote-question>
+                        </template>
+                    </template>
+                </div>
+            </lightning-layout-item>
+            <lightning-layout-item size="6">
+                <div class="slds-size_medium">
+                    <template for:each={secondColumnQuestions} for:item="question">
+                        <template if:true={question.hasFollowUp}>
+                            <c-quote-followup-question
+                                key={question.questionId}
+                                prefill-questions={prefillFollowUps}
+                                quote-request-id={quoteRequestId}
+                                controlling-question={question}
+                                class="quoteQuestion slds-m-bottom_medium">
+                            </c-quote-followup-question>
+                        </template>
+                        <template if:false={question.hasFollowUp}>
+                            <c-quote-question 
+                                key={question.questionId}
+                                question={question}
+                                quote-request-id={quoteRequestId}
+                                onjourney={getChoicesForNextQuestion}
+                                question-category={questionCategory}
+                                class="quoteQuestion slds-m-bottom_medium">
+                            </c-quote-question>
+                        </template>
+                    </template>
+                </div>
+            </lightning-layout-item>
+        </template>
+        <template if:true={singleColumnLayout}>
+            <lightning-layout-item size="12">
+                <template for:each={firstColumnQuestions} for:item="question">
+                    <template if:true={question.hasFollowUp}>
+                        <c-quote-followup-question
+                            key={question.questionId}
+                            quote-request-id={quoteRequestId}
+                            controlling-question={question}
+                            class="quoteQuestion slds-m-bottom_medium">
+                        </c-quote-followup-question>
+                    </template>
+                    <template if:false={question.hasFollowUp}>
+                        <c-quote-question 
+                            key={question.questionId}
+                            question={question}
+                            quote-request-id={quoteRequestId}
+                            onjourney={getChoicesForNextQuestion}
+                            question-category={questionCategory}
+                            class="quoteQuestion slds-m-bottom_medium">
+                        </c-quote-question>
+                    </template>
+                </template>
+            </lightning-layout-item>
+        </template>
+        <lightning-layout-item padding="around-medium">
+            <lightning-button label="Previous" variant="neutral" onclick={saveForm} class="slds-align_absolute-center"></lightning-button>
+        </lightning-layout-item>
+        <lightning-layout-item padding="around-medium" alignment-bump="left">
+            <lightning-button label="Continue" variant="brand" onclick={saveForm} class="slds-align_absolute-center"></lightning-button>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

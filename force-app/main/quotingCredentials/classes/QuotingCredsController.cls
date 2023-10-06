@@ -1,0 +1,242 @@
+@SuppressWarnings( 'PMD.ExcessivePublicCount')
+public without sharing class QuotingCredsController {
+    @AuraEnabled
+    public static List<QuotingCredsResponse> createQuotingCredential(String credsRequest) {
+        List<QuotingCredsResponse> responseList = new List<QuotingCredsResponse>();
+        try {
+            if (String.isBlank(credsRequest)) {
+                return null;
+            }
+
+            // Grab the current User for UserId and to query out user details
+            String userId = UserInfo.getUserId();
+            User agentUser = UserHelper.getUserById(userId);
+            String providerId,
+                username,
+                password,
+                agentProducerCode;
+            
+            Set<String> productCodes = new Set<String>{
+              	'HOME',
+                'AUTO'
+            };
+
+            Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(credsRequest, Map<String, String>.class);
+            if (credentialMappings.containsKey('providerId')) {
+                providerId = credentialMappings.get('providerId');
+            }
+            if (credentialMappings.containsKey('username')) {
+                username = credentialMappings.get('username');
+            }
+            if (credentialMappings.containsKey('password')) {
+                password = credentialMappings.get('password');
+            }
+            if (credentialMappings.containsKey('agentProducerCode')) {
+                agentProducerCode = credentialMappings.get('agentProducerCode');
+            }
+            
+            List<Product2> productList = [SELECT ProductCode FROM Product2 WHERE ProductCode IN: productCodes];
+            
+            for(Product2 product : productList){
+        		QuotingCredsResponse response;
+            	QuotingCredsRequest request = new QuotingCredsRequest();
+            	request.uid = agentUser.Id;
+                QuotingCredsRequest.QuotingCredential quotingCredential = new QuotingCredsRequest.QuotingCredential();
+                quotingCredential.product = product.ProductCode;
+                quotingCredential.carrierCode = providerId;
+                quotingCredential.username = username;
+                quotingCredential.agentProducerCode = agentProducerCode;
+                quotingCredential.password = QuotingCredsHelper.encryptAndEncodePassword(password);
+                request.agentCredentialDetailList.add(quotingCredential);
+    
+                response = QuotingCredsService.makeQuoteCredsPOSTCall(request);
+                responseList.add(response);
+            }
+        } catch (DMLException ex) {
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return responseList;
+    }
+
+    @AuraEnabled
+    public static List<QuotingCredsResponse> editQuotingCredential(String editRequest) {
+        List<QuotingCredsResponse> responseList = new List<QuotingCredsResponse>();
+        try {
+            if (String.isBlank(editRequest)) {
+                return null;
+            }
+            // Take the edit request, query out Quoting Credential by Id
+            // Create the request and make the callout
+            String userId = UserInfo.getUserId();
+            User agentUser = UserHelper.getUserById(userId);
+            String providerId,
+                username,
+                password,
+                agentProducerCode;
+
+            Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(editRequest, Map<String, String>.class);
+            
+            if (credentialMappings.containsKey('providerId')) {
+                providerId = credentialMappings.get('providerId');
+            }
+            if (credentialMappings.containsKey('username')) {
+                username = credentialMappings.get('username');
+            }
+            if (credentialMappings.containsKey('password')) {
+                password = credentialMappings.get('password');
+            }
+            if (credentialMappings.containsKey('agentProducerCode')) {
+                agentProducerCode = credentialMappings.get('agentProducerCode');
+            }
+            
+            
+            List<QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingUpdated = getAllQuotingCredBasedOnUserIdAndCarrierCode(userId,providerId);
+            
+            
+            for(QuotingCredsResponse.QuotingCredential quotingCred : quotingCredentialsBeingUpdated){
+                // Now to create the request wrapper to make the callout
+                QuotingCredsRequest request = new QuotingCredsRequest();
+                request.uid = agentUser.Id;
+    
+                QuotingCredsRequest.QuotingCredential quotingCredential = new QuotingCredsRequest.QuotingCredential();
+                quotingCredential.product = quotingCred.product;
+                quotingCredential.carrierCode = quotingCred.carrierCode;
+                quotingCredential.agentProducerCode = agentProducerCode;
+                quotingCredential.username = username;
+                quotingCredential.password = QuotingCredsHelper.encryptAndEncodePassword(password);
+                
+                request.agentCredentialDetailList.add(quotingCredential);
+                // Create the request and make the callout
+                QuotingCredsResponse response = QuotingCredsService.makeQuoteCredsPUTCall(request);
+                responseList.add(response);
+            }
+        } catch (Exception ex) {
+            System.debug('the exception is : ' + ex.getMessage());
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return responseList;
+    }
+
+    @AuraEnabled
+    public static List<String> deleteQuotingCredential(String providerId) {
+        List<String> deleteResponses;
+        try {
+            if (String.isBlank(providerId)) {
+                return null;
+            }
+            
+            String userId = UserInfo.getUserId();
+            List<QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingDeleted = getAllQuotingCredBasedOnUserIdAndCarrierCode(userId,providerId);
+            deleteResponses = new List<String>();            
+            if (quotingCredentialsBeingDeleted.size() > 0) {
+                for(QuotingCredsResponse.QuotingCredential quotingCredToDelete : quotingCredentialsBeingDeleted){
+                    String deleteResponse = QuotingCredsService.makeQuoteCredsDELETECall(userId,quotingCredToDelete.id);
+                    deleteResponses.add(deleteResponse);
+                }
+            }
+            
+        } catch (Exception ex) {
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return deleteResponses;
+    }
+    
+    @AuraEnabled
+    public static List<CarrierCredentialsWrapper> getCarriersListForCredentials(){
+        return getCarriersListForCredentialsByCarrierName(null);
+    }
+    
+    @AuraEnabled
+    public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName){
+        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
+        try{
+            List<LOBCarrier>  availableCarriers = ProviderSelector.getAllAvailableCarriersForCarrierCredentialManagement();
+            availableCarriers.sort();
+            
+            QuotingCredsResponse allTheResponseForUserId = QuotingCredsService.getAllQuotingCredForUserGETCall(UserInfo.getUserId());
+            
+            //Metadata that holds the carrier code and label for sub code.
+            Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
+            
+            Set<String> createdCarrierCodes = new Set<String>();
+            for(QuotingCredsResponse.QuotingCredential quotingCredential : allTheResponseForUserId.quotingCredentials){
+                createdCarrierCodes.add(quotingCredential.carrierCode);
+            }
+            
+            
+            for(LOBCarrier lobCarrier : availableCarriers){
+                    CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
+                    wrapper.id = lobCarrier.carrierCode;
+                    wrapper.imageurl = lobCarrier.carrierLogo;
+                    wrapper.carriername = lobCarrier.carrierName;
+                    wrapper.carriercode = lobCarrier.carrierCode;
+                    wrapper.setlogin = createdCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
+                    if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)){
+                        wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
+                    }
+                    carriersWrapper.add(wrapper);
+            }
+        }
+        catch(Exception ex){
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return carriersWrapper;
+    }
+
+    @AuraEnabled(cacheable=false)
+    public static Map<String, String> getCarriersCredentialByProviderId(String providerId){
+        Map<String, String> resultMap = new Map<String, String>();
+        try{
+            Id userId = UserInfo.getUserId();	
+            QuotingCredsResponse response = QuotingCredsService.makeGetSpecificCredsGETCall(userId, providerId);
+            Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(response));
+            List<Object> quotingCredentials = (List<Object>) responseMap.get('quotingCredentials');
+            Map<String, Object> quotingCredentialsMap = (Map<String, Object>) quotingCredentials[0];
+            resultMap.put('username', (String) quotingCredentialsMap.get('username'));
+            resultMap.put('agentProducerCode', (String) quotingCredentialsMap.get('agentProducerCode'));
+        }
+        catch(Exception ex){
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return resultMap;
+    }
+    
+    public static List<QuotingCredsResponse.QuotingCredential> getAllQuotingCredBasedOnUserIdAndCarrierCode(String userId, String carrierCode) {
+        QuotingCredsResponse allCredentialsForTheUser = QuotingCredsService.getAllQuotingCredForUserGETCall(userId);
+        
+            List<QuotingCredsResponse.QuotingCredential> filteredQuotingCredentialsBasedOnCarrierCode = new List<QuotingCredsResponse.QuotingCredential>();
+            //Filtering based on the providerId which is the carrierCode
+            for(QuotingCredsResponse.QuotingCredential qCred: allCredentialsForTheUser.quotingCredentials){
+                if(qCred.carrierCode == carrierCode){
+                    filteredQuotingCredentialsBasedOnCarrierCode.add(qCred);
+                }
+            }
+        return filteredQuotingCredentialsBasedOnCarrierCode;
+    }
+
+    public class QuotingCredentialWrapper {
+        @AuraEnabled public String id { get; set; }
+        @AuraEnabled public String lob { get; set; }
+        @AuraEnabled public String carrierName { get; set; }
+        @AuraEnabled public String externalId { get; set; }
+    }
+    
+    public class CarrierCredentialsWrapper {
+        @AuraEnabled public String id {get; set;}
+        @AuraEnabled public String imageurl {get; set;}
+        @AuraEnabled public String carriername {get; set;}
+        @AuraEnabled public Boolean setlogin {get; set;}
+        @AuraEnabled public String carriercode {get; set;}
+        @AuraEnabled public String subCodeLabel {get; set;}
+    }
+}
