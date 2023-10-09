@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Roof_Material_Type__c</fullName>
+    <description>Roof Material Type</description>
+    <externalId>false</externalId>
+    <label>Roof Material Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>ALUMINUM</fullName>
+                <default>false</default>
+                <label>Aluminum</label>
+            </value>
+            <value>
+                <fullName>ARCHITECTURAL_SHINGLES</fullName>
+                <default>false</default>
+                <label>Architectural Shingles</label>
+            </value>
+            <value>
+                <fullName>ASBESTOS</fullName>
+                <default>false</default>
+                <label>Asbestos</label>
+            </value>
+            <value>
+                <fullName>ASPHALT</fullName>
+                <default>false</default>
+                <label>Asphalt</label>
+            </value>
+            <value>
+                <fullName>CEDARSHAKE</fullName>
+                <default>false</default>
+                <label>Cedar Shake</label>
+            </value>
+            <value>
+                <fullName>CEDARSHINGLE</fullName>
+                <default>false</default>
+                <label>Cedar Shingle</label>
+            </value>
+            <value>
+                <fullName>COMPOSITESHINGLE</fullName>
+                <default>false</default>
+                <label>Composite Shingles</label>
+            </value>
+            <value>
+                <fullName>CONCRETE</fullName>
+                <default>false</default>
+                <label>Concrete</label>
+            </value>
+            <value>
+                <fullName>CONCRETETILE</fullName>
+                <default>false</default>
+                <label>Concrete tile</label>
+            </value>
+            <value>
+                <fullName>COPPER</fullName>
+                <default>false</default>
+                <label>Copper(flat)</label>
+            </value>
+            <value>
+                <fullName>COPPER_PITCHED</fullName>
+                <default>false</default>
+                <label>Copper(pitched)</label>
+            </value>
+            <value>
+                <fullName>STEEL_FLAT</fullName>
+                <default>false</default>
+                <label>Corrugated Steel(flat)</label>
+            </value>
+            <value>
+                <fullName>STEEL_PITCHED</fullName>
+                <default>false</default>
+                <label>Corrugated Steel(pitched)</label>
+            </value>
+            <value>
+                <fullName>FIBERGLASS</fullName>
+                <default>false</default>
+                <label>Fiber Glass</label>
+            </value>
+            <value>
+                <fullName>FOAM</fullName>
+                <default>false</default>
+                <label>Foam</label>
+            </value>
+            <value>
+                <fullName>GRAVEL</fullName>
+                <default>false</default>
+                <label>Gravel</label>
+            </value>
+            <value>
+                <fullName>METALINSERT</fullName>
+                <default>false</default>
+                <label>Metal(flat)</label>
+            </value>
+            <value>
+                <fullName>METALINSERT_PITCHED</fullName>
+                <default>false</default>
+                <label>Metal(pitched)</label>
+            </value>
+            <value>
+                <fullName>MINERAL_FIBER_SHAKE</fullName>
+                <default>false</default>
+                <label>Mineral Fiber Shake</label>
+            </value>
+            <value>
+                <fullName>OTHER</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>PLASTIC</fullName>
+                <default>false</default>
+                <label>Plastic(flat)</label>
+            </value>
+            <value>
+                <fullName>PLASTIC_PITCHED</fullName>
+                <default>false</default>
+                <label>Plastic(pitched)</label>
+            </value>
+            <value>
+                <fullName>PLYWOOD</fullName>
+                <default>false</default>
+                <label>Plywood</label>
+            </value>
+            <value>
+                <fullName>PORCELAINSTEEL</fullName>
+                <default>false</default>
+                <label>Porcelain Steel</label>
+            </value>
+            <value>
+                <fullName>RECYCLED</fullName>
+                <default>false</default>
+                <label>Recycled</label>
+            </value>
+            <value>
+                <fullName>REINFORCEDCONCRETE</fullName>
+                <default>false</default>
+                <label>Reinforced Concrete</label>
+            </value>
+            <value>
+                <fullName>ROCK</fullName>
+                <default>false</default>
+                <label>Rock</label>
+            </value>
+            <value>
+                <fullName>ROLLROOFING</fullName>
+                <default>false</default>
+                <label>Rolled Paper(flat)</label>
+            </value>
+            <value>
+                <fullName>ROLLROOFING_PITCHED</fullName>
+                <default>false</default>
+                <label>Rolled Paper(pitched)</label>
+            </value>
+            <value>
+                <fullName>RUBBER</fullName>
+                <default>false</default>
+                <label>Rubber Flat</label>
+            </value>
+            <value>
+                <fullName>RUBBER_PITCHED</fullName>
+                <default>false</default>
+                <label>Rubber(pitched)</label>
+            </value>
+            <value>
+                <fullName>SINGLEPLYMEMBRANE</fullName>
+                <default>false</default>
+                <label>Single Ply Membrane Systems</label>
+            </value>
+            <value>
+                <fullName>SLATE</fullName>
+                <default>false</default>
+                <label>Slate</label>
+            </value>
+            <value>
+                <fullName>SOLAR</fullName>
+                <default>false</default>
+                <label>Solar</label>
+            </value>
+            <value>
+                <fullName>SPANISHTILE</fullName>
+                <default>false</default>
+                <label>Spanish Tile</label>
+            </value>
+            <value>
+                <fullName>STEEL</fullName>
+                <default>false</default>
+                <label>Steel</label>
+            </value>
+            <value>
+                <fullName>TAR</fullName>
+                <default>false</default>
+                <label>Tar</label>
+            </value>
+            <value>
+                <fullName>TARANDGRAVEL</fullName>
+                <default>false</default>
+                <label>Tar or gravel</label>
+            </value>
+            <value>
+                <fullName>THATCH</fullName>
+                <default>false</default>
+                <label>Thatch</label>
+            </value>
+            <value>
+                <fullName>TILE</fullName>
+                <default>false</default>
+                <label>Tile(clay)</label>
+            </value>
+            <value>
+                <fullName>TIN</fullName>
+                <default>false</default>
+                <label>Tin(flat)</label>
+            </value>
+            <value>
+                <fullName>TIN_PITCHED</fullName>
+                <default>false</default>
+                <label>Tin(pitched)</label>
+            </value>
+            <value>
+                <fullName>WOODSHINGLE_FIBERGLASS</fullName>
+                <default>false</default>
+                <label>Wood Fiberglass Shingles</label>
+            </value>
+            <value>
+                <fullName>WOODSHAKE</fullName>
+                <default>false</default>
+                <label>Woodshake</label>
+            </value>
+            <value>
+                <fullName>WOODSHINGLE</fullName>
+                <default>false</default>
+                <label>Wood Shingle</label>
+            </value>
+            <value>
+                <fullName>NA</fullName>
+                <default>false</default>
+                <label>N/A</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

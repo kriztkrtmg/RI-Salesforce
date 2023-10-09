@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>isFormParent__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates if this is a parent question that should have nested form questions inside.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Is Form Parent</label>
+    <type>Checkbox</type>
+</CustomField>

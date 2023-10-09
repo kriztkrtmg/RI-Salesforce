@@ -86,17 +86,10 @@
             or null. Please verify.</value>
     </labels>
     <labels>
-        <fullName>Renegade_Password</fullName>
+        <fullName>Renegade_Cache_Name</fullName>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>Renegade_Password</shortDescription>
-        <value>IXl5e1deSjdrVUY4RndYOTNzdCs=</value>
-    </labels>
-    <labels>
-        <fullName>Renegade_Username</fullName>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Renegade_Username</shortDescription>
-        <value>dWF0LnNmLnVzZXI=</value>
+        <shortDescription>Renegade Cache Name</shortDescription>
+        <value>local.partition1.rnqTokenCache</value>
     </labels>
 </CustomLabels>

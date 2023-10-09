@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Number_of_Stories__c</fullName>
+    <description>Number of Stories</description>
+    <externalId>false</externalId>
+    <label>Number of Stories</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>ONESTORY</fullName>
+                <default>false</default>
+                <label>1 Story</label>
+            </value>
+            <value>
+                <fullName>ONEANDHALFSTORY</fullName>
+                <default>false</default>
+                <label>1 1/2 Stories</label>
+            </value>
+            <value>
+                <fullName>TWOSTORY</fullName>
+                <default>false</default>
+                <label>2 Stories</label>
+            </value>
+            <value>
+                <fullName>TWOANDHALFSTORY</fullName>
+                <default>false</default>
+                <label>2 1/2 Stories</label>
+            </value>
+            <value>
+                <fullName>THREESTORY</fullName>
+                <default>false</default>
+                <label>3 Stories</label>
+            </value>
+            <value>
+                <fullName>FOURORMORESTORY</fullName>
+                <default>false</default>
+                <label>4+ Stories</label>
+            </value>
+            <value>
+                <fullName>BILEVEL</fullName>
+                <default>false</default>
+                <label>Bi-Level</label>
+            </value>
+            <value>
+                <fullName>TRILEVEL</fullName>
+                <default>false</default>
+                <label>Tri -Level</label>
+            </value>
+            <value>
+                <fullName>SPLITLEVEL</fullName>
+                <default>false</default>
+                <label>Split Level</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

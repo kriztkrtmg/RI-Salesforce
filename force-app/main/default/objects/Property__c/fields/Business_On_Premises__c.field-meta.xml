@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Business_On_Premises__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>A flag indicating if there a business or daycare on the premises</description>
+    <externalId>false</externalId>
+    <inlineHelpText>A flag indicating if there a business or daycare on the premises</inlineHelpText>
+    <label>Business On Premises</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
