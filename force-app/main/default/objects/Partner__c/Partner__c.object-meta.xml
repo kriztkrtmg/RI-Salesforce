@@ -155,13 +155,13 @@
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <externalSharingModel>Private</externalSharingModel>
-    <label>Partner</label>
+    <label>My Partner</label>
     <nameField>
         <label>Partner Name</label>
         <trackHistory>false</trackHistory>
         <type>Text</type>
     </nameField>
-    <pluralLabel>Partners</pluralLabel>
+    <pluralLabel>My Partners</pluralLabel>
     <searchLayouts>
         <searchResultsAdditionalFields>Company__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Partner_Type__c</searchResultsAdditionalFields>
