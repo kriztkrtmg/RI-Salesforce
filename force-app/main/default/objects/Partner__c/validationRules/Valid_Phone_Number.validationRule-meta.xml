@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Valid_Phone_Number</fullName>
+    <active>true</active>
+    <description>This is to ensure a valid phone is provided for partner.</description>
+    <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
+     OR(
+    LEN(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Phone__c, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;)) != 10,
+    NOT(REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Phone__c, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;), &quot;^[0-9]+$&quot;))
+),
+
+     NOT(ISBLANK(Phone__c))
+)</errorConditionFormula>
+    <errorDisplayField>Phone__c</errorDisplayField>
+    <errorMessage>Please enter a valid ten-digit Phone Number</errorMessage>
+</ValidationRule>
