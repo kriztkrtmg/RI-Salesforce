@@ -48,9 +48,9 @@ pipelines:
               # JWT Authentication to QA Environment
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
               # Create package version
-              - packageResult=$(sfdx force:package:version:create -p 0HoHn0000008OJXKA2 -k Renegade1234 -e QA -w 60 -v DevHub -c --json --definitionfile config/project-scratch-def.json)
-              - packageID=$(echo $packageResult | jq -r '.result.SubscriberPackageVersionId')
-              - echo $packageID
+              - sfdx force:package:version:create -p 0HoHn0000008OJXKA2 -k Renegade1234 -e QA -w 60 -v DevHub -c --json --definitionfile config/project-scratch-def.json
+              #- packageID=$(echo $packageResult | jq -r '.result.SubscriberPackageVersionId')
+              #- echo $packageID
               # Install the package in QA environment
-              - sfdx force:package:install --package $packageID -u QA -k Renegade1234 -w 45 --publishwait 5 -r
+              #- sfdx force:package:install --package $packageID -u QA -k Renegade1234 -w 45 --publishwait 5 -r
 
