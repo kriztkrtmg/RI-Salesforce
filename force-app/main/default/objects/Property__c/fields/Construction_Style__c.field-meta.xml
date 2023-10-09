@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Construction_Style__c</fullName>
+    <description>Construction Style</description>
+    <externalId>false</externalId>
+    <label>Construction Style</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>BACKSPLIT</fullName>
+                <default>false</default>
+                <label>Backsplit</label>
+            </value>
+            <value>
+                <fullName>BILEVEL</fullName>
+                <default>false</default>
+                <label>Bi-Level</label>
+            </value>
+            <value>
+                <fullName>BILEVELROWCENTER</fullName>
+                <default>false</default>
+                <label>Bi-Level/Row Center</label>
+            </value>
+            <value>
+                <fullName>BILEVELROWEND</fullName>
+                <default>false</default>
+                <label>Bi-Level/Row End</label>
+            </value>
+            <value>
+                <fullName>BUNGALOW</fullName>
+                <default>false</default>
+                <label>Bungalow</label>
+            </value>
+            <value>
+                <fullName>CAPECOD</fullName>
+                <default>false</default>
+                <label>Cape Cod</label>
+            </value>
+            <value>
+                <fullName>COLONIAL</fullName>
+                <default>false</default>
+                <label>Colonial</label>
+            </value>
+            <value>
+                <fullName>CONTEMPORARY</fullName>
+                <default>false</default>
+                <label>Contemporary</label>
+            </value>
+            <value>
+                <fullName>COOP</fullName>
+                <default>false</default>
+                <label>Co-Op</label>
+            </value>
+            <value>
+                <fullName>COTTAGE</fullName>
+                <default>false</default>
+                <label>Cottage</label>
+            </value>
+            <value>
+                <fullName>FEDERALCOLONIAL</fullName>
+                <default>false</default>
+                <label>Federal Colonial</label>
+            </value>
+            <value>
+                <fullName>MEDITERRANEAN</fullName>
+                <default>false</default>
+                <label>Mediterranean</label>
+            </value>
+            <value>
+                <fullName>ORNATEVICTORIAN</fullName>
+                <default>false</default>
+                <label>Ornate Victorian</label>
+            </value>
+            <value>
+                <fullName>QUEENANNE</fullName>
+                <default>false</default>
+                <label>Queen Anne</label>
+            </value>
+            <value>
+                <fullName>RAISEDRANCH</fullName>
+                <default>false</default>
+                <label>Raised Ranch</label>
+            </value>
+            <value>
+                <fullName>RAMBLER</fullName>
+                <default>false</default>
+                <label>Rambler</label>
+            </value>
+            <value>
+                <fullName>ROWHOUSE</fullName>
+                <default>false</default>
+                <label>Rowhouse</label>
+            </value>
+            <value>
+                <fullName>ROWHOUSECENTER</fullName>
+                <default>false</default>
+                <label>Rowhouse Center</label>
+            </value>
+            <value>
+                <fullName>ROWHOUSEEND</fullName>
+                <default>false</default>
+                <label>Rowhouse End</label>
+            </value>
+            <value>
+                <fullName>SOUTHWESTADOBE</fullName>
+                <default>false</default>
+                <label>Southwest Adobe</label>
+            </value>
+            <value>
+                <fullName>SPLITFOYER</fullName>
+                <default>false</default>
+                <label>Split Foyer</label>
+            </value>
+            <value>
+                <fullName>SPLITLEVEL</fullName>
+                <default>false</default>
+                <label>Split Level</label>
+            </value>
+            <value>
+                <fullName>SUBSTANDARD</fullName>
+                <default>false</default>
+                <label>Substandard</label>
+            </value>
+            <value>
+                <fullName>TOWNHOUSECENTER</fullName>
+                <default>false</default>
+                <label>Townhouse Center</label>
+            </value>
+            <value>
+                <fullName>TOWNHOUSEEND</fullName>
+                <default>false</default>
+                <label>Townhouse End</label>
+            </value>
+            <value>
+                <fullName>TRILEVEL</fullName>
+                <default>false</default>
+                <label>Tri-Level</label>
+            </value>
+            <value>
+                <fullName>TRILEVELCENTER</fullName>
+                <default>false</default>
+                <label>Tri-Level Center</label>
+            </value>
+            <value>
+                <fullName>VICTORIAN</fullName>
+                <default>false</default>
+                <label>Victorian</label>
+            </value>
+            <value>
+                <fullName>CONDO</fullName>
+                <default>false</default>
+                <label>Condo</label>
+            </value>
+            <value>
+                <fullName>DWELLING</fullName>
+                <default>false</default>
+                <label>Dwelling</label>
+            </value>
+            <value>
+                <fullName>TOWNHOUSE</fullName>
+                <default>false</default>
+                <label>Townhouse</label>
+            </value>
+            <value>
+                <fullName>RANCH</fullName>
+                <default>false</default>
+                <label>Ranch</label>
+            </value>
+            <value>
+                <fullName>APARTMENT</fullName>
+                <default>false</default>
+                <label>Apartment</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Vehicle_Usage_Code__c</fullName>
+    <externalId>false</externalId>
+    <label>Vehicle Usage Code</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>BUSINESS</fullName>
+                <default>false</default>
+                <label>Business</label>
+            </value>
+            <value>
+                <fullName>COMMUTE</fullName>
+                <default>false</default>
+                <label>Commute</label>
+            </value>
+            <value>
+                <fullName>PLEASURE</fullName>
+                <default>false</default>
+                <label>Pleasure</label>
+            </value>
+            <value>
+                <fullName>ARTISAN</fullName>
+                <default>false</default>
+                <label>Artisan</label>
+            </value>
+            <value>
+                <fullName>FARM</fullName>
+                <default>false</default>
+                <label>Farm</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

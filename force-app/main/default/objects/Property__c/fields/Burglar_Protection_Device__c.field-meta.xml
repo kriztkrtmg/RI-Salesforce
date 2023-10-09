@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Burglar_Protection_Device__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Burglar Protection Device</description>
+    <externalId>false</externalId>
+    <label>Burglar Protection Device</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Auto</fullName>
+    <columns>MasterLabel</columns>
+    <columns>Question_Id__c</columns>
+    <columns>sObject_Source__c</columns>
+    <columns>SF_Field__c</columns>
+    <columns>Secondary_sObject_Source__c</columns>
+    <columns>Secondary_SF_Field__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Quote_Type__c</field>
+        <operation>equals</operation>
+        <value>AUTO</value>
+    </filters>
+    <label>Auto</label>
+</ListView>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dwell_Use__c</fullName>
+    <description>Dwelling Use</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Dwelling Use</inlineHelpText>
+    <label>Dwell Use</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>OWNERPRIMARY</fullName>
+                <default>false</default>
+                <label>Primary Home</label>
+            </value>
+            <value>
+                <fullName>OWNERSECONDARY</fullName>
+                <default>false</default>
+                <label>Secondary Home</label>
+            </value>
+            <value>
+                <fullName>RENTEDTOOTHERS</fullName>
+                <default>false</default>
+                <label>Rented To Others</label>
+            </value>
+            <value>
+                <fullName>VACANT</fullName>
+                <default>false</default>
+                <label>Vacant</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
