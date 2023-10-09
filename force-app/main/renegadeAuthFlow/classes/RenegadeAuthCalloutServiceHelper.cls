@@ -17,8 +17,9 @@ public class RenegadeAuthCalloutServiceHelper {
     }
 
     private static String generateAuthPayload() {
-        String username = EncodingUtil.base64Decode(System.Label.Renegade_Username).toString();
-        String password = EncodingUtil.base64Decode(System.Label.Renegade_Password).toString();
+        Renegade_Creds__c settings = Renegade_Creds__c.getOrgDefaults();
+        String username = settings.User_Name__c;
+        String password = settings.Password__c;
         String payload = 'grant_type=password' +
             '&username=' + EncodingUtil.urlEncode(username, 'UTF-8') +
             '&password=' + EncodingUtil.urlEncode(password, 'UTF-8') +
