@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Foundation_Type__c</fullName>
+    <description>Foundation Type</description>
+    <externalId>false</externalId>
+    <label>Foundation Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>BASEMENT</fullName>
+                <default>false</default>
+                <label>Basement</label>
+            </value>
+            <value>
+                <fullName>BASEMENTFINISHED</fullName>
+                <default>false</default>
+                <label>Basement-Finished</label>
+            </value>
+            <value>
+                <fullName>BASEMENTPARTIALLYFINISHED</fullName>
+                <default>false</default>
+                <label>Basement-Partially Finished</label>
+            </value>
+            <value>
+                <fullName>BASEMENTUNFINISHED</fullName>
+                <default>false</default>
+                <label>Basement-Unfinished</label>
+            </value>
+            <value>
+                <fullName>BASEMENTWALKOUT</fullName>
+                <default>false</default>
+                <label>Basement- Walkout</label>
+            </value>
+            <value>
+                <fullName>CLOSED</fullName>
+                <default>false</default>
+                <label>Closed</label>
+            </value>
+            <value>
+                <fullName>COLUMNS</fullName>
+                <default>false</default>
+                <label>Columns</label>
+            </value>
+            <value>
+                <fullName>SLAB_CONCRETE</fullName>
+                <default>false</default>
+                <label>Concrete Slab</label>
+            </value>
+            <value>
+                <fullName>PILES_CONCRETE</fullName>
+                <default>false</default>
+                <label>Concrete Stilts/Pilings</label>
+            </value>
+            <value>
+                <fullName>CONTINUOUSMASONRY</fullName>
+                <default>false</default>
+                <label>Continuous Masonry</label>
+            </value>
+            <value>
+                <fullName>CRAWLSPACE</fullName>
+                <default>false</default>
+                <label>Crawlspace</label>
+            </value>
+            <value>
+                <fullName>CRAWLSPACE_ENCLOSED_PIERS_UPTO_6</fullName>
+                <default>false</default>
+                <label>Crawlspace/Enclosed Piers up to 6 feet elevations</label>
+            </value>
+            <value>
+                <fullName>CRAWLSPACE_ENCLOSED</fullName>
+                <default>false</default>
+                <label>Crawl Space - Enclosed</label>
+            </value>
+            <value>
+                <fullName>CRAWLSPACE_OPEN</fullName>
+                <default>false</default>
+                <label>Crawl Space - Open</label>
+            </value>
+            <value>
+                <fullName>DAYLIGHT_BASEMENTFINISHED</fullName>
+                <default>false</default>
+                <label>Daylight Basement - Finished</label>
+            </value>
+            <value>
+                <fullName>DAYLIGHT_BASEMENTPARTIALLYFINISHED</fullName>
+                <default>false</default>
+                <label>Daylight Basement - Partially Finished</label>
+            </value>
+            <value>
+                <fullName>DAYLIGHT_BASEMENTUNFINISHED</fullName>
+                <default>false</default>
+                <label>Daylight Basement - Unfinished</label>
+            </value>
+            <value>
+                <fullName>PILES_DEEP</fullName>
+                <default>false</default>
+                <label>Deep Pilings</label>
+            </value>
+            <value>
+                <fullName>HILLSIDEFOUNDATION</fullName>
+                <default>false</default>
+                <label>Hillside Foundation</label>
+            </value>
+            <value>
+                <fullName>NONE</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+            <value>
+                <fullName>OPEN</fullName>
+                <default>false</default>
+                <label>Open</label>
+            </value>
+            <value>
+                <fullName>OPEN_ENCLOSED_WITH_LATTICE</fullName>
+                <default>false</default>
+                <label>Open-Enclosed with Lattice</label>
+            </value>
+            <value>
+                <fullName>OPEN_PIERS_UPTO_6</fullName>
+                <default>false</default>
+                <label>Open Foundations/Open Piers up to 6 feet elevations</label>
+            </value>
+            <value>
+                <fullName>OPEN_PIERS</fullName>
+                <default>false</default>
+                <label>Open Piers</label>
+            </value>
+            <value>
+                <fullName>OTHER</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>PARALLELSHEARWALLS</fullName>
+                <default>false</default>
+                <label>Parallel Shear Walls</label>
+            </value>
+            <value>
+                <fullName>PIERS</fullName>
+                <default>false</default>
+                <label>Piers</label>
+            </value>
+            <value>
+                <fullName>PILES</fullName>
+                <default>false</default>
+                <label>Piles</label>
+            </value>
+            <value>
+                <fullName>PILES_STILTS</fullName>
+                <default>false</default>
+                <label>Pilings/Stilts</label>
+            </value>
+            <value>
+                <fullName>PILES_MASONRY</fullName>
+                <default>false</default>
+                <label>Pilings/Stilts of Reinforced Masonry Construction</label>
+            </value>
+            <value>
+                <fullName>PILES_OTHER</fullName>
+                <default>false</default>
+                <label>Pilings-Other</label>
+            </value>
+            <value>
+                <fullName>PILES_WOOD</fullName>
+                <default>false</default>
+                <label>Pilings-Wood</label>
+            </value>
+            <value>
+                <fullName>POSTANDPIER</fullName>
+                <default>false</default>
+                <label>Post and Pier</label>
+            </value>
+            <value>
+                <fullName>POSTS</fullName>
+                <default>false</default>
+                <label>Posts</label>
+            </value>
+            <value>
+                <fullName>RAISED</fullName>
+                <default>false</default>
+                <label>Raised</label>
+            </value>
+            <value>
+                <fullName>OTHER_SHALLOW_BASEMENT</fullName>
+                <default>false</default>
+                <label>Shallow Basement</label>
+            </value>
+            <value>
+                <fullName>SLAB</fullName>
+                <default>false</default>
+                <label>Slab</label>
+            </value>
+            <value>
+                <fullName>SLABONGRADE</fullName>
+                <default>false</default>
+                <label>Slab on Grade</label>
+            </value>
+            <value>
+                <fullName>SOLIDPERIMETERWALLS</fullName>
+                <default>false</default>
+                <label>Solid Perimeter Walls</label>
+            </value>
+            <value>
+                <fullName>PILES_ELEVATION</fullName>
+                <default>false</default>
+                <label>Stilts/Pilings 8 feet to 10 feet elevations</label>
+            </value>
+            <value>
+                <fullName>PILES_STILTS_OTHER</fullName>
+                <default>false</default>
+                <label>Stilts/Pilings other</label>
+            </value>
+            <value>
+                <fullName>OTHER_STILTS_WITH_SWEEP_AWAY_WALLS</fullName>
+                <default>false</default>
+                <label>Stilts with Sweep Away Walls</label>
+            </value>
+            <value>
+                <fullName>SUBGRADECRAWLSPACE</fullName>
+                <default>false</default>
+                <label>Subgrade Crawl Space</label>
+            </value>
+            <value>
+                <fullName>PILES_WOOD_STILTS</fullName>
+                <default>false</default>
+                <label>Wood Stilts/Pilings</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

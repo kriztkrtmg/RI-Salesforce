@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Secondary_Heat_Source_Code__c</fullName>
+    <description>A code indicating the primary type of fuel used for heating purposes.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>A code indicating the primary type of fuel used for heating purposes.</inlineHelpText>
+    <label>Secondary Heat Source Code</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>COAL_NON_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Coal Non-Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>COAL_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Coal Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>ELECTRIC_PORTABLE_HEATER</fullName>
+                <default>false</default>
+                <label>Electric Portable Heater</label>
+            </value>
+            <value>
+                <fullName>ELECTRIC</fullName>
+                <default>false</default>
+                <label>Electric</label>
+            </value>
+            <value>
+                <fullName>KEROSENE_PORTABLE_HEATER</fullName>
+                <default>false</default>
+                <label>Kerosene Portable Heater</label>
+            </value>
+            <value>
+                <fullName>KEROSENE</fullName>
+                <default>false</default>
+                <label>Kerosene</label>
+            </value>
+            <value>
+                <fullName>LIQUID_PROPANE_PORTABLE_HEATER</fullName>
+                <default>false</default>
+                <label>Liquid Propane Portable Heater</label>
+            </value>
+            <value>
+                <fullName>LIQUID_PROPANE</fullName>
+                <default>false</default>
+                <label>Liquid Propane</label>
+            </value>
+            <value>
+                <fullName>NATURAL_GAS</fullName>
+                <default>false</default>
+                <label>Natural Gas</label>
+            </value>
+            <value>
+                <fullName>OIL</fullName>
+                <default>false</default>
+                <label>Oil</label>
+            </value>
+            <value>
+                <fullName>OTHER</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>SOLAR_NON_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Solar Non-Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>SOLAR_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Solar Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>WOOD_NON_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Wood Non-Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>WOOD_PROFESSIONALLY_INSTALLED</fullName>
+                <default>false</default>
+                <label>Wood Professionally Installed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

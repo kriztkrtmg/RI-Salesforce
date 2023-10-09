@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Construction_Type__c</fullName>
+    <description>A code identifying the type of construction of the item.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>A code identifying the type of construction of the item.</inlineHelpText>
+    <label>Construction Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>BRICK</fullName>
+                <default>false</default>
+                <label>Brick</label>
+            </value>
+            <value>
+                <fullName>BRICKVENEER</fullName>
+                <default>false</default>
+                <label>Brick Veneer</label>
+            </value>
+            <value>
+                <fullName>FIRERESISTANT</fullName>
+                <default>false</default>
+                <label>Fire Resistant</label>
+            </value>
+            <value>
+                <fullName>FRAME</fullName>
+                <default>false</default>
+                <label>Frame</label>
+            </value>
+            <value>
+                <fullName>STUCCO</fullName>
+                <default>false</default>
+                <label>Stucco</label>
+            </value>
+            <value>
+                <fullName>ADOBE</fullName>
+                <default>false</default>
+                <label>Adobe</label>
+            </value>
+            <value>
+                <fullName>ALUMINUM/VINYL</fullName>
+                <default>false</default>
+                <label>Aluminum/Vinyl</label>
+            </value>
+            <value>
+                <fullName>BARNPLANK</fullName>
+                <default>false</default>
+                <label>Barn Plank</label>
+            </value>
+            <value>
+                <fullName>BRICKONBLOCK</fullName>
+                <default>false</default>
+                <label>Brick on Block</label>
+            </value>
+            <value>
+                <fullName>BRICKONBLOCK_CUSTON</fullName>
+                <default>false</default>
+                <label>Brick on Block, Custom</label>
+            </value>
+            <value>
+                <fullName>BRICKVENEER_CUSTOM</fullName>
+                <default>false</default>
+                <label>Brick Veneer, Custom</label>
+            </value>
+            <value>
+                <fullName>CEMENTFIBER_SHINGLES</fullName>
+                <default>false</default>
+                <label>Cement Fiber Shingles</label>
+            </value>
+            <value>
+                <fullName>CLAPBOARD</fullName>
+                <default>false</default>
+                <label>Clapboard</label>
+            </value>
+            <value>
+                <fullName>CONCRETE_DECORATIVE_BLOCK_PAINTED</fullName>
+                <default>false</default>
+                <label>Concrete Decorative Block, Painted</label>
+            </value>
+            <value>
+                <fullName>EIFS</fullName>
+                <default>false</default>
+                <label>Ext Insul and Finish Sys (EIFS)</label>
+            </value>
+            <value>
+                <fullName>LOGS</fullName>
+                <default>false</default>
+                <label>Logs</label>
+            </value>
+            <value>
+                <fullName>POURED_CONCRETE</fullName>
+                <default>false</default>
+                <label>Poured Concrete</label>
+            </value>
+            <value>
+                <fullName>SIDING_ALUMINUM</fullName>
+                <default>false</default>
+                <label>Siding, Aluminum</label>
+            </value>
+            <value>
+                <fullName>SIDING_HARDBOARD</fullName>
+                <default>false</default>
+                <label>Siding, Hardboard</label>
+            </value>
+            <value>
+                <fullName>SIDING_PLYWOOD</fullName>
+                <default>false</default>
+                <label>Siding, Plywood</label>
+            </value>
+            <value>
+                <fullName>SIDING_STEEL</fullName>
+                <default>false</default>
+                <label>Siding, Steel</label>
+            </value>
+            <value>
+                <fullName>SIDING_T111</fullName>
+                <default>false</default>
+                <label>Siding, T-111</label>
+            </value>
+            <value>
+                <fullName>SIDING_VINYL</fullName>
+                <default>false</default>
+                <label>Siding, Vinyl</label>
+            </value>
+            <value>
+                <fullName>SIDING_WOOD</fullName>
+                <default>false</default>
+                <label>Siding, Wood</label>
+            </value>
+            <value>
+                <fullName>SLUMP_BLOCK</fullName>
+                <default>false</default>
+                <label>Slump Block</label>
+            </value>
+            <value>
+                <fullName>SOLIDBRICK</fullName>
+                <default>false</default>
+                <label>Solid Brick</label>
+            </value>
+            <value>
+                <fullName>SOLIDBRICK_CUSTOM</fullName>
+                <default>false</default>
+                <label>Solid Brick, Custom</label>
+            </value>
+            <value>
+                <fullName>SOLID_BROWNSTONE</fullName>
+                <default>false</default>
+                <label>Solid Brownstone</label>
+            </value>
+            <value>
+                <fullName>SOLIDSTONE</fullName>
+                <default>false</default>
+                <label>Solid Stone</label>
+            </value>
+            <value>
+                <fullName>SOLIDSTONE_CUSTOM</fullName>
+                <default>false</default>
+                <label>Solid Stone, Custom</label>
+            </value>
+            <value>
+                <fullName>STONE_ON_BLOCK</fullName>
+                <default>false</default>
+                <label>Stone on Block</label>
+            </value>
+            <value>
+                <fullName>STONE_ON_BLOCK_CUSTOM_STONE</fullName>
+                <default>false</default>
+                <label>Stone on Block, Custom Stone</label>
+            </value>
+            <value>
+                <fullName>STONE_VENEER</fullName>
+                <default>false</default>
+                <label>Stone Veneer</label>
+            </value>
+            <value>
+                <fullName>STONE_VENEER_CUSTOM</fullName>
+                <default>false</default>
+                <label>Stone Veneer, Custom</label>
+            </value>
+            <value>
+                <fullName>STUCCO_ON_BLOCK</fullName>
+                <default>false</default>
+                <label>Stucco on Block</label>
+            </value>
+            <value>
+                <fullName>STUCCO_ON_FRAME</fullName>
+                <default>false</default>
+                <label>Stucco on Frame</label>
+            </value>
+            <value>
+                <fullName>VICTORIAN_SCALLOPED_SHAKES</fullName>
+                <default>false</default>
+                <label>Victorian Scalloped Shakes</label>
+            </value>
+            <value>
+                <fullName>WINDOW_WALL</fullName>
+                <default>false</default>
+                <label>Window Wall</label>
+            </value>
+            <value>
+                <fullName>WOOD_SHAKES</fullName>
+                <default>false</default>
+                <label>Wood Shakes</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

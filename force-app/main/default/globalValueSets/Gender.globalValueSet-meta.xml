@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>MALE</fullName>
+        <default>false</default>
+        <label>Male</label>
+    </customValue>
+    <customValue>
+        <fullName>FEMALE</fullName>
+        <default>false</default>
+        <label>Female</label>
+    </customValue>
+    <customValue>
+        <fullName>Transgender</fullName>
+        <default>false</default>
+        <label>Transgender</label>
+    </customValue>
+    <customValue>
+        <fullName>Non-binary/non-confirming</fullName>
+        <default>false</default>
+        <label>Non-binary/non-confirming</label>
+    </customValue>
+    <customValue>
+        <fullName>Not Collected / No Response</fullName>
+        <default>false</default>
+        <label>Not Collected / No Response</label>
+    </customValue>
+    <customValue>
+        <fullName>NOT_SPECIFIED</fullName>
+        <default>false</default>
+        <label>Not Specified</label>
+    </customValue>
+    <description>Used across multiple objects to identify Gender</description>
+    <masterLabel>Gender</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

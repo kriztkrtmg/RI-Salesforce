@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>SINGLE</fullName>
+        <default>false</default>
+        <label>Single</label>
+    </customValue>
+    <customValue>
+        <fullName>MARRIED</fullName>
+        <default>false</default>
+        <label>Married</label>
+    </customValue>
+    <customValue>
+        <fullName>WIDOWED</fullName>
+        <default>false</default>
+        <label>Widowed</label>
+    </customValue>
+    <customValue>
+        <fullName>DIVORCED</fullName>
+        <default>false</default>
+        <label>Divorced</label>
+    </customValue>
+    <customValue>
+        <fullName>SEPARATED</fullName>
+        <default>false</default>
+        <label>Separated</label>
+    </customValue>
+    <customValue>
+        <fullName>DOMESTICPARTNER</fullName>
+        <default>false</default>
+        <label>Domestic Partner</label>
+    </customValue>
+    <masterLabel>Marital Status</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

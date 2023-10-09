@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Primary_Heat_Source__c</fullName>
+    <description>Primary Heat Source</description>
+    <externalId>false</externalId>
+    <label>Primary Heat Source</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>NONE</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+            <value>
+                <fullName>BASEBOARD</fullName>
+                <default>false</default>
+                <label>Baseboard Heater</label>
+            </value>
+            <value>
+                <fullName>CEILING</fullName>
+                <default>false</default>
+                <label>Ceiling Heater</label>
+            </value>
+            <value>
+                <fullName>CENTRALELECTRIC</fullName>
+                <default>false</default>
+                <label>Central Electric</label>
+            </value>
+            <value>
+                <fullName>CENTRALGAS</fullName>
+                <default>false</default>
+                <label>Central Gas</label>
+            </value>
+            <value>
+                <fullName>COALNONPROFESSIONALLYINSTALLED</fullName>
+                <default>false</default>
+                <label>Coal Non-Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>COALPROFESSIONALLYINSTALLED</fullName>
+                <default>false</default>
+                <label>Coal Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>FIREPLACE</fullName>
+                <default>false</default>
+                <label>Fireplace</label>
+            </value>
+            <value>
+                <fullName>FLOORFURNACE</fullName>
+                <default>false</default>
+                <label>Floor Furnace</label>
+            </value>
+            <value>
+                <fullName>GAS</fullName>
+                <default>false</default>
+                <label>Gas</label>
+            </value>
+            <value>
+                <fullName>GAS_FORCED_AIR</fullName>
+                <default>false</default>
+                <label>Gas - Forced Air</label>
+            </value>
+            <value>
+                <fullName>GAS_HOT_WATER</fullName>
+                <default>false</default>
+                <label>Gas - Hot Water</label>
+            </value>
+            <value>
+                <fullName>HEATPUMP</fullName>
+                <default>false</default>
+                <label>Heat Pump</label>
+            </value>
+            <value>
+                <fullName>KEROSENE</fullName>
+                <default>false</default>
+                <label>Kerosene</label>
+            </value>
+            <value>
+                <fullName>KEROSENEPORTABLEHEATER</fullName>
+                <default>false</default>
+                <label>Kerosene Portable Heater</label>
+            </value>
+            <value>
+                <fullName>LIQUIDPROPANEGAS</fullName>
+                <default>false</default>
+                <label>Liquid Propane Gas</label>
+            </value>
+            <value>
+                <fullName>LIQUIDPROPANEPORTABLEHEATER</fullName>
+                <default>false</default>
+                <label>Liquid Propane Portable Heater</label>
+            </value>
+            <value>
+                <fullName>OIL</fullName>
+                <default>false</default>
+                <label>Oil</label>
+            </value>
+            <value>
+                <fullName>OIL_FORCED_AIR</fullName>
+                <default>false</default>
+                <label>Oil - Forced Air</label>
+            </value>
+            <value>
+                <fullName>OIL_HOT_WATER</fullName>
+                <default>false</default>
+                <label>Oil - Hot Water</label>
+            </value>
+            <value>
+                <fullName>OPENFLAMESOURCE</fullName>
+                <default>false</default>
+                <label>Open Flame Source</label>
+            </value>
+            <value>
+                <fullName>OTHER</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>OTHER_FORCED_AIR</fullName>
+                <default>false</default>
+                <label>Other - Forced Air</label>
+            </value>
+            <value>
+                <fullName>OTHER_HOT_WATER</fullName>
+                <default>false</default>
+                <label>Other - Hot Water</label>
+            </value>
+            <value>
+                <fullName>PELLETSTOVE</fullName>
+                <default>false</default>
+                <label>Pellet Stove</label>
+            </value>
+            <value>
+                <fullName>PERMANENTSPACEHEATER</fullName>
+                <default>false</default>
+                <label>Permanent Spaceheater</label>
+            </value>
+            <value>
+                <fullName>PORTABLESPACEHEATER</fullName>
+                <default>false</default>
+                <label>Portable Space Heater</label>
+            </value>
+            <value>
+                <fullName>SOLARNONPROFESSIONALLYINSTALLED</fullName>
+                <default>false</default>
+                <label>Solar Non-Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>SOLARPROFESSIONALLYINSTALLED</fullName>
+                <default>false</default>
+                <label>Solar Professionally Installed</label>
+            </value>
+            <value>
+                <fullName>WALLUNIT</fullName>
+                <default>false</default>
+                <label>Wall Unit</label>
+            </value>
+            <value>
+                <fullName>WOODBURNINGSTOVE</fullName>
+                <default>false</default>
+                <label>Wood Burning Stove</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
