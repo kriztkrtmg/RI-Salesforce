@@ -25,7 +25,7 @@
         <c-wizard-step label="Effective Date Confirmation" name={effective_date_step} hide-next-button>
             <div class="slds-align_absolute-center slds-size_large" >
                 <c-quote-effective-date-confirmation 
-                    opportunity-id={recordId} 
+                    policy-id={recordId} 
                     ondateconfirmed={proceedToAddressConfirmation}
                     lob-type={lineOfBusiness}>
                 </c-quote-effective-date-confirmation>
@@ -35,7 +35,7 @@
             <div class="slds-align_absolute-center slds-size_large" >
                 <c-quote-address-confirmation 
                     quote-request-id={quoteRequestId}
-                    opportunity-id={recordId}
+                    policy-id={recordId}
                     onaddressconfirmed={proceedToCarrierSelect}
                     lob-type={lineOfBusiness}>
                 </c-quote-address-confirmation>

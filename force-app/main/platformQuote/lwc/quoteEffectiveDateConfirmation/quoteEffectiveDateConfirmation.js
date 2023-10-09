@@ -2,7 +2,7 @@ import { LightningElement, api, track }    from 'lwc';
 import { ShowToastEvent }           from "lightning/platformShowToastEvent";
 import { reduceErrors }             from "c/baseUtils";
 import getOpportunityEffectiveDate  from "@salesforce/apex/QuotingController.getOpportunityEffectiveDate";
-import saveOpportunityEffectiveDate from "@salesforce/apex/QuotingController.saveOpportunityEffectiveDate";
+import savePolicyEffectiveDate from "@salesforce/apex/QuotingController.savePolicyEffectiveDate";
 
 const ERROR_TITLE = "An error has occured.";
 const HOME_WARNING = "Carriers do not quote for effective dates far in the future. For HOME it is usually 6 month(s).";
@@ -13,14 +13,14 @@ const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, 
 export default class QuoteEffectiveDateConfirmation extends LightningElement {
     //Opportunity Id handlers
     @api
-    set opportunityId(value){
-        this._optyId = value;
+    set policyId(value){
+        this._policyId = value;
         this._refreshValues();
     }
-    get opportunityId(){
-        return this._optyId;
+    get policyId(){
+        return this._policyId;
     }
-    _optyId;
+    _policyId;
     //Line of Business handlers
     @api
     set lobType(value){
@@ -51,7 +51,7 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
         valid = dateInput.checkValidity();
         dateInput.reportValidity();
         if(valid){
-            saveOpportunityEffectiveDate({optyId: this._optyId, effectiveDate: this.effectiveDate})
+            savePolicyEffectiveDate({policyId: this._policyId, effectiveDate: this.effectiveDate})
                 .then(() => {
                     //Do nothing
                 })
@@ -83,7 +83,7 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
     }
 
     _refreshValues(){
-        getOpportunityEffectiveDate({optyId : this._optyId})
+        getOpportunityEffectiveDate({policyId : this._policyId})
             .then(data => {
                 this.effectiveDate = data;
                 this.originalEffectiveDate = data;

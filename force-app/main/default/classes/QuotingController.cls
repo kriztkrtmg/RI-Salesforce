@@ -27,6 +27,18 @@ public without sharing class QuotingController {
     }
 
     @AuraEnabled
+    public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate){
+        VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
+        try{
+            update updatePolicy;
+        } catch( Exception e ) {
+            Logger.error(e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    @AuraEnabled
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
             Quote_Request__c quoteRequest = QuoteRequestSelector.getRequestById(quoteRequestId)[0];
@@ -440,20 +452,6 @@ public without sharing class QuotingController {
         }
         return returnDate;*/
         return null;
-    }
-
-    @AuraEnabled
-    public static void saveOpportunityEffectiveDate(Id optyId, Date effectiveDate){
-        //UNKNOWN-USAGE
-        //Opportunity updateOpportunity = new Opportunity(Id = optyId, Effective_Date__c = effectiveDate);
-        Opportunity updateOpportunity = new Opportunity(Id = optyId);
-        try{
-            update updateOpportunity;
-        } catch( Exception e ) {
-            Logger.error(e.getMessage(), e);
-            Logger.saveLog();
-            throw new AuraHandledException(e.getMessage());
-        }
     }
 
     /**

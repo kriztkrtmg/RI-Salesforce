@@ -7,17 +7,24 @@ public without sharing class QuotingPicklistController {
 
     
     @AuraEnabled
-    public static List<Map<String, String>> getAddressForConfirmation(String lobType, Id opportunityId){
+    public static List<Map<String, String>> getAddressForConfirmation(String lobType, Id policyId){
         /**
          * For Home - if there is a property, use the property address. 
          * For Auto - use the primary contact mailing address. 
          * If it’s Home and there is no property, default to the mailing address but then they can still add a different address to quote with 
          *  -Eric
          */
-        //UNKNOWN-USAGE
-        /*Opportunity opp = OpportunityHelper.getOpportunityById(opportunityId);
+        VRNA__Policy__c policy = [SELECT Id, Primary_Contact__r.MailingStreet,
+                                  Primary_Contact__r.MailingStateCode,
+                                  Primary_Contact__r.MailingPostalCode,
+                                  Primary_Contact__r.MailingCity,
+                                  Primary_Contact__r.MailingCountryCode,
+                                  Primary_Contact__r.Mailing_County__c
+                                  FROM VRNA__Policy__c WHERE Id =: policyId];
+
         //Default to the property object if it exists else use mailing address
-        if(lobType.equalsIgnorecase(LineOfBusinessType.HOME.name())){
+        //UNKNOWN-USAGE
+        /*if(lobType.equalsIgnorecase(LineOfBusinessType.HOME.name())){
             List<Property__c> properties = PropertySelector.getPropertiesForAccount(opp.AccountId);
             if(!properties.isEmpty()){
                 //selector should sort by lastModifiedDate
@@ -27,20 +34,19 @@ public without sharing class QuotingPicklistController {
                 }
                 return addressesForAccount;
             }
-        } 
+        }*/
        
         //Our default case for home and auto
         return new List<Map<String, String>>{
             new Map<String, String>{
-                'street' => opp.Primary_Contact__r.MailingStreet,
-                'city'   => opp.Primary_Contact__r.MailingCity,
-                'stateCode' => opp.Primary_Contact__r.MailingStateCode,
-                'postalCode' => opp.Primary_Contact__r.MailingPostalCode,
-                'country' => opp.Primary_Contact__r.MailingCountryCode,
-                'county' => opp.Primary_Contact__r.Mailing_County__c
+                'street' => policy.Primary_Contact__r.MailingStreet,
+                'city'   => policy.Primary_Contact__r.MailingCity,
+                'stateCode' => policy.Primary_Contact__r.MailingStateCode,
+                'postalCode' => policy.Primary_Contact__r.MailingPostalCode,
+                'country' => policy.Primary_Contact__r.MailingCountryCode,
+                'county' => policy.Primary_Contact__r.Mailing_County__c
             }
-        };*/
-        return null;
+        };
     }
 
     /**

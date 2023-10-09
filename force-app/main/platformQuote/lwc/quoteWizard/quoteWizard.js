@@ -354,7 +354,7 @@ export default class QuoteWizard extends LightningElement {
 
     _loadQuoteRequest() {
         this._initComponent();
-        const payload = {oppId: this.recordId};
+        const payload = {policyId: this.recordId};
         getOnloadValues(payload)
             .then(data => {
                 this._oppAccName = data.accName;

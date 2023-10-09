@@ -12,15 +12,15 @@ export default class QuoteAddressConfirmation extends LightningElement {
     
     //Opportunity Id handlers
     @api
-    set opportunityId(value){
-        if(this._optyId !== value){
-            this._optyId = value;
+    set policyId(value){
+        if(this._policyId !== value){
+            this._policyId = value;
         }
     }
-    get opportunityId(){
-        return this._optyId;
+    get policyId(){
+        return this._policyId;
     }
-    _optyId;
+    _policyId;
 
     @api
     set lobType(value){
@@ -149,7 +149,7 @@ export default class QuoteAddressConfirmation extends LightningElement {
     }
 
     _getAddresses(){
-        getAddressForConfirmation({lobType: this._lobType, opportunityId: this._optyId})
+        getAddressForConfirmation({lobType: this._lobType, policyId: this._policyId})
             .then(addressesData => {
                 if (addressesData && Array.isArray(addressesData) && addressesData.length) {
                     let configuredAddresses = [];
