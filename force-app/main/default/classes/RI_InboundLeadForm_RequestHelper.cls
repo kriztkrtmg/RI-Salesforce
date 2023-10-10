@@ -17,14 +17,14 @@ public with sharing class RI_InboundLeadForm_RequestHelper {
     /**
      * Method to build post request
      */
-    public static InboundLeadFormPostRequest buildPostRequest(
+    public static RI_InboundLeadFormPostRequest buildPostRequest(
         Inbound_Lead_Form__c inboundLeadForm,
-        InboundLeadFormMeta meta
+        RI_InboundLeadFormMeta meta
     ) {
         User user = meta.agent;
         Partner__c referralPartner = meta.partner;
         Inbound_Lead_Form_Branding__c branding = meta.branding;
-        InboundLeadFormPostRequest.Agent agent = new InboundLeadFormPostRequest.Agent();
+        RI_InboundLeadFormPostRequest.Agent agent = new RI_InboundLeadFormPostRequest.Agent();
         agent.firstName = user.FirstName;
         agent.lastName = user.LastName;
         if (branding != null && String.isNotBlank(branding.Display_Name__c)){
@@ -38,18 +38,18 @@ public with sharing class RI_InboundLeadForm_RequestHelper {
 
         List<String> formattedTemplates = new List<String>();
         if (inboundLeadForm.Template__c.contains('PL Policies')) {
-            formattedTemplates.addAll(InboundLeadFormHelper.PL_POLICIES_TEMPLATES);
+            formattedTemplates.addAll(RI_InboundLeadFormHelper.PL_POLICIES_TEMPLATES);
         } else {
             for (String template : inboundLeadForm.Template__c.split(';')) {
                 formattedTemplates.add(template.toUpperCase());
             }
         }
        
-        InboundLeadFormPostRequest formPostRequest = new InboundLeadFormPostRequest();
-        InboundLeadFormPostRequest.Partner partner;
+        RI_InboundLeadFormPostRequest formPostRequest = new RI_InboundLeadFormPostRequest();
+        RI_InboundLeadFormPostRequest.Partner partner;
         if(referralPartner != null){
-            partner = new InboundLeadFormPostRequest.Partner();
-            InboundLeadFormPostRequest.Contact contact = new InboundLeadFormPostRequest.Contact();
+            partner = new RI_InboundLeadFormPostRequest.Partner();
+            RI_InboundLeadFormPostRequest.Contact contact = new RI_InboundLeadFormPostRequest.Contact();
             //add contact object mapped to referral partner object
             contact.id = referralPartner.Id;
             contact.name = referralPartner.Name;
@@ -84,16 +84,16 @@ public with sharing class RI_InboundLeadForm_RequestHelper {
     /**
      * Method to build put request
      */
-    public static InboundLeadFormPutRequest buildPutRequest(
+    public static RI_InboundLeadFormPutRequest buildPutRequest(
         Inbound_Lead_Form__c inboundLeadForm,
-        InboundLeadFormMeta meta
+        RI_InboundLeadFormMeta meta
     ) {
         User user = meta.agent;
         Partner__c referralPartner = meta.partner;
         Inbound_Lead_Form_Branding__c branding = meta.branding;
         
         // Building the Agent wrapper first
-        InboundLeadFormPutRequest.Agent agent = new InboundLeadFormPutRequest.Agent();
+        RI_InboundLeadFormPutRequest.Agent agent = new RI_InboundLeadFormPutRequest.Agent();
         agent.firstName = user.FirstName;
         agent.lastName = user.LastName;
         if (branding != null && String.isNotBlank(branding.Display_Name__c)){
@@ -106,22 +106,22 @@ public with sharing class RI_InboundLeadForm_RequestHelper {
         agent.phoneNumber = user.Phone;
 
         // Then building the PUT Request Wrapper
-        InboundLeadFormPutRequest formPutRequest = new InboundLeadFormPutRequest();
+        RI_InboundLeadFormPutRequest formPutRequest = new RI_InboundLeadFormPutRequest();
         formPutRequest.active = inboundLeadForm.Active__c;
         formPutRequest.insuredFormId = inboundLeadForm.Id;
 
         List<String> formattedTemplates = new List<String>();
         if (inboundLeadForm.Template__c.contains('PL Policies')) {
-            formattedTemplates.addAll(InboundLeadFormHelper.PL_POLICIES_TEMPLATES);
+            formattedTemplates.addAll(RI_InboundLeadFormHelper.PL_POLICIES_TEMPLATES);
         } else {
             for (String template : inboundLeadForm.Template__c.split(';')) {
                 formattedTemplates.add(template.toUpperCase());
             }
         }
-        InboundLeadFormPutRequest.Partner partner;
+        RI_InboundLeadFormPutRequest.Partner partner;
         if(referralPartner != null){
-            partner = new InboundLeadFormPutRequest.Partner();
-            InboundLeadFormPutRequest.Contact contact = new InboundLeadFormPutRequest.Contact();
+            partner = new RI_InboundLeadFormPutRequest.Partner();
+            RI_InboundLeadFormPutRequest.Contact contact = new RI_InboundLeadFormPutRequest.Contact();
             //add contact object mapped to referral partner object
             contact.id = referralPartner.Id;
             contact.name = referralPartner.Name;

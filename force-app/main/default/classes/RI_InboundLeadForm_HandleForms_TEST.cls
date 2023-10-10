@@ -2,14 +2,14 @@
 private class RI_InboundLeadForm_HandleForms_TEST {
     @IsTest
     public static void testAfterInsert() {
-        User adminUser = TestUtility.createAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
 
-        Partner__c partner = TestUtility.createPartner();
+        Partner__c partner = RI_TestUtility.createPartner();
         System.runAs(adminUser) {
 	        insert partner;
         }
 
-        Inbound_Lead_Form__c inboundLeadForm = TestUtility.createInboundLeadForm(adminUser);
+        Inbound_Lead_Form__c inboundLeadForm = RI_TestUtility.createInboundLeadForm(adminUser);
         inboundLeadForm.Id = null;
         inboundLeadForm.Partner__c = partner.Id;
 
@@ -27,7 +27,7 @@ private class RI_InboundLeadForm_HandleForms_TEST {
 
     @IsTest
     public static void testAfterUpdate() {
-        User adminUser = TestUtility.createAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
         
         Inbound_Lead_Form_Branding__c brandingMetadata = new Inbound_Lead_Form_Branding__c(
         	Name = adminUser.Alias,
@@ -40,13 +40,13 @@ private class RI_InboundLeadForm_HandleForms_TEST {
             insert brandingMetadata;
         }
 
-        Partner__c partner = TestUtility.createPartner();
+        Partner__c partner = RI_TestUtility.createPartner();
         
         System.runAs(adminUser) {
             insert partner;
         }
 
-        Inbound_Lead_Form__c inboundLeadForm = TestUtility.createInboundLeadForm(adminUser);
+        Inbound_Lead_Form__c inboundLeadForm = RI_TestUtility.createInboundLeadForm(adminUser);
         inboundLeadForm.Id = null;
         inboundLeadForm.Partner__c = partner.Id;
 

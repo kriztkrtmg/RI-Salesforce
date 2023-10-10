@@ -23,7 +23,7 @@ public with sharing class RI_Inbound_Lead_Form {
      * Method to create Inbound Lead form
      */
     private void createInboundLeadForm() {
-        Map<Id, InboundLeadFormPostRequest> formPostRequests = new Map<Id, InboundLeadFormPostRequest>();
+        Map<Id, RI_InboundLeadFormPostRequest> formPostRequests = new Map<Id, RI_InboundLeadFormPostRequest>();
         Map<Id, Id> userIdByInboundLeadFormIds = new Map<Id, Id>();
         List<Id> userIds = new List<Id>();
         // Here we're gathering all of the OwnerIds to be able to map the Users
@@ -44,12 +44,12 @@ public with sharing class RI_Inbound_Lead_Form {
         Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
 
         Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
-            new Map<Id, Inbound_Lead_Form_Branding__c>(InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
+            new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
         for (Inbound_Lead_Form__c inboundLeadForm : this.inboundLeadFormList) {
             if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
                 Partner__c referralPartner = referralPartnersMap.get(inboundLeadForm.Partner__c);
                 Inbound_Lead_Form_Branding__c branding = userVsBranding.get(inboundLeadForm.OwnerId);
-                InboundLeadFormMeta meta = new InboundLeadFormMeta();
+                RI_InboundLeadFormMeta meta = new RI_InboundLeadFormMeta();
                 meta.agent = userByUserIds.get(inboundLeadForm.OwnerId);
                 meta.partner = referralPartner;
                 meta.branding = branding;
@@ -65,7 +65,7 @@ public with sharing class RI_Inbound_Lead_Form {
         }
 
         if (!Test.isRunningTest()) {
-            System.enqueueJob(new InboundLeadFormPostQueueable(formPostRequests));
+            System.enqueueJob(new RI_InboundLeadFormPostQueueable(formPostRequests));
         }
     }
 
@@ -73,7 +73,7 @@ public with sharing class RI_Inbound_Lead_Form {
      * Method to update Inbound Lead Form
      */
     private void updateInboundLeadForm() {
-        Map<Id, InboundLeadFormPutRequest> formPutRequestsByIds = new Map<Id, InboundLeadFormPutRequest>();
+        Map<Id, RI_InboundLeadFormPutRequest> formPutRequestsByIds = new Map<Id, RI_InboundLeadFormPutRequest>();
         List<Inbound_Lead_Form__c> inboundLeadFormsForRequests = new List<Inbound_Lead_Form__c>();
         List<Id> userIds = new List<Id>();
         for (Inbound_Lead_Form__c updatedInboundLeadForm : this.inboundLeadFormList) {
@@ -111,13 +111,13 @@ public with sharing class RI_Inbound_Lead_Form {
 
         Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
         Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
-        new Map<Id, Inbound_Lead_Form_Branding__c>(InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
+        new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
 
         for (Inbound_Lead_Form__c inboundLeadForm : inboundLeadFormsForRequests) {
             if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
                 Partner__c referralPartner = referralPartnersMap.get(inboundLeadForm.Partner__c);
                 Inbound_Lead_Form_Branding__c branding = userVsBranding.get(inboundLeadForm.OwnerId);
-                InboundLeadFormMeta meta = new InboundLeadFormMeta();
+                RI_InboundLeadFormMeta meta = new RI_InboundLeadFormMeta();
                 meta.agent = userByUserIds.get(inboundLeadForm.OwnerId);
                 meta.partner = referralPartner;
                 meta.branding = branding;
@@ -134,7 +134,7 @@ public with sharing class RI_Inbound_Lead_Form {
 
         // Pass this into a queueable with the list of wrappers to send
         if (!Test.isRunningTest()) {
-            System.enqueueJob(new InboundLeadFormPutQueueable(formPutRequestsByIds));
+            System.enqueueJob(new RI_InboundLeadFormPutQueueable(formPutRequestsByIds));
         }
     }
 }
