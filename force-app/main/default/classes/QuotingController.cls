@@ -447,14 +447,13 @@ public without sharing class QuotingController {
     }
 
     @AuraEnabled
-    public static Date getOpportunityEffectiveDate(Id optyId){
-        /*Date returnDate = Date.today();
-        Opportunity opty = OpportunityHelper.getOpportunityById(optyId);
-        if(opty != null && opty.Effective_Date__c != null){
-            returnDate = opty.Effective_Date__c;
+    public static Date getPolicyEffectiveDate(Id policyId){
+        Date returnDate = Date.today();
+        VRNA__Policy__c policy = PolicyHelper.getPolicyById(policyId);
+        if(policy != null && policy.VRNA__Effective_Date__c != null){
+            returnDate = policy.VRNA__Effective_Date__c;
         }
-        return returnDate;*/
-        return null;
+        return returnDate;
     }
 
     /**

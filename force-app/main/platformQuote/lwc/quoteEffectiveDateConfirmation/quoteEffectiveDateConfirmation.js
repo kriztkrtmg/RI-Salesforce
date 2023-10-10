@@ -1,7 +1,7 @@
 import { LightningElement, api, track }    from 'lwc';
 import { ShowToastEvent }           from "lightning/platformShowToastEvent";
 import { reduceErrors }             from "c/baseUtils";
-import getOpportunityEffectiveDate  from "@salesforce/apex/QuotingController.getOpportunityEffectiveDate";
+import getPolicyEffectiveDate  from "@salesforce/apex/QuotingController.getPolicyEffectiveDate";
 import savePolicyEffectiveDate from "@salesforce/apex/QuotingController.savePolicyEffectiveDate";
 
 const ERROR_TITLE = "An error has occured.";
@@ -14,6 +14,7 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
     //Opportunity Id handlers
     @api
     set policyId(value){
+        console.log("PolicyID = "+value);
         this._policyId = value;
         this._refreshValues();
     }
@@ -83,8 +84,9 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
     }
 
     _refreshValues(){
-        getOpportunityEffectiveDate({policyId : this._policyId})
+        getPolicyEffectiveDate({policyId : this._policyId})
             .then(data => {
+                console.log("Effective Date from the Policy = "+data);
                 this.effectiveDate = data;
                 this.originalEffectiveDate = data;
             })
