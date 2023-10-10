@@ -1,8 +1,6 @@
 public class RI_RenegadeAuthCalloutServiceHelper {
     static final String AUTH_PATH = '/realms/master/protocol/openid-connect/token/';
     static final String RENEGADE_AUTH_ENDPOINT = 'callout:Renegade_Auth';
-    static final String INSURED_AUTH_ENDPOINT = 'callout:LeadFormAPI';
-    static final String INSURED_AUTH_PATH = '/oauth/token'; 
 
     public static String generateAuthToken(){
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
