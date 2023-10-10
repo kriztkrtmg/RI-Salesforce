@@ -1,6 +1,7 @@
 // This is a wrapper object for the Opportunity Detail object on the Incoming Inbound Lead Request
 public with sharing class OpportunityDetail {
     public String productType;
+    public String productTypeDesc;
     public String effectiveDate;
     public PriorPolicy priorPolicy;
     public AutoOpportunity auto;
