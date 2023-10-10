@@ -3,7 +3,7 @@ private class HttpCalloutUtilityHelper_TEST {
 
     private static final String MOCK_URL = 'https://www.test.com';
 
-    private static final String DOT_RESULT_URL = 'callout:dot/path?param=value';
+    private static final String DOT_RESULT_URL = 'DOT/path?param=value';
 
     private static final String MOCK_RESULT_URL = 'https://www.test.com/path?param=value';
 

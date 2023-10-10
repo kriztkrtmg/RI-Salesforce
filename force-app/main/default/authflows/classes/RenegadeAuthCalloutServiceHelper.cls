@@ -18,6 +18,7 @@ public class RenegadeAuthCalloutServiceHelper {
 
     private static String generateAuthPayload() {
         Renegade_Creds__c settings = Renegade_Creds__c.getOrgDefaults();
+        if(null != settings && null != settings.User_Name__c && null != settings.Password__c){
         String username = settings.User_Name__c;
         String password = settings.Password__c;
         String payload = 'grant_type=password' +
@@ -25,6 +26,8 @@ public class RenegadeAuthCalloutServiceHelper {
             '&password=' + EncodingUtil.urlEncode(password, 'UTF-8') +
             '&client_id=' + '{!HTMLENCODE($Credential.Username)}' +
             '&client_secret=' + '{!HTMLENCODE($Credential.Password)}';
-        return payload;
+        return payload;  
+        }
+        return '';
     }
 }
