@@ -84,12 +84,12 @@ public without sharing class QuotingPicklistController {
     @AuraEnabled
         public static Map<String,List<CarrierWrapper>> getCarriersForOpportunityAndLOB(String lobType, Id quoteRequestId) {
         Quote_Request__c quoteRequest = QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        String stateCode;
-        //UNKNOWN-USAGE
-        //String stateCode = quoteRequest.Opportunity__r.Primary_Contact__r.MailingStateCode;
+        //extract state code based on the LOB
+        String stateCode = quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode;
         if(quoteRequest.Line_of_Business_Type__c.equalsIgnorecase('HOME') && quoteRequest.Property__c != null){
             stateCode = quoteRequest.Property__r.Property_State__c;
         }
+            
         List<CarrierWrapper> carriers = new List<CarrierWrapper>();
         if (String.isNotBlank(stateCode)) {
             List<LOBCarrier> lobCarriers = LOBCarrierService.getCarriersByStateAndlobType(
