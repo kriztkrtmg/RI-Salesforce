@@ -71,17 +71,20 @@ public without sharing class QuotingController {
                 //use the existing property id and update the QR
                 QuoteRequestHelper.updateQuoteRequestWithPropertyId(quoteRequest.Id, dataPayload.addressData.get('propertyId')); 
             }
+            //@TODO: Handle for the Auto
+            //Since Auto uses the mailing address of the Account
+            //Similarly the effective date is prefilled from the policies effective date in the quoting tool
 
             if(dataPayload.updatePrimary){
                 //UNKNOWN-USAGE
-                /*Contact primaryContact = new Contact(Id = quoteRequest.Opportunity__r.Primary_Contact__c);
+                Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
                 primaryContact.MailingStreet = dataPayload.addressData.get('street');
                 primaryContact.MailingCity = dataPayload.addressData.get('city');
                 primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
                 primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
                 primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
                 primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
-                update primaryContact;*/
+                update primaryContact;
             }
         }catch( DMLException dmle ){
             Logger.error(dmle.getMessage(), dmle);
