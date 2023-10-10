@@ -1,5 +1,5 @@
 @IsTest
-private class TA_InboundLeadForm_HandleForms_TEST {
+private class RI_InboundLeadForm_HandleForms_TEST {
     @IsTest
     public static void testAfterInsert() {
         User adminUser = TestUtility.createAdminUser();
