@@ -155,7 +155,7 @@
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <externalSharingModel>Private</externalSharingModel>
-    <label>My Partner</label>
+    <label>My Partners</label>
     <nameField>
         <label>Partner Name</label>
         <trackHistory>false</trackHistory>

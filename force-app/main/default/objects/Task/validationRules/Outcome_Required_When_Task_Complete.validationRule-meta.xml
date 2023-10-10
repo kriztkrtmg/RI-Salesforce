@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outcome_Required_When_Task_Complete</fullName>
+    <active>true</active>
+    <description>When the In Person Meeting task is set as completed, Outcome should be required.</description>
+    <errorConditionFormula>Subject = &apos;In-Person Meeting&apos;  &amp;&amp;  TEXT(Status)  = &apos;Completed&apos; &amp;&amp;  TEXT(Outcome__c) = null</errorConditionFormula>
+    <errorMessage>Please add in Outcome for your Visit</errorMessage>
+</ValidationRule>
