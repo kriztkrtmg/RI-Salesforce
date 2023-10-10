@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outcome_NotRequired_When_Task_Incomplete</fullName>
+    <active>true</active>
+    <description>Restrict users to input Outcome if Task is not marked complete</description>
+    <errorConditionFormula>Subject = &apos;In-Person Meeting&apos; &amp;&amp; TEXT(Status)  &lt;&gt; &apos;Completed&apos; &amp;&amp; TEXT(Outcome__c) &lt;&gt;  null</errorConditionFormula>
+    <errorMessage>The task should be marked as completed in order to add outcome</errorMessage>
+</ValidationRule>
