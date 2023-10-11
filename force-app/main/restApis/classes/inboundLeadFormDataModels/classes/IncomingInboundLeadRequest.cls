@@ -100,7 +100,7 @@ public without sharing class IncomingInboundLeadRequest {
             account.ShippingCity = contact.address.city;
             account.ShippingStateCode = contact.address.stateCode;
             account.ShippingPostalCode = contact.address.zipCode;
-            account.ShippingCountryCode = contact.address.countryCode;
+            account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
         }
     }
     
