@@ -8,10 +8,10 @@ public with sharing class DriverSelector {
         'Date_of_Birth__c',
         'Date_First_Licensed__c',
         'Defensive_Driver__c',
-        'Driver_Insured_Type__c',
+        //'Driver_Insured_Type__c',
         'Driver_License__c',
-        'Driver_License_Type__c',
-        'Driver_Number__c',
+        //'Driver_License_Type__c',
+        //'Driver_Number__c',
         'Education_Level__c',
         'Financial_Responsibility__c',
         'Name',
@@ -28,7 +28,7 @@ public with sharing class DriverSelector {
         'Residence_Status__c',
         'Residence_Type__c',
         'State__c',
-        'Suspended_Three_Years__c',
+        //'Suspended_Three_Years__c',
         'Unique_Key__c',
         'Account__c'
     };
