@@ -1,7 +1,7 @@
 // This is a wrapper for the Incoming Inbound Lead Request coming from
 // Insured API
 @SuppressWarnings('PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields')
-public without sharing class IncomingInboundLeadRequest {
+public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
     private static final String SOURCE_WEBSITE = 'Website ';
@@ -16,7 +16,7 @@ public without sharing class IncomingInboundLeadRequest {
         INSURANCE_TYPE_COMMERCIAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
     };    
 
-    public ContactInfo contact;
+    public RI_ContactInfo contact;
     public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
     public String agentEmail,
         businessName,
@@ -106,7 +106,7 @@ public without sharing class IncomingInboundLeadRequest {
     
     private void mapInboundLeadForm(Account account){
 		if (String.isNotBlank(insuredFormId)) {
-            Inbound_Lead_Form__c inboundLeadForm = InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
+            Inbound_Lead_Form__c inboundLeadForm = RI_InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
             if (inboundLeadForm != null) {
                 account.Inbound_Lead_Form__c = inboundLeadForm.Id;
                 account.VRNA__Referral_Source__c  = SOURCE_INSURED_CAMPAIGN;
@@ -177,7 +177,7 @@ public without sharing class IncomingInboundLeadRequest {
         
         if (opportunities.size() != 0) {
             List<String> productTypesDesc = new List<String>();
-            for (OpportunityDetail opportunityDetail : opportunities) {
+            for (RI_OpportunityDetail opportunityDetail : opportunities) {
                 //TODO map policies if there are any
                 if (String.isNotBlank(opportunityDetail.productType)) {
                     productTypesDesc.add(opportunityDetail.productTypeDesc);
