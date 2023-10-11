@@ -10,6 +10,7 @@
     <trackTrending>false</trackTrending>
     <type>MultiselectPicklist</type>
     <valueSet>
+        <controllingField>Product_Type__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -129,6 +130,106 @@
                 <label>Proof of prior - Dec page</label>
             </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <controllingFieldValue>RENTERS</controllingFieldValue>
+            <controllingFieldValue>CONDO</controllingFieldValue>
+            <controllingFieldValue>MOTORCYCLE</controllingFieldValue>
+            <controllingFieldValue>FIRE</controllingFieldValue>
+            <controllingFieldValue>FLOOD</controllingFieldValue>
+            <controllingFieldValue>PET</controllingFieldValue>
+            <controllingFieldValue>UMBRELLA</controllingFieldValue>
+            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <valueName>Driver&apos;s License</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Declaration page</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Proof of policy document</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Defensive driver</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Good student</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Proof of Homeowner</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>AUTO</controllingFieldValue>
+            <valueName>Proof of Prior -- Current Declaration Page</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>Proof of Prior -- Renewal Offer</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>Proof of Prior -- Non-renewal Notice</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>Alarm Certificate</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>Settlement Statement or Deed</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>Current Flood Insurance Declaration Page</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>RENTERS</controllingFieldValue>
+            <valueName>Renters - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>CONDO</controllingFieldValue>
+            <valueName>Condo - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>MOTORCYCLE</controllingFieldValue>
+            <valueName>Motorcycle - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>FIRE</controllingFieldValue>
+            <valueName>Fire - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>FLOOD</controllingFieldValue>
+            <valueName>Flood - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>PET</controllingFieldValue>
+            <valueName>Pet - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UMBRELLA</controllingFieldValue>
+            <valueName>Umbrella - Proof of prior insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <valueName>Proof of FEIN</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <valueName>Proof of property ownership</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <valueName>Business License</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <valueName>Proof of prior - Dec page</valueName>
+        </valueSettings>
     </valueSet>
     <visibleLines>4</visibleLines>
 </CustomField>
