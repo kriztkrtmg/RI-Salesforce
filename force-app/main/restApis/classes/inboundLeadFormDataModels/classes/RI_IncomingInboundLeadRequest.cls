@@ -66,7 +66,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
         
         this.mapInboundLeadForm(account);
         
-        this.mapBusiness(account);
+        if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
+            account.Name = businessName;
+            this.mapBusiness(account);
+        } else {
+            account.Name = contact.firstName + ' ' + contact.lastName;
+        }
 		        
         if (null != contact){
             this.mapAccount(account);
@@ -133,12 +138,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
     }
     
     private void mapBusiness(Account account) {
-        
-        if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
-            account.Name = businessName;
-        } else {
-            account.Name = contact.firstName + ' ' + contact.lastName;
-        }
 
         if (numberOfFullTimeEmployees != null) {
             account.VRNA__FT_Employees__c = String.valueOf(numberOfFullTimeEmployees);
@@ -184,9 +183,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 }
             }
             account.VRNA__Target_LOBs__c = String.join(productTypesDesc, ';');
-        }
-
-        
+        }  
     }
     
     public Account patchAccount(Account account) {
