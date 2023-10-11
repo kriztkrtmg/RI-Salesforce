@@ -53,4 +53,29 @@ pipelines:
               - echo $packageID
               # Install the package in QA environment
               - sfdx force:package:install --package $packageID -u QA -k Renegade1234 -w 45 --publishwait 5 -r
+    
+    create-scratch-org:
+      - variables:
+          - name: ORGNAME
+      - step:
+          name: Create Org
+          script: 
+              # Extract server key
+              - base64 -d <<< $SERVER_KEY > server.key
+              # JWT Authentication to Production Environment
+              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
+              # Create Scratch Org
+              - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
+              # Open scratch org
+              - sf org open -o $ORGNAME -r
+              # Install Veruna Packages
+              - sf package install --package 04t5Y0000015lmOQAQ -o $ORGNAME -w 60 -r
+              - sf package install --package 04t2M000002egMyQAI -o $ORGNAME -w 60 -r
+              - sf package install --package 04t3b000000yel5AAA -o $ORGNAME -w 60 -r
+              - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
+              - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r  
+              # Deploy pre-pkg source to org
+              - sf start deploy project -o $ORGNAME -d pre-pkg/main
+              # Deploy Renegade source to org
+              - sf start deploy project -o $ORGNAME -d force-app/main
 
