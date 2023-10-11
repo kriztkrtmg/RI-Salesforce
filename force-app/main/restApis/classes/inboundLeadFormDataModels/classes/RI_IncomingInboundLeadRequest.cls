@@ -58,7 +58,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         account.Type = 'Suspect';
         
         if (String.isNotBlank(agentEmail)) {
-            User agentUser = UserHelper.getUserByEmailAddress(agentEmail);
+            User agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
             if (agentUser != null) {
                 account.OwnerId = agentUser.Id;
             }
