@@ -1,0 +1,99 @@
+// Generic Utils class for shared Utility Methods
+public with sharing class RI_Utils {
+    //Matches 0000-00-00 00:00:00
+    public static final String DATE_TIME_REGEX_PATTERN = '^((?:([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2}(?:[0-9]+)?))(Z|[0-9]{2}:[0-9]{2})?)$';
+    
+    @TestVisible
+    public static String convertEpochStringToDatetimeString(String epochString) {
+        Long dateLong = Long.valueOf(epochString);
+        Datetime dt = Datetime.newInstance(dateLong);
+        return String.valueOf(dt);
+    }
+
+    @TestVisible
+    public static Date convertEpochStringToDate(String epochString) {
+        Long dateLong = (Long) Long.valueOf(epochString);
+        Datetime dt = Datetime.newInstance(dateLong);
+        Date dateToReturn = Date.newInstance(dt.year(), dt.month(), dt.day());
+        return dateToReturn;
+    }
+
+    @TestVisible
+    public static Date convertEpochStringToDateWithTimeReset(String epochString) {
+        Long epochValue = Long.valueOf(epochString);
+        // since there is no Apex method to convert the millisSinceEpoch into a UTC Equivalent date
+        DateTime dt = DateTime.newInstance(epochValue);
+        Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dt);
+        //Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
+        DateTime dtWithOffset = dt.addSeconds( -timeZoneOffset / 1000);
+        Date dateToReturn = dtWithOffset.date();
+        return dateToReturn;
+    }
+
+    @TestVisible
+    public static Datetime convertEpochStringToDatetime(String epochString) {
+        Long dateLong = Long.valueOf(epochString);
+        Datetime dt = Datetime.newInstance(dateLong);
+        return dt;
+    }
+
+    @TestVisible
+    public static Datetime convertEpochLongToDatetime(Long epochLong) {
+        Datetime dt = Datetime.newInstance(epochLong);
+        return dt;
+    }
+
+    @TestVisible
+    public static Long convertDatetimeToEpochLong(Datetime dt) {
+        Long epochLong = dt.getTime();
+        return epochLong;
+    }
+    
+    @TestVisible
+    public static Long convertDateStringToEpochLong(String formattedDate){
+        Date d = Date.valueOf(( String ) formattedDate);
+        return convertDatetimeToEpochLong(DateTime.newInstance(d, DateTime.now().time()));
+    }
+
+    @TestVisible
+    //converts a given string to Title Case where the
+    //first letter of every word is capitalised and the rest are small
+    public static String toTitleCase(String phrase){
+        String titlePhrase = '';
+        //a set of words that should always (or at least, almost always) be in lower case when in Title Case
+        //eg The Day of the Jackal.  First and last word of a phrase should always be Capped though.
+        Set<String> forceLower = new Set<String>{'of', 'the', 'for', 'and', 'a', 'to', 'at' ,'an', 'but', 'if', 'or', 'nor'};
+
+        if(phrase != null && phrase.length() > 0){
+            String[] splitPhrase = phrase.trim().split(' ');
+            for(integer i = 0; i < splitPhrase.size(); i++){
+                if(!forceLower.contains(splitPhrase[i].toLowerCase()) || i == 0 || i == (splitPhrase.size()-1) ){
+                    titlePhrase += (splitPhrase[i].substring(0,1).toUpperCase())+(splitPhrase[i].substring(1).toLowerCase())+' ';
+                }else{
+                    titlePhrase += splitPhrase[i].toLowerCase()+' ';
+                }
+            }
+        }
+        return titlePhrase.trim();
+    }
+    
+     public static String convertDateAndTimeToDate(DateTime dateAndTime, String format){
+        if(dateAndTime == null) {
+            return null; 
+        }
+        Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dateAndTime);
+        //Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
+        DateTime dtWithOffset = dateAndTime.addSeconds( -timeZoneOffset / 1000);
+   		return DateTime.newInstance(dtWithOffset.year(), dtWithOffset.month(), dtWithOffset.day(), 0, 0, 0).format(format);
+    }
+    
+    public static Date convertYearToDate(Integer year){
+        if(year == null) {
+            return null; 
+        }
+        Integer month = 1;
+		Integer day = 1;
+		return Date.newInstance(year, month, day);
+    }
+
+}
