@@ -28,15 +28,14 @@ public class CalloutServicesUtil {
             addressNode.put('stateOrProvinceCode', propertyOnQuote.Property_State__c);
             addressNode.put('county', propertyOnQuote.Property_County__c);
         }
-        //UNKNOW-USAGE 
-        /*else if (quoteRequest.Opportunity__c != null && quoteRequest.Opportunity__r.Primary_Contact__c != null) {
+        else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.Primary_Contact__c != null) {
             addressNode.put('typeCode', 'MAILING_ADDRESS');
-            addressNode.put('line1', quoteRequest.Opportunity__r.Primary_Contact__r.MailingStreet);
-            addressNode.put('city', quoteRequest.Opportunity__r.Primary_Contact__r.MailingCity);
-            addressNode.put('postalCode', quoteRequest.Opportunity__r.Primary_Contact__r.MailingPostalCode);
-            addressNode.put('stateOrProvinceCode', quoteRequest.Opportunity__r.Primary_Contact__r.MailingStateCode);
-            addressNode.put('county', quoteRequest.Opportunity__r.Primary_Contact__r.Mailing_County__c);
-        }*/
+            addressNode.put('line1', quoteRequest.Policy__r.Primary_Contact__r.MailingStreet);
+            addressNode.put('city', quoteRequest.Policy__r.Primary_Contact__r.MailingCity);
+            addressNode.put('postalCode', quoteRequest.Policy__r.Primary_Contact__r.MailingPostalCode);
+            addressNode.put('stateOrProvinceCode', quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode);
+            addressNode.put('county', quoteRequest.Policy__r.Primary_Contact__r.Mailing_County__c);
+        }
         return addressNode;
     }
 
