@@ -66,6 +66,10 @@ pipelines:
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
               # Create Scratch Org
               - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
+              # Generate password
+              - sf force user password generate -u $ORGNAME
+              # Display user info
+              - sf org display user -o $ORGNAME
               # Open scratch org
               - sf org open -o $ORGNAME -r
               # Install Veruna Packages
