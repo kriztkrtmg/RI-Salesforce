@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Phone_Number_Can_Not_Start_With_0_or_1</fullName>
+    <active>true</active>
+    <description>This validation restrict users to not input phone number starting 0 or 1.</description>
+    <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,IF(
+            FIND(&quot;(&quot;, Phone__c) &gt; 0,
+            AND(
+                OR(
+                    MID(Phone__c, 2, 1) = &quot;0&quot;,
+                    MID(Phone__c, 2, 1) = &quot;1&quot;
+                ),
+                NOT(ISBLANK(Phone__c))
+            ),
+            AND(
+                OR(
+                    LEFT(Phone__c, 1) = &quot;0&quot;,
+                    LEFT(Phone__c, 1) = &quot;1&quot;
+                ),
+                NOT(ISBLANK(Phone__c))
+            )
+        ))</errorConditionFormula>
+    <errorDisplayField>Phone__c</errorDisplayField>
+    <errorMessage>The Phone number cannot start with a 0 or 1.</errorMessage>
+</ValidationRule>
