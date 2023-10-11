@@ -4,7 +4,7 @@
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
-    private static final String SOURCE_WEBSITE = 'Website ';
+    private static final String SOURCE_WEBSITE = 'Website';
     private static final String SOURCE_INSURED_CAMPAIGN = 'Inbound Lead Form';
     private static final String ACCOUNT_RT_DEVNAME_PERSONAL = 'Individual_Account_Suspect_Prospect'; 
     private static final String ACCOUNT_RT_DEVNAME_COMMERCIAL = 'Business_Account_Suspect_Prospect';
