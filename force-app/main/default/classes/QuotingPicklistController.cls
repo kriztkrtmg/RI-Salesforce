@@ -23,9 +23,8 @@ public without sharing class QuotingPicklistController {
                                   FROM VRNA__Policy__c WHERE Id =: policyId];
 
         //Default to the property object if it exists else use mailing address
-        //UNKNOWN-USAGE
-        /*if(lobType.equalsIgnorecase(LineOfBusinessType.HOME.name())){
-            List<Property__c> properties = PropertySelector.getPropertiesForAccount(opp.AccountId);
+        if(lobType.equalsIgnorecase(LineOfBusinessType.HOME.name())){
+            List<Property__c> properties = PropertySelector.getPropertiesForAccount(policy.VRNA__Account__c);
             if(!properties.isEmpty()){
                 //selector should sort by lastModifiedDate
                 List<Map<String, String>> addressesForAccount = new List<Map<String, String>>();
@@ -34,7 +33,7 @@ public without sharing class QuotingPicklistController {
                 }
                 return addressesForAccount;
             }
-        }*/
+        }
        
         //Our default case for home and auto
         return new List<Map<String, String>>{

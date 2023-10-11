@@ -76,7 +76,6 @@ public without sharing class QuotingController {
             //Similarly the effective date is prefilled from the policies effective date in the quoting tool
 
             if(dataPayload.updatePrimary){
-                //UNKNOWN-USAGE
                 Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
                 primaryContact.MailingStreet = dataPayload.addressData.get('street');
                 primaryContact.MailingCity = dataPayload.addressData.get('city');
@@ -404,8 +403,7 @@ public without sharing class QuotingController {
                     quoteResultResponse.carrierCode != null &&
                     providersByCarrierCodes.containsKey(quoteResultResponse.carrierCode)
                 ) {
-                    //UNKNOWN-USAGE
-                    /*Quote carrierQuote = QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
+                    Quote carrierQuote = QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
                     carrierQuote.Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
                     carrierQuote.Pricebook2Id = pricebookEntry.Pricebook2Id;
                     quotesToInsert.add(carrierQuote);
@@ -421,7 +419,7 @@ public without sharing class QuotingController {
                     quoteLineItemsByProviderId.put(
                         providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id,
                         quoteLineItem
-                    );*/
+                    );
                 }
             }
 

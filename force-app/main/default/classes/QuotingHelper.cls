@@ -11,17 +11,18 @@ public without sharing class QuotingHelper {
     };
     public static final Id QUOTE_RECORD_TYPE_ID_PERSONAL = Schema.SObjectType.Quote
             .getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId();
+
+
     public static Quote createQuote(
         Quote_Request__c quoteRequest,
         QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse
     ) {
         Quote carrierQuote = new Quote();
-        //carrierQuote.RecordTypeId = QUOTE_RECORD_TYPE_ID_PERSONAL;
-        //carrierQuote.Quote_Request__c = quoteRequest.Id;
-        //UNKNOWN-USAGE
-        /*carrierQuote.OpportunityId = quoteRequest.Opportunity__r.Id;
-        carrierQuote.ContactId = quoteRequest.Opportunity__r.Primary_Contact__r.Id;
-        carrierQuote.Name = quoteRequest.Opportunity__r.Name + quoteResultResponse.carrierName;
+        carrierQuote.RecordTypeId = QUOTE_RECORD_TYPE_ID_PERSONAL;
+        carrierQuote.Quote_Request__c = quoteRequest.Id;
+        carrierQuote.Policy__c = quoteRequest.Policy__c;
+        carrierQuote.ContactId = quoteRequest.Policy__r.Primary_Contact__r.Id;
+        carrierQuote.Name = quoteRequest.Policy__r.Name + quoteResultResponse.carrierName;
         carrierQuote.Quoting_with__c = CARRIER;
         carrierQuote.Transaction_Id__c = quoteResultResponse.transactionId;
         if (quoteResultResponse.bridgeURL.length() <= 255) {
@@ -31,7 +32,7 @@ public without sharing class QuotingHelper {
         }
         carrierQuote.Expected_Premium__c = quoteResultResponse.amountPremiumTotal;
         carrierQuote.Policy_Term__c = quoteResultResponse.policyTerm;
-        carrierQuote.Carrier_Response__c = JSON.serializePretty(quoteResultResponse);*/
+        carrierQuote.Carrier_Response__c = JSON.serializePretty(quoteResultResponse);
 
         return carrierQuote;
     }
@@ -489,16 +490,15 @@ public without sharing class QuotingHelper {
     }
 
     static String getObjectIdForType(String objType, Quote_Request__c qr){
-        //UNKNOWN-USAGE
-        /*switch on objType.toUppercase() {
+        switch on objType.toUppercase() {
             when 'ACCOUNT' {
-                return qr.Opportunity__r.Primary_Contact__r.AccountId;
+                return qr.Policy__r.Primary_Contact__r.AccountId;
             }
             when 'CONTACT' {
-                return qr.Opportunity__r.Primary_Contact__c;
+                return qr.Policy__r.Primary_Contact__c;
             }
-            when 'OPPORTUNITY' {
-                return qr.Opportunity__c;
+            when 'POLICY__C' {
+                return qr.Policy__c;
             }
             when 'PROPERTY__C' {
                 return qr.Property__c;
@@ -506,7 +506,7 @@ public without sharing class QuotingHelper {
             when 'VEHICLE__C', 'DRIVER__C' {
                 return qr.Current_Asset__c;
             }
-        }*/
+        }
         return null;
     }
     
