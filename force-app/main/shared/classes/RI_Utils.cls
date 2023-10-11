@@ -1,5 +1,5 @@
 // Generic Utils class for shared Utility Methods
-public with sharing class RenegadeUtils {
+public with sharing class RI_Utils {
     //Matches 0000-00-00 00:00:00
     public static final String DATE_TIME_REGEX_PATTERN = '^((?:([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2}(?:[0-9]+)?))(Z|[0-9]{2}:[0-9]{2})?)$';
     

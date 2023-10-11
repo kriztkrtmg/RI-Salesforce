@@ -1,11 +1,11 @@
 @IsTest
-private class RenegadeUtils_TEST {
+private class RI_Utils_TEST {
 
     @IsTest
     private static void testConvertEpochStringToDatetimeStringSuccess() {
         String epochDateString = '1668098546000';
         Test.startTest();
-        String convertedDateString = RenegadeUtils.convertEpochStringToDatetimeString(epochDateString);
+        String convertedDateString = RI_Utils.convertEpochStringToDatetimeString(epochDateString);
         Test.stopTest();
 
         System.assertEquals(true, convertedDateString.contains('2022-11-10'), 'Datetime converted did not match epoch');
@@ -16,7 +16,7 @@ private class RenegadeUtils_TEST {
         String epochDateString = '1668098546000';
 
         Test.startTest();
-        Datetime convertedDatetime = RenegadeUtils.convertEpochStringToDatetime(epochDateString);
+        Datetime convertedDatetime = RI_Utils.convertEpochStringToDatetime(epochDateString);
         Test.stopTest();
 
         System.assertEquals(Long.valueOf(epochDateString), convertedDatetime.getTime(), 'Datetime converted did not match epoch');
@@ -27,7 +27,7 @@ private class RenegadeUtils_TEST {
         Long epochLong = Long.valueOf('1668098546000');
 
         Test.startTest();
-        Datetime convertedDatetime = RenegadeUtils.convertEpochLongToDatetime(epochLong);
+        Datetime convertedDatetime = RI_Utils.convertEpochLongToDatetime(epochLong);
         Test.stopTest();
 
         System.assertEquals(epochLong, convertedDatetime.getTime(), 'Datetime converted did not match epoch');
@@ -38,7 +38,7 @@ private class RenegadeUtils_TEST {
         Datetime dt = Datetime.now();
 
         Test.startTest();
-        Long epochLong = RenegadeUtils.convertDatetimeToEpochLong(dt);
+        Long epochLong = RI_Utils.convertDatetimeToEpochLong(dt);
         Test.stopTest();
 
         System.assertEquals(dt, Datetime.newInstance(epochLong), 'Long converted did not match datetime');
@@ -49,7 +49,7 @@ private class RenegadeUtils_TEST {
         String dateString = '2022-11-14';
 
         Test.startTest();
-            Long epochLong = RenegadeUtils.convertDateStringToEpochLong(dateString);
+            Long epochLong = RI_Utils.convertDateStringToEpochLong(dateString);
         Test.stopTest();
         //We have to test this way and not for a specific value, since we use Time.Now in the conversion
         //Depending on how long the test takes to run the seconds could be off throwing an incorrect failure.
@@ -65,7 +65,7 @@ private class RenegadeUtils_TEST {
         Date expectedDate = DateTime.newInstance(2002, 6, 27).date(); // June 27, 2002
 
         // Actual output
-        Date actualDate = RenegadeUtils.convertEpochStringToDateWithTimeReset(epochString);
+        Date actualDate = RI_Utils.convertEpochStringToDateWithTimeReset(epochString);
         Test.stopTest();
         // Assertion
         System.assertEquals(expectedDate, actualDate);
@@ -80,7 +80,7 @@ private class RenegadeUtils_TEST {
         String expectedDate = '07/13/2023';
         String format = 'MM/dd/yyyy';
 		// Actual output
-        String result = RenegadeUtils.convertDateAndTimeToDate(inputDateTime, format);
+        String result = RI_Utils.convertDateAndTimeToDate(inputDateTime, format);
         // Assertion
         System.assertEquals(expectedDate, result, 'Conversion of date and time to date failed.');
 		Test.stopTest();
@@ -91,7 +91,7 @@ private class RenegadeUtils_TEST {
         Test.startTest();
         Date expectedDate = DateTime.newInstance(2000, 1, 1).date();
 		// Actual output
-        Date result = RenegadeUtils.convertYearToDate(2000);
+        Date result = RI_Utils.convertYearToDate(2000);
         // Assertion
         System.assertEquals(expectedDate, result, 'Conversion of year to date failed.');
 		Test.stopTest();
