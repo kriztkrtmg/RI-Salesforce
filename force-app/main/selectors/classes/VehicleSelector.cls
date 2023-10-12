@@ -27,7 +27,7 @@ public with sharing class VehicleSelector {
         'New_Vehicle_Indicator__c',
         'Unique_Key__c',
         'One_Way_Distance__c'
-       // 'Model_Code__c'
+        'Model_Code__c'
     };
 
 
