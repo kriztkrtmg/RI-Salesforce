@@ -16,7 +16,7 @@ public class GoogleConnection {
         String fullUrl = BASE_GOOGLE_MAP_URL + String.format(PLACES_TEXT_SEARCH_URL, paramList);
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(fullUrl);
-        wrapper.setHttpBodyTypeEnum( RI_ HttpBodyTypeEnum.STRING_TYPE );
+        wrapper.setHttpBodyTypeEnum( RI_HttpBodyTypeEnum.STRING_TYPE );
         return (String) RI_HttpCalloutUtility.doGet( wrapper );
     }
 
@@ -25,7 +25,7 @@ public class GoogleConnection {
         String fullUrl = BASE_GOOGLE_MAP_URL + String.format(PLACES_DETAIL_URL, paramList);
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(fullUrl);
-        wrapper.setHttpBodyTypeEnum( RI_ HttpBodyTypeEnum.STRING_TYPE );
+        wrapper.setHttpBodyTypeEnum( RI_HttpBodyTypeEnum.STRING_TYPE );
         return (String) RI_HttpCalloutUtility.doGet( wrapper );
     }
 
