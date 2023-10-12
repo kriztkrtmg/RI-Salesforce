@@ -13,7 +13,7 @@ public with sharing class VehicleSelector {
         'Transportation_Network_Company__c',
         'Daytime_Running_Lights__c',
         'Vehicle_Performance__c',
-        'Passive_Restraints__c',
+        //'Passive_Restraints__c',
         'Parking_Garage__c',
         'Used_For_Delivery__c',
         'Annual_Mileage__c',
@@ -21,13 +21,13 @@ public with sharing class VehicleSelector {
         'Purchase_Date__c',
         'Vehicle_Usage_Code__c',
         'Vehicle_Telematics__c',
-        'Purchase_Price__c',
+        //'Purchase_Price__c',
         'Ownership_Type__c',
         'Ride_Share_Indicator__c',
         'New_Vehicle_Indicator__c',
         'Unique_Key__c',
-        'One_Way_Distance__c',
-        'Model_Code__c'
+        'One_Way_Distance__c'
+       // 'Model_Code__c'
     };
 
 
