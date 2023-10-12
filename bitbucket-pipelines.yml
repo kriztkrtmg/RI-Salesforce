@@ -83,3 +83,14 @@ pipelines:
               # Deploy Renegade source to org
               - sf start deploy project -o $ORGNAME -d force-app/main
 
+    run-unit-test:
+      - step:
+          name: Run Tests
+          script: 
+              # Extract server key
+              - base64 -d <<< $SERVER_KEY > server.key
+              # JWT Authentication to Production Environment
+              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias DevOrg
+              # Run Unit Test
+              - sf apex run test -c -l RunLocalTests -u DevOrg -r human -w 60 -y
+
