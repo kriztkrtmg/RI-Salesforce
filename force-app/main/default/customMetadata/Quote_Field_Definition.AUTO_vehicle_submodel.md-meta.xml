@@ -23,23 +23,11 @@
         <value xsi:nil="true"/>
     </values>
     <values>
-        <field>Parent_Key__c</field>
-        <value xsi:nil="true"/>
-    </values>
-    <values>
-        <field>PayloadSection__c</field>
-        <value xsi:type="xsd:string">Status of Transaction</value>
-    </values>
-    <values>
         <field>Question_Id__c</field>
         <value xsi:type="xsd:string">SAGE_EZLYNX_AUTO_0073,SAGE_EZLYNX_AUTO_0075</value>
     </values>
     <values>
         <field>Question_Order__c</field>
-        <value xsi:nil="true"/>
-    </values>
-    <values>
-        <field>Quote_Field__c</field>
         <value xsi:nil="true"/>
     </values>
     <values>
