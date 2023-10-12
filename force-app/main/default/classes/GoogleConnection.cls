@@ -14,19 +14,19 @@ public class GoogleConnection {
     public static String findPlaces(String searchTerm){
         List<Object> paramList = new List<Object>{ EncodingUtil.urlEncode(searchTerm, 'UTF-8'), getApiKey() };
         String fullUrl = BASE_GOOGLE_MAP_URL + String.format(PLACES_TEXT_SEARCH_URL, paramList);
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(fullUrl);
-        wrapper.setHttpBodyTypeEnum( HttpBodyTypeEnum.STRING_TYPE );
-        return (String) HttpCalloutUtility.doGet( wrapper );
+        wrapper.setHttpBodyTypeEnum( RI_ HttpBodyTypeEnum.STRING_TYPE );
+        return (String) RI_HttpCalloutUtility.doGet( wrapper );
     }
 
     public static String getPlaceDetails(String placeId){
         List<Object> paramList = new List<Object>{ placeId, FIELDS_PARAM, getApiKey() };
         String fullUrl = BASE_GOOGLE_MAP_URL + String.format(PLACES_DETAIL_URL, paramList);
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(fullUrl);
-        wrapper.setHttpBodyTypeEnum( HttpBodyTypeEnum.STRING_TYPE );
-        return (String) HttpCalloutUtility.doGet( wrapper );
+        wrapper.setHttpBodyTypeEnum( RI_ HttpBodyTypeEnum.STRING_TYPE );
+        return (String) RI_HttpCalloutUtility.doGet( wrapper );
     }
 
     static String getApiKey(){

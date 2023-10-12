@@ -4,15 +4,15 @@ public class ChoiceCalloutServiceHelper {
 
     public static String getChoices(String lobType, String questionToGetChoicesFor, String requestPayload){
         String choiceEndpoint = settings.Renegade_Base_URL__c + string.format(BASE_URL, new List<Object>{ lobType, questionToGetChoicesFor });
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(choiceEndpoint);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap( new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
         });
         wrapper.payload = requestPayload;
-        return ( String ) HttpCalloutUtility.doPost(wrapper);
+        return ( String ) RI_HttpCalloutUtility.doPost(wrapper);
     }
 
     static String getToken(){

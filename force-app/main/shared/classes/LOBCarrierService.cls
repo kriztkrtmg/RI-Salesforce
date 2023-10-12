@@ -80,45 +80,45 @@ public with sharing class LOBCarrierService {
     }
 
     private static String performGetRequest(String carriersEndpoint){
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(carriersEndpoint);
         params.setHeaderMap(new Map<String, Object>{
             'Content-Type' => 'application/json',
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
 
-        String response = (String) HttpCalloutUtility.doGet(params);
+        String response = (String) RI_HttpCalloutUtility.doGet(params);
         return response;
     }
 
     private static String performPatchRequest(String carrierEndpoint){
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(carrierEndpoint);
         params.setHeaderMap(new Map<String, Object>{
             'Content-Type' => 'application/json',
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         params.setPayload('{}');
 
-        String response = (String) HttpCalloutUtility.doPatch(params);
+        String response = (String) RI_HttpCalloutUtility.doPatch(params);
         return response;
     }
 
     private static String performPutRequest(String carrierEndpoint, String payload) {
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(carrierEndpoint);
         params.setHeaderMap(new Map<String, Object>{
             'Content-Type' => 'application/json',
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         params.setPayload(payload);
-        String response = (String) HttpCalloutUtility.doPut(params);
+        String response = (String) RI_HttpCalloutUtility.doPut(params);
         return response;
         
     }

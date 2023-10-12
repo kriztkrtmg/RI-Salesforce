@@ -12,39 +12,39 @@ public class QuoteSubmissionCalloutHelper {
     
     public static String sendQuote(String lobType, String payload){
         String submissionEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_PATH, new List<Object>{lobType, UserInfo.getUserId()});
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(submissionEndpoint);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
         });
         wrapper.payload = payload;
-	    return (String) HttpCalloutUtility.doPost(wrapper);
+	    return (String) RI_HttpCalloutUtility.doPost(wrapper);
     }
 
     public static String getQuoteResult(String transactionId){
         String quoteResultEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_RESULT_PATH, new List<Object>{transactionId});
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
         });
-	    return (String) HttpCalloutUtility.doGet(wrapper);
+	    return (String) RI_HttpCalloutUtility.doGet(wrapper);
     }
 
     public static String getQuoteResultStatus(String transactionId) {
         String quoteResultEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_RESULT_STATUS_PATH, new List<Object>{transactionId});
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
         });
-        return (String) HttpCalloutUtility.doGet(wrapper);
+        return (String) RI_HttpCalloutUtility.doGet(wrapper);
     }
 
     static String getToken(){

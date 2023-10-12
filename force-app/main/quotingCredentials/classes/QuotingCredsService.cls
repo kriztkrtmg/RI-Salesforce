@@ -6,7 +6,7 @@ public with sharing class QuotingCredsService {
     public static final String CARRIER_CODES = 'carrierCodes';
     public static final String RENEGADE_AUTH_API = 'callout:Renegade_Auth';
     public static QuotingCredsResponse makeQuoteCredsPOSTCall(QuotingCredsRequest credsRequest) {
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + QUOTING_CREDS_ENDPOINT);
         params.setPayload(JSON.serialize(credsRequest));
         params.setHeaderMap(new Map<String, Object>{
@@ -16,8 +16,8 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
-        String response = (String) HttpCalloutUtility.doPost(params);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        String response = (String) RI_HttpCalloutUtility.doPost(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
             response,
@@ -28,7 +28,7 @@ public with sharing class QuotingCredsService {
     }
 
     public static QuotingCredsResponse makeQuoteCredsPUTCall(QuotingCredsRequest credsRequest) {
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + QUOTING_CREDS_ENDPOINT);
         params.setPayload(JSON.serialize(credsRequest));
         params.setHeaderMap(new Map<String, Object>{
@@ -38,8 +38,8 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
-        String response = (String) HttpCalloutUtility.doPut(params);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        String response = (String) RI_HttpCalloutUtility.doPut(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
             response,
@@ -53,7 +53,7 @@ public with sharing class QuotingCredsService {
     }
     
     public static String makeQuoteCredsDELETECall(String userId, String recordId) {
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(
             settings.Renegade_Base_URL__c +
             QUOTING_CREDS_ENDPOINT +
@@ -68,14 +68,14 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
-        String response = (String) HttpCalloutUtility.doDelete(params);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        String response = (String) RI_HttpCalloutUtility.doDelete(params);
 
         return response;
     }
     
     public static QuotingCredsResponse makeGetSpecificCredsGETCall(Id userId, String carrierCode){
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(
             settings.Renegade_Base_URL__c +
             QUOTING_CREDS_ENDPOINT +
@@ -92,8 +92,8 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
-        String response = (String) HttpCalloutUtility.doGet(params);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        String response = (String) RI_HttpCalloutUtility.doGet(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
             response,
@@ -107,7 +107,7 @@ public with sharing class QuotingCredsService {
     }
 
     public static QuotingCredsResponse getAllQuotingCredForUserGETCall(Id userId){
-        HttpCalloutUtilityParams params = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(
             settings.Renegade_Base_URL__c +
             QUOTING_CREDS_ENDPOINT +
@@ -121,8 +121,8 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
-        String response = (String) HttpCalloutUtility.doGet(params);
+        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        String response = (String) RI_HttpCalloutUtility.doGet(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
             response,

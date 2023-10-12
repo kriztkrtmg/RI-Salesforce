@@ -2,7 +2,7 @@ public  class QuestionCalloutErrorHandlerImpl implements HttpCalloutErrorHandler
 
     static final String INVALID_VALUE = 'Invalid value';
 
-    public HttpCalloutErrorWrapper processError(HttpResponse response, HttpCalloutUtilityParams params){
+    public HttpCalloutErrorWrapper processError(HttpResponse response, RI_HttpCalloutUtilityParams params){
         HttpCalloutErrorWrapper result = new HttpCalloutErrorWrapper();
         if(response?.getStatusCode() == 500 ){
             result.errorMessage = response.getBody();

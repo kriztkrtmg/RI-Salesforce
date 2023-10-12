@@ -5,15 +5,15 @@ public class RenegadeAuthCalloutServiceHelper {
     static final String INSURED_AUTH_PATH = '/oauth/token'; 
 
     public static String generateAuthToken(){
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(RENEGADE_AUTH_ENDPOINT);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.path = AUTH_PATH;
         wrapper.payload = generateAuthPayload();
         wrapper.setHeaderMap(new Map<String, Object>{
             'Content-Type' => HttpHexFormBuilder.getApplicationFormContentType()
         });
-	    return (String) HttpCalloutUtility.doPost(wrapper);
+	    return (String) RI_HttpCalloutUtility.doPost(wrapper);
     }
 
     private static String generateAuthPayload() {

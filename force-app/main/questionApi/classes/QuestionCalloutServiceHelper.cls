@@ -27,16 +27,16 @@ public class QuestionCalloutServiceHelper {
     }
 
     static String getQuestions(String url, String request){
-        HttpCalloutUtilityParams wrapper = new HttpCalloutUtilityParams();
+        RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         //wrapper.setErrorHandlerInterfaceImplName('QuestionCalloutErrorHandlerImpl'); Removed for the time being this needs to be reworked.
         wrapper.setUrlOrNamedCredential(url);
-        wrapper.setHttpBodyTypeEnum(HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
         });
         wrapper.payload = request;
-	    return (String) HttpCalloutUtility.doPost(wrapper);
+	    return (String) RI_HttpCalloutUtility.doPost(wrapper);
     }
     
     static String getToken(){
