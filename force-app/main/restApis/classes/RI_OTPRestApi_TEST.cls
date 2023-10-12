@@ -25,8 +25,7 @@ private class RI_OTPRestApi_TEST {
             LocaleSidKey = 'en_US',
             ProfileId = adminProfiles[0].Id,
             UserRoleId = role.Id,
-            MobilePhone = '3035555555',
-            Avatar__c = 'https://avatar.link.com'
+            MobilePhone = '3035555555'
         );
         
         insert adminUser;
