@@ -15,6 +15,7 @@ public without sharing class QuotingPicklistController {
          *  -Eric
          */
         VRNA__Policy__c policy = [SELECT Id, Primary_Contact__r.MailingStreet,
+                                  VRNA__Account__c,
                                   Primary_Contact__r.MailingStateCode,
                                   Primary_Contact__r.MailingPostalCode,
                                   Primary_Contact__r.MailingCity,
