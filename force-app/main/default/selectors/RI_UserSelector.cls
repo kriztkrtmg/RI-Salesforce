@@ -1,5 +1,5 @@
 @SuppressWarnings( 'PMD.ApexSOQLInjection')
-public with sharing class UserSelector {
+public with sharing class RI_UserSelector {
     @TestVisible
     static List<User> mockedData;
     static List<String> fieldList = new List<String>{

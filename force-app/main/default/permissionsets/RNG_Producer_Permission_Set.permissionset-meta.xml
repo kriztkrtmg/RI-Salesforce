@@ -5,7 +5,7 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PartnerSelector</apexClass>
+        <apexClass>RI_PartnerSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -217,7 +217,7 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>UserSelector</apexClass>
+        <apexClass>RI_UserSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <description>Permission set for Renegade Agent</description>

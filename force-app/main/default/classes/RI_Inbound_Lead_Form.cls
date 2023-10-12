@@ -33,7 +33,7 @@ public with sharing class RI_Inbound_Lead_Form {
             userIds.add(inboundLeadForm.OwnerId);
         }
        
-        Map<Id, User> userByUserIds = new Map<Id, User>(UserSelector.getUsersByIds(userIds));
+        Map<Id, User> userByUserIds = new Map<Id, User>(RI_UserSelector.getUsersByIds(userIds));
        
         if (userByUserIds.isEmpty()) {
             return;
@@ -41,7 +41,7 @@ public with sharing class RI_Inbound_Lead_Form {
 
         List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
         //partnerId vs referral partner's map
-        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
+        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
 
         Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
             new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
@@ -102,14 +102,14 @@ public with sharing class RI_Inbound_Lead_Form {
             inboundLeadFormsForRequests.add(updatedInboundLeadForm);
         }
         // Now to query out the Users for Owner User details
-        Map<Id, User> userByUserIds = new Map<Id, User>(UserSelector.getUsersByIds(userIds));
+        Map<Id, User> userByUserIds = new Map<Id, User>(RI_UserSelector.getUsersByIds(userIds));
         if (userByUserIds.isEmpty()) {
             return;
         }
 
         List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
 
-        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
+        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
         Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
         new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
 
