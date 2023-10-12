@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.ApexSOQLInjection')
-public with sharing class PartnerSelector {
+public with sharing class RI_PartnerSelector {
     @TestVisible
     static List<Partner__c> mockedData;
 
