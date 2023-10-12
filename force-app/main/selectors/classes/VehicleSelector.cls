@@ -26,7 +26,7 @@ public with sharing class VehicleSelector {
         'Ride_Share_Indicator__c',
         'New_Vehicle_Indicator__c',
         'Unique_Key__c',
-        'One_Way_Distance__c'
+        'One_Way_Distance__c',
         'Model_Code__c'
     };
 
