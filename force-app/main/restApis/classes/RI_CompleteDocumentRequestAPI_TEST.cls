@@ -11,10 +11,16 @@ private class RI_CompleteDocumentRequestAPI_TEST {
         insert adminUser;
         
         System.runAs(adminUser) {
+            Account account = RI_TestUtility.createAccount('Personal Test');
+            insert account;
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            insert policy;
+
             Document_Request__c docrequest = RI_TestUtility.createDocumentRequest(false);
             docrequest.Type__c = 'Personal';
             docrequest.Product_Type__c = 'AUTO';
             docrequest.Document_Types__c = 'Drivers_License';
+            docrequest.Policy__c = policy.Id;
             insert docrequest;
 
             RI_IncomingDocumentRequest requestWrapper = new RI_IncomingDocumentRequest(docrequest.Id, 'COMPLETED', '');
@@ -43,10 +49,17 @@ private class RI_CompleteDocumentRequestAPI_TEST {
         insert adminUser;
 
         System.runAs(adminUser) {
+
+            Account account = RI_TestUtility.createAccount('Personal Test');
+            insert account;
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            insert policy;
+
             Document_Request__c docrequest = RI_TestUtility.createDocumentRequest(false);
             docrequest.Type__c = 'Personal';
             docrequest.Product_Type__c = 'AUTO';
             docrequest.Document_Types__c = 'Drivers_License';
+            docrequest.Policy__c = policy.Id;
             insert docrequest;
 
             RI_IncomingDocumentRequest requestWrapper = new RI_IncomingDocumentRequest(docrequest.Id, 'ERROR', 'Test Error');

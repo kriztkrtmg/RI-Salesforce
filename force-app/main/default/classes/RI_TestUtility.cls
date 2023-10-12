@@ -4,6 +4,10 @@ public class RI_TestUtility {
     
 	@TestVisible static Integer counter = 1;
 	@TestVisible static final String EMAIL_VALUE = 'test@country.com';
+	@TestVisible static final String PHONE_VALUE = '9999999999';
+	@TestVisible
+	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = 
+		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
     @TestVisible
 	static User createAdminUser () {
@@ -52,6 +56,34 @@ public class RI_TestUtility {
 		u.LanguageLocaleKey = 'en_US';
 		return u;
 	}
+
+	@TestVisible
+    static Account createAccount(String name){
+       Account acc = new Account();
+       acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+       acc.VRNA__First_Name__c = 'First Name';
+       acc.VRNA__Last_Name__c = 'Last Name';
+       acc.Name = name;
+       acc.VRNA__Email__c = EMAIL_VALUE;
+       acc.Phone = PHONE_VALUE;
+       return acc;
+   }
+
+   @TestVisible
+   static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
+       VRNA__Policy__c policy = new VRNA__Policy__c();
+       if(setMockId){
+           policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+       } else {
+           policy.VRNA__Account__c = accountId;
+       }
+       policy.VRNA__Status__c = status;
+       policy.VRNA__Effective_Date__c = System.today();
+       policy.VRNA__Expiration_Date__c = System.today();
+       policy.VRNA__Target_Premium__c = 1200; 
+       policy.VRNA__Annualized_Premium__c = 1200; 
+       return policy;
+   }
 
 	@TestVisible
 	static Inbound_Lead_Form__c createInboundLeadForm(User user) {

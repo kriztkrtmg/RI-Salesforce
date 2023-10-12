@@ -17,11 +17,15 @@ private class RI_InboundDocumentUploadAPI_TEST {
         System.runAs(adminUser) {
             StaticResource image = [SELECT Id, SystemModStamp, Body FROM StaticResource WHERE Name = 'CONTENT_VERSION_IMG' LIMIT 1];
             String encImage = EncodingUtil.base64Encode(image.Body);
-            
+            Account account = RI_TestUtility.createAccount('Personal Test');
+            insert account;
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            insert policy;
             Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
             docRequestRecord.Type__c = 'Personal';
             docRequestRecord.Product_Type__c = 'AUTO';
             docRequestRecord.Document_Types__c = 'Drivers_License';
+            docRequestRecord.Policy__c = policy.Id;
             insert docRequestRecord;
             
             RestRequest req = new RestRequest();
@@ -72,11 +76,17 @@ private class RI_InboundDocumentUploadAPI_TEST {
         System.runAs(adminUser) {
             StaticResource image = [SELECT Id, SystemModStamp, Body FROM StaticResource WHERE Name = 'CONTENT_VERSION_IMG' LIMIT 1];
             String encImage = EncodingUtil.base64Encode(image.Body);
+            Account account = RI_TestUtility.createAccount('Personal Test');
+            insert account;
             
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            insert policy;
+
             Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
             docRequestRecord.Type__c = 'Personal';
             docRequestRecord.Product_Type__c = 'AUTO';
             docRequestRecord.Document_Types__c = 'Drivers_License';
+            docRequestRecord.Policy__c = policy.Id;
             insert docRequestRecord;
             
             RestRequest req = new RestRequest();
