@@ -16,7 +16,7 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         String response = (String) RI_HttpCalloutUtility.doPost(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
@@ -38,7 +38,7 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         String response = (String) RI_HttpCalloutUtility.doPut(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
@@ -68,7 +68,7 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         String response = (String) RI_HttpCalloutUtility.doDelete(params);
 
         return response;
@@ -92,7 +92,7 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         String response = (String) RI_HttpCalloutUtility.doGet(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
@@ -121,7 +121,7 @@ public with sharing class QuotingCredsService {
             'Connection' => 'keep-alive',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         String response = (String) RI_HttpCalloutUtility.doGet(params);
         QuotingCredsResponse responseWrapper = new QuotingCredsResponse();
         List<QuotingCredsResponse.QuotingCredential> creds = (List<QuotingCredsResponse.QuotingCredential>) JSON.deserialize(

@@ -6,7 +6,7 @@ public class ChoiceCalloutServiceHelper {
         String choiceEndpoint = settings.Renegade_Base_URL__c + string.format(BASE_URL, new List<Object>{ lobType, questionToGetChoicesFor });
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(choiceEndpoint);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap( new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'

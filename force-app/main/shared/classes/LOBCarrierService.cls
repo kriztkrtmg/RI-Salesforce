@@ -87,7 +87,7 @@ public with sharing class LOBCarrierService {
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
 
         String response = (String) RI_HttpCalloutUtility.doGet(params);
         return response;
@@ -101,7 +101,7 @@ public with sharing class LOBCarrierService {
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         params.setPayload('{}');
 
         String response = (String) RI_HttpCalloutUtility.doPatch(params);
@@ -116,7 +116,7 @@ public with sharing class LOBCarrierService {
             'Accept' => '*/*',
             'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         params.setPayload(payload);
         String response = (String) RI_HttpCalloutUtility.doPut(params);
         return response;

@@ -14,7 +14,7 @@ public class QuoteSubmissionCalloutHelper {
         String submissionEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_PATH, new List<Object>{lobType, UserInfo.getUserId()});
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(submissionEndpoint);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
@@ -27,7 +27,7 @@ public class QuoteSubmissionCalloutHelper {
         String quoteResultEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_RESULT_PATH, new List<Object>{transactionId});
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
@@ -39,7 +39,7 @@ public class QuoteSubmissionCalloutHelper {
         String quoteResultEndpoint = settings.Renegade_Base_URL__c + String.format(QUOTE_RESULT_STATUS_PATH, new List<Object>{transactionId});
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'

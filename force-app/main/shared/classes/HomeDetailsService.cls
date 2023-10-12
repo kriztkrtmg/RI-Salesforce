@@ -11,7 +11,7 @@ public with sharing class HomeDetailsService {
                 'Connection' => 'keep-alive',
                 'Authorization' => getToken()
         });
-        params.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
 
         String response = (String) RI_HttpCalloutUtility.doPost(params);
         HomeDetailsInfo responseWrapper = (HomeDetailsInfo) JSON.deserialize(

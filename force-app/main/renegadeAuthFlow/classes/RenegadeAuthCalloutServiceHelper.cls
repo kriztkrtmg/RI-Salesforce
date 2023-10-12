@@ -7,7 +7,7 @@ public class RenegadeAuthCalloutServiceHelper {
     public static String generateAuthToken(){
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(RENEGADE_AUTH_ENDPOINT);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.path = AUTH_PATH;
         wrapper.payload = generateAuthPayload();
         wrapper.setHeaderMap(new Map<String, Object>{

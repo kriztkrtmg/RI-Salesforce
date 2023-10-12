@@ -30,7 +30,7 @@ public class QuestionCalloutServiceHelper {
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         //wrapper.setErrorHandlerInterfaceImplName('QuestionCalloutErrorHandlerImpl'); Removed for the time being this needs to be reworked.
         wrapper.setUrlOrNamedCredential(url);
-        wrapper.setHttpBodyTypeEnum(RI_ HttpBodyTypeEnum.STRING_TYPE);
+        wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
         wrapper.setHeaderMap(new Map<String, Object>{
             'Authorization' => getToken(),
             'Content-Type' => 'application/json'
