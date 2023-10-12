@@ -1,0 +1,140 @@
+public with sharing class RI_Inbound_Lead_Form {
+
+    private List<Inbound_Lead_Form__c> inboundLeadFormList;
+    private Map<Id, Inbound_Lead_Form__c> oldInboundLeadFormMap;
+
+    public RI_Inbound_Lead_Form(List<Inbound_Lead_Form__c> inboundLeadFormList, Map<Id, Inbound_Lead_Form__c> oldInboundLeadFormMap) {
+        this.inboundLeadFormList = inboundLeadFormList;
+        this.oldInboundLeadFormMap = oldInboundLeadFormMap;
+    }
+
+    public void execute(){
+        if(Trigger.isAfter){
+            if(Trigger.isInsert){
+                createInboundLeadForm();
+            }
+            else if(Trigger.isUpdate){
+                updateInboundLeadForm();
+            }
+        }
+    }
+
+    /**
+     * Method to create Inbound Lead form
+     */
+    private void createInboundLeadForm() {
+        Map<Id, RI_InboundLeadFormPostRequest> formPostRequests = new Map<Id, RI_InboundLeadFormPostRequest>();
+        Map<Id, Id> userIdByInboundLeadFormIds = new Map<Id, Id>();
+        List<Id> userIds = new List<Id>();
+        // Here we're gathering all of the OwnerIds to be able to map the Users
+        // to Inbound Lead Forms when creating the POST Wrappers.
+        // out the Owner's User record for each Inbound Lead Form.
+        for (Inbound_Lead_Form__c inboundLeadForm : this.inboundLeadFormList) {
+            userIds.add(inboundLeadForm.OwnerId);
+        }
+       
+        Map<Id, User> userByUserIds = new Map<Id, User>(UserSelector.getUsersByIds(userIds));
+       
+        if (userByUserIds.isEmpty()) {
+            return;
+        }
+
+        List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
+        //partnerId vs referral partner's map
+        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
+
+        Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
+            new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
+        for (Inbound_Lead_Form__c inboundLeadForm : this.inboundLeadFormList) {
+            if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
+                Partner__c referralPartner = referralPartnersMap.get(inboundLeadForm.Partner__c);
+                Inbound_Lead_Form_Branding__c branding = userVsBranding.get(inboundLeadForm.OwnerId);
+                RI_InboundLeadFormMeta meta = new RI_InboundLeadFormMeta();
+                meta.agent = userByUserIds.get(inboundLeadForm.OwnerId);
+                meta.partner = referralPartner;
+                meta.branding = branding;
+                formPostRequests.put(
+                    inboundLeadForm.Id,
+                    RI_InboundLeadForm_RequestHelper.buildPostRequest(inboundLeadForm, meta)
+                );
+            }
+        }
+
+        if (formPostRequests.isEmpty()) {
+            return;
+        }
+
+        if (!Test.isRunningTest()) {
+            System.enqueueJob(new RI_InboundLeadFormPostQueueable(formPostRequests));
+        }
+    }
+
+    /**
+     * Method to update Inbound Lead Form
+     */
+    private void updateInboundLeadForm() {
+        Map<Id, RI_InboundLeadFormPutRequest> formPutRequestsByIds = new Map<Id, RI_InboundLeadFormPutRequest>();
+        List<Inbound_Lead_Form__c> inboundLeadFormsForRequests = new List<Inbound_Lead_Form__c>();
+        List<Id> userIds = new List<Id>();
+        for (Inbound_Lead_Form__c updatedInboundLeadForm : this.inboundLeadFormList) {
+            // Check for updates to the three fields that we get back from the API Response:
+            // QR_Code__c, UUID__c for Campaign Id, Link__c, then if those aren't being populated,
+            // then create the wrappers to callout to PUT the Inbound Lead Form in Insured API
+            if (
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).QR_Code__c != updatedInboundLeadForm.QR_Code__c &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).UUID__c != updatedInboundLeadForm.UUID__c &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Link__c != updatedInboundLeadForm.Link__c
+            ) {
+                continue;
+            } else if (
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Name == updatedInboundLeadForm.Name &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Template__c == updatedInboundLeadForm.Template__c &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Source__c == updatedInboundLeadForm.Source__c &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Type__c == updatedInboundLeadForm.Type__c &&
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Partner__c == updatedInboundLeadForm.Partner__c && 
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Active__c == updatedInboundLeadForm.Active__c && 
+                this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).OwnerId == updatedInboundLeadForm.OwnerId
+            ) {
+                // Continuing so we don't end up in an infinite loop after the insert and POST callout.
+                continue;
+            }
+            userIds.add(updatedInboundLeadForm.OwnerId);
+            inboundLeadFormsForRequests.add(updatedInboundLeadForm);
+        }
+        // Now to query out the Users for Owner User details
+        Map<Id, User> userByUserIds = new Map<Id, User>(UserSelector.getUsersByIds(userIds));
+        if (userByUserIds.isEmpty()) {
+            return;
+        }
+
+        List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
+
+        Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
+        Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
+        new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
+
+        for (Inbound_Lead_Form__c inboundLeadForm : inboundLeadFormsForRequests) {
+            if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
+                Partner__c referralPartner = referralPartnersMap.get(inboundLeadForm.Partner__c);
+                Inbound_Lead_Form_Branding__c branding = userVsBranding.get(inboundLeadForm.OwnerId);
+                RI_InboundLeadFormMeta meta = new RI_InboundLeadFormMeta();
+                meta.agent = userByUserIds.get(inboundLeadForm.OwnerId);
+                meta.partner = referralPartner;
+                meta.branding = branding;
+                formPutRequestsByIds.put(
+                    inboundLeadForm.Id,
+                    RI_InboundLeadForm_RequestHelper.buildPutRequest(inboundLeadForm, meta)
+                );
+            }
+        }
+
+        if (formPutRequestsByIds.isEmpty()) {
+            return;
+        }
+
+        // Pass this into a queueable with the list of wrappers to send
+        if (!Test.isRunningTest()) {
+            System.enqueueJob(new RI_InboundLeadFormPutQueueable(formPutRequestsByIds));
+        }
+    }
+}
