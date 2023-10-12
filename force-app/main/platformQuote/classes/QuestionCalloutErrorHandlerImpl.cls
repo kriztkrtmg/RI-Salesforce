@@ -1,9 +1,9 @@
-public  class QuestionCalloutErrorHandlerImpl implements HttpCalloutErrorHandlerInterface {
+public  class QuestionCalloutErrorHandlerImpl implements RI_HttpCalloutErrorHandlerInterface {
 
     static final String INVALID_VALUE = 'Invalid value';
 
-    public HttpCalloutErrorWrapper processError(HttpResponse response, RI_HttpCalloutUtilityParams params){
-        HttpCalloutErrorWrapper result = new HttpCalloutErrorWrapper();
+    public RI_HttpCalloutErrorWrapper processError(HttpResponse response, RI_HttpCalloutUtilityParams params){
+        RI_HttpCalloutErrorWrapper result = new RI_HttpCalloutErrorWrapper();
         if(response?.getStatusCode() == 500 ){
             result.errorMessage = response.getBody();
         } else {
@@ -15,7 +15,7 @@ public  class QuestionCalloutErrorHandlerImpl implements HttpCalloutErrorHandler
         return result;
     }
 
-    static void handleErrors(HttpResponse response, HttpCalloutErrorWrapper result){
+    static void handleErrors(HttpResponse response, RI_HttpCalloutErrorWrapper result){
         QuestionErrorWrapper wrapper;
         if(response?.getStatusCode() == 400 || response?.getStatusCode() == 401 || response?.getStatusCode() == 404 && String.isNotBlank(response?.getBody())){
             try{
