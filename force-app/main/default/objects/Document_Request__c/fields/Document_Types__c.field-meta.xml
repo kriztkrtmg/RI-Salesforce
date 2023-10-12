@@ -15,117 +15,117 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Driver&apos;s License</fullName>
+                <fullName>DRIVERS_LICENSE</fullName>
                 <default>false</default>
                 <label>Driver&apos;s License</label>
             </value>
             <value>
-                <fullName>Declaration page</fullName>
+                <fullName>AUTO_DECLARATION_PAGE</fullName>
                 <default>false</default>
                 <label>Declaration page</label>
             </value>
             <value>
-                <fullName>Proof of policy document</fullName>
+                <fullName>POLICY_DOCUMENT</fullName>
                 <default>false</default>
                 <label>Proof of policy document</label>
             </value>
             <value>
-                <fullName>Defensive driver</fullName>
+                <fullName>DEFENSIVE_DRIVER</fullName>
                 <default>false</default>
                 <label>Defensive driver</label>
             </value>
             <value>
-                <fullName>Good student</fullName>
+                <fullName>GOOD_STUDENT</fullName>
                 <default>false</default>
                 <label>Good student</label>
             </value>
             <value>
-                <fullName>Proof of Homeowner</fullName>
+                <fullName>PROOF_OF_HOMEOWNER</fullName>
                 <default>false</default>
                 <label>Proof of Homeowner</label>
             </value>
             <value>
-                <fullName>Proof of Prior -- Current Declaration Page</fullName>
+                <fullName>HOME_DECLARATION_PAGE</fullName>
                 <default>false</default>
                 <label>Proof of Prior -- Current Declaration Page</label>
             </value>
             <value>
-                <fullName>Proof of Prior -- Renewal Offer</fullName>
+                <fullName>RENEWAL_OFFER</fullName>
                 <default>false</default>
                 <label>Proof of Prior -- Renewal Offer</label>
             </value>
             <value>
-                <fullName>Proof of Prior -- Non-renewal Notice</fullName>
+                <fullName>NON_RENEWAL_NOTICE</fullName>
                 <default>false</default>
                 <label>Proof of Prior -- Non-renewal Notice</label>
             </value>
             <value>
-                <fullName>Alarm Certificate</fullName>
+                <fullName>ALARM_CERTIFICATE</fullName>
                 <default>false</default>
                 <label>Alarm Certificate</label>
             </value>
             <value>
-                <fullName>Settlement Statement or Deed</fullName>
+                <fullName>SETTLEMENT_STATEMENT</fullName>
                 <default>false</default>
                 <label>Settlement Statement or Deed</label>
             </value>
             <value>
-                <fullName>Current Flood Insurance Declaration Page</fullName>
+                <fullName>FLOOD_DECLARATION_PAGE</fullName>
                 <default>false</default>
                 <label>Current Flood Insurance Declaration Page</label>
             </value>
             <value>
-                <fullName>Pet - Proof of prior insurance</fullName>
+                <fullName>PET_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Pet - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Flood - Proof of prior insurance</fullName>
+                <fullName>FLOOD_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Flood - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Umbrella - Proof of prior insurance</fullName>
+                <fullName>UMBRELLA_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Umbrella - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Fire - Proof of prior insurance</fullName>
+                <fullName>FIRE_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Fire - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Motorcycle - Proof of prior insurance</fullName>
+                <fullName>MOTORCYCLE_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Motorcycle - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Renters - Proof of prior insurance</fullName>
+                <fullName>RENTERS_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Renters - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Condo - Proof of prior insurance</fullName>
+                <fullName>CONDO_PROOF_OF_PRIOR_INSURANCE</fullName>
                 <default>false</default>
                 <label>Condo - Proof of prior insurance</label>
             </value>
             <value>
-                <fullName>Proof of FEIN</fullName>
+                <fullName>PROOF_OF_FEIN</fullName>
                 <default>false</default>
                 <label>Proof of FEIN</label>
             </value>
             <value>
-                <fullName>Proof of property ownership</fullName>
+                <fullName>PROOF_OF_PROPERTY_OWNERSHIP</fullName>
                 <default>false</default>
                 <label>Proof of property ownership</label>
             </value>
             <value>
-                <fullName>Business License</fullName>
+                <fullName>BUSINESS_LICENSE</fullName>
                 <default>false</default>
                 <label>Business License</label>
             </value>
             <value>
-                <fullName>Proof of prior - Dec page</fullName>
+                <fullName>PROOF_OF_PRIOR_-_DEC_PAGE</fullName>
                 <default>false</default>
                 <label>Proof of prior - Dec page</label>
             </value>
@@ -140,95 +140,95 @@
             <controllingFieldValue>PET</controllingFieldValue>
             <controllingFieldValue>UMBRELLA</controllingFieldValue>
             <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
-            <valueName>Driver&apos;s License</valueName>
+            <valueName>DRIVERS_LICENSE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Declaration page</valueName>
+            <valueName>AUTO_DECLARATION_PAGE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Proof of policy document</valueName>
+            <valueName>POLICY_DOCUMENT</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Defensive driver</valueName>
+            <valueName>DEFENSIVE_DRIVER</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Good student</valueName>
+            <valueName>GOOD_STUDENT</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Proof of Homeowner</valueName>
+            <valueName>PROOF_OF_HOMEOWNER</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>Proof of Prior -- Current Declaration Page</valueName>
+            <valueName>HOME_DECLARATION_PAGE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>Proof of Prior -- Renewal Offer</valueName>
+            <valueName>RENEWAL_OFFER</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>Proof of Prior -- Non-renewal Notice</valueName>
+            <valueName>NON_RENEWAL_NOTICE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>Alarm Certificate</valueName>
+            <valueName>ALARM_CERTIFICATE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>Settlement Statement or Deed</valueName>
+            <valueName>SETTLEMENT_STATEMENT</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>Current Flood Insurance Declaration Page</valueName>
+            <valueName>FLOOD_DECLARATION_PAGE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>RENTERS</controllingFieldValue>
-            <valueName>Renters - Proof of prior insurance</valueName>
+            <valueName>RENTERS_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>CONDO</controllingFieldValue>
-            <valueName>Condo - Proof of prior insurance</valueName>
+            <valueName>CONDO_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>MOTORCYCLE</controllingFieldValue>
-            <valueName>Motorcycle - Proof of prior insurance</valueName>
+            <valueName>MOTORCYCLE_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>FIRE</controllingFieldValue>
-            <valueName>Fire - Proof of prior insurance</valueName>
+            <valueName>FIRE_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>FLOOD</controllingFieldValue>
-            <valueName>Flood - Proof of prior insurance</valueName>
+            <valueName>FLOOD_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>PET</controllingFieldValue>
-            <valueName>Pet - Proof of prior insurance</valueName>
+            <valueName>PET_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>UMBRELLA</controllingFieldValue>
-            <valueName>Umbrella - Proof of prior insurance</valueName>
+            <valueName>UMBRELLA_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
-            <valueName>Proof of FEIN</valueName>
+            <valueName>PROOF_OF_FEIN</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
-            <valueName>Proof of property ownership</valueName>
+            <valueName>PROOF_OF_PROPERTY_OWNERSHIP</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
-            <valueName>Business License</valueName>
+            <valueName>BUSINESS_LICENSE</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
-            <valueName>Proof of prior - Dec page</valueName>
+            <valueName>PROOF_OF_PRIOR_-_DEC_PAGE</valueName>
         </valueSettings>
     </valueSet>
     <visibleLines>4</visibleLines>

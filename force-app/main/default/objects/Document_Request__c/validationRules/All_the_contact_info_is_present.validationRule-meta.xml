@@ -4,5 +4,5 @@
     <active>true</active>
     <description>Validate if all the account details are present to contact the client</description>
     <errorConditionFormula>OR( ISBLANK( Policy__r.VRNA__Account__r.VRNA__First_Name__c ), ISBLANK( Policy__r.VRNA__Account__r.VRNA__Last_Name__c ),  ISBLANK( Policy__r.VRNA__Account__r.VRNA__Email__c ))</errorConditionFormula>
-    <errorMessage>Missing client details in associated contact</errorMessage>
+    <errorMessage>Missing contact details in associated account</errorMessage>
 </ValidationRule>
