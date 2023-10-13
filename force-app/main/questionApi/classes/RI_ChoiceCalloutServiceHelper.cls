@@ -16,6 +16,6 @@ public class RI_ChoiceCalloutServiceHelper {
     }
 
     static String getToken(){
-        return 'Bearer ' + RI_ RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+        return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 }
