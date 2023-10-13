@@ -6,5 +6,5 @@ public with sharing class RI_QuotePriorPolicy {
             lengthTimeWithPreviousInsurer;
     public String policyTerminatedCode;
     public Double policyAmount;
-    public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+    public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
 }

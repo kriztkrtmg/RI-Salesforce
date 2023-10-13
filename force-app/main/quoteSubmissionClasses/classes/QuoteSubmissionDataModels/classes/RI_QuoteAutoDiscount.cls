@@ -3,5 +3,5 @@ public with sharing class RI_QuoteAutoDiscount {
         aaaMembershipDiscountIndicator,
         retirementCommunityDiscountIndicator,
         multiPolicyDiscountIndicator;
-    public Map<String, RI_QuoteAddress> questionAnswers;
+    public Map<String, RI_QuoteAnswer> questionAnswers;
 }

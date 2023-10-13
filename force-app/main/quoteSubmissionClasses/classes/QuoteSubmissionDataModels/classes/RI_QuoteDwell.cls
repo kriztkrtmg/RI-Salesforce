@@ -9,7 +9,7 @@ public with sharing class RI_QuoteDwell {
     public Long purchaseDate;
     public Double purchaseAmount;
     public BuildingImprovements buildingImprovements;
-    public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+    public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
     public List<HeatingUnit> heatingUnits;
     public SwimmingPool swimmingPool;
     public List<ResidenceEmployee> residenceEmployees;
@@ -27,7 +27,7 @@ public with sharing class RI_QuoteDwell {
         public Integer distanceToFireStation,
             distanceToHydrant;
         public String fireProtectionClassCode;
-        public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+        public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
         public Integer numberOfUnitsInFireDivisions,
             distanceToTidalWater;
         public String burglarProtectionDevice,
@@ -44,7 +44,7 @@ public with sharing class RI_QuoteDwell {
         public Integer numberOfFullBaths,
             numberOfHalfBaths;
         public List<RoofingMaterial> roofingMaterials;
-        public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+        public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
     }
 
     public class RoofingMaterial {
@@ -81,7 +81,7 @@ public with sharing class RI_QuoteDwell {
 
     public class HeatingUnit {
         public String heatSourceOtherCode;
-        public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+        public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
         public Integer numberOfWoodBurningStove;
     }
 

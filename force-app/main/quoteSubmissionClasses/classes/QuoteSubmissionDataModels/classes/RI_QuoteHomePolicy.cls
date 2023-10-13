@@ -1,5 +1,5 @@
 public with sharing class RI_QuoteHomePolicy {
-    public Map<String, RI_QuoteAddress> questionAnswers;
+    public Map<String, RI_QuoteAnswer> questionAnswers;
     public Boolean packageIndicator;
     public FinancialInterest financialInterest;
 

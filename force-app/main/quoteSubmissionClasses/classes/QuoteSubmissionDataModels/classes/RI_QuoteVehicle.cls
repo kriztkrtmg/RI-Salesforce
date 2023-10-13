@@ -19,7 +19,7 @@ public with sharing class RI_QuoteVehicle {
         numberOfWeeksDrivenPerMonth;
     public String performance;
     public ModificationInfo modificationInfo;
-    public Map<String, RI_QuoteAddress> questionAnswers; //Key here is Question Code
+    public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
     public Coverages coverages;
 
     public class ModificationInfo {
