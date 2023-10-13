@@ -40,7 +40,7 @@ public  class RI_QuotingController_TEST {
         update quoteRequest;
 
         List<RI_QuestionWrapper> questions;
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
@@ -81,7 +81,7 @@ public  class RI_QuotingController_TEST {
         insert quoteRequest;
 
         List<RI_QuestionWrapper> questions;
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
@@ -135,7 +135,7 @@ public  class RI_QuotingController_TEST {
         httpResponse.setStatusCode(200);
         httpResponse.setBody(ALL_CARRIERS_RESPONSE);
         
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(httpResponse);
         Test.setMock(HttpCalloutMock.class, mock);
         Test.startTest();

@@ -13,7 +13,7 @@ public class RI_QuestionCalloutService_TEST {
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(QUESTION_PAYLOAD);
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -35,7 +35,7 @@ public class RI_QuestionCalloutService_TEST {
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(QUESTION_PAYLOAD);
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -52,7 +52,7 @@ public class RI_QuestionCalloutService_TEST {
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
         RI_QuestionApiResponse apiResponse;
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(ERROR_JSON);
