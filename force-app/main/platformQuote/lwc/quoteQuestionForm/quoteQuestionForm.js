@@ -4,8 +4,8 @@ import {ShowToastEvent}               from "lightning/platformShowToastEvent";
 import getChoicesForDependentQuestion from "@salesforce/apex/QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
 import populateQuestionsWithAsset     from "@salesforce/apex/QuotingQuestionHelper.populateQuestionsWithAsset";
 import fetchSavedAssetQuestions       from "@salesforce/apex/QuotingQuestionHelper.fetchSavedAssetQuestions";
-import clearActiveAsset               from "@salesforce/apex/QuoteRequestHelper.clearActiveAsset";
-import getAssetsByType                from "@salesforce/apex/QuotingPicklistController.getAssetsByType";
+import clearActiveAsset               from "@salesforce/apex/RI_QuoteRequestHelper.clearActiveAsset";
+import getAssetsByType                from "@salesforce/apex/RI_QuotingPicklistController.getAssetsByType";
 import {reduceErrors}                 from "c/baseUtils";
 import {configureQuestion}            from "c/quoteQuestionUtils";
 

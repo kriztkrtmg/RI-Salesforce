@@ -1,5 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-import getCarriersListForCredentials from "@salesforce/apex/QuotingCredsController.getCarriersListForCredentials";
+import getCarriersListForCredentials from "@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentials";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const COLUMNS = [

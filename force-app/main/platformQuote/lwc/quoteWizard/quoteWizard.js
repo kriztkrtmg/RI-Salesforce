@@ -1,18 +1,18 @@
 import {LightningElement, api, wire, track} from "lwc";
 import {ShowToastEvent}                     from "lightning/platformShowToastEvent";
 
-import createQuoteRequest              from "@salesforce/apex/QuotingController.createQuoteRequest";
-import getOnloadValues                 from "@salesforce/apex/QuotingController.getOnloadValues";
-import getCarriersForOpportunityAndLOB from "@salesforce/apex/QuotingPicklistController.getCarriersForOpportunityAndLOB";
-import saveAndGetQuestionsForCategory  from "@salesforce/apex/QuotingController.saveAndGetQuestionsForCategory";
-import saveQuotes                      from "@salesforce/apex/QuotingController.saveQuotes";
-import submitQuote                     from "@salesforce/apex/QuotingController.submitQuote";
-import checkQuoteRequestStatus         from "@salesforce/apex/QuotingController.checkQuoteRequestStatus";
-import saveCarriersForQuoteRequest     from "@salesforce/apex/QuotingController.saveCarriersForQuoteRequest";
-import getCategoryForQuoteRequest     from "@salesforce/apex/QuotingController.getCategoryForQuoteRequest";
-import createAssetsOnAccount           from "@salesforce/apex/QuotingController.createAssetsOnAccount";
-import saveQuoteRequestStep            from "@salesforce/apex/QuoteRequestHelper.saveQuoteRequestStep";
-import getQuoteRequestData             from "@salesforce/apex/QuoteRequestSelector.getRequestById";
+import createQuoteRequest              from "@salesforce/apex/RI_QuotingController.createQuoteRequest";
+import getOnloadValues                 from "@salesforce/apex/RI_QuotingController.getOnloadValues";
+import getCarriersForOpportunityAndLOB from "@salesforce/apex/RI_QuotingPicklistController.getCarriersForOpportunityAndLOB";
+import saveAndGetQuestionsForCategory  from "@salesforce/apex/RI_QuotingController.saveAndGetQuestionsForCategory";
+import saveQuotes                      from "@salesforce/apex/RI_QuotingController.saveQuotes";
+import submitQuote                     from "@salesforce/apex/RI_QuotingController.submitQuote";
+import checkQuoteRequestStatus         from "@salesforce/apex/RI_QuotingController.checkQuoteRequestStatus";
+import saveCarriersForQuoteRequest     from "@salesforce/apex/RI_QuotingController.saveCarriersForQuoteRequest";
+import getCategoryForQuoteRequest     from "@salesforce/apex/RI_QuotingController.getCategoryForQuoteRequest";
+import createAssetsOnAccount           from "@salesforce/apex/RI_QuotingController.createAssetsOnAccount";
+import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHelper.saveQuoteRequestStep";
+import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
 
 import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 

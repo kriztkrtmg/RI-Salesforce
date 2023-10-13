@@ -1,8 +1,8 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import createNewCredential from "@salesforce/apex/QuotingCredsController.createQuotingCredential";
-import editQuotingCredential from "@salesforce/apex/QuotingCredsController.editQuotingCredential";
+import createNewCredential from "@salesforce/apex/RI_QuotingCredsController.createQuotingCredential";
+import editQuotingCredential from "@salesforce/apex/RI_QuotingCredsController.editQuotingCredential";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getCarriersCredentialByProviderId from '@salesforce/apex/QuotingCredsController.getCarriersCredentialByProviderId';
+import getCarriersCredentialByProviderId from '@salesforce/apex/RI_QuotingCredsController.getCarriersCredentialByProviderId';
 
 const ERROR_TITLE = "An error has occurred";
 export default class QuotingCredential extends LightningElement {

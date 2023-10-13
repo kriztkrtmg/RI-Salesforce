@@ -1,0 +1,177 @@
+@SuppressWarnings( 'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList' )
+public without sharing class RI_QuotingPicklistController {
+    static final String VEHICLE_TYPE = 'Vehicle';
+    static final String DRIVER_TYPE = 'Driver';
+    public static final String RATER_AVAILABLE = 'RATER_AVAILABLE';
+    public static final String RENEGADE_APPOINTED = 'RENEGADE_APPOINTED';
+
+    
+    @AuraEnabled
+    public static List<Map<String, String>> getAddressForConfirmation(String lobType, Id policyId){
+        /**
+         * For Home - if there is a property, use the property address. 
+         * For Auto - use the primary contact mailing address. 
+         * If it’s Home and there is no property, default to the mailing address but then they can still add a different address to quote with 
+         *  -Eric
+         */
+        VRNA__Policy__c policy = [SELECT Id, Primary_Contact__r.MailingStreet,
+                                  VRNA__Account__c,
+                                  Primary_Contact__r.MailingStateCode,
+                                  Primary_Contact__r.MailingPostalCode,
+                                  Primary_Contact__r.MailingCity,
+                                  Primary_Contact__r.MailingCountryCode,
+                                  Primary_Contact__r.Mailing_County__c
+                                  FROM VRNA__Policy__c WHERE Id =: policyId];
+
+        //Default to the property object if it exists else use mailing address
+        if(lobType.equalsIgnorecase(RI_LineOfBusinessType.HOME.name())){
+            List<Property__c> properties = RI_PropertySelector.getPropertiesForAccount(policy.VRNA__Account__c);
+            if(!properties.isEmpty()){
+                //selector should sort by lastModifiedDate
+                List<Map<String, String>> addressesForAccount = new List<Map<String, String>>();
+                for(Property__c prop : properties){
+                    addressesForAccount.add(RI_AddressHelpers.pullAddressFromObjectWithPrefix(prop, 'Property'));
+                }
+                return addressesForAccount;
+            }
+        }
+       
+        //Our default case for home and auto
+        return new List<Map<String, String>>{
+            new Map<String, String>{
+                'street' => policy.Primary_Contact__r.MailingStreet,
+                'city'   => policy.Primary_Contact__r.MailingCity,
+                'stateCode' => policy.Primary_Contact__r.MailingStateCode,
+                'postalCode' => policy.Primary_Contact__r.MailingPostalCode,
+                'country' => policy.Primary_Contact__r.MailingCountryCode,
+                'county' => policy.Primary_Contact__r.Mailing_County__c
+            }
+        };
+    }
+
+    /**
+     * Called when you are searching for addresses in the type ahead
+     */
+    @AuraEnabled
+    public static List<Map<String, Object>> getAddressesForTerm(String searchTerm){
+        RI_GoogleApiResponseClasses.GooglePlacesResponse predictions = RI_GoogleApis.findPlacesForTerm(searchTerm);
+        List<Map<String, Object>> choices = new List<Map<String, Object>>();
+        for(RI_GoogleApiResponseClasses.Candidate candidate : predictions.results){
+            choices.add(new Map<String, Object>{
+                'value' => candidate.place_id,
+                'label' => candidate.formatted_address
+            });
+        }
+        return choices;
+    }
+
+    @AuraEnabled
+    public static List<Map<String, String>> getStateCodes(){
+        List<Map<String, String>> options = new List<Map<String, String>>();
+        Schema.DescribeFieldResult fieldResult = Driver__c.State__c.getDescribe();
+        List<Schema.PicklistEntry> ple = fieldResult.getPicklistValues();
+        for( Schema.PicklistEntry f : ple){
+            options.add(new Map<String, String>{
+                'label' => f.getLabel(), 
+                'value' => f.getValue()
+            });
+        }
+        return options;
+    }
+    /**
+    * Called when wanting to get the list of Carriers that serve the State (Jurisdiction) for that LOB
+    */
+    @AuraEnabled
+        public static Map<String,List<RI_CarrierWrapper>> getCarriersForOpportunityAndLOB(String lobType, Id quoteRequestId) {
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        //extract state code based on the LOB
+        String stateCode = quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode;
+        if(quoteRequest.Line_of_Business_Type__c.equalsIgnorecase('HOME') && quoteRequest.Property__c != null){
+            stateCode = quoteRequest.Property__r.Property_State__c;
+        }
+            
+        List<RI_CarrierWrapper> carriers = new List<RI_CarrierWrapper>();
+        if (String.isNotBlank(stateCode)) {
+            List<RI_LOBCarrier> lobCarriers = RI_LOBCarrierService.getCarriersByStateAndlobType(
+                stateCode,
+                lobType
+            );
+            carriers = RI_LOBCarrier.convertToCarrierWrapper(lobCarriers);
+        }
+        return groupCarrierWrapper(carriers);
+    }
+    
+    public static Map<String,List<RI_CarrierWrapper>> groupCarrierWrapper(List<RI_CarrierWrapper> carrierWrappers){
+        Map<String, List<RI_CarrierWrapper>> groupedCarrierWrapper = new Map<String,List<RI_CarrierWrapper>>();
+        List<RI_CarrierWrapper> raterAvailableCarriers = new List<RI_CarrierWrapper>();
+        List<RI_CarrierWrapper> renegadeAppointedCarriers = new List<RI_CarrierWrapper>();
+
+        
+        for(RI_CarrierWrapper c: carrierWrappers){
+            if(RI_PropertySelector.ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(c.integrationType)){
+                raterAvailableCarriers.add(c);
+            }else{
+                renegadeAppointedCarriers.add(c);
+            }
+        }
+        
+        groupedCarrierWrapper.put(RATER_AVAILABLE,raterAvailableCarriers);
+        groupedCarrierWrapper.put(RENEGADE_APPOINTED,renegadeAppointedCarriers);
+
+        return groupedCarrierWrapper;
+    }
+
+    @AuraEnabled
+    public static List<RI_ChoiceWrapper> getAssetsByType(Id quoteRequestId, String assetType){
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        List<sObject> assets = new List<sObject>();
+        Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+        RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
+        if(assetType == VEHICLE_TYPE){
+            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
+            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
+        }else if(assetType == DRIVER_TYPE){
+            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
+            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
+        }
+        List<RI_ChoiceWrapper> choices = new List<RI_ChoiceWrapper>();
+        Integer assetCount = 1;
+        for(sObject obj : assets){
+            String assetName = assetType + ': #' + assetCount;
+            if(assetType == VEHICLE_TYPE){
+                if(obj.get('Make__c') != null){
+                    String year = obj.get('Year__c') != null ? String.valueOf(obj.get('Year__c')) : '';
+                    String make = obj.get('Make__c') != null ? String.valueOf(obj.get('Make__c')) : '';
+                    String model = obj.get('Model__c') != null ? String.valueOf(obj.get('Model__c')) : '';
+                    assetName = year + ', ' + make + ', ' + model;
+                    assetName = assetName.replace(', , ', ', '); //if no make remove comma
+                    assetName = assetName.endsWith(', ') ? assetName.substringBeforeLast(', ') : assetName; //if no model remove comma
+                }else if(obj.get('VIN__c') != null){
+                    assetName = 'VIN: ' + obj.get('VIN__c'); 
+                }
+            }else if(assetType == DRIVER_TYPE){
+                String firstName = String.valueOf(obj.get('First_Name__c'));
+                String lastName = String.valueOf(obj.get('Last_Name__c'));
+                String driverName = String.valueOf(obj.get('Name'));
+                if(String.isNotBlank(firstName) && String.isNotBlank(lastName)){ 
+                    assetName = lastName + ', ' + firstName;
+                }else if(String.isNotBlank(driverName)){
+                    String[] splitName = driverName.split(' ');
+                    if(splitName.size() == 1){
+                        assetName = driverName;
+                    }else{
+                        String lastComponent = splitName.remove(splitName.size() - 1); //Grab what we expect to be the last name
+                        assetName =  lastComponent + ', ' + String.join(splitName, ' '); //Put everything back together
+                    }
+                }
+            }
+            RI_ChoiceWrapper cwr = new RI_ChoiceWrapper();
+            cwr.name = assetName;
+            cwr.code = (String)obj.get('Id');
+            cwr.priority = String.valueOf(assetCount);
+            choices.add(cwr);
+            assetCount++;
+        }
+        return choices;
+    }
+}

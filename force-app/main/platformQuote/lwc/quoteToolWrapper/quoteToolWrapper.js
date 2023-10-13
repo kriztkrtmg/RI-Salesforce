@@ -1,7 +1,7 @@
 import { LightningElement, api, track } from "lwc";
 import { loadStyle }                        from 'lightning/platformResourceLoader';
-import getQuoteRequests from "@salesforce/apex/QuotingController.getQuoteRequests";
-import cloneQuoteRequest from "@salesforce/apex/QuotingController.cloneQuoteRequest";
+import getQuoteRequests from "@salesforce/apex/RI_QuotingController.getQuoteRequests";
+import cloneQuoteRequest from "@salesforce/apex/RI_QuotingController.cloneQuoteRequest";
 import {reduceErrors}   from "c/baseUtils";
 import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';

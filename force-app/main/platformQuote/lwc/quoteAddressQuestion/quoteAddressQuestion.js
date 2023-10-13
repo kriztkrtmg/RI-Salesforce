@@ -1,8 +1,8 @@
 import { LightningElement, api } from "lwc";
 import { ShowToastEvent }        from "lightning/platformShowToastEvent";
 import { reduceErrors }          from "c/baseUtils";
-import getStateCodes             from "@salesforce/apex/QuotingPicklistController.getStateCodes";
-import getAddressesForTerm       from "@salesforce/apex/QuotingPicklistController.getAddressesForTerm";
+import getStateCodes             from "@salesforce/apex/RI_QuotingPicklistController.getStateCodes";
+import getAddressesForTerm       from "@salesforce/apex/RI_QuotingPicklistController.getAddressesForTerm";
 import getPlaceDetails           from "@salesforce/apex/QuotingQuestionHelper.getPlaceDetails";
 
 const DELAY = 500; // dealy apex callout timing in miliseconds 

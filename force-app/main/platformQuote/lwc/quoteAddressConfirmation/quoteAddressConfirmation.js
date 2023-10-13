@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
-import getAddressForConfirmation from "@salesforce/apex/QuotingPicklistController.getAddressForConfirmation";
-import saveAddressForOpportunity from "@salesforce/apex/QuotingController.saveAddressForOpportunity";
+import getAddressForConfirmation from "@salesforce/apex/RI_QuotingPicklistController.getAddressForConfirmation";
+import saveAddressForOpportunity from "@salesforce/apex/RI_QuotingController.saveAddressForOpportunity";
 import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
 

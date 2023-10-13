@@ -1,0 +1,561 @@
+@SuppressWarnings( 'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList' )
+public without sharing class RI_QuotingController {
+    static final String POLICY_DATA_KEY = 'policyData';
+    static final String STATUS_OF_TRANSACTION_KEY = 'statusOfTransaction';
+    static final String CARRIER_KEY = 'carriers';
+    public static final String ERROR_MESSAGE = 'An error has occured. Please contact the Renegade SalesforceTeam. Please include this Log#: ';
+    static final String NO_ACCOUNT_ERROR = 'There is no account associated with this opportunity. Please review the data and retry.';
+
+    @AuraEnabled
+    public static List<QuoteRequestWrapper> getQuoteRequests(Id opportunityId){
+        List<QuoteRequestWrapper> requests = new List<QuoteRequestWrapper>();
+        for(Quote_Request__c qr : RI_QuoteRequestSelector.getRequestsForPolicy(opportunityId)){
+            requests.add(new QuoteRequestWrapper(qr));
+        }
+        return requests;
+    }
+
+    @AuraEnabled
+    public static OnloadWrapper getOnloadValues(Id policyId) {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, VRNA__Account__r.Name FROM VRNA__Policy__c WHERE Id =: policyId];
+        if( String.isBlank(policy.VRNA__Account__r.Name) ) {
+            throw new AuraHandledException(NO_ACCOUNT_ERROR);
+        }
+        OnloadWrapper returnWrapper = new OnloadWrapper();
+        returnWrapper.accName = policy.VRNA__Account__r.Name;
+        return returnWrapper;
+    }
+
+    @AuraEnabled
+    public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate){
+        VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
+        try{
+            update updatePolicy;
+        } catch( Exception e ) {
+            Logger.error(e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
+        try {
+            Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            //No existing property, create a new one
+            if(String.isBlank(dataPayload.addressData.get('propertyId'))){
+                if(lobType == RI_LineOfBusinessType.HOME.name()){
+                    String propertyKey = dataPayload.addressData.get('street') + 
+                                         dataPayload.addressData.get('postalCode') +
+                                         dataPayload.addressData.get('stateCode');
+                    propertyKey = propertyKey.replace(' ', '');
+                    //Query for duplicate properties for that account
+                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
+                    Property__c useThisProperty;
+                    if(!matchingProperties.isEmpty()){
+                        //Duplicate Properties found, use the latest updated
+                        useThisProperty = matchingProperties[0];
+                        populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
+                        update useThisProperty; //Update property incase more detail is included in payload
+                    }else{
+                        useThisProperty = new Property__c();
+                        populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
+                        useThisProperty.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
+                        useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
+                        insert useThisProperty;
+                    }
+                    quoteRequest.Property__c = useThisProperty.Id;
+                    update quoteRequest;
+                }
+            }else{
+                //use the existing property id and update the QR
+                RI_QuoteRequestHelper.updateQuoteRequestWithPropertyId(quoteRequest.Id, dataPayload.addressData.get('propertyId')); 
+            }
+            //@TODO: Handle for the Auto
+            //Since Auto uses the mailing address of the Account
+            //Similarly the effective date is prefilled from the policies effective date in the quoting tool
+
+            if(dataPayload.updatePrimary){
+                Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
+                primaryContact.MailingStreet = dataPayload.addressData.get('street');
+                primaryContact.MailingCity = dataPayload.addressData.get('city');
+                primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
+                primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
+                primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
+                primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
+                update primaryContact;
+            }
+        }catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+    }
+
+    @AuraEnabled
+    public static void createAssetsOnAccount(Id quoteRequestId, String questionCategory, Map<String, List<RI_QuestionWrapper>> formEntries) {
+        try {
+            Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            if (formEntries == null || formEntries.isEmpty()) {
+                return;
+            }
+            if (questionCategory == 'SAGE_VEHICLE') {
+                // Create Vehicles
+                RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, formEntries);
+            } else if (questionCategory == 'SAGE_DRIVER') {
+                // Create Drivers
+                RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, formEntries);
+            }
+        } catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+    }
+
+    /**
+     * Supplies the list of question screens to the front end with order
+     */
+    @AuraEnabled
+    public static Map<String, List<QuestionScreenWrapper>> getQuestionScreensList(Quote_Request__c quoteRequest){
+        List<Question_Display_Screen__mdt> questionDisplays = RI_QuestionDisplayScreenSelector.getAllQuestionScreens(quoteRequest);
+        Map<String, List<QuestionScreenWrapper>> lobTypeToDisplayCategories = new Map<String, List<QuestionScreenWrapper>>();
+        for(Question_Display_Screen__mdt displaySection : questionDisplays){
+            if(lobTypeToDisplayCategories.containsKey(displaySection.Lob__c)){
+                lobTypeToDisplayCategories.get(displaySection.Lob__c).add( new QuestionScreenWrapper(displaySection) ) ;
+            }else{
+                List<QuestionScreenWrapper>  wrapperList = new List<QuestionScreenWrapper>{ new QuestionScreenWrapper(displaySection) };
+                lobTypeToDisplayCategories.put(displaySection.Lob__c, wrapperList);
+            }
+        }
+        return lobTypeToDisplayCategories;
+    }
+    
+    /**
+     * Called first when the quoting flow begins
+     */
+    @AuraEnabled
+    public static Id createQuoteRequest(String lobType, Id opportunityId){
+        Quote_Request__c newQuoteRequest = new Quote_Request__c();
+        newQuoteRequest.Line_of_Business_Type__c = lobType;
+        newQuoteRequest.Status__c = 'Beginning Quoting';
+        newQuoteRequest.Policy__c = opportunityId;
+        try{
+            insert newQuoteRequest;
+        }catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+        return newQuoteRequest.id;
+    }
+
+    /**
+     * Called when the quote request is cloned
+     */
+    @AuraEnabled
+    public static Id cloneQuoteRequest(Id requestId){
+        if(String.isBlank(requestId)){
+            return null;
+        }
+        try {
+            List<Quote_Request__c> originalQR = RI_QuoteRequestSelector.getRequestById(requestId);
+            Quote_Request__c clonedQR = originalQR[0].clone(false, true, false, false);
+            clonedQR.Last_Stage__c = 'Carrier Selection';
+            clonedQR.Rating_Response__c = ''; //Reset the response
+            clonedQR.Transaction_Id__c = '';
+            clonedQR.Current_Asset__c = '';
+            //Removed until pickable html works
+            clonedQR.Carrier_Codes__c = '';
+            if(String.isNotBlank(clonedQR.JSON_Payload__c)){
+                Map<String, Object> payload = (Map<String, Object>)JSON.deserializeUntyped(clonedQR.JSON_Payload__c);
+                //Remove the status of transaction portion and carriers portion
+                if(payload.containsKey(CARRIER_KEY)) {
+                    payload.remove(CARRIER_KEY);
+                }
+                if(payload.containsKey(POLICY_DATA_KEY)){
+                    Map<String, object> policyData = (Map<String, Object>)payload.get(POLICY_DATA_KEY);
+                    policyData.remove(STATUS_OF_TRANSACTION_KEY);
+                    payload.put(POLICY_DATA_KEY, policyData);
+                    clonedQR.JSON_Payload__c = JSON.serialize(payload);
+                }
+            }
+            insert clonedQR;
+            return clonedQR.Id;
+        }catch(DMLException dmle){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+    }
+
+    @AuraEnabled
+    public static OnloadWrapper saveCarriersForQuoteRequest(Id quoteRequestId, List<String> carriers, Boolean quickQuote){
+        try {
+            update new Quote_Request__c(
+                Id = quoteRequestId, 
+                Carrier_Codes__c = String.join(carriers, ','),
+                Quick_Quote__c = quickQuote
+            );
+
+            return fetchCategory(quoteRequestId);
+        }catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+    }
+
+    @AuraEnabled
+    public static OnloadWrapper getCategoryForQuoteRequest(Id quoteRequestId){
+        try {
+            return fetchCategory(quoteRequestId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    private static OnloadWrapper fetchCategory(Id quoteRequestId){
+            Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            
+            Map<String, List<QuestionScreenWrapper>> lobToCategory = getQuestionScreensList(quoteRequest);
+            
+            OnloadWrapper returnWrapper = new OnloadWrapper();
+            returnWrapper.autoCategories = lobToCategory.get('AUTO');
+            returnWrapper.homeCategories = lobToCategory.get('HOME');
+            return returnWrapper;
+    }
+
+    /**
+     * Called when the quote request payload needs to be generated and updated, then returning list of questions for
+     * next category
+     */
+    @AuraEnabled
+    public static List<RI_QuestionWrapper> saveAndGetQuestionsForCategory(
+        Id quoteRequestId,
+        String category,
+        List<RI_QuestionWrapper> questions
+    ){
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        List<RI_QuestionWrapper> finalQuestionList = new List<RI_QuestionWrapper>();
+        String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
+                .setQuestions(questions)
+                .setQuoteRequest(quoteRequest)
+                .setUseExistingPolicyData(true)
+                .build();
+        quoteRequest.JSON_Payload__c = submissionPayload;
+        //Get our questions
+        RI_QuestionApiResponse apiResponse = RI_QuestionCalloutService.getQuestionsByCategory(quoteRequest, category);
+        List<RI_QuestionWrapper> questionsFromApi = new List<RI_QuestionWrapper>();
+        List<Quote_Field_Definition__mdt> fieldDefinitions = RI_QuoteFieldDefinitionSelector.getDefinitionsByCategory(
+            RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c),
+            RI_QuestionCategoryType.valueOf(category)
+        );
+        if(!apiResponse.hasErrored()){  
+            //Answer the questions before any nesting/filtering
+            List<RI_QuestionWrapper> combinedQuestions = QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
+            questionsFromApi = RI_QuotingHelper.prepopulateQuestionWrappers(quoteRequest, category, combinedQuestions, null, new List<RI_QuestionWrapper>());
+
+            //Sort the questions
+            //Filter follow up questions out of the main list and attach them to controlling question
+            Map<String, List<RI_QuestionWrapper>> controllingToFollowUpQ = new Map<String, List<RI_QuestionWrapper>>();
+            List<RI_QuestionWrapper> filteredQuestions = new List<RI_QuestionWrapper>();
+            Map<String, RI_QuestionWrapper> allFollowUps = new Map<String, RI_QuestionWrapper>();
+            for(RI_QuestionWrapper question : questionsFromApi){
+                if(question.controllingQuestions != null && !question.controllingQuestions.isEmpty()){
+                    //This question is a follow up and needs to be nested with the controlling question
+                    for(String parentID : question.controllingQuestions){
+                        //Handle follow up of follow ups first
+                        if(allFollowUps.containsKey(parentID)){
+                            //nested follow up
+                            RI_QuestionWrapper parentFollowUp = allFollowUps.get(parentID);
+                            if(parentFollowUp.followUps != null){
+                                parentFollowUp.followUps.add(question);
+                            }else{
+                                parentFollowUp.followUps = new List<RI_QuestionWrapper>{question};
+                            }
+                        }else{
+                            //Collect data on normal follow ups
+                            if(controllingToFollowUpQ.containsKey(parentID)){
+                                controllingToFollowUpQ.get(parentID).add(question);
+                            }else{
+                                controllingToFollowUpQ.put(parentID, new List<RI_QuestionWrapper>{question});
+                            }
+                        }
+                    }
+                    allFollowUps.put(question.questionId, question);
+                    //Don't add follow ups to the main list
+                    continue;
+                }
+                filteredQuestions.add(question);
+            }
+            if(!controllingToFollowUpQ.isEmpty()){
+                for(String parentID : controllingToFollowUpQ.keySet()){
+                    for(RI_QuestionWrapper possibleParent : filteredQuestions){
+                        if(possibleParent.questionId.equalsIgnoreCase(parentID)){
+                            possibleParent.followUps = controllingToFollowUpQ.get(parentID);
+                            continue;
+                        }
+                    }
+                }
+            }
+            finalQuestionList = filteredQuestions;
+        }
+        if(questions != null && !questions.isEmpty()){
+            // Future update call to avoid mixed DML.
+            RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, quoteRequest.JSON_Payload__c, null, null, 'Answering Questions');
+        }
+        return finalQuestionList;
+    }
+
+    /**
+     * Called when wanting to submit the quote to API: Returns Transaction ID from RnQ api
+     */
+    @AuraEnabled
+    public static String submitQuote(Id quoteRequestId, List<RI_QuestionWrapper> questions){
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
+                                        .setQuestions(questions)
+                                        .setQuoteRequest(quoteRequest)
+                                        .setUseExistingPolicyData(true)
+                                        .setBuildForQuoteSubmission(true)
+                                        .build();
+            quoteRequest.JSON_Payload__c = submissionPayload;
+
+        String transactionId = RI_QuoteSubmissionCalloutService.submitQuote(quoteRequest);
+        RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, submissionPayload, transactionId, null, 'Quote Submitted');
+        return transactionId;
+    }
+
+    /**
+    * Called when wanting to get the status on the Quote Transaction Transaction from RnQ api
+    */
+    @AuraEnabled
+    public static List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> checkQuoteRequestStatus(Id quoteRequestId){
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        // Checking if the TransactionId is populated on the Quote Request. If it's not, return an empty list, and
+        // the quotingWizard.js will try again.
+        if (String.isBlank(quoteRequest.Transaction_Id__c)) {
+            return new List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse>();
+        }
+        List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> quoteStatusResponses = RI_QuoteSubmissionCalloutService.getQuoteStatusResults(quoteRequest);
+
+        return quoteStatusResponses;
+    }
+
+    /**
+     * Called when wanting to get updates on the Transaction from RnQ api
+     */
+    @AuraEnabled
+    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout){
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        if(!makeCallout){
+            return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) //This is silly
+                JSON.deserialize(
+                    quoteRequest.Rating_Response__c, 
+                    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class //completely unreadable
+                );
+        }
+        List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> flattenedResponses = RI_QuoteSubmissionCalloutService.getQuoteResult(quoteRequest);
+        // Calling future method for setting the Rating_Response__c field
+        RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        return flattenedResponses;
+    }
+
+    /**
+     * Called when Carrier Quotes are selected and Quote Objects are to be created and inserted.
+     */
+    @AuraEnabled
+    public static void saveQuotes(Id quoteRequestId, List<String> selectedCarriers) {
+        try {
+            Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+
+            Map<String, Provider__c> providersByCarrierCodes = RI_ProviderHelper.getProvidersByCarrierCodes(selectedCarriers);
+            Product2 product = [
+                SELECT Id,
+                    ProductCode
+                FROM Product2
+                WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
+                LIMIT 1
+            ];
+
+            PricebookEntry pricebookEntry = [
+                SELECT Id,
+                    Pricebook2Id,
+                    ProductCode,
+                    Product2Id
+                FROM PricebookEntry
+                WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
+                LIMIT 1
+            ];
+
+            List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultResponses =
+                (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
+                    quoteRequest.Rating_Response__c,
+                    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
+                );
+
+            List<Quote> quotesToInsert = new List<Quote>();
+            Map<Id, QuoteLineItem> quoteLineItemsByProviderId = new Map<Id, QuoteLineItem>();
+            List<QuoteLineItem> quoteLineItemsToInsert = new List<QuoteLineItem>();
+            for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
+                if (
+                    quoteResultResponse.carrierCode != null &&
+                    providersByCarrierCodes.containsKey(quoteResultResponse.carrierCode)
+                ) {
+                    Quote carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
+                    carrierQuote.Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
+                    carrierQuote.Pricebook2Id = pricebookEntry.Pricebook2Id;
+                    quotesToInsert.add(carrierQuote);
+
+                    QuoteLineItem quoteLineItem = new QuoteLineItem();
+                    quoteLineItem.Quoting_Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
+                    quoteLineItem.Product2Id = product.Id;
+                    quoteLineItem.Quoting_with__c = RI_QuotingHelper.CARRIER;
+                    quoteLineItem.QuoteId = carrierQuote.Id;
+                    quoteLineItem.PricebookEntryId = pricebookEntry.Id;
+                    quoteLineItem.Quantity = 1.0;
+                    quoteLineItem.UnitPrice = 1.0;
+                    quoteLineItemsByProviderId.put(
+                        providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id,
+                        quoteLineItem
+                    );
+                }
+            }
+
+            if (!quotesToInsert.isEmpty()) {
+                insert quotesToInsert;
+
+                /*for (Quote quote : quotesToInsert) {
+                    if (quoteLineItemsByProviderId.containsKey(quote.Provider__c)) {
+                        quoteLineItemsByProviderId.get(quote.Provider__c).QuoteId = quote.Id;
+                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Provider__c));
+                    }
+                }*/
+            }
+
+            if (!quoteLineItemsToInsert.isEmpty()) {
+                insert quoteLineItemsToInsert;
+            }
+        } catch (Exception e) {
+            Logger.error(e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static Date getPolicyEffectiveDate(Id policyId){
+        Date returnDate = Date.today();
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];
+        if(policy != null && policy.VRNA__Effective_Date__c != null){
+            returnDate = policy.VRNA__Effective_Date__c;
+        }
+        return returnDate;
+    }
+
+    /**
+     * Private Helpers
+     */
+    static void populateAddressFieldsOnProp(Property__c prop, Map<String, String> addressData){
+        if(String.isBlank(prop.Property_Street__c)){
+            prop.Property_Street__c = addressData.get('street');
+        }
+        if(String.isBlank(prop.Property_City__c)){
+            prop.Property_City__c = addressData.get('city');
+        }
+        if(String.isBlank(prop.Property_State__c)){
+            prop.Property_State__c = addressData.get('stateCode');
+        }
+        if(String.isBlank(prop.Property_Country__c)){
+            prop.Property_Country__c = addressData.get('country');
+        }
+        if(String.isBlank(prop.Property_Postal_Code__c)){
+            prop.Property_Postal_Code__c = addressData.get('postalCode');
+        }
+        if(String.isBlank(prop.Property_County__c)){
+            prop.Property_County__c = addressData.get('county');
+        }
+        if(prop.Latitude_Longitude__c != null) {
+            Decimal latitude = Decimal.valueOf(addressData.get('latitude'));
+            prop.Latitude_Longitude__Latitude__s = latitude;
+            Decimal longitude = Decimal.valueOf(addressData.get('longitude'));
+            prop.Latitude_Longitude__Longitude__s = longitude;
+        }
+    }
+
+    /**
+     * Helper wrappers
+     */
+    public class OnloadWrapper{
+        @AuraEnabled public String accName { get; set; }
+        //Doesn't scale well, but JS struggles with maps
+        @AuraEnabled public List<QuestionScreenWrapper> autoCategories { get; set; }
+        @AuraEnabled public List<QuestionScreenWrapper> homeCategories { get; set; }
+    }
+
+    public class QuestionScreenWrapper{
+        @AuraEnabled public String apiName{ get; set; }   //Pass to saveAndGetQuestionsForCategory
+        @AuraEnabled public String label{ get; set; }     //display this
+        @AuraEnabled public Integer priority{ get; set; } //order
+
+        public QuestionScreenWrapper(Question_Display_Screen__mdt displayScreen){
+            this.apiName = displayScreen.API_Name__c;
+            this.label = displayScreen.MasterLabel;
+            this.priority = Integer.valueOf(displayScreen.Priority__c);
+        }
+    }
+
+    public class AddressPayload{
+        @AuraEnabled public Map<String, String> addressData { get; set; }
+        @AuraEnabled public Boolean updatePrimary { get; set; }
+    }
+
+    public class QuoteRequestWrapper{
+        @AuraEnabled public String qrId { get; set; }
+        @AuraEnabled public String lobType { get; set; }
+        @AuraEnabled public String lastStage { get; set; }
+        @AuraEnabled public String assetName { get; set; }
+        @AuraEnabled public DateTime lastModDate { get; set; }
+        @AuraEnabled public String results { get; set; }
+        @AuraEnabled public String resultsClass { get; set; }
+
+        public QuoteRequestWrapper(Quote_Request__c qr){
+            this.qrId = qr.Id;
+            this.lobType = qr.Line_of_Business_Type__c;
+            this.lastStage = qr.Last_Stage__c;
+            this.lastModDate = qr.LastModifiedDate;
+            this.results = qr.Status__c;
+            if(String.isBlank(qr.Rating_Response__c)){
+                this.resultsClass = 'slds-hidden';
+            }
+            if(this.lobType.equalsIgnorecase('HOME')){
+                this.assetName = qr?.Property__r?.Property_Street__c;
+            }else if(String.isNotBlank(qr.JSON_Payload__c)){
+                this.assetName = getAssetName(qr.JSON_Payload__c);
+            }
+        }
+
+        private String getAssetName(String jsonPayload){
+            Map<String, Object> payload = ( Map<String, Object> )JSON.deserializeUntyped(jsonPayload);
+            List<Map<String, Object>> drivers = RI_QuotingHelper.getListFromPayload(( Map<String, Object> )payload.get(POLICY_DATA_KEY), 'drivers[0]');
+            List<Map<String, Object>> vehicles = RI_QuotingHelper.getListFromPayload(( Map<String, Object> )payload.get(POLICY_DATA_KEY), 'vehicles[0]');
+            String assetName = '';
+            if(!drivers.isEmpty()){
+                for(Map<String, Object> dr : drivers){
+                    assetName += 'Driver: ' + dr.get('surname') + ', ' + dr.get('givenName') + '\n';
+                }
+            }
+            if(!vehicles.isEmpty()){
+                for(Map<String, Object> ve : vehicles){
+                    if(ve.containsKey('vehicleIdentificationNumber')){
+                        assetName += 'Vehicle: ' + ve.get('vehicleIdentificationNumber') + '\n';
+                    }else if(ve.containsKey('modelYear')){
+                        assetName += 'Vehicle: ' + ve.get('modelYear') + ', ' + ve.get('make') + ', ' + ve.get('model') +'\n';
+                    }
+                }
+            }
+            return assetName;
+        }
+    }
+}

@@ -1,6 +1,6 @@
 import {LightningElement, api, track, wire} from "lwc";
-import getCarriersListForCredentials from '@salesforce/apex/QuotingCredsController.getCarriersListForCredentials';
-import getCarriersListForCredentialsByCarrierName from "@salesforce/apex/QuotingCredsController.getCarriersListForCredentialsByCarrierName";
+import getCarriersListForCredentials from '@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentials';
+import getCarriersListForCredentialsByCarrierName from "@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentialsByCarrierName";
 import { refreshApex } from '@salesforce/apex';
 
 const COLUMNS = [

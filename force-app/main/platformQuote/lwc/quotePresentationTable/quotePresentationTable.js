@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import {reduceErrors}       from "c/baseUtils";
-import getQuoteResultsForTransactionId from "@salesforce/apex/QuotingController.getQuoteResultsForTransactionId";
+import getQuoteResultsForTransactionId from "@salesforce/apex/RI_QuotingController.getQuoteResultsForTransactionId";
 
 const API_QUOTE_COLUMNS = [
     {label: "Carrier", fieldName: "carrierName", type:"text", initialWidth: 100, wrapText: true},

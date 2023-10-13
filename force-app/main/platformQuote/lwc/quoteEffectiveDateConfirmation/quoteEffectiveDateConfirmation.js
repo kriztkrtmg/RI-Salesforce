@@ -1,8 +1,8 @@
 import { LightningElement, api, track }    from 'lwc';
 import { ShowToastEvent }           from "lightning/platformShowToastEvent";
 import { reduceErrors }             from "c/baseUtils";
-import getPolicyEffectiveDate  from "@salesforce/apex/QuotingController.getPolicyEffectiveDate";
-import savePolicyEffectiveDate from "@salesforce/apex/QuotingController.savePolicyEffectiveDate";
+import getPolicyEffectiveDate  from "@salesforce/apex/RI_QuotingController.getPolicyEffectiveDate";
+import savePolicyEffectiveDate from "@salesforce/apex/RI_QuotingController.savePolicyEffectiveDate";
 
 const ERROR_TITLE = "An error has occured.";
 const HOME_WARNING = "Carriers do not quote for effective dates far in the future. For HOME it is usually 6 month(s).";

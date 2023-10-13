@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import deleteQuotingCredential from '@salesforce/apex/QuotingCredsController.deleteQuotingCredential';
+import deleteQuotingCredential from '@salesforce/apex/RI_QuotingCredsController.deleteQuotingCredential';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const ERROR_TITLE = "An error has occurred";
