@@ -23,6 +23,6 @@ public with sharing class RI_HomeDetailsService {
     }
 
     static String getToken(){
-        return 'Bearer ' + RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+        return 'Bearer ' + RI_ RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 }

@@ -40,6 +40,6 @@ public class RI_QuestionCalloutServiceHelper {
     }
     
     static String getToken(){
-        return 'Bearer ' + RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+        return 'Bearer ' + RI_ RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 }

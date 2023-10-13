@@ -57,7 +57,7 @@ public with sharing class RI_LOBCarrierService {
         return responseCarriers;
     }
     static String getToken(){
-        return 'Bearer ' + RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
+        return 'Bearer ' + RI_ RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 
     public static String toggleCarrier(Boolean enable, String carrierCode, String lineOfBusiness){
