@@ -108,7 +108,7 @@ public without sharing class RI_QuotingPicklistController {
 
         
         for(RI_CarrierWrapper c: carrierWrappers){
-            if(RI_PropertySelector.ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(c.integrationType)){
+            if(RI_ProviderSelector.ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(c.integrationType)){
                 raterAvailableCarriers.add(c);
             }else{
                 renegadeAppointedCarriers.add(c);

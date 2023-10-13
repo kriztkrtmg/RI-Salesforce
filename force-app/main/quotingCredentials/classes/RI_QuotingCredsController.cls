@@ -156,7 +156,7 @@ public without sharing class RI_QuotingCredsController {
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName){
         List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
         try{
-            List<RI_LOBCarrier>  availableCarriers = RI_PropertySelector.getAllAvailableCarriersForCarrierCredentialManagement();
+            List<RI_LOBCarrier>  availableCarriers = RI_ProviderSelector.getAllAvailableCarriersForCarrierCredentialManagement();
             availableCarriers.sort();
             
             RI_QuotingCredsResponse allTheResponseForUserId = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(UserInfo.getUserId());

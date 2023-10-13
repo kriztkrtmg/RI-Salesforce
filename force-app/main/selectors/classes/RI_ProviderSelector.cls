@@ -1,5 +1,5 @@
 @SuppressWarnings( 'PMD.ApexSOQLInjection')
-public with sharing class RI_PropertySelector {
+public with sharing class RI_ProviderSelector {
     @TestVisible
     static List<Provider__c> mockedData;
     static List<String> fieldList = new List<String>{
