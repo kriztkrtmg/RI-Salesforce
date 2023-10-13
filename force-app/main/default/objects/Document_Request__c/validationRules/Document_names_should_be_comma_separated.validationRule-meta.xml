@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Document_names_should_be_comma_separated</fullName>
+    <active>true</active>
+    <errorConditionFormula>NOT( REGEX(Other_Documents__c, &quot;^\\s*([A-z0-9-]+(\\s[A-z0-9-]+)*\\s*(,\\s*([A-z0-9-]+(\\s[A-z0-9-]+)*))*)?\\s*$&quot;))</errorConditionFormula>
+    <errorDisplayField>Other_Documents__c</errorDisplayField>
+    <errorMessage>Please add comma-separated non-empty document names</errorMessage>
+</ValidationRule>
