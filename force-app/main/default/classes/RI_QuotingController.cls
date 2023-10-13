@@ -253,7 +253,7 @@ public without sharing class RI_QuotingController {
         );
         if(!apiResponse.hasErrored()){  
             //Answer the questions before any nesting/filtering
-            List<RI_QuestionWrapper> combinedQuestions = QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
+            List<RI_QuestionWrapper> combinedQuestions = RI_ QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
             questionsFromApi = RI_QuotingHelper.prepopulateQuestionWrappers(quoteRequest, category, combinedQuestions, null, new List<RI_QuestionWrapper>());
 
             //Sort the questions

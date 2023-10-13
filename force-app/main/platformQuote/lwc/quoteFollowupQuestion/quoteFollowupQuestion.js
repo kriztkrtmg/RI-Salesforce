@@ -2,8 +2,8 @@ import { LightningElement, api, track } from 'lwc';
 import {configureQuestion}       from "c/quoteQuestionUtils";
 import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
-import getChoicesForDependentQuestion from "@salesforce/apex/QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
-import getFollowUpQuestion from "@salesforce/apex/QuotingQuestionHelper.getFollowUpQuestion";
+import getChoicesForDependentQuestion from "@salesforce/apex/RI_ QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
+import getFollowUpQuestion from "@salesforce/apex/RI_ QuotingQuestionHelper.getFollowUpQuestion";
 const ERROR_TITLE = "An error has occurred.";
 export default class QuoteFollowupQuestion extends LightningElement {
     @api quoteRequestId;
