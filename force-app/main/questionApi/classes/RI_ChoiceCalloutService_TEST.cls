@@ -18,7 +18,7 @@ public class RI_ChoiceCalloutService_TEST {
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(CHOICE_RESPONSE_BODY);
-        RenegadeCalloutServiceMockImpl mock = new RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(questionRes);
         List<RI_ChoiceWrapper> choices;
         Test.startTest();
