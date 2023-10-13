@@ -2,7 +2,7 @@ import { api, LightningElement } from 'lwc';
 import {configureQuestion}       from "c/quoteQuestionUtils";
 import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
-import getChoicesForDependentQuestion from "@salesforce/apex/RI_ QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
+import getChoicesForDependentQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
 const ERROR_TITLE = "An error has occurred.";
 const INVALID_VIN = "Invalid VIN entered.";
 const NOTICE_TITLE = "Notice";

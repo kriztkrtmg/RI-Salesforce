@@ -1,7 +1,7 @@
 import { LightningElement,api} from "lwc";
 import {ShowToastEvent}        from "lightning/platformShowToastEvent";
 
-import getChoicesForTypeahead from "@salesforce/apex/RI_ QuotingQuestionHelper.getChoicesForTypeahead";
+import getChoicesForTypeahead from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForTypeahead";
 import {reduceErrors}         from "c/baseUtils";
 const DELAY = 500; // dealy apex callout timing in miliseconds  
 const ERROR_TITLE = "An error has occurred";

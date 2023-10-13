@@ -76,7 +76,7 @@ public without sharing class RI_QuotingHelper {
                 }
             }
             if(!followupQuestions.isEmpty()) {
-                List<RI_QuestionWrapper> availableFollowupQuestions = RI_ QuotingQuestionHelper.getFollowUpQuestion(quoteRequest.Id, category, followupQuestions, selectedAssetId, false, selectedFormQuestions);
+                List<RI_QuestionWrapper> availableFollowupQuestions = RI_QuotingQuestionHelper.getFollowUpQuestion(quoteRequest.Id, category, followupQuestions, selectedAssetId, false, selectedFormQuestions);
                 questions.addAll(prepopulateQuestionWrappers(quoteRequest, category, availableFollowupQuestions, selectedAssetId, selectedFormQuestions));
             }
         } catch(Exception dmle){
@@ -89,9 +89,9 @@ public without sharing class RI_QuotingHelper {
 
     private static void setAnswerToObjectMap(Quote_Request__c quoteRequest, Map<String, Object> policyData, Map<String, Set<String>> objectToFieldList, 
                                                 Map<String, Object> questionIdToValue, List<RI_QuestionWrapper> questions, String selectedAssetId, List<RI_QuestionWrapper> selectedFormQuestions) {
-        SObject asset = RI_ QuotingQuestionHelper.getAssetByAssetId(quoteRequest, selectedAssetId);
+        SObject asset = RI_QuotingQuestionHelper.getAssetByAssetId(quoteRequest, selectedAssetId);
         if(asset != null) {
-            RI_ QuotingQuestionHelper.fillupAnswerToQuestions(asset, questions);
+            RI_QuotingQuestionHelper.fillupAnswerToQuestions(asset, questions);
         }
         for( RI_QuestionWrapper currentQuestion : questions ) {
             if(selectedFormQuestions != null && !selectedFormQuestions.isEmpty()) {

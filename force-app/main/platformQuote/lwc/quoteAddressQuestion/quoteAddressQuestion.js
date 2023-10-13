@@ -3,7 +3,7 @@ import { ShowToastEvent }        from "lightning/platformShowToastEvent";
 import { reduceErrors }          from "c/baseUtils";
 import getStateCodes             from "@salesforce/apex/RI_QuotingPicklistController.getStateCodes";
 import getAddressesForTerm       from "@salesforce/apex/RI_QuotingPicklistController.getAddressesForTerm";
-import getPlaceDetails           from "@salesforce/apex/RI_ QuotingQuestionHelper.getPlaceDetails";
+import getPlaceDetails           from "@salesforce/apex/RI_QuotingQuestionHelper.getPlaceDetails";
 
 const DELAY = 500; // dealy apex callout timing in miliseconds 
 const STREET_INPUT_NAME = "street";

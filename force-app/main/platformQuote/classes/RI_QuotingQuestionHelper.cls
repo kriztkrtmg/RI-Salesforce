@@ -1,5 +1,5 @@
 @SuppressWarnings( 'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList' )
-public without sharing class RI_ QuotingQuestionHelper {
+public without sharing class RI_QuotingQuestionHelper {
     final static Schema.SObjectType VEHICLE_OBJECT_TYPE = Schema.Vehicle__c.SObjectType;
     final static Schema.SObjectType DRIVER_OBJECT_TYPE = Schema.Driver__c.SObjectType;
     /**
@@ -67,7 +67,7 @@ public without sharing class RI_ QuotingQuestionHelper {
                     RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c),
                     RI_QuestionCategoryType.valueOf(category)
                 );
-                List<RI_QuestionWrapper> combinedQuestions = RI_ QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
+                List<RI_QuestionWrapper> combinedQuestions = RI_QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
                 for (RI_QuestionWrapper responseQuestion : combinedQuestions) {
                     if (responseQuestion.category.equalsIgnoreCase(category)) {
                         followUpQuestions.add(responseQuestion);

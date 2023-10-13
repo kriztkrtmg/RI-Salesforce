@@ -1,9 +1,9 @@
 import {LightningElement, api, track} from "lwc";
 import {ShowToastEvent}               from "lightning/platformShowToastEvent";
 //Custom events
-import getChoicesForDependentQuestion from "@salesforce/apex/RI_ QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
-import populateQuestionsWithAsset     from "@salesforce/apex/RI_ QuotingQuestionHelper.populateQuestionsWithAsset";
-import fetchSavedAssetQuestions       from "@salesforce/apex/RI_ QuotingQuestionHelper.fetchSavedAssetQuestions";
+import getChoicesForDependentQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
+import populateQuestionsWithAsset     from "@salesforce/apex/RI_QuotingQuestionHelper.populateQuestionsWithAsset";
+import fetchSavedAssetQuestions       from "@salesforce/apex/RI_QuotingQuestionHelper.fetchSavedAssetQuestions";
 import clearActiveAsset               from "@salesforce/apex/RI_QuoteRequestHelper.clearActiveAsset";
 import getAssetsByType                from "@salesforce/apex/RI_QuotingPicklistController.getAssetsByType";
 import {reduceErrors}                 from "c/baseUtils";

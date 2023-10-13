@@ -11,7 +11,7 @@ public class RI_QuestionRequestWrapper {
     public class ProcessedRequestWrapper {
         @AuraEnabled public Quote_Request__c quoteRequest { get; set; }
         @AuraEnabled public String questionCategory { get; set; }
-        @AuraEnabled public List<RI_ QuotingQuestionHelper.PopulatedQuestionWrapper> questionWrappers { get; set; }
+        @AuraEnabled public List<RI_QuotingQuestionHelper.PopulatedQuestionWrapper> questionWrappers { get; set; }
         @AuraEnabled public SObject selectedAsset { get; set; }
         @AuraEnabled public List<RI_QuestionWrapper> questions { get; set; }
         @AuraEnabled public List<List<RI_QuestionWrapper>> formEntries { get; set; }
