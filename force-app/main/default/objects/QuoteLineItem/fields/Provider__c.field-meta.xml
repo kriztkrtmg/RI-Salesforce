@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Provider__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <externalId>false</externalId>
+    <inlineHelpText>The commonly known provider name (Typically a Carrier)</inlineHelpText>
+    <label>Payable Company</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>You must select an active Payable Company with Renegade.</errorMessage>
+        <filterItems>
+            <field>Provider__c.Active__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Provider__c.Epic_Issuing_Company_Code__c</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </filterItems>
+        <filterItems>
+            <field>Provider__c.Epic_Issuing_Company_Code__c</field>
+            <operation>notEqual</operation>
+            <value>APICARRIERQUOTE</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Provider__c</referenceTo>
+    <relationshipLabel>Quote Line Items</relationshipLabel>
+    <relationshipName>Quote_Line_Items_Provider</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

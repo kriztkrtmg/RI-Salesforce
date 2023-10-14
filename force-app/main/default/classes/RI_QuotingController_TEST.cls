@@ -2,30 +2,27 @@
 @isTest
 public  class RI_QuotingController_TEST {
     
-    /*public static final String ALL_CARRIERS_RESPONSE = '[{"carrierCode":"LEMONADE","carrierName":"Lemonade","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dashboard.lemonade.com/login#email","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_lemonade.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"FOREMOST","carrierName":"Foremost","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"http://client1.foremoststar.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_foremost.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"ENCOMPASS","carrierName":"Encompass","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dashboard.encompassinsurance.com/foragents","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_encompass.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"ALLSTATE","carrierName":"Allstate","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://agencyportal-st.allstate.com","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_allstate.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"OPENLY","carrierName":"Openly","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://staging.portal.openly.dev","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_openly.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"AIG","carrierName":"AIG","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.aig.com/home#","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_aig.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"AMELIAUNDERWRITERS","carrierName":"Amelia Underwriters","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www2.virtualunderwriter.net/innovare/Logout.cfm","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_ameliaunderwriters.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"CHUBB","carrierName":"Chubb","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://agents.cabgen.com/login","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_chubb.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"DGA","carrierName":"DGA","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dgainc.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_dga.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"GATEWAYUNDERWRITERS","carrierName":"Gateway Underwriters","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.gua-stl.com/onlinequoting.html","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_gatewayunderwriters.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"NATIONALSECURITY","carrierName":"National Security Fire and Caualty (NSG)","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.nationalsecuritygroup.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_nationalsecurity.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]}]';
+    public static final String ALL_CARRIERS_RESPONSE = '[{"carrierCode":"LEMONADE","carrierName":"Lemonade","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dashboard.lemonade.com/login#email","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_lemonade.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"FOREMOST","carrierName":"Foremost","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"http://client1.foremoststar.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_foremost.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"ENCOMPASS","carrierName":"Encompass","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dashboard.encompassinsurance.com/foragents","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_encompass.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"ALLSTATE","carrierName":"Allstate","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://agencyportal-st.allstate.com","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_allstate.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"OPENLY","carrierName":"Openly","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://staging.portal.openly.dev","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_openly.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"EZLYNX","links":[]}]},{"carrierCode":"AIG","carrierName":"AIG","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.aig.com/home#","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_aig.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"AMELIAUNDERWRITERS","carrierName":"Amelia Underwriters","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www2.virtualunderwriter.net/innovare/Logout.cfm","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_ameliaunderwriters.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"CHUBB","carrierName":"Chubb","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://agents.cabgen.com/login","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_chubb.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"DGA","carrierName":"DGA","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://dgainc.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_dga.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"GATEWAYUNDERWRITERS","carrierName":"Gateway Underwriters","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.gua-stl.com/onlinequoting.html","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_gatewayunderwriters.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]},{"carrierCode":"NATIONALSECURITY","carrierName":"National Security Fire and Caualty (NSG)","lineOfBusiness":"HOME","broadLineBusinessCode":"Personal Lines","carrierWebsite":"https://www.nationalsecuritygroup.com/","carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_nationalsecurity.png","enabled":true,"jurisdictions":[{"stateOrProvinceName":"Georgia","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED","links":[]}]}]';
     
     @isTest
     static void getQuestionsTestFillFromDB(){
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = new Account(Name = 'Test Account');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Policy__c = opty.Id;
+        quoteRequest.Policy__c = policy.Id;
         insert quoteRequest;
 
         Property__c property = new Property__c();
@@ -104,25 +101,19 @@ public  class RI_QuotingController_TEST {
 
     @IsTest
     static void getCarriersForOpportunityAndLOBSuccess() {
-        Contact contact = TestUtility.createContact();
-        contact.Id = null;
-        contact.MailingState = 'Texas';
-        contact.MailingStateCode = 'TX';
+        Contact contact = new Contact(LastName = 'Name');
         insert contact;
 
-        Opportunity opportunity = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opportunity.Id = null;
-        opportunity.Primary_Contact__c = contact.Id;
-        insert opportunity;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = contact.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Policy__c = opportunity.Id;
+        quoteRequest.Policy__c = policy.Id;
         insert quoteRequest;
 
-        Product2 product = TestUtility.createProduct(
+        Product2 product = RI_TestUtility.createProduct(
             'HOME',
             'Homeowners'
         );
@@ -148,20 +139,14 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(2, carrierWrappers.size(), 'The size of map should be 2.');
     }
 
-    @IsTest(SeeAllData=true)
+    /*@IsTest(SeeAllData=true)
     static void testSaveQuotesSuccess() {
-        Contact contact = TestUtility.createContact();
-        contact.Id = null;
-        contact.MailingState = 'Texas';
-        contact.MailingStateCode = 'TX';
+        Contact contact = new Contact(LastName = 'Name');
         insert contact;
 
-        Opportunity opportunity = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opportunity.Id = null;
-        opportunity.Primary_Contact__c = contact.Id;
-        insert opportunity;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = contact.Id;
+        insert policy;
 
         Pricebook2 pricebookStandard = [SELECT Id, IsActive FROM Pricebook2 WHERE IsStandard = TRUE LIMIT 1];
         if (!pricebookStandard.IsActive) {
@@ -176,7 +161,7 @@ public  class RI_QuotingController_TEST {
 
         Id pricebookId = Test.getStandardPricebookId();
 
-        Product2 product = TestUtility.createProduct(
+        Product2 product = RI_TestUtility.createProduct(
             'HOME',
             'Homeowners'
         );
@@ -198,7 +183,7 @@ public  class RI_QuotingController_TEST {
         pricebookEntry.UnitPrice = 1.0;
         insert pricebookEntry;
 
-        Provider__c provider = TestUtility.createProvider('ENCOMPASS');
+        Provider__c provider = RI_TestUtility.createProvider('ENCOMPASS');
         provider.Id = null;
         insert provider;
 
@@ -216,7 +201,7 @@ public  class RI_QuotingController_TEST {
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ENCOMPASS,PROGRESSIVE';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Policy__c = opportunity.Id;
+        quoteRequest.Policy__c = policy.Id;
         quoteRequest.Transaction_Id__c = 'Trans12345';
         insert quoteRequest;
 
@@ -274,7 +259,7 @@ public  class RI_QuotingController_TEST {
                 ContactId,
                 Expected_Premium__c,
                 Name,
-                OpportunityId,
+                Policy__c,
                 Quote_Request__c,
                 Quoting_with__c,
                 Policy_Term__c,
@@ -300,33 +285,32 @@ public  class RI_QuotingController_TEST {
 
         System.assertEquals(1, quotes.size(), '1 Quote was expected, but not returned.');
         System.assertEquals(1, quoteLineItems.size(), '1 Quote Line Item is expected, but not returned.');
-    }
+    }*/
 
 
     @IsTest
     static void getOnLoadData(){
-        Account acc = TestUtility.createAccount(
-            Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId()
+        Id businessAccountRecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId();
+        Account acc = new Account(
+            Name = 'Account A',
+            RecordtypeId = businessAccountRecordTypeId
         );
         acc.id = null;
         insert acc;
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         cont.accountId = acc.Id;
         insert cont;
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.AccountId = acc.Id;
-        opty.Primary_Contact__c = cont.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = acc.Id;
+        insert policy;
         List<Question_Display_Screen__mdt> questionDisplayScreens = new List<Question_Display_Screen__mdt>();
         questionDisplayScreens.addAll(generateQuestionFieldScreens());
         RI_QuotingController.OnloadWrapper results;
         Test.startTest();
             RI_QuestionDisplayScreenSelector.mockedData = questionDisplayScreens;
-            results = RI_QuotingController.getOnloadValues(opty.Id);
+            results = RI_QuotingController.getOnloadValues(policy.Id);
         Test.stopTest();
         System.assertEquals(acc.Name, results.accName, 'The account name should be set in the load wrapper');
         // System.assert(!results.autoCategories.isEmpty(), 'The auto categories should be populated in the load wrapper');
@@ -379,29 +363,26 @@ public  class RI_QuotingController_TEST {
     }
 
     static void testCreateAssetsVehicle() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = RI_TestUtility.createAccount('Test Account');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
-        Contact cont = TestUtility.createContact();
+        Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-                Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Vehicle__c vehicle = new Vehicle__c();
@@ -426,29 +407,26 @@ public  class RI_QuotingController_TEST {
     }
 
     static void testCreateAssetsDriver() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = RI_TestUtility.createAccount('Test Account');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
-        Contact cont = TestUtility.createContact();
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-                Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Driver__c driver = new Driver__c();
@@ -588,5 +566,5 @@ public  class RI_QuotingController_TEST {
         }
 
         return questionWrappers;
-    }*/
+    }
 }
