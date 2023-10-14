@@ -1,25 +1,22 @@
 @IsTest
 private class RI_QuotingHelper_TEST {
 
-    /*@IsTest
+    @IsTest
     static void testCreateQuoteSuccess() {
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-                Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.Primary_Contact__r = cont;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.Primary_Contact__r = cont;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         RI_QuoteSubmissionCalloutService.CarrierData carrierData = new RI_QuoteSubmissionCalloutService.CarrierData();
@@ -52,7 +49,7 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
         System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
-        System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
+        //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
         System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
@@ -61,23 +58,20 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testCreateQuoteLongBridgeURLSuccess() {
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-                Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.Primary_Contact__r = cont;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.Primary_Contact__r = cont;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         RI_QuoteSubmissionCalloutService.CarrierData carrierData = new RI_QuoteSubmissionCalloutService.CarrierData();
@@ -110,7 +104,7 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
         System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
-        System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
+        //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
         System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
@@ -119,29 +113,26 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveDriversForOppNewDrivers() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = new Account(Name = 'Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Driver__c');
-        Contact cont = TestUtility.createContact();
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -161,29 +152,26 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveDriversForOppExistingDriver() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = new Account(Name = 'Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Driver__c');
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Driver__c driver = new Driver__c();
@@ -211,29 +199,26 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveVehiclesForOppNewVehicles() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = new Account(Name = 'Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -253,29 +238,26 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveVehiclesForOppExistingVehicle() {
-        Account account = TestUtility.createAccount('Test Account');
+        Account account = new Account(Name = 'Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
-        Contact cont = TestUtility.createContact();
+        Contact cont = new Contact(LastName = 'Name');
         cont.AccountId = account.Id;
         cont.Id = null;
         insert cont;
 
-        Opportunity opty = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opty.Id = null;
-        opty.Primary_Contact__c = cont.Id;
-        opty.AccountId = account.Id;
-        insert opty;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Policy__c = opty.Id;
-        quoteRequest.Opportunity__r = opty;
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
         Vehicle__c vehicle = new Vehicle__c();
@@ -434,5 +416,5 @@ private class RI_QuotingHelper_TEST {
         }
 
         return questionWrappers;
-    }*/
+    }
 }
