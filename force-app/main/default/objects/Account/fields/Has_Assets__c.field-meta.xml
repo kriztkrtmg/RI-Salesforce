@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Has_Assets__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Account has assets and triggers automation to be used if the account has the assets or not.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Account has assets and triggers automation to be used if the account has the assets or not.</inlineHelpText>
+    <label>Has Assets</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
