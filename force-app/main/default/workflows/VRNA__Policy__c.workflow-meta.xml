@@ -1,0 +1,1620 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <alerts>
+        <fullName>Send_Approved_Email_to_Primary_Producer</fullName>
+        <description>Send Approved Email to Primary Producer</description>
+        <protected>false</protected>
+        <recipients>
+            <field>VRNA__Primary_Producer__c</field>
+            <type>userLookup</type>
+        </recipients>
+        <senderType>DefaultWorkflowUser</senderType>
+        <template>Renegade_Automation_Templates/Policy_Submission_Approved</template>
+    </alerts>
+    <alerts>
+        <fullName>Send_Rejected_Email_to_Primary_Producer</fullName>
+        <description>Send Rejected Email to Primary Producer</description>
+        <protected>false</protected>
+        <recipients>
+            <field>VRNA__Primary_Producer__c</field>
+            <type>userLookup</type>
+        </recipients>
+        <senderType>DefaultWorkflowUser</senderType>
+        <template>Renegade_Automation_Templates/Policy_Submission_Rejected</template>
+    </alerts>
+    <fieldUpdates>
+        <fullName>Add_Approved_Date</fullName>
+        <description>This was set the Approved date after final submission and approval.</description>
+        <field>Approved_Date__c</field>
+        <formula>TODAY()</formula>
+        <name>Add Approved Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Return_Status_to_Proposal</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>Proposal</literalValue>
+        <name>Return Status to Proposal</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Set_Policy_Status_to_Expired</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>Expired</literalValue>
+        <name>Set Policy Status to Expired</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Set_Status_to_Sold</fullName>
+        <description>Set Policy Status to Sold</description>
+        <field>VRNA__Status__c</field>
+        <literalValue>Written (Sold)</literalValue>
+        <name>Set Status to Sold</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_Status_to_Rejected</fullName>
+        <description>Updates the Approval status to Rejected after final Rejection</description>
+        <field>Approval_Status__c</field>
+        <literalValue>AM Rejected</literalValue>
+        <name>Update Approval Status to Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_to_Approved</fullName>
+        <description>Update the status of this Policy to Approved.</description>
+        <field>Approval_Status__c</field>
+        <literalValue>AM Approved</literalValue>
+        <name>Update Approval to Approved</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_to_Draft</fullName>
+        <description>Resets the Approval Status to Draft</description>
+        <field>Approval_Status__c</field>
+        <literalValue>Draft</literalValue>
+        <name>Update Approval to Draft</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_to_Submitted</fullName>
+        <description>This will update the Approval to submitted on the Policy.</description>
+        <field>Approval_Status__c</field>
+        <literalValue>Submitted</literalValue>
+        <name>Update Approval to Submitted</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Date_Submitted</fullName>
+        <field>Submitted_Date__c</field>
+        <formula>TODAY()</formula>
+        <name>Update Date Submitted</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Rejected_Date</fullName>
+        <description>Updates the Rejected Date to kick off automation.</description>
+        <field>Rejected_Date__c</field>
+        <formula>TODAY()</formula>
+        <name>Update Rejected Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Status_to_AM_Approval</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>AM Approval</literalValue>
+        <name>Update Status to AM Approval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_to_AM_Rejected</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>AM Rejected</literalValue>
+        <name>Update to AM Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_to_NB_Approved</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>NB Approved</literalValue>
+        <name>Update to NB Approved</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_to_NB_Rejected</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>NB Rejected</literalValue>
+        <name>Update to NB Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRAS__Populate_GL_Code</fullName>
+        <field>VRNA__GL_Code__c</field>
+        <formula>VRNA__Account__r.AcctSeed__GL_Account_Variable_1__c</formula>
+        <name>Populate GL Code</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Add_One_Year_to_Next_X_Date</fullName>
+        <field>VRNA__Next_X_Date__c</field>
+        <formula>IF (AND ( MONTH (VRNA__Next_X_Date__c ) = 2, DAY (VRNA__Next_X_Date__c ) = 29), 
+DATE(YEAR ( TODAY()) + 1,2,28), 
+DATE(YEAR ( TODAY()) + 1,MONTH ( VRNA__Next_X_Date__c ),DAY ( VRNA__Next_X_Date__c )) 
+)</formula>
+        <name>Add One Year to Next X-Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Add_One_Year_to_X_Date</fullName>
+        <field>VRNA__Next_X_Date__c</field>
+        <formula>IF (AND ( MONTH ( VRNA__Next_X_Date__c ) = 2, DAY (VRNA__Next_X_Date__c) = 29), 
+DATE(YEAR ( TODAY()) + 1,2,28), 
+DATE(YEAR ( TODAY()) + 1,MONTH ( VRNA__Next_X_Date__c ),DAY ( VRNA__Next_X_Date__c )) 
+)</formula>
+        <name>Add One Year to X Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Calculate_Agency_Commissions</fullName>
+        <field>VRNA__Initial_Agency_Commission__c</field>
+        <formula>IF(ISBLANK( VRNA__Agency_Percent__c ), NULL, VRNA__Agency_Percent__c* VRNA__Initial_Premium_Amount__c )</formula>
+        <name>Calculate Agency Commissions</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Calculate_Agency_Percent</fullName>
+        <field>VRNA__Agency_Percent__c</field>
+        <formula>IF(VRNA__Initial_Premium_Amount__c = 0, 0, VRNA__Initial_Agency_Commission__c / VRNA__Initial_Premium_Amount__c)</formula>
+        <name>Calculate Agency Percent</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Calculate_Broker_Commission_Amount</fullName>
+        <field>VRNA__Broker_Commission_Amount__c</field>
+        <formula>IF( AND(  VRNA__Broker_Commission_Percent__c &gt;0.0 , VRNA__Initial_Agency_Commission__c &gt;0.0 ) ,  ( VRNA__Initial_Agency_Commission__c *  VRNA__Broker_Commission_Percent__c ),null)</formula>
+        <name>Calculate Broker Commission Amount</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Calculate_Broker_Commission_Percent</fullName>
+        <field>VRNA__Broker_Commission_Percent__c</field>
+        <formula>IF(AND( VRNA__Broker_Commission_Amount__c &gt; 0.0 , VRNA__Initial_Agency_Commission__c &gt;0.0 )  , (VRNA__Broker_Commission_Amount__c)/ VRNA__Initial_Agency_Commission__c,null)</formula>
+        <name>Calculate Broker Commission Percent</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Calculate_Initial_Agency_Commissions</fullName>
+        <field>VRNA__Initial_Agency_Commission__c</field>
+        <formula>ROUND(VRNA__Initial_Premium_Amount__c * VRNA__Agency_Percent__c,2)</formula>
+        <name>Calculate Initial Agency Commissions</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Remarket_PL_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Remarket_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Remarket PL LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Remarket_P_C_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Remarket_P_C_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Remarket P&amp;C LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Written_Benefits</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_Benefits</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Written Benefits</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Written_PL</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_PL</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Written PL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Written_PL_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Written PL LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Written_P_C</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_P_and_C</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Written P&amp;C</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Record_Type_to_Written_P_C_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_CL_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Change Record Type to Written P&amp;C LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Change_Status_to_Renewal</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>Renewal</literalValue>
+        <name>Change Status to Renewal</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Changes_Record_Type_to_Written_PL</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_PL</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Changes Record Type to Written PL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Changes_Record_Type_to_Written_P_C</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_P_and_C</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Changes Record Type to Written P&amp;C</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Changes_Status_to_New</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>New</literalValue>
+        <name>Changes Status to New</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Default_Effective_Date_with_Next_XDate</fullName>
+        <field>VRNA__Effective_Date__c</field>
+        <formula>VRNA__Next_X_Date__c</formula>
+        <name>Default Effective Date with Next XDate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Default_First_Name_Insured</fullName>
+        <field>VRNA__First_Named_Insured__c</field>
+        <formula>VRNA__Account__r.Name</formula>
+        <name>Default First Name Insured</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Default_Original_Effective_Date_w_XDate</fullName>
+        <field>VRNA__Date_First_Written__c</field>
+        <formula>VRNA__Next_X_Date__c</formula>
+        <name>Default Original Effective Date w/XDate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Department</fullName>
+        <description>Department field updates based on coverage type selection</description>
+        <field>VRNA__Department__c</field>
+        <literalValue>Personal</literalValue>
+        <name>Department</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Department_CL</fullName>
+        <field>VRNA__Department__c</field>
+        <literalValue>Commercial</literalValue>
+        <name>Department - CL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Monoline_Package</fullName>
+        <field>VRNA__Package_Type__c</field>
+        <literalValue>Monoline</literalValue>
+        <name>Monoline Package</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Naming_Convention_for_Policy_Name</fullName>
+        <field>Name</field>
+        <formula>LEFT(VRNA__Account__r.Name,28) &amp; &quot; - &quot; &amp; LEFT(TEXT(VRNA__Policy_Type__c),28) 
+&amp; IF( TEXT(  VRNA__Expiration_Date__c ) &lt;&gt; &quot;&quot;,&quot; - Exp: &quot; &amp; TEXT(MONTH( VRNA__Expiration_Date__c )) &amp; &quot;/&quot; &amp; TEXT( DAY(VRNA__Expiration_Date__c )) &amp; &quot;/&quot; &amp; TEXT(YEAR(VRNA__Expiration_Date__c )) , Null)</formula>
+        <name>Naming Convention for Policy Name</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Naming_Convention_for_Policy_Remarket</fullName>
+        <field>Name</field>
+        <formula>LEFT(VRNA__Account__r.Name,28) &amp; &quot; - &quot; &amp; LEFT(TEXT(VRNA__Policy_Type__c),28) &amp; &quot; - Exp: &quot; &amp; IF( TEXT( VRNA__Expiration_Date__c ) &lt;&gt; &quot;&quot;, TEXT(MONTH( VRNA__Expiration_Date__c)) &amp; &quot;/&quot; &amp; TEXT( DAY(VRNA__Expiration_Date__c)) &amp; &quot;/&quot; &amp; TEXT(YEAR(VRNA__Expiration_Date__c)) , Null)</formula>
+        <name>Naming Convention for Policy - Remarket</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Naming_Convention_for_Policy_Written</fullName>
+        <field>Name</field>
+        <formula>LEFT(VRNA__Account__r.Name, 28) &amp; &quot; - &quot; &amp; LEFT(TEXT(VRNA__Policy_Type__c),28) &amp; &quot; - Exp: &quot; &amp; IF( TEXT( VRNA__Expiration_Date__c ) &lt;&gt; &quot;&quot;, TEXT(MONTH( VRNA__Expiration_Date__c)) &amp; &quot;/&quot; &amp; TEXT( DAY(VRNA__Expiration_Date__c)) &amp; &quot;/&quot; &amp; TEXT(YEAR(VRNA__Expiration_Date__c)) , Null)</formula>
+        <name>Naming Convention for Policy - Written</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Package_CL</fullName>
+        <field>VRNA__Package_Type__c</field>
+        <literalValue>Monoline</literalValue>
+        <name>Package - CL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Address_1</fullName>
+        <field>VRNA__Address_1__c</field>
+        <formula>VRNA__Account__r.BillingStreet</formula>
+        <name>Populate Address 1</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Business_Phone_Number</fullName>
+        <field>VRNA__Business_Phone__c</field>
+        <formula>VRNA__Account__r.Phone</formula>
+        <name>Populate Business Phone Number</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_City</fullName>
+        <field>VRNA__City__c</field>
+        <formula>VRNA__Account__r.BillingCity</formula>
+        <name>Populate City</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Corporation</fullName>
+        <field>VRNA__Corporation__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Corporation</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_FEIN_or_SSN</fullName>
+        <field>VRNA__FEIN_or_SSN__c</field>
+        <formula>VRNA__Account__r.VRNA__Federal_TaxID__c</formula>
+        <name>Populate FEIN or SSN</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Individual</fullName>
+        <field>VRNA__Individual__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Individual</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Joint_Venture</fullName>
+        <field>VRNA__Joint_Venture__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Joint Venture</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_LLC</fullName>
+        <field>VRNA__LLC__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate LLC</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_NAICS_Code</fullName>
+        <field>VRNA__NAICS_Code__c</field>
+        <formula>VRNA__Account__r.VRNA__NAICS_Code__c</formula>
+        <name>Populate NAICS Code</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Not_for_Profit_Organization</fullName>
+        <field>VRNA__Not_for_Profit_Organization__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Not for Profit Organization</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Partnership</fullName>
+        <field>VRNA__Partnership__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Partnership</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_SIC_Code</fullName>
+        <field>VRNA__SIC_Code__c</field>
+        <formula>VRNA__Account__r.VRNA__SIC_Code__r.Name</formula>
+        <name>Populate SIC Code</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_State</fullName>
+        <field>VRNA__State_txt__c</field>
+        <formula>TEXT(VRNA__Account__r.BillingStateCode)</formula>
+        <name>Populate State</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Subchapter_S_Corporation</fullName>
+        <field>VRNA__Subchapter_S_Corporation__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Subchapter &quot;S&quot; Corporation</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Trust</fullName>
+        <field>VRNA__Trust__c</field>
+        <literalValue>1</literalValue>
+        <name>Populate Trust</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Website_Address</fullName>
+        <field>VRNA__Website_Address__c</field>
+        <formula>VRNA__Account__r.Website</formula>
+        <name>Populate Website Address</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_Zip_Code</fullName>
+        <field>VRNA__Postal_Code__c</field>
+        <formula>VRNA__Account__r.BillingPostalCode</formula>
+        <name>Populate Zip Code</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Populate_of_Members_or_Managers</fullName>
+        <field>VRNA__Number_of_Members_Managers__c</field>
+        <formula>VRNA__Account__r.VRNA__Number_of_Members_or_Managers__c</formula>
+        <name>Populate # of Members or Managers</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_Date_Sold_to_Expected_Close_Date</fullName>
+        <field>VRNA__Date_Sold__c</field>
+        <formula>VRNA__Expected_Close_Date__c</formula>
+        <name>Set Date Sold to Expected Close Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_Expiration_Date_1_year_out</fullName>
+        <field>VRNA__Expiration_Date__c</field>
+        <formula>IF(ISNULL(VRNA__Expiration_Date__c),DATE(YEAR(VRNA__Effective_Date__c)+1,MONTH(VRNA__Effective_Date__c),DAY(VRNA__Effective_Date__c)),VRNA__Expiration_Date__c)</formula>
+        <name>Set Expiration Date 1-year out</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_LOB_Effective_Date</fullName>
+        <field>VRNA__Effective_Date__c</field>
+        <formula>IF(
+ ISBLANK(VRNA__Effective_Date__c),
+ VRNA__LOBs_Parent_Policy__r.VRNA__Effective_Date__c,
+ VRNA__Effective_Date__c
+)</formula>
+        <name>Set LOB Effective Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_LOB_Expiration_Date</fullName>
+        <field>VRNA__Expiration_Date__c</field>
+        <formula>IF(ISBLANK(VRNA__Expiration_Date__c) , VRNA__LOBs_Parent_Policy__r.VRNA__Expiration_Date__c, VRNA__Expiration_Date__c)</formula>
+        <name>Set LOB Expiration Date</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_Package_Type_to_Monoline</fullName>
+        <field>VRNA__Package_Type__c</field>
+        <literalValue>Monoline</literalValue>
+        <name>Set Package Type to Monoline</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_Package_Type_to_Package_LOB</fullName>
+        <field>VRNA__Package_Type__c</field>
+        <literalValue>Package LOB</literalValue>
+        <name>Set Package Type to Package LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Set_Policy_Status_to_Expired</fullName>
+        <field>VRNA__Status__c</field>
+        <literalValue>Expired</literalValue>
+        <name>Set Policy Status to Expired</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Test_Calculate_Agency_Commission</fullName>
+        <field>VRNA__Initial_Agency_Commission__c</field>
+        <formula>VRNA__Agency_Percent__c * VRNA__Initial_Premium_Amount__c</formula>
+        <name>Test Calculate Agency Commission</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Uncheck_X_Date_in_the_Past</fullName>
+        <field>VRNA__X_Date_in_the_Past__c</field>
+        <literalValue>0</literalValue>
+        <name>Uncheck X Date in the Past</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Package_Type_to_Package_Parent</fullName>
+        <field>VRNA__Package_Type__c</field>
+        <literalValue>Package Parent</literalValue>
+        <name>Update Package Type to Package Parent</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_PolicyComm_field</fullName>
+        <field>VRNA__PolicyComm_External_ID__c</field>
+        <formula>VRNA__Primary_Producer__r.FirstName &amp; &quot; &quot; &amp; VRNA__Primary_Producer__r.LastName &amp; TEXT(VRNA__Department__c) &amp; TEXT(VRNA__Status__c)</formula>
+        <name>Update PolicyComm field</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_PolicySubCom_field</fullName>
+        <field>VRNA__PolicySubComm_External_ID__c</field>
+        <formula>VRNA__Sub_Producer__r.Name &amp; TEXT(VRNA__Department__c) &amp; TEXT(VRNA__Status__c)</formula>
+        <name>Update PolicySubCom field</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Prospect_PL</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Prospective_PL</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Prospect PL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Prospect_PL_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Prospective_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Prospect PL LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Prospect_P_C</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Prospective_P_C</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Prospect P&amp;C</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Prospect_P_C_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Prospective_P_C_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Prospect P&amp;C LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Remarket_PL</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Remarket_PL</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Remarket PL</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Remarket_P_C</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Remarket_P_C</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Remarket P&amp;C</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Written_PL_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Written PL LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_Record_Type_Written_P_C_LOB</fullName>
+        <field>RecordTypeId</field>
+        <lookupValue>VRNA__Written_CL_PL_LOB</lookupValue>
+        <lookupValueType>RecordType</lookupValueType>
+        <name>Update Record Type = Written P&amp;C LOB</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>LookupValue</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>VRNA__Update_value_in_Stop_Validation_field</fullName>
+        <description>Make it false if it is true</description>
+        <field>VRNA__Stop_Validation__c</field>
+        <literalValue>0</literalValue>
+        <name>Update value in Stop Validation field</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Expired P%26C Policy</fullName>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Expiration_Date__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Record_Type_Code__c</field>
+            <operation>equals</operation>
+            <value>W</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Status__c</field>
+            <operation>notEqual</operation>
+            <value>Cancelled,Non-Renewed,Expired</value>
+        </criteriaItems>
+        <description>Sets policy status to Expired when the Expiration Date is in the past</description>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+        <workflowTimeTriggers>
+            <actions>
+                <name>Set_Policy_Status_to_Expired</name>
+                <type>FieldUpdate</type>
+            </actions>
+            <offsetFromField>VRNA__Policy__c.VRNA__Expiration_Date__c</offsetFromField>
+            <timeLength>1</timeLength>
+            <workflowTimeTriggerUnit>Days</workflowTimeTriggerUnit>
+        </workflowTimeTriggers>
+    </rules>
+    <rules>
+        <fullName>VRAS__Populate GL Code</fullName>
+        <actions>
+            <name>VRAS__Populate_GL_Code</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Defaults the GL Code when a Policy is created</description>
+        <formula>True</formula>
+        <triggerType>onCreateOnly</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Calculate Agency Percent</fullName>
+        <actions>
+            <name>VRNA__Calculate_Agency_Percent</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Calculate_Broker_Commission_Amount</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>AND(OR(ISNEW(),ISCHANGED(VRNA__Initial_Agency_Commission__c),ISCHANGED(VRNA__Initial_Premium_Amount__c)), VRNA__Initial_Agency_Commission__c&gt; 0.0 )</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Calculate Broker Commission Amount</fullName>
+        <actions>
+            <name>VRNA__Calculate_Broker_Commission_Amount</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>OR(AND( ISCHANGED(VRNA__Broker_Commission_Percent__c  )  , OR( VRNA__Initial_Agency_Commission__c &gt; 0.0, VRNA__Agency_Percent__c &gt;0.0)),AND( VRNA__Broker_Commission_Percent__c  &gt;0.0  , OR( ISCHANGED(VRNA__Initial_Agency_Commission__c), ISCHANGED(VRNA__Agency_Percent__c)) ))</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Calculate Broker Commission Percent</fullName>
+        <actions>
+            <name>VRNA__Calculate_Broker_Commission_Percent</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>AND(   ISCHANGED( VRNA__Broker_Commission_Amount__c )  , OR( VRNA__Initial_Agency_Commission__c &gt; 0.0, VRNA__Agency_Percent__c &gt;0.0))</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Calculate Gross Agency Commissions</fullName>
+        <actions>
+            <name>VRNA__Calculate_Agency_Commissions</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>AND(VRNA__Agency_Percent__c &gt; 0.00, OR(ISNEW(),ISCHANGED( VRNA__Agency_Percent__c )), NOT( ISPICKVAL(VRNA__Package_Type__c , &quot;Package Parent&quot;) ))</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Calculate Initial Agency Commission</fullName>
+        <actions>
+            <name>VRNA__Calculate_Broker_Commission_Amount</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Calculate_Initial_Agency_Commissions</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Calculates Initial Agency Commission, if the Premium Amount changes</description>
+        <formula>AND( ISCHANGED(VRNA__Initial_Premium_Amount__c), VRNA__Agency_Percent__c &gt; 0.00, NOT( CONTAINS( TEXT( VRNA__Package_Type__c) , &quot;Parent&quot;) ) )</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Prospect P%26C</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Prospect_P_C</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(ISBLANK(VRNA__LOBs_Parent_Policy__c), RecordType.DeveloperName = &quot;Prospective_P_C_LOB&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Prospect P%26C LOB</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Prospect_P_C_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Prospective_P_C&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Prospect PL</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Prospect_PL</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(ISBLANK(VRNA__LOBs_Parent_Policy__c), RecordType.DeveloperName = &quot;Prospective_PL_LOB&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Prospect PL LOB</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Prospect_PL_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Prospective_PL&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Remarket P%26C</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Remarket_P_C</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <description>Change Record Type to Remarket P&amp;C when LOB&apos;s Parent is removed</description>
+        <formula>AND(ISBLANK(VRNA__LOBs_Parent_Policy__c), RecordType.DeveloperName = &quot;Remarket_P_C_LOB&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Remarket P%26C LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Remarket_P_C_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Remarket_P_C&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Remarket PL</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Remarket_PL</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <description>Change Record Type to Remarket PL when LOB&apos;s Parent is removed</description>
+        <formula>AND(ISBLANK(VRNA__LOBs_Parent_Policy__c), RecordType.DeveloperName = &quot;Remarket_PL_LOB&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Remarket PL LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Remarket_PL_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Remarket_PL&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written P%26C LOB</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Written_P_C_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Written_P_and_C&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written P%26C LOB from Remarket P%26C LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_P_C_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Change_Status_to_Renewal</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 1/09/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Remarket_P_C_LOB&quot;,OR( $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ), $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Renewal__c = TEXT( VRNA__Status__c )))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written P%26C from Remarket P%26C</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_P_C</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Change_Status_to_Renewal</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 12/18/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Remarket_P_C&quot;, $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written PL LOB</fullName>
+        <actions>
+            <name>VRNA__Update_Record_Type_Written_PL_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <formula>AND(NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c)), RecordType.DeveloperName = &quot;Written_PL&quot;)</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written PL LOB from Remarket PL LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_PL_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Change_Status_to_Renewal</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 1/09/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Remarket_PL_LOB&quot;,OR( $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ), $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Renewal__c = TEXT( VRNA__Status__c )))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Change Record Type to Written PL from Remarket PL</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_PL</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Change_Status_to_Renewal</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 12/18/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Remarket_PL&quot;, $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Default First Named Insured</fullName>
+        <actions>
+            <name>VRNA__Default_First_Name_Insured</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__First_Named_Insured__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <description>Defaults the First Name Insured to match the Account Name</description>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Move Past X Date Forward Daily Scan</fullName>
+        <actions>
+            <name>VRNA__Add_One_Year_to_X_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Uncheck_X_Date_in_the_Past</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__X_Date_in_the_Past__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Move Past X Date Forward on Entry</fullName>
+        <actions>
+            <name>VRNA__Add_One_Year_to_Next_X_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Next_X_Date__c</field>
+            <operation>lessThan</operation>
+            <value>TODAY</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Next_X_Date__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__X_Date_in_the_Past__c</field>
+            <operation>equals</operation>
+            <value>False</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Naming Convention for Policy Name - ALL</fullName>
+        <actions>
+            <name>VRNA__Naming_Convention_for_Policy_Written</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.OwnerId</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Naming Convention for Policy Name - Prospects</fullName>
+        <actions>
+            <name>VRNA__Naming_Convention_for_Policy_Name</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Record_Type_Code__c</field>
+            <operation>equals</operation>
+            <value>P</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Naming Convention for Policy Name - Remarket</fullName>
+        <actions>
+            <name>VRNA__Naming_Convention_for_Policy_Remarket</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Record_Type_Code__c</field>
+            <operation>equals</operation>
+            <value>R</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Naming Convention for Policy Name - Written</fullName>
+        <actions>
+            <name>VRNA__Naming_Convention_for_Policy_Written</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Record_Type_Code__c</field>
+            <operation>equals</operation>
+            <value>W</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Corporation</fullName>
+        <actions>
+            <name>VRNA__Populate_Corporation</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Corporation&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate First Insured Fields</fullName>
+        <actions>
+            <name>VRNA__Populate_Address_1</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_Business_Phone_Number</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_City</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_FEIN_or_SSN</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_NAICS_Code</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_SIC_Code</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_State</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_Website_Address</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_Zip_Code</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Populate_of_Members_or_Managers</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Defaults the First Insured Fields when a policy is created.</description>
+        <formula>True</formula>
+        <triggerType>onCreateOnly</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Individual</fullName>
+        <actions>
+            <name>VRNA__Populate_Individual</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Individual&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Joint Venture</fullName>
+        <actions>
+            <name>VRNA__Populate_Joint_Venture</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Joint Venture&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate LLC</fullName>
+        <actions>
+            <name>VRNA__Populate_LLC</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;LLC&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Not for Profit Organization</fullName>
+        <actions>
+            <name>VRNA__Populate_Not_for_Profit_Organization</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Not for Profit Organization&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Partnership</fullName>
+        <actions>
+            <name>VRNA__Populate_Partnership</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Partnership&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate PolicyComm field</fullName>
+        <actions>
+            <name>VRNA__Update_PolicyComm_field</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler.SetExternalIdForProducerCommission()</description>
+        <formula>True</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate PolicySubComm field</fullName>
+        <actions>
+            <name>VRNA__Update_PolicySubCom_field</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler.SetExternalIdForProducerCommission()</description>
+        <formula>True</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Subchapter %22S%22 Corporation</fullName>
+        <actions>
+            <name>VRNA__Populate_Subchapter_S_Corporation</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Subchapter “S” Corporation&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Populate Trust</fullName>
+        <actions>
+            <name>VRNA__Populate_Trust</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <formula>TEXT(VRNA__Account__r.VRNA__Organization_Type__c) = &quot;Trust&quot;</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Prospective Benefit to Written</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_Benefits</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Changes_Status_to_New</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Date_Sold_to_Expected_Close_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Expiration_Date_1_year_out</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Depreciated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Prospective_Basic_Benefits&quot;, $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Prospective P%26C LOB to Written LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_P_C_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Changes_Status_to_New</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Date_Sold_to_Expected_Close_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Expiration_Date_1_year_out</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Prospective_P_C_LOB&quot;,OR( $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ), $Setup.VRNA__Policy_Status_Picklist__c.VRNA__New__c = TEXT( VRNA__Status__c ),$Setup.VRNA__Policy_Status_Picklist__c.VRNA__Renewal__c = TEXT( VRNA__Status__c )))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Prospective P%26C to Written P%26C</fullName>
+        <actions>
+            <name>VRNA__Changes_Record_Type_to_Written_P_C</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Changes_Status_to_New</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Date_Sold_to_Expected_Close_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Expiration_Date_1_year_out</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Agency_Fee__c</field>
+            <operation>equals</operation>
+            <value>100</value>
+        </criteriaItems>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <triggerType>onCreateOnly</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Prospective PL LOB to Written PL LOB</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_PL_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Changes_Status_to_New</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Date_Sold_to_Expected_Close_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Expiration_Date_1_year_out</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Prospective_PL_LOB&quot;,OR( $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ), $Setup.VRNA__Policy_Status_Picklist__c.VRNA__New__c = TEXT( VRNA__Status__c ),$Setup.VRNA__Policy_Status_Picklist__c.VRNA__Renewal__c = TEXT( VRNA__Status__c )))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Prospective PL to Written PL</fullName>
+        <actions>
+            <name>VRNA__Changes_Record_Type_to_Written_PL</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Changes_Status_to_New</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Date_Sold_to_Expected_Close_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_Expiration_Date_1_year_out</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <formula>AND(RecordType.DeveloperName = &quot;Prospective_PL&quot;, $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Record Type changes from Remarket Benefits to Written Benefits</fullName>
+        <actions>
+            <name>VRNA__Change_Record_Type_to_Written_Benefits</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Change_Status_to_Renewal</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>*Deprecated per VC-595, Dave K*
+This functionality has already been migrated to PolicyTriggerHandler</description>
+        <formula>AND( RecordType.DeveloperName = &quot;Remarket_Basic_Benefits&quot;, $Setup.VRNA__Policy_Status_Picklist__c.VRNA__Written_Sold__c = TEXT( VRNA__Status__c ))</formula>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Set LOB Expiration %26 Effective Dates</fullName>
+        <actions>
+            <name>VRNA__Set_LOB_Effective_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>VRNA__Set_LOB_Expiration_Date</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <description>Sets LOB&apos;s Expirations &amp; Effective Dates to match the Parent Policy, but allow for editing/update (AD-36)</description>
+        <formula>NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c))</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Set Package Type to Monoline</fullName>
+        <actions>
+            <name>VRNA__Set_Package_Type_to_Monoline</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 1/08/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>AND(ISBLANK(VRNA__LOBs_Parent_Policy__c),TEXT(VRNA__Policy_Type__c) &lt;&gt; &quot;Commercial Package&quot;, TEXT(VRNA__Policy_Type__c) &lt;&gt; &quot;Personal Package&quot;)</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Set Package Type to Package LOB</fullName>
+        <actions>
+            <name>VRNA__Set_Package_Type_to_Package_LOB</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Deactivated by Navdeep on 1/08/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <formula>NOT(ISBLANK(VRNA__LOBs_Parent_Policy__c))</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__To Update Stop Validation Field On Policy</fullName>
+        <actions>
+            <name>VRNA__Update_value_in_Stop_Validation_field</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <description>To Update Stop Validation Field On Policy in order to stop updation of Premium &amp; Commission fields on a Package Policy from UI. Update those fields only from trigger</description>
+        <formula>IF(AND(OR( ISNEW(),ISCHANGED(VRNA__Stop_Validation__c ), VRNA__Stop_Validation__c = true)) , true, false)</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>VRNA__Update Package Type to Package Parent</fullName>
+        <actions>
+            <name>VRNA__Update_Package_Type_to_Package_Parent</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <booleanFilter>1 AND 2</booleanFilter>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Policy_Type__c</field>
+            <operation>contains</operation>
+            <value>Package</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>VRNA__Policy__c.VRNA__Package_Type__c</field>
+            <operation>notEqual</operation>
+            <value>Package Parent</value>
+        </criteriaItems>
+        <description>Deactivated by Navdeep on 1/09/2018 .
+This functionality has already been migrated to PolicyTriggerHandler.</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

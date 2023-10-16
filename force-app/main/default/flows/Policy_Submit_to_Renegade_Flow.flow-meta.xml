@@ -1,0 +1,948 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>This will submit the Policy for Approval</description>
+        <name>Policy_Submission_Approval_Process</name>
+        <label>Policy Submission Approval Process</label>
+        <locationX>765</locationX>
+        <locationY>2771</locationY>
+        <actionName>submit</actionName>
+        <actionType>submit</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>objectId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>submitterId</name>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>processDefinitionNameOrId</name>
+            <value>
+                <stringValue>Policy_Submission_Approval_Process_v3</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>skipEntryCriteria</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>submit</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <apiVersion>58.0</apiVersion>
+    <decisions>
+        <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
+        <name>Current_Policy_Status</name>
+        <label>Current Policy Status</label>
+        <locationX>765</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>NewApproval</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NB Approval</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Draft</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Policy_to_Submitted</targetReference>
+            </connector>
+            <label>New Approval</label>
+        </rules>
+        <rules>
+            <name>Returning_NB_Approval</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NB Approval</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NB Rejected</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Policy_Submission_Approval_Process</targetReference>
+            </connector>
+            <label>Returning NB Approval</label>
+        </rules>
+        <rules>
+            <name>Returning_AM_Approval</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>NB Approval</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>AM Rejected</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Returning_AM_Approval</targetReference>
+            </connector>
+            <label>Returning AM Approval</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
+        <name>Did_We_Find_Compliance_Team_Queue</name>
+        <label>Did We Find Compliance Team Queue?</label>
+        <locationX>182</locationX>
+        <locationY>2303</locationY>
+        <defaultConnector>
+            <targetReference>Policy_Submission_Approval_Process</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
+        <rules>
+            <name>Compliance_Team_Queue_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Find_Compliance_Team_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Compliance_Audit_Task</targetReference>
+            </connector>
+            <label>Compliance Team Queue Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the New Business Queue.</description>
+        <name>Did_We_Find_New_Business_Queue</name>
+        <label>Did We Find New Business Queue?</label>
+        <locationX>336</locationX>
+        <locationY>971</locationY>
+        <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
+        <rules>
+            <name>New_Business_Queue_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Find_New_Business_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Policy_Information_Audit_Task</targetReference>
+            </connector>
+            <label>New Business Queue Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This will determine if this was a monoline policy to see if we need to create any additional Tasks.</description>
+        <name>Monoline_Policy</name>
+        <label>Monoline Policy?</label>
+        <locationX>182</locationX>
+        <locationY>1895</locationY>
+        <defaultConnector>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Monoline</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Package_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Monoline</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>AM_Cross_Sell_Check_Task</targetReference>
+            </connector>
+            <label>Monoline</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This decision node is used to determine if we need to assign anything else to the NB team, based on the type of the Policy (PL or CL).</description>
+        <name>Policy_LOB</name>
+        <label>Policy LOB</label>
+        <locationX>182</locationX>
+        <locationY>1187</locationY>
+        <defaultConnector>
+            <targetReference>Type_of_Policy</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other Type</defaultConnectorLabel>
+        <rules>
+            <name>CL_Type</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.Name</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>CL</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Master_COI_Setup_Task</targetReference>
+            </connector>
+            <label>CL Type</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Further task creation based on the type of the Policy.</description>
+        <name>Type_of_Policy</name>
+        <label>Type of Policy</label>
+        <locationX>182</locationX>
+        <locationY>1595</locationY>
+        <defaultConnector>
+            <targetReference>Monoline_Policy</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Homeowners</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Homeowners</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>UW_and_Inspection_Status_Task</targetReference>
+            </connector>
+            <label>Homeowners</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Today + 1</description>
+        <name>Today_Plus_1</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 1</expression>
+    </formulas>
+    <formulas>
+        <description>Add 14 days to Today.</description>
+        <name>Today_Plus_14</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()+14</expression>
+    </formulas>
+    <formulas>
+        <name>Today_Plus_15</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()+15</expression>
+    </formulas>
+    <formulas>
+        <name>Today_Plus_30</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 30</expression>
+    </formulas>
+    <interviewLabel>Policy - Submit to Renegade {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Submit to Renegade Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Welcome Email to Insured&quot;</description>
+        <name>AM_Cross_Sell_Check_Task</name>
+        <label>AM Cross-Sell Check Task</label>
+        <locationX>50</locationX>
+        <locationY>2003</locationY>
+        <connector>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_30</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please review for any cross-sell opportunities</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Cross-Sell Check</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>AM Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Welcome Email to Insured&quot;</description>
+        <name>AM_Welcome_Email_Task</name>
+        <label>AM Welcome Email Task</label>
+        <locationX>336</locationX>
+        <locationY>755</locationY>
+        <connector>
+            <targetReference>Find_New_Business_Queue</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please send a Welcome Email to the insured. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Welcome Email to Insured</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>AM Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
+        <name>Compliance_Audit_Task</name>
+        <label>Compliance Audit Task</label>
+        <locationX>50</locationX>
+        <locationY>2411</locationY>
+        <connector>
+            <targetReference>Policy_Submission_Approval_Process</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_15</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please review the Policy for anything related to a Compliance Audit. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Find_Compliance_Team_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Compliance Audit Task</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Verify Document Upload to Carrier&quot;</description>
+        <name>Create_Carrier_Document_Verification_Task</name>
+        <label>Create Carrier Document Verification Task</label>
+        <locationX>336</locationX>
+        <locationY>647</locationY>
+        <connector>
+            <targetReference>AM_Welcome_Email_Task</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please complete verification of Documents uploaded to the Carrier before Approval. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Verify Document Upload to Carrier</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>AM Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This will create the task for document verification for the AM</description>
+        <name>Create_Document_Verification_Task</name>
+        <label>Create Document Verification Task</label>
+        <locationX>336</locationX>
+        <locationY>539</locationY>
+        <connector>
+            <targetReference>Create_Carrier_Document_Verification_Task</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please complete verification of Documents on this Policy before Approval. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Document Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>AM Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Master COI Setup&quot; Task</description>
+        <name>Master_COI_Setup_Task</name>
+        <label>Master COI Setup Task</label>
+        <locationX>50</locationX>
+        <locationY>1295</locationY>
+        <connector>
+            <targetReference>Set_Up_ID_Cards_Task</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please update for Master COI Setup</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Find_New_Business_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Master COI Setup</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>NB Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Policy Information Audit&quot; Task</description>
+        <name>Policy_Information_Audit_Task</name>
+        <label>Policy Information Audit Task</label>
+        <locationX>182</locationX>
+        <locationY>1079</locationY>
+        <connector>
+            <targetReference>Policy_LOB</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please review the information entered on the Policy. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Find_New_Business_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Policy Information Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>NB Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Set Up ID Cards&quot; Task</description>
+        <name>Set_Up_ID_Cards_Task</name>
+        <label>Set Up ID Cards Task</label>
+        <locationX>50</locationX>
+        <locationY>1403</locationY>
+        <connector>
+            <targetReference>Type_of_Policy</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_1</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Finish Set up for ID Cards </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Find_New_Business_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Set up ID Cards</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>NB Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;UW and Inspection Status&quot;</description>
+        <name>UW_and_Inspection_Status_Task</name>
+        <label>UW and Inspection Status Task</label>
+        <locationX>50</locationX>
+        <locationY>1703</locationY>
+        <connector>
+            <targetReference>Monoline_Policy</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_14</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please perform all steps needed for UW and Inspection Status</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>UW and Inspection Status</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>AM Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <name>Find_Compliance_Team_Queue</name>
+        <label>Find Compliance Team Queue</label>
+        <locationX>182</locationX>
+        <locationY>2195</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Compliance_Team</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This GET node will find the New Business Queue so that we can add the New Business tasks needed.</description>
+        <name>Find_New_Business_Queue</name>
+        <label>Find New Business Queue</label>
+        <locationX>336</locationX>
+        <locationY>863</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_We_Find_New_Business_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New_Business_Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Policy_to_Submitted</name>
+        <label>Update Policy to Submitted</label>
+        <locationX>336</locationX>
+        <locationY>431</locationY>
+        <connector>
+            <targetReference>Create_Document_Verification_Task</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Approval_Status__c</field>
+            <value>
+                <stringValue>Submitted</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update the returning record so that we can continue the approval process correctly.</description>
+        <name>Update_Returning_AM_Approval</name>
+        <label>Update Returning AM Approval</label>
+        <locationX>930</locationX>
+        <locationY>431</locationY>
+        <connector>
+            <targetReference>Policy_Submission_Approval_Process</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>AM Approval</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>639</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Current_Policy_Status</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Account_Manager__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

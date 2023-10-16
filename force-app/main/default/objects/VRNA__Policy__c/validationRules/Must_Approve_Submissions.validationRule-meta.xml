@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Must_Approve_Submissions</fullName>
+    <active>true</active>
+    <description>This validation rule ensures that the submission was approved before you can set it as sold.</description>
+    <errorConditionFormula>AND(
+     OR(
+          ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
+          ISPICKVAL( VRNA__Status__c,&quot;Sold (Not Bound)&quot;)     
+     ),
+     NOT(ISPICKVAL(Approval_Status__c,&quot;Approved&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Status__c</errorDisplayField>
+    <errorMessage>You must submit this Policy for approval before marking it as sold. Please set the Status field to &quot;Submit to Renegade&quot; to submit this Policy.</errorMessage>
+</ValidationRule>

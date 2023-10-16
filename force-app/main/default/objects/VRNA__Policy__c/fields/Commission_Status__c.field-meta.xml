@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commission_Status__c</fullName>
+    <description>Determines if the Policy is eligible for commission</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Determines if the Policy is eligible for commission</inlineHelpText>
+    <label>Commission Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>Commission_Status</valueSetName>
+    </valueSet>
+</CustomField>

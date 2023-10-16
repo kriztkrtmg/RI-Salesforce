@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This custom permission will allow the user to see additional fields across different layouts.</description>
+    <isLicensed>false</isLicensed>
+    <label>View Admin Debug Fields</label>
+</CustomPermission>

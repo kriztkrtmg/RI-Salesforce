@@ -21,7 +21,7 @@ pipelines:
             # JWT Authentication to Val org
           - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias $BITBUCKET_BRANCH
             # Validate changes in Val org
-          - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p force-app/main -c -w 30
+          - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main, externalPackagePicklist/main" -c -w 30
   branches:
     develop:
       - step:

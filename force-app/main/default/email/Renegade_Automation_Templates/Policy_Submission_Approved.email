@@ -1,0 +1,16 @@
+<p>Hello,</p>
+    <p>We are pleased to inform you that the following Policy has been <strong>APPROVED</strong>. Please review the approved details below:</p>
+    <p><strong>Account:</strong> {!VRNA__Policy__c.VRNA__Account__c}</p>
+    <p><strong>Policy #:</strong> {!VRNA__Policy__c.VRNA__Policy_Number__c}</p>
+    <p><strong>Producer:</strong> {!VRNA__Policy__c.VRNA__Primary_Producer__c}</p>
+    <p><strong>Account Manager:</strong> {!VRNA__Policy__c.VRNA__Account_Manager__c}</p>
+    <p><strong>Billing Company:</strong> {!VRNA__Policy__c.VRNA__Billing_Company__c}</p>
+    <p><strong>Issuing Carrier:</strong> {!VRNA__Policy__c.VRNA__Issuing_Carrier__c}</p>
+    <p><strong>Policy/Coverage Type:</strong> {!VRNA__Policy__c.VRNA__Policy_Type__c}</p>
+    <p><strong>Policy Link:</strong> <a href="{!VRNA__Policy__c.Link}">{!VRNA__Policy__c.VRNA__Policy_Number__c}</a></p>
+
+    <p>You will be notified of any additional actions needed for this policy in the activities section of this Policy. </p>
+
+
+    <p>Thank You,<br>
+    Salesforce Automation</p>

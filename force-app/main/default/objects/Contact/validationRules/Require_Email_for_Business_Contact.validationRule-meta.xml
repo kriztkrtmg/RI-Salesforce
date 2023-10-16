@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Email_for_Business_Contact</fullName>
+    <active>true</active>
+    <description>This validation rule will require an Email for a business Contact record.</description>
+    <errorConditionFormula>AND(
+      RecordType.Name = &quot;Business&quot;,
+      ISBLANK(Email)
+)</errorConditionFormula>
+    <errorDisplayField>Email</errorDisplayField>
+    <errorMessage>You must include an Email to save this Business Contact record.</errorMessage>
+</ValidationRule>

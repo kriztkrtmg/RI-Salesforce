@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_Skip_NB_Approval</fullName>
+    <active>true</active>
+    <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
+    <errorConditionFormula>AND(
+     ISPICKVAL( VRNA__Status__c ,&quot;AM Approval&quot;),
+     NOT(ISPICKVAL(Approval_Status__c,&quot;NB Approved&quot;)),
+     NOT(ISPICKVAL(Approval_Status__c,&quot;AM Rejected&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Status__c</errorDisplayField>
+    <errorMessage>You must select NB Approval to initiate the approval process. You cannot go directly to AM Approval.</errorMessage>
+</ValidationRule>

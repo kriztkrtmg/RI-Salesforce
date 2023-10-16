@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approval_Status__c</fullName>
+    <description>This picklist indicates where the Policy is at in the Approval process so that we can drive automation, validation, and reporting.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This indicates the current status of the Approval related to this Policy.</inlineHelpText>
+    <label>Approval Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Draft</fullName>
+                <default>true</default>
+                <label>Draft</label>
+            </value>
+            <value>
+                <fullName>Submitted</fullName>
+                <default>false</default>
+                <label>Submitted</label>
+            </value>
+            <value>
+                <fullName>NB Rejected</fullName>
+                <default>false</default>
+                <label>NB Rejected</label>
+            </value>
+            <value>
+                <fullName>NB Approved</fullName>
+                <default>false</default>
+                <label>NB Approved</label>
+            </value>
+            <value>
+                <fullName>AM Rejected</fullName>
+                <default>false</default>
+                <label>AM Rejected</label>
+            </value>
+            <value>
+                <fullName>AM Approved</fullName>
+                <default>false</default>
+                <label>AM Approved</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

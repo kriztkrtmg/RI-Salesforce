@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_B_Address_for_Customer</fullName>
+    <active>true</active>
+    <description>This validation rule will require the Phone when someone tries to save a Customer Account.</description>
+    <errorConditionFormula>AND(
+        Contains(RecordType.Name, &quot;Customer&quot;),
+      OR(
+        ISBLANK( BillingStreet ),
+        ISBLANK( BillingCity ),
+        ISBLANK( BillingState ),
+        ISBLANK( BillingPostalCode)
+        )
+)</errorConditionFormula>
+    <errorMessage>To save or update a record related to this customer Account, you must include a Street, City, State, and Postal Code.</errorMessage>
+</ValidationRule>

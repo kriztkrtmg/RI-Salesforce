@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Name_on_Business_Contact</fullName>
+    <active>true</active>
+    <description>Validates that we have a name for this Business Contact</description>
+    <errorConditionFormula>AND(
+     RecordType.Name = &quot;Business&quot;,
+     OR(
+          ISBLANK( FirstName ),
+          ISBLANK( LastName )
+      )
+)</errorConditionFormula>
+    <errorMessage>You must include a First and Last Name to save this Contact record.</errorMessage>
+</ValidationRule>

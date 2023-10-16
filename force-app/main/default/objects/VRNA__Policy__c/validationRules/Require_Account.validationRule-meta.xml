@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Account</fullName>
+    <active>true</active>
+    <description>This validation rule ensures that an Account is added for any Policy, no matter how it is created, to ensure that this is always enforced.</description>
+    <errorConditionFormula>ISBLANK( VRNA__Account__c )</errorConditionFormula>
+    <errorDisplayField>VRNA__Account__c</errorDisplayField>
+    <errorMessage>Account is required.</errorMessage>
+</ValidationRule>
