@@ -33,26 +33,20 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
         System.assertEquals(STREET_ADDRESS, convertedAnswer.get('line1'), 'The answer should have been built with the correct street name');
     }
 
-    //UNKNOW-USAGE
-    /*@IsTest
+    @IsTest
     static void testBuildQuoteSubmissionFromQuestions() {
-        Contact contact = TestUtility.createContact();
+        Contact contact = new Contact(LastName = 'Name');
         contact.Id = null;
-        contact.MailingState = 'Texas';
-        contact.MailingStateCode = 'TX';
         insert contact;
 
-        Opportunity opportunity = TestUtility.createOpportunity(
-            Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId()
-        );
-        opportunity.Id = null;
-        opportunity.Primary_Contact__c = contact.Id;
-        insert opportunity;
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = contact.Id;
+        insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ENCOMPASS,PROGRESSIVE';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
-        quoteRequest.Opportunity__c = opportunity.Id;
+        quoteRequest.Policy__c = policy.Id;
         insert quoteRequest;
 
         List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
@@ -91,5 +85,5 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
         Test.stopTest();
 
         System.assertNotEquals(0, quoteSubmissions.size(), 'Map is empty.');
-    }*/
+    }
 }
