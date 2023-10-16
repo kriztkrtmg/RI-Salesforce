@@ -185,14 +185,6 @@ public class RI_TestUtility {
 	}
 
     @TestVisible
-    static Account createAccount(String name){
-        Account acc = new Account();
-        acc = createAccount(BUSINESS_ACCOUNT_RT_ID);
-        acc.Name = name;
-        return acc;
-    }
-
-    @TestVisible
     static Contact createContact(){
         Contact contact = new Contact();
         contact.FirstName = 'First';
