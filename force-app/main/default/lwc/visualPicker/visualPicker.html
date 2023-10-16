@@ -1,0 +1,14 @@
+<!--https://www.lightningdesignsystem.com/components/visual-picker/#Base-2-->
+<template>
+    <fieldset class="slds-form-element">
+        <legend class="slds-form-element__legend slds-form-element__label">
+            <template if:true={header}>{header}</template>
+            <template if:false={header}>
+                <slot name="header"></slot>
+            </template>
+        </legend>
+        <div class="slds-form-element__control">
+            <slot></slot>
+        </div>
+    </fieldset>
+</template>

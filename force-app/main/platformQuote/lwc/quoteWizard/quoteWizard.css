@@ -1,0 +1,14 @@
+.spinner-holder{
+    position: relative;
+}
+
+.quoting-disclaimer{
+    display: flex; 
+    align-items: center; 
+    padding-left: 0.5rem;
+    flex: 1;
+}
+
+.quick-quote-button{
+    display: flex;
+}

@@ -10,6 +10,16 @@ public class RI_TestUtility {
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
     @TestVisible
+	static final Id PERSON_ACCOUNT_RT_ID = 
+		Schema.SObjectType.Account.getRecordTypeInfosByName().get('Person Account').getRecordTypeId();
+	@TestVisible
+	static final Id BUSINESS_ACCOUNT_RT_ID = 
+		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId();
+    @TestVisible
+    static final Id PROVIDER_RECORD_TYPE_ID_CARRIER = 
+        Schema.SObjectType.Provider__c.getRecordTypeInfosByDeveloperName().get('Carrier').getRecordTypeId();
+
+    @TestVisible
 	static User createAdminUser () {
  		List<Profile> adminProfiles = [
             SELECT Id
@@ -158,6 +168,43 @@ public class RI_TestUtility {
 	 static Id getFakeId(Schema.SObjectType sObjectType){
 		String result = String.valueOf(counter++);
 		return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12-result.length()) + result;
+	}
+
+    @TestVisible
+	 static Provider__c createProvider(String carrierCode) {
+		Provider__c provider = new Provider__c();
+		provider.External_ID__c = carrierCode;
+		provider.Name = 'Encompass';
+		provider.Active__c = true;
+		provider.Epic_Issuing_Company_Code__c = 'ENC1'; 
+		provider.Quoting_Active__c = true;
+		provider.Website__c = 'https://encompass.com';
+		provider.Logo__c = 'https://logourl.com';
+		provider.RecordTypeId = PROVIDER_RECORD_TYPE_ID_CARRIER;
+		return provider;
+	}
+
+    @TestVisible
+    static Contact createContact(){
+        Contact contact = new Contact();
+        contact.FirstName = 'First';
+        contact.LastName = 'Last';
+        contact.Phone = '4443332222';
+        contact.MailingStreet = '10650 Culebra Rd';
+        contact.MailingCity = 'San Antonio';
+        contact.MailingStateCode = 'TX';
+        contact.MailingPostalCode = '1001';
+        contact.MailingCountry = 'United States';
+        contact.Email = 'unique@renegadeinsurance.com';
+        return contact;
+    }
+
+    @TestVisible
+	 static Product2 createProduct(String productCode, String productName) {
+		Product2 product = new Product2();
+		product.ProductCode = productCode;
+		product.Name = productName;
+		return product;
 	}
 
 }

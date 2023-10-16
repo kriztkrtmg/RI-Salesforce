@@ -1,0 +1,26 @@
+<template>
+    <lightning-layout multiple-rows="true">
+        <lightning-layout-item size="12">
+            <div class="slds-page-header slds-p-top_medium">
+                {message}
+            </div>
+            <lightning-input
+                data-id="dateInput"
+                min={todaysDate}
+                type="date"
+                label="Opportunity Effective Date"
+                value={effectiveDate}
+                onchange={handleDateChange}>
+            </lightning-input>
+            <div class="slds-page-header slds-m-top_small slds-m-bottom-small">
+                {lobWarning}
+            </div>
+            <lightning-button
+                class="slds-align_absolute-center slds-p-top_medium"
+                variant="brand"
+                label="Use this date"
+                onclick={confirmDate}>
+            </lightning-button>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

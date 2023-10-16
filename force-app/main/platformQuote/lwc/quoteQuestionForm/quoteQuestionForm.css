@@ -1,0 +1,9 @@
+.required_button {
+    border-style: solid;
+    border-color: red;
+    border-radius: 0.5rem;
+}
+
+.card {
+    display: block;
+}

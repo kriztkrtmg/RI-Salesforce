@@ -1,0 +1,135 @@
+<template>
+    <c-wizard onstepchange={updateHeader} current-step={currentStep}>
+        <template if:true={bufferLoading}>
+            <lightning-spinner alternative-text="Loading..." size="large"></lightning-spinner>
+        </template>
+        <div slot="header">
+            {stepHeader}
+            <div class="slds-text-heading_small" style="color: gray">
+                {subtitle}
+            </div>
+        </div>
+        <c-wizard-step label="Line Of Business" name={lob_step} hide-next-button>
+            <div class="slds-align_absolute-center">
+                <c-visual-picker>
+                    <!--TODO item is currently hardcoded, fix later -->
+                    <c-visual-pickable label="Home" item="HOME" onselected={handleLobSelection} class="lobOption">
+                        <img src={image.Home_Filled}>
+                    </c-visual-pickable>
+                    <c-visual-pickable label="Auto" item="AUTO" onselected={handleLobSelection} class="lobOption">
+                        <img src={image.Auto_Filled}>
+                    </c-visual-pickable>
+                </c-visual-picker>
+            </div>
+        </c-wizard-step>
+        <c-wizard-step label="Effective Date Confirmation" name={effective_date_step} hide-next-button>
+            <div class="slds-align_absolute-center slds-size_large" >
+                <c-quote-effective-date-confirmation 
+                    policy-id={recordId} 
+                    ondateconfirmed={proceedToAddressConfirmation}
+                    lob-type={lineOfBusiness}>
+                </c-quote-effective-date-confirmation>
+            </div>
+        </c-wizard-step> 
+        <c-wizard-step label="Address Confirmation" name={address_step} hide-next-button>
+            <div class="slds-align_absolute-center slds-size_large" >
+                <c-quote-address-confirmation 
+                    quote-request-id={quoteRequestId}
+                    policy-id={recordId}
+                    onaddressconfirmed={proceedToCarrierSelect}
+                    lob-type={lineOfBusiness}>
+                </c-quote-address-confirmation>
+            </div>
+        </c-wizard-step>
+        <c-wizard-step label="Select Carriers" name={carrier_step} hide-next-button>
+            <template if:true={providersAvailable}>
+                <div slot="actions">
+                    <lightning-button label="Next" onclick={selectCarriers}></lightning-button>
+                </div>
+                <div class="wizardStepContainer">
+                    <div class="slds-form-element slds-p-left_medium">
+                        <label class="slds-checkbox_toggle slds-grid">
+                          <span class="slds-form-element__label slds-m-bottom_none">Quick Quote</span>
+                            <input type="checkbox" name="checkbox-toggle-16" onclick={toggleQuickQuote}  value="checkbox-toggle-16" aria-describedby="checkbox-toggle-16" checked={quickQuote} />
+                            <span id="checkbox-toggle-16" 
+                                class="slds-checkbox_faux_container quick-quote-button"  
+                                aria-live="assertive">
+                                <span class="slds-checkbox_faux"></span>
+                                <span class="quoting-disclaimer">
+                                    <template if:true={quickQuote}>
+                                        Quick Quote flow uses standard defaults and provides rate indication only. Please review and complete the flow after bridging through carrier portal.
+                                    </template>
+                                    <template if:false={quickQuote}>Inactive</template>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <c-carrier-selection-controller class="carrierSelector" provider-options={providerOptions} selected-providers={_selectedProviderCodes} onselected={handleProviderSelection}></c-carrier-selection-controller>
+                    <br>
+                    <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
+                </div>
+            </template>
+            <template if:false={providersAvailable}>
+                <lightning-card icon-name="standard:incident" title="No Providers Available">
+                    <p class="slds-p-horizontal_small">
+                        {noProvidersErrorMessage}
+                    </p>
+                </lightning-card>
+            </template>
+        </c-wizard-step>
+        <c-wizard-step label="Review Questions" name={question_step} hide-next-button hide-previous-button hide-footer>
+            <div class="header-tag">
+                <template if:true={showQuestions}>
+                    <c-quote-questions-display 
+                        questions-list={categorysQuestions}
+                        question-category={currentQuestionCategory}
+                        quote-request-id={quoteRequestId}
+                        onsaveform={saveFormSubmission}>
+                    </c-quote-questions-display>
+                </template>
+            </div>
+        </c-wizard-step>
+        <!--TODO add back hide-next-button in below wizard step once logic is implemented to navigate to final screen -->
+        <c-wizard-step label="Submitting!" name={quote_submission_step} hide-previous-button hide-next-button>
+            <!--TODO call _jumpToWizardStep when this loading screen is done or eliminate this loading screen -->
+            <div class="slds-is-relative">
+                <template if:true={inRetryPattern}>
+                    <lightning-card icon-name="standard:quotes" title="Fetching Quotes">
+                        <p class="slds-p-horizontal_small">
+                            {retryMessage}
+                        </p>
+                    </lightning-card>
+                    <template if:true={showRetrySpinner}>
+                        <div class="spinner-holder slds-align_absolute-center">
+                            <lightning-spinner size="large" variant="brand"></lightning-spinner>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </c-wizard-step>
+        <c-wizard-step label="Presentation" name={quote_review_step} hide-previous-button hide-next-button>
+            <c-quote-presentation-table quote-request-id={quoteRequestId}
+                                        fetch-results={fetchQuoteResults}
+                                        onrowsselected={handleQuotesSelected}
+                                        onfailedquoteselected={handleFailedQuoteSelected}
+                                        onshowerror={handleShowError}>
+            </c-quote-presentation-table>
+            <div slot="actions">
+                <lightning-button label="Save Quotes" onclick={handleSavePresentedQuotes}></lightning-button>
+            </div>
+        </c-wizard-step>
+        <c-wizard-step label="Building Quotes..." name={quote_save_step} hide-previous-button>
+            <!--TODO call _jumpToWizardStep when this loading screen is done or eliminate this loading screen-->
+            <div class="slds-is-relative">
+                <lightning-spinner size="large" variant="brand"></lightning-spinner>
+            </div>
+        </c-wizard-step>
+        <c-wizard-step label="Quotes Saved!" name={quote_success_step} hide-previous-button>
+            <!--TODO call _jumpToWizardStep when this loading screen is done or eliminate this loading screen-->
+            <div class="slds-is-relative">
+                <lightning-spinner size="large" variant="brand"></lightning-spinner>
+            </div>
+        </c-wizard-step>
+    </c-wizard>
+</template>

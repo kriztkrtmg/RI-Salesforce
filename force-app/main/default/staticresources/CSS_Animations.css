@@ -1,0 +1,73 @@
+@-webkit-keyframes yellowFlash {
+    0% {
+        background-color: rgb(255, 255, 153, 0);
+    }
+	25% {
+		background-color: rgb(255, 255, 153, .25);
+	}
+    50% {
+        background-color: rgb(255, 255, 153, 1);
+    }
+	75% {
+		background-color: rgb(255, 255, 153, .25);
+	}
+    100% {
+        background-color: rgb(255, 255, 153, 0);
+    }
+}  
+@-webkit-keyframes expandContainer {
+    0%		{width: 0%;}
+    25%		{width: 25%;}
+	50%		{width: 50%;}
+    75%		{width: 75%;}
+    100%	{width: 100%;}
+}
+.missing-required-input {
+    border-color: red;
+    position: relative;
+    border-radius: 0.25rem;
+	border-width: 0;
+    border-style: solid;
+}
+.missing-required-input::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-top: 1rem solid red;
+    border-left: 1rem solid white;
+    width: 0;
+}
+.follow-up-question {
+	-webkit-animation-name: yellowFlash;
+    -webkit-animation-duration: 900ms;
+    -webkit-animation-iteration-count: 1;
+    -webkit-animation-timing-function: linear;
+	-moz-animation-name: yellowFlash;
+    -moz-animation-duration: 900ms;
+    -moz-animation-iteration-count: 1;
+    -moz-animation-timing-function: linear;
+}
+.renegade-slider-div{
+	position: absolute;
+    width: 200px;
+    height: 150px;
+    z-index: 1;
+    background-color: #232A40;
+	-webkit-animation-name: expandContainer;
+    -webkit-animation-duration: 1000ms;
+    -webkit-animation-iteration-count: infinite;
+    -webkit-animation-timing-function: linear;
+	-moz-animation-name: expandContainer;
+    -moz-animation-duration: 1000ms;
+    -moz-animation-iteration-count: infinite;
+    -moz-animation-timing-function: linear;
+}
+.renegade-logo-class {
+    position: absolute;
+    z-index: 2;
+    top: 0px;
+    left: 0px;
+    width: 200px;
+    height: 150px;
+}

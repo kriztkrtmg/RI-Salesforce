@@ -1,0 +1,33 @@
+<!--https://www.lightningdesignsystem.com/components/visual-picker/#Base-2-->
+<template>
+    <div class="slds-visual-picker slds-visual-picker_small slds-m-around_small">
+        <input type="checkbox" checked={selected}/>
+        <label for="visual-picker">
+            <span onclick={dispatchSelection}>
+                <span class="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
+                    <span>
+                        <slot></slot>
+                    </span>
+                </span>
+                <span class="slds-visual-picker__body">
+                    <span class="slds-text-heading_small">                
+                        <template if:true={label}>
+                            {label}
+                        </template>
+                        <template if:false={label}>
+                            <slot name="label"></slot>
+                        </template>
+                    </span>
+                    <span class="slds-text-title">
+                        <slot name="subLabel"></slot>
+                    </span>
+                </span> 
+                <span class="slds-icon_container slds-visual-picker__text-check">
+                    <svg class="slds-icon slds-icon-text-check slds-icon_x-small" aria-hidden="true">
+                        <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use>
+                    </svg>
+                </span>
+            </span>
+        </label>
+    </div>
+</template>

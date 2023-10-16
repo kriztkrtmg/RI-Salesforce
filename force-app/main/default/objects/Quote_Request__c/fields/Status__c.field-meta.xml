@@ -14,6 +14,26 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
+                <fullName>Beginning Quoting</fullName>
+                <default>false</default>
+                <label>Beginning Quoting</label>
+            </value>
+            <value>
+                <fullName>Quote Results Received</fullName>
+                <default>false</default>
+                <label>Quote Results Received</label>
+            </value>
+            <value>
+                <fullName>Answering Questions</fullName>
+                <default>false</default>
+                <label>Answering Questions</label>
+            </value>
+            <value>
+                <fullName>Quote Submitted</fullName>
+                <default>false</default>
+                <label>Quote Submitted</label>
+            </value>
+            <value>
                 <fullName>Quoting</fullName>
                 <default>false</default>
                 <label>Quoting</label>

@@ -1,0 +1,17 @@
+.modal-hidden {
+    display: none;
+}
+.slds-modal__container {
+    min-width: 75vh !important;
+}
+.follow-up {
+    height: 50vh !important;
+}
+.error {
+    background: red;
+    color: white;
+}
+
+.warning {
+    background: orange;
+}

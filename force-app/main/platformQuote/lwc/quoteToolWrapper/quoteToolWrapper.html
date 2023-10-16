@@ -1,0 +1,40 @@
+<template>
+    <lightning-layout multiple-rows="true">
+        <lightning-layout-item alignment-bump="left" padding="right-small">
+            <lightning-button variant="neutral" label="Reset Tool" onclick={handleResetTool} class="slds-p-right_small"></lightning-button>
+            <lightning-button variant="brand" label="New Quote" onclick={handleNewQuote}></lightning-button>
+        </lightning-layout-item>
+        <lightning-layout-item padding="around-small" size="12">
+            <template if:true={showTable}>
+                <template if:true={loading}>
+                    <c-renegade-loading></c-renegade-loading>
+                </template>
+                <template if:false={loading}>
+                    <lightning-datatable 
+                        data={quoteRequests} 
+                        columns={cols} 
+                        key-field="qrId" 
+                        onrowaction={handleRowAction}
+                        onheaderaction={handleHeaderAction}
+                        hide-checkbox-column="true"
+                        wrap-text-max-lines=4>
+                    </lightning-datatable>
+                </template>
+            </template>
+            <template if:false={showTable}>
+                <c-quote-wizard 
+                    class="quoteWizard" 
+                    record-id={recordId} 
+                    quote-request-id={quoteRequestId}>
+                </c-quote-wizard>
+            </template>
+        </lightning-layout-item>
+    </lightning-layout>
+    <c-modal header="Quote Results" size="medium">
+            <c-quote-presentation-table 
+                quote-request-id={selectedRowId}
+                fetch-results={showQuoteResults}
+                display-only="true">
+            </c-quote-presentation-table>
+    </c-modal>
+</template>

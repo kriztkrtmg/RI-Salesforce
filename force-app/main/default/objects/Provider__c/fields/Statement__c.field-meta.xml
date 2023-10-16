@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Statement__c</fullName>
+    <deprecated>false</deprecated>
+    <externalId>false</externalId>
+    <label>Statement</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Fraternal</fullName>
+                <default>false</default>
+                <label>Fraternal</label>
+            </value>
+            <value>
+                <fullName>Life, Accident, Health</fullName>
+                <default>false</default>
+                <label>Life, Accident, Health</label>
+            </value>
+            <value>
+                <fullName>Property &amp; Casualty</fullName>
+                <default>false</default>
+                <label>Property &amp; Casualty</label>
+            </value>
+            <value>
+                <fullName>Title</fullName>
+                <default>false</default>
+                <label>Title</label>
+            </value>
+            <value>
+                <fullName>Health</fullName>
+                <default>false</default>
+                <label>Health</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

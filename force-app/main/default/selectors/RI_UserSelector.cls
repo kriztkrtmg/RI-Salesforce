@@ -4,6 +4,9 @@ public with sharing class RI_UserSelector {
     static List<User> mockedData;
     static List<String> fieldList = new List<String>{
         'Id',
+        //'Agency__c',
+        //'Agency_Id__c',
+        //'Avatar__c',
         'Email',
         'FirstName',
         'IsActive',
@@ -12,6 +15,7 @@ public with sharing class RI_UserSelector {
         'MobilePhone',
         'Name',
         'Phone',
+        //'Sub_Producer_Code__c',
         'Username'
     };
     public static void setFieldList(List<String> newFieldList){

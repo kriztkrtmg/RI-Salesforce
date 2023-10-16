@@ -49,6 +49,7 @@ pipelines:
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
               # Create package version
               - sfdx force:package:version:create -p 0HoHn0000008OJXKA2 -k Renegade1234 -e QA -w 120 -v DevHub -c --json --definitionfile config/project-scratch-def.json
+
               #- packageID=$(echo $packageResult | jq -r '.result.SubscriberPackageVersionId')
               #- echo $packageID
               # Install the package in QA environment

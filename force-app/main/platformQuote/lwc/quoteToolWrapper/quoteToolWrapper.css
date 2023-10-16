@@ -1,0 +1,9 @@
+/* 
+    Left in because SF requires something 
+    to be in the CSS file after it has been
+    created.
+*/
+lightning-button.managecreds {
+	--sds-c-button-brand-color-background: #232A40;
+    --sds-c-button-text-color: #F5F7FC;
+}
