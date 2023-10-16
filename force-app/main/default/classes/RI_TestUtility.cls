@@ -1,20 +1,14 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 @IsTest
 public class RI_TestUtility {
-
-    /**
-	 * Account Record Types
-	 */
-	@TestVisible
-	static final Id PERSON_ACCOUNT_RT_ID = 
-		Schema.SObjectType.Account.getRecordTypeInfosByName().get('Person Account').getRecordTypeId();
-	@TestVisible
-	static final Id BUSINESS_ACCOUNT_RT_ID = 
-		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId();
-    @TestVisible
-    static final Id PROVIDER_RECORD_TYPE_ID_CARRIER = 
-        Schema.SObjectType.Provider__c.getRecordTypeInfosByDeveloperName().get('Carrier').getRecordTypeId();
     
+	@TestVisible static Integer counter = 1;
+	@TestVisible static final String EMAIL_VALUE = 'test@country.com';
+	@TestVisible static final String PHONE_VALUE = '9999999999';
+	@TestVisible
+	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = 
+		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
+
     @TestVisible
 	static User createAdminUser () {
  		List<Profile> adminProfiles = [
@@ -46,6 +40,50 @@ public class RI_TestUtility {
         return adminUser;
     }
 
+    @TestVisible
+	static User createUser(String firstName, String lastName, Id profileId){
+		User u = new User();
+		u.Id = getFakeId(User.SObjectType);
+		u.FirstName = firstName;
+		u.LastName = lastName;
+		u.email = EMAIL_VALUE+counter;
+		u.Username = EMAIL_VALUE+counter;
+		u.Alias = u.Username.substring(0,8);
+		u.TimeZoneSidKey = 'America/New_York';
+		u.LocaleSidKey = 'en_US';
+		u.EmailEncodingKey = 'UTF-8';
+		u.ProfileId = profileId; //Sys Admin
+		u.LanguageLocaleKey = 'en_US';
+		return u;
+	}
+
+	@TestVisible
+    static Account createAccount(String name){
+       Account acc = new Account();
+       acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+       acc.VRNA__First_Name__c = 'First Name';
+       acc.VRNA__Last_Name__c = 'Last Name';
+       acc.Name = name;
+       acc.VRNA__Email__c = EMAIL_VALUE;
+       acc.Phone = PHONE_VALUE;
+       return acc;
+   }
+
+   @TestVisible
+   static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
+       VRNA__Policy__c policy = new VRNA__Policy__c();
+       if(setMockId){
+           policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+       } else {
+           policy.VRNA__Account__c = accountId;
+       }
+       policy.VRNA__Status__c = status;
+       policy.VRNA__Effective_Date__c = System.today();
+       policy.VRNA__Expiration_Date__c = System.today();
+       policy.VRNA__Target_Premium__c = 1200; 
+       policy.VRNA__Annualized_Premium__c = 1200; 
+       return policy;
+   }
 
 	@TestVisible
 	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
@@ -71,7 +109,7 @@ public class RI_TestUtility {
         return leadForm;
 	}
     
-        @TestVisible
+    @TestVisible
     public static Partner__c createPartner() {
         Partner__c partner = new Partner__c(
         	Name = 'UT Partner',
@@ -81,13 +119,59 @@ public class RI_TestUtility {
         );
         return partner;
     }
-    
+
     @TestVisible
-	static Account createAccount(Id recordTypeId){
-		Account account = new Account();
-        account.RecordTypeId = recordTypeId;
-        account.Name = 'Account A';
-        return account;
+	static Document_Request__c createDocumentRequest(Boolean isFakeId){
+		Document_Request__c docRequest = new Document_Request__c();
+		if(isFakeId){
+			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
+		}
+		return docRequest;
+	}
+
+    @TestVisible
+	static ContentVersion createContentVersion(String encImage, Boolean isFakeId){
+        ContentVersion cVersion = new ContentVersion();
+        cVersion.Title = 'Test Attachment';
+        cVersion.PathOnClient = 'Test Doc' + '.' + 'PNG';
+        cVersion.VersionData = EncodingUtil.base64Decode(encImage);
+		if(isFakeId){
+			cVersion.Id = getFakeId(ContentVersion.SObjectType);
+		}
+        return cVersion;
+    }
+
+	@TestVisible
+	static ContentDocumentLink createContentVersionLink(String linkedEntityId, String contentDocumentId , Boolean isFakeId){
+        ContentDocumentLink conDocLink = new ContentDocumentLink();
+        conDocLink.LinkedEntityId = linkedEntityId;
+        conDocLink.ContentDocumentId = contentDocumentId;
+        conDocLink.ShareType = 'V';
+        conDocLink.Visibility = 'AllUsers';
+        if (isFakeId) {
+            conDocLink.id = getFakeId(ContentDocumentLink.SObjectType);
+        }
+		return conDocLink;
+    }
+
+	@TestVisible
+	 static Id getFakeId(Schema.SObjectType sObjectType){
+		String result = String.valueOf(counter++);
+		return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12-result.length()) + result;
+	}
+
+    @TestVisible
+	 static Provider__c createProvider(String carrierCode) {
+		Provider__c provider = new Provider__c();
+		provider.External_ID__c = carrierCode;
+		provider.Name = 'Encompass';
+		provider.Active__c = true;
+		provider.Epic_Issuing_Company_Code__c = 'ENC1'; 
+		provider.Quoting_Active__c = true;
+		provider.Website__c = 'https://encompass.com';
+		provider.Logo__c = 'https://logourl.com';
+		provider.RecordTypeId = PROVIDER_RECORD_TYPE_ID_CARRIER;
+		return provider;
 	}
 
     @TestVisible
@@ -121,17 +205,4 @@ public class RI_TestUtility {
 		return product;
 	}
 
-	@TestVisible
-	 static Provider__c createProvider(String carrierCode) {
-		Provider__c provider = new Provider__c();
-		provider.External_ID__c = carrierCode;
-		provider.Name = 'Encompass';
-		provider.Active__c = true;
-		provider.Epic_Issuing_Company_Code__c = 'ENC1'; 
-		provider.Quoting_Active__c = true;
-		provider.Website__c = 'https://encompass.com';
-		provider.Logo__c = 'https://logourl.com';
-		provider.RecordTypeId = PROVIDER_RECORD_TYPE_ID_CARRIER;
-		return provider;
-	}
 }

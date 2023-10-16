@@ -10,6 +10,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>Type__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -64,5 +65,45 @@
                 <label>CL DOCUMENTS</label>
             </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>AUTO</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>HOME</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>RENTERS</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>CONDO</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>MOTORCYCLE</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>FIRE</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>FLOOD</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>PET</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>UMBRELLA</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Commercial</controllingFieldValue>
+            <valueName>CL DOCUMENTS</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>
