@@ -18,9 +18,6 @@
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
                         </valueListItems>
-                        <!--<valueListItems>
-                            <value>CustomButton.VRNA__Policy__c.Library</value>
-                        </valueListItems>-->
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
                         </valueListItems>
@@ -370,6 +367,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>quoteToolWrapper</componentName>
+                <identifier>c_quoteToolWrapper</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-d04e2fa1-74f0-4574-b652-8eeecd465710</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
@@ -482,6 +489,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab9</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-d04e2fa1-74f0-4574-b652-8eeecd465710</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Quoting Tool</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab</identifier>
             </componentInstance>
         </itemInstances>
         <name>facet-1f3b4c40-2ebc-49fc-91d9-4fad96aba251</name>
@@ -679,6 +700,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>quoteToolWrapper</componentName>
+                <identifier>c_quoteToolWrapper2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-coznjg9138k</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-6fa7bae4-c116-4543-9ed9-b3a31311d79b</value>
@@ -731,6 +762,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab14</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-coznjg9138k</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Quoting Tool</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-0b384514-8613-44c2-8bdb-a30641d01370</name>
@@ -835,6 +880,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>quoteToolWrapper</componentName>
+                <identifier>c_quoteToolWrapper3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-00e52742-64bd-4e16-9ebc-ebe262940f67</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-297f3641-722c-451e-8434-f360c7e39b39</value>
@@ -889,6 +944,20 @@
                 <identifier>customTab17</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-00e52742-64bd-4e16-9ebc-ebe262940f67</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Quoting Tool</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab3</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-6359b23c-a5fb-45bf-a164-0bf40dabb97b</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -905,6 +974,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>quoteToolWrapper</componentName>
+                <identifier>c_quoteToolWrapper4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-78c05f06-3a09-49b0-8fe3-832d79130641</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-8ed18810-5b9a-4326-a7a3-505a2ae9d310</value>
@@ -915,6 +994,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>detailTab4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-78c05f06-3a09-49b0-8fe3-832d79130641</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Quoting Tool</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab4</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-9303b541-134d-474a-812c-dd1c1c830be2</name>
@@ -1231,7 +1324,7 @@
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
-    <masterLabel>RI Policy Page_PL</masterLabel>
+    <masterLabel>RI Policy Record Page</masterLabel>
     <sobjectType>VRNA__Policy__c</sobjectType>
     <template>
         <name>flexipage:recordHomeTemplateDesktop</name>
