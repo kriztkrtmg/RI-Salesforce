@@ -33,7 +33,7 @@ pipelines:
             # JWT Authentication to Dev org
             - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias $BITBUCKET_BRANCH
             # Deploy changes in Dev org
-            - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p force-app/main -w 30
+            - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main, externalPackagePicklist/main" -w 30
       
   custom:
     deploy-qa:
