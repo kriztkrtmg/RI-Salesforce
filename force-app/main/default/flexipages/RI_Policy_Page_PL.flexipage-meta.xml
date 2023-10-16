@@ -18,9 +18,9 @@
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
                         </valueListItems>
-                        <valueListItems>
+                        <!--<valueListItems>
                             <value>CustomButton.VRNA__Policy__c.Library</value>
-                        </valueListItems>
+                        </valueListItems>-->
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
                         </valueListItems>

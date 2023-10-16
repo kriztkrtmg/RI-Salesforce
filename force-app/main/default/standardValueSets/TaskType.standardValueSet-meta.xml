@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <sorted>false</sorted>
+
+    <standardValue>
+
+        <fullName>Add EE</fullName>
+
+        <default>false</default>
+
+        <label>Add EE</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>AOR</fullName>
+
+        <default>false</default>
+
+        <label>AOR</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Audit</fullName>
+
+        <default>false</default>
+
+        <label>Audit</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Auto ID Card</fullName>
+
+        <default>false</default>
+
+        <label>Auto ID Card</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Beneficiary Form</fullName>
+
+        <default>false</default>
+
+        <label>Beneficiary Form</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Benefit Summary</fullName>
+
+        <default>false</default>
+
+        <label>Benefit Summary</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Bid Bond</fullName>
+
+        <default>false</default>
+
+        <label>Bid Bond</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Billing Inquiry</fullName>
+
+        <default>false</default>
+
+        <label>Billing Inquiry</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Binder</fullName>
+
+        <default>false</default>
+
+        <label>Binder</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Bond Line of Authority</fullName>
+
+        <default>false</default>
+
+        <label>Bond Line of Authority</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Bond</fullName>
+
+        <default>false</default>
+
+        <label>Bond</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>BOR</fullName>
+
+        <default>false</default>
+
+        <label>BOR</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Contact</fullName>
+
+        <default>false</default>
+
+        <label>Contact</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Cancellation</fullName>
+
+        <default>false</default>
+
+        <label>Cancellation</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Census</fullName>
+
+        <default>false</default>
+
+        <label>Census</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Certificate of Insurance</fullName>
+
+        <default>false</default>
+
+        <label>Certificate of Insurance</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Change Request</fullName>
+
+        <default>false</default>
+
+        <label>Change Request</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Claim</fullName>
+
+        <default>false</default>
+
+        <label>Claim</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>COBRA</fullName>
+
+        <default>false</default>
+
+        <label>COBRA</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Conversation</fullName>
+
+        <default>false</default>
+
+        <label>Conversation</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Coverage Question</fullName>
+
+        <default>false</default>
+
+        <label>Coverage Question</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Cross-sell</fullName>
+
+        <default>false</default>
+
+        <label>Cross-sell</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Employee Enrollment</fullName>
+
+        <default>false</default>
+
+        <label>Employee Enrollment</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Evidence of Insurance</fullName>
+
+        <default>false</default>
+
+        <label>Evidence of Insurance</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Ex-date</fullName>
+
+        <default>false</default>
+
+        <label>Ex-date</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Explanation of Benefits</fullName>
+
+        <default>false</default>
+
+        <label>Explanation of Benefits</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Inspection Report</fullName>
+
+        <default>false</default>
+
+        <label>Inspection Report</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Life Insurance Annual Statement</fullName>
+
+        <default>false</default>
+
+        <label>Life Insurance Annual Statement</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Loss Notice</fullName>
+
+        <default>false</default>
+
+        <label>Loss Notice</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Loss Control</fullName>
+
+        <default>false</default>
+
+        <label>Loss Control</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Loss Runs</fullName>
+
+        <default>false</default>
+
+        <label>Loss Runs</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Narrative</fullName>
+
+        <default>false</default>
+
+        <label>Narrative</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>New Business</fullName>
+
+        <default>false</default>
+
+        <label>New Business</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Non-renewal</fullName>
+
+        <default>false</default>
+
+        <label>Non-renewal</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Premium Finance</fullName>
+
+        <default>false</default>
+
+        <label>Premium Finance</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Policy</fullName>
+
+        <default>false</default>
+
+        <label>Policy</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Proposal</fullName>
+
+        <default>false</default>
+
+        <label>Proposal</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Quote – New LOB</fullName>
+
+        <default>false</default>
+
+        <label>Quote – New LOB</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Quote – New Coverage</fullName>
+
+        <default>false</default>
+
+        <label>Quote – New Coverage</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Quote – Rated internally</fullName>
+
+        <default>false</default>
+
+        <label>Quote – Rated internally</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Quote – Submission to Carrier</fullName>
+
+        <default>false</default>
+
+        <label>Quote – Submission to Carrier</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Reinstatement</fullName>
+
+        <default>false</default>
+
+        <label>Reinstatement</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Remarket</fullName>
+
+        <default>false</default>
+
+        <label>Remarket</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Renewal</fullName>
+
+        <default>false</default>
+
+        <label>Renewal</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Rewritten</fullName>
+
+        <default>false</default>
+
+        <label>Rewritten</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Risk Management Review</fullName>
+
+        <default>false</default>
+
+        <label>Risk Management Review</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Statement of Values</fullName>
+
+        <default>false</default>
+
+        <label>Statement of Values</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Termination</fullName>
+
+        <default>false</default>
+
+        <label>Termination</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Underwriting Information</fullName>
+
+        <default>false</default>
+
+        <label>Underwriting Information</label>
+
+    </standardValue>
+
+    <standardValue>
+
+        <fullName>Up-sell</fullName>
+
+        <default>false</default>
+
+        <label>Up-sell</label>
+
+    </standardValue>
+
+</StandardValueSet>
