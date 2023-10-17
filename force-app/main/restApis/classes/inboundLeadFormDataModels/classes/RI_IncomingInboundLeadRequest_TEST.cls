@@ -105,22 +105,6 @@ private class RI_IncomingInboundLeadRequest_TEST {
         request.businessName = 'Big Business';
         request.insuredFormId = inboundLeadForm.Id;
 
-        RI_Address address = new RI_Address();
-        address.line1 = 'Line 123';
-        address.line2 = 'line 2';
-        address.city = 'Denver';
-        address.stateCode = 'CO';
-        address.zipCode = '80002';
-
-        RI_ContactInfo contact = new RI_ContactInfo();
-        contact.email = 'lead@email.com';
-        contact.phoneNumber = '431421432';
-        contact.firstName = 'LeadFirst';
-        contact.lastName = 'LeadLast';
-        contact.address = address;
-
-        request.contact = contact;
-
         RI_IncomingInboundLeadRequest.NaicsCodeInfo naicsCodeInfo = new RI_IncomingInboundLeadRequest.NaicsCodeInfo();
         naicsCodeInfo.code = 'NAICS123';
         naicsCodeInfo.description = 'business description';

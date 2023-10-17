@@ -86,6 +86,7 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = System.today();
        policy.VRNA__Target_Premium__c = 1200; 
        policy.VRNA__Annualized_Premium__c = 1200; 
+       policy.VRNA__Policy_Type__c = 'Accident';
        return policy;
    }
 
