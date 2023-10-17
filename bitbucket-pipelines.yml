@@ -79,10 +79,9 @@ pipelines:
               - sf package install --package 04t3b000000yel5AAA -o $ORGNAME -w 60 -r
               - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
               - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r  
-              # Deploy pre-pkg source to org
-              - sf start deploy project -o $ORGNAME -d pre-pkg/main
               # Deploy Renegade source to org
               - sf start deploy project -o $ORGNAME -d force-app/main
+              - sf start deploy project -o $ORGNAME -d externalPackagePicklist/main
 
     run-unit-test:
       - step:
