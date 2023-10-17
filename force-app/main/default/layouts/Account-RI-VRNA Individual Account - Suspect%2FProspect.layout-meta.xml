@@ -5,7 +5,6 @@
     <customButtons>VRNA__New_Event</customButtons>
     <customButtons>VRNA__New_Individual_Contact</customButtons>
     <customButtons>VRNA__New_Benefits_Policy</customButtons>
-    <customButtons>PL_Home_Auto</customButtons>
     <excludeButtons>ChangeOwnerOne</excludeButtons>
     <excludeButtons>ChangeRecordType</excludeButtons>
     <excludeButtons>DataDotComAccountInsights</excludeButtons>

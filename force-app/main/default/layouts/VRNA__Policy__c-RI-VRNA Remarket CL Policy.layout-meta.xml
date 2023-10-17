@@ -346,10 +346,6 @@
         <relatedList>RelatedEntityHistoryList</relatedList>
     </relatedLists>
     <relatedLists>
-        <fields>NAME</fields>
-        <relatedList>SDOC__SDRelationship__c.VRNA_u_Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
         <fields>VRNA__Type__c</fields>
         <fields>VRNA__Fullname__c</fields>
         <fields>VRNA__Phone_Number__c</fields>
