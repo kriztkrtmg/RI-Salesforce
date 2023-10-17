@@ -35,12 +35,16 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
 
     @IsTest
     static void testBuildQuoteSubmissionFromQuestions() {
-        Contact contact = new Contact(LastName = 'Name');
-        contact.Id = null;
+        Account account = RI_TestUtility.createAccount('Account A');
+        insert account;
+        
+        Contact contact = RI_TestUtility.createContact();
         insert contact;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = contact.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
         insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();

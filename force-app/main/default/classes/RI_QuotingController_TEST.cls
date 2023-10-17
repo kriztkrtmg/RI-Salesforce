@@ -6,17 +6,19 @@ public  class RI_QuotingController_TEST {
     
     @isTest
     static void getQuestionsTestFillFromDB(){
-        Account account = new Account(Name = 'Test Account');
+        Account account = RI_TestUtility.createAccount('Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
-        Contact cont = new Contact(LastName = 'Name');
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
@@ -101,11 +103,16 @@ public  class RI_QuotingController_TEST {
 
     @IsTest
     static void getCarriersForOpportunityAndLOBSuccess() {
-        Contact contact = new Contact(LastName = 'Name');
+        Account account = RI_TestUtility.createAccount('Account A');
+        insert account;
+        
+        Contact contact = RI_TestUtility.createContact();
         insert contact;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = contact.Id;
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         insert policy;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
@@ -290,20 +297,17 @@ public  class RI_QuotingController_TEST {
 
     @IsTest
     static void getOnLoadData(){
-        Id businessAccountRecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId();
-        Account acc = new Account(
-            Name = 'Account A',
-            RecordtypeId = businessAccountRecordTypeId
-        );
+        Account acc = RI_TestUtility.createAccount('Account B');
         acc.id = null;
         insert acc;
-        Contact cont = new Contact(LastName = 'Name');
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.accountId = acc.Id;
         insert cont;
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = cont.Id;
         policy.VRNA__Account__c = acc.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         insert policy;
         List<Question_Display_Screen__mdt> questionDisplayScreens = new List<Question_Display_Screen__mdt>();
         questionDisplayScreens.addAll(generateQuestionFieldScreens());

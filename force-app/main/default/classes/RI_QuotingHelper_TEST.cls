@@ -3,11 +3,15 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testCreateQuoteSuccess() {
-        Contact cont = new Contact(LastName = 'Name');
-        cont.Id = null;
+        Account account = RI_TestUtility.createAccount('Account A');
+        insert account;
+        
+        Contact cont = RI_TestUtility.createContact();
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
         policy.Primary_Contact__c = cont.Id;
         policy.Primary_Contact__r = cont;
         insert policy;
@@ -58,11 +62,16 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testCreateQuoteLongBridgeURLSuccess() {
-        Contact cont = new Contact(LastName = 'Name');
+        Account account = RI_TestUtility.createAccount('Account A');
+        insert account;
+        
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         policy.Primary_Contact__c = cont.Id;
         policy.Primary_Contact__r = cont;
         insert policy;
@@ -113,7 +122,7 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveDriversForOppNewDrivers() {
-        Account account = new Account(Name = 'Account A');
+        Account account = RI_TestUtility.createAccount('Account A');
         account.Id = null;
         insert account;
 
@@ -124,6 +133,8 @@ private class RI_QuotingHelper_TEST {
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         policy.Primary_Contact__c = cont.Id;
         policy.VRNA__Account__c = account.Id;
         insert policy;
@@ -152,17 +163,18 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveDriversForOppExistingDriver() {
-        Account account = new Account(Name = 'Account A');
+        Account account = RI_TestUtility.createAccount('Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Driver__c');
-        Contact cont = new Contact(LastName = 'Name');
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Policy_Type__c = 'Accident';
         policy.Primary_Contact__c = cont.Id;
         policy.VRNA__Account__c = account.Id;
         insert policy;
@@ -199,17 +211,18 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveVehiclesForOppNewVehicles() {
-        Account account = new Account(Name = 'Account A');
+        Account account = RI_TestUtility.createAccount('Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
-        Contact cont = new Contact(LastName = 'Name');
+        Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Policy_Type__c = 'Accident';
         policy.Primary_Contact__c = cont.Id;
         policy.VRNA__Account__c = account.Id;
         insert policy;
@@ -238,18 +251,19 @@ private class RI_QuotingHelper_TEST {
 
     @IsTest
     static void testSaveVehiclesForOppExistingVehicle() {
-        Account account = new Account(Name = 'Account A');
+        Account account = RI_TestUtility.createAccount('Account A');
         account.Id = null;
         insert account;
 
         RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
-        Contact cont = new Contact(LastName = 'Name');
+        Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
         insert cont;
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         policy.VRNA__Account__c = account.Id;
         insert policy;
 

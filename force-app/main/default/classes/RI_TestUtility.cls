@@ -10,12 +10,6 @@ public class RI_TestUtility {
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
     @TestVisible
-	static final Id PERSON_ACCOUNT_RT_ID = 
-		Schema.SObjectType.Account.getRecordTypeInfosByName().get('Person Account').getRecordTypeId();
-	@TestVisible
-	static final Id BUSINESS_ACCOUNT_RT_ID = 
-		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Business_Account').getRecordTypeId();
-    @TestVisible
     static final Id PROVIDER_RECORD_TYPE_ID_CARRIER = 
         Schema.SObjectType.Provider__c.getRecordTypeInfosByDeveloperName().get('Carrier').getRecordTypeId();
 

@@ -335,7 +335,7 @@ private class DataTableServiceTests {
   @isTest
   static void test_query_should_return_date_datatype_columns() {
     // Query an object that all orgs should have, the Contact
-    Contact con = new Contact(FirstName = 'hello', LastName = 'World', Birthdate = System.today());
+    Contact con = new Contact(FirstName = 'hello', LastName = 'World', Birthdate = System.today(), Email = 'user@renegadeinsurance.com', Phone = '9889988998');
     insert con;
 
     Map<String, Object> tableServiceRequest = new Map<String, Object>();
