@@ -4,6 +4,8 @@
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
+    private static final String PRODUCT_TYPE_AUTO = 'AUTO';
+    private static final String PRODUCT_TYPE_HOME = 'HOME';
     private static final String SOURCE_WEBSITE = 'Website';
     private static final String SOURCE_INSURED_CAMPAIGN = 'Inbound Lead Form';
     private static final String ACCOUNT_RT_DEVNAME_PERSONAL = 'Individual_Account_Suspect_Prospect'; 
@@ -261,30 +263,40 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 Boolean hasAssets = false;
                 if (String.isNotBlank(opportunityDetail.productType)) {
                     productTypesDesc.add(RI_LOBHelper.getLOB(opportunityDetail.productType));
-                }
-                if (opportunityDetail.auto != null) {
-                    //Updating check array of details since it's passing an empty object on create
                     
-                    if (null != opportunityDetail.auto.drivers && !opportunityDetail.auto.drivers.isEmpty()){
-                        for (RI_Driver autoDriver : opportunityDetail.auto.drivers) {
-                            Driver__c driver = mapDriver(autoDriver);
-                            driver.Account__c = account.Id;
-                            objectsToInsert.add(driver);
+                    switch on (opportunityDetail.productType) {
+                        when 'AUTO'{
+                            if (opportunityDetail.auto != null && opportunityDetail.auto.drivers != null && !opportunityDetail.auto.drivers.isEmpty()) {
+                                for (RI_Driver autoDriver : opportunityDetail.auto.drivers) {
+                                    Driver__c driver = mapDriver(autoDriver);
+                                    driver.Account__c = account.Id;
+                                    objectsToInsert.add(driver);
+                                }
+                            }
+                            if (opportunityDetail.auto != null && opportunityDetail.auto.vehicles != null && !opportunityDetail.auto.vehicles.isEmpty()){
+                                for (RI_Vehicle autoVehicle : opportunityDetail.auto.vehicles) {
+                                    Vehicle__c vehicle = mapVehicle(autoVehicle);
+                                    vehicle.Account__c = account.Id;
+                                    objectsToInsert.add(vehicle);
+                                    hasAssets = true;
+                                }
+                            }
+                        }
+                        
+                        when 'HOME'{
+                        if (opportunityDetail.home != null) {
+                        	Property__c property = mapProperty(opportunityDetail.home);
+                        	property.Account__c = account.Id;
+                        	objectsToInsert.add(property);
+                        	hasAssets = true;
+                        }
                         }
                     }
-                    if (null != opportunityDetail.auto.vehicles && !opportunityDetail.auto.vehicles.isEmpty()){
-                        for (RI_Vehicle autoVehicle : opportunityDetail.auto.vehicles) {
-                            Vehicle__c vehicle = this.mapVehicle(autoVehicle);
-                            vehicle.Account__c = account.Id;
-                            objectsToInsert.add(vehicle);
-                            hasAssets = true;
-                        }  
-                    }     
+                    if(hasAssets){
+                        account.Type = 'Prospect';
+                        account.Has_Assets__c = true;
+                        mapAndSavePolicy(account, opportunityDetail);
                 }
-                if(hasAssets){
-                    account.Type = 'Prospect';
-                    account.Has_Assets__c = true;
-                    mapAndSavePolicy(account, opportunityDetail);
                 }
             }
             if (!objectsToInsert.isEmpty()) {
@@ -346,7 +358,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             vehicle.Annual_Mileage__c = autoVehicle.annualMileage;
         }
         if (String.isNotBlank(autoVehicle.purchaseDate)) {
-            vehicle.Purchase_Date__c = Date.valueOf(autoVehicle.purchaseDate);
+            vehicle.Purchase_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoVehicle.purchaseDate);
         }
         if (autoVehicle.address != null) {
             vehicle.Vehicle_Address_Line_1__c = String.isNotBlank(autoVehicle.address.line1) ? autoVehicle.address.line1 : '';
@@ -384,6 +396,116 @@ public without sharing class RI_IncomingInboundLeadRequest {
              Logger.error(ex.getMessage(), ex);
              Logger.saveLog();
          }
+    }
+
+    private Property__c mapProperty(RI_HomeOpportunity home) {
+        System.debug('Home : '+ home);
+        Property__c property = new Property__c();
+        if (home.purchaseAmount != null) {
+            property.Purchase_Amount__c = home.purchaseAmount;
+        }
+        property.Purchase_Year__c = String.isNotBlank(home.purchaseYear) ? home.purchaseYear : '';
+        property.Trampoline_on_Premises__c = home.trampolineOnPremisesIndicator != null ? home.trampolineOnPremisesIndicator : false;
+        property.Solid_Fuel_Heater__c = home.solidFuelHeaterIndicator != null ? home.solidFuelHeaterIndicator : false;
+        property.Swimming_Pool__c = home.swimmingPoolIndicator != null ? home.swimmingPoolIndicator : false;
+
+        if (home.swimmingPool != null) {
+            property.Swimming_Pool_Approved_Fence__c = home.swimmingPool.approvedFenceIndicator != null ? home.swimmingPool.approvedFenceIndicator : false;
+            property.Swimming_Pool_Diving_Board__c = home.swimmingPool.divingBoardIndicator != null ? home.swimmingPool.divingBoardIndicator : false;
+        }
+        if (home.hotTub != null) {
+            property.Hot_Tub_Type__c = String.isNotBlank(home.hotTub.hotTubType) ? home.hotTub.hotTubType : '';
+        }
+        if (home.address != null) {
+            property.Property_Street__c = String.isNotBlank(home.address.line1) ? home.address.line1 : '';
+            property.Property_Street_Line_2__c = String.isNotBlank(home.address.line2) ? home.address.line2 : '';
+            property.Property_City__c = String.isNotBlank(home.address.city) ? home.address.city : '';
+            property.Property_County__c = String.isNotBlank(home.address.county) ? home.address.county : '';
+            property.Property_State__c = String.isNotBlank(home.address.stateCode) ? home.address.stateCode : '';
+            property.Property_Postal_Code__c = String.isNotBlank(home.address.zipCode) ? home.address.zipCode : '';
+            property.Property_Zip_Code__c = String.isNotBlank(home.address.zipCode) ? home.address.zipCode : '';
+            property.Property_Country__c = String.isNotBlank(home.address.countryCode) ? home.address.countryCode : '';
+        }
+        if (home.occupancy != null) {
+            property.Dwell_Use__c = String.isNotBlank(home.occupancy.dwellUse) ? home.occupancy.dwellUse : '';
+            if (home.occupancy.numberOfRooms != null) {
+                property.Number_of_Rooms__c = home.occupancy.numberOfRooms;
+            }
+        }
+        if (home.construction != null) {
+            property.Year_Built__c = String.isNotBlank(home.construction.yearBuilt) ? home.construction.yearBuilt : '';
+            if (home.construction.buildingArea != null) {
+                property.Square_Footage__c = home.construction.buildingArea;
+            }
+            property.Number_of_Stories__c = String.isNotBlank(home.construction.numberOfStories) ? home.construction.numberOfStories : '';
+            if (home.construction.numberOfFullBaths != null) {
+                property.Number_of_Full_Baths__c = home.construction.numberOfFullBaths;
+            }
+            if (home.construction.numberOfHalfBaths != null) {
+                property.Number_of_Half_Baths__c = home.construction.numberOfHalfBaths;
+            }
+            property.Primary_Heat_Source__c = String.isNotBlank(home.construction.primaryHeatSource) ? home.construction.primaryHeatSource : '';
+            property.Construction_Type__c = String.isNotBlank(home.construction.constructionType) ? home.construction.constructionType : '';
+            property.Construction_Style__c = String.isNotBlank(home.construction.constructionStyle) ? home.construction.constructionStyle : '';
+            property.Foundation_Type__c = String.isNotBlank(home.construction.foundationType) ? home.construction.foundationType : '';
+            property.Roof_Shape_Type__c = String.isNotBlank(home.construction.roofShapeType) ? home.construction.roofShapeType : '';
+            property.Roof_Material_Type__c = String.isNotBlank(home.construction.roofMaterialType) ? home.construction.roofMaterialType : '';
+        }
+        if (home.inspectionValuation != null) {
+            property.Garage_Type__c = String.isNotBlank(home.inspectionValuation.garageType) ? home.inspectionValuation.garageType : '';
+            if (String.isNotBlank(home.inspectionValuation.numberOfGarages)) {
+                property.Number_of_Garages__c = home.inspectionValuation.numberOfGarages;
+            }
+        }
+        if (home.buildingProtection != null) {
+            property.Burglar_Protection_Device__c = home.buildingProtection.burglarProtectionDeviceIndicator != null ? home.buildingProtection.burglarProtectionDeviceIndicator : false;
+            property.Fire_Protection_Device__c = home.buildingProtection.fireProtectionDeviceIndicator != null ? home.buildingProtection.fireProtectionDeviceIndicator : false;
+            property.Sprinkler_Protection_Device__c = home.buildingProtection.sprinklerProtectionDeviceIndicator != null ? home.buildingProtection.sprinklerProtectionDeviceIndicator : false;
+            property.Fire_Extinguishers__c = home.buildingProtection.fireExtinguishersIndicator != null ? home.buildingProtection.fireExtinguishersIndicator : false;
+            property.Smoke_Detectors__c = home.buildingProtection.smokeDetectionDeviceIndicator != null ? home.buildingProtection.smokeDetectionDeviceIndicator : false;
+            property.Door_Locks__c = home.buildingProtection.doorLockIndicator != null ? home.buildingProtection.doorLockIndicator : false;
+            property.Fire_Protection_Class_Code__c = home.buildingProtection.fireProtectionClassCode;
+            if (home.buildingProtection.numberOfFireDivisions != null) {
+                property.Number_of_Fire_Divisions__c = home.buildingProtection.numberOfFireDivisions;
+            }
+            if (home.buildingProtection.numberOfFireExtinguishers != null) {
+                property.Number_of_Fire_Extinguishers__c = home.buildingProtection.numberOfFireExtinguishers;
+            }
+        }
+        if (home.animalExposure != null) {
+            property.Animal_Exposure__c = home.animalExposure.animalExposureIndicator != null ? home.animalExposure.animalExposureIndicator : false;
+        }
+        if (home.buildingImprovement != null) {
+            property.Roofing_Updated__c = home.buildingImprovement.roofingSystemUpdateIndicator != null ? home.buildingImprovement.roofingSystemUpdateIndicator : false;
+            if (String.isNotBlank(home.buildingImprovement.roofingUpdatedType)) {
+                property.Roofing_Update__c = home.buildingImprovement.roofingUpdatedType;
+            }
+            if (String.isNotBlank(home.buildingImprovement.roofingUpdatedYear)) {
+                property.Roofing_Update_Year__c = home.buildingImprovement.roofingUpdatedYear;
+            }
+            property.Heating_System_Updated__c = home.buildingImprovement.heatingSystemUpdateIndicator != null ? home.buildingImprovement.heatingSystemUpdateIndicator : false;
+            if (String.isNotBlank(home.buildingImprovement.heatingUpdatedType)) {
+                property.Heating_Update__c = home.buildingImprovement.heatingUpdatedType;
+            }
+            if (String.isNotBlank(home.buildingImprovement.heatingUpdatedYear)) {
+                property.Heating_Update_Year__c = home.buildingImprovement.heatingUpdatedYear;
+            }
+            property.Electrical_System_Updated__c = home.buildingImprovement.electricalSystemUpdateIndicator != null ? home.buildingImprovement.electricalSystemUpdateIndicator : false;
+            if (String.isNotBlank(home.buildingImprovement.electricalUpdatedType)) {
+                property.Electrical_Update__c = home.buildingImprovement.electricalUpdatedType;
+            }
+            if (String.isNotBlank(home.buildingImprovement.electricalUpdatedYear)) {
+                property.Electrical_Update_Year__c = home.buildingImprovement.electricalUpdatedYear;
+            }
+            property.Plumbing_System_Updated__c = home.buildingImprovement.plumbingSystemUpdateIndicator != null ? home.buildingImprovement.plumbingSystemUpdateIndicator : false;
+            if (String.isNotBlank(home.buildingImprovement.plumbingUpdatedType)) {
+                property.Plumbing_Update__c = home.buildingImprovement.plumbingUpdatedType;
+            }
+            if (String.isNotBlank(home.buildingImprovement.plumbingUpdatedYear)) {
+                property.Plumbing_Update_Year__c = home.buildingImprovement.plumbingUpdatedYear;
+            }
+        }
+    return property;
     }
         
     public void patchAccount(Account account) {
