@@ -32,8 +32,8 @@
         <label>Vendor</label>
     </standardValue>
     <standardValue>
-        <fullName>Carrier%2FBroker%2FBilling Company</fullName>
+        <fullName>Carrier/Broker/Billing Company</fullName>
         <default>true</default>
-        <label>Carrier%2FBroker%2FBilling Company</label>
+        <label>Carrier/Broker/Billing Company</label>
     </standardValue>
 </StandardValueSet>
