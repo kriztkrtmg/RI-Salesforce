@@ -292,11 +292,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.VRAS__Account_Number__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.VRAS__Bank_Account_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -308,11 +303,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.VRAS__Routing_Number_New__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.VRAS__Routing_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
