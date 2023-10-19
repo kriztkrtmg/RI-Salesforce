@@ -223,11 +223,6 @@
     <description>Permission set for Renegade Agent</description>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Inbound_Lead_Form__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Document_Request__c.All_Requested_Documents__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1213,15 +1208,6 @@
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Producer Permission Set</label>
-    <objectPermissions>
-        <allowCreate>false</allowCreate>
-        <allowDelete>false</allowDelete>
-        <allowEdit>false</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>Account</object>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
