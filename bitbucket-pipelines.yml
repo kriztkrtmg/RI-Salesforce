@@ -53,13 +53,14 @@ pipelines:
     create-scratch-org:
       - variables:
           - name: ORGNAME
+          - name: DEVHUB_USERNAME
       - step:
           name: Create Org
           script: 
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
               # JWT Authentication to Production Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
+              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $DEVHUB_USERNAME --setalias DevHub
               # Create Scratch Org
               - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
               # Generate password
