@@ -1,22 +1,30 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts' )
 public with sharing class RI_Document_Request {
-    public List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
     private List<Document_Request__c> newList;
+    private Map<Id, Document_Request__c> oldMap;
     private final String predefinedDocumentType = 'PREDEFINED';
     private final String otherDocumentType = 'OTHER';
     private final String parentType = 'OPPORTUNITY';
     
 
-    public RI_Document_Request(List<Document_Request__c> newList){
+    public RI_Document_Request(List<Document_Request__c> newList, Map<Id, Document_Request__c> oldMap){
         this.newList = newList;
+        this.oldMap = oldMap;
     }
 
     public void execute(){
-        if(Trigger.isInsert){
-            createCallout();
+        if(Trigger.isAfter && Trigger.isInsert){
+            createCalloutToGenerateShortLink();
+        }
+        if(Trigger.isAfter && Trigger.isUpdate) {
+            validateAndSendClientEmail();
+        }
+        if(Trigger.isBefore) {
+            updateDocumentTypesForEmailTemplate();
         }
     }
 
-    private RI_DocumentRequestPayload.DocumentTypes getDocumentTypes(String productType, List<RI_DocumentRequestPayload.Documents> documents){
+    private RI_DocumentRequestPayload.DocumentTypes getDocumentTypesForPayload(String productType, List<RI_DocumentRequestPayload.Documents> documents){
         RI_DocumentRequestPayload.DocumentTypes documentTypes = new RI_DocumentRequestPayload.DocumentTypes();
         documentTypes.productType = productType;
         documentTypes.documents = documents;
@@ -53,29 +61,29 @@ public with sharing class RI_Document_Request {
     /**
      * Create contact for Document request payload
      */
-    private RI_DocumentRequestPayload.Contact getContact(Account account){
+    private RI_DocumentRequestPayload.Contact getContact(Contact sourceContact){
         RI_DocumentRequestPayload.Contact contact = new RI_DocumentRequestPayload.Contact();
-        contact.firstName = account.VRNA__First_Name__c;
-        contact.lastName = account.VRNA__Last_Name__c;
-        contact.email = account.VRNA__Email__c;
-        contact.phoneNumber = account.Phone;
+        contact.firstName = sourceContact.FirstName;
+        contact.lastName = sourceContact.LastName;
+        contact.email = sourceContact.Email;
+        contact.phoneNumber = sourceContact.Phone;
         return contact;
     }
     
     /**
-     * Get parent account Ids
+     * Get associated Primary Contact Ids
      */
     private List<VRNA__Policy__c> getAssociatedPolicies(Set<Id> policyIds) {
-        List<VRNA__Policy__c> policies = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id In:policyIds];
+        List<VRNA__Policy__c> policies = [SELECT Id, Primary_Contact__c FROM VRNA__Policy__c WHERE Id In:policyIds];
         return policies;
     }
     
     /**
-     * Get contact details in Account from provided account Ids
+     * Get primary contact details
      */
-    private List<Account> getAssociatedAccounts(Set<Id> accountIds) {
-        List<Account> accounts = [SELECT Id, VRNA__First_Name__c, VRNA__Middle_Name__c, VRNA__Last_Name__c ,VRNA__Email__c, Phone FROM Account WHERE Id In:accountIds];
-        return accounts;
+    private List<Contact> getPrimaryContacts(Set<Id> contactIds) {
+        List<Contact> contacts = RI_ContactSelector.getContactsByContactIds(new List<Id>(contactIds));
+        return contacts;
     }
     
     private List<RI_DocumentRequestPayload.Values> getListOfValuesForOtherType(Document_Request__c docRequest){
@@ -119,13 +127,13 @@ public with sharing class RI_Document_Request {
             return listOfValuesForPredefinedType;
         }
 
-        List<String> splitedDocTypes = new List<String>(); 
+        List<String> splittedDocTypes = new List<String>(); 
         String docTypes = docRequest.Document_Types__c;
 
         if(docTypes.contains(';')){
-            splitedDocTypes = docTypes.split(';');
+            splittedDocTypes = docTypes.split(';');
         } else {
-            splitedDocTypes.add(docTypes);
+            splittedDocTypes.add(docTypes);
         }
 
         Map<String,String> picklistValueVsLabel = new Map<String,String>();
@@ -135,7 +143,7 @@ public with sharing class RI_Document_Request {
             }
         }
 
-        for (String docType : splitedDocTypes) {
+        for (String docType : splittedDocTypes) {
             RI_DocumentRequestPayload.Values values = getValues(docType.trim().toUpperCase().replace(' ', '_'), picklistValueVsLabel.get(docType));
             listOfValuesForPredefinedType.add(values);
         }
@@ -145,13 +153,13 @@ public with sharing class RI_Document_Request {
     /**
      * Method to create callout request to Precis
      */
-    private void createCallout(){
+    private void createCalloutToGenerateShortLink(){
         Map<Id, RI_DocumentRequestPayload> formRequests = new Map<Id, RI_DocumentRequestPayload>();
         List<Document_Request__c> docRequestRecords = new List<Document_Request__c>();
         
         List<Id> userIds = new List<Id>();
         Set<Id> policyIds = new Set<Id>();
-        Set<Id> accountIds = new Set<Id>();
+        Set<Id> contactIds = new Set<Id>();
 
         for(Document_Request__c docRequest : newList){
             if((String.isNotBlank(docRequest.Document_Types__c) || String.isNotBlank(docRequest.Other_Documents__c)) &&
@@ -172,18 +180,18 @@ public with sharing class RI_Document_Request {
         List<VRNA__Policy__c> documentAssociatedPolicies = getAssociatedPolicies(policyIds);
 
         for(VRNA__Policy__c policy : documentAssociatedPolicies){
-            accountIds.add(policy.VRNA__Account__c);
+            contactIds.add(policy.Primary_Contact__c);
         }
 
-        List<Account> documentAssociatedAccounts = getAssociatedAccounts(accountIds);
+        List<Contact> documentAssociatedContacts = getPrimaryContacts(contactIds);
 
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>(documentAssociatedPolicies);
-        Map<Id, Account> accountsMap = new Map<Id, Account>(documentAssociatedAccounts);
+        Map<Id, Contact> contactsMap = new Map<Id, Contact>(documentAssociatedContacts);
 
         for (Document_Request__c docRequest : docRequestRecords) {
             if (userByUserIds.containsKey(docRequest.OwnerId)) {
                 VRNA__Policy__c associatedPolicy = policyMap.get(docRequest.Policy__c);
-                formRequests.put(docRequest.Id, buildRequest(docRequest, userByUserIds.get(docRequest.OwnerId), accountsMap.get(associatedPolicy.VRNA__Account__c)));
+                formRequests.put(docRequest.Id, buildRequestPayloadForCallout(docRequest, userByUserIds.get(docRequest.OwnerId), contactsMap.get(associatedPolicy.Primary_Contact__c)));
             }
         }
 
@@ -199,14 +207,14 @@ public with sharing class RI_Document_Request {
     /**
      * Build document request payload to be sent
      */
-    private RI_DocumentRequestPayload buildRequest(Document_Request__c docRequest, User user, Account associatedAccount){
+    private RI_DocumentRequestPayload buildRequestPayloadForCallout(Document_Request__c docRequest, User user, Contact associatedContact){
         List<RI_DocumentRequestPayload.Documents> listOfDocuments = new List<RI_DocumentRequestPayload.Documents>();
         List<RI_DocumentRequestPayload.DocumentTypes> listOfDocumentTypes = new List<RI_DocumentRequestPayload.DocumentTypes>();
         List<RI_DocumentRequestPayload.Values> listOfValuesForPredefinedType = new List<RI_DocumentRequestPayload.Values>();
         List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
         
         RI_DocumentRequestPayload.Agent agent = getAgent(user);
-        RI_DocumentRequestPayload.Contact contact = getContact(associatedAccount);
+        RI_DocumentRequestPayload.Contact contact = getContact(associatedContact);
         
         listOfValuesForPredefinedType = getListOfValuesForPredefinedType(docRequest);
         
@@ -224,8 +232,8 @@ public with sharing class RI_Document_Request {
             listOfDocuments.add(documents);
         }
         
-        listOfDocumentTypes.add(getDocumentTypes(docRequest.Product_Type__c.toUpperCase(), listOfDocuments));
-        
+        listOfDocumentTypes.add(getDocumentTypesForPayload(docRequest.Product_Type__c.toUpperCase(), listOfDocuments));
+
         RI_DocumentRequestPayload docRequestWrapper = new RI_DocumentRequestPayload();
         docRequestWrapper.type = docRequest.Type__c.toUpperCase();
         docRequestWrapper.agent = agent;
@@ -235,5 +243,171 @@ public with sharing class RI_Document_Request {
         docRequestWrapper.parentType = parentType;
         docRequestWrapper.documentRequestId = docRequest.Id;
         return docRequestWrapper;
+    }
+
+    /**
+     * Send Document Request Email
+     */
+    private void sendEmailForDocumentRequest(Map<Id, Contact> policyIdVsContact, List<Document_Request__c> updatedDocReqRecords){ 
+        try {
+            Logger.info('sendEmailForDocumentRequest');
+            List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
+            EmailTemplate template = [SELECT Id, Subject, Description, HtmlValue, DeveloperName, Body FROM EmailTemplate WHERE DeveloperName = 'Request_Insurance_Documents' LIMIT 1];
+
+            if (policyIdVsContact.isEmpty() || updatedDocReqRecords.isEmpty()) {
+                return;
+            }
+            for (Document_Request__c docrequest : updatedDocReqRecords) {
+                Contact primaryContact = policyIdVsContact.get(docrequest.Policy__c);
+
+                Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+                email.setToAddresses(new String[]{policyIdVsContact.get(docrequest.Policy__c).Email});
+                email.setTargetObjectId(primaryContact.id);
+                email.setTreatTargetObjectAsRecipient(false);
+                email.setTemplateId(template.id);
+                email.setwhatId(docrequest.id);
+                emailList.add(email);
+            }
+            if (!emailList.isEmpty()) {
+                Messaging.sendEmail(emailList);
+            }
+        
+            Logger.saveLog();
+        }
+        catch (Exception ex) {
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+        }
+    }
+
+
+    /**
+     * Validate fields and send email containing short url to client
+     */
+    private void validateAndSendClientEmail() {
+        List<Id> policyIds = new List<Id>();
+        List<Document_Request__c> updatedDocReqRecords = new List<Document_Request__c>();
+
+        System.debug('validateAndSendClientEmail');
+        for (Document_Request__c docRequest : newList) {
+            if (!oldMap.isEmpty()
+                && oldMap.get(docRequest.Id).Status__c != docRequest.Status__c
+                && docRequest.Status__c == 'Sent'
+                && String.isNotBlank(docRequest.Policy__c) 
+                && String.isNotBlank(docRequest.Document_Request_Link__c)) {
+                    policyIds.add(docRequest.Policy__c);
+                    updatedDocReqRecords.add(docRequest);
+                }
+        }
+
+        Map<Id,Contact> contactIdVsContact;
+        List<contact> primaryContacts = new List<contact>();
+        
+        if (policyIds.isEmpty()) {
+            return;
+        }
+
+        List<Id> contactIds = new List<Id>();
+        List<VRNA__Policy__c> associatedPolicies = getAssociatedPolicies(policyIds);
+	    for (VRNA__Policy__c policy : associatedPolicies) {
+            if(String.isNotBlank(policy.Primary_Contact__c)) {
+                contactIds.add(policy.Primary_Contact__c);
+            }
+       }
+
+        if (contactIds.isEmpty()) {
+            return;
+        }
+
+        List<Contact> associatedContacts = RI_ContactSelector.getContactsByContactIds(contactIds);
+        Map<Id, Contact> contactsMap = new Map<Id, Contact>(associatedContacts);
+        Map<Id, Contact> policyIdVsContact = new Map<Id, Contact>();
+
+        for (VRNA__Policy__c policy : associatedPolicies) {
+            policyIdVsContact.put(policy.Id, contactsMap.get(policy.Primary_Contact__c));
+        }
+		if (!policyIdVsContact.isEmpty() && !updatedDocReqRecords.isEmpty()) {
+            sendEmailForDocumentRequest(policyIdVsContact, updatedDocReqRecords);
+        }
+    }
+
+    /**
+     * Get policies with primary contact Ids
+     */
+    private List<VRNA__Policy__c> getAssociatedPolicies(List<Id> policyIds) {
+        List<VRNA__Policy__c> policies = [SELECT Id, Primary_Contact__c FROM VRNA__Policy__c WHERE Id In: policyIds AND Primary_Contact__c != NULL];
+        return policies;
+    }
+
+    /**
+     * Update Document_Types_for_Email_Template__c field based on Document_Types__c and Other_Documents__c
+     */
+    private void updateDocumentTypesForEmailTemplate() {
+        Map<String,String> picklistValueVsLabel = new Map<String,String>();
+
+        for(Schema.PicklistEntry docType : Schema.getGlobalDescribe().get('Document_Request__c').getDescribe().fields.getMap().get('Document_Types__c').getDescribe().getPicklistValues()){
+            if(!picklistValueVsLabel.containsKey(docType.getValue())){
+                picklistValueVsLabel.put(docType.getValue(), docType.getLabel());
+            }
+        }
+
+        for(Document_Request__c docReq : newList){
+            if(oldMap != null && (docReq.Document_Types__c != oldMap.get(docReq.Id).Document_Types__c || docReq.Other_Documents__c != oldMap.get(docReq.Id).Other_Documents__c)){
+                updateDocTypeField(docReq, picklistValueVsLabel);
+            }
+            if(oldMap == null && (String.isNotBlank(docReq.Document_Types__c) || String.isNotBlank(docReq.Other_Documents__c))){
+                updateDocTypeField(docReq, picklistValueVsLabel);
+            }
+        }
+    }
+
+    /**
+     * Compare and update individual field when related fields are changed 
+     */
+    private void updateDocTypeField(Document_Request__c docReq, Map<String,String> picklistValueVsLabel){
+        List<String> splittedDocTypes = new List<String>();
+        String docTypeHtml = '';
+        Integer index = 1;
+
+        if(String.isNotBlank(docReq.Document_Types__c)){
+            if(docReq.Document_Types__c.contains(';')){
+                splittedDocTypes = docReq.Document_Types__c.split(';');
+            } else {
+                splittedDocTypes.add(docReq.Document_Types__c);
+            }
+        }
+        splittedDocTypes.addAll(getOtherDocValues(docReq));
+        
+        for(String docType : splittedDocTypes){
+            docTypeHtml = docTypeHtml + String.valueOf(index++) + '. ' + (picklistValueVsLabel.containsKey(docType) ? picklistValueVsLabel.get(docType) : docType) + '.\n';
+        }
+        docReq.Document_Types_for_Email_Template__c = docTypeHtml;
+    }
+
+    /**
+     * Evaluate individual document names from comma-separated values in Other_Documents__c
+     */
+    private List<String> getOtherDocValues(Document_Request__c docReq){
+        if(String.isBlank(docReq.Other_Documents__c)){
+            return new List<String>();
+        }
+
+        Map<String,String> codeVsLabel = new Map<String,String>();
+        List<String> splitedOtherDocuments = new List<String>();
+
+        if(docReq.Other_Documents__c.contains(',')){
+            splitedOtherDocuments = docReq.Other_Documents__c.split(',');
+        } else {
+            splitedOtherDocuments.add(docReq.Other_Documents__c);
+        }
+        
+        for (String otherDoc : splitedOtherDocuments) {
+            String formatedValue = otherDoc.trim().toUpperCase().replace(' ', '_');
+            if(!codeVsLabel.containsKey(formatedValue)){
+                codeVsLabel.put(formatedValue, otherDoc.trim());
+            }
+        }
+        return codeVsLabel.values();
+        
     }
 }
