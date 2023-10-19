@@ -1289,6 +1289,10 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <tabSettings>
+        <tab>Carrier_Login_Management</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
         <tab>Inbound_Lead_Form__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>

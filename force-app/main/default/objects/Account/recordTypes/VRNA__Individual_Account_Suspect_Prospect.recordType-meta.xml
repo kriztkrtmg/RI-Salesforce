@@ -62,13 +62,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Industry</picklist>
-        <values>
-            <fullName>Personal</fullName>
-            <default>true</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Ownership</picklist>
         <values>
             <fullName>Other</fullName>
