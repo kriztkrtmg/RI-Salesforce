@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Individual_Suspect</fullName>
+    <fields>Name</fields>
+    <fields>RecordTypeId</fields>
+    <fields>VRNA__Primary_Producer__c</fields>
+    <fields>VRNA__Primary_EB_Producer__c</fields>
+    <fields>VRNA__Sub_Producer__c</fields>
+    <fields>VRNA__Total_Prospective_Policies__c</fields>
+    <label>Individual Suspect</label>
+</CompactLayout>
