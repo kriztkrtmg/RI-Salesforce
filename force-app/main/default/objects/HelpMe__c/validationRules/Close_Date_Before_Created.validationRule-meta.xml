@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Close_Date_Before_Created</fullName>
+    <active>true</active>
+    <description>This ensures the Created Date is before the Closed Date</description>
+    <errorConditionFormula>CreatedDate &gt;  Date_Time_Closed__c</errorConditionFormula>
+    <errorDisplayField>Date_Time_Closed__c</errorDisplayField>
+    <errorMessage>Date/Time Closed must be before Created Date.</errorMessage>
+</ValidationRule>
