@@ -76,8 +76,8 @@ pipelines:
               - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
               - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r  
               # Deploy Renegade source to org
-              - sf start deploy project -o $ORGNAME -d prePkg/main
-              - sfdx force:source:deploy -u $ORGNAME -p "force-app/main, verunaUnpackaged/main"
+              - sfdx force:source:deploy -u $ORGNAME -p "prePkg/main, verunaUnpackaged/main"
+              - sfdx force:source:push -u $ORGNAME -f
 
     run-unit-test:
       - step:

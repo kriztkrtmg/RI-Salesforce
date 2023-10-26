@@ -27,6 +27,10 @@
           "subscriberPackageVersionId": "04t6g000008s783"
         }
       ]
+    },
+    {
+      "path": "verunaUnpackaged",
+      "default": false
     }
   ],
   "name": "salesforce-veruna",
