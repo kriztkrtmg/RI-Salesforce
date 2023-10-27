@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Do_not_Reopen_Closed_Request</fullName>
+    <active>true</active>
+    <description>This validation rule is used to ensure we are not reopening closed tickets.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(PRIORVALUE(Status__c), &quot;Closed&quot;),
+  ISCHANGED(Status__c),
+  NOT(ISPICKVAL(Status__c, &quot;Closed&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>You cannot reopen a closed Request. Please create a new Request.</errorMessage>
+</ValidationRule>

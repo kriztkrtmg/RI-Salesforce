@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AnimationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <animationFrequency>often</animationFrequency>
+    <developerName>Agent_Success_Request_Path</developerName>
+    <isActive>true</isActive>
+    <masterLabel>Agent Success Request Path</masterLabel>
+    <recordTypeContext>Custom</recordTypeContext>
+    <recordTypeName>Agent_Success</recordTypeName>
+    <sobjectType>Request__c</sobjectType>
+    <targetField>Status__c</targetField>
+    <targetFieldChangeToValues>Closed</targetFieldChangeToValues>
+</AnimationRule>
