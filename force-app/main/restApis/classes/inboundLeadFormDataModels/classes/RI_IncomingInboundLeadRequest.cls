@@ -91,7 +91,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (null != opportunities && opportunities.size() != 0) {
             mapLOB(account);
         }
-        
+
         insert account;
         
         vrnaContact.AccountId = account.Id;
@@ -153,6 +153,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
         
         mapAssets(account);
+
+        account.Has_Inbound_Lead_Submitted__c = true;
         
         update account;        
         
@@ -181,8 +183,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (String.isNotBlank(leadDetailsLink)) {
             account.Summary_Download_Link__c = leadDetailsLink;
         }
-        
-        account.Has_Inbound_Lead_Submitted__c = true;
 
     }
     
