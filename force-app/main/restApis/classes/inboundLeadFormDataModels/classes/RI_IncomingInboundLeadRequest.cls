@@ -177,6 +177,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.ShippingPostalCode = contact.address.zipCode;
             account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
         }
+        
+        if (String.isNotBlank(leadDetailsLink)) {
+            account.Summary_Download_Link__c = leadDetailsLink;
+        }
+        
+        account.Has_Inbound_Lead_Submitted__c = true;
+
     }
     
     private void mapInboundLeadForm(Account account){
@@ -392,6 +399,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
              policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
              if (!String.isBlank(opportunityDetail.effectiveDate)){
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
+                account.Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
              }
              policy.VRNA__Status__c = 'Pre-Qualification';
              policy.VRNA__Primary_Producer__c = account.OwnerId;
