@@ -5,7 +5,7 @@
     <name>Agent Notification on Document Upload</name>
     <style>none</style>
     <subject>Your Client Uploaded a Document</subject>
-    <textOnly>Upload Your Insurance Documents Now
+    <textOnly>Insurance Documents Received
 
 Dear {!Document_Request__c.OwnerFullName},
 This email is to notify you that your client, {!Contact.FirstName}, has uploaded the following documents

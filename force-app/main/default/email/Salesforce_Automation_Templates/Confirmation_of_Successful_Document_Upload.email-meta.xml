@@ -5,7 +5,7 @@
     <name>Confirmation of Successful Document Upload</name>
     <style>none</style>
     <subject>Confirmation of Successful Document Upload for Your Insurance</subject>
-    <textOnly>Upload Your Insurance Documents Now
+    <textOnly>Confirmation of Successful Document Upload for Your Insurance
 
 Dear {!Contact.FirstName},
 Thank you for sending your {!Document_Request__c.Formatted_Uploaded_Docs__c} on {!NOW()}. We have successfully received your document and it is currently being processed.
