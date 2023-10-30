@@ -546,6 +546,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     public void patchAccount(Account account) {
         if (!interestedProducts.isEmpty()) {
             account.VRNA__Target_LOBs__c = ';' + String.join(interestedProducts, ';');
+            account.Has_Interested_Products__c = true;
             update account;
         }
      }
