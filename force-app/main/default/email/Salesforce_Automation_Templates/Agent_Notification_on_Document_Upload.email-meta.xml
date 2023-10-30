@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Agent Notification on Document Upload</name>
+    <style>none</style>
+    <subject>Your Client Uploaded a Document</subject>
+    <textOnly>Upload Your Insurance Documents Now
+
+Dear {!Document_Request__c.OwnerFullName},
+This email is to notify you that your client, {!Contact.FirstName}, has uploaded the following documents
+Document Type:
+{!Document_Request__c.Uploaded_Documents__c}
+Date and Time : {!NOW()}
+Please log in to your  CRM to access the documents.
+FYI, we also sent your client an acknowledgement letter on your behalf for uploading the documents.
+If you have any questions or need assistance, please do not hesitate to contact our Product Support team
+Thank you!
+Team Renegade
+
+4961 Babcock St NE STE 7, Palm Bay, FL 32905
+Renegade Insurance, LLC</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
