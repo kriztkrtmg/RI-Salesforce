@@ -6,7 +6,7 @@ import { ShowToastEvent }                from "lightning/platformShowToastEvent"
 import { CloseActionScreenEvent }        from "lightning/actions";
 import styleSheet                        from "@salesforce/resourceUrl/CSS_Animations";
 import getAssetsFromAccount              from "@salesforce/apex/RI_AddAccountAssetController.getAssets";
-import addAssetsAsSchedule               from "@salesforce/apex/RI_AddAccountAssetController.addAssetsAsSchedule";
+import addAssetsToPolicy                 from "@salesforce/apex/RI_AddAccountAssetController.addAssets";
 
 const ERROR_TITLE = "An error has occurred.";
 const CHECK_MARK = "utility:check";
@@ -14,7 +14,7 @@ const ADD_SIGN = "utility:add";
 const BRAND_VARIANT = "brand";
 const BORDER_VARIANT = "border";
 export default class RI_AddAccountAsset extends LightningElement {
-    accountId;
+    policyId;
     @track assets = [];
     @track loading;
     selectedAssets = [];
@@ -30,16 +30,16 @@ export default class RI_AddAccountAsset extends LightningElement {
 
     //required for headless actions
     @wire(CurrentPageReference)
-    getAccountId(cpr){
+    getPolicyId(cpr){
         if(cpr){
-            this.accountId = cpr.state.recordId;
+            this.policyId = cpr.state.recordId;
             this.loading = true;
             this.loadAssets();
         }
     }
 
     loadAssets(){
-        getAssetsFromAccount({accountId: this.accountId})
+        getAssetsFromAccount({policyId: this.policyId})
         .then(assetsList => {
             this.assets = assetsList;
             this.originalAssets = assetsList;
@@ -51,7 +51,7 @@ export default class RI_AddAccountAsset extends LightningElement {
     }
 
     handleSave(){
-        addAssetsAsSchedule({assetsJson: JSON.stringify(this.selectedAssets)})
+        addAssetsToPolicy({policyId: this.policyId, assetsJson: JSON.stringify(this.selectedAssets)})
         .catch(error => {
             this._showError(error);
         });
@@ -131,8 +131,6 @@ export default class RI_AddAccountAsset extends LightningElement {
             }
         ];
     }
-
-
 
     _showError(error){
         const reducedError = reduceErrors(error);
