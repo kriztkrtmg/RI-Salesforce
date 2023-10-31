@@ -10,9 +10,9 @@ public without sharing class RI_FieldPairingSelector {
         'Field_2__c'
     };
 
-    public static List<Field_Pairing__mdt> getFieldPairingsForObject(String objectType){
+    public static List<Field_Pairing__mdt> getFieldPairingsForAssetType(String objectType){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Field_Pairing__mdt';
-        query += ' WHERE Object_1__c = \'' + objectType + '\' OR Object_2__c = \''+ objectType +'\'';
+        query += ' WHERE Object_1__c = \'' + objectType + '\'';
         return queryData(query);
     }
 
