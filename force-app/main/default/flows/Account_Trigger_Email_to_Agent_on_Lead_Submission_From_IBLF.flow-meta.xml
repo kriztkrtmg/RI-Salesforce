@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Send_custom_notification</name>
+        <label>Send custom notification</label>
+        <locationX>182</locationX>
+        <locationY>971</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <connector>
+            <targetReference>Get_contact_ID</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_custom_notification.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>Notification_recipient_Ids</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>New lead received</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>Notificationbody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <name>Send_email_to_agent_on_lead_submission</name>
         <label>Send email to agent on lead submission</label>
         <locationX>182</locationX>
@@ -8,7 +52,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Get_contact_ID</targetReference>
+            <targetReference>Get_custom_notification</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -48,7 +92,7 @@
         <name>Send_email_to_client_on_lead_submission</name>
         <label>Send email to client on lead submission</label>
         <locationX>50</locationX>
-        <locationY>1079</locationY>
+        <locationY>1403</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -92,11 +136,27 @@
         <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assign_notification_recipient_Ids</name>
+        <label>Assign notification recipient Ids</label>
+        <locationX>182</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>Notification_recipient_Ids</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_custom_notification</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Check_if_account_has_a_contact</name>
         <label>Check if account has a contact</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>1187</locationY>
         <defaultConnectorLabel>If contact is null</defaultConnectorLabel>
         <rules>
             <name>Check_for_contact</name>
@@ -106,13 +166,6 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_contact_ID.Email</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>$Record.VRNA__Email__c</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -152,6 +205,13 @@
     </decisions>
     <description>This flow is triggered when the lead is submitted from IBLF to notify agent.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>Notificationbody</name>
+        <dataType>String</dataType>
+        <expression>&quot;Name:  &quot; &amp;{!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
+&amp; &quot; Inbound Lead Form Name: &quot; &amp; {!$Record.Inbound_Lead_Form__r.Name} 
+&amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
+    </formulas>
     <interviewLabel>Account - Trigger {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Account - Trigger Email to Agent on Lead Submission From IBLF</label>
     <processMetadataValues>
@@ -198,7 +258,7 @@
         <name>Get_client_email_template_ID</name>
         <label>Get client email template ID</label>
         <locationX>50</locationX>
-        <locationY>971</locationY>
+        <locationY>1295</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_email_to_client_on_lead_submission</targetReference>
@@ -219,7 +279,7 @@
         <name>Get_contact_ID</name>
         <label>Get contact ID</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_account_has_a_contact</targetReference>
@@ -234,6 +294,27 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_custom_notification</name>
+        <label>Get custom notification</label>
+        <locationX>182</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_notification_recipient_Ids</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>LeadReceived</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -275,5 +356,22 @@
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
+    <variables>
+        <name>Notification_recipient_Ids</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>NotificationrecipientIDs</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>$Record.OwnerId</elementReference>
+        </value>
+    </variables>
 </Flow>
