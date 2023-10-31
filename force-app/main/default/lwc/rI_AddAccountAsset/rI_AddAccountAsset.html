@@ -1,0 +1,28 @@
+<template>
+    <lightning-modal-header label="Add Account Assets">
+        <h2>Please select the assets you'd like to add to this Policy as Schedules. Click on Save when you have made your selection.</h2>
+    </lightning-modal-header>
+    <lightning-modal-body>
+        <template if:true={loading}>
+            <c-renegade-loading></c-renegade-loading>
+        </template>
+        <template if:false={loading}>
+            <lightning-input 
+                placeholder="Search Salesforce" 
+                onchange={handleSearchChanged}
+                class="slds-m-bottom_small">
+            </lightning-input>
+            <lightning-datatable 
+                data={assets} 
+                columns={cols} 
+                key-field="assetId" 
+                onrowaction={handleRowAction}
+                hide-checkbox-column="true"
+                wrap-text-max-lines=4>
+            </lightning-datatable>
+        </template>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button variant="brand" label="Save" onclick={handleSave}></lightning-button>
+    </lightning-modal-footer>
+</template>
