@@ -2,15 +2,16 @@ public with sharing class RI_AddAccountAssetController {
    
 
     @AuraEnabled
-    public static List<AssetWrapper> getAssets(String accountId){
+    public static List<AssetWrapper> getAssets(String policyId){
         try {
+            VRNA__Policy__c policy = RI_PolicySelector.getPolicyById(policyId)[0];
             //Gather all asset types
             List<SObject> allAssets = new List<SObject>();
-            allAssets.addAll(RI_AssetSelector.getAssetsForAccountId(accountId));
-            allAssets.addAll(RI_PropertySelector.getPropertiesForAccount(accountId));
-            allAssets.addAll(RI_VehicleSelector.getVehiclesForAccount(null, accountId));
-            allAssets.addAll(RI_DriverSelector.getDriversForAccount(null, accountId));
-            List<VRNA__PL_Schedule__c> existingSchedules = RI_ScheduleSelector.getSchedulesForAccount(accountId);
+            allAssets.addAll(RI_AssetSelector.getAssetsForAccountId(policy.VRNA__Account__c));
+            allAssets.addAll(RI_PropertySelector.getPropertiesForAccount(policy.VRNA__Account__c));
+            allAssets.addAll(RI_VehicleSelector.getVehiclesForAccount(null, policy.VRNA__Account__c));
+            allAssets.addAll(RI_DriverSelector.getDriversForAccount(null, policy.VRNA__Account__c));
+            //List<VRNA__PL_Schedule__c> existingSchedules = RI_ScheduleSelector.getSchedulesForAccount(policy.VRNA__Account__c);
             //One big loop for all the assets
             List<AssetWrapper> responseWrappers = new List<AssetWrapper>();
             for(SObject singleAsset : allAssets){
@@ -23,18 +24,21 @@ public with sharing class RI_AddAccountAssetController {
     }
 
     @AuraEnabled
-    public static void addAssetsAsSchedule(String assetsJson){
+    public static void addAssets(String policyId, String assetsJson){
         List<AssetWrapper> assetsToAdd = (List<AssetWrapper>)JSON.deserialize(assetsJson, List<AssetWrapper>.class);
         try {
-            List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
-            // for(AssetWrapper wrapper : assetsToAdd){
-            //     schedules.add(wrapper.convertToSchedule());
-            // }
+            List<SObject> schedules = new List<SObject>();
+            for(AssetWrapper wrapper : assetsToAdd){
+                SObject sched = wrapper.convertToSchedule();
+                sched.put('VRNA__Policy__c', policyId);
+                schedules.add(sched);
+            }
             if(!schedules.isEmpty()){
                 insert schedules;
             }
         } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
+            Logger.error(e.getMessage(), e);
+            Logger.saveLog();
         }
     }
 
@@ -83,9 +87,12 @@ public with sharing class RI_AddAccountAssetController {
             }
         }
 
-        // public VRNA__PL_Schedule__c convertToSchedule(){
-        //     SObject sobj = (SObject)JSON.deserialize(this.data, SObject.class);
-        //     return RI_ScheduleHelper.createScheduleFromObjectWithType(this.assetType, sobj);
-        // }
+        public SObject convertToSchedule(){
+            SObject sobj = (SObject)JSON.deserialize(this.data, SObject.class);
+            if(this.assetType == 'Vehicle'){
+                return RI_ScheduleHelper.createVehicleFromObjectWithType(this.assetType, sobj);
+            }
+            return RI_ScheduleHelper.createScheduleFromObjectWithType(this.assetType, sobj);
+        }
     }
 }
