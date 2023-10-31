@@ -1,5 +1,6 @@
 public without sharing class RI_ScheduleHelper {
     static final String PL_SCHEDULE_TYPE = 'PL_Schedule';
+    static final String PL_VEHICLE_TYPE = 'PL_Vehicle';
     
     public static VRNA__PL_Schedule__c createScheduleFromObjectWithType(String assetType, SObject sobj){
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
