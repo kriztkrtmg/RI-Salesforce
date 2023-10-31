@@ -413,6 +413,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Has_Interested_Products__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Inbound_Lead_Form__c</field>
         <readable>true</readable>
     </fieldPermissions>
