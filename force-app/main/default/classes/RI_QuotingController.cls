@@ -426,12 +426,12 @@ public without sharing class RI_QuotingController {
             if (!quotesToInsert.isEmpty()) {
                 insert quotesToInsert;
 
-                /*for (Quote quote : quotesToInsert) {
+                for (Quote quote : quotesToInsert) {
                     if (quoteLineItemsByProviderId.containsKey(quote.Provider__c)) {
                         quoteLineItemsByProviderId.get(quote.Provider__c).QuoteId = quote.Id;
                         quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Provider__c));
                     }
-                }*/
+                }
             }
 
             if (!quoteLineItemsToInsert.isEmpty()) {
