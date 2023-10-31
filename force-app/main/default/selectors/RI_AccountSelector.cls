@@ -5,6 +5,9 @@ public with sharing class RI_AccountSelector {
     static List<String> fieldList = new List<String>{
             'Id',
             'Name',
+            'VRNA__First_Name__c',
+            'VRNA__Last_Name__c',
+            'VRNA__Email__c',
             'Inbound_Lead_Form__c',
             'Phone',
             'OwnerId',

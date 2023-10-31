@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <available>true</available>
+    <description>This template is used to notify agents about the client are interested on other cross selling products.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Agent Notification on Interested Product</name>
+    <style>none</style>
+    <subject>Subject: Congratulations! Your lead is looking to buy more coverage.</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
