@@ -61,7 +61,7 @@ public class RI_AddressHelpers_TEST {
 
     }
 
-    private static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
+    public static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
         RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
         postalCode.types = new List<String>{'postal_code'};
         postalCode.long_name = '00100';

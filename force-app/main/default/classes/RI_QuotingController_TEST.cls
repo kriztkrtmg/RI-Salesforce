@@ -455,7 +455,7 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(true, drivers[0].Good_Driver__c, 'Good Driver not updated.');
     }
 
-    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(){
+    public static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(){
         Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
         qfd.Question_Id__c = 'SAGEPL0040';
         qfd.SF_Field__c = 'FirstName';

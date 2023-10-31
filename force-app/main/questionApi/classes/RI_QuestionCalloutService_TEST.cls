@@ -66,7 +66,7 @@ public class RI_QuestionCalloutService_TEST {
         System.assert(apiResponse.hasErrored(), 'There should be errors parsed from the API response');
     }
 
-    static List<RI_QuestionWrapper> generateAnsweredQuestions(){
+    public static List<RI_QuestionWrapper> generateAnsweredQuestions(){
         RI_QuestionWrapper qr = new RI_QuestionWrapper();
         qr.answer = 'Truck';
         qr.questionId = 'vehicleType';
@@ -99,10 +99,11 @@ public class RI_QuestionCalloutService_TEST {
      */
     static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
 
+    @TestVisible 
     static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
     static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
     static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
     static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{'+VALIDATION_JSON+'},"category":"SAGE_DRIVER"';
     @TestVisible 
-    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "acordPath":"driver.firstName", "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
+    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
 }

@@ -202,4 +202,12 @@ public class RI_TestUtility {
 		return product;
 	}
 
+    @TestVisible
+    static Quote_Request__c createQuoteRequest() {
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
+        quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+        return quoteRequest;
+    }
+
 }
