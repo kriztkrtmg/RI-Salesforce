@@ -30,7 +30,8 @@ public with sharing class RI_DriverSelector {
         'State__c',
         //'Suspended_Three_Years__c',
         'Unique_Key__c',
-        'Account__c'
+        'Account__c',
+        'CreatedDate'
     };
 
 
