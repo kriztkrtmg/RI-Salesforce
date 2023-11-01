@@ -232,7 +232,7 @@ public with sharing class RI_Document_Request {
     /**
      * Send Document Request Email
      */
-    private void sendEmailForDocumentRequest(Map<Id, Account> policyIdVsAccount, List<Document_Request__c> updatedDocReqRecords){ 
+    private void sendEmailForDocumentRequest(Map<Id, Account> policyIdVsAccount, Map<Id, Id> accountToContactMap, List<Document_Request__c> updatedDocReqRecords){ 
         try {
             Logger.info('sendEmailForDocumentRequest');
             List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
@@ -247,7 +247,7 @@ public with sharing class RI_Document_Request {
                 Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
                 email.setToAddresses(new String[]{policyIdVsAccount.get(docrequest.Policy__c).VRNA__Email__c});
                 email.setTreatTargetObjectAsRecipient(false);
-                email.setTargetObjectId(UserInfo.getUserId());
+                email.setTargetObjectId(accountToContactMap.get(recipientAccount.Id));
                 email.setTemplateId(template.id);
                 email.setwhatId(docrequest.id);
                 emailList.add(email);
@@ -272,7 +272,6 @@ public with sharing class RI_Document_Request {
         List<Id> policyIds = new List<Id>();
         List<Document_Request__c> updatedDocReqRecords = new List<Document_Request__c>();
 
-        System.debug('validateAndSendClientEmail');
         for (Document_Request__c docRequest : newList) {
             if (!oldMap.isEmpty()
                 && oldMap.get(docRequest.Id).Status__c != docRequest.Status__c
@@ -283,7 +282,7 @@ public with sharing class RI_Document_Request {
                     updatedDocReqRecords.add(docRequest);
                 }
         }
-        
+
         if (policyIds.isEmpty()) {
             return;
         }
@@ -304,11 +303,28 @@ public with sharing class RI_Document_Request {
         Map<Id, Account> accountsMap = new Map<Id, Account>(associatedAccounts);
         Map<Id, Account> policyIdVsAccount = new Map<Id, Account>();
 
+        List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(accountIds);
+        Map<Id, Id> accountToContactMap = new Map<Id, Id>();
+
+        for(Account acc: associatedAccounts) {
+            if(String.isBlank(acc.VRNA__Email__c)) {
+                System.debug('Email not found in account '+ acc.Id);
+                continue;
+            }
+
+            for (Contact con : contacts) {
+                if(acc.VRNA__Email__c == con.Email) {
+                    accountToContactMap.put(acc.Id, con.Id);
+                    break;
+                }
+            }
+        }
+
         for (VRNA__Policy__c policy : associatedPolicies) {
             policyIdVsAccount.put(policy.Id, accountsMap.get(policy.VRNA__Account__c));
         }
 		if (!policyIdVsAccount.isEmpty() && !updatedDocReqRecords.isEmpty()) {
-            sendEmailForDocumentRequest(policyIdVsAccount, updatedDocReqRecords);
+            sendEmailForDocumentRequest(policyIdVsAccount, accountToContactMap, updatedDocReqRecords);
         }
     }
 

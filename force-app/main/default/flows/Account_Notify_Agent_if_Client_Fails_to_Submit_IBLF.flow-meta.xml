@@ -1,12 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Send_custom_notification</name>
+        <label>Send custom notification</label>
+        <locationX>242</locationX>
+        <locationY>924</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_custom_notification.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>NotificationRecipientIds</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>New lead received</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>Notificationbody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <name>Send_email_to_agent_if_clinet_fails_to_submit_IBL_form_winthin_60_minutes</name>
         <label>Send email to agent if clinet fails to submit IBL form winthin 60 minutes</label>
         <locationX>242</locationX>
         <locationY>600</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Get_custom_notification</targetReference>
+        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>emailAddresses</name>
@@ -48,6 +92,22 @@
         <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assign_notification_recipient_Ids</name>
+        <label>Assign notification recipient Ids</label>
+        <locationX>242</locationX>
+        <locationY>816</locationY>
+        <assignmentItems>
+            <assignToReference>NotificationRecipientIds</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_custom_notification</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Check_if_lead_is_submitted_from_IBLF</name>
         <label>Check if lead is submitted from IBLF</label>
@@ -72,8 +132,15 @@
     </decisions>
     <description>This will trigger scheduled flow if client fails to submit the IBL form within 60 minutes</description>
     <environments>Default</environments>
+    <formulas>
+        <name>Notificationbody</name>
+        <dataType>String</dataType>
+        <expression>&quot;Name:  &quot; &amp;{!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
+&amp; &quot; Inbound Lead Form Name: &quot; &amp; {!$Record.Inbound_Lead_Form__r.Name} 
+&amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
+    </formulas>
     <interviewLabel>Account - Send {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Email Alert to Agent if Client Fails to Submit IBLF</label>
+    <label>Account - Notify Agent if Client Fails to Submit IBLF</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -93,6 +160,27 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_custom_notification</name>
+        <label>Get custom notification</label>
+        <locationX>242</locationX>
+        <locationY>708</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_notification_recipient_Ids</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>LeadReceived</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_email_template</name>
         <label>Get email template</label>
@@ -176,4 +264,11 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>NotificationRecipientIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

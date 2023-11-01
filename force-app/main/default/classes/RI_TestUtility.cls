@@ -202,4 +202,115 @@ public class RI_TestUtility {
 		return product;
 	}
 
+    @TestVisible
+    static Quote_Request__c createQuoteRequest() {
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
+        quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+        return quoteRequest;
+    }
+
+    @TestVisible
+    static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
+        RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
+        postalCode.types = new List<String>{'postal_code'};
+        postalCode.long_name = '00100';
+
+        RI_GoogleApiResponseClasses.AddressComponent country = new RI_GoogleApiResponseClasses.AddressComponent();
+        country.types = new List<String>{'country'};
+        country.short_name = 'USA';
+
+        RI_GoogleApiResponseClasses.AddressComponent stateCode = new RI_GoogleApiResponseClasses.AddressComponent();
+        stateCode.types = new List<String>{'administrative_area_level_1'};
+        stateCode.short_name = 'GA';
+
+        RI_GoogleApiResponseClasses.AddressComponent county = new RI_GoogleApiResponseClasses.AddressComponent();
+        county.types = new List<String>{'administrative_area_level_2'};
+        county.long_name = 'DANGEROUS Galli';
+
+        RI_GoogleApiResponseClasses.AddressComponent city = new RI_GoogleApiResponseClasses.AddressComponent();
+        city.types = new List<String>{'locality'};
+        city.long_name = 'Famous';
+
+        RI_GoogleApiResponseClasses.AddressComponent streetNumber = new RI_GoogleApiResponseClasses.AddressComponent();
+        streetNumber.types = new List<String>{'street_number'};
+        streetNumber.long_name = '010';
+
+        RI_GoogleApiResponseClasses.AddressComponent aptNumber = new RI_GoogleApiResponseClasses.AddressComponent();
+        aptNumber.types = new List<String>{'subpremise'};
+        aptNumber.long_name = '420';
+
+        List<RI_GoogleApiResponseClasses.AddressComponent> addressComponents = new List<RI_GoogleApiResponseClasses.AddressComponent>();
+        addressComponents.add(postalCode);
+        addressComponents.add(country);
+        addressComponents.add(stateCode);
+        addressComponents.add(county);
+        addressComponents.add(city);
+        addressComponents.add(streetNumber);
+        addressComponents.add(aptNumber);
+
+        RI_GoogleApiResponseClasses.GoogleDetailsResponse response = new RI_GoogleApiResponseClasses.GoogleDetailsResponse();
+        response.result = new RI_GoogleApiResponseClasses.ResultObj();
+        response.result.address_components = addressComponents;
+        response.result.geometry = new RI_GoogleApiResponseClasses.Geometry();
+        response.result.geometry.location = new RI_GoogleApiResponseClasses.Location();
+        response.result.geometry.location.lat = 0.0;
+        response.result.geometry.location.lng = 0.0;
+
+        return response;
+    }
+
+    @TestVisible
+    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(){
+        Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
+        qfd.Question_Id__c = 'SAGEPL0040';
+        qfd.SF_Field__c = 'FirstName';
+        qfd.sObject_Source__c = 'Contact';
+        qfd.Quote_Type__c = 'AUTO';
+        qfd.Category__c = 'Parties';
+        Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
+        qfd2.Question_Id__c = 'SAGEPL0041';
+        qfd2.SF_Field__c = 'LastName';
+        qfd2.sObject_Source__c = 'Contact';
+        qfd2.Quote_Type__c = 'AUTO';
+        qfd2.Category__c = 'Parties';
+        Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
+        qfd3.Question_Id__c = 'SAGEPL0108';
+        qfd3.SF_Field__c = 'Date_of_Birth__c';
+        qfd3.sObject_Source__c = 'Driver__c';
+        qfd3.Quote_Type__c = 'AUTO';
+        qfd3.Category__c = 'Driver';
+        Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
+        qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
+        qfd4.SF_Field__c = 'First_Name__c';
+        qfd4.sObject_Source__c = 'Driver__c';
+        qfd4.Quote_Type__c = 'AUTO';
+        qfd4.Category__c = 'Driver';
+        Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
+        qfd5.Question_Id__c = 'SAGEPL0044';
+        qfd5.SF_Field__c = 'Good_Driver__c';
+        qfd5.sObject_Source__c = 'Driver__c';
+        qfd5.Quote_Type__c = 'AUTO';
+        qfd5.Category__c = 'Driver';
+        Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
+        qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
+        qfd6.SF_Field__c = 'Last_Name__c';
+        qfd6.sObject_Source__c = 'Driver__c';
+        qfd6.Quote_Type__c = 'AUTO';
+        qfd6.Category__c = 'Driver';
+        Quote_Field_Definition__mdt qfd7 = new Quote_Field_Definition__mdt();
+        qfd7.Question_Id__c = 'SAGEPL0042';
+        qfd7.SF_Field__c = 'Annual_Mileage__c';
+        qfd7.sObject_Source__c = 'Vehicle__c';
+        qfd7.Quote_Type__c = 'AUTO';
+        qfd7.Category__c = 'Vehicle';
+        Quote_Field_Definition__mdt qfd8 = new Quote_Field_Definition__mdt();
+        qfd8.Question_Id__c = 'SAGEPL0043';
+        qfd8.SF_Field__c = 'Anti_Lock_Brakes__c';
+        qfd8.sObject_Source__c = 'Vehicle__c';
+        qfd8.Quote_Type__c = 'AUTO';
+        qfd8.Category__c = 'Vehicle';
+        return new List<Quote_Field_Definition__mdt>{qfd, qfd2, qfd3, qfd4, qfd5, qfd6, qfd7, qfd8};
+    }
+
 }
