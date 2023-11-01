@@ -48,6 +48,10 @@
                 <behavior>Required</behavior>
                 <field>VRNA__Carrier_Business_Type__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Policy_Term__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
