@@ -63,7 +63,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
     public Account createAccount() {
         
         Account account = new Account(RecordTypeId = ACCOUNT_INSURANCE_TYPE_TO_RTID.get(insuranceType));
-        Contact vrnaContact = new Contact();
         
         account.Type = 'Suspect';
         
@@ -85,7 +84,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		        
         if (null != contact){
             mapAccount(account);
-            mapContact(vrnaContact);
         }
         
         if (null != opportunities && opportunities.size() != 0) {
@@ -93,11 +91,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
 
         insert account;
-        
-        vrnaContact.AccountId = account.Id;
-        
-        insert vrnaContact;
-        
         
         return account;
 
