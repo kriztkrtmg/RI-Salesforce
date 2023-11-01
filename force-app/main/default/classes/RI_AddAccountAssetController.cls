@@ -1,4 +1,4 @@
-@SuppressWarnings( 'PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ExcessivePublicCount' )
+@SuppressWarnings( 'PMD.NcssMethodCount,PMD.NcssConstructorCount, PMD.CognitiveComplexity, PMD.ExcessivePublicCount' )
 public with sharing class RI_AddAccountAssetController {
     @AuraEnabled
     public static List<AssetWrapper> getAssets(String policyId){
