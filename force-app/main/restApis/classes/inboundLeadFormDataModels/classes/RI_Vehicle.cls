@@ -10,7 +10,8 @@ public with sharing class RI_Vehicle {
         annualMileage;
     public String ownershipCode;
     public Boolean newVehicleIndicator,
-        rideShareIndicator;
+        rideShareIndicator,
+        garageAddressIndicator;
     public String vin;
     public String purchaseDate;
     public VehicleAddress address;
@@ -25,6 +26,7 @@ public with sharing class RI_Vehicle {
             county,
             stateCode,
             zipCode,
+            formattedAddress,
             countryCode;
     }
 

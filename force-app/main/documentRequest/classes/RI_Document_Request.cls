@@ -61,31 +61,15 @@ public with sharing class RI_Document_Request {
     /**
      * Create contact for Document request payload
      */
-    private RI_DocumentRequestPayload.Contact getContact(Contact sourceContact){
+    private RI_DocumentRequestPayload.Contact getContact(Account sourceAccount){
         RI_DocumentRequestPayload.Contact contact = new RI_DocumentRequestPayload.Contact();
-        contact.firstName = sourceContact.FirstName;
-        contact.lastName = sourceContact.LastName;
-        contact.email = sourceContact.Email;
-        contact.phoneNumber = sourceContact.Phone;
+        contact.firstName = sourceAccount.VRNA__First_Name__c;
+        contact.lastName = sourceAccount.VRNA__Last_Name__c;
+        contact.email = sourceAccount.VRNA__Email__c;
+        contact.phoneNumber = sourceAccount.Phone;
         return contact;
     }
-    
-    /**
-     * Get associated Primary Contact Ids
-     */
-    private List<VRNA__Policy__c> getAssociatedPolicies(Set<Id> policyIds) {
-        List<VRNA__Policy__c> policies = [SELECT Id, Primary_Contact__c FROM VRNA__Policy__c WHERE Id In:policyIds];
-        return policies;
-    }
-    
-    /**
-     * Get primary contact details
-     */
-    private List<Contact> getPrimaryContacts(Set<Id> contactIds) {
-        List<Contact> contacts = RI_ContactSelector.getContactsByContactIds(new List<Id>(contactIds));
-        return contacts;
-    }
-    
+
     private List<RI_DocumentRequestPayload.Values> getListOfValuesForOtherType(Document_Request__c docRequest){
         List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
         
@@ -113,7 +97,7 @@ public with sharing class RI_Document_Request {
 
         for (String otherDoc : codeVsLabel.keySet()) {
             RI_DocumentRequestPayload.Values values = getValues(otherDoc, codeVsLabel.get(otherDoc));
-            listOfValuesForOtherType.add(values);
+           	listOfValuesForOtherType.add(values);
         }
         return listOfValuesForOtherType;
     }
@@ -158,8 +142,8 @@ public with sharing class RI_Document_Request {
         List<Document_Request__c> docRequestRecords = new List<Document_Request__c>();
         
         List<Id> userIds = new List<Id>();
-        Set<Id> policyIds = new Set<Id>();
-        Set<Id> contactIds = new Set<Id>();
+        List<Id> policyIds = new List<Id>();
+        List<Id> accountIds = new List<Id>();
 
         for(Document_Request__c docRequest : newList){
             if((String.isNotBlank(docRequest.Document_Types__c) || String.isNotBlank(docRequest.Other_Documents__c)) &&
@@ -180,18 +164,18 @@ public with sharing class RI_Document_Request {
         List<VRNA__Policy__c> documentAssociatedPolicies = getAssociatedPolicies(policyIds);
 
         for(VRNA__Policy__c policy : documentAssociatedPolicies){
-            contactIds.add(policy.Primary_Contact__c);
+            accountIds.add(policy.VRNA__Account__c);
         }
 
-        List<Contact> documentAssociatedContacts = getPrimaryContacts(contactIds);
+        List<Account> documentAssociatedAccounts = RI_AccountSelector.getAccountsByAccountIds(accountIds);
 
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>(documentAssociatedPolicies);
-        Map<Id, Contact> contactsMap = new Map<Id, Contact>(documentAssociatedContacts);
+        Map<Id, Account> accountsMap = new Map<Id, Account>(documentAssociatedAccounts);
 
         for (Document_Request__c docRequest : docRequestRecords) {
             if (userByUserIds.containsKey(docRequest.OwnerId)) {
                 VRNA__Policy__c associatedPolicy = policyMap.get(docRequest.Policy__c);
-                formRequests.put(docRequest.Id, buildRequestPayloadForCallout(docRequest, userByUserIds.get(docRequest.OwnerId), contactsMap.get(associatedPolicy.Primary_Contact__c)));
+                formRequests.put(docRequest.Id, buildRequestPayloadForCallout(docRequest, userByUserIds.get(docRequest.OwnerId), accountsMap.get(associatedPolicy.VRNA__Account__c)));
             }
         }
 
@@ -207,14 +191,14 @@ public with sharing class RI_Document_Request {
     /**
      * Build document request payload to be sent
      */
-    private RI_DocumentRequestPayload buildRequestPayloadForCallout(Document_Request__c docRequest, User user, Contact associatedContact){
+    private RI_DocumentRequestPayload buildRequestPayloadForCallout(Document_Request__c docRequest, User user, Account associatedAccount){
         List<RI_DocumentRequestPayload.Documents> listOfDocuments = new List<RI_DocumentRequestPayload.Documents>();
         List<RI_DocumentRequestPayload.DocumentTypes> listOfDocumentTypes = new List<RI_DocumentRequestPayload.DocumentTypes>();
         List<RI_DocumentRequestPayload.Values> listOfValuesForPredefinedType = new List<RI_DocumentRequestPayload.Values>();
         List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
         
         RI_DocumentRequestPayload.Agent agent = getAgent(user);
-        RI_DocumentRequestPayload.Contact contact = getContact(associatedContact);
+        RI_DocumentRequestPayload.Contact contact = getContact(associatedAccount);
         
         listOfValuesForPredefinedType = getListOfValuesForPredefinedType(docRequest);
         
@@ -248,22 +232,22 @@ public with sharing class RI_Document_Request {
     /**
      * Send Document Request Email
      */
-    private void sendEmailForDocumentRequest(Map<Id, Contact> policyIdVsContact, List<Document_Request__c> updatedDocReqRecords){ 
+    private void sendEmailForDocumentRequest(Map<Id, Account> policyIdVsAccount, List<Document_Request__c> updatedDocReqRecords){ 
         try {
             Logger.info('sendEmailForDocumentRequest');
             List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
             EmailTemplate template = [SELECT Id, Subject, Description, HtmlValue, DeveloperName, Body FROM EmailTemplate WHERE DeveloperName = 'Request_Insurance_Documents' LIMIT 1];
 
-            if (policyIdVsContact.isEmpty() || updatedDocReqRecords.isEmpty()) {
+            if (policyIdVsAccount.isEmpty() || updatedDocReqRecords.isEmpty()) {
                 return;
             }
             for (Document_Request__c docrequest : updatedDocReqRecords) {
-                Contact primaryContact = policyIdVsContact.get(docrequest.Policy__c);
+                Account recipientAccount = policyIdVsAccount.get(docrequest.Policy__c);
 
                 Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-                email.setToAddresses(new String[]{policyIdVsContact.get(docrequest.Policy__c).Email});
-                email.setTargetObjectId(primaryContact.id);
+                email.setToAddresses(new String[]{policyIdVsAccount.get(docrequest.Policy__c).VRNA__Email__c});
                 email.setTreatTargetObjectAsRecipient(false);
+                email.setTargetObjectId(UserInfo.getUserId());
                 email.setTemplateId(template.id);
                 email.setwhatId(docrequest.id);
                 emailList.add(email);
@@ -299,43 +283,40 @@ public with sharing class RI_Document_Request {
                     updatedDocReqRecords.add(docRequest);
                 }
         }
-
-        Map<Id,Contact> contactIdVsContact;
-        List<contact> primaryContacts = new List<contact>();
         
         if (policyIds.isEmpty()) {
             return;
         }
 
-        List<Id> contactIds = new List<Id>();
+        List<Id> accountIds = new List<Id>();
         List<VRNA__Policy__c> associatedPolicies = getAssociatedPolicies(policyIds);
 	    for (VRNA__Policy__c policy : associatedPolicies) {
-            if(String.isNotBlank(policy.Primary_Contact__c)) {
-                contactIds.add(policy.Primary_Contact__c);
+            if(String.isNotBlank(policy.VRNA__Account__c)) {
+                accountIds.add(policy.VRNA__Account__c);
             }
        }
 
-        if (contactIds.isEmpty()) {
+        if (accountIds.isEmpty()) {
             return;
         }
 
-        List<Contact> associatedContacts = RI_ContactSelector.getContactsByContactIds(contactIds);
-        Map<Id, Contact> contactsMap = new Map<Id, Contact>(associatedContacts);
-        Map<Id, Contact> policyIdVsContact = new Map<Id, Contact>();
+        List<Account> associatedAccounts = RI_AccountSelector.getAccountsByAccountIds(accountIds);
+        Map<Id, Account> accountsMap = new Map<Id, Account>(associatedAccounts);
+        Map<Id, Account> policyIdVsAccount = new Map<Id, Account>();
 
         for (VRNA__Policy__c policy : associatedPolicies) {
-            policyIdVsContact.put(policy.Id, contactsMap.get(policy.Primary_Contact__c));
+            policyIdVsAccount.put(policy.Id, accountsMap.get(policy.VRNA__Account__c));
         }
-		if (!policyIdVsContact.isEmpty() && !updatedDocReqRecords.isEmpty()) {
-            sendEmailForDocumentRequest(policyIdVsContact, updatedDocReqRecords);
+		if (!policyIdVsAccount.isEmpty() && !updatedDocReqRecords.isEmpty()) {
+            sendEmailForDocumentRequest(policyIdVsAccount, updatedDocReqRecords);
         }
     }
 
     /**
-     * Get policies with primary contact Ids
+     * Get policies with account Ids
      */
     private List<VRNA__Policy__c> getAssociatedPolicies(List<Id> policyIds) {
-        List<VRNA__Policy__c> policies = [SELECT Id, Primary_Contact__c FROM VRNA__Policy__c WHERE Id In: policyIds AND Primary_Contact__c != NULL];
+        List<VRNA__Policy__c> policies = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id In: policyIds AND VRNA__Account__c != NULL];
         return policies;
     }
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <available>true</available>
+    <description>This email template is used to trigger email alert to agent if client failed to submit LBEF within 1 hour time of lead creation.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Agent Notification on Incomplete IBLF</name>
+    <style>none</style>
+    <subject>New Lead Alert - {!relatedTo.Name}</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

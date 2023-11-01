@@ -34,11 +34,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Document_Request__c.Account__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Document_Request__c.All_Requested_Documents__c</field>
         <readable>false</readable>
     </fieldPermissions>
