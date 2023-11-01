@@ -51,15 +51,16 @@ export default class RI_AddAccountAsset extends LightningElement {
     }
 
     handleSave(){
-        addAssetsToPolicy({policyId: this.policyId, assetsJson: JSON.stringify(this.selectedAssets)})
-        .catch(error => {
-            this._showError(error);
-        });
+        if(this.selectedAssets !== undefined && this.selectedAssets !== null){
+            addAssetsToPolicy({policyId: this.policyId, assetsJson: JSON.stringify(this.selectedAssets)})
+            .catch(error => {
+                this._showError(error);
+            });
+        }
         this.dispatchEvent(new CloseActionScreenEvent());
     }
 
     handleSearchChanged(event){
-        console.log(event.target.value);
         const v = event.target.value;
         if(v.length >= 3){
             let assetsCopy = Object.assign([], this.assets);
@@ -115,7 +116,8 @@ export default class RI_AddAccountAsset extends LightningElement {
                 }
             },
             { label: "Name", fieldName: "name", type: "text" },
-            { label: "Covered?", fieldName: "covered", type: "boolean" },
+            //Removed until column fixed
+            //{ label: "Covered?", fieldName: "covered", type: "boolean" },
             { 
                 label: "Created/Added", 
                 fieldName: "createdDate", 
