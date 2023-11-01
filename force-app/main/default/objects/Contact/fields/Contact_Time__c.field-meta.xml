@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contact_Time__c</fullName>
+    <description>There preferred time to reach out to the Contact.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>There preferred time to reach out to the Contact.</inlineHelpText>
+    <label>Contact Time</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
