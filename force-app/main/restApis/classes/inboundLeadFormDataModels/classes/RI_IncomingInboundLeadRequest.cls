@@ -91,7 +91,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (null != opportunities && opportunities.size() != 0) {
             mapLOB(account);
         }
-        
+
         insert account;
         
         vrnaContact.AccountId = account.Id;
@@ -153,6 +153,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
         
         mapAssets(account);
+
+        account.Has_Inbound_Lead_Submitted__c = true;
         
         update account;        
         
@@ -165,6 +167,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
         account.VRNA__Email__c  = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
         account.Phone = contact.phoneNumber;
+        account.VRNA__First_Name__c = contact.firstName;
+        account.VRNA__Last_Name__c = contact.lastName;
         
         if (String.isNotBlank(contact.dob)) {
             account.VRNA__Birthdate__c = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
@@ -177,6 +181,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.ShippingPostalCode = contact.address.zipCode;
             account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
         }
+        
+        if (String.isNotBlank(leadDetailsLink)) {
+            account.Summary_Download_Link__c = leadDetailsLink;
+        }
+
     }
     
     private void mapInboundLeadForm(Account account){
@@ -254,7 +263,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
     }
     
     private void mapAssets(Account account){
-        
+        Boolean hasAuto = false;
         if (opportunities.size() != 0) {
             List<String> productTypesDesc = new List<String>();
             List<SObject> objectsToInsert = new List<SObject>();
@@ -280,6 +289,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
                                     objectsToInsert.add(vehicle);
                                     hasAssets = true;
                                 }
+                                hasAuto = true;
                             }
                         }
                         
@@ -302,7 +312,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             if (!objectsToInsert.isEmpty()) {
                 insert objectsToInsert;
             }
-                
+            if(hasAuto){
+                updatePrimaryDriver(account);
+            }
             account.VRNA__Target_LOBs__c = String.join(productTypesDesc, ';');
         }  
     }
@@ -349,6 +361,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         vehicle.Ownership_Code__c = String.isNotBlank(autoVehicle.ownershipCode) ? autoVehicle.ownershipCode : '';
         vehicle.New_Vehicle_Indicator__c = autoVehicle.newVehicleIndicator != null ? autoVehicle.newVehicleIndicator : false;
         vehicle.Ride_Share_Indicator__c = autoVehicle.rideShareIndicator != null ? autoVehicle.rideShareIndicator : false;
+        vehicle.Alternate_Garage__c = autoVehicle.garageAddressIndicator != null ? autoVehicle.garageAddressIndicator : false;
         vehicle.VIN__c = String.isNotBlank(autoVehicle.vin) ? autoVehicle.vin : '';
 
         if (autoVehicle.oneWayDistance != null) {
@@ -360,14 +373,17 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (String.isNotBlank(autoVehicle.purchaseDate)) {
             vehicle.Purchase_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoVehicle.purchaseDate);
         }
+        if(autoVehicle.garageAddressIndicator != null) {
+            vehicle.Vehicle_Address_Line_1__c = String.isNotBlank(autoVehicle.address.line1) ? autoVehicle.address.line1 : '';
+        }
         if (autoVehicle.address != null) {
+            vehicle.Address1Garage__c = String.isNotBlank(autoVehicle.address.formattedAddress) ? autoVehicle.address.formattedAddress : '';
             vehicle.Vehicle_Address_Line_1__c = String.isNotBlank(autoVehicle.address.line1) ? autoVehicle.address.line1 : '';
             vehicle.Vehicle_Address_Line_2__c = String.isNotBlank(autoVehicle.address.line2) ? autoVehicle.address.line2 : '';
             vehicle.City__c = String.isNotBlank(autoVehicle.address.city) ? autoVehicle.address.city : '';
             vehicle.County__c = String.isNotBlank(autoVehicle.address.county) ? autoVehicle.address.county : '';
             vehicle.Country_Code__c = String.isNotBlank(autoVehicle.address.countryCode) ? autoVehicle.address.countryCode : '';
             vehicle.Zip_Code__c = String.isNotBlank(autoVehicle.address.zipCode) ? autoVehicle.address.zipCode : '';
-
         }
         if (autoVehicle.attributes != null) {
             vehicle.AntiLock__c = String.isNotBlank(autoVehicle.attributes.antiLock) ? autoVehicle.attributes.antiLock : '';
@@ -385,6 +401,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
              policy.VRNA__Policy_Type__c = RI_LOBHelper.getLOB(opportunityDetail.productType);
              if (!String.isBlank(opportunityDetail.effectiveDate)){
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
+                account.Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
              }
              policy.VRNA__Status__c = 'Pre-Qualification';
              policy.VRNA__Primary_Producer__c = account.OwnerId;
@@ -507,10 +524,39 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
     return property;
     }
+
+    private static void updatePrimaryDriver(Account account) {
+        List<Driver__c> drivers = [SELECT Id, Driver_Id_IBLF__c FROM Driver__c WHERE Account__c = :account.Id];
+        List<Vehicle__c> vehicles = [SELECT Id, Primary_Driver_IBLF__c FROM Vehicle__c WHERE Account__c = :account.Id];
+    
+        if (!drivers.isEmpty() && !vehicles.isEmpty()) {
+            Map<String, Id> driverMap = new Map<String, Id>();
+            List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
+    
+            for (Driver__c driver : drivers) {
+                if(null != driver.Driver_Id_IBLF__c && driver.Driver_Id_IBLF__c != ''){
+                    driverMap.put(driver.Driver_Id_IBLF__c, driver.Id);
+                }
+            }
+    
+            for (Vehicle__c vehicle : vehicles) {
+                String primaryDriverIdIBLF = vehicle.Primary_Driver_IBLF__c;
+                if (String.isNotBlank(primaryDriverIdIBLF) && driverMap.containsKey(primaryDriverIdIBLF)) {
+                    vehicle.Primary_Driver__c = driverMap.get(primaryDriverIdIBLF);
+                    vehiclesToUpdate.add(vehicle);
+                }
+            }
+    
+            if (!vehiclesToUpdate.isEmpty()) {
+                update vehiclesToUpdate;
+            }
+        }
+    }
         
     public void patchAccount(Account account) {
         if (!interestedProducts.isEmpty()) {
             account.VRNA__Target_LOBs__c = ';' + String.join(interestedProducts, ';');
+            account.Has_Interested_Products__c = true;
             update account;
         }
      }

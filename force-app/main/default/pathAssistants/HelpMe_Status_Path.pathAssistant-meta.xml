@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>HelpMe__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>HelpMe Status Path</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Closed&lt;/strong&gt;: This HelpMe ticket has been resolved, and the issue is closed. &lt;/p&gt;</info>
+        <picklistValueName>Closed</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;In Progress&lt;/strong&gt;: This HelpMe ticket is currently in review by the owner in search for a resolution of the issue. &lt;/p&gt;</info>
+        <picklistValueName>In Progress</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;New&lt;/strong&gt;: This HelpMe ticket has just been created or received and has not been reviewed yet.&lt;/p&gt;</info>
+        <picklistValueName>New</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Pending&lt;/strong&gt;: This HelpMe ticket is pending another party&amp;#39;s response before it can be resolved and closed. &lt;/p&gt;</info>
+        <picklistValueName>Pending</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>

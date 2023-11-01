@@ -575,6 +575,15 @@
         <relatedList>AcctSeed__Account_Payable__c.VRAS__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>QUOTE.NAME</fields>
+        <fields>OPPORTUNITY.NAME</fields>
+        <fields>QUOTE.ISSYNCING</fields>
+        <fields>QUOTE.EXPIRATIONDATE</fields>
+        <fields>QUOTE.SUBTOTAL</fields>
+        <fields>QUOTE.TOTALPRICE</fields>
+        <relatedList>Quote.Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <fields>NAME</fields>
         <fields>VRNA__Transaction_Code__c</fields>
         <fields>VRNA__Net_Change_Amount__c</fields>

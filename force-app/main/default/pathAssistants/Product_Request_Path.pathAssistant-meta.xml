@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Request__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>Product Request Path</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Closed&lt;/strong&gt;: This Request has been fulfilled and is now closed. If you would like to make a similar request, please create a new request instead. &lt;/p&gt;</info>
+        <picklistValueName>Closed</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;In Progress&lt;/strong&gt;: This Request has been reviewed by the owner and fulfillment is currently in progress for this request.&lt;/p&gt;</info>
+        <picklistValueName>In Progress</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Open&lt;/strong&gt;: This request is currently in draft and request details are being populated before it needs to be submitted. &lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;em&gt;&lt;img src=&quot;https://fun-fun-53732-dev-ed.scratch.file.force.com/servlet/rtaImage?eid=1CFDE000000LAs8&amp;amp;feoid=Info&amp;amp;refid=0EMDE000000dQDR&quot;&gt;&lt;/img&gt;Attention: You must submit this Request by selecting Submitted on the path bar, or clicking on the &amp;#39;Submit this Request&amp;#39; button above.&lt;/em&gt;&lt;/p&gt;</info>
+        <picklistValueName>Open</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Pending&lt;/strong&gt;: This Request is pending an action from another party before it can be resolved and closed. &lt;/p&gt;</info>
+        <picklistValueName>Pending</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;&lt;strong&gt;Submitted&lt;/strong&gt;: This request has been filled in and awaiting review from the owner. &lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</info>
+        <picklistValueName>Submitted</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Product</recordTypeName>
+</PathAssistant>
