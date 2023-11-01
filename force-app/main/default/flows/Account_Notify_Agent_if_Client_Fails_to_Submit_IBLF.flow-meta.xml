@@ -140,7 +140,7 @@
 &amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
     </formulas>
     <interviewLabel>Account - Send {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Email Alert to Agent if Client Fails to Submit IBLF</label>
+    <label>Account - Notify Agent if Client Fails to Submit IBLF</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>

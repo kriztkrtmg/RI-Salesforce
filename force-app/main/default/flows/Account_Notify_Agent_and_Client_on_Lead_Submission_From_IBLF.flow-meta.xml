@@ -213,7 +213,7 @@
 &amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
     </formulas>
     <interviewLabel>Account - Trigger {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Trigger Email to Agent on Lead Submission From IBLF</label>
+    <label>Account - Notify Agent and Client on Lead Submission From IBLF</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
