@@ -1,6 +1,5 @@
+@SuppressWarnings( 'PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ExcessivePublicCount' )
 public with sharing class RI_AddAccountAssetController {
-   
-
     @AuraEnabled
     public static List<AssetWrapper> getAssets(String policyId){
         try {
@@ -90,7 +89,7 @@ public with sharing class RI_AddAccountAssetController {
         public SObject convertToSchedule(){
             SObject sobj = (SObject)JSON.deserialize(this.data, SObject.class);
             if(this.assetType == 'Vehicle'){
-                return RI_ScheduleHelper.createVehicleFromObjectWithType(this.assetType, sobj);
+                return RI_VehicleHelper.createVehicleFromObjectWithType(this.assetType, sobj);
             }
             return RI_ScheduleHelper.createScheduleFromObjectWithType(this.assetType, sobj);
         }
