@@ -1,9 +1,9 @@
 public without sharing class RI_VehicleHelper {
     
     static final String PL_VEHICLE_TYPE = 'PL_Vehicle';
-    
+
     public static VRNA__PL_Vehicle__c createVehicleFromObjectWithType(String assetType, SObject sobj){
-        List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
+        List<Field_Pairing__mdt> fieldPairings = filterPairingsForVehicle(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
         VRNA__PL_Vehicle__c newVehicle = new VRNA__PL_Vehicle__c();
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = sobj.get(pairing.Field_1__c);
