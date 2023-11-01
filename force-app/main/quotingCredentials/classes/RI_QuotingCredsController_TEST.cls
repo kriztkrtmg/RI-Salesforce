@@ -131,13 +131,13 @@ public with sharing class RI_QuotingCredsController_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(httpResponse);
 
-        List<RI_QuotingCredsResponse> RI_QuotingCredsResponse;
+        List<RI_QuotingCredsResponse> quotingCredsResponse;
         Test.setMock(HttpCalloutMock.class, mock);
         Test.startTest();
-        RI_QuotingCredsResponse = RI_QuotingCredsController.createQuotingCredential('');
+        quotingCredsResponse = RI_QuotingCredsController.createQuotingCredential('');
         Test.stopTest();
 
-        System.assertEquals(null, RI_QuotingCredsResponse, 'Response should be null.');
+        System.assertEquals(null, quotingCredsResponse, 'Response should be null.');
     }
 
     @IsTest
