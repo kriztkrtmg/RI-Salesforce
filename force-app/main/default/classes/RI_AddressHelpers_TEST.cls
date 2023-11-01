@@ -3,7 +3,7 @@ public class RI_AddressHelpers_TEST {
     
     @IsTest
     static void shouldReturnGoogleAddressPayload() {
-        RI_GoogleApiResponseClasses.GoogleDetailsResponse response = getMockedDetailsResponse();
+        RI_GoogleApiResponseClasses.GoogleDetailsResponse response = RI_TestUtility.getMockedDetailsResponse();
         
         Map<String, String> addressMap = RI_AddressHelpers.buildGoogleAddressPayload(response);
         System.assertEquals(8, addressMap.size(), 'Should return map of address components of size 8.');
@@ -60,53 +60,5 @@ public class RI_AddressHelpers_TEST {
         System.assertEquals('123 s e Dangerous rd', formattedStreet, 'Should return formatted street.');
 
     }
-
-    public static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
-        RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
-        postalCode.types = new List<String>{'postal_code'};
-        postalCode.long_name = '00100';
-
-        RI_GoogleApiResponseClasses.AddressComponent country = new RI_GoogleApiResponseClasses.AddressComponent();
-        country.types = new List<String>{'country'};
-        country.short_name = 'USA';
-
-        RI_GoogleApiResponseClasses.AddressComponent stateCode = new RI_GoogleApiResponseClasses.AddressComponent();
-        stateCode.types = new List<String>{'administrative_area_level_1'};
-        stateCode.short_name = 'GA';
-
-        RI_GoogleApiResponseClasses.AddressComponent county = new RI_GoogleApiResponseClasses.AddressComponent();
-        county.types = new List<String>{'administrative_area_level_2'};
-        county.long_name = 'DANGEROUS Galli';
-
-        RI_GoogleApiResponseClasses.AddressComponent city = new RI_GoogleApiResponseClasses.AddressComponent();
-        city.types = new List<String>{'locality'};
-        city.long_name = 'Famous';
-
-        RI_GoogleApiResponseClasses.AddressComponent streetNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-        streetNumber.types = new List<String>{'street_number'};
-        streetNumber.long_name = '010';
-
-        RI_GoogleApiResponseClasses.AddressComponent aptNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-        aptNumber.types = new List<String>{'subpremise'};
-        aptNumber.long_name = '420';
-
-        List<RI_GoogleApiResponseClasses.AddressComponent> addressComponents = new List<RI_GoogleApiResponseClasses.AddressComponent>();
-        addressComponents.add(postalCode);
-        addressComponents.add(country);
-        addressComponents.add(stateCode);
-        addressComponents.add(county);
-        addressComponents.add(city);
-        addressComponents.add(streetNumber);
-        addressComponents.add(aptNumber);
-
-        RI_GoogleApiResponseClasses.GoogleDetailsResponse response = new RI_GoogleApiResponseClasses.GoogleDetailsResponse();
-        response.result = new RI_GoogleApiResponseClasses.ResultObj();
-        response.result.address_components = addressComponents;
-        response.result.geometry = new RI_GoogleApiResponseClasses.Geometry();
-        response.result.geometry.location = new RI_GoogleApiResponseClasses.Location();
-        response.result.geometry.location.lat = 0.0;
-        response.result.geometry.location.lng = 0.0;
-
-        return response;
-    }
+    
 }

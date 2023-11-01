@@ -10,7 +10,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
@@ -62,7 +62,7 @@ public  class RI_QuotingController_TEST {
 
     @isTest
     static void getQuestionsTestFillFromPayload(){
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
 
         String expectedValue = 'TEST_VALUE';
         //Test acordpath = "driver.firstName"
@@ -371,7 +371,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
         Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
@@ -415,7 +415,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -453,58 +453,6 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(2, drivers.size(), 'New Driver should not be inserted.');
         System.assertEquals(driver.First_Name__c, drivers[0].First_Name__c, 'First Name does not match.');
         System.assertEquals(true, drivers[0].Good_Driver__c, 'Good Driver not updated.');
-    }
-
-    public static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(){
-        Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
-        qfd.Question_Id__c = 'SAGEPL0040';
-        qfd.SF_Field__c = 'FirstName';
-        qfd.sObject_Source__c = 'Contact';
-        qfd.Quote_Type__c = 'AUTO';
-        qfd.Category__c = 'Parties';
-        Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
-        qfd2.Question_Id__c = 'SAGEPL0041';
-        qfd2.SF_Field__c = 'LastName';
-        qfd2.sObject_Source__c = 'Contact';
-        qfd2.Quote_Type__c = 'AUTO';
-        qfd2.Category__c = 'Parties';
-        Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
-        qfd3.Question_Id__c = 'SAGEPL0108';
-        qfd3.SF_Field__c = 'Date_of_Birth__c';
-        qfd3.sObject_Source__c = 'Driver__c';
-        qfd3.Quote_Type__c = 'AUTO';
-        qfd3.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
-        qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
-        qfd4.SF_Field__c = 'First_Name__c';
-        qfd4.sObject_Source__c = 'Driver__c';
-        qfd4.Quote_Type__c = 'AUTO';
-        qfd4.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
-        qfd5.Question_Id__c = 'SAGEPL0044';
-        qfd5.SF_Field__c = 'Good_Driver__c';
-        qfd5.sObject_Source__c = 'Driver__c';
-        qfd5.Quote_Type__c = 'AUTO';
-        qfd5.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
-        qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
-        qfd6.SF_Field__c = 'Last_Name__c';
-        qfd6.sObject_Source__c = 'Driver__c';
-        qfd6.Quote_Type__c = 'AUTO';
-        qfd6.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd7 = new Quote_Field_Definition__mdt();
-        qfd7.Question_Id__c = 'SAGEPL0042';
-        qfd7.SF_Field__c = 'Annual_Mileage__c';
-        qfd7.sObject_Source__c = 'Vehicle__c';
-        qfd7.Quote_Type__c = 'AUTO';
-        qfd7.Category__c = 'Vehicle';
-        Quote_Field_Definition__mdt qfd8 = new Quote_Field_Definition__mdt();
-        qfd8.Question_Id__c = 'SAGEPL0043';
-        qfd8.SF_Field__c = 'Anti_Lock_Brakes__c';
-        qfd8.sObject_Source__c = 'Vehicle__c';
-        qfd8.Quote_Type__c = 'AUTO';
-        qfd8.Category__c = 'Vehicle';
-        return new List<Quote_Field_Definition__mdt>{qfd, qfd2, qfd3, qfd4, qfd5, qfd6, qfd7, qfd8};
     }
 
     static List<Question_Display_Screen__mdt> generateQuestionFieldScreens(){

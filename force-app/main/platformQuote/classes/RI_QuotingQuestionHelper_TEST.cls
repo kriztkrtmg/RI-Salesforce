@@ -61,7 +61,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
                                          Enigma_Key__c = 'UmhhNHJGaE5YMHc1akJGZU5adkdmeTNFQlZrMVBGRks=');
         insert orgSettings;
 
-        RI_GoogleApiResponseClasses.GoogleDetailsResponse detailResponse = RI_AddressHelpers_TEST.getMockedDetailsResponse();
+        RI_GoogleApiResponseClasses.GoogleDetailsResponse detailResponse = RI_TestUtility.getMockedDetailsResponse();
         String rawResponse = JSON.serialize(detailResponse); 
         
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(rawResponse, 200);
@@ -79,7 +79,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
         Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
         insert quoteRequest;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_QuotingController_TEST.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
         questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
