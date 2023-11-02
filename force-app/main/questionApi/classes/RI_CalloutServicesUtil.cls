@@ -1,4 +1,4 @@
-public class RI_CalloutServicesUtil {
+public with sharing class RI_CalloutServicesUtil {
 
     public static List<Map<String, Object>> buildCarrierNode(Quote_Request__c quoteRequest){
         List<Map<String, Object>> carrierNode = new List<Map<String, Object>>();
@@ -28,13 +28,21 @@ public class RI_CalloutServicesUtil {
             addressNode.put('stateOrProvinceCode', propertyOnQuote.Property_State__c);
             addressNode.put('county', propertyOnQuote.Property_County__c);
         }
-        else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.Primary_Contact__c != null) {
+        else if (quoteRequest.Policy__c != null && quoteRequest.Policy__r.VRNA__Account__c != null) {
+            Account associatedAccount = [SELECT Id,
+                                     ShippingStreet,
+                                     ShippingCity,
+                                     ShippingStateCode,
+                                     ShippingPostalCode, 
+                                     ShippingCountryCode,
+                                     Mailing_County__c FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
+        
             addressNode.put('typeCode', 'MAILING_ADDRESS');
-            addressNode.put('line1', quoteRequest.Policy__r.Primary_Contact__r.MailingStreet);
-            addressNode.put('city', quoteRequest.Policy__r.Primary_Contact__r.MailingCity);
-            addressNode.put('postalCode', quoteRequest.Policy__r.Primary_Contact__r.MailingPostalCode);
-            addressNode.put('stateOrProvinceCode', quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode);
-            addressNode.put('county', quoteRequest.Policy__r.Primary_Contact__r.Mailing_County__c);
+            addressNode.put('line1', associatedAccount.ShippingStreet);
+            addressNode.put('city', associatedAccount.ShippingCity);
+            addressNode.put('postalCode', associatedAccount.ShippingPostalCode);
+            addressNode.put('stateOrProvinceCode', associatedAccount.ShippingStateCode);
+            addressNode.put('county', associatedAccount.Mailing_County__c);
         }
         return addressNode;
     }

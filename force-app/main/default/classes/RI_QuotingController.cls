@@ -74,17 +74,24 @@ public without sharing class RI_QuotingController {
             //@TODO: Handle for the Auto
             //Since Auto uses the mailing address of the Account
             //Similarly the effective date is prefilled from the policies effective date in the quoting tool
+            
+            //Previously we had a question: "Overwrite the Primary Contact's Address?” which is selected yes updates the Primary Contact for the Policy.
+            //Since We are removing the concept of primary contact, do we translate this idea for the Account and update the mailing address? 
+            
+            // if(dataPayload.updatePrimary){
+            //     Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
+            //     primaryContact.MailingStreet = dataPayload.addressData.get('street');
+            //     primaryContact.MailingCity = dataPayload.addressData.get('city');
+            //     primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
+            //     primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
+            //     primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
+            //     primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
+            //     update primaryContact;
+            // }
 
-            if(dataPayload.updatePrimary){
-                Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
-                primaryContact.MailingStreet = dataPayload.addressData.get('street');
-                primaryContact.MailingCity = dataPayload.addressData.get('city');
-                primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
-                primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
-                primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
-                primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
-                update primaryContact;
-            }
+        //@TODO: Need to refactor the question label from DA team for do you want to update primary contact
+        // and write the trigger to update the Individual Account's address.
+
         }catch( DMLException dmle ){
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
