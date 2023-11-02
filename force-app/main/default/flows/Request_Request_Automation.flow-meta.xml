@@ -1,5 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Queue_Email_for_New</name>
+        <label>Send Queue Email for New</label>
+        <locationX>314</locationX>
+        <locationY>2129</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>queueMemberEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>newRequestSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>newRequestBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <description>Sets the Employee on the Request record as part of the same update.</description>
@@ -56,6 +100,7 @@
         <locationX>446</locationX>
         <locationY>1505</locationY>
         <defaultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Skip Assignment</defaultConnectorLabel>
@@ -120,11 +165,37 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Check to see if we found any emails with the subflow before we try and send an email.</description>
+        <name>Did_We_Find_Queue_Emails</name>
+        <label>Did We Find Queue Emails?</label>
+        <locationX>446</locationX>
+        <locationY>2021</locationY>
+        <defaultConnector>
+            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
+        <rules>
+            <name>Recipients_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>queueMemberEmails</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Queue_Email_for_New</targetReference>
+            </connector>
+            <label>Recipients Found!</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>We want to determine if share records already exist, or if we need to create new ones for the Requestor.</description>
         <name>Do_Share_Records_Already_Exist</name>
         <label>Do Share Records Already Exist?</label>
         <locationX>292</locationX>
-        <locationY>2129</locationY>
+        <locationY>2537</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -198,7 +269,7 @@
         <name>Do_we_need_to_provide_Requestor_record_access</name>
         <label>Do we need to provide Requestor record access?</label>
         <locationX>446</locationX>
-        <locationY>1913</locationY>
+        <locationY>2321</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -278,7 +349,7 @@
         <name>Request_Closed</name>
         <label>Request Closed?</label>
         <locationX>446</locationX>
-        <locationY>2513</locationY>
+        <locationY>2921</locationY>
         <defaultConnectorLabel>No Action</defaultConnectorLabel>
         <rules>
             <name>Closing_Request</name>
@@ -332,6 +403,11 @@
     <description>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
     <environments>Default</environments>
     <formulas>
+        <name>detailLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
+    </formulas>
+    <formulas>
         <name>DueDateCalc</name>
         <dataType>Date</dataType>
         <expression>CASE( {!$Record.Priority__c},
@@ -371,7 +447,7 @@
         <name>Create_Request_Record_Shares</name>
         <label>Create Request Record Shares</label>
         <locationX>160</locationX>
-        <locationY>2237</locationY>
+        <locationY>2645</locationY>
         <connector>
             <targetReference>Request_Closed</targetReference>
         </connector>
@@ -467,7 +543,7 @@
         <name>Get_Existing_Request_Shares</name>
         <label>Get Existing Request Shares</label>
         <locationX>292</locationX>
-        <locationY>2021</locationY>
+        <locationY>2429</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Do_Share_Records_Already_Exist</targetReference>
@@ -558,7 +634,7 @@
         <locationX>578</locationX>
         <locationY>1721</locationY>
         <connector>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+            <targetReference>Gather_Account_Manager_Emails</targetReference>
         </connector>
         <inputAssignments>
             <field>Due_Date__c</field>
@@ -580,7 +656,7 @@
         <locationX>314</locationX>
         <locationY>1721</locationY>
         <connector>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+            <targetReference>Gather_Agent_Success_Queue_Members</targetReference>
         </connector>
         <inputAssignments>
             <field>Due_Date__c</field>
@@ -601,7 +677,7 @@
         <name>Update_for_Closing_Request</name>
         <label>Update for Closing Request</label>
         <locationX>314</locationX>
-        <locationY>2621</locationY>
+        <locationY>3029</locationY>
         <inputAssignments>
             <field>Date_Time_Closed__c</field>
             <value>
@@ -633,7 +709,7 @@
         <locationX>50</locationX>
         <locationY>1721</locationY>
         <connector>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+            <targetReference>Gather_Product_Queue_Members</targetReference>
         </connector>
         <inputAssignments>
             <field>Due_Date__c</field>
@@ -671,4 +747,83 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <description>Get emails of the Account Manager Queue</description>
+        <name>Gather_Account_Manager_Emails</name>
+        <label>Gather Account Manager Emails</label>
+        <locationX>578</locationX>
+        <locationY>1829</locationY>
+        <connector>
+            <targetReference>Did_We_Find_Queue_Emails</targetReference>
+        </connector>
+        <flowName>subflow_Send_Notification_to_Queue</flowName>
+        <inputAssignments>
+            <name>queueId</name>
+            <value>
+                <elementReference>Get_Account_Manager_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>queueMemberEmails</assignToReference>
+            <name>queueMemberEmails</name>
+        </outputAssignments>
+    </subflows>
+    <subflows>
+        <description>Get emails so that we can send a notification</description>
+        <name>Gather_Agent_Success_Queue_Members</name>
+        <label>Gather Agent Success Queue Members</label>
+        <locationX>314</locationX>
+        <locationY>1829</locationY>
+        <connector>
+            <targetReference>Did_We_Find_Queue_Emails</targetReference>
+        </connector>
+        <flowName>subflow_Send_Notification_to_Queue</flowName>
+        <inputAssignments>
+            <name>queueId</name>
+            <value>
+                <elementReference>Get_Agent_Success_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>queueMemberEmails</assignToReference>
+            <name>queueMemberEmails</name>
+        </outputAssignments>
+    </subflows>
+    <subflows>
+        <name>Gather_Product_Queue_Members</name>
+        <label>Gather Product Queue Members</label>
+        <locationX>50</locationX>
+        <locationY>1829</locationY>
+        <connector>
+            <targetReference>Did_We_Find_Queue_Emails</targetReference>
+        </connector>
+        <flowName>subflow_Send_Notification_to_Queue</flowName>
+        <inputAssignments>
+            <name>queueId</name>
+            <value>
+                <elementReference>Get_Product_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>queueMemberEmails</assignToReference>
+            <name>queueMemberEmails</name>
+        </outputAssignments>
+    </subflows>
+    <textTemplates>
+        <name>newRequestBody</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Details&lt;/strong&gt;: {!$Record.Request_Details__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>newRequestSubject</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Request #{!$Record.Name} has just been submitted</text>
+    </textTemplates>
+    <variables>
+        <name>queueMemberEmails</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
