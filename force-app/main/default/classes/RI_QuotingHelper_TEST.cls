@@ -303,7 +303,7 @@ private class RI_QuotingHelper_TEST {
         Object returnedObject;
 
         Test.startTest();
-        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('date', dateString);
+        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('date', dateString, 'datefield');
         Test.stopTest();
 
         System.assert(returnedObject instanceof Date);
@@ -316,7 +316,7 @@ private class RI_QuotingHelper_TEST {
         Object returnedObject;
 
         Test.startTest();
-        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('currency', answer);
+        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('currency', answer, 'currencyfield');
         Test.stopTest();
 
         System.assert(returnedObject instanceof Decimal);
@@ -329,7 +329,7 @@ private class RI_QuotingHelper_TEST {
         Object returnedObject;
 
         Test.startTest();
-        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('boolean', answer);
+        returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('boolean', answer, 'booleanfield');
         Test.stopTest();
 
         System.assert(returnedObject instanceof Boolean);
