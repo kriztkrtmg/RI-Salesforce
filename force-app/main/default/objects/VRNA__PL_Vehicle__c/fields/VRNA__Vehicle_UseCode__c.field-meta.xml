@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Vehicle_UseCode__c</fullName>
+    <deprecated>false</deprecated>
+    <description>The predominant use of the vehicle (e.g. P - Pleasure, B - Business, F - Farm).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The predominant use of the vehicle (e.g. P - Pleasure, B - Business, F - Farm).</inlineHelpText>
+    <label>Vehicle Usage</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>A - Artisan Contractor</fullName>
+                <default>false</default>
+                <label>A - Artisan Contractor</label>
+            </value>
+            <value>
+                <fullName>B - Business</fullName>
+                <default>false</default>
+                <label>B - Business</label>
+            </value>
+            <value>
+                <fullName>C - Commute</fullName>
+                <default>false</default>
+                <label>C - Commute</label>
+            </value>
+            <value>
+                <fullName>E - Driven To and From School</fullName>
+                <default>false</default>
+                <label>E - Driven To and From School</label>
+            </value>
+            <value>
+                <fullName>F - Farm</fullName>
+                <default>false</default>
+                <label>F - Farm</label>
+            </value>
+            <value>
+                <fullName>G - Government</fullName>
+                <default>false</default>
+                <label>G - Government</label>
+            </value>
+            <value>
+                <fullName>H - For Hire</fullName>
+                <default>false</default>
+                <label>H - For Hire</label>
+            </value>
+            <value>
+                <fullName>M - Clergy</fullName>
+                <default>false</default>
+                <label>M - Clergy</label>
+            </value>
+            <value>
+                <fullName>O - Other</fullName>
+                <default>false</default>
+                <label>O - Other</label>
+            </value>
+            <value>
+                <fullName>P - Pleasure</fullName>
+                <default>false</default>
+                <label>P - Pleasure</label>
+            </value>
+            <value>
+                <fullName>R - Car Pool</fullName>
+                <default>false</default>
+                <label>R - Car Pool</label>
+            </value>
+            <value>
+                <fullName>S - Show (Restricted Use)</fullName>
+                <default>false</default>
+                <label>S - Show (Restricted Use)</label>
+            </value>
+            <value>
+                <fullName>W - Driven To and From Work</fullName>
+                <default>false</default>
+                <label>W - Driven To and From Work</label>
+            </value>
+            <value>
+                <fullName>BUSINESS</fullName>
+                <default>false</default>
+                <label>Business</label>
+            </value>
+            <value>
+                <fullName>COMMUTE</fullName>
+                <default>false</default>
+                <label>Commute</label>
+            </value>
+            <value>
+                <fullName>PLEASURE</fullName>
+                <default>false</default>
+                <label>Pleasure</label>
+            </value>
+            <value>
+                <fullName>ARTISAN</fullName>
+                <default>false</default>
+                <label>Artisan</label>
+            </value>
+            <value>
+                <fullName>FARM</fullName>
+                <default>false</default>
+                <label>Farm</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

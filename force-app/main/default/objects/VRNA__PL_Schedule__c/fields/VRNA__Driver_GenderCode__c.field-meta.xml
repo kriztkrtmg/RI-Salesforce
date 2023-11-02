@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Driver_GenderCode__c</fullName>
+    <deprecated>false</deprecated>
+    <description>The gender of the driver.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The gender of the driver.</inlineHelpText>
+    <label>Sex</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>F</fullName>
+                <default>false</default>
+                <label>F</label>
+            </value>
+            <value>
+                <fullName>M</fullName>
+                <default>false</default>
+                <label>M</label>
+            </value>
+            <value>
+                <fullName>MALE</fullName>
+                <default>false</default>
+                <label>MALE</label>
+            </value>
+            <value>
+                <fullName>FEMALE</fullName>
+                <default>false</default>
+                <label>FEMALE</label>
+            </value>
+            <value>
+                <fullName>Transgender</fullName>
+                <default>false</default>
+                <label>Transgender</label>
+            </value>
+            <value>
+                <fullName>Non-binary/non-confirming</fullName>
+                <default>false</default>
+                <label>Non-binary/non-confirming</label>
+            </value>
+            <value>
+                <fullName>Not Collected / No Response</fullName>
+                <default>false</default>
+                <label>Not Collected / No Response</label>
+            </value>
+            <value>
+                <fullName>NOT_SPECIFIED</fullName>
+                <default>false</default>
+                <label>NOT_SPECIFIED</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

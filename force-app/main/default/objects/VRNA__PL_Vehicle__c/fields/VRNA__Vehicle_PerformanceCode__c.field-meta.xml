@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Vehicle_PerformanceCode__c</fullName>
+    <deprecated>false</deprecated>
+    <description>The performance level of the vehicle (i.e. B - Basic, H - High, I - Intermediate, P - Sport Premium, S - Sports car).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The performance level of the vehicle (i.e. B - Basic, H - High, I - Intermediate, P - Sport Premium, S - Sports car).</inlineHelpText>
+    <label>Performance Code</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>B - Basic</fullName>
+                <default>false</default>
+                <label>B - Basic</label>
+            </value>
+            <value>
+                <fullName>H - High</fullName>
+                <default>false</default>
+                <label>H - High</label>
+            </value>
+            <value>
+                <fullName>I - Intermediate</fullName>
+                <default>false</default>
+                <label>I - Intermediate</label>
+            </value>
+            <value>
+                <fullName>P - Sport Premium</fullName>
+                <default>false</default>
+                <label>P - Sport Premium</label>
+            </value>
+            <value>
+                <fullName>S - Sports Car</fullName>
+                <default>false</default>
+                <label>S - Sports Car</label>
+            </value>
+            <value>
+                <fullName>STANDARD</fullName>
+                <default>false</default>
+                <label>Standard</label>
+            </value>
+            <value>
+                <fullName>SPORTS</fullName>
+                <default>false</default>
+                <label>Sports</label>
+            </value>
+            <value>
+                <fullName>INTERMEDIATE</fullName>
+                <default>false</default>
+                <label>Intermediate</label>
+            </value>
+            <value>
+                <fullName>HIGH_PERFORMANCE</fullName>
+                <default>false</default>
+                <label>High Performance</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

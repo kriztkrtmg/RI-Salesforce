@@ -12,6 +12,10 @@ public without sharing class RI_QuotingHelper {
     public static final Id QUOTE_RECORD_TYPE_ID_PERSONAL = Schema.SObjectType.Quote
             .getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId();
 
+    private static final Map<String, String> VRNA_FIELD_TYPE_MAP = new Map<String, String> {
+        'VRNA__Vehicle_WeeksPerMonthCount__c' => 'integer'
+    };
+
 
     public static Quote createQuote(
         Quote_Request__c quoteRequest,
@@ -321,7 +325,7 @@ public without sharing class RI_QuotingHelper {
         return payloadValue;
     }
 
-    public static Object convertSalesforceFieldByType(String inputType, Object payloadValue){
+    public static Object convertSalesforceFieldByType(String inputType, Object payloadValue, String vrnaField){
         if (inputType.equalsIgnoreCase('date')) {
             Date dateAnswer = Date.valueOf(payloadValue.toString());
             payloadValue = dateAnswer;
@@ -330,6 +334,13 @@ public without sharing class RI_QuotingHelper {
             payloadValue = answer;
         } else {
             payloadValue = convertValueByType(inputType, payloadValue);
+        }
+        if(VRNA_FIELD_TYPE_MAP.containsKey(vrnaField)){
+            String fieldType = VRNA_FIELD_TYPE_MAP.get(vrnaField);
+            if(fieldType.equalsIgnoreCase('integer')){
+                Decimal answer = Decimal.valueOf(String.valueOf(payloadValue));
+                payloadValue = answer;
+            }
         }
         return payloadValue;
     }
@@ -353,7 +364,7 @@ public without sharing class RI_QuotingHelper {
                         if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             driver.put(
                                 question.sfObjectFieldSourceVrna,
-                                convertSalesforceFieldByType(question.inputType, question.answer)
+                                convertSalesforceFieldByType(question.inputType, question.answer, question.sfObjectFieldSourceVrna)
                             );
                         }
                     }
@@ -382,7 +393,7 @@ public without sharing class RI_QuotingHelper {
                         if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             driver.put(
                                 question.sfObjectFieldSourceVrna,
-                                convertSalesforceFieldByType(question.inputType, question.answer)
+                                convertSalesforceFieldByType(question.inputType, question.answer, question.sfObjectFieldSourceVrna)
                             );
                         }
                     }
@@ -430,7 +441,7 @@ public without sharing class RI_QuotingHelper {
                         if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             vehicle.put(
                                 question.sfObjectFieldSourceVrna,
-                                convertSalesforceFieldByType(question.inputType, question.answer)
+                                convertSalesforceFieldByType(question.inputType, question.answer, question.sfObjectFieldSourceVrna)
                             );
                         }
                     }
@@ -459,7 +470,7 @@ public without sharing class RI_QuotingHelper {
                         if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             vehicle.put(
                                 question.sfObjectFieldSourceVrna,
-                                convertSalesforceFieldByType(question.inputType, question.answer)
+                                convertSalesforceFieldByType(question.inputType, question.answer, question.sfObjectFieldSourceVrna)
                             );
                         }
                     }
