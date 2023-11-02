@@ -4,7 +4,9 @@ public without sharing class RI_QuoteFieldDefinitionHelper {
         List<Quote_Field_Definition__mdt> fieldDefinitions = RI_QuoteFieldDefinitionSelector.getDefinitionsByCategory(lobType, categoryType);
         List<String> sfFields = new List<String>();
         for(Quote_Field_Definition__mdt fieldDefinition : fieldDefinitions) {
-            sfFields.add(fieldDefinition.SF_Field__c);
+            if(fieldDefinition.VRNA_Field__c != null){
+                sfFields.add(fieldDefinition.VRNA_Field__c);
+            }
         }
         return sfFields;
     }

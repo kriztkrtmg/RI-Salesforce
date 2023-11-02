@@ -336,22 +336,23 @@ public without sharing class RI_QuotingHelper {
 
     public static void saveDriversForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries){
         try {
-            List<Driver__c> driversToUpsert = new List<Driver__c>();
+            List<VRNA__PL_Schedule__c> driversToUpsert = new List<VRNA__PL_Schedule__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+            Id policyId = quoteRequest.Policy__c;
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
-            List<Driver__c> driversOnAccount = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
+            List<VRNA__PL_Schedule__c> driversOnAccount = RI_PLDriverSelector.getDriversForPolicy(sfFields, policyId);
 
             if (driversOnAccount.isEmpty()) {
                 // Loop through the answeredQuestions
                 for (String entryNickname : formEntries.keySet()) {
-                    Driver__c driver = new Driver__c();
-                    driver.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
+                    VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c();
+                    driver.VRNA__Policy__c = quoteRequest.Policy__c;
                     List<RI_QuestionWrapper> answeredQuestions = formEntries.get(entryNickname);
                     for (RI_QuestionWrapper question : answeredQuestions) {
-                        if (String.isNotBlank(question.sfObjectFieldSource) && question.answer != null) {
+                        if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             driver.put(
-                                question.sfObjectFieldSource,
+                                question.sfObjectFieldSourceVrna,
                                 convertSalesforceFieldByType(question.inputType, question.answer)
                             );
                         }
@@ -360,27 +361,27 @@ public without sharing class RI_QuotingHelper {
                     driversToUpsert.add(driver);
                 }
             } else {
-                Map<String, Driver__c> driversByUniqueKey = new Map<String, Driver__c>();
-                for (Driver__c driverOnAccount : driversOnAccount) {
+                Map<String, VRNA__PL_Schedule__c> driversByUniqueKey = new Map<String, VRNA__PL_Schedule__c>();
+                for (VRNA__PL_Schedule__c driverOnAccount : driversOnAccount) {
                     if (String.isNotBlank(driverOnAccount.Unique_Key__c)) {
                         driversByUniqueKey.put(driverOnAccount.Unique_Key__c, driverOnAccount);
                     }
                 }
 
                 for (String entryNickname : formEntries.keySet()) {
-                    Driver__c driver;
+                    VRNA__PL_Schedule__c driver;
                     if (driversByUniqueKey.containsKey(entryNickname)) {
                         driver = driversByUniqueKey.get(entryNickname);
                     } else {
-                        driver = new Driver__c();
-                        driver.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
+                        driver = new VRNA__PL_Schedule__c();
+                        driver.VRNA__Policy__c = quoteRequest.Policy__c;
                     }
                     // Now populate the fields on the Driver record
                     List<RI_QuestionWrapper> answeredQuestions = formEntries.get(entryNickname);
                     for (RI_QuestionWrapper question : answeredQuestions) {
-                        if (String.isNotBlank(question.sfObjectFieldSource) && question.answer != null) {
+                        if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             driver.put(
-                                question.sfObjectFieldSource,
+                                question.sfObjectFieldSourceVrna,
                                 convertSalesforceFieldByType(question.inputType, question.answer)
                             );
                         }
@@ -396,7 +397,7 @@ public without sharing class RI_QuotingHelper {
 
             // Now update the Quote Request with Driver Ids
             List<String> driverIds = new List<String>();
-            for (Driver__c upsertedDriver : driversToUpsert) {
+            for (VRNA__PL_Schedule__c upsertedDriver : driversToUpsert) {
                 driverIds.add(upsertedDriver.Id);
             }
             Set<String> uniqueDriverIds = new Set<String>(driverIds);
@@ -412,21 +413,23 @@ public without sharing class RI_QuotingHelper {
 
     public static void saveVehiclesForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries){
         try {
-            List<Vehicle__c> vehiclesToUpsert = new List<Vehicle__c>();
+            List<VRNA__PL_Vehicle__c> vehiclesToUpsert = new List<VRNA__PL_Vehicle__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+            Id policyId = quoteRequest.Policy__c;
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
-            List<Vehicle__c> vehiclesOnAccount = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
+            //List<Vehicle__c> vehiclesOnAccount = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
+            List<VRNA__PL_Vehicle__c> vehiclesOnAccount = RI_PLVehicleSelector.getVehiclesForPolicy(sfFields, policyId);
             if (vehiclesOnAccount.isEmpty()) {
                 // Loop through the formQuestions off of the answeredQuestions
                 for (String entryNickname : formEntries.keySet()) {
-                    Vehicle__c vehicle = new Vehicle__c();
-                    vehicle.Account__c = accountId;
+                    VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c();
+                    vehicle.VRNA__Policy__c = policyId;
                     List<RI_QuestionWrapper> answeredQuestions = formEntries.get(entryNickname);
                     for (RI_QuestionWrapper question : answeredQuestions) {
-                        if (String.isNotBlank(question.sfObjectFieldSource) && question.answer != null) {
+                        if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             vehicle.put(
-                                question.sfObjectFieldSource,
+                                question.sfObjectFieldSourceVrna,
                                 convertSalesforceFieldByType(question.inputType, question.answer)
                             );
                         }
@@ -435,27 +438,27 @@ public without sharing class RI_QuotingHelper {
                 }
             } else {
                 // Loop through and check nickname as the unique key
-                Map<String, Vehicle__c> vehiclesByUniqueKey = new Map<String, Vehicle__c>();
-                for (Vehicle__c vehicleOnAccount : vehiclesOnAccount) {
+                Map<String, VRNA__PL_Vehicle__c> vehiclesByUniqueKey = new Map<String, VRNA__PL_Vehicle__c>();
+                for (VRNA__PL_Vehicle__c vehicleOnAccount : vehiclesOnAccount) {
                     if (String.isNotBlank(vehicleOnAccount.Unique_Key__c)) {
                         vehiclesByUniqueKey.put(vehicleOnAccount.Unique_Key__c, vehicleOnAccount);
                     }
                 }
 
                 for (String entryNickname : formEntries.keySet()) {
-                    Vehicle__c vehicle;
+                    VRNA__PL_Vehicle__c vehicle;
                     if (vehiclesByUniqueKey.containsKey(entryNickname)) {
                         // Use existing vehicle if nickname matches Unique Key
                         vehicle = vehiclesByUniqueKey.get(entryNickname);
                     } else {
-                        vehicle = new Vehicle__c();
-                        vehicle.Account__c = accountId;
+                        vehicle = new VRNA__PL_Vehicle__c();
+                        vehicle.VRNA__Policy__c = policyId;
                     }
                     List<RI_QuestionWrapper> answeredQuestions = formEntries.get(entryNickname);
                     for (RI_QuestionWrapper question : answeredQuestions) {
-                        if (String.isNotBlank(question.sfObjectFieldSource) && question.answer != null) {
+                        if (String.isNotBlank(question.sfObjectFieldSourceVrna) && question.answer != null) {
                             vehicle.put(
-                                question.sfObjectFieldSource,
+                                question.sfObjectFieldSourceVrna,
                                 convertSalesforceFieldByType(question.inputType, question.answer)
                             );
                         }
@@ -475,7 +478,7 @@ public without sharing class RI_QuotingHelper {
 
             // Now update the Quote Request with Vehicle Ids
             List<String> vehicleIds = new List<String>();
-            for (Vehicle__c upsertedVehicle : vehiclesToUpsert) {
+            for (VRNA__PL_Vehicle__c upsertedVehicle : vehiclesToUpsert) {
                 vehicleIds.add(upsertedVehicle.Id);
             }
             Set<String> uniqueVehicleIds = new Set<String>(vehicleIds);
@@ -510,12 +513,12 @@ public without sharing class RI_QuotingHelper {
         return null;
     }
     
-    private static void populateDriverName(Driver__c driver){
-        String nameString = driver.First_Name__c + ' ' + driver.Last_Name__c;
+    private static void populateDriverName(VRNA__PL_Schedule__c driver){
+        String nameString = driver.VRNA__Driver_GivenName__c + ' ' + driver.VRNA__Driver_Surname__c;
         if (nameString.length() <= 80) {
-            driver.Name = nameString;
+            driver.Driver_FullName__c = nameString;
         } else {
-            driver.Name = nameString.substring(0, 80);
+            driver.Driver_FullName__c = nameString.substring(0, 80);
         }
     }
 }
