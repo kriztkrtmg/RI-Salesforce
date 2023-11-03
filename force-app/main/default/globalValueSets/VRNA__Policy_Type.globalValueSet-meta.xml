@@ -745,6 +745,16 @@
         <default>false</default>
         <label>Renters</label>
     </customValue>
+     <customValue>
+        <fullName>Condo</fullName>
+        <default>false</default>
+        <label>Condo</label>
+    </customValue>
+    <customValue>
+        <fullName>Pet</fullName>
+        <default>false</default>
+        <label>Pet</label>
+    </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

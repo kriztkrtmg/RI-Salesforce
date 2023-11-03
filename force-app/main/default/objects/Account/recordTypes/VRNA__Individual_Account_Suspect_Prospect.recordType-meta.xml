@@ -1096,10 +1096,18 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Renters</fullName>
             <default>false</default>
         </values>
-</picklistValues>
+    </picklistValues>
     <picklistValues>
         <picklist>VRNA__UpsellOpportunity__c</picklist>
         <values>

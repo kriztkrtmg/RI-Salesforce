@@ -60,7 +60,7 @@ global with sharing class RI_LeadRestApi {
         );
 
         try {
-            Account account = requestWrapper.updateAccount();
+            Account account = requestWrapper.patchAccount();
            	
             RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
             resp.setMessage('Account Updated');
