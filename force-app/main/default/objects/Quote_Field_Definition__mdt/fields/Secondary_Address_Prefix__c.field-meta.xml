@@ -35,11 +35,12 @@
                 <default>false</default>
                 <label>Property</label>
             </value>
-            <value>
+            <!-- Commenting it out for now, uncomment after QA org is refreshed -->
+            <!-- <value>
                 <fullName>Shipping</fullName>
                 <default>false</default>
                 <label>Shipping</label>
-            </value>
+            </value> -->
         </valueSetDefinition>
     </valueSet>
 </CustomField>

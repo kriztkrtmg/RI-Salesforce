@@ -40,7 +40,9 @@
     </values>
     <values>
         <field>Secondary_Address_Prefix__c</field>
-        <value xsi:type="xsd:string">Shipping</value>
+        <!-- uncomment Shipping after QA org is refreshed -->
+        <!-- <value xsi:type="xsd:string">Shipping</value> -->
+        <value xsi:type="xsd:string">None</value>
     </values>
     <values>
         <field>Secondary_SF_Field__c</field>
