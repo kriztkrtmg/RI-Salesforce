@@ -96,12 +96,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>MiddleName</field>
-            <value>
-                <elementReference>$Record.VRNA__Middle_Name__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>MobilePhone</field>
             <value>
                 <elementReference>$Record.Phone</elementReference>

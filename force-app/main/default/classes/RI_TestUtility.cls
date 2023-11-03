@@ -10,10 +10,6 @@ public class RI_TestUtility {
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
     @TestVisible
-    static final Id PROVIDER_RECORD_TYPE_ID_CARRIER = 
-        Schema.SObjectType.Provider__c.getRecordTypeInfosByDeveloperName().get('Carrier').getRecordTypeId();
-
-    @TestVisible
 	static User createAdminUser () {
  		List<Profile> adminProfiles = [
             SELECT Id
@@ -163,20 +159,6 @@ public class RI_TestUtility {
 	 static Id getFakeId(Schema.SObjectType sObjectType){
 		String result = String.valueOf(counter++);
 		return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12-result.length()) + result;
-	}
-
-    @TestVisible
-	 static Provider__c createProvider(String carrierCode) {
-		Provider__c provider = new Provider__c();
-		provider.External_ID__c = carrierCode;
-		provider.Name = 'Encompass';
-		provider.Active__c = true;
-		provider.Epic_Issuing_Company_Code__c = 'ENC1'; 
-		provider.Quoting_Active__c = true;
-		provider.Website__c = 'https://encompass.com';
-		provider.Logo__c = 'https://logourl.com';
-		provider.RecordTypeId = PROVIDER_RECORD_TYPE_ID_CARRIER;
-		return provider;
 	}
 
     @TestVisible

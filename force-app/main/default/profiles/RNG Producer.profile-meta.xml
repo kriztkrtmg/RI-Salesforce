@@ -1637,11 +1637,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Quoting_Credential__c.Provider__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Policy__c.Approval_Status__c</field>
         <readable>false</readable>
     </fieldPermissions>

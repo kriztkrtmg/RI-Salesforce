@@ -13,12 +13,11 @@ public without sharing class RI_QuotingHelper {
             .getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId();
 
 
-    public static Quote createQuote(
+    public static Quote__c createQuote(
         Quote_Request__c quoteRequest,
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse
     ) {
-        Quote carrierQuote = new Quote();
-        carrierQuote.RecordTypeId = QUOTE_RECORD_TYPE_ID_PERSONAL;
+        Quote__c carrierQuote = new Quote__c();
         carrierQuote.Quote_Request__c = quoteRequest.Id;
         carrierQuote.Policy__c = quoteRequest.Policy__c;
         

@@ -377,21 +377,10 @@ public without sharing class RI_QuotingController {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
 
-            Map<String, Provider__c> providersByCarrierCodes = RI_ProviderHelper.getProvidersByCarrierCodes(selectedCarriers);
             Product2 product = [
                 SELECT Id,
                     ProductCode
                 FROM Product2
-                WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
-                LIMIT 1
-            ];
-
-            PricebookEntry pricebookEntry = [
-                SELECT Id,
-                    Pricebook2Id,
-                    ProductCode,
-                    Product2Id
-                FROM PricebookEntry
                 WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
                 LIMIT 1
             ];
@@ -402,29 +391,22 @@ public without sharing class RI_QuotingController {
                     List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
                 );
 
-            List<Quote> quotesToInsert = new List<Quote>();
-            Map<Id, QuoteLineItem> quoteLineItemsByProviderId = new Map<Id, QuoteLineItem>();
-            List<QuoteLineItem> quoteLineItemsToInsert = new List<QuoteLineItem>();
+            List<Quote__c> quotesToInsert = new List<Quote__c>();
+            Map<String, Quote_Line_Item__c> quoteLineItemsByProviderId = new Map<String, Quote_Line_Item__c>();
+            List<Quote_Line_Item__c> quoteLineItemsToInsert = new List<Quote_Line_Item__c>();
             for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
                 if (
-                    quoteResultResponse.carrierCode != null &&
-                    providersByCarrierCodes.containsKey(quoteResultResponse.carrierCode)
+                    quoteResultResponse.carrierCode != null
                 ) {
-                    Quote carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
-                    carrierQuote.Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
-                    carrierQuote.Pricebook2Id = pricebookEntry.Pricebook2Id;
+                    Quote__c carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
+                    carrierQuote.Carrier_Code__c = quoteResultResponse.carrierCode;
                     quotesToInsert.add(carrierQuote);
 
-                    QuoteLineItem quoteLineItem = new QuoteLineItem();
-                    quoteLineItem.Quoting_Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
-                    quoteLineItem.Product2Id = product.Id;
+                    Quote_Line_Item__c quoteLineItem = new Quote_Line_Item__c();
+                    quoteLineItem.Product__c = product.Id;
                     quoteLineItem.Quoting_with__c = RI_QuotingHelper.CARRIER;
-                    quoteLineItem.QuoteId = carrierQuote.Id;
-                    quoteLineItem.PricebookEntryId = pricebookEntry.Id;
-                    quoteLineItem.Quantity = 1.0;
-                    quoteLineItem.UnitPrice = 1.0;
-                    quoteLineItemsByProviderId.put(
-                        providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id,
+                    quoteLineItem.Quote__c = carrierQuote.Id;
+                    quoteLineItemsByProviderId.put(quoteResultResponse.carrierCode,
                         quoteLineItem
                     );
                 }
@@ -433,10 +415,10 @@ public without sharing class RI_QuotingController {
             if (!quotesToInsert.isEmpty()) {
                 insert quotesToInsert;
 
-                for (Quote quote : quotesToInsert) {
-                    if (quoteLineItemsByProviderId.containsKey(quote.Provider__c)) {
-                        quoteLineItemsByProviderId.get(quote.Provider__c).QuoteId = quote.Id;
-                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Provider__c));
+                for (Quote__c quote : quotesToInsert) {
+                    if (quoteLineItemsByProviderId.containsKey(quote.Carrier_Code__c)) {
+                        quoteLineItemsByProviderId.get(quote.Carrier_Code__c).Quote__c = quote.Id;
+                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Carrier_Code__c));
                     }
                 }
             }

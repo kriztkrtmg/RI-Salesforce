@@ -4,6 +4,7 @@ public with sharing class RI_PLDriverSelector {
     static List<VRNA__PL_Schedule__c> mockedData;
     static Set<String> fieldList = new Set<String>{
         'Id',
+        'Unique_Key__c',
         'Driver_FullName__c',
         'VRNA__Driver_LicensedDate__c',
         'VRNA__Driver_BirthDate__c',
