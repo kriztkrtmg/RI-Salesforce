@@ -28,7 +28,7 @@
             <default>false</default>
         </values>
     </picklistValues>
-    <picklistValues>
+<picklistValues>
         <picklist>AcctSeed__Accounting_Type__c</picklist>
         <values>
             <fullName>Customer and Vendor</fullName>
@@ -315,7 +315,7 @@
             <default>true</default>
         </values>
     </picklistValues>
-    <picklistValues>
+<picklistValues>
         <picklist>VRAS__Payment_Preference__c</picklist>
         <values>
             <fullName>ACH</fullName>
@@ -1095,7 +1095,11 @@
             <fullName>Yacht</fullName>
             <default>false</default>
         </values>
-    </picklistValues>
+        <values>
+            <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+</picklistValues>
     <picklistValues>
         <picklist>VRNA__UpsellOpportunity__c</picklist>
         <values>
