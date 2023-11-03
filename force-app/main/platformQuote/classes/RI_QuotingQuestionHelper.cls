@@ -286,12 +286,12 @@ public without sharing class RI_QuotingQuestionHelper {
             Id tempAssetId = Id.valueOf(assetId);
             Schema.SObjectType idType = tempAssetId.getSobjectType();
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
-            if(idType == VEHICLE_OBJECT_TYPE){
+            if(idType == PL_VEHICLE_OBJECT_TYPE){
                 List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
-                asset = RI_VehicleSelector.getVehicleById(sfFields, assetId)[0];
-            }else if(idType == DRIVER_OBJECT_TYPE){
+                asset = RI_PLVehicleSelector.getVehicleById(sfFields, assetId)[0];
+            }else if(idType == PL_SCHEDULE_OBJECT_TYPE){
                 List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
-                asset = RI_DriverSelector.getDriverById(sfFields, assetId)[0];
+                asset = RI_PLDriverSelector.getDriverById(sfFields, assetId)[0];
             }
             return asset;        
         }
