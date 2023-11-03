@@ -740,6 +740,11 @@
         <default>false</default>
         <label>Tail Coverage</label>
     </customValue>
+    <customValue>
+        <fullName>Renters</fullName>
+        <default>false</default>
+        <label>Renters</label>
+    </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

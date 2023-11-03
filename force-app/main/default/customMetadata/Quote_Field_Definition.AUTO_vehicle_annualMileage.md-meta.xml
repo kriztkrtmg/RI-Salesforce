@@ -51,6 +51,10 @@
         <value xsi:nil="true"/>
     </values>
     <values>
+        <field>VRNA_Field__c</field>
+        <value xsi:type="xsd:string">VRNA__Vehicle_AnnualMileCount__c</value>
+    </values>
+    <values>
         <field>acordPath__c</field>
         <value xsi:nil="true"/>
     </values>

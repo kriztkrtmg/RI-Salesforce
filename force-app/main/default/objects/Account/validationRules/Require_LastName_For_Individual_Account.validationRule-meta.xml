@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_LastName_For_Individual_Account</fullName>
+    <active>true</active>
+    <description>This validation rule required a last name for individual prospect/suspect account.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;Individual_Account_Suspect_Prospect&quot;,
+  ISBLANK(VRNA__Last_Name__c)
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Last_Name__c</errorDisplayField>
+    <errorMessage>You must include a Last Name to save this Individual Customer Account.</errorMessage>
+</ValidationRule>

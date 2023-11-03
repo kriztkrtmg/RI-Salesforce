@@ -18,12 +18,21 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Create_Contact_Record</targetReference>
+                <targetReference>Get_Contact_Record_Type</targetReference>
             </connector>
             <label>If Individual Account</label>
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>GetLastName</name>
+        <dataType>String</dataType>
+        <expression>IF(
+  ISBLANK({!$Record.VRNA__Last_Name__c}),
+  {!$Record.Name},
+  {!$Record.VRNA__Last_Name__c} 
+)</expression>
+    </formulas>
     <interviewLabel>Account - Create Contact for Individual Account {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Account - Create Contact for Individual Account</label>
     <processMetadataValues>
@@ -49,7 +58,7 @@
         <name>Create_Contact_Record</name>
         <label>Create Contact Record</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <inputAssignments>
             <field>AccountId</field>
             <value>
@@ -83,13 +92,7 @@
         <inputAssignments>
             <field>LastName</field>
             <value>
-                <elementReference>$Record.VRNA__Last_Name__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>MiddleName</field>
-            <value>
-                <elementReference>$Record.VRNA__Middle_Name__c</elementReference>
+                <elementReference>GetLastName</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -98,9 +101,36 @@
                 <elementReference>$Record.Phone</elementReference>
             </value>
         </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Contact_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
         <object>Contact</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
+    <recordLookups>
+        <name>Get_Contact_Record_Type</name>
+        <label>Get Contact Record Type</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Contact_Record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Individual</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_Record_Type</name>
         <label>Get Record Type</label>

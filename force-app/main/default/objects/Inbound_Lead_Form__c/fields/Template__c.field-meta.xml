@@ -74,6 +74,11 @@
                 <default>false</default>
                 <label>Commercial Intake Form</label>
             </value>
+            <value>
+                <fullName>Property</fullName>
+                <default>false</default>
+                <label>Property</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Personal</controllingFieldValue>
@@ -122,6 +127,10 @@
         <valueSettings>
             <controllingFieldValue>Commercial</controllingFieldValue>
             <valueName>COMMERCIAL_INTAKE_FORM</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Commercial</controllingFieldValue>
+            <valueName>Property</valueName>
         </valueSettings>
     </valueSet>
     <visibleLines>10</visibleLines>

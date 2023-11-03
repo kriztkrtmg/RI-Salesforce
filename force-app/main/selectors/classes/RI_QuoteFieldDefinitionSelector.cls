@@ -22,7 +22,8 @@ public without sharing class RI_QuoteFieldDefinitionSelector {
         'Question_Order__c',
         'Field_Type__c',
         'Address_Prefix__c',
-        'Secondary_Address_Prefix__c'
+        'Secondary_Address_Prefix__c',
+        'VRNA_Field__c'
     };
 
     public static void setFieldList(List<String> newFieldList){
