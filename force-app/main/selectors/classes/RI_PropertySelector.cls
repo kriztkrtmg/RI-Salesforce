@@ -11,7 +11,8 @@ public with sharing class RI_PropertySelector {
         'Property_City__c',
         'Property_County__c',
         'Latitude_Longitude__c',
-        'Account__c'
+        'Account__c',
+        'CreatedDate'
     };
     public static void setFieldList(List<String> newFieldList){
         fieldList = newFieldList;
