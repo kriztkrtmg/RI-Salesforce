@@ -4,6 +4,7 @@ public with sharing class RI_PLVehicleSelector {
     static List<VRNA__PL_Vehicle__c> mockedData;
     static Set<String> fieldList = new Set<String>{
         'Id',
+        'Unique_Key__c',
         'VRNA__Vehicle_AnnualMileCount__c',
         'VRNA__Vehicle_ManufacturersName__c',
         'VRNA__Vehicle_ModelName__c',
@@ -13,8 +14,7 @@ public with sharing class RI_PLVehicleSelector {
         'VRNA__Vehicle_PerformanceCode__c',
         'VRNA__Vehicle_UseCode__c',
         'VRNA__Vehicle_VINIdentifier__c',
-        'VRNA__Vehicle_ModelYear__c',
-        'Unique_Key__c'
+        'VRNA__Vehicle_ModelYear__c'
     };
 
     public static List<VRNA__PL_Vehicle__c> getVehicleById(List<String> sfFields, Id vehicleId){
