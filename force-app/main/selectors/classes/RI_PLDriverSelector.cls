@@ -4,7 +4,6 @@ public with sharing class RI_PLDriverSelector {
     static List<VRNA__PL_Schedule__c> mockedData;
     static Set<String> fieldList = new Set<String>{
         'Id',
-        'Unique_Key__c',
         'Driver_FullName__c',
         'VRNA__Driver_LicensedDate__c',
         'VRNA__Driver_BirthDate__c',
@@ -23,6 +22,15 @@ public with sharing class RI_PLDriverSelector {
 
     public static void setFieldList(Set<String> newFieldList){
         fieldList = newFieldList;
+    }
+
+    public static List<VRNA__PL_Schedule__c> getDriverById(List<String> sfFields, Id driverId){
+        if(sfFields != null && !sfFields.isEmpty()) {
+            fieldList.addAll(sfFields);
+        }
+        String query = 'SELECT ' + String.join((Iterable<String>)fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
+        query += ' WHERE Id = \'' + driverId + '\'';
+        return queryData(query);
     }
 
     public static List<VRNA__PL_Schedule__c> getDriversForPolicy(List<String> sfFields, Id policyId){
