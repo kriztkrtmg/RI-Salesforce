@@ -14,13 +14,9 @@ public without sharing class RI_QuotingPicklistController {
          * If it’s Home and there is no property, default to the mailing address but then they can still add a different address to quote with 
          *  -Eric
          */
-        VRNA__Policy__c policy = [SELECT Id, Primary_Contact__r.MailingStreet,
-                                  VRNA__Account__c,
-                                  Primary_Contact__r.MailingStateCode,
-                                  Primary_Contact__r.MailingPostalCode,
-                                  Primary_Contact__r.MailingCity,
-                                  Primary_Contact__r.MailingCountryCode,
-                                  Primary_Contact__r.Mailing_County__c
+        
+        VRNA__Policy__c policy = [SELECT Id,
+                                  VRNA__Account__c
                                   FROM VRNA__Policy__c WHERE Id =: policyId];
 
         //Default to the property object if it exists else use mailing address
@@ -35,9 +31,17 @@ public without sharing class RI_QuotingPicklistController {
                 return addressesForAccount;
             }
         }
-       
+       // using Shipping address for now and making use of the Mailing County__c field
+       // need to confirm which address to use and make it visible in the page layout.
+        Account associatedAccount = [SELECT Id,
+                                     ShippingStreet,
+                                     ShippingCity,
+                                     ShippingStateCode,
+                                     ShippingPostalCode, 
+                                     ShippingCountryCode,
+                                     Mailing_County__c FROM Account WHERE Id=:policy.VRNA__Account__c];
         //Our default case for home and auto
-        return new List<Map<String, String>>{
+        /*return new List<Map<String, String>>{
             new Map<String, String>{
                 'street' => policy.Primary_Contact__r.MailingStreet,
                 'city'   => policy.Primary_Contact__r.MailingCity,
@@ -45,6 +49,17 @@ public without sharing class RI_QuotingPicklistController {
                 'postalCode' => policy.Primary_Contact__r.MailingPostalCode,
                 'country' => policy.Primary_Contact__r.MailingCountryCode,
                 'county' => policy.Primary_Contact__r.Mailing_County__c
+            }
+        };*/
+            
+            return new List<Map<String, String>>{
+            new Map<String, String>{
+                'street' => associatedAccount.ShippingStreet,
+                'city'   => associatedAccount.ShippingCity,
+                'stateCode' => associatedAccount.ShippingStateCode,
+                'postalCode' => associatedAccount.ShippingPostalCode,
+                'country' => associatedAccount.ShippingCountryCode,
+                'county' => associatedAccount.Mailing_County__c
             }
         };
     }
@@ -85,7 +100,10 @@ public without sharing class RI_QuotingPicklistController {
         public static Map<String,List<RI_CarrierWrapper>> getCarriersForOpportunityAndLOB(String lobType, Id quoteRequestId) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         //extract state code based on the LOB
-        String stateCode = quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode;
+        //String stateCode = quoteRequest.Policy__r.Primary_Contact__r.MailingStateCode;
+        Account associatedAccount = [SELECT Id,
+                                     ShippingStateCode FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
+        String stateCode = associatedAccount.ShippingStateCode;
         if(quoteRequest.Line_of_Business_Type__c.equalsIgnorecase('HOME') && quoteRequest.Property__c != null){
             stateCode = quoteRequest.Property__r.Property_State__c;
         }

@@ -294,6 +294,23 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Request_Subtype__c</fieldItem>
+                <identifier>RecordRequest_Subtype_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Request_Details__c</fieldItem>
@@ -315,6 +332,68 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-4d4857a7-a56f-4d5f-a0ef-9a2e4a0d7e9a</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Resident_State__c</fieldItem>
+                <identifier>RecordResident_State_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.State_Applied_For__c</fieldItem>
+                <identifier>RecordState_Applied_For_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-084c7fcb-00b9-4ce9-b0bf-82a93392287f</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent_Name__c</fieldItem>
+                <identifier>RecordAgent_Name_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-cb7978db-4a12-4b9b-bb57-18c69ad307c0</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-084c7fcb-00b9-4ce9-b0bf-82a93392287f</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column9</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-cb7978db-4a12-4b9b-bb57-18c69ad307c0</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column10</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-1767d62c-3072-4ffb-8ee0-a698c8b9e9f5</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -518,6 +597,31 @@
                     <criteria>
                         <leftValue>{!Record.Subject__c}</leftValue>
                         <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-1767d62c-3072-4ffb-8ee0-a698c8b9e9f5</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Carrier Appointment Request</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection6</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

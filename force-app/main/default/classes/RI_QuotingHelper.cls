@@ -13,15 +13,17 @@ public without sharing class RI_QuotingHelper {
             .getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId();
 
 
-    public static Quote createQuote(
+    public static Quote__c createQuote(
         Quote_Request__c quoteRequest,
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse
     ) {
-        Quote carrierQuote = new Quote();
-        carrierQuote.RecordTypeId = QUOTE_RECORD_TYPE_ID_PERSONAL;
+        Quote__c carrierQuote = new Quote__c();
         carrierQuote.Quote_Request__c = quoteRequest.Id;
         carrierQuote.Policy__c = quoteRequest.Policy__c;
-        carrierQuote.ContactId = quoteRequest.Policy__r.Primary_Contact__r.Id;
+        
+        //commenting out see discription #VRNA-180
+        //carrierQuote.ContactId = quoteRequest.Policy__r.Primary_Contact__r.Id;
+        
         carrierQuote.Name = quoteRequest.Policy__r.Name + quoteResultResponse.carrierName;
         carrierQuote.Quoting_with__c = CARRIER;
         carrierQuote.Transaction_Id__c = quoteResultResponse.transactionId;
@@ -494,12 +496,15 @@ public without sharing class RI_QuotingHelper {
 
     static String getObjectIdForType(String objType, Quote_Request__c qr){
         switch on objType.toUppercase() {
+            //commenting out see discription #VRNA-180
+            //@Question: What happens here now?
+            //Do we directly get the Account and Contact Id from the Policy__r
             when 'ACCOUNT' {
-                return qr.Policy__r.Primary_Contact__r.AccountId;
+                return qr.Policy__r.VRNA__Account__c;
             }
-            when 'CONTACT' {
-                return qr.Policy__r.Primary_Contact__c;
-            }
+            //when 'CONTACT' {
+            //    return qr.Policy__r.Primary_Contact__c;
+            //}
             when 'POLICY__C' {
                 return qr.Policy__c;
             }

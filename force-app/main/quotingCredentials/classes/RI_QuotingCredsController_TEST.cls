@@ -23,7 +23,6 @@ public with sharing class RI_QuotingCredsController_TEST {
         Product2 productA;
         Product2 productB;
         List<Product2> productList;
-        Provider__c provider;
 
         User adminUser = new User(
             Username = 'admin@renegadeinsurance.com',
@@ -60,10 +59,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             productB.Id = null;
             productList.add(productB);
             insert productList;
-
-            provider = RI_TestUtility.createProvider('ENCOMPASS');
-            provider.Id = null;
-            insert provider;
         }
 
         HttpResponse httpResponseforhome = new HttpResponse();
@@ -79,7 +74,7 @@ public with sharing class RI_QuotingCredsController_TEST {
         mock.addResponse(httpResponseforauto);
 
         Map<String, String> payloadMap = new Map<String, String>();
-        payloadMap.put('providerId', provider.Id);
+        payloadMap.put('providerId', 'LEMONADE');
         payloadMap.put('username', 'user@renegadetest.com');
         payloadMap.put('password', 'thisismypassword123');
         payloadMap.put('agentProducerCode', 'Code-A');
@@ -168,8 +163,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             MobilePhone = '3035555555'
         );
         insert adminUser;
-        
-        Provider__c provider;
         System.runAs(adminUser) {
             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
             settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
@@ -182,10 +175,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             );
             product.Id = null;
             insert product;
-
-            provider = RI_TestUtility.createProvider('LEMONADE');
-            provider.Id = null;
-            insert provider;
         }
         HttpResponse httpResponsecurrentcreds = new HttpResponse();
         httpResponsecurrentcreds.setStatusCode(200);
@@ -250,8 +239,6 @@ public with sharing class RI_QuotingCredsController_TEST {
         );
         insert adminUser;
         
-        Provider__c provider;
-        
         System.runAs(adminUser) {
             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
             settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
@@ -264,10 +251,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             );
             product.Id = null;
             insert product;
-
-            provider = RI_TestUtility.createProvider('ENCOMPASS');
-            provider.Id = null;
-            insert provider;
         }
 
         List<RI_QuotingCredsResponse> credsResponse;
@@ -308,8 +291,7 @@ public with sharing class RI_QuotingCredsController_TEST {
             MobilePhone = '3035555555'
         );
         insert adminUser;
-
-        Provider__c provider;
+        
         System.runAs(adminUser) {
             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
             settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
@@ -322,10 +304,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             );
             product.Id = null;
             insert product;
-
-            provider = RI_TestUtility.createProvider('LEMONADE');
-            provider.Id = null;
-            insert provider;
         }
         
         HttpResponse httpResponsecurrentcreds = new HttpResponse();
@@ -399,10 +377,6 @@ public with sharing class RI_QuotingCredsController_TEST {
             );
             product.Id = null;
             insert product;
-
-            Provider__c provider = RI_TestUtility.createProvider('ENCOMPASS');
-            provider.Id = null;
-            insert provider;
         }
         HttpResponse httpResponse = new HttpResponse();
         httpResponse.setStatusCode(200);

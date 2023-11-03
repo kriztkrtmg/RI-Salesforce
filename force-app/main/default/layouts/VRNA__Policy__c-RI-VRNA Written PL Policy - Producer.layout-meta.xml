@@ -394,13 +394,13 @@
         <relatedList>VRNA__Change_Request_Endorsement__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
-        <fields>QUOTE.NAME</fields>
-        <fields>OPPORTUNITY.NAME</fields>
-        <fields>QUOTE.ISSYNCING</fields>
-        <fields>QUOTE.EXPIRATIONDATE</fields>
-        <fields>QUOTE.SUBTOTAL</fields>
-        <fields>QUOTE.TOTALPRICE</fields>
-        <relatedList>Quote.Policy__c</relatedList>
+<excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
+        <fields>NAME</fields>
+        <fields>Carrier_Code__c</fields>
+        <fields>Policy_Term__c</fields>
+        <fields>Bridge_URL__c</fields>
+        <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
         <excludeButtons>New</excludeButtons>

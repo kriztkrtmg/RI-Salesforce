@@ -1,25 +1,7 @@
 @SuppressWarnings( 'PMD.ApexSOQLInjection')
 public with sharing class RI_ProviderSelector {
-    @TestVisible
-    static List<Provider__c> mockedData;
-    static List<String> fieldList = new List<String>{
-        'Id',
-        'Active__c',
-        'External_ID__c',
-        'Name',
-        'RecordTypeId',
-        'Quoting_Active__c',
-        'Logo__c',
-        'Website__c'
-    };
 
     public static final List<String> ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES = new List<String> {'EZLYNX','DIRECT'};
-
-    public static List<Provider__c> getProvidersByExternalIds(List<String> carrierCodes) {
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Provider__c';
-        query += ' WHERE External_ID__c IN (\'' + String.join(carrierCodes, '\',\'') + '\')';
-        return queryData(query);
-    }
 
     public static List<RI_LOBCarrier> getAllAvailableCarriersForCarrierCredentialManagement(){
         List<RI_LOBCarrier> allAvailableCarriersForAllProductAndIntegrationType = RI_LOBCarrierService.getAllCarriers();
@@ -39,12 +21,5 @@ public with sharing class RI_ProviderSelector {
             }
         
         return filteredCarrierBasedOnIntegrationTypeAndUniqueCarrier.values();
-    }
-
-    static List<Provider__c> queryData(String query){
-        if(Test.isRunningTest() && mockedData != null){
-            return mockedData;
-        }
-        return Database.query(query);
     }
 }

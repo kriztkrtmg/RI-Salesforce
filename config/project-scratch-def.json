@@ -1,7 +1,7 @@
 {
   "orgName": "Renegade Insurance - Veruna",
   "edition": "Developer",
-  "features": ["API", "Communities", "PersonAccounts", "SalesUser", "StateAndCountryPicklist", "EnableSetPasswordInApi", "Entitlements"],
+  "features": ["API", "Communities", "SalesUser", "StateAndCountryPicklist", "EnableSetPasswordInApi", "Entitlements"],
   "settings": {
     "lightningExperienceSettings": {
       "enableS1DesktopEnabled": true
@@ -54,6 +54,14 @@
         "sharingModel": "private"
     },
     "individual": {
+        "sharingModel": "private"
+    }
+    },
+    "Request__c": {
+        "sharingModel": "private"
+    }
+    },
+    "HelpMe__c": {
         "sharingModel": "private"
     }
  }

@@ -11,6 +11,9 @@ public with sharing class RI_LOBHelper {
         lobMap.put('WIND', 'Wind Policies');
         lobMap.put('UMBRELLA', 'Personal Umbrella');
         lobMap.put('MOTORCYCLE', 'Motorcycle');
+        lobMap.put('RENTER', 'Renters');
+        lobMap.put('PET', 'Pet');
+        lobMap.put('CONDO', 'Condo');
         
     }
 
@@ -20,5 +23,12 @@ public with sharing class RI_LOBHelper {
         }
         return 'Personal Package';
     }
+    
+    public static List<String> getLOBs(List<String> products) {
+        List<String> lobs = new List<String>();
+        for(String product: products){
+            lobs.add(getLOB(product));
+        }
+        return lobs;
+    }
 }
-

@@ -41,7 +41,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
                 new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
 
-        Quote createdQuote = null;
+        Quote__c createdQuote = null;
         Test.startTest();
         createdQuote = RI_QuotingHelper.createQuote(quoteRequest, flattenedResponse);
         Test.stopTest();
@@ -52,9 +52,10 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Bridge_URL__c, 'Bridge URL does not match.');
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
-        System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
+        //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
-        System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
+        //contactId is removed from the Quote object as the dependency from the contact is removed now.
+        //System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
         System.assert(String.isNotBlank(createdQuote.Carrier_Response__c), 'Carrier Response field is blank.');
@@ -101,7 +102,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
                 new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
 
-        Quote createdQuote = null;
+        Quote__c createdQuote = null;
         Test.startTest();
         createdQuote = RI_QuotingHelper.createQuote(quoteRequest, flattenedResponse);
         Test.stopTest();
@@ -112,9 +113,10 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Full_Bridge_URL__c, 'Full Bridge URL does not match.');
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
-        System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
+        //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
-        System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
+        //contactId is removed from the Quote object as the dependency from the contact is removed now.
+        //System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
         System.assert(String.isNotBlank(createdQuote.Carrier_Response__c), 'Carrier Response field is blank.');
