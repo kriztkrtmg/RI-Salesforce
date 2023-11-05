@@ -1,6 +1,7 @@
 <template>
     <lightning-layout multiple-rows="true">
         <lightning-layout-item alignment-bump="left" padding="right-small">
+            <lightning-button variant="brand" label="Manage Credentials" onclick={handleManageCredentials} class="slds-p-right_small"></lightning-button>
             <lightning-button variant="neutral" label="Reset Tool" onclick={handleResetTool} class="slds-p-right_small"></lightning-button>
             <lightning-button variant="brand" label="New Quote" onclick={handleNewQuote}></lightning-button>
         </lightning-layout-item>

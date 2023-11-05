@@ -103,12 +103,12 @@ public class RI_AddressHelpers {
                 response.put('county', String.valueOf(obj.get('Mailing_County__c')));
             }
             when 'Property' {
-                response.put('street', String.valueOf(obj.get('Property_Street__c')));
-                response.put('stateCode', String.valueOf(obj.get('Property_State__c')));
-                response.put('postalCode', String.valueOf(obj.get('Property_Postal_Code__c')));
-                response.put('country', String.valueOf(obj.get('Property_Country__c')));
-                response.put('city', String.valueOf(obj.get('Property_City__c')));
-                response.put('county', String.valueOf(obj.get('Property_County__c')));
+                response.put('street', String.valueOf(obj.get('VRNA__Location_PhysicalAddress_LineOne__c')));
+                response.put('stateCode', String.valueOf(obj.get('VRNA__Location_PhysicalAddress_StateOrProvince__c')));
+                response.put('postalCode', String.valueOf(obj.get('VRNA__Location_PhysicalAddress_PostalCode__c')));
+                //response.put('country', String.valueOf(obj.get('Property_Country__c')));
+                response.put('city', String.valueOf(obj.get('VRNA__Location_PhysicalAddress_CityName__c')));
+                response.put('county', String.valueOf(obj.get('VRNA__Location_PhysicalAddress_CountyName__c')));
                 response.put('id', String.valueOf(obj.get('Id')));
             }
             when else {
