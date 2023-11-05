@@ -20,6 +20,7 @@ public without sharing class RI_QuotingPicklistController {
                                   FROM VRNA__Policy__c WHERE Id =: policyId];
 
         //Default to the property object if it exists else use mailing address
+        /*if(lobType.equalsIgnorecase(RI_LineOfBusinessType.HOME.name())){
         if(lobType.equalsIgnorecase(RI_LineOfBusinessType.HOME.name())){
             List<VRNA__PL_Schedule__c> properties = RI_PLPropertySelector.getPropertiesForPolicy(policy.Id);
             if(!properties.isEmpty()){
@@ -30,7 +31,7 @@ public without sharing class RI_QuotingPicklistController {
                 }
                 return addressesForPolicy;
             }
-        }
+        }*/
        // using Shipping address for now and making use of the Mailing County__c field
        // need to confirm which address to use and make it visible in the page layout.
         Account associatedAccount = [SELECT Id,
