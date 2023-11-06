@@ -42,29 +42,34 @@ public without sharing class RI_QuotingController {
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            
             //No existing property, create a new one
             if(String.isBlank(dataPayload.addressData.get('propertyId'))){
+                
                 if(lobType == RI_LineOfBusinessType.HOME.name()){
                     String propertyKey = dataPayload.addressData.get('street') + 
                                          dataPayload.addressData.get('postalCode') +
                                          dataPayload.addressData.get('stateCode');
                     propertyKey = propertyKey.replace(' ', '');
                     //Query for duplicate properties for that account
-                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
-                    Property__c useThisProperty;
+                    // How do we want to query if there is already an existing 
+                    // Query with the VRNA__Policy__c and with the property Id
+                    List<VRNA__PL_Schedule__c> matchingProperties = RI_PLPropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.Id);
+                    VRNA__PL_Schedule__c useThisProperty;
+                    // If there are matchig Property update.
                     if(!matchingProperties.isEmpty()){
                         //Duplicate Properties found, use the latest updated
                         useThisProperty = matchingProperties[0];
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
                         update useThisProperty; //Update property incase more detail is included in payload
                     }else{
-                        useThisProperty = new Property__c();
+                        useThisProperty = new VRNA__PL_Schedule__c();
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
-                        useThisProperty.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
+                        useThisProperty.VRNA__Policy__c = quoteRequest.Policy__r.Id;
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
-                    quoteRequest.Property__c = useThisProperty.Id;
+                    quoteRequest.VRNA_PL_Schedule__c  = useThisProperty.Id;
                     update quoteRequest;
                 }
             }else{
@@ -446,6 +451,25 @@ public without sharing class RI_QuotingController {
     /**
      * Private Helpers
      */
+    static void populateAddressFieldsOnProp(VRNA__PL_Schedule__c prop, Map<String, String> addressData){
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CityName__c)){
+            prop.VRNA__Location_PhysicalAddress_CityName__c = addressData.get('city');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_LineOne__c)){
+            prop.VRNA__Location_PhysicalAddress_LineOne__c = addressData.get('street');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_StateOrProvince__c)){
+            prop.VRNA__Location_PhysicalAddress_StateOrProvince__c = addressData.get('stateCode');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_PostalCode__c)){
+            prop.VRNA__Location_PhysicalAddress_PostalCode__c = addressData.get('postalCode');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CountyName__c)){
+            prop.VRNA__Location_PhysicalAddress_CountyName__c = addressData.get('county');
+        }
+        
+    }
+    //@Deprecated
     static void populateAddressFieldsOnProp(Property__c prop, Map<String, String> addressData){
         if(String.isBlank(prop.Property_Street__c)){
             prop.Property_Street__c = addressData.get('street');

@@ -212,4 +212,13 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             })
         );
     }
+
+    handleManageCredentials() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__navItemPage',
+            attributes: {
+                apiName: 'Carrier_Login_Management'
+            },
+        });
+    }
 }
