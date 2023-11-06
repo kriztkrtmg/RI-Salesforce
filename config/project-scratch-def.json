@@ -64,5 +64,9 @@
     "HelpMe__c": {
         "sharingModel": "private"
     }
+    },
+    "VRNA__Policy__c": {
+        "sharingModel": "private"
+    }
  }
 }
