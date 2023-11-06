@@ -45,7 +45,7 @@ public without sharing class RI_ScheduleHelper {
                 return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'Locations'].Id;
             }
             when else {
-                return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'Other'];
+                return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'Other'].Id;
             }
         }
     }
