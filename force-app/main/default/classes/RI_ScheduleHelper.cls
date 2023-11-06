@@ -12,18 +12,26 @@ public without sharing class RI_ScheduleHelper {
     }
 
     public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
-        VRNA__Pl_Schedule__c fullSchedule = RI_ScheduleSelector.getScheduleForId(schedule.Id)[0];
+        VRNA__Pl_Schedule__c sch = RI_ScheduleSelector.getScheduleForId(schedule.Id)[0];
         List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
         SObject newAsset;
-        if(fullSchedule.RecordType.Name == 'PL Driver'){
+        if(sch.RecordType.Name == 'PL Driver'){
             //create driver
             fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver')));
             newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
-        }else if(fullSchedule.RecordType.Name == 'Locations'){
+        }else if(sch.RecordType.Name == 'Locations'){
             //create location
             fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Property')));
             newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
         }
+        List<String> fields = new List<String>();
+        for(Field_Pairing__mdt pairing : fieldPairings){
+            fields.add(pairing.Field_1__c);
+        }
+        //Have to do a second query to get all the data points from the schedule.
+        VRNA__PL_Schedule__c fullSchedule = RI_ScheduleSelector
+                                                .addFields(fields)
+                                                .getScheduleForId(sch.Id)[0];
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = fullSchedule.get(pairing.Field_2__c);
             newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
