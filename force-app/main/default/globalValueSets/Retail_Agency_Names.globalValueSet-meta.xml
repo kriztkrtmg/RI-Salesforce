@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>N/A</fullName>
+        <default>false</default>
+        <label>N/A</label>
+    </customValue>
+    <customValue>
+        <fullName>Allstar</fullName>
+        <default>false</default>
+        <label>Allstar</label>
+    </customValue>
+    <customValue>
+        <fullName>Florida United</fullName>
+        <default>false</default>
+        <label>Florida United</label>
+    </customValue>
+    <customValue>
+        <fullName>Harrington</fullName>
+        <default>false</default>
+        <label>Harrington</label>
+    </customValue>
+    <customValue>
+        <fullName>HIG 44</fullName>
+        <default>false</default>
+        <label>HIG 44</label>
+    </customValue>
+    <customValue>
+        <fullName>HIG-EW</fullName>
+        <default>false</default>
+        <label>HIG-EW</label>
+    </customValue>
+    <customValue>
+        <fullName>HIG Port Orange</fullName>
+        <default>false</default>
+        <label>HIG Port Orange</label>
+    </customValue>
+    <customValue>
+        <fullName>JSI</fullName>
+        <default>false</default>
+        <label>JSI</label>
+    </customValue>
+    <customValue>
+        <fullName>Leon + IHC + 1st Ave</fullName>
+        <default>false</default>
+        <label>Leon + IHC + 1st Ave</label>
+    </customValue>
+    <customValue>
+        <fullName>McKenzie &amp; Peacock</fullName>
+        <default>false</default>
+        <label>McKenzie &amp; Peacock</label>
+    </customValue>
+    <customValue>
+        <fullName>Morningstar</fullName>
+        <default>false</default>
+        <label>Morningstar</label>
+    </customValue>
+    <customValue>
+        <fullName>Savannah</fullName>
+        <default>false</default>
+        <label>Savannah</label>
+    </customValue>
+    <description>Retail Agency Names</description>
+    <masterLabel>Retail Agency Names</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>
