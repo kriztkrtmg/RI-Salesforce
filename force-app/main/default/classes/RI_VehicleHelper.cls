@@ -12,6 +12,23 @@ public without sharing class RI_VehicleHelper {
         return newVehicle;
     }
 
+    public static Vehicle__c createAssetFromVehicle(VRNA__PL_Vehicle__c vehicle){
+        List<Field_Pairing__mdt> fieldPairings = filterPairingsForVehicle(RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'));
+        List<String> fields = new List<String>();
+        for(Field_Pairing__mdt pairing : fieldPairings){
+            fields.add(pairing.Field_1__c);
+        }
+        VRNA__PL_Vehicle__c fullVehicle = RI_VehicleSelector
+                                            .addFields(fields)
+                                            .getVehicleForId(vehicle.Id)[0];
+        Vehicle__c newAsset = new Vehicle__c();
+        for(Field_Pairing__mdt pairing : fieldPairings){
+            Object val = fullVehicle.get(pairing.Field_2__c);
+            newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+        }
+        return newAsset;
+    }
+
     public static List<Field_Pairing__mdt> filterPairingsForVehicle(List<Field_Pairing__mdt> pairings){
         for(Integer i = pairings.size() - 1; i >= 0; i--){
             Field_Pairing__mdt p = pairings[i];
