@@ -55,15 +55,12 @@
     },
     "individual": {
         "sharingModel": "private"
-    }
     },
     "Request__c": {
         "sharingModel": "private"
-    }
     },
     "HelpMe__c": {
         "sharingModel": "private"
-    }
     },
     "VRNA__Policy__c": {
         "sharingModel": "private"
