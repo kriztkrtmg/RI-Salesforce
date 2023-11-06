@@ -12,7 +12,7 @@ public without sharing class RI_ScheduleHelper {
     }
 
     public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
-        VRNA__Pl_Schedule__c fullSchedule = RI_ScheduleSelector.getScheduleForId(schedule.Id);
+        VRNA__Pl_Schedule__c fullSchedule = RI_ScheduleSelector.getScheduleForId(schedule.Id)[0];
         List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
         SObject newAsset;
         if(fullSchedule.RecordType.Name == 'PL Driver'){
