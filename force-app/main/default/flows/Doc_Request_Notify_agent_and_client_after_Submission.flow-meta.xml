@@ -69,7 +69,7 @@
         <inputParameters>
             <name>relatedRecordId</name>
             <value>
-                <elementReference>$Record.Policy__r.VRNA__Account__c</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>

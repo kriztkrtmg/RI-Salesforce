@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_Use_Hive_in_Agency</fullName>
+    <active>true</active>
+    <description>When a user selects an Agency Member Role for Agency Manager when a Hive agency is selected, throw an error Agency Manager is not a valid choice for a Hive Agency. .</description>
+    <errorConditionFormula>AND(
+     ISPICKVAL(Agency_Member_Role__c,&quot;Hive Manager&quot;),
+     NOT(ISPICKVAL(Agency__r.Agency_Type__c,&quot;Hive&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Agency_Member_Role__c</errorDisplayField>
+    <errorMessage>You can only select Hive Manager for an Agency with a &apos;Hive&apos; Agency Type.</errorMessage>
+</ValidationRule>

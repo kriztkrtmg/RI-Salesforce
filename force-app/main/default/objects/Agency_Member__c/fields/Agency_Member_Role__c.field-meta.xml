@@ -29,9 +29,9 @@
                 <label>Producer</label>
             </value>
             <value>
-                <fullName>Subbproducer</fullName>
+                <fullName>Subproducer</fullName>
                 <default>false</default>
-                <label>Subbproducer</label>
+                <label>Subproducer</label>
             </value>
         </valueSetDefinition>
     </valueSet>
