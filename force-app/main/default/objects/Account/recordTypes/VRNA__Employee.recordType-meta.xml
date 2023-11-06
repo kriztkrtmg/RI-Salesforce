@@ -1167,7 +1167,10 @@
             <fullName>Watercraft</fullName>
             <default>false</default>
         </values>
-    </picklistValues>
+        <values>
+            <fullName>Renters</fullName>
+            <default>false</default>
+        </values></picklistValues>
     <picklistValues>
         <picklist>VRNA__UpsellOpportunity__c</picklist>
         <values>

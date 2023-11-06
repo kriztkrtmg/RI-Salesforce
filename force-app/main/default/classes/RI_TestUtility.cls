@@ -10,10 +10,6 @@ public class RI_TestUtility {
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
     @TestVisible
-    static final Id PROVIDER_RECORD_TYPE_ID_CARRIER = 
-        Schema.SObjectType.Provider__c.getRecordTypeInfosByDeveloperName().get('Carrier').getRecordTypeId();
-
-    @TestVisible
 	static User createAdminUser () {
  		List<Profile> adminProfiles = [
             SELECT Id
@@ -166,20 +162,6 @@ public class RI_TestUtility {
 	}
 
     @TestVisible
-	 static Provider__c createProvider(String carrierCode) {
-		Provider__c provider = new Provider__c();
-		provider.External_ID__c = carrierCode;
-		provider.Name = 'Encompass';
-		provider.Active__c = true;
-		provider.Epic_Issuing_Company_Code__c = 'ENC1'; 
-		provider.Quoting_Active__c = true;
-		provider.Website__c = 'https://encompass.com';
-		provider.Logo__c = 'https://logourl.com';
-		provider.RecordTypeId = PROVIDER_RECORD_TYPE_ID_CARRIER;
-		return provider;
-	}
-
-    @TestVisible
     static Contact createContact(){
         Contact contact = new Contact();
         contact.FirstName = 'First';
@@ -313,4 +295,27 @@ public class RI_TestUtility {
         return new List<Quote_Field_Definition__mdt>{qfd, qfd2, qfd3, qfd4, qfd5, qfd6, qfd7, qfd8};
     }
 
+    @TestVisible	
+public static Carrier_Library__c buildCarrierLibrary(
+    String state,
+    String lob,
+    String carrier,
+    Boolean doInsert
+  ) {
+    Carrier_Library__c cLib = new Carrier_Library__c(
+      State__c = state,
+      LOB__c = lob,
+      Carrier__c = carrier,
+      Renegade_Appointment__c = 'YES',
+      Rater_Availability__c = 'Enabled',
+      Remarks__c = 'some remarks',
+      Link__c = 'some link'
+    );
+      
+      if(doInsert){
+          insert cLib;
+      }
+      return cLib;
+  }
+  
 }

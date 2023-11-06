@@ -23,6 +23,16 @@
                 <default>false</default>
                 <label>New User</label>
             </value>
+            <value>
+                <fullName>Deactivate User</fullName>
+                <default>false</default>
+                <label>Deactivate User</label>
+            </value>
+            <value>
+                <fullName>General Application Change</fullName>
+                <default>false</default>
+                <label>General Application Change</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

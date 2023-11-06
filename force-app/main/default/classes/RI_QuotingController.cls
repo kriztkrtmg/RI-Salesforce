@@ -42,29 +42,34 @@ public without sharing class RI_QuotingController {
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            
             //No existing property, create a new one
             if(String.isBlank(dataPayload.addressData.get('propertyId'))){
+                
                 if(lobType == RI_LineOfBusinessType.HOME.name()){
                     String propertyKey = dataPayload.addressData.get('street') + 
                                          dataPayload.addressData.get('postalCode') +
                                          dataPayload.addressData.get('stateCode');
                     propertyKey = propertyKey.replace(' ', '');
                     //Query for duplicate properties for that account
-                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
-                    Property__c useThisProperty;
+                    // How do we want to query if there is already an existing 
+                    // Query with the VRNA__Policy__c and with the property Id
+                    List<VRNA__PL_Schedule__c> matchingProperties = RI_PLPropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.Id);
+                    VRNA__PL_Schedule__c useThisProperty;
+                    // If there are matchig Property update.
                     if(!matchingProperties.isEmpty()){
                         //Duplicate Properties found, use the latest updated
                         useThisProperty = matchingProperties[0];
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
                         update useThisProperty; //Update property incase more detail is included in payload
                     }else{
-                        useThisProperty = new Property__c();
+                        useThisProperty = new VRNA__PL_Schedule__c();
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
-                        useThisProperty.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
+                        useThisProperty.VRNA__Policy__c = quoteRequest.Policy__r.Id;
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
-                    quoteRequest.Property__c = useThisProperty.Id;
+                    quoteRequest.VRNA_PL_Schedule__c  = useThisProperty.Id;
                     update quoteRequest;
                 }
             }else{
@@ -74,17 +79,24 @@ public without sharing class RI_QuotingController {
             //@TODO: Handle for the Auto
             //Since Auto uses the mailing address of the Account
             //Similarly the effective date is prefilled from the policies effective date in the quoting tool
+            
+            //Previously we had a question: "Overwrite the Primary Contact's Address?” which is selected yes updates the Primary Contact for the Policy.
+            //Since We are removing the concept of primary contact, do we translate this idea for the Account and update the mailing address? 
+            
+            // if(dataPayload.updatePrimary){
+            //     Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
+            //     primaryContact.MailingStreet = dataPayload.addressData.get('street');
+            //     primaryContact.MailingCity = dataPayload.addressData.get('city');
+            //     primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
+            //     primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
+            //     primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
+            //     primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
+            //     update primaryContact;
+            // }
 
-            if(dataPayload.updatePrimary){
-                Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
-                primaryContact.MailingStreet = dataPayload.addressData.get('street');
-                primaryContact.MailingCity = dataPayload.addressData.get('city');
-                primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
-                primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
-                primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
-                primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
-                update primaryContact;
-            }
+        //@TODO: Need to refactor the question label from DA team for do you want to update primary contact
+        // and write the trigger to update the Individual Account's address.
+
         }catch( DMLException dmle ){
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
@@ -370,21 +382,10 @@ public without sharing class RI_QuotingController {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
 
-            Map<String, Provider__c> providersByCarrierCodes = RI_ProviderHelper.getProvidersByCarrierCodes(selectedCarriers);
             Product2 product = [
                 SELECT Id,
                     ProductCode
                 FROM Product2
-                WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
-                LIMIT 1
-            ];
-
-            PricebookEntry pricebookEntry = [
-                SELECT Id,
-                    Pricebook2Id,
-                    ProductCode,
-                    Product2Id
-                FROM PricebookEntry
                 WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
                 LIMIT 1
             ];
@@ -395,29 +396,22 @@ public without sharing class RI_QuotingController {
                     List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
                 );
 
-            List<Quote> quotesToInsert = new List<Quote>();
-            Map<Id, QuoteLineItem> quoteLineItemsByProviderId = new Map<Id, QuoteLineItem>();
-            List<QuoteLineItem> quoteLineItemsToInsert = new List<QuoteLineItem>();
+            List<Quote__c> quotesToInsert = new List<Quote__c>();
+            Map<String, Quote_Line_Item__c> quoteLineItemsByProviderId = new Map<String, Quote_Line_Item__c>();
+            List<Quote_Line_Item__c> quoteLineItemsToInsert = new List<Quote_Line_Item__c>();
             for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
                 if (
-                    quoteResultResponse.carrierCode != null &&
-                    providersByCarrierCodes.containsKey(quoteResultResponse.carrierCode)
+                    quoteResultResponse.carrierCode != null
                 ) {
-                    Quote carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
-                    carrierQuote.Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
-                    carrierQuote.Pricebook2Id = pricebookEntry.Pricebook2Id;
+                    Quote__c carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
+                    carrierQuote.Carrier_Code__c = quoteResultResponse.carrierCode;
                     quotesToInsert.add(carrierQuote);
 
-                    QuoteLineItem quoteLineItem = new QuoteLineItem();
-                    quoteLineItem.Quoting_Provider__c = providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id;
-                    quoteLineItem.Product2Id = product.Id;
+                    Quote_Line_Item__c quoteLineItem = new Quote_Line_Item__c();
+                    quoteLineItem.Product__c = product.Id;
                     quoteLineItem.Quoting_with__c = RI_QuotingHelper.CARRIER;
-                    quoteLineItem.QuoteId = carrierQuote.Id;
-                    quoteLineItem.PricebookEntryId = pricebookEntry.Id;
-                    quoteLineItem.Quantity = 1.0;
-                    quoteLineItem.UnitPrice = 1.0;
-                    quoteLineItemsByProviderId.put(
-                        providersByCarrierCodes.get(quoteResultResponse.carrierCode).Id,
+                    quoteLineItem.Quote__c = carrierQuote.Id;
+                    quoteLineItemsByProviderId.put(quoteResultResponse.carrierCode,
                         quoteLineItem
                     );
                 }
@@ -426,10 +420,10 @@ public without sharing class RI_QuotingController {
             if (!quotesToInsert.isEmpty()) {
                 insert quotesToInsert;
 
-                for (Quote quote : quotesToInsert) {
-                    if (quoteLineItemsByProviderId.containsKey(quote.Provider__c)) {
-                        quoteLineItemsByProviderId.get(quote.Provider__c).QuoteId = quote.Id;
-                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Provider__c));
+                for (Quote__c quote : quotesToInsert) {
+                    if (quoteLineItemsByProviderId.containsKey(quote.Carrier_Code__c)) {
+                        quoteLineItemsByProviderId.get(quote.Carrier_Code__c).Quote__c = quote.Id;
+                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Carrier_Code__c));
                     }
                 }
             }
@@ -457,6 +451,25 @@ public without sharing class RI_QuotingController {
     /**
      * Private Helpers
      */
+    static void populateAddressFieldsOnProp(VRNA__PL_Schedule__c prop, Map<String, String> addressData){
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CityName__c)){
+            prop.VRNA__Location_PhysicalAddress_CityName__c = addressData.get('city');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_LineOne__c)){
+            prop.VRNA__Location_PhysicalAddress_LineOne__c = addressData.get('street');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_StateOrProvince__c)){
+            prop.VRNA__Location_PhysicalAddress_StateOrProvince__c = addressData.get('stateCode');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_PostalCode__c)){
+            prop.VRNA__Location_PhysicalAddress_PostalCode__c = addressData.get('postalCode');
+        }
+        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CountyName__c)){
+            prop.VRNA__Location_PhysicalAddress_CountyName__c = addressData.get('county');
+        }
+        
+    }
+    //@Deprecated
     static void populateAddressFieldsOnProp(Property__c prop, Map<String, String> addressData){
         if(String.isBlank(prop.Property_Street__c)){
             prop.Property_Street__c = addressData.get('street');

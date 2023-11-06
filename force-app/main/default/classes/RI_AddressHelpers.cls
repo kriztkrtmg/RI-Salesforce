@@ -67,6 +67,7 @@ public class RI_AddressHelpers {
     }
 
     public static Map<String, String> pullAddressFromObjectWithPrefix(SObject obj, String prefix){
+        // added the Shipping address for the metdata prefix type
         Map<String, String> response = new Map<String, String>();
         switch on prefix {
             when 'Mailing' {
@@ -75,6 +76,14 @@ public class RI_AddressHelpers {
                 response.put('postalCode', String.valueOf(obj.get('MailingPostalCode')));
                 response.put('country', String.valueOf(obj.get('MailingCountryCode')));
                 response.put('city', String.valueOf(obj.get('MailingCity')));
+                response.put('county', String.valueOf(obj.get('Mailing_County__c')));
+            }
+            when 'Shipping' {
+                response.put('street', String.valueOf(obj.get('ShippingStreet')));
+                response.put('stateCode', String.valueOf(obj.get('ShippingStateCode')));
+                response.put('postalCode', String.valueOf(obj.get('ShippingPostalCode')));
+                response.put('country', String.valueOf(obj.get('ShippingCountryCode')));
+                response.put('city', String.valueOf(obj.get('ShippingCity')));
                 response.put('county', String.valueOf(obj.get('Mailing_County__c')));
             }
             when 'Other' {

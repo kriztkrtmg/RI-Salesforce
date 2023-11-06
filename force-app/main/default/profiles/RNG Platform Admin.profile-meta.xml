@@ -312,11 +312,6 @@
         <field>Quoting_Credential__c.Producer__c</field>
         <readable>false</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Quoting_Credential__c.Provider__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
     <layoutAssignments>
         <layout>Agency_Member__c-Agency Member Layout</layout>
     </layoutAssignments>

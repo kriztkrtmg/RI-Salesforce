@@ -41,7 +41,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
                 new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
 
-        Quote createdQuote = null;
+        Quote__c createdQuote = null;
         Test.startTest();
         createdQuote = RI_QuotingHelper.createQuote(quoteRequest, flattenedResponse);
         Test.stopTest();
@@ -52,9 +52,10 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Bridge_URL__c, 'Bridge URL does not match.');
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
-        System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
+        //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
-        System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
+        //contactId is removed from the Quote object as the dependency from the contact is removed now.
+        //System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
         System.assert(String.isNotBlank(createdQuote.Carrier_Response__c), 'Carrier Response field is blank.');
@@ -101,7 +102,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
                 new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
 
-        Quote createdQuote = null;
+        Quote__c createdQuote = null;
         Test.startTest();
         createdQuote = RI_QuotingHelper.createQuote(quoteRequest, flattenedResponse);
         Test.stopTest();
@@ -112,9 +113,10 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Full_Bridge_URL__c, 'Full Bridge URL does not match.');
         System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
-        System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
+        //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
-        System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
+        //contactId is removed from the Quote object as the dependency from the contact is removed now.
+        //System.assertEquals(cont.Id, createdQuote.ContactId, 'ContactId does not match.');
         System.assertEquals(RI_QuotingHelper.CARRIER, createdQuote.Quoting_with__c, 'Quoting with does not match.');
         System.assertEquals(quoteRequest.Id, createdQuote.Quote_Request__c, 'Quote Request does not match.');
         System.assert(String.isNotBlank(createdQuote.Carrier_Response__c), 'Carrier Response field is blank.');
@@ -154,11 +156,10 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<Driver__c> drivers = [SELECT Id, Date_of_Birth__c, First_Name__c, Good_Driver__c FROM Driver__c];
+        List<VRNA__PL_Schedule__c> drivers = [SELECT Id, Driver_FullName__c FROM VRNA__PL_Schedule__c];
 
         System.assertEquals(1, drivers.size(), 'New Driver was not inserted.');
-        System.assertEquals(true, String.isNotBlank(drivers[0].First_Name__c), 'First Name not populated.');
-        System.assertEquals(true, drivers[0].Good_Driver__c, 'Good Driver not populated.');
+        System.assertEquals(true, String.isNotBlank(drivers[0].Driver_FullName__c), 'First Name not populated.');
     }
 
     @IsTest
@@ -186,12 +187,20 @@ private class RI_QuotingHelper_TEST {
         quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
-        Driver__c driver = new Driver__c();
+        /*Driver__c driver = new Driver__c();
         driver.First_Name__c = 'TestFirst';
         driver.Last_Name__c = 'TestLast';
         driver.Date_of_Birth__c = Date.today().addDays(-15);
         driver.Account__c = account.Id;
         driver.Name = '123';
+        insert driver;*/
+        
+       	VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c();
+        driver.VRNA__Driver_GivenName__c = 'TestFirst';
+        driver.VRNA__Driver_Surname__c = 'TestLast';
+        driver.VRNA__Driver_BirthDate__c = Date.today().addDays(-15);
+        driver.VRNA__Policy__c = policy.Id;
+		driver.Driver_FullName__c = '123';
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -202,11 +211,10 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<Driver__c> drivers = [SELECT Id, Date_of_Birth__c, First_Name__c, Good_Driver__c FROM Driver__c];
+        List<VRNA__PL_Schedule__c> drivers = [SELECT Id, VRNA__Driver_GivenName__c, VRNA__Driver_Surname__c, VRNA__Driver_BirthDate__c FROM VRNA__PL_Schedule__c];
 
         System.assertEquals(1, drivers.size(), 'New Driver should not be inserted.');
-        System.assertEquals(driver.First_Name__c, drivers[0].First_Name__c, 'First Name does not match.');
-        System.assertEquals(true, drivers[0].Good_Driver__c, 'Good Driver not updated.');
+        System.assertEquals(driver.VRNA__Driver_GivenName__c, drivers[0].VRNA__Driver_GivenName__c, 'First Name does not match.');
     }
 
     @IsTest
@@ -242,11 +250,9 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<Vehicle__c> vehicles = [SELECT Id, Annual_Mileage__c, Anti_Lock_Brakes__c, Unique_Key__c FROM Vehicle__c];
+        List<VRNA__PL_Vehicle__c> vehicles = [SELECT Id FROM VRNA__PL_Vehicle__c];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle was not inserted.');
-        System.assertEquals(123, vehicles[0].Annual_Mileage__c, 'Annual Mileage not populated.');
-        System.assertEquals(false, vehicles[0].Anti_Lock_Brakes__c, 'Anti Lock Brakes not populated.');
     }
 
     @IsTest
@@ -274,10 +280,10 @@ private class RI_QuotingHelper_TEST {
         quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
-        Vehicle__c vehicle = new Vehicle__c();
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c();
         vehicle.Unique_Key__c = 'mazda';
-        vehicle.VIN__c = 'ABCDEF1234';
-        vehicle.Account__c = account.Id;
+        vehicle.VRNA__Vehicle_VINIdentifier__c  = 'ABCDEF1234';
+        vehicle.VRNA__Policy__c = policy.Id;
         insert vehicle;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -288,11 +294,9 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<Vehicle__c> vehicles = [SELECT Id, Annual_Mileage__c, Anti_Lock_Brakes__c, Unique_Key__c FROM Vehicle__c];
+        List<VRNA__PL_Vehicle__c> vehicles = [SELECT Id, Unique_Key__c FROM VRNA__PL_Vehicle__c];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle should not be inserted.');
-        System.assertEquals(123, vehicles[0].Annual_Mileage__c, 'Annual Mileage was not updated.');
-        System.assertEquals(false, vehicles[0].Anti_Lock_Brakes__c, 'Anti Lock Brakes was not updated.');
 
     }
 

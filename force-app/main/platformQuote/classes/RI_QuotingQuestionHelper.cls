@@ -1,7 +1,9 @@
 @SuppressWarnings( 'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList' )
 public without sharing class RI_QuotingQuestionHelper {
     final static Schema.SObjectType VEHICLE_OBJECT_TYPE = Schema.Vehicle__c.SObjectType;
+    final static Schema.SObjectType PL_VEHICLE_OBJECT_TYPE = Schema.VRNA__PL_Vehicle__c.SObjectType;
     final static Schema.SObjectType DRIVER_OBJECT_TYPE = Schema.Driver__c.SObjectType;
+    final static Schema.SObjectType PL_SCHEDULE_OBJECT_TYPE = Schema.VRNA__PL_Schedule__c.SObjectType;
     /**
      * Called when the questions' choices are api based
      * RI_QuestionWrapper.choicesRequireAPI = true
@@ -133,21 +135,22 @@ public without sharing class RI_QuotingQuestionHelper {
         List<sObject> assets = new List<sObject>();
         List<Id> assetIds = new List<Id>();
         Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+        Id policyId = quoteRequest.Policy__c;
         RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
         Schema.SObjectType objectType;
         String questionCategory = questionRequestWrapper.questionCategory;
         RI_QuestionCategoryType categoryType = RI_QuestionCategoryType.valueOf(questionCategory);
         if(RI_QuestionCategoryType.SAGE_VEHICLE == categoryType){
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
-            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
+            assets = RI_PLVehicleSelector.getVehiclesForPolicy(sfFields, policyId);
             objectType = VEHICLE_OBJECT_TYPE;
             if(quoteRequest.Vehicles__c != null){
                 assetIds.addAll(quoteRequest.Vehicles__c.split(','));
             }
         } else if(RI_QuestionCategoryType.SAGE_DRIVER == categoryType){
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
-            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
-            objectType = DRIVER_OBJECT_TYPE;
+            assets = RI_PLDriverSelector.getDriversForPolicy(sfFields, policyId);
+            objectType = PL_SCHEDULE_OBJECT_TYPE;
             if(quoteRequest.Drivers__c != null){
                 assetIds.addAll(quoteRequest.Drivers__c.split(','));
             }
@@ -168,8 +171,8 @@ public without sharing class RI_QuotingQuestionHelper {
                     List<RI_QuestionWrapper> collectedQuestions = getQuestionForCard(quoteRequest, asset, questionCategory, questionsCopy, new Map<String, Object>());
 
                     PopulatedQuestionWrapper wrapper = new PopulatedQuestionWrapper();
-                    if(objectType == DRIVER_OBJECT_TYPE) {
-                        wrapper.nickname = String.valueOf(asset.get('Name'));
+                    if(objectType == PL_SCHEDULE_OBJECT_TYPE) {
+                        wrapper.nickname = String.valueOf(asset.get('Driver_FullName__c'));
                     } else {
                         wrapper.nickname = asset.Id;
                     }
@@ -283,12 +286,12 @@ public without sharing class RI_QuotingQuestionHelper {
             Id tempAssetId = Id.valueOf(assetId);
             Schema.SObjectType idType = tempAssetId.getSobjectType();
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
-            if(idType == VEHICLE_OBJECT_TYPE){
+            if(idType == PL_VEHICLE_OBJECT_TYPE){
                 List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
-                asset = RI_VehicleSelector.getVehicleById(sfFields, assetId)[0];
-            }else if(idType == DRIVER_OBJECT_TYPE){
+                asset = RI_PLVehicleSelector.getVehicleById(sfFields, assetId)[0];
+            }else if(idType == PL_SCHEDULE_OBJECT_TYPE){
                 List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
-                asset = RI_DriverSelector.getDriverById(sfFields, assetId)[0];
+                asset = RI_PLDriverSelector.getDriverById(sfFields, assetId)[0];
             }
             return asset;        
         }
@@ -299,18 +302,18 @@ public without sharing class RI_QuotingQuestionHelper {
         String assetName = '';
         if(asset != null) {
             Schema.SObjectType idType = asset.Id.getSobjectType();
-            if(idType == VEHICLE_OBJECT_TYPE){
+            if(idType == PL_VEHICLE_OBJECT_TYPE){
                 assetName = 'Vehicle ID: ' + asset.Id;
-                if(asset.get('Make__c') != null){
-                    assetName = asset.get('Year__c') +', '+ asset.get('Make__c') +', '+ asset.get('Model__c');
-                }else if(asset.get('VIN__c') != null){
-                    assetName = 'VIN: ' + asset.get('VIN__c'); 
+                if(asset.get('VRNA__Vehicle_ManufacturersName__c') != null){
+                    assetName = asset.get('VRNA__Vehicle_ModelYear__c') +', '+ asset.get('VRNA__Vehicle_ManufacturersName__c') +', '+ asset.get('VRNA__Vehicle_ModelName__c');
+                }else if(asset.get('VRNA__Vehicle_VINIdentifier__c') != null){
+                    assetName = 'VIN: ' + asset.get('VRNA__Vehicle_VINIdentifier__c'); 
                 }
-            }else if(idType == DRIVER_OBJECT_TYPE){
+            }else if(idType == PL_SCHEDULE_OBJECT_TYPE){
                 assetName = 'Driver ID: ' + asset.Id;
-                String firstName = String.valueOf(asset.get('First_Name__c'));
-                String lastName = String.valueOf(asset.get('Last_Name__c'));
-                String driverName = String.valueOf(asset.get('Name'));
+                String firstName = String.valueOf(asset.get('VRNA__Driver_GivenName__c'));
+                String lastName = String.valueOf(asset.get('VRNA__Driver_Surname__c'));
+                String driverName = String.valueOf(asset.get('Driver_FullName__c'));
                 if(String.isNotBlank(firstName) && String.isNotBlank(lastName)){ 
                     assetName = lastName + ', ' + firstName;
                 }else if(String.isNotBlank(driverName)){
@@ -332,12 +335,12 @@ public without sharing class RI_QuotingQuestionHelper {
             for(RI_QuestionWrapper currentQuestion : questions){
                 if(currentQuestion.questionId == 'SAGEPL0012'){
                     //Follow up question for vehicle only
-                    currentQuestion.answer = asset.get('VIN__c') != null ? 'VIN' : 'YEAR_MAKE_MODEL';
+                    currentQuestion.answer = asset.get('VRNA__Vehicle_VINIdentifier__c') != null ? 'VIN' : 'YEAR_MAKE_MODEL';
                 }
-                Object value = currentQuestion.sfObjectFieldSource != null ? asset.get(currentQuestion.sfObjectFieldSource) : null;
+                Object value = currentQuestion.sfObjectFieldSourceVrna != null ? asset.get(currentQuestion.sfObjectFieldSourceVrna) : null;
                 if(value == null){
                     //No data from first field, try second
-                    value = currentQuestion.secondaryFieldSource != null ? asset.get(currentQuestion.secondaryFieldSource) : null;
+                    value = currentQuestion.sfObjectFieldSourceVrna != null ? asset.get(currentQuestion.sfObjectFieldSourceVrna) : null;
                 }
                 if(value != null){
                     if(currentQuestion.inputType == 'address'){

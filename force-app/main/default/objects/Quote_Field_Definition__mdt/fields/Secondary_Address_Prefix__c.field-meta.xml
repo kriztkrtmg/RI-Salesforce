@@ -35,6 +35,11 @@
                 <default>false</default>
                 <label>Property</label>
             </value>
+            <value>
+                <fullName>Shipping</fullName>
+                <default>false</default>
+                <label>Shipping</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Subproducer_Must_have_Primary_Producer</fullName>
+    <active>true</active>
+    <description>If Agency Member Role is set to Subproducer , then make sure that Primary Producer is populated before we can save the record.</description>
+    <errorConditionFormula>AND(
+     ISPICKVAL(Agency_Member_Role__c, &quot;Subproducer&quot;),
+     ISBLANK(Primary_Producer__c)
+)</errorConditionFormula>
+    <errorDisplayField>Primary_Producer__c</errorDisplayField>
+    <errorMessage>You must include a Primary Producer if you add a Subproducer.</errorMessage>
+</ValidationRule>

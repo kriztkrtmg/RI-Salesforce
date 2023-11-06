@@ -2,6 +2,7 @@
 public with sharing class RI_PropertySelector {
     @TestVisible
     static List<Property__c> mockedData = new List<Property__c>{new Property__c()};
+    
     static List<String> fieldList = new List<String>{
         'Id',
         'Property_Street__c',

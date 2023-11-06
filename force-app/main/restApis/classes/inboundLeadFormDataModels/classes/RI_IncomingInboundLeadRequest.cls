@@ -173,6 +173,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.ShippingStateCode = contact.address.stateCode;
             account.ShippingPostalCode = contact.address.zipCode;
             account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
+            account.Mailing_County__c = contact.address.county;
         }
         
         if (String.isNotBlank(leadDetailsLink)) {
@@ -546,13 +547,18 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
     }
         
-    public void patchAccount(Account account) {
-        if (!interestedProducts.isEmpty()) {
-            account.VRNA__Target_LOBs__c = ';' + String.join(interestedProducts, ';');
+    public Account patchAccount() {
+        Account account;
+        if (String.isNotBlank(leadId) && !interestedProducts.isEmpty()) {
+            account = RI_AccountHelper.getAccountByAccountId(leadId);
+            account.VRNA__Target_LOBs__c = ';' + String.join(RI_LOBHelper.getLOBs(interestedProducts), ';');
             account.Has_Interested_Products__c = true;
             update account;
+        } else {
+            throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
         }
-     }
+        return account;
+    }
     
     public class InboundLeadRequestException extends Exception {}
 
