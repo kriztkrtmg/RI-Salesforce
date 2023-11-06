@@ -3,7 +3,9 @@ public without sharing class RI_ScheduleHelper {
     
     public static VRNA__PL_Schedule__c createScheduleFromObjectWithType(String assetType, SObject sobj){
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
+        Id rtID = getRTIDForType(assetType);
         VRNA__PL_Schedule__c newSchedule = new VRNA__PL_Schedule__c();
+        newSchedule.RecordTypeId = rtID;
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = sobj.get(pairing.Field_1__c);
             newSchedule.put(pairing.Field_2__c, convertValue(val, pairing));
@@ -32,5 +34,19 @@ public without sharing class RI_ScheduleHelper {
             return Boolean.valueOf((String) val);
         }
         return val;
+    }
+
+    static Id getRTIDForType(String assetType){
+        switch on assetType {
+            when 'Driver' {
+                return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'PL_Drivers'].Id;
+            }
+            when 'Property'{
+                return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'Locations'].Id;
+            }
+            when else {
+                return [SELECT Id FROM RecordType WHERE SObjectType = 'VRNA__PL_Schedule__c' AND Name = 'Other'];
+            }
+        }
     }
 }
