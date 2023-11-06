@@ -11,6 +11,26 @@ public without sharing class RI_ScheduleHelper {
         return newSchedule;
     }
 
+    public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
+        VRNA__Pl_Schedule__c fullSchedule = RI_ScheduleSelector.getScheduleForId(schedule.Id);
+        List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
+        SObject newAsset;
+        if(fullSchedule.RecordType.Name == 'PL Driver'){
+            //create driver
+            fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver')));
+            newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
+        }else if(fullSchedule.RecordType.Name == 'Locations'){
+            //create location
+            fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Property')));
+            newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
+        }
+        for(Field_Pairing__mdt pairing : fieldPairings){
+            Object val = fullSchedule.get(pairing.Field_2__c);
+            newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+        }
+        return newAsset;
+    }
+
     public static List<Field_Pairing__mdt> filterPairingsForSchedule(List<Field_Pairing__mdt> pairings){
         for(Integer i = pairings.size() - 1; i >= 0; i--){
             Field_Pairing__mdt p = pairings[i];
