@@ -9,8 +9,6 @@ public without sharing class RI_QuotingHelper {
     static final List<String> PROPERTY_ADDRESS_FIELDS = new List<String>{
         'Property_Street__c', 'Property_City__c', 'Property_State__c', 'Property_Country__c', 'Property_Postal_Code__c', 'Property_County__c'
     };
-    public static final Id QUOTE_RECORD_TYPE_ID_PERSONAL = Schema.SObjectType.Quote
-            .getRecordTypeInfosByDeveloperName().get('Personal').getRecordTypeId();
 
 
     public static Quote__c createQuote(

@@ -5,6 +5,7 @@ public with sharing class RI_PLDriverSelector {
     static Set<String> fieldList = new Set<String>{
         'Id',
         'Driver_FullName__c',
+        'Unique_Key__c',
         'VRNA__Driver_LicensedDate__c',
         'VRNA__Driver_BirthDate__c',
         'VRNA__Driver_GivenName__c',
