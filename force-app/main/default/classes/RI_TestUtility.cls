@@ -295,4 +295,27 @@ public class RI_TestUtility {
         return new List<Quote_Field_Definition__mdt>{qfd, qfd2, qfd3, qfd4, qfd5, qfd6, qfd7, qfd8};
     }
 
+    @TestVisible	
+public static Carrier_Library__c buildCarrierLibrary(
+    String state,
+    String lob,
+    String carrier,
+    Boolean doInsert
+  ) {
+    Carrier_Library__c cLib = new Carrier_Library__c(
+      State__c = state,
+      LOB__c = lob,
+      Carrier__c = carrier,
+      Renegade_Appointment__c = 'YES',
+      Rater_Availability__c = 'Enabled',
+      Remarks__c = 'some remarks',
+      Link__c = 'some link'
+    );
+      
+      if(doInsert){
+          insert cLib;
+      }
+      return cLib;
+  }
+  
 }

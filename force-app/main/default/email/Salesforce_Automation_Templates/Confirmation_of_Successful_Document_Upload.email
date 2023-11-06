@@ -157,7 +157,7 @@
                                  <tr>
                                     <td align="left" style="font-size: 0px; padding: 10px 25px; word-break: break-word;">
                                        <div style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; text-align: left; color: #000000;">
-                                          Dear <b>{!Account.VRNA__First_Name__c}</b>,
+                                          Dear <b>{!Document_Request__c.Contact_First_Name__c}</b>,
                                        </div>
                                     </td>
                                  </tr>
@@ -165,7 +165,7 @@
                                     <td align="left" style="font-size: 0px; padding: 10px 25px; word-break: break-word;">
                                        <div style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; text-align: left; color: #000000;">
                                           Thank you for sending your
-                                          <b>{!Document_Request__c.Formatted_Uploaded_Docs__c}</b> on <b>{!NOW()}</b>. We have successfully received your document and it is currently being processed.
+                                          <b>{!SUBSTITUTE(Document_Request__c.Formatted_Uploaded_Docs__c, ';', ',')}</b> on <b>{!NOW()}</b>. We have successfully received your document and it is currently being processed.
                                        </div>
                                     </td>
                                  </tr>

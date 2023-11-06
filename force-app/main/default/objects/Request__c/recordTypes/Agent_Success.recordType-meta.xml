@@ -5,6 +5,57 @@
     <description>Agent Success Team Requests; Use this for Carrier Appointment Requests, etc.</description>
     <label>Agent Success</label>
     <picklistValues>
+        <picklist>Agency_Name__c</picklist>
+        <values>
+            <fullName>Allstar</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Florida United</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG 44</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Port Orange</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG-EW</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Harrington</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>JSI</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Leon %2B IHC %2B 1st Ave</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>McKenzie %26 Peacock</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Morningstar</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Priority__c</picklist>
         <values>
             <fullName>High</fullName>
@@ -495,6 +546,37 @@
         </values>
         <values>
             <fullName>Submitted</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>User_Role__c</picklist>
+        <values>
+            <fullName>Agency Staff</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Corporate Operations</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hive Manager</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Platform Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retail Agencies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sales Management</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Service Operations</fullName>
             <default>false</default>
         </values>
     </picklistValues>
