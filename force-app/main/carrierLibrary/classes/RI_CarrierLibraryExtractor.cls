@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public with sharing class CarrierLibraryExtractor {
+public with sharing class RI_CarrierLibraryExtractor {
   private static final String WHERE_CLAUSE = ' WHERE ';
   private static final String AND_CLAUSE = ' AND ';
   private static final String LIST_SEPARATOR = ',';

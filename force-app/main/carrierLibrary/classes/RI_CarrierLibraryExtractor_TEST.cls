@@ -1,5 +1,5 @@
 @IsTest
-public class CarrierLibraryExtractor_TEST {
+public class RI_CarrierLibraryExtractor_TEST {
   @testSetup
   static void setup() {
     List<Carrier_Library__c> carrierLibraryTestItems = new List<Carrier_Library__c>();
@@ -19,7 +19,7 @@ public class CarrierLibraryExtractor_TEST {
   @IsTest
   static void getAllCarrierShouldReturnAllCarriersAvailable() {
     Test.startTest();
-    List<Carrier_Library__c> returnedCarrierlist = CarrierLibraryExtractor.getAllCarrier(
+    List<Carrier_Library__c> returnedCarrierlist = RI_CarrierLibraryExtractor.getAllCarrier(
       '',
       '',
       '',
@@ -64,7 +64,7 @@ public class CarrierLibraryExtractor_TEST {
   static void getAllCarrierShouldReturnCarriersAvailableForGivenCommaSeparatedStates() {
     String inputStates = 'GA,FL';
     Test.startTest();
-    List<Carrier_Library__c> returnedCarrierlist = CarrierLibraryExtractor.getAllCarrier(
+    List<Carrier_Library__c> returnedCarrierlist = RI_CarrierLibraryExtractor.getAllCarrier(
       inputStates,
       '',
       '',
@@ -83,7 +83,7 @@ public class CarrierLibraryExtractor_TEST {
   static void getAllCarrierShouldReturnCarriersAvailableForGivenCommaSeparatedLObs() {
     String inputLobs = 'AUTO,HOME';
     Test.startTest();
-    List<Carrier_Library__c> returnedCarrierlist = CarrierLibraryExtractor.getAllCarrier(
+    List<Carrier_Library__c> returnedCarrierlist = RI_CarrierLibraryExtractor.getAllCarrier(
       '',
       inputLobs,
       '',
@@ -102,7 +102,7 @@ public class CarrierLibraryExtractor_TEST {
   static void getAllCarrierShouldReturnCarriersAvailableForGivenCommaSeparatedRaterAvailabilities() {
     String inputAvailabilities = 'No,Enabled';
     Test.startTest();
-    List<Carrier_Library__c> returnedCarrierlist = CarrierLibraryExtractor.getAllCarrier(
+    List<Carrier_Library__c> returnedCarrierlist = RI_CarrierLibraryExtractor.getAllCarrier(
       '',
       '',
       '',
@@ -120,7 +120,7 @@ public class CarrierLibraryExtractor_TEST {
   @IsTest
   static void getAllCarrierShouldReturnCarriersAvailableForGivenInputs() {
     Test.startTest();
-    List<Carrier_Library__c> returnedCarrierlist = CarrierLibraryExtractor.getAllCarrier(
+    List<Carrier_Library__c> returnedCarrierlist = RI_CarrierLibraryExtractor.getAllCarrier(
       'GA,FL',
       'AUTO',
       '',

@@ -1,5 +1,5 @@
 import { LightningElement, track, wire, api } from 'lwc';
-import getAllCarriers from '@salesforce/apex/CarrierLibraryExtractor.getAllCarrier';
+import getAllCarriers from '@salesforce/apex/RI_CarrierLibraryExtractor.getAllCarrier';
 
 const columns = [
     { label: 'State', fieldName: 'State__c', sortable: true },
