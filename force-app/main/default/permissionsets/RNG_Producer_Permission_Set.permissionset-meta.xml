@@ -3527,12 +3527,17 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__PL_Schedule__c.Unique_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__PL_Schedule__c.Driver_FullName__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__PL_Vehicle__c.Unique_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
