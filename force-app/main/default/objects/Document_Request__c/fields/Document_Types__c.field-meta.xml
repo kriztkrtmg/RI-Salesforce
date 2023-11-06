@@ -129,6 +129,11 @@
                 <default>false</default>
                 <label>Proof of prior - Dec page</label>
             </value>
+            <value>
+                <fullName>DRIVERS_LICENSE_FAMILY</fullName>
+                <default>false</default>
+                <label>Driver&apos;s Family License</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>AUTO</controllingFieldValue>

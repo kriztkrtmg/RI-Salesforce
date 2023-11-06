@@ -173,6 +173,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             account.ShippingStateCode = contact.address.stateCode;
             account.ShippingPostalCode = contact.address.zipCode;
             account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
+            account.Mailing_County__c = contact.address.county;
         }
         
         if (String.isNotBlank(leadDetailsLink)) {
