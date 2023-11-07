@@ -64,7 +64,7 @@ public with sharing class RI_PropertyHelper {
         }
         if (homeDetailsInfo.ratingInfo.purchaseDate != null) {
             property.Purchase_Date__c =
-                RI_RenegadeUtils.convertEpochStringToDateWithTimeReset(String.valueOf(homeDetailsInfo.ratingInfo.purchaseDate));
+                RI_Utils.convertEpochStringToDateWithTimeReset(String.valueOf(homeDetailsInfo.ratingInfo.purchaseDate));
         }
         if (homeDetailsInfo.ratingInfo.purchasedPrice != null) {
             property.Purchase_Amount__c = homeDetailsInfo.ratingInfo.purchasedPrice;

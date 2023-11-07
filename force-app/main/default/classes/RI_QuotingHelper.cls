@@ -296,10 +296,10 @@ public without sharing class RI_QuotingHelper {
             return RI_AddressHelpers.translateFromPayload(addressData);
         }else if(inputType.equalsIgnorecase('date') || inputType.equalsIgnorecase('time')){
             String dateValue = String.valueOf(payloadValue);
-            Pattern patrn = Pattern.compile(RI_RenegadeUtils.DATE_TIME_REGEX_PATTERN);
+            Pattern patrn = Pattern.compile(RI_Utils.DATE_TIME_REGEX_PATTERN);
             Matcher matchr = patrn.matcher(dateValue);
             if(!matchr.matches()){
-                return RI_RenegadeUtils.convertEpochStringToDate(dateValue);
+                return RI_Utils.convertEpochStringToDate(dateValue);
             }
         }else if(inputType.equalsIgnoreCase('integer')){
             // We need to return integer inputTypes as Strings to be able to load in 0 answer values
