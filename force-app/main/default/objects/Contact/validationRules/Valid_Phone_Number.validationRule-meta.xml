@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule ensures that the user puts in a phone number with the correct number of values.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      OR(
     LEN(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Phone, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;)) != 10,
     NOT(REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(Phone, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;), &quot;^[0-9]+$&quot;))
