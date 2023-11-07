@@ -2,6 +2,20 @@
 private class RI_RenegadeUtils_TEST {
 
     @IsTest
+    private static void testConvertEpochStringToDate() {
+        // Define an epoch timestamp string (e.g., "1640966400000" for January 1, 2022)
+        String epochString = '1640966400000';
+
+        // Call the method for conversion
+        Test.startTest();
+        Date convertedDate = RI_RenegadeUtils.convertEpochStringToDate(epochString);
+        Test.stopTest();
+
+        // Verify that the conversion is correct
+        System.assertEquals(Date.newInstance(2021, 12, 31), convertedDate, 'Datetime converted did not match');
+    }
+    
+    @IsTest
     private static void testConvertEpochStringToDatetimeStringSuccess() {
         String epochDateString = '1668098546000';
         Test.startTest();
