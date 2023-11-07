@@ -34,7 +34,7 @@
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>USER_IMAGE</propertyName>
-        <propertyValue></propertyValue>
+        <propertyValue>/file-asset/renegade_mark_RGB_darkblue2001?v=1</propertyValue>
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>LINK_AS_BACKGROUND</propertyName>
@@ -44,5 +44,5 @@
         <propertyName>OVERRIDE_LOADING_PAGE</propertyName>
         <propertyValue>false</propertyValue>
     </brandingSetProperty>
-    <masterLabel>RNGBranding</masterLabel>
+    <masterLabel>RNG Branding</masterLabel>
 </BrandingSet>
