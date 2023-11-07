@@ -1,6 +1,36 @@
 @IsTest
 private class RI_Utils_TEST {
 
+    @isTest
+    static void testTitleCaseConversion() {
+        String phrase = 'the quick brown fox';
+        String expectedTitleCase = 'The Quick Brown Fox';
+
+        String result = RI_Utils.toTitleCase(phrase);
+
+        System.assertEquals(expectedTitleCase, result, 'Title case conversion is incorrect');
+    }
+
+    @isTest
+    static void testTitleCaseWithForceLowerWords() {
+        String phrase = 'the day of the jackal';
+        String expectedTitleCase = 'The Day of the Jackal';
+
+        String result = RI_Utils.toTitleCase(phrase);
+
+        System.assertEquals(expectedTitleCase, result, 'Title case conversion with force-lower words is incorrect');
+    }
+
+    @isTest
+    static void testEmptyInput() {
+        String phrase = '';
+        String expectedTitleCase = '';
+
+        String result = RI_Utils.toTitleCase(phrase);
+
+        System.assertEquals(expectedTitleCase, result, 'Title case conversion for empty input is incorrect');
+    }
+
     @IsTest
     private static void testConvertEpochStringToDate() {
         // Define an epoch timestamp string (e.g., "1640966400000" for January 1, 2022)
