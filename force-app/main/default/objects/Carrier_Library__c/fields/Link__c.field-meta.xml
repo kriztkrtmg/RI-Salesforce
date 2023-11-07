@@ -3,9 +3,7 @@
     <fullName>Link__c</fullName>
     <externalId>false</externalId>
     <label>Link</label>
-    <length>200</length>
     <required>false</required>
     <trackTrending>false</trackTrending>
-    <type>Text</type>
-    <unique>false</unique>
+    <type>Url</type>
 </CustomField>
