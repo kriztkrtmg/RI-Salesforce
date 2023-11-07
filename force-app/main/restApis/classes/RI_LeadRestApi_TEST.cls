@@ -62,9 +62,9 @@ private class RI_LeadRestApi_TEST {
             System.assertEquals(500, RestContext.response.statusCode);
         }
         Test.stopTest();
-    }    
-
-        @IsTest
+    }
+    
+    @IsTest
     private static void updateAccount_success() {
         List<Profile> adminProfiles = [
             SELECT Id
@@ -113,6 +113,82 @@ private class RI_LeadRestApi_TEST {
         }
         Test.stopTest();
     }
+    
+    @IsTest
+    private static void updateAccount_failure() {
+        RestContext.request = constructRequest(true, 'PUT', null);
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        {
+            RI_LeadRestApi.updateAccount();
+            System.assertEquals(500, RestContext.response.statusCode);
+        }
+        Test.stopTest();
+    }
+    
+    @IsTest
+    private static void patchAccount_success() {
+        List<Profile> adminProfiles = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'System Administrator'
+        ];
+
+        UserRole role = new UserRole(
+            DeveloperName = 'Role',
+            Name = 'Role'
+        );
+        insert role;
+
+        User adminUser = new User(
+            Username = 'admin@renegadeinsurance.com',
+            Email = 'admin@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            UserRoleId = role.Id,
+            MobilePhone = '3035555555'
+        );
+        insert adminUser;
+		Account account;
+        System.runAs(adminUser) {
+            Inbound_Lead_Form__c inboundLeadForm1 = createInboundLeadForm(adminUser);
+            testInboundLeadForms.add(inboundLeadForm1);
+            insert testInboundLeadForms;
+            account = new Account(Name = 'Personal Test');
+            insert account;
+        }
+
+        RestContext.request = constructRequest(false, 'PATCH', account.Id);
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        {
+            System.runAs(adminUser) {
+                RI_LeadRestApi.patchAccount();
+                System.assertEquals(200, RestContext.response.statusCode);
+            }
+        }
+        Test.stopTest();
+    }
+    
+    @IsTest
+    private static void patchAccount_failure() {
+        RestContext.request = constructRequest(true, 'PATCH', null);
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        {
+            RI_LeadRestApi.patchAccount();
+            System.assertEquals(500, RestContext.response.statusCode);
+        }
+        Test.stopTest();
+    }
 
     private static RestRequest constructRequest(Boolean fail, String method, Id accountId) {
         RestRequest request = new RestRequest();
@@ -154,6 +230,7 @@ private class RI_LeadRestApi_TEST {
         request.agentEmail = 'admin@renegadeinsurance.com';
         request.businessName = 'Big Business';
         request.insuredFormId = inboundLeadForm.Id;
+        request.interestedProducts = new List<String>{'HOME'};
 
         RI_Address address = new RI_Address();
         address.line1 = 'Line 123';
