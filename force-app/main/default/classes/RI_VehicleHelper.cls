@@ -20,9 +20,7 @@ public without sharing class RI_VehicleHelper {
         for(Field_Pairing__mdt pairing : fieldPairings){
             fields.add(pairing.Field_1__c);
         }
-        VRNA__PL_Vehicle__c fullVehicle = RI_VehicleSelector
-                                            .addFields(fields)
-                                            .getVehicleForId(vehicle.Id)[0];
+        VRNA__PL_Vehicle__c fullVehicle = RI_PLVehicleSelector.getVehicleById(fields, vehicle.Id)[0];
         Vehicle__c newAsset = new Vehicle__c();
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = fullVehicle.get(pairing.Field_2__c);
