@@ -1,8 +1,9 @@
 @SuppressWarnings( 'PMD.ApexSOQLInjection')
 public with sharing class RI_ScheduleSelector {
     @TestVisible
-    static List<VRNA__PL_Schedule__c> mockedData;
-    static Set<String> fieldList = new Set<String>{
+    List<VRNA__PL_Schedule__c> mockedData;
+    String qry = '';
+    Set<String> fieldList = new Set<String>{
         'Id',
         'CreatedDate',
         'Name',
@@ -14,16 +15,16 @@ public with sharing class RI_ScheduleSelector {
         return this;
     }
 
-    public static List<VRNA__PL_Schedule__c> getSchedulesForAccount(Id accountId){
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
-        query += ' WHERE VRNA__Policy__r.VRNA__Account__c = \'' + accountId + '\'';
-        return queryData(query);
+    public RI_ScheduleSelector getSchedulesForAccount(Id accountId){
+        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
+        this.qry += ' WHERE VRNA__Policy__r.VRNA__Account__c = \'' + accountId + '\'';
+        return this;
     }
 
-    static List<VRNA__PL_Schedule__c> queryData(String query){
+    public List<VRNA__PL_Schedule__c> queryData(){
         if(Test.isRunningTest() && mockedData != null){
             return mockedData;
         }
-        return Database.query(query);
+        return Database.query(this.qry);
     }
 }
