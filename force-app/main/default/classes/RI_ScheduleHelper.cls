@@ -22,7 +22,7 @@ public without sharing class RI_ScheduleHelper {
         return newSchedule;
     }
 
-    public static void createAssetsFromSchedules(VRNA__PL_Schedule__c[] schedules){
+    public static void createAssetsForSchedules(VRNA__PL_Schedule__c[] schedules){
         Map<Id, VRNA__PL_Schedule__c> scheduleMap = new Map<Id, VRNA__PL_Schedule__c>(schedules);
         Map<String, Field_Pairing__mdt[]> fieldPairingsByType = new Map<String, Field_Pairing__mdt[]>();
         //Gather all the fields for query
