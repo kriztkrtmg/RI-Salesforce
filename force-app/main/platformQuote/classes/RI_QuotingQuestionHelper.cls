@@ -334,7 +334,7 @@ public without sharing class RI_QuotingQuestionHelper {
                     //Follow up question for vehicle only
                     currentQuestion.answer = asset.get('VIN__c') != null ? 'VIN' : 'YEAR_MAKE_MODEL';
                 }
-                Object value = currentQuestion.secondaryFieldSource != null ? asset.get(currentQuestion.secondaryFieldSource) : null;
+                Object value = currentQuestion.sfObjectFieldSource != null ? asset.get(currentQuestion.sfObjectFieldSource) : null;
                 if(value == null){
                     //No data from first field, try second
                     value = currentQuestion.secondaryFieldSource != null ? asset.get(currentQuestion.secondaryFieldSource) : null;
