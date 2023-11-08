@@ -156,10 +156,10 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<VRNA__PL_Schedule__c> drivers = [SELECT Id, Driver_FullName__c FROM VRNA__PL_Schedule__c];
+        List<Driver__c> drivers = [SELECT Id, Name FROM Driver__c];
 
         System.assertEquals(1, drivers.size(), 'New Driver was not inserted.');
-        System.assertEquals(true, String.isNotBlank(drivers[0].Driver_FullName__c), 'First Name not populated.');
+        System.assertEquals(true, String.isNotBlank(drivers[0].Name), 'First Name not populated.');
     }
 
     @IsTest
@@ -187,20 +187,12 @@ private class RI_QuotingHelper_TEST {
         quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
-        /*Driver__c driver = new Driver__c();
+        Driver__c driver = new Driver__c();
         driver.First_Name__c = 'TestFirst';
         driver.Last_Name__c = 'TestLast';
         driver.Date_of_Birth__c = Date.today().addDays(-15);
         driver.Account__c = account.Id;
         driver.Name = '123';
-        insert driver;*/
-        
-       	VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c();
-        driver.VRNA__Driver_GivenName__c = 'TestFirst';
-        driver.VRNA__Driver_Surname__c = 'TestLast';
-        driver.VRNA__Driver_BirthDate__c = Date.today().addDays(-15);
-        driver.VRNA__Policy__c = policy.Id;
-		driver.Driver_FullName__c = '123';
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -211,10 +203,10 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<VRNA__PL_Schedule__c> drivers = [SELECT Id, VRNA__Driver_GivenName__c, VRNA__Driver_Surname__c, VRNA__Driver_BirthDate__c FROM VRNA__PL_Schedule__c];
+        List<Driver__c> drivers = [SELECT Id, First_Name__c, Last_Name__c, Date_of_Birth__c FROM Driver__c];
 
         System.assertEquals(1, drivers.size(), 'New Driver should not be inserted.');
-        System.assertEquals(driver.VRNA__Driver_GivenName__c, drivers[0].VRNA__Driver_GivenName__c, 'First Name does not match.');
+        System.assertEquals(driver.First_Name__c, drivers[0].First_Name__c, 'First Name does not match.');
     }
 
     @IsTest
@@ -250,7 +242,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<VRNA__PL_Vehicle__c> vehicles = [SELECT Id FROM VRNA__PL_Vehicle__c];
+        List<Vehicle__c> vehicles = [SELECT Id FROM Vehicle__c];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle was not inserted.');
     }
