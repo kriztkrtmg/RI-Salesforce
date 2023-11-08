@@ -22,7 +22,7 @@ public without sharing class RI_ScheduleHelper {
         return newSchedule;
     }
 
-    public static SObject createAssetsFromSchedule(VRNA__PL_Schedule__c[] schedules){
+    public static void createAssetsFromSchedule(VRNA__PL_Schedule__c[] schedules){
         Map<Id, VRNA__PL_Schedule__c> scheduleMap = new Map<Id, VRNA__PL_Schedule__c>(schedules);
         Map<String, Field_Pairing__mdt[]> fieldPairingsByType = new Map<String, Field_Pairing__mdt[]>();
         //Gather all the fields for query
@@ -35,7 +35,7 @@ public without sharing class RI_ScheduleHelper {
             filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Property'))
         );
         List<String> scheduleFields = new List<String>();
-        for(Field_Pairing__mdt[] pairings : fieldPairings.values()){
+        for(Field_Pairing__mdt[] pairings : fieldPairingsByType.values()){
             for(Field_Pairing__mdt pair : pairings){
                 scheduleFields.add(pair.Field_2__c);
             }
@@ -49,11 +49,11 @@ public without sharing class RI_ScheduleHelper {
         for(VRNA__PL_Schedule__c currentSchedule : allSchedules){
             List<Field_Pairing__mdt> thisObjectsFieldPairings;
             SObject newAsset;
-            if(sch.RecordType.Name == 'PL Driver'){
+            if(currentSchedule.RecordType.Name == 'PL Driver'){
                 //create driver
                 newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Driver');
-            }else if(sch.RecordType.Name == 'Locations'){
+            }else if(currentSchedule.RecordType.Name == 'Locations'){
                 //create location
                 newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Property');
