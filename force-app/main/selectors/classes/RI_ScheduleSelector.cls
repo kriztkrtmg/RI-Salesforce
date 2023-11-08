@@ -15,6 +15,12 @@ public with sharing class RI_ScheduleSelector {
         return this;
     }
 
+    public RI_ScheduleSelector getScheduleById(Id scheduleId){
+        this.qry = 'SELECT ' + String.joing(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
+        this.qry = ' WHERE Id = \'' + scheduleId + '\'';
+        return this;
+    }
+
     public RI_ScheduleSelector getSchedulesForAccount(Id accountId){
         this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
         this.qry += ' WHERE VRNA__Policy__r.VRNA__Account__c = \'' + accountId + '\'';
