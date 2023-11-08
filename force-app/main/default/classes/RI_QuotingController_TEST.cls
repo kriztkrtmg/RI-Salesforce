@@ -1,4 +1,4 @@
-@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue','PMD.MethodNamingConventions')
+@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue,PMD.MethodNamingConventions')
 @isTest
 public  class RI_QuotingController_TEST {
     
@@ -524,47 +524,16 @@ public  class RI_QuotingController_TEST {
     
     @isTest
     static void getQuoteRequestsShouldReturnListOfQuoteRequestWrapper(){
-        
-        //testing as Admin user
-        List<Profile> adminProfiles = [
-            SELECT Id
-            FROM Profile
-            WHERE Name = 'System Administrator'
-        ];
-
-        User adminUser = new User(
-            Username = 'admin@renegadeinsurance.com',
-            Email = 'admin@renegadeinsurance.com',
-            LastName = 'Admin',
-            Alias = 'admin',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            ProfileId = adminProfiles[0].Id,
-            MobilePhone = '3035555555'
-        );
-        insert adminUser;
-        // testing as Admin user
-        
-        
-
         //region mock data
-        
         List<Quote_Request__c> mockedData = new List<Quote_Request__c>();
         Quote_Request__c quoteRequest;
-        System.runAs(adminUser) {
-            Account account = RI_TestUtility.createAccount('testAccount');
-            account.ownerId = adminUser.Id;
-            insert account;
-        	VRNA__Policy__c policy  = RI_TestUtility.createPolicy(account.Id,null,false);
-            policy.ownerId = adminUser.Id;
-            insert policy;
-        	quoteRequest = RI_TestUtility.createQuoteRequest();
-        	quoteRequest.Policy__c = policy.Id;
-            quoteRequest.ownerId = adminUser.Id;
-            insert quoteRequest;
-        }
+        Account account = RI_TestUtility.createAccount('testAccount');
+        insert account;
+        VRNA__Policy__c policy  = RI_TestUtility.createPolicy(account.Id,null,false);
+        insert policy;
+        quoteRequest = RI_TestUtility.createQuoteRequest();
+        quoteRequest.Policy__c = policy.Id;
+        insert quoteRequest;
         mockedData.add(quoteRequest);
         //endregion mock data
         
