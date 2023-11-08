@@ -4,7 +4,7 @@
     <description>Driver&apos;s middle name</description>
     <externalId>false</externalId>
     <label>Middle Name</label>
-    <length>255</length>
+    <length>32</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
