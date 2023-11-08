@@ -22,37 +22,58 @@ public without sharing class RI_ScheduleHelper {
         return newSchedule;
     }
 
-    public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
-        //Query to get record type name
-        VRNA__Pl_Schedule__c sch = new RI_ScheduleSelector()
-                                        .getScheduleById(schedule.Id)
-                                        .queryData()[0];
-        List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
-        SObject newAsset;
-        if(sch.RecordType.Name == 'PL Driver'){
-            //create driver
-            fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver')));
-            newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
-        }else if(sch.RecordType.Name == 'Locations'){
-            //create location
-            fieldPairings.addAll(filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Property')));
-            newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
+    public static SObject createAssetsFromSchedule(VRNA__PL_Schedule__c[] schedules){
+        Map<Id, VRNA__PL_Schedule__c> scheduleMap = new Map<Id, VRNA__PL_Schedule__c>(schedules);
+        Map<String, Field_Pairing__mdt[]> fieldPairingsByType = new Map<String, Field_Pairing__mdt[]>();
+        //Gather all the fields for query
+        fieldPairingsByType.put(
+            'Driver', 
+            filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver'))
+        );
+        fieldPairingsByType.put(
+            'Property',
+            filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType('Property'))
+        );
+        List<String> scheduleFields = new List<String>();
+        for(Field_Pairing__mdt[] pairings : fieldPairings.values()){
+            for(Field_Pairing__mdt pair : pairings){
+                scheduleFields.add(pair.Field_2__c);
+            }
         }
-        List<String> fields = new List<String>();
-        for(Field_Pairing__mdt pairing : fieldPairings){
-            fields.add(pairing.Field_1__c);
+        //Get all data points from schedules
+        List<VRNA__PL_Schedule__c> allSchedules = new RI_ScheduleSelector()
+                                                        .addFields(scheduleFields)
+                                                        .getSchedulesByIds(scheduleMap.keySet())
+                                                        .queryData();
+        List<SObject> newAssets = new List<SObject>();
+        for(VRNA__PL_Schedule__c currentSchedule : allSchedules){
+            List<Field_Pairing__mdt> thisObjectsFieldPairings;
+            SObject newAsset;
+            if(sch.RecordType.Name == 'PL Driver'){
+                //create driver
+                newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
+                thisObjectsFieldPairings = fieldPairingsByType.get('Driver');
+            }else if(sch.RecordType.Name == 'Locations'){
+                //create location
+                newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
+                thisObjectsFieldPairings = fieldPairingsByType.get('Property');
+            }
+            for(Field_Pairing__mdt pairing : thisObjectsFieldPairings){
+                Object val = currentSchedule.get(pairing.Field_2__c);
+                if(val != null){
+                    newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+                }
+            }
+            newAssets.add(newAsset);
         }
-        //Have to do a second query to get all the data points from the schedule.
-        VRNA__PL_Schedule__c fullSchedule = new RI_ScheduleSelector()
-                                                .addFields(fields)
-                                                .getScheduleById(sch.Id)
-                                                .queryData()[0];
-
-        for(Field_Pairing__mdt pairing : fieldPairings){
-            Object val = fullSchedule.get(pairing.Field_2__c);
-            newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+        if(!newAssets.isEmpty()){
+            try {
+                insert newAssets;
+            } catch (Exception e) {
+                Logger.error(e.getMessage(), e);
+                Logger.saveLog();
+            }
         }
-        return newAsset;
     }
 
     public static List<Field_Pairing__mdt> filterPairingsForSchedule(List<Field_Pairing__mdt> pairings){
