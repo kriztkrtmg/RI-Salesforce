@@ -42,6 +42,7 @@ public without sharing class RI_QuotingController {
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            Id policyId = quoteRequest.Policy__c;
             //No existing property, create a new one
             if(String.isBlank(dataPayload.addressData.get('propertyId'))){
                 if(lobType == RI_LineOfBusinessType.HOME.name()){
@@ -64,6 +65,8 @@ public without sharing class RI_QuotingController {
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
+                    RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, new List<Property__c>{useThisProperty});
+        	        System.enqueueJob(scheduleQueue);
                     quoteRequest.Property__c = useThisProperty.Id;
                     update quoteRequest;
                 }
