@@ -16,9 +16,7 @@ public class RI_ScheduleTriggerHandler {
     };
 
     public static void execute(VRNA__PL_Schedule__c[] history, VRNA__PL_Schedule__c[] current) {
-        if(!systemUpdate){
-            ((HandleTrigger)(vTable[(Trigger.isBefore?0:1)+(Trigger.isInsert?0:Trigger.isUpdate?2:Trigger.isDelete?4:6)].newInstance())).handle(history, current);
-        }
+        ((HandleTrigger)(vTable[(Trigger.isBefore?0:1)+(Trigger.isInsert?0:Trigger.isUpdate?2:Trigger.isDelete?4:6)].newInstance())).handle(history, current);
     }
     
     //  This does nothing. It acts as a placeholder and runs quickly.
@@ -34,3 +32,4 @@ public class RI_ScheduleTriggerHandler {
             RI_ScheduleHelper.createAssetsForSchedules(current);
 	    }
     }
+}
