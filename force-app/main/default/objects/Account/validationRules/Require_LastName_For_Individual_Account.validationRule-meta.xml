@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule required a last name for individual prospect/suspect account.</description>
     <errorConditionFormula>AND(
+  $Permission.Bypass_Object_Validation_Rules = FALSE,
   RecordType.DeveloperName = &quot;Individual_Account_Suspect_Prospect&quot;,
   ISBLANK(VRNA__Last_Name__c)
 )</errorConditionFormula>

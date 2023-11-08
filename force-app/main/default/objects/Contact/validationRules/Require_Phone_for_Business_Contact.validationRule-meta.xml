@@ -4,8 +4,9 @@
     <active>true</active>
     <description>This validation rule will require a phone number for a business Contact record.</description>
     <errorConditionFormula>AND(
-      RecordType.Name = &quot;Business&quot;,
-      ISBLANK(Phone)
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
+        RecordType.Name = &quot;Business&quot;,
+        ISBLANK(Phone)
 )</errorConditionFormula>
     <errorDisplayField>Phone</errorDisplayField>
     <errorMessage>You must include a Phone number to save this Business Contact record.</errorMessage>

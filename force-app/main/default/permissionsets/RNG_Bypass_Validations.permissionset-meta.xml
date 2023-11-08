@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Bypass_Object_Validation_Rules</name>
+    </customPermissions>
+    <description>This permission set will allow the user to bypass validations that have been configured.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Renegade Bypass Validations</label>
+</PermissionSet>

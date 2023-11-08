@@ -16,6 +16,10 @@
         <enabled>true</enabled>
         <name>View_Admin_Debug_Fields</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Bypass_Object_Validation_Rules</name>
+    </customPermissions>
     <description>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
     <fieldPermissions>
         <editable>true</editable>

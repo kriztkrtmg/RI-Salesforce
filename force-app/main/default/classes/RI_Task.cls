@@ -14,10 +14,10 @@ public with sharing class RI_Task{
                 updatePartnerOnTaskInsertOrDelete(this.newList);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
-            } else if (Trigger.isDelete){
-                updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
-
             }
+            //  else if (Trigger.isDelete){
+            //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
+            // }
         }
     }
 

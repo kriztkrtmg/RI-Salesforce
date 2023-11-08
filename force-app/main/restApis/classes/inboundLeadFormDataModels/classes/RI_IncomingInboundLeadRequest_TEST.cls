@@ -92,6 +92,53 @@ private class RI_IncomingInboundLeadRequest_TEST {
 
         System.assertEquals(updatedAccount.Name, request.contact.firstName + ' ' + request.contact.lastName, 'Account Name should match with the contact first and last name');
     }
+    
+    @IsTest
+    private static void testPatchAccount() {
+        List<Profile> adminProfiles = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'System Administrator'
+        ];
+
+        User adminUser = new User(
+            Username = 'admin@renegadeinsurance.com',
+            Email = 'admin@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            MobilePhone = '3035555555'
+        );
+        insert adminUser;
+        
+		Inbound_Lead_Form__c inboundLeadForm;
+        
+        Account account;
+        
+        System.runAs(adminUser) {
+            inboundLeadForm = createInboundLeadForm(adminUser);
+            
+            insert inboundLeadForm;
+
+            account = createAccount(adminUser);
+            
+            insert account;
+        }
+
+        RI_IncomingInboundLeadRequest request = new RI_IncomingInboundLeadRequest();
+        request.interestedProducts = new List<String>{'HOME'};
+        request.leadId = account.Id;
+
+        Test.startTest();
+        Account patchedAccount = request.patchAccount();
+        Test.stopTest();
+
+        System.assertEquals(patchedAccount.VRNA__Target_LOBs__c, ';Homeowners', 'Target LOBs should match with interested products.');
+    }
 
     @TestVisible
     private static RI_IncomingInboundLeadRequest createRequest(Inbound_Lead_Form__c inboundLeadForm) {

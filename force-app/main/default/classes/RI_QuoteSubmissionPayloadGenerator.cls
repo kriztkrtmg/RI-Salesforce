@@ -203,7 +203,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
     @TestVisible
     Object convertAnswerForType(Object answer, String questionType){
         if (questionType.equalsIgnorecase('date') && (answer instanceof String)) {
-            return RI_RenegadeUtils.convertDateStringToEpochLong(( String ) answer);
+            return RI_Utils.convertDateStringToEpochLong(( String ) answer);
         } else if (questionType.equalsIgnorecase('address')) {
             if (answer instanceof Map<Object, Object>){
                 Map<Object, Object> answerConverted = ( Map<Object, Object> )answer;

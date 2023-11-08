@@ -4,11 +4,12 @@
     <active>true</active>
     <description>Validates that we have a name for this Business Contact</description>
     <errorConditionFormula>AND(
-     RecordType.Name = &quot;Business&quot;,
-     OR(
-          ISBLANK( FirstName ),
-          ISBLANK( LastName )
-      )
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
+        RecordType.Name = &quot;Business&quot;,
+        OR(
+            ISBLANK( FirstName ),
+            ISBLANK( LastName )
+            )
 )</errorConditionFormula>
     <errorMessage>You must include a First and Last Name to save this Contact record.</errorMessage>
 </ValidationRule>
