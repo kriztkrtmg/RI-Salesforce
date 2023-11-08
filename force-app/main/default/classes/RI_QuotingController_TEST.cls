@@ -539,10 +539,9 @@ public  class RI_QuotingController_TEST {
         
         List<RI_QuotingController.QuoteRequestWrapper> results;
         Test.startTest();
-            RI_QuoteRequestSelector.mockedData = mockedData;
-            results = RI_QuotingController.getQuoteRequests(quoteRequest.Policy__c);
+        RI_QuoteRequestSelector.mockedData = mockedData;
+        results = RI_QuotingController.getQuoteRequests(quoteRequest.Policy__c);
         Test.stopTest();
-
 
         System.assertEquals(1,results.size(),'The resulting list of QuoteRequestWrapper should only contain 1 item.');
         System.assertEquals(quoteRequest.Id, results[0].qrId,'Quote_Request__c Id and QuoteRequestWrapper Id must match');
