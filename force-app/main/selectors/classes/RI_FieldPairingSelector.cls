@@ -7,7 +7,8 @@ public without sharing class RI_FieldPairingSelector {
         'Object_1__c',
         'Object_2__c',
         'Field_1__c',
-        'Field_2__c'
+        'Field_2__c',
+        'Format__c'
     };
 
     public static List<Field_Pairing__mdt> getFieldPairingsForAssetType(String objectType){
