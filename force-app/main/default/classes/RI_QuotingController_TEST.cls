@@ -1,4 +1,5 @@
 @SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue' )
+@SuppressWarnings( 'PMD.MethodNamingConventions' )
 @isTest
 public  class RI_QuotingController_TEST {
     
@@ -523,7 +524,7 @@ public  class RI_QuotingController_TEST {
     }
     
     @isTest
-    static void getQuoteRequests_shouldReturnListOfQuoteRequestWrapper(){
+    static void getQuoteRequestsShouldReturnListOfQuoteRequestWrapper(){
         
         //testing as Admin user
         List<Profile> adminProfiles = [
