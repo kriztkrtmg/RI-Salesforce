@@ -42,61 +42,49 @@ public without sharing class RI_QuotingController {
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-            
+            Id policyId = quoteRequest.Policy__c;
             //No existing property, create a new one
             if(String.isBlank(dataPayload.addressData.get('propertyId'))){
-                
                 if(lobType == RI_LineOfBusinessType.HOME.name()){
                     String propertyKey = dataPayload.addressData.get('street') + 
                                          dataPayload.addressData.get('postalCode') +
                                          dataPayload.addressData.get('stateCode');
                     propertyKey = propertyKey.replace(' ', '');
                     //Query for duplicate properties for that account
-                    // How do we want to query if there is already an existing 
-                    // Query with the VRNA__Policy__c and with the property Id
-                    List<VRNA__PL_Schedule__c> matchingProperties = RI_PLPropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.Id);
-                    VRNA__PL_Schedule__c useThisProperty;
-                    // If there are matchig Property update.
+                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
+                    Property__c useThisProperty;
                     if(!matchingProperties.isEmpty()){
                         //Duplicate Properties found, use the latest updated
                         useThisProperty = matchingProperties[0];
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
                         update useThisProperty; //Update property incase more detail is included in payload
                     }else{
-                        useThisProperty = new VRNA__PL_Schedule__c();
+                        useThisProperty = new Property__c();
                         populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
-                        useThisProperty.VRNA__Policy__c = quoteRequest.Policy__r.Id;
+                        useThisProperty.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
-                    quoteRequest.VRNA_PL_Schedule__c  = useThisProperty.Id;
+                    RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, new List<Property__c>{useThisProperty});
+        	        System.enqueueJob(scheduleQueue);
+                    quoteRequest.Property__c = useThisProperty.Id;
                     update quoteRequest;
                 }
             }else{
                 //use the existing property id and update the QR
                 RI_QuoteRequestHelper.updateQuoteRequestWithPropertyId(quoteRequest.Id, dataPayload.addressData.get('propertyId')); 
             }
-            //@TODO: Handle for the Auto
-            //Since Auto uses the mailing address of the Account
-            //Similarly the effective date is prefilled from the policies effective date in the quoting tool
-            
-            //Previously we had a question: "Overwrite the Primary Contact's Address?” which is selected yes updates the Primary Contact for the Policy.
-            //Since We are removing the concept of primary contact, do we translate this idea for the Account and update the mailing address? 
-            
-            // if(dataPayload.updatePrimary){
-            //     Contact primaryContact = new Contact(Id = quoteRequest.Policy__r.Primary_Contact__c);
-            //     primaryContact.MailingStreet = dataPayload.addressData.get('street');
-            //     primaryContact.MailingCity = dataPayload.addressData.get('city');
-            //     primaryContact.MailingStateCode = dataPayload.addressData.get('stateCode');
-            //     primaryContact.MailingCountryCode = dataPayload.addressData.get('country');
-            //     primaryContact.MailingPostalCode = dataPayload.addressData.get('postalCode');
-            //     primaryContact.Mailing_County__c = dataPayload.addressData.get('county');
-            //     update primaryContact;
-            // }
 
-        //@TODO: Need to refactor the question label from DA team for do you want to update primary contact
-        // and write the trigger to update the Individual Account's address.
-
+            if(dataPayload.updatePrimary){
+                Account accountRecord = new Account(Id = quoteRequest.Policy__r.VRNA__Account__c);
+                accountRecord.ShippingStreet = dataPayload.addressData.get('street');
+                accountRecord.ShippingCity = dataPayload.addressData.get('city');
+                accountRecord.ShippingStateCode = dataPayload.addressData.get('stateCode');
+                accountRecord.ShippingCountryCode = dataPayload.addressData.get('country');
+                accountRecord.ShippingPostalCode = dataPayload.addressData.get('postalCode');
+                accountRecord.Mailing_County__c = dataPayload.addressData.get('county');
+                update accountRecord;
+            }
         }catch( DMLException dmle ){
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();

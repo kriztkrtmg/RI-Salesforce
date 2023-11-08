@@ -19,13 +19,13 @@ public class RI_AddressHelpers_TEST {
         
         Id prospectivePlRecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
 
-        Property__c property = new Property__c();
-        property.Property_Street__c = 'My Street';
-        property.Property_State__c = 'GA';
-        property.Property_Postal_Code__c = '00100';
-        property.Property_Country__c = 'US';
-        property.Property_City__c = 'Dangerous';
-        property.Property_County__c = 'Red Light';
+        Property__c property = new Property__c();;
+        property.Property_Street__c  = 'My Street';
+        property.Property_State__c  = 'GA';
+        property.Property_Postal_Code__c  = '00100';
+        property.Property_City__c  = 'Dangerous';
+        property.Property_County__c  = 'Red Light';
+        property.Property_Country__c   = 'USA';
         property.Account__c = account.Id;
         insert property;
 

@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule is used to ensure we are not reopening closed tickets.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
   ISPICKVAL(PRIORVALUE(Status__c), &quot;Closed&quot;),
   ISCHANGED(Status__c),
   NOT(ISPICKVAL(Status__c, &quot;Closed&quot;))

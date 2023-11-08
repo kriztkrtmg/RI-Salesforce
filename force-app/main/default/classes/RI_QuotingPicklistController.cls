@@ -144,34 +144,33 @@ public without sharing class RI_QuotingPicklistController {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         List<sObject> assets = new List<sObject>();
         Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
-        Id policyId = quoteRequest.Policy__c;
         RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
         if(assetType == VEHICLE_TYPE){
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
-            assets = RI_PLVehicleSelector.getVehiclesForPolicy(sfFields, policyId);
+            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
         }else if(assetType == DRIVER_TYPE){
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
-            assets = RI_PLDriverSelector.getDriversForPolicy(sfFields, policyId);
+            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
         }
         List<RI_ChoiceWrapper> choices = new List<RI_ChoiceWrapper>();
         Integer assetCount = 1;
         for(sObject obj : assets){
             String assetName = assetType + ': #' + assetCount;
             if(assetType == VEHICLE_TYPE){
-                if(obj.get('VRNA__Vehicle_ManufacturersName__c') != null){
-                    String year = obj.get('VRNA__Vehicle_ModelYear__c') != null ? String.valueOf(obj.get('VRNA__Vehicle_ModelYear__c')) : '';
-                    String make = obj.get('VRNA__Vehicle_ManufacturersName__c') != null ? String.valueOf(obj.get('VRNA__Vehicle_ManufacturersName__c')) : '';
-                    String model = obj.get('VRNA__Vehicle_ModelName__c') != null ? String.valueOf(obj.get('VRNA__Vehicle_ModelName__c')) : '';
+                if(obj.get('Make__c') != null){
+                    String year = obj.get('Year__c') != null ? String.valueOf(obj.get('Year__c')) : '';
+                    String make = obj.get('Make__c') != null ? String.valueOf(obj.get('Make__c')) : '';
+                    String model = obj.get('Model__c') != null ? String.valueOf(obj.get('Model__c')) : '';
                     assetName = year + ', ' + make + ', ' + model;
                     assetName = assetName.replace(', , ', ', '); //if no make remove comma
                     assetName = assetName.endsWith(', ') ? assetName.substringBeforeLast(', ') : assetName; //if no model remove comma
-                }else if(obj.get('VRNA__Vehicle_VINIdentifier__c') != null){
-                    assetName = 'VIN: ' + obj.get('VRNA__Vehicle_VINIdentifier__c'); 
+                }else if(obj.get('VIN__c') != null){
+                    assetName = 'VIN: ' + obj.get('VIN__c'); 
                 }
             }else if(assetType == DRIVER_TYPE){
-                String firstName = String.valueOf(obj.get('VRNA__Driver_GivenName__c'));
-                String lastName = String.valueOf(obj.get('VRNA__Driver_Surname__c'));
-                String driverName = String.valueOf(obj.get('Driver_FullName__c'));
+                String firstName = String.valueOf(obj.get('First_Name__c'));
+                String lastName = String.valueOf(obj.get('Last_Name__c'));
+                String driverName = String.valueOf(obj.get('Name'));
                 if(String.isNotBlank(firstName) && String.isNotBlank(lastName)){ 
                     assetName = lastName + ', ' + firstName;
                 }else if(String.isNotBlank(driverName)){

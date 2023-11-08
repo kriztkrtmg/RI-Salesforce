@@ -3,6 +3,7 @@
     <fullName>All_the_contact_info_is_present</fullName>
     <active>true</active>
     <description>Validate if all the contact information are present to contact the client</description>
-    <errorConditionFormula>OR( ISBLANK( Policy__r.VRNA__Account__r.VRNA__Last_Name__c ), ISBLANK( Policy__r.VRNA__Account__r.VRNA__First_Name__c ),  ISBLANK( Policy__r.VRNA__Account__r.VRNA__Email__c ))</errorConditionFormula>
+    <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,OR( ISBLANK( Policy__r.VRNA__Account__r.VRNA__Last_Name__c ), ISBLANK( Policy__r.VRNA__Account__r.VRNA__First_Name__c ),  ISBLANK( Policy__r.VRNA__Account__r.VRNA__Email__c )))</errorConditionFormula>
     <errorMessage>Please ensure that the First Name, Last Name, and Email Address are present in the associated Account.</errorMessage>
 </ValidationRule>
