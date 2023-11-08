@@ -25,7 +25,10 @@ public without sharing class RI_ScheduleHelper {
     }
 
     public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
-        VRNA__Pl_Schedule__c sch = RI_ScheduleSelector.getScheduleForId(schedule.Id)[0];
+        //Query to get record type name
+        VRNA__Pl_Schedule__c sch = new RI_ScheduleSelector()
+                                        .getSchedulesForAccount(schedule.Id)
+                                        .queryData()[0];
         List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
         SObject newAsset;
         if(sch.RecordType.Name == 'PL Driver'){
@@ -42,9 +45,11 @@ public without sharing class RI_ScheduleHelper {
             fields.add(pairing.Field_1__c);
         }
         //Have to do a second query to get all the data points from the schedule.
-        VRNA__PL_Schedule__c fullSchedule = RI_ScheduleSelector
+        VRNA__PL_Schedule__c fullSchedule = new RI_ScheduleSelector()
                                                 .addFields(fields)
-                                                .getScheduleForId(sch.Id)[0];
+                                                .getSchedulesForAccount(sch.Id)
+                                                .queryData()[0];
+
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = fullSchedule.get(pairing.Field_2__c);
             newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
