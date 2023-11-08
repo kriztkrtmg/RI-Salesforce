@@ -18,20 +18,15 @@ public class RI_AddressHelpers_TEST {
         insert account;
         
         Id prospectivePlRecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
-        
-        VRNA__Policy__c policy = new VRNA__Policy__c();
-        policy.VRNA__Account__c = account.Id;
-        policy.VRNA__Policy_Type__c = 'Homeowners';
-        policy.RecordTypeId = prospectivePlRecordTypeId;
-        insert policy;
 
-        VRNA__PL_Schedule__c property = new VRNA__PL_Schedule__c();
-        property.VRNA__Location_PhysicalAddress_LineOne__c = 'My Street';
-        property.VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA';
-        property.VRNA__Location_PhysicalAddress_PostalCode__c = '00100';
-        property.VRNA__Location_PhysicalAddress_CityName__c = 'Dangerous';
-        property.VRNA__Location_PhysicalAddress_CountyName__c = 'Red Light';
-        property.VRNA__Policy__c = policy.Id;
+        Property__c property = new Property__c();
+        property.Property_Street__c  = 'My Street';
+        property.Property_State__c  = 'GA';
+        property.Property_Postal_Code__c  = '00100';
+        property.Property_City__c  = 'Dangerous';
+        property.Property_County__c  = 'Red Light';
+        property.Property_Country__c   = 'USA';
+        property.Account__c = account.Id;
         insert property;
 
         Contact contact = RI_TestUtility.createContact();
@@ -39,7 +34,7 @@ public class RI_AddressHelpers_TEST {
         insert contact;
 
         Map<String,String> addressMap = RI_AddressHelpers.pullAddressFromObjectWithPrefix(property, 'Property');
-        System.assertEquals(6, addressMap.size(), 'Should return address map of size 7.');
+        System.assertEquals(7, addressMap.size(), 'Should return address map of size 7.');
         System.assertEquals('Red Light', addressMap.get('county'), 'Should return county as `Red Light`.');
 
         Map<String,String> emptyAddressMap = RI_AddressHelpers.pullAddressFromObjectWithPrefix(contact, 'Mailing');
