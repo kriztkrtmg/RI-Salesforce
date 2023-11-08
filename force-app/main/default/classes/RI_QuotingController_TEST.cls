@@ -1,4 +1,4 @@
-@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue' )
+@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue,PMD.MethodNamingConventions')
 @isTest
 public  class RI_QuotingController_TEST {
     
@@ -471,4 +471,79 @@ public  class RI_QuotingController_TEST {
         return new List<Question_Display_Screen__mdt>{ autoQDS, homeQDS };
     }
 
+    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
+        List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
+        if (objectType.contains('Driver__c')) {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'date';
+            questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
+            questionWrapper.sourceObjectType = 'Driver__c';
+            questionWrapper.questionId = 'SAGEPL0108';
+            questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'text';
+            questionWrapper2.sfObjectFieldSource = 'First_Name__c';
+            questionWrapper2.sourceObjectType = 'Driver__c';
+            questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
+            questionWrapper2.answer = 'TestFirst';
+            questionWrappers.add(questionWrapper2);
+            RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
+            questionWrapper3.inputType = 'boolean';
+            questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
+            questionWrapper3.sourceObjectType = 'Driver__c';
+            questionWrapper3.questionId = 'SAGEPL0044';
+            questionWrapper3.answer = 'YES';
+            questionWrappers.add(questionWrapper3);
+            RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
+            questionWrapper4.inputType = 'text';
+            questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
+            questionWrapper4.sourceObjectType = 'Driver__c';
+            questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
+            questionWrapper4.answer = 'TestLast';
+            questionWrappers.add(questionWrapper4);
+        } else if (objectType.contains('Vehicle__c')) {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'integer';
+            questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
+            questionWrapper.sourceObjectType = 'Vehicle__c';
+            questionWrapper.questionId = 'SAGEPL0042';
+            questionWrapper.answer = 123;
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'boolean';
+            questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
+            questionWrapper2.sourceObjectType = 'Vehicle__c';
+            questionWrapper2.questionId = 'SAGEPL0043';
+            questionWrapper2.answer = 'NO';
+            questionWrappers.add(questionWrapper2);
+        }
+
+        return questionWrappers;
+    }
+    
+    @isTest
+    static void getQuoteRequestsShouldReturnListOfQuoteRequestWrapper(){
+        //region mock data
+        List<Quote_Request__c> mockedData = new List<Quote_Request__c>();
+        Quote_Request__c quoteRequest;
+        Account account = RI_TestUtility.createAccount('testAccount');
+        insert account;
+        VRNA__Policy__c policy  = RI_TestUtility.createPolicy(account.Id,null,false);
+        insert policy;
+        quoteRequest = RI_TestUtility.createQuoteRequest();
+        quoteRequest.Policy__c = policy.Id;
+        insert quoteRequest;
+        mockedData.add(quoteRequest);
+        //endregion mock data
+        
+        List<RI_QuotingController.QuoteRequestWrapper> results;
+        Test.startTest();
+        RI_QuoteRequestSelector.mockedData = mockedData;
+        results = RI_QuotingController.getQuoteRequests(quoteRequest.Policy__c);
+        Test.stopTest();
+
+        System.assertEquals(1,results.size(),'The resulting list of QuoteRequestWrapper should only contain 1 item.');
+        System.assertEquals(quoteRequest.Id, results[0].qrId,'Quote_Request__c Id and QuoteRequestWrapper Id must match');
+    }
 }
