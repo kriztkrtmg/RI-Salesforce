@@ -10,7 +10,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Contact');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
@@ -42,7 +42,7 @@ public  class RI_QuotingController_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -64,7 +64,7 @@ public  class RI_QuotingController_TEST {
 
     @isTest
     static void getQuestionsTestFillFromPayload(){
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Contact');
 
         String expectedValue = 'TEST_VALUE';
         //Test acordpath = "driver.firstName"
@@ -85,7 +85,7 @@ public  class RI_QuotingController_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -373,7 +373,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Vehicle__c');
         Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
@@ -398,7 +398,7 @@ public  class RI_QuotingController_TEST {
         insert vehicle;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Vehicle__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Vehicle__c');
         entries.put('mazda', questionWrappers);
 
         Test.startTest();
@@ -417,7 +417,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Driver__c');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -443,7 +443,7 @@ public  class RI_QuotingController_TEST {
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Driver__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
         entries.put('testName', questionWrappers);
 
         Test.startTest();

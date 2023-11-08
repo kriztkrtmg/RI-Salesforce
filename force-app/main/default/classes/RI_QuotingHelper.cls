@@ -338,6 +338,7 @@ public without sharing class RI_QuotingHelper {
         try {
             List<Driver__c> driversToUpsert = new List<Driver__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+            Id policyId = quoteRequest.Policy__c;
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_DRIVER);
             List<Driver__c> driversOnAccount = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
@@ -392,6 +393,8 @@ public without sharing class RI_QuotingHelper {
 
             if (!driversToUpsert.isEmpty()) {
                 upsert driversToUpsert;
+                enqueScheduleCreation(policyId, driversToUpsert);
+                
             }
 
             // Now update the Quote Request with Driver Ids
@@ -414,6 +417,7 @@ public without sharing class RI_QuotingHelper {
         try {
             List<Vehicle__c> vehiclesToUpsert = new List<Vehicle__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
+            Id policyId = quoteRequest.Policy__c;
             RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
             List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(lob, RI_QuestionCategoryType.SAGE_VEHICLE);
             List<Vehicle__c> vehiclesOnAccount = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
@@ -471,6 +475,7 @@ public without sharing class RI_QuotingHelper {
                     vehiclesToUpsert[i].Unique_Key__c = vehiclesToUpsert[i].Id;
                 }
                 upsert vehiclesToUpsert;
+                enqueScheduleCreation(policyId, vehiclesToUpsert);
             }
 
             // Now update the Quote Request with Vehicle Ids
@@ -487,6 +492,11 @@ public without sharing class RI_QuotingHelper {
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
         }
+    }
+    
+    static void enqueScheduleCreation(Id policyId, List<SObject> assetSObject){
+        RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetSObject);
+        System.enqueueJob(scheduleQueue);
     }
 
     static String getObjectIdForType(String objType, Quote_Request__c qr){
