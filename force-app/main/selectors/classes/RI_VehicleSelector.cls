@@ -32,11 +32,6 @@ public with sharing class RI_VehicleSelector {
         'CreatedDate'
     };
 
-    public RI_VehicleSelector addFields(List<String> fields){
-        this.fieldList.addAll(fields);
-        return this;
-    }
-
     public static List<Vehicle__c> getVehicleById(List<String> sfFields, Id vehicleId){
         if(sfFields != null && !sfFields.isEmpty()) {
             fieldList.addAll(sfFields);
