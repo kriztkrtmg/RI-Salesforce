@@ -1,5 +1,4 @@
-@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue' )
-@SuppressWarnings( 'PMD.MethodNamingConventions' )
+@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts,PMD.ApexUnitTestShouldNotUseSeeAllDataTrue','PMD.MethodNamingConventions')
 @isTest
 public  class RI_QuotingController_TEST {
     
