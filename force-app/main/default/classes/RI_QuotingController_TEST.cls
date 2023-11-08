@@ -10,7 +10,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Contact');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
@@ -42,7 +42,7 @@ public  class RI_QuotingController_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -64,7 +64,7 @@ public  class RI_QuotingController_TEST {
 
     @isTest
     static void getQuestionsTestFillFromPayload(){
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Contact');
 
         String expectedValue = 'TEST_VALUE';
         //Test acordpath = "driver.firstName"
@@ -85,7 +85,7 @@ public  class RI_QuotingController_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(RI_QuestionCalloutService_TEST.QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -373,7 +373,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Vehicle__c');
         Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
@@ -398,7 +398,7 @@ public  class RI_QuotingController_TEST {
         insert vehicle;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Vehicle__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Vehicle__c');
         entries.put('mazda', questionWrappers);
 
         Test.startTest();
@@ -417,7 +417,7 @@ public  class RI_QuotingController_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects();
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Driver__c');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -443,7 +443,7 @@ public  class RI_QuotingController_TEST {
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Driver__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
         entries.put('testName', questionWrappers);
 
         Test.startTest();
@@ -471,54 +471,4 @@ public  class RI_QuotingController_TEST {
         return new List<Question_Display_Screen__mdt>{ autoQDS, homeQDS };
     }
 
-    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
-        List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
-        if (objectType.contains('Driver__c')) {
-            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-            questionWrapper.inputType = 'date';
-            questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
-            questionWrapper.sourceObjectType = 'Driver__c';
-            questionWrapper.questionId = 'SAGEPL0108';
-            questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
-            questionWrappers.add(questionWrapper);
-            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-            questionWrapper2.inputType = 'text';
-            questionWrapper2.sfObjectFieldSource = 'First_Name__c';
-            questionWrapper2.sourceObjectType = 'Driver__c';
-            questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
-            questionWrapper2.answer = 'TestFirst';
-            questionWrappers.add(questionWrapper2);
-            RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
-            questionWrapper3.inputType = 'boolean';
-            questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
-            questionWrapper3.sourceObjectType = 'Driver__c';
-            questionWrapper3.questionId = 'SAGEPL0044';
-            questionWrapper3.answer = 'YES';
-            questionWrappers.add(questionWrapper3);
-            RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
-            questionWrapper4.inputType = 'text';
-            questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
-            questionWrapper4.sourceObjectType = 'Driver__c';
-            questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
-            questionWrapper4.answer = 'TestLast';
-            questionWrappers.add(questionWrapper4);
-        } else if (objectType.contains('Vehicle__c')) {
-            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-            questionWrapper.inputType = 'integer';
-            questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
-            questionWrapper.sourceObjectType = 'Vehicle__c';
-            questionWrapper.questionId = 'SAGEPL0042';
-            questionWrapper.answer = 123;
-            questionWrappers.add(questionWrapper);
-            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-            questionWrapper2.inputType = 'boolean';
-            questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
-            questionWrapper2.sourceObjectType = 'Vehicle__c';
-            questionWrapper2.questionId = 'SAGEPL0043';
-            questionWrapper2.answer = 'NO';
-            questionWrappers.add(questionWrapper2);
-        }
-
-        return questionWrappers;
-    }
 }
