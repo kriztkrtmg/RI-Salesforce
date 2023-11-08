@@ -521,4 +521,61 @@ public  class RI_QuotingController_TEST {
 
         return questionWrappers;
     }
+    
+    @isTest
+    static void getQuoteRequests_shouldReturnListOfQuoteRequestWrapper(){
+        
+        //testing as Admin user
+        List<Profile> adminProfiles = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'System Administrator'
+        ];
+
+        User adminUser = new User(
+            Username = 'admin@renegadeinsurance.com',
+            Email = 'admin@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            MobilePhone = '3035555555'
+        );
+        insert adminUser;
+        // testing as Admin user
+        
+        
+
+        //region mock data
+        
+        List<Quote_Request__c> mockedData = new List<Quote_Request__c>();
+        Quote_Request__c quoteRequest;
+        System.runAs(adminUser) {
+            Account account = RI_TestUtility.createAccount('testAccount');
+            account.ownerId = adminUser.Id;
+            insert account;
+        	VRNA__Policy__c policy  = RI_TestUtility.createPolicy(account.Id,null,false);
+            policy.ownerId = adminUser.Id;
+            insert policy;
+        	quoteRequest = RI_TestUtility.createQuoteRequest();
+        	quoteRequest.Policy__c = policy.Id;
+            quoteRequest.ownerId = adminUser.Id;
+            insert quoteRequest;
+        }
+        mockedData.add(quoteRequest);
+        //endregion mock data
+        
+        List<RI_QuotingController.QuoteRequestWrapper> results;
+        Test.startTest();
+            RI_QuoteRequestSelector.mockedData = mockedData;
+            results = RI_QuotingController.getQuoteRequests(quoteRequest.Policy__c);
+        Test.stopTest();
+
+
+        System.assertEquals(1,results.size(),'The resulting list of QuoteRequestWrapper should only contain 1 item.');
+        System.assertEquals(quoteRequest.Id, results[0].qrId,'Quote_Request__c Id and QuoteRequestWrapper Id must match');
+    }
 }
