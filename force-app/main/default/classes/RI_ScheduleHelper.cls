@@ -9,8 +9,6 @@ public without sharing class RI_ScheduleHelper {
         'Property' => LOCATION_RECORDTYPE_ID
     };
         
-    
-    
     public static VRNA__PL_Schedule__c createScheduleFromObjectWithType(String assetType, SObject sobj){
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
         VRNA__PL_Schedule__c newSchedule = new VRNA__PL_Schedule__c();
@@ -27,7 +25,7 @@ public without sharing class RI_ScheduleHelper {
     public static SObject createAssetFromSchedule(VRNA__PL_Schedule__c schedule){
         //Query to get record type name
         VRNA__Pl_Schedule__c sch = new RI_ScheduleSelector()
-                                        .getSchedulesForAccount(schedule.Id)
+                                        .getScheduleById(schedule.Id)
                                         .queryData()[0];
         List<Field_Pairing__mdt> fieldPairings = new List<Field_Pairing__mdt>();
         SObject newAsset;
@@ -47,7 +45,7 @@ public without sharing class RI_ScheduleHelper {
         //Have to do a second query to get all the data points from the schedule.
         VRNA__PL_Schedule__c fullSchedule = new RI_ScheduleSelector()
                                                 .addFields(fields)
-                                                .getSchedulesForAccount(sch.Id)
+                                                .getScheduleById(sch.Id)
                                                 .queryData()[0];
 
         for(Field_Pairing__mdt pairing : fieldPairings){
