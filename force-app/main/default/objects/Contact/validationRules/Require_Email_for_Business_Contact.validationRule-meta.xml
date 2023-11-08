@@ -4,8 +4,9 @@
     <active>true</active>
     <description>This validation rule will require an Email for a business Contact record.</description>
     <errorConditionFormula>AND(
-      RecordType.Name = &quot;Business&quot;,
-      ISBLANK(Email)
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
+        RecordType.Name = &quot;Business&quot;,
+        ISBLANK(Email)
 )</errorConditionFormula>
     <errorDisplayField>Email</errorDisplayField>
     <errorMessage>You must include an Email to save this Business Contact record.</errorMessage>

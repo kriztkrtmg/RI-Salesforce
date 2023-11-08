@@ -1,7 +1,7 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.NcssMethodCount')
 public with sharing class RI_PropertyHelper {
 
-    public static VRNA__PL_Schedule__c populatePropertyFromHomeLookup(VRNA__PL_Schedule__c property) {
+    public static Property__c populatePropertyFromHomeLookup(Property__c property) {
         RI_HomeDetailsRequest homeDetailsRequest = new RI_HomeDetailsRequest(property);
         RI_HomeDetailsInfo homeDetailsInfo = RI_HomeDetailsService.makeHomeDetailsLookupRequest(homeDetailsRequest);
         // Only populating the fields if something is returned in the response. Otherwise return the Property__c
@@ -12,19 +12,7 @@ public with sharing class RI_PropertyHelper {
         return property;
     }
 
-    //@Deprecated
-    /*public static Property__c populatePropertyFromHomeLookup(Property__c property) {
-        RI_HomeDetailsRequest homeDetailsRequest = new RI_HomeDetailsRequest(property);
-        RI_HomeDetailsInfo homeDetailsInfo = RI_HomeDetailsService.makeHomeDetailsLookupRequest(homeDetailsRequest);
-        // Only populating the fields if something is returned in the response. Otherwise return the Property__c
-        // object back for insertion.
-        if (homeDetailsInfo != null) {
-            property = populatePropertyFields(property, homeDetailsInfo);
-        }
-        return property;
-    }*/
-    //@Deprecated
-    /*@TestVisible
+    @TestVisible
     private static Property__c populatePropertyFields(Property__c property, RI_HomeDetailsInfo homeDetailsInfo) {
         if (String.isNotBlank(homeDetailsInfo.ratingInfo.construction)) {
             property.Construction_Type__c = homeDetailsInfo.ratingInfo.construction;
@@ -64,7 +52,7 @@ public with sharing class RI_PropertyHelper {
         }
         if (homeDetailsInfo.ratingInfo.purchaseDate != null) {
             property.Purchase_Date__c =
-                RI_RenegadeUtils.convertEpochStringToDateWithTimeReset(String.valueOf(homeDetailsInfo.ratingInfo.purchaseDate));
+                RI_Utils.convertEpochStringToDateWithTimeReset(String.valueOf(homeDetailsInfo.ratingInfo.purchaseDate));
         }
         if (homeDetailsInfo.ratingInfo.purchasedPrice != null) {
             property.Purchase_Amount__c = homeDetailsInfo.ratingInfo.purchasedPrice;
@@ -76,9 +64,9 @@ public with sharing class RI_PropertyHelper {
             property.Dwelling_Replacement_Cost__c = homeDetailsInfo.ratingInfo.replacementCost.dwelling;
         }
         // TODO update this to use Integer or Double when API makes their update
-        //if (homeDetailsInfo.ratingInfo.distanceToFireHydrant != null) {
-        //    property.Distance_To_Fire_Hydrant__c = homeDetailsInfo.ratingInfo.distanceToFireHydrant;
-        //}
+        /*if (homeDetailsInfo.ratingInfo.distanceToFireHydrant != null) {
+            property.Distance_To_Fire_Hydrant__c = homeDetailsInfo.ratingInfo.distanceToFireHydrant;
+        }*/
         if (homeDetailsInfo.ratingInfo.withinCityLimits != null) {
             property.Within_City_Limits__c = homeDetailsInfo.ratingInfo.withinCityLimits;
         }
@@ -121,15 +109,6 @@ public with sharing class RI_PropertyHelper {
         if (homeDetailsInfo.ratingInfo.woodBurningStove != null) {
             property.Wood_Burning_Stove__c = homeDetailsInfo.ratingInfo.woodBurningStove;
         }
-        return property;
-    }*/
-
-    @TestVisible
-    private static VRNA__PL_Schedule__c populatePropertyFields(VRNA__PL_Schedule__c property, RI_HomeDetailsInfo homeDetailsInfo) {
-       //Returning the property as it is as there is no requirements on how to map other details.
-       // @TODO: Discss to use the same Property__c object to prifill home info
-       // And for address we will use PL Schedule ...
-       // Also if we will use VRNA__PL_Schedule__c then we need to update he Quote Field Metadata for prrefill work
         return property;
     }
 }

@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule ensures that an Account Manager is added for any Policy, no matter how it is created, to ensure that this is always enforced.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      OR(
           ISPICKVAL(VRNA__Status__c, &quot;Sold (Not Bound)&quot;),
           ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),

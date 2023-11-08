@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule ensures that the submission was approved before you can set it as sold.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      OR(
           ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
           ISPICKVAL( VRNA__Status__c,&quot;Sold (Not Bound)&quot;)     

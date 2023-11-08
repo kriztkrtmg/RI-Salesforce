@@ -69,6 +69,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CarrierLibraryExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CarrierLibraryExtractor_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_CarrierWrapper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -670,22 +678,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_RenegadeCalloutServiceMockImpl</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_RenegadeUtils</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_RenegadeUtils_TEST</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_CarrierLibraryExtractor</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_CarrierLibraryExtractor_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -4326,7 +4318,7 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <tabSettings>
-        <tab>Carrier_Library__c</tab>
+        <tab>Carrier_Library</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

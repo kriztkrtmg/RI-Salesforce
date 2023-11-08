@@ -4,6 +4,7 @@
     <active>true</active>
     <description>When a user selects an Agency Member Role for Agency Manager when a Hive agency is selected, throw an error Agency Manager is not a valid choice for a Hive Agency. .</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      ISPICKVAL(Agency_Member_Role__c,&quot;Hive Manager&quot;),
      NOT(ISPICKVAL(Agency__r.Agency_Type__c,&quot;Hive&quot;))
 )</errorConditionFormula>

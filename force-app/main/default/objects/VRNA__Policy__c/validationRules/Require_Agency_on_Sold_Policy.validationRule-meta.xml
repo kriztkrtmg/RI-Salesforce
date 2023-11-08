@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule requires the Agency on a Sold Policy.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      OR(
             ISPICKVAL( VRNA__Status__c ,&quot;Sold (Not Bound)&quot;),
             ISPICKVAL( VRNA__Status__c,&quot;Written (Sold)&quot;),
