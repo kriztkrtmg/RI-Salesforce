@@ -7,7 +7,9 @@ public without sharing class RI_VehicleHelper {
         VRNA__PL_Vehicle__c newVehicle = new VRNA__PL_Vehicle__c();
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = sobj.get(pairing.Field_1__c);
-            newVehicle.put(pairing.Field_2__c, convertValue(val, pairing));
+            if(val != null){
+                newVehicle.put(pairing.Field_2__c, convertValue(val, pairing));
+            }
         }
         return newVehicle;
     }
@@ -41,13 +43,13 @@ public without sharing class RI_VehicleHelper {
 
     static Object convertValue(Object val, Field_Pairing__mdt pairing){
         if(pairing.Format__c == 'Number'){
-            return Integer.valueOf((String) val);
+            return Integer.valueOf((String)val);
         }else if(pairing.Format__c == 'Date'){
-            return Date.valueOf((String) val);
+            return Date.valueOf((String)val);
         }else if(pairing.Format__c == 'Date_Time'){
-            return DateTime.valueOf((String) val);
+            return DateTime.valueOf((String)val);
         }else if(pairing.Format__c == 'Boolean'){
-            return Boolean.valueOf((String) val);
+            return Boolean.valueOf((String)val);
         }
         return val;
     }

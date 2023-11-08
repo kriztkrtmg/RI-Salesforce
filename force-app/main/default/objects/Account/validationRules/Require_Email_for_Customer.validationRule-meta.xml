@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule will require the Phone when someone tries to save a Customer Account.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
         Contains(RecordType.Name, &quot;Customer&quot;),
         ISBLANK( VRNA__Email__c )
 )</errorConditionFormula>

@@ -4,7 +4,6 @@ public class RI_QuestionWrapper {
     @AuraEnabled public String questionId { get; set; }
     @AuraEnabled public String quoteSubmissionField { get; set; }
     @AuraEnabled public String sfObjectFieldSource { get; set; }
-    @AuraEnabled public String sfObjectFieldSourceVrna { get; set; }
     @AuraEnabled public String secondaryFieldSource { get; set; }
     @AuraEnabled public String sourceObjectType { get; set; }
     @AuraEnabled public String secondaryObjectType { get; set; }
@@ -171,7 +170,7 @@ public class RI_QuestionWrapper {
     public void mergeDataFromFieldDefinition(Quote_Field_Definition__mdt quoteFieldDefinition){
         //Fields
         this.sfObjectFieldSource = quoteFieldDefinition.SF_Field__c;
-        this.sfObjectFieldSourceVrna = quoteFieldDefinition.VRNA_Field__c;
+        this.secondaryFieldSource = quoteFieldDefinition.VRNA_Field__c;
         this.secondaryFieldSource = quoteFieldDefinition.Secondary_SF_Field__c;
 
 

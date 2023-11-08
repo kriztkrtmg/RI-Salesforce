@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation will ensure a Phone or Email is populated on the Account.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      OR(
         Contains(RecordType.Name, &quot;Suspect/Prospect&quot;)
         ),

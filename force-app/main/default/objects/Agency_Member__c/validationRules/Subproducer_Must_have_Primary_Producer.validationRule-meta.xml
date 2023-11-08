@@ -4,6 +4,7 @@
     <active>true</active>
     <description>If Agency Member Role is set to Subproducer , then make sure that Primary Producer is populated before we can save the record.</description>
     <errorConditionFormula>AND(
+        $Permission.Bypass_Object_Validation_Rules = FALSE,
      ISPICKVAL(Agency_Member_Role__c, &quot;Subproducer&quot;),
      ISBLANK(Primary_Producer__c)
 )</errorConditionFormula>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AllowTexting__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Pulled in as part of the Epic migration and Veruna implementation.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Pulled in as part of the Epic migration and Veruna implementation.</inlineHelpText>
+    <label>Allow Texting</label>
+    <type>Checkbox</type>
+</CustomField>
