@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <inlineHelpText>The Postal Code where the Property is located</inlineHelpText>
     <label>Property Postal Code</label>
-    <length>12</length>
+    <length>10</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

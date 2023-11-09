@@ -3,7 +3,7 @@
     <fullName>Body_Type__c</fullName>
     <externalId>false</externalId>
     <label>Body Type</label>
-    <length>255</length>
+    <length>100</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

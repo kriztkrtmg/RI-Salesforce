@@ -3,7 +3,7 @@
     <fullName>First_Name__c</fullName>
     <externalId>false</externalId>
     <label>First Name</label>
-    <length>255</length>
+    <length>32</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

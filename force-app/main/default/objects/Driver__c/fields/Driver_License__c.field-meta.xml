@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <inlineHelpText>The Driver License # of the driver.</inlineHelpText>
     <label>Driver License #</label>
-    <length>25</length>
+    <length>32</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
