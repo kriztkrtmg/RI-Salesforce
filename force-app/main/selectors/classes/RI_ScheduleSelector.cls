@@ -7,7 +7,8 @@ public with sharing class RI_ScheduleSelector {
         'Id',
         'CreatedDate',
         'Name',
-        'RecordType.Name'
+        'RecordType.Name',
+        'Policy__r.VRNA__Account__c'
     };
 
     public RI_ScheduleSelector addFields(List<String> fields){
@@ -16,20 +17,17 @@ public with sharing class RI_ScheduleSelector {
     }
 
     public RI_ScheduleSelector getScheduleById(Id scheduleId){
-        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
-        this.qry = ' WHERE Id = \'' + scheduleId + '\'';
+        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c WHERE Id = \'' + scheduleId + '\'';
         return this;
     }
 
     public RI_ScheduleSelector getSchedulesByIds(Set<Id> ids){
-        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
-        this.qry = ' WHERE Id IN (\''+String.join(ids, '\'),(\'') + '\')';
+        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c WHERE Id IN (\''+String.join(ids, '\'),(\'') + '\')';
         return this;
     }
 
     public RI_ScheduleSelector getSchedulesForAccount(Id accountId){
-        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c';
-        this.qry += ' WHERE VRNA__Policy__r.VRNA__Account__c = \'' + accountId + '\'';
+        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__r.VRNA__Account__c = \'' + accountId + '\'';
         return this;
     }
 
@@ -37,6 +35,7 @@ public with sharing class RI_ScheduleSelector {
         if(Test.isRunningTest() && mockedData != null){
             return mockedData;
         }
+        system.debug(this.qry);
         return Database.query(this.qry);
     }
 }
