@@ -14,19 +14,33 @@ public without sharing class RI_VehicleHelper {
         return newVehicle;
     }
 
-    public static Vehicle__c createAssetFromVehicle(VRNA__PL_Vehicle__c vehicle){
+    public static void createAssetsForVehicles(VRNA__PL_Vehicle__c[] vehicle){
+        Map<Id, VRNA__PL_Vehicle__c> vehicleMap = new Map<Id, VRNA__PL_Vehicle__c>(vehicle);
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForVehicle(RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'));
         List<String> fields = new List<String>();
         for(Field_Pairing__mdt pairing : fieldPairings){
-            fields.add(pairing.Field_1__c);
+            fields.add(pairing.Field_2__c);
         }
-        VRNA__PL_Vehicle__c fullVehicle = RI_PLVehicleSelector.getVehicleById(fields, vehicle.Id)[0];
-        Vehicle__c newAsset = new Vehicle__c();
-        for(Field_Pairing__mdt pairing : fieldPairings){
-            Object val = fullVehicle.get(pairing.Field_2__c);
-            newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+        VRNA__PL_Vehicle__c[] allVehicles = RI_PLVehicleSelector.getVehiclesByIds(fields, vehicleMap.keySet());
+        List<Vehicle__c> newAssets = new List<Vehicle__c>();
+        for(VRNA__PL_Vehicle__c curVehicle : allVehicles){
+            Vehicle__c newAsset = new Vehicle__c();
+            for(Field_Pairing__mdt pairing : fieldPairings){
+                Object val = curVehicle.get(pairing.Field_2__c);
+                if(val != null){
+                    newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+                }
+            }
+            newAssets.add(newAsset);
         }
-        return newAsset;
+        if(!newAssets.isEmpty()){
+            try {
+                insert newAssets;
+            } catch (Exception e) {
+                Logger.error(e.getMessage(), e);
+                Logger.saveLog();
+            }
+        }
     }
 
     public static List<Field_Pairing__mdt> filterPairingsForVehicle(List<Field_Pairing__mdt> pairings){
