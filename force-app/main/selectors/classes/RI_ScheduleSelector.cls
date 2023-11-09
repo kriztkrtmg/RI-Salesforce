@@ -35,7 +35,6 @@ public with sharing class RI_ScheduleSelector {
         if(Test.isRunningTest() && mockedData != null){
             return mockedData;
         }
-        system.debug(this.qry);
         return Database.query(this.qry);
     }
 }

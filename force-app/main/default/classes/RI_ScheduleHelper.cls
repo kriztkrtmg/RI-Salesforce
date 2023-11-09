@@ -60,8 +60,6 @@ public without sharing class RI_ScheduleHelper {
                 thisObjectsFieldPairings = fieldPairingsByType.get('Property');
             }
             if(!thisObjectsFieldPairings.isEmpty()){
-                system.debug('Creating new asset with fields');
-                system.debug(thisObjectsFieldPairings);
                 for(Field_Pairing__mdt pairing : thisObjectsFieldPairings){
                     Object val = currentSchedule.get(pairing.Field_2__c);
                     if(val != null){
@@ -73,8 +71,6 @@ public without sharing class RI_ScheduleHelper {
             }
         }
         if(!newAssets.isEmpty()){
-            system.debug('New Assets');
-            system.debug(JSON.serialize(newAssets));
             try {
                 insert newAssets;
             } catch (Exception e) {
