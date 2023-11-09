@@ -4,7 +4,7 @@
     <description>The API name of the first field in the pairing.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
-    <label>Field 1 Api Name</label>
+    <label>Asset Field Name</label>
     <length>255</length>
     <required>false</required>
     <type>Text</type>

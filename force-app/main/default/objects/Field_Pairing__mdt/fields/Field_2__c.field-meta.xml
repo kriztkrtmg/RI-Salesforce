@@ -4,7 +4,7 @@
     <description>The API name of the second field in the pairing.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
-    <label>Field 2 API Name</label>
+    <label>VRNA Field Name</label>
     <length>255</length>
     <required>false</required>
     <type>Text</type>
