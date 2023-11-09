@@ -8,7 +8,7 @@ public with sharing class RI_ScheduleSelector {
         'CreatedDate',
         'Name',
         'RecordType.Name',
-        'Policy__r.VRNA__Account__c'
+        'VRNA__Policy__r.VRNA__Account__c'
     };
 
     public RI_ScheduleSelector addFields(List<String> fields){
