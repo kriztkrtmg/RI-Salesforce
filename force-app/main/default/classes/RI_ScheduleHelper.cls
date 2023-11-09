@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 public without sharing class RI_ScheduleHelper {
     static final String PL_SCHEDULE_TYPE = 'PL_Schedule';
 
