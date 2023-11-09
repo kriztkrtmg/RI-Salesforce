@@ -23,15 +23,18 @@ public without sharing class RI_VehicleHelper {
         }
         VRNA__PL_Vehicle__c[] allVehicles = RI_PLVehicleSelector.getVehiclesByIds(fields, vehicleMap.keySet());
         List<Vehicle__c> newAssets = new List<Vehicle__c>();
-        for(VRNA__PL_Vehicle__c curVehicle : allVehicles){
-            Vehicle__c newAsset = new Vehicle__c();
-            for(Field_Pairing__mdt pairing : fieldPairings){
-                Object val = curVehicle.get(pairing.Field_2__c);
-                if(val != null){
-                    newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+        if(!fieldPairings.isEmpty()){
+            for(VRNA__PL_Vehicle__c curVehicle : allVehicles){
+                Vehicle__c newAsset = new Vehicle__c();
+                for(Field_Pairing__mdt pairing : fieldPairings){
+                    Object val = curVehicle.get(pairing.Field_2__c);
+                    if(val != null){
+                        newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+                    }
                 }
+                newAsset.put('Account__c', curVehicle.Policy__r.VRNA__Account__c);
+                newAssets.add(newAsset);
             }
-            newAssets.add(newAsset);
         }
         if(!newAssets.isEmpty()){
             try {
