@@ -12,7 +12,7 @@ public class RI_QuestionCalloutService_TEST {
         RI_QuestionApiResponse apiResponse;
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(questionRes);
         Test.startTest();
@@ -34,7 +34,7 @@ public class RI_QuestionCalloutService_TEST {
         RI_QuestionApiResponse apiResponse;
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(QUESTION_PAYLOAD);
+        questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         mock.addResponse(questionRes);
         Test.startTest();
@@ -55,7 +55,7 @@ public class RI_QuestionCalloutService_TEST {
         RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
         HttpResponse questionRes = new HttpResponse();
         questionRes.setStatusCode(200);
-        questionRes.setBody(ERROR_JSON);
+        questionRes.setBody(RI_TestUtility.ERROR_JSON);
         mock.addResponse(questionRes);
         Test.startTest();
         {
@@ -94,16 +94,5 @@ public class RI_QuestionCalloutService_TEST {
         qq.inputType = 'integer';
         return new List<RI_QuestionWrapper>{ qr,qa,qt,qq,qs };
     }
-    /** 
-     * JSON Payloads
-     */
-    static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
-
-    @TestVisible 
-    static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
-    static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
-    static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
-    static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{'+VALIDATION_JSON+'},"category":"SAGE_DRIVER"';
-    @TestVisible 
-    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
+    
 }

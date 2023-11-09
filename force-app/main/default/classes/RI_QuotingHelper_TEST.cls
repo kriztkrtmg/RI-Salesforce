@@ -128,7 +128,7 @@ private class RI_QuotingHelper_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Driver__c');
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Driver__c');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -149,7 +149,7 @@ private class RI_QuotingHelper_TEST {
         insert quoteRequest;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Driver__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
         entries.put('testName', questionWrappers);
 
         Test.startTest();
@@ -168,7 +168,7 @@ private class RI_QuotingHelper_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Driver__c');
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Driver__c');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -196,7 +196,7 @@ private class RI_QuotingHelper_TEST {
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Driver__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
         entries.put('123', questionWrappers);
 
         Test.startTest();
@@ -215,7 +215,7 @@ private class RI_QuotingHelper_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Vehicle__c');
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         cont.AccountId = account.Id;
@@ -235,7 +235,7 @@ private class RI_QuotingHelper_TEST {
         insert quoteRequest;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Vehicle__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Vehicle__c');
         entries.put('mazda', questionWrappers);
 
         Test.startTest();
@@ -253,7 +253,7 @@ private class RI_QuotingHelper_TEST {
         account.Id = null;
         insert account;
 
-        RI_QuoteFieldDefinitionSelector.mockedData = generateQuoteFieldDefinitionObjects('Vehicle__c');
+        RI_QuoteFieldDefinitionSelector.mockedData = RI_TestUtility.generateQuoteFieldDefinitionObjects('Vehicle__c');
         Contact cont = RI_TestUtility.createContact();
         cont.AccountId = account.Id;
         cont.Id = null;
@@ -279,7 +279,7 @@ private class RI_QuotingHelper_TEST {
         insert vehicle;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
-        List<RI_QuestionWrapper> questionWrappers = getQuestionWrappers('Vehicle__c');
+        List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Vehicle__c');
         entries.put('mazda', questionWrappers);
 
         Test.startTest();
@@ -332,99 +332,4 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(false, returnedObject, 'Object is formatted as a date.');
     }
 
-    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType){
-        if (objectType.contains('Driver__c')) {
-            Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
-            qfd3.Question_Id__c = 'SAGEPL0108';
-            qfd3.SF_Field__c = 'Date_of_Birth__c';
-            qfd3.sObject_Source__c = 'Driver__c';
-            qfd3.Quote_Type__c = 'AUTO';
-            qfd3.Category__c = 'Driver';
-            Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
-            qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
-            qfd4.SF_Field__c = 'First_Name__c';
-            qfd4.sObject_Source__c = 'Driver__c';
-            qfd4.Quote_Type__c = 'AUTO';
-            qfd4.Category__c = 'Driver';
-            Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
-            qfd5.Question_Id__c = 'SAGEPL0044';
-            qfd5.SF_Field__c = 'Good_Driver__c';
-            qfd5.sObject_Source__c = 'Driver__c';
-            qfd5.Quote_Type__c = 'AUTO';
-            qfd5.Category__c = 'Driver';
-            Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
-            qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
-            qfd6.SF_Field__c = 'Last_Name__c';
-            qfd6.sObject_Source__c = 'Driver__c';
-            qfd6.Quote_Type__c = 'AUTO';
-            qfd6.Category__c = 'Driver';
-            return new List<Quote_Field_Definition__mdt>{qfd3, qfd4, qfd5, qfd6};
-        } else if (objectType.contains('Vehicle__c')) {
-            Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
-            qfd.Question_Id__c = 'SAGEPL0040';
-            qfd.SF_Field__c = 'Annual_Mileage__c';
-            qfd.sObject_Source__c = 'Vehicle__c';
-            qfd.Quote_Type__c = 'AUTO';
-            qfd.Category__c = 'Vehicle';
-            Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
-            qfd2.Question_Id__c = 'SAGEPL0041';
-            qfd2.SF_Field__c = 'Anti_Lock_Brakes__c';
-            qfd2.sObject_Source__c = 'Vehicle__c';
-            qfd2.Quote_Type__c = 'AUTO';
-            qfd2.Category__c = 'Vehicle';
-            return new List<Quote_Field_Definition__mdt>{qfd, qfd2};
-        }
-        return new List<Quote_Field_Definition__mdt>();
-    }
-
-    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
-        List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
-        if (objectType.contains('Driver__c')) {
-            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-            questionWrapper.inputType = 'date';
-            questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
-            questionWrapper.sourceObjectType = 'Driver__c';
-            questionWrapper.questionId = 'SAGEPL0108';
-            questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
-            questionWrappers.add(questionWrapper);
-            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-            questionWrapper2.inputType = 'text';
-            questionWrapper2.sfObjectFieldSource = 'First_Name__c';
-            questionWrapper2.sourceObjectType = 'Driver__c';
-            questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
-            questionWrapper2.answer = 'TestFirst';
-            questionWrappers.add(questionWrapper2);
-            RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
-            questionWrapper3.inputType = 'boolean';
-            questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
-            questionWrapper3.sourceObjectType = 'Driver__c';
-            questionWrapper3.questionId = 'SAGEPL0044';
-            questionWrapper3.answer = 'YES';
-            questionWrappers.add(questionWrapper3);
-            RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
-            questionWrapper4.inputType = 'text';
-            questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
-            questionWrapper4.sourceObjectType = 'Driver__c';
-            questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
-            questionWrapper4.answer = 'TestLast';
-            questionWrappers.add(questionWrapper4);
-        } else if (objectType.contains('Vehicle__c')) {
-            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-            questionWrapper.inputType = 'integer';
-            questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
-            questionWrapper.sourceObjectType = 'Vehicle__c';
-            questionWrapper.questionId = 'SAGEPL0040';
-            questionWrapper.answer = 123;
-            questionWrappers.add(questionWrapper);
-            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-            questionWrapper2.inputType = 'boolean';
-            questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
-            questionWrapper2.sourceObjectType = 'Vehicle__c';
-            questionWrapper2.questionId = 'SAGEPL0041';
-            questionWrapper2.answer = 'NO';
-            questionWrappers.add(questionWrapper2);
-        }
-
-        return questionWrappers;
-    }
 }

@@ -9,6 +9,20 @@ public class RI_TestUtility {
 	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = 
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
 
+    /** 
+     * JSON Payloads
+     */
+    @TestVisible
+    static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
+
+    @TestVisible 
+    static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
+    static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
+    static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
+    static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{'+VALIDATION_JSON+'},"category":"SAGE_DRIVER"';
+    @TestVisible 
+    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
+
     @TestVisible
 	static User createAdminUser () {
  		List<Profile> adminProfiles = [
@@ -243,56 +257,127 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(){
-        Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
-        qfd.Question_Id__c = 'SAGEPL0040';
-        qfd.SF_Field__c = 'FirstName';
-        qfd.sObject_Source__c = 'Contact';
-        qfd.Quote_Type__c = 'AUTO';
-        qfd.Category__c = 'Parties';
-        Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
-        qfd2.Question_Id__c = 'SAGEPL0041';
-        qfd2.SF_Field__c = 'LastName';
-        qfd2.sObject_Source__c = 'Contact';
-        qfd2.Quote_Type__c = 'AUTO';
-        qfd2.Category__c = 'Parties';
-        Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
-        qfd3.Question_Id__c = 'SAGEPL0108';
-        qfd3.SF_Field__c = 'Date_of_Birth__c';
-        qfd3.sObject_Source__c = 'Driver__c';
-        qfd3.Quote_Type__c = 'AUTO';
-        qfd3.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
-        qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
-        qfd4.SF_Field__c = 'First_Name__c';
-        qfd4.sObject_Source__c = 'Driver__c';
-        qfd4.Quote_Type__c = 'AUTO';
-        qfd4.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
-        qfd5.Question_Id__c = 'SAGEPL0044';
-        qfd5.SF_Field__c = 'Good_Driver__c';
-        qfd5.sObject_Source__c = 'Driver__c';
-        qfd5.Quote_Type__c = 'AUTO';
-        qfd5.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
-        qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
-        qfd6.SF_Field__c = 'Last_Name__c';
-        qfd6.sObject_Source__c = 'Driver__c';
-        qfd6.Quote_Type__c = 'AUTO';
-        qfd6.Category__c = 'Driver';
-        Quote_Field_Definition__mdt qfd7 = new Quote_Field_Definition__mdt();
-        qfd7.Question_Id__c = 'SAGEPL0042';
-        qfd7.SF_Field__c = 'Annual_Mileage__c';
-        qfd7.sObject_Source__c = 'Vehicle__c';
-        qfd7.Quote_Type__c = 'AUTO';
-        qfd7.Category__c = 'Vehicle';
-        Quote_Field_Definition__mdt qfd8 = new Quote_Field_Definition__mdt();
-        qfd8.Question_Id__c = 'SAGEPL0043';
-        qfd8.SF_Field__c = 'Anti_Lock_Brakes__c';
-        qfd8.sObject_Source__c = 'Vehicle__c';
-        qfd8.Quote_Type__c = 'AUTO';
-        qfd8.Category__c = 'Vehicle';
-        return new List<Quote_Field_Definition__mdt>{qfd, qfd2, qfd3, qfd4, qfd5, qfd6, qfd7, qfd8};
+    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType){
+        if (objectType.contains('Driver__c')) {
+            Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
+            qfd3.Question_Id__c = 'SAGEPL0108';
+            qfd3.SF_Field__c = 'Date_of_Birth__c';
+            qfd3.sObject_Source__c = 'Driver__c';
+            qfd3.Quote_Type__c = 'AUTO';
+            qfd3.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
+            qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
+            qfd4.SF_Field__c = 'First_Name__c';
+            qfd4.sObject_Source__c = 'Driver__c';
+            qfd4.Quote_Type__c = 'AUTO';
+            qfd4.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
+            qfd5.Question_Id__c = 'SAGEPL0044';
+            qfd5.SF_Field__c = 'Good_Driver__c';
+            qfd5.sObject_Source__c = 'Driver__c';
+            qfd5.Quote_Type__c = 'AUTO';
+            qfd5.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
+            qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
+            qfd6.SF_Field__c = 'Last_Name__c';
+            qfd6.sObject_Source__c = 'Driver__c';
+            qfd6.Quote_Type__c = 'AUTO';
+            qfd6.Category__c = 'Driver';
+            return new List<Quote_Field_Definition__mdt>{qfd3, qfd4, qfd5, qfd6};
+        } else if (objectType.contains('Vehicle__c')) {
+            Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
+            qfd.Question_Id__c = 'SAGEPL0040';
+            qfd.SF_Field__c = 'Annual_Mileage__c';
+            qfd.sObject_Source__c = 'Vehicle__c';
+            qfd.Quote_Type__c = 'AUTO';
+            qfd.Category__c = 'Vehicle';
+            Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
+            qfd2.Question_Id__c = 'SAGEPL0041';
+            qfd2.SF_Field__c = 'Anti_Lock_Brakes__c';
+            qfd2.sObject_Source__c = 'Vehicle__c';
+            qfd2.Quote_Type__c = 'AUTO';
+            qfd2.Category__c = 'Vehicle';
+            return new List<Quote_Field_Definition__mdt>{qfd, qfd2};
+        } else if (objectType == 'Contact') {
+            Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
+            qfd.Question_Id__c = 'SAGEPL0040';
+            qfd.SF_Field__c = 'FirstName';
+            qfd.sObject_Source__c = 'Contact';
+            qfd.Quote_Type__c = 'AUTO';
+            qfd.Category__c = 'Parties';
+            Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
+            qfd2.Question_Id__c = 'SAGEPL0041';
+            qfd2.SF_Field__c = 'LastName';
+            qfd2.sObject_Source__c = 'Contact';
+            qfd2.Quote_Type__c = 'AUTO';
+            qfd2.Category__c = 'Parties';
+            return new List<Quote_Field_Definition__mdt>{qfd, qfd2};
+        }
+        return new List<Quote_Field_Definition__mdt>();
+    }
+
+    @TestVisible
+    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
+        List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
+        if (objectType.contains('Driver__c') || objectType == 'SAGE_DRIVER') {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'date';
+            questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
+            questionWrapper.sourceObjectType = 'Driver__c';
+            questionWrapper.questionId = 'SAGEPL0108';
+            questionWrapper.acordPath = 'drivers[0].dateOfBirth';
+            questionWrapper.hasFollowUp = false;
+            questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'text';
+            questionWrapper2.sfObjectFieldSource = 'First_Name__c';
+            questionWrapper2.sourceObjectType = 'Driver__c';
+            questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
+            questionWrapper2.acordPath = 'drivers[0].firstName';
+            questionWrapper2.hasFollowUp = false;
+            questionWrapper2.answer = 'TestFirst';
+            questionWrappers.add(questionWrapper2);
+            RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
+            questionWrapper3.inputType = 'boolean';
+            questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
+            questionWrapper3.sourceObjectType = 'Driver__c';
+            questionWrapper3.questionId = 'SAGEPL0044';
+            questionWrapper3.acordPath = 'drivers[0].isGoodDriver';
+            questionWrapper3.hasFollowUp = true;
+            questionWrapper3.answer = 'YES';
+            questionWrappers.add(questionWrapper3);
+            RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
+            questionWrapper4.inputType = 'text';
+            questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
+            questionWrapper4.sourceObjectType = 'Driver__c';
+            questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
+            questionWrapper4.acordPath = 'drivers[0].lastName';
+            questionWrapper4.hasFollowUp = false;
+            questionWrapper4.answer = 'TestLast';
+            questionWrappers.add(questionWrapper4);
+        } else if (objectType.contains('Vehicle__c') || objectType == 'SAGE_VEHICLE') {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'integer';
+            questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
+            questionWrapper.sourceObjectType = 'Vehicle__c';
+            questionWrapper.questionId = 'SAGEPL0040';
+            questionWrapper.acordPath = 'vehicles[0].annualMileage';
+            questionWrapper.hasFollowUp = false;
+            questionWrapper.answer = 123;
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'boolean';
+            questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
+            questionWrapper2.sourceObjectType = 'Vehicle__c';
+            questionWrapper2.questionId = 'SAGEPL0041';
+            questionWrapper2.acordPath = 'vehicles[0].hasAntiLockBrakes';
+            questionWrapper2.hasFollowUp = false;
+            questionWrapper2.answer = 'NO';
+            questionWrappers.add(questionWrapper2);
+        }
+
+        return questionWrappers;
     }
 
     @TestVisible	
@@ -318,4 +403,15 @@ public static Carrier_Library__c buildCarrierLibrary(
       return cLib;
   }
   
+    @TestVisible
+    static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(String quoteRequestId, String assetId, String assetType, String category) {
+        RI_QuestionRequestWrapper requestWrapper = new RI_QuestionRequestWrapper();
+        requestWrapper.quoteRequestId = quoteRequestId;
+        requestWrapper.assetType = assetType;
+        requestWrapper.questionCategory = category;
+        requestWrapper.questions = getQuestionWrappers(category);
+        requestWrapper.selectedAssetId = assetId;
+        return requestWrapper;
+    }
+
 }

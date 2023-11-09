@@ -15,7 +15,7 @@ public without sharing class RI_QuoteRequestHelper {
 
     @Future
     public static void updateQuoteRequestWithPropertyId(Id quoteRequestId, String propertyId ) {
-        update new Quote_Request__c( Id = quoteRequestId,  VRNA_PL_Schedule__c = propertyId );
+        update new Quote_Request__c( Id = quoteRequestId,  Property__c = propertyId );
     }
 
     @Future
