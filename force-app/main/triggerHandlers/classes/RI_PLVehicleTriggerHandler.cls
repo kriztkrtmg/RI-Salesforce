@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.EmptyStatementBlock')
 public class RI_PLVehicleTriggerHandler {
     //  Part A: An Interface
     interface HandleTrigger {
