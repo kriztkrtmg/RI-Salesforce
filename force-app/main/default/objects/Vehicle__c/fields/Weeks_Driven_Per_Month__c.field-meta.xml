@@ -3,10 +3,11 @@
     <fullName>Weeks_Driven_Per_Month__c</fullName>
     <externalId>false</externalId>
     <label>Weeks Driven Per Month</label>
-    <length>255</length>
+    <precision>1</precision>
     <required>false</required>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Text</type>
+    <type>Number</type>
     <unique>false</unique>
 </CustomField>
