@@ -66,7 +66,7 @@ public without sharing class RI_ScheduleHelper {
                         newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
                     }
                 }
-                newAsset.put('Account__c', currentSchedule.Policy__r.VRNA__Account__c);
+                newAsset.put('Account__c', currentSchedule.VRNA__Policy__r.VRNA__Account__c);
                 newAssets.add(newAsset);
             }
         }

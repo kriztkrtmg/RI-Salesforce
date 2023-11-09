@@ -32,7 +32,7 @@ public without sharing class RI_VehicleHelper {
                         newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
                     }
                 }
-                newAsset.put('Account__c', curVehicle.Policy__r.VRNA__Account__c);
+                newAsset.put('Account__c', curVehicle.VRNA__Policy__r.VRNA__Account__c);
                 newAssets.add(newAsset);
             }
         }
