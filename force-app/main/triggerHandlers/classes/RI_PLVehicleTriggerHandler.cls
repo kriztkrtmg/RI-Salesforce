@@ -29,7 +29,7 @@ public class RI_PLVehicleTriggerHandler {
     //  Before Insert trigger logic
     class AfterInsert implements HandleTrigger {
         public void handle(VRNA__PL_Vehicle__c[] history, VRNA__PL_Vehicle__c[] current) {
-            RI_VehcileHelper.createAssetsForVehicles(current);
+            RI_VehicleHelper.createAssetsForVehicles(current);
 	    }
     }
 }
