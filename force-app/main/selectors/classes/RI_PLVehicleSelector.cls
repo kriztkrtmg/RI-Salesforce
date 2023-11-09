@@ -25,6 +25,15 @@ public with sharing class RI_PLVehicleSelector {
         query += ' WHERE Id = \'' + vehicleId + '\'';
         return queryData(query);
     }
+    
+    public static List<VRNA__PL_Vehicle__c> getVehiclesByIds(List<String> sfFields, Set<Id> vehicleIds){
+        if(sfFields != null && !sfFields.isEmpty()) {
+            fieldList.addAll(sfFields);
+        }
+        String query = 'SELECT ' + String.join((Iterable<String>)fieldList, ',') + ' FROM VRNA__PL_Vehicle__c';
+        query += ' WHERE Id IN (\''+String.join(vehicleIds, '\'),(\'') + '\')';
+        return queryData(query);
+    }
 
     public static List<VRNA__PL_Vehicle__c> getVehiclesForPolicy(List<String> sfFields, Id policyId){
         if(sfFields != null && !sfFields.isEmpty()) {
