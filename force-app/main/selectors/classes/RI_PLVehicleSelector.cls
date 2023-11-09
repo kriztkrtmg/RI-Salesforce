@@ -5,6 +5,7 @@ public with sharing class RI_PLVehicleSelector {
     static Set<String> fieldList = new Set<String>{
         'Id',
         'Unique_Key__c',
+        'VRNA__Policy__r.VRNA__Account__c',
         'VRNA__Vehicle_AnnualMileCount__c',
         'VRNA__Vehicle_ManufacturersName__c',
         'VRNA__Vehicle_ModelName__c',
