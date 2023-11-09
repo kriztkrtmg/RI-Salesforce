@@ -3,7 +3,7 @@
     <fullName>One_Way_Distance__c</fullName>
     <externalId>false</externalId>
     <label>One Way Distance</label>
-    <precision>18</precision>
+    <precision>4</precision>
     <required>false</required>
     <scale>0</scale>
     <trackHistory>false</trackHistory>

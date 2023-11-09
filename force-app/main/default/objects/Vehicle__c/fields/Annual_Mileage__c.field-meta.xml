@@ -3,7 +3,7 @@
     <fullName>Annual_Mileage__c</fullName>
     <externalId>false</externalId>
     <label>Annual Mileage</label>
-    <precision>18</precision>
+    <precision>8</precision>
     <required>false</required>
     <scale>0</scale>
     <trackHistory>false</trackHistory>
