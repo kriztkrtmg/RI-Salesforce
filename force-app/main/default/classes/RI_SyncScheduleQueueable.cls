@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity' )
 public with sharing class RI_SyncScheduleQueueable implements Queueable {
 
     private Id policyId;
