@@ -48,9 +48,9 @@ public without sharing class RI_ScheduleHelper {
                                                         .queryData();
         List<SObject> newAssets = new List<SObject>();
         for(VRNA__PL_Schedule__c currentSchedule : allSchedules){
-            List<Field_Pairing__mdt> thisObjectsFieldPairings;
+            List<Field_Pairing__mdt> thisObjectsFieldPairings = new List<Field_Pairing__mdt>();
             SObject newAsset;
-            if(currentSchedule.RecordType.Name == 'PL Driver'){
+            if(currentSchedule.RecordType.Name == 'PL Drivers'){
                 //create driver
                 newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Driver');
@@ -59,13 +59,16 @@ public without sharing class RI_ScheduleHelper {
                 newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Property');
             }
-            for(Field_Pairing__mdt pairing : thisObjectsFieldPairings){
-                Object val = currentSchedule.get(pairing.Field_2__c);
-                if(val != null){
-                    newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+            if(thisObjectsFieldPairings.isEmpty()){
+                for(Field_Pairing__mdt pairing : thisObjectsFieldPairings){
+                    Object val = currentSchedule.get(pairing.Field_2__c);
+                    if(val != null){
+                        newAsset.put(pairing.Field_1__c, convertValue(val, pairing));
+                    }
                 }
+                newAsset.put('Account__c', currentSchedule.Policy__r.VRNA__Account__c);
+                newAssets.add(newAsset);
             }
-            newAssets.add(newAsset);
         }
         if(!newAssets.isEmpty()){
             try {
