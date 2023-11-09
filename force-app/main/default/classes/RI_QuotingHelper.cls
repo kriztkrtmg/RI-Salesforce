@@ -393,7 +393,11 @@ public without sharing class RI_QuotingHelper {
 
             if (!driversToUpsert.isEmpty()) {
                 upsert driversToUpsert;
-                enqueScheduleCreation(policyId, driversToUpsert);
+                Map<String, SObject> assetsToSync = new Map<String, SObject>();
+                for (Driver__c driver : driversToUpsert) {
+                	assetsToSync.put(RI_AssetType.Driver , driver);
+                }
+                enqueScheduleCreation(policyId, assetsToSync);
                 
             }
 
@@ -470,12 +474,14 @@ public without sharing class RI_QuotingHelper {
 
             if (!vehiclesToUpsert.isEmpty()) {
                 upsert vehiclesToUpsert;
+                Map<String, SObject> assetsToSync = new Map<String, SObject>();
                 // Populate Unique_Key__c after upsert
                 for (Integer i = 0; i < vehiclesToUpsert.size(); i++) {
                     vehiclesToUpsert[i].Unique_Key__c = vehiclesToUpsert[i].Id;
+                    assetsToSync.put(RI_AssetType.Vehicle , vehiclesToUpsert[i]);
                 }
                 upsert vehiclesToUpsert;
-                enqueScheduleCreation(policyId, vehiclesToUpsert);
+                enqueScheduleCreation(policyId, assetsToSync);
             }
 
             // Now update the Quote Request with Vehicle Ids
@@ -494,7 +500,7 @@ public without sharing class RI_QuotingHelper {
         }
     }
     
-    static void enqueScheduleCreation(Id policyId, List<SObject> assetSObject){
+    static void enqueScheduleCreation(Id policyId, Map<String, SObject> assetSObject){
         RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetSObject);
         System.enqueueJob(scheduleQueue);
     }

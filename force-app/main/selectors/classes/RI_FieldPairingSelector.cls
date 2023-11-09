@@ -18,9 +18,9 @@ public without sharing class RI_FieldPairingSelector {
     }
 
     static List<Field_Pairing__mdt> queryData(String query){
-        if(Test.isRunningTest()){
-            return mockedData;
-        }
+        //if(Test.isRunningTest()){
+          //  return mockedData;
+        //}
         return Database.query(query);
     }
 }
