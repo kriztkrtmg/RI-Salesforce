@@ -394,12 +394,14 @@
         <relatedList>VRNA__Change_Request_Endorsement__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
-<excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>MassChangeOwner</excludeButtons>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
+        <fields>Status__c</fields>
+        <fields>Quote_Number__c</fields>
+        <fields>Expected_Premium__c</fields>
         <fields>Carrier_Code__c</fields>
-        <fields>Policy_Term__c</fields>
-        <fields>Bridge_URL__c</fields>
+        <fields>CREATEDBY_USER</fields>
         <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>

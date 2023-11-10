@@ -83,6 +83,7 @@ public class RI_TestUtility {
        acc.Name = name;
        acc.VRNA__Email__c = EMAIL_VALUE;
        acc.Phone = PHONE_VALUE;
+       acc.Creation_Source__c = 'Manual';
        return acc;
    }
 
@@ -100,7 +101,7 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = System.today();
        policy.VRNA__Target_Premium__c = 1200; 
        policy.VRNA__Annualized_Premium__c = 1200; 
-       policy.VRNA__Policy_Type__c = 'Accident';
+       policy.VRNA__Policy_Type__c = 'Homeowners';
        return policy;
    }
 
@@ -292,6 +293,18 @@ public class RI_TestUtility {
         contact.MailingPostalCode = '1001';
         contact.MailingCountry = 'United States';
         contact.Email = 'unique@renegadeinsurance.com';
+        return contact;
+    }
+
+    @TestVisible
+    static Contact createContactFromAccount(Account account) {
+        Contact contact = new Contact();
+        contact.AccountId = account.Id;
+        contact.FirstName = account.VRNA__First_Name__c;
+        contact.MiddleName = account.VRNA__Middle_Name__c;
+        contact.LastName = account.VRNA__Last_Name__c;
+        contact.Email = account.VRNA__Email__c;
+        contact.Phone = account.Phone;
         return contact;
     }
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>EPIC</fullName>
+        <default>false</default>
+        <label>EPIC</label>
+    </customValue>
+    <customValue>
+        <fullName>SALESFORCE</fullName>
+        <default>false</default>
+        <label>SALESFORCE</label>
+    </customValue>
+    <description>Data source</description>
+    <masterLabel>Migration Source</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

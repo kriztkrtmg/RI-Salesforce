@@ -51,6 +51,10 @@
         <value xsi:nil="true"/>
     </values>
     <values>
+        <field>VRNA_Field__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
         <field>acordPath__c</field>
         <value xsi:type="xsd:string">insured.phones[0].phoneNumber</value>
     </values>
@@ -84,6 +88,6 @@
     </values>
     <values>
         <field>sObject_Source__c</field>
-        <value xsi:type="xsd:string">Contact</value>
+        <value xsi:type="xsd:string">Account</value>
     </values>
 </CustomMetadata>

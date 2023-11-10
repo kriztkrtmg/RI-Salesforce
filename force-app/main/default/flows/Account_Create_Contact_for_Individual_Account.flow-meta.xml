@@ -2,10 +2,33 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
+        <description>Check if the Creation Source is ILF</description>
+        <name>Check_Creation_Source</name>
+        <label>Check Creation Source</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>If_ILF_Creation_Source</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Creation_Source__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>ILF</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Record_Type</targetReference>
+            </connector>
+            <label>If ILF Creation Source</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Check_Record_Type</name>
         <label>Check Record Type</label>
         <locationX>182</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <defaultConnectorLabel>If Not Individual</defaultConnectorLabel>
         <rules>
             <name>If_Individual_Account</name>
@@ -34,7 +57,7 @@
 )</expression>
     </formulas>
     <interviewLabel>Account - Create Contact for Individual Account {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Create Contact for Individual Account</label>
+    <label>Account - Create Contact for Individual Account from ILF</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -58,7 +81,7 @@
         <name>Create_Contact_Record</name>
         <label>Create Contact Record</label>
         <locationX>50</locationX>
-        <locationY>647</locationY>
+        <locationY>755</locationY>
         <inputAssignments>
             <field>AccountId</field>
             <value>
@@ -114,7 +137,7 @@
         <name>Get_Contact_Record_Type</name>
         <label>Get Contact Record Type</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_Contact_Record</targetReference>
@@ -135,7 +158,7 @@
         <name>Get_Record_Type</name>
         <label>Get Record Type</label>
         <locationX>182</locationX>
-        <locationY>323</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_Record_Type</targetReference>
@@ -153,10 +176,10 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>56</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Record_Type</targetReference>
+            <targetReference>Check_Creation_Source</targetReference>
         </connector>
         <object>Account</object>
         <recordTriggerType>Create</recordTriggerType>
