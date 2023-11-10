@@ -8,6 +8,9 @@ public class RI_TestUtility {
 	@TestVisible
 	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = 
 		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
+    @TestVisible
+	static final Id POLICY_PERSONAL_RT_ID = 
+		Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
 
     /** 
      * JSON Payloads
@@ -91,6 +94,7 @@ public class RI_TestUtility {
        } else {
            policy.VRNA__Account__c = accountId;
        }
+       policy.RecordTypeId = POLICY_PERSONAL_RT_ID;
        policy.VRNA__Status__c = status;
        policy.VRNA__Effective_Date__c = System.today();
        policy.VRNA__Expiration_Date__c = System.today();
