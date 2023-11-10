@@ -6,81 +6,101 @@ private class RI_SyncScheduleQueueable_TEST {
     @IsTest
     static void testSyncSchedule() {
         // Create test data
-        
-        // Create an Account record
-        Account account = new Account();
-        account.Name = 'Test Account';
+        Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
         
-        Driver__c driver = new Driver__c();
-        driver.Name = 'Test Driver';
-        driver.Account__c = account.Id;
-        driver.First_Name__c = 'Driver';
+        Driver__c driver = RI_TestUtility.createDriver(account.Id);
         insert driver;
 
-        Vehicle__c vehicle = new Vehicle__c();
-        vehicle.Account__c = account.Id;
-        vehicle.Multi_car_Discount__c = true;
+        Vehicle__c vehicle = RI_TestUtility.createVehicle(account.Id);
         insert vehicle;
 
-        Property__c property = new Property__c();
-        property.Account__c = account.Id;
+        Property__c property = RI_TestUtility.createProperty(account.Id);
         insert property;
         
-        // Create a Policy record
-        VRNA__Policy__c  policy = new VRNA__Policy__c ();
-        policy.Name = 'Test Policy';
-        policy.VRNA__Account__c = account.Id;
-        policy.VRNA__Policy_Type__c = 'Homeowners';
-        policy.RecordTypeId = POLICY_RT_DEVNAME_TO_RTI.get('Prospective_PL').getRecordTypeId();
+        VRNA__Policy__c  policy = RI_TestUtility.createPolicy(account.Id, null, false);
         insert policy;
 
-        // Create a policyId and assetSObject for testing
-        Id policyId = policy.Id;
-        Map<String, SObject> assetSObject = new Map<String, SObject>();
-        assetSObject.put(RI_AssetType.DRIVER, driver);
-        assetSObject.put(RI_AssetType.VEHICLE, vehicle);
-        assetSObject.put(RI_AssetType.PROPERTY, property);
-
         // Create test instance of the queueable class
-        RI_SyncScheduleQueueable syncSchedule = new RI_SyncScheduleQueueable(policyId, assetSObject);
+        RI_SyncScheduleQueueable syncSchedule1 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_DRIVER, new List<SObject>{driver});
+        RI_SyncScheduleQueueable syncSchedule2 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_VEHICLE, new List<SObject>{vehicle});
+        RI_SyncScheduleQueueable syncSchedule3 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY, new List<SObject>{property});
 
         // Enqueue the queueable for execution
         Test.startTest();
-        System.enqueueJob(syncSchedule);
+        System.enqueueJob(syncSchedule1);
+        System.enqueueJob(syncSchedule2);
+        System.enqueueJob(syncSchedule3);
         Test.stopTest();
 
         // Assert the results or query the database to verify the changes
-        List<VRNA__PL_Schedule__c> createdSchedules = [SELECT Id, Name, PL_Driver_Assets__c, PL_Property_Assets__c FROM VRNA__PL_Schedule__c];
-        System.assertEquals(driver.Id, createdSchedules[0].PL_Driver_Assets__c, 'Driver was not mapped correctly');
-       	System.assertEquals(property.Id, createdSchedules[1].PL_Property_Assets__c, 'Property was not mapped correctly');
-
-        List<VRNA__PL_Vehicle__c> createdVehicles = [SELECT Id, Name, PL_Vehicle_Assets__c FROM VRNA__PL_Vehicle__c];
-        System.assertEquals(vehicle.Id, createdVehicles[0].PL_Vehicle_Assets__c, 'Vehicle was not mapped correctly');
+        List<VRNA__PL_Schedule__c> createdDriverSchedules = [SELECT Id, Name FROM VRNA__PL_Schedule__c WHERE PL_Driver_Assets__c = :driver.Id];
+        System.assertEquals(1, createdDriverSchedules.size(), 'Driver__c should be created in VRNA__PL_Schedule__c');
         
-        // Create test instance of the queueable class
-        driver.Last_Name__c = 'Driver Last Name';
-        vehicle.Actual_Year_Built__c = '2000';
-        property.Animal_Exposure__c = true;
-        
-        //Test for update schedule
-        Map<String, SObject> assetSObject1 = new Map<String, SObject>();
-        assetSObject1.put(RI_AssetType.DRIVER, driver);
-        assetSObject1.put(RI_AssetType.VEHICLE, vehicle);
-        assetSObject1.put(RI_AssetType.PROPERTY, property);
-        
-        RI_SyncScheduleQueueable syncSchedule1 = new RI_SyncScheduleQueueable(policyId, assetSObject1);
-        
-        // Enqueue the queueable for execution
-        System.enqueueJob(syncSchedule1);
-        
-        // Assert the results or query the database to verify the changes
-        List<VRNA__PL_Schedule__c> updatedSchedules = [SELECT Id, Name, PL_Driver_Assets__c, PL_Property_Assets__c FROM VRNA__PL_Schedule__c];
-        System.assertEquals(driver.Id, updatedSchedules[0].PL_Driver_Assets__c, 'Driver was not mapped correctly');
-       	System.assertEquals(property.Id, updatedSchedules[1].PL_Property_Assets__c, 'Property was not mapped correctly');
-
-        List<VRNA__PL_Vehicle__c> updatedVehicles = [SELECT Id, Name, PL_Vehicle_Assets__c FROM VRNA__PL_Vehicle__c];
-        System.assertEquals(vehicle.Id, updatedVehicles[0].PL_Vehicle_Assets__c, 'Vehicle was not mapped correctly');
+        List<VRNA__PL_Schedule__c> createdPropertySchedules = [SELECT Id, Name FROM VRNA__PL_Schedule__c WHERE PL_Property_Assets__c = :property.Id];
+        System.assertEquals(1, createdPropertySchedules.size(), 'Property__c should be created in VRNA__PL_Schedule__c');
+       	
+        List<VRNA__PL_Vehicle__c> createdPLVehicle = [SELECT Id, Name FROM VRNA__PL_Vehicle__c WHERE PL_Vehicle_Assets__c = :vehicle.Id];
+        System.assertEquals(1, createdPLVehicle.size(), 'Vehicle__c should be created in VRNA__PL_Vehicle__c');
          
+    }
+    
+    @IsTest
+    static void testSyncScheduleUpdate() {
+        
+        // Create an test data
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        Driver__c driver = RI_TestUtility.createDriver(account.Id);
+        insert driver;
+
+        Vehicle__c vehicle = RI_TestUtility.createVehicle(account.Id);
+        insert vehicle;
+
+        Property__c property = RI_TestUtility.createProperty(account.Id);
+        insert property;
+        
+        VRNA__Policy__c  policy = RI_TestUtility.createPolicy(account.Id, null, false);
+        insert policy;
+        
+        VRNA__PL_Schedule__c  plDriver = RI_TestUtility.createPLDriverSchedule(policy.Id, driver.Id);
+        insert plDriver;
+        
+        VRNA__PL_Vehicle__c  plVehicle = RI_TestUtility.createPLVehicleSchedule(policy.Id, vehicle.Id);
+        insert plVehicle;
+        
+        VRNA__PL_Schedule__c  plLocation = RI_TestUtility.createPLLocationSchedule(policy.Id, property.Id);
+        insert plLocation;
+        
+        driver.First_Name__c = 'DriverFirstName';
+        update driver;
+        vehicle.Make__c = 'SUZUKI';
+        update vehicle;
+        property.Property_State__c = 'NY';
+        update property;
+
+        // Create test instance of the queueable class
+        RI_SyncScheduleQueueable syncSchedule1 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_DRIVER, new List<SObject>{driver});
+        RI_SyncScheduleQueueable syncSchedule2 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_VEHICLE, new List<SObject>{vehicle});
+        RI_SyncScheduleQueueable syncSchedule3 = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY, new List<SObject>{property});
+
+        // Enqueue the queueable for execution
+        Test.startTest();
+        System.enqueueJob(syncSchedule1);
+        System.enqueueJob(syncSchedule2);
+        System.enqueueJob(syncSchedule3);
+        Test.stopTest();
+
+        // Assert the results or query the database to verify the changes
+        List<VRNA__PL_Schedule__c> updatedDriverSchedules = [SELECT Id, VRNA__Driver_GivenName__c FROM VRNA__PL_Schedule__c WHERE PL_Driver_Assets__c = :driver.Id];
+        System.assertEquals('DriverFirstName', updatedDriverSchedules[0].VRNA__Driver_GivenName__c, 'Driver should be updated in VRNA__PL_Schedule__c');
+        
+        List<VRNA__PL_Schedule__c> updatedPropertySchedules = [SELECT Id, VRNA__Location_PhysicalAddress_StateOrProvince__c FROM VRNA__PL_Schedule__c WHERE PL_Property_Assets__c = :property.Id];
+        System.assertEquals('NY', updatedPropertySchedules[0].VRNA__Location_PhysicalAddress_StateOrProvince__c, 'Property should be updated in VRNA__PL_Schedule__c');
+       	
+        List<VRNA__PL_Vehicle__c> updatedPLVehicle = [SELECT Id, VRNA__Vehicle_ManufacturersName__c FROM VRNA__PL_Vehicle__c WHERE PL_Vehicle_Assets__c = :vehicle.Id];
+        System.assertEquals('SUZUKI', updatedPLVehicle[0].VRNA__Vehicle_ManufacturersName__c, 'Property should be updated in VRNA__PL_Schedule__c');
+        
     }
 }

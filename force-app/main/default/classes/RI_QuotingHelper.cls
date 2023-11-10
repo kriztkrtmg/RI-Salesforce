@@ -10,7 +10,6 @@ public without sharing class RI_QuotingHelper {
         'Property_Street__c', 'Property_City__c', 'Property_State__c', 'Property_Country__c', 'Property_Postal_Code__c', 'Property_County__c'
     };
 
-
     public static Quote__c createQuote(
         Quote_Request__c quoteRequest,
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse
@@ -393,11 +392,8 @@ public without sharing class RI_QuotingHelper {
 
             if (!driversToUpsert.isEmpty()) {
                 upsert driversToUpsert;
-                Map<String, SObject> assetsToSync = new Map<String, SObject>();
-                for (Driver__c driver : driversToUpsert) {
-                	assetsToSync.put(RI_AssetType.Driver , driver);
-                }
-                enqueScheduleCreation(policyId, assetsToSync);
+                
+                enqueScheduleCreation(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_DRIVER, driversToUpsert);
                 
             }
 
@@ -474,14 +470,12 @@ public without sharing class RI_QuotingHelper {
 
             if (!vehiclesToUpsert.isEmpty()) {
                 upsert vehiclesToUpsert;
-                Map<String, SObject> assetsToSync = new Map<String, SObject>();
                 // Populate Unique_Key__c after upsert
                 for (Integer i = 0; i < vehiclesToUpsert.size(); i++) {
                     vehiclesToUpsert[i].Unique_Key__c = vehiclesToUpsert[i].Id;
-                    assetsToSync.put(RI_AssetType.Vehicle , vehiclesToUpsert[i]);
                 }
                 upsert vehiclesToUpsert;
-                enqueScheduleCreation(policyId, assetsToSync);
+                enqueScheduleCreation(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_VEHICLE, vehiclesToUpsert);
             }
 
             // Now update the Quote Request with Vehicle Ids
@@ -500,8 +494,8 @@ public without sharing class RI_QuotingHelper {
         }
     }
     
-    static void enqueScheduleCreation(Id policyId, Map<String, SObject> assetSObject){
-        RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetSObject);
+    static void enqueScheduleCreation(Id policyId, String assetsType, List<SObject> assetSObject){
+        RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetsType, assetSObject);
         System.enqueueJob(scheduleQueue);
     }
 

@@ -66,7 +66,7 @@ public without sharing class RI_QuotingController {
                         insert useThisProperty;
                     }
                     
-                    RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, new Map<String, SObject>{RI_AssetType.Property => useThisProperty});
+                    RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY, new List<SObject>{useThisProperty});
         	        System.enqueueJob(scheduleQueue);
                     quoteRequest.Property__c = useThisProperty.Id;
                     update quoteRequest;
