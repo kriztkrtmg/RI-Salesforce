@@ -36,7 +36,7 @@
     </values>
     <values>
         <field>SF_Field__c</field>
-        <value xsi:type="xsd:string">Marital_Status__pc</value>
+        <value xsi:type="xsd:string">Marital_Status__c</value>
     </values>
     <values>
         <field>Secondary_Address_Prefix__c</field>
