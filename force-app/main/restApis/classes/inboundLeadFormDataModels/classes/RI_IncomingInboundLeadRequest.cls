@@ -401,6 +401,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
              policy.VRNA__Status__c = 'Pre-Qualification';
              policy.VRNA__Primary_Producer__c = account.OwnerId;
              policy.VRNA__Account__c = account.Id;
+             policy.OwnerId = account.OwnerId;
          
              insert policy;
          }

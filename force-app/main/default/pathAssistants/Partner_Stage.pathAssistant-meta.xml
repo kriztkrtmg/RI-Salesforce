@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Partner__c</entityName>
+    <fieldName>Stage__c</fieldName>
+    <masterLabel>Partner Stage</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;This stage indicates that your partner has sent at least one lead in the last 90 days. Try calling or stopping by their office.&lt;/p&gt;</info>
+        <picklistValueName>Active</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;This stage indicates that you&amp;#39;ve started conversations with your referral partner, but no leads have been referred yet. Consider coffee meetups or office visits.&lt;/p&gt;</info>
+        <picklistValueName>Engaging</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;This stage indicates that your partner is referring at least 4 leads per month to you. Congratulations – keep up the good work!&lt;/p&gt;</info>
+        <picklistValueName>In-play</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;This stage indicates that your partner hasn&amp;#39;t sent you any leads in the past 90 days. Act now – reconnect to revive the partnership.&lt;/p&gt;</info>
+        <picklistValueName>Inactive</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>
