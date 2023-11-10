@@ -88,6 +88,6 @@
     </values>
     <values>
         <field>sObject_Source__c</field>
-        <value xsi:type="xsd:string">Account</value>
+        <value xsi:nil="true"/>
     </values>
 </CustomMetadata>

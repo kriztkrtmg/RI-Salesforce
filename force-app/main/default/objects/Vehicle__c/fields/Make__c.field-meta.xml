@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <inlineHelpText>The make of the vehicle</inlineHelpText>
     <label>Make</label>
-    <length>255</length>
+    <length>100</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

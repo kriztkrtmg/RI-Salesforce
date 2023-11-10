@@ -1,13 +1,26 @@
 public without sharing class RI_ScheduleHelper {
     static final String PL_SCHEDULE_TYPE = 'PL_Schedule';
+
+    private static final Id DRIVER_RECORDTYPE_ID = Schema.SObjectType.VRNA__PL_Schedule__c.getRecordTypeInfosByName().get('PL Drivers').getRecordTypeId();
+    private static final Id LOCATION_RECORDTYPE_ID = Schema.SObjectType.VRNA__PL_Schedule__c.getRecordTypeInfosByName().get('Locations').getRecordTypeId();
+
+    private static final Map<String, Id> SCHEDULE_RECORDTYPE_MAP = new Map<String, Id>{
+        'Driver' =>  DRIVER_RECORDTYPE_ID,
+        'Property' => LOCATION_RECORDTYPE_ID
+    };
+        
+    
     
     public static VRNA__PL_Schedule__c createScheduleFromObjectWithType(String assetType, SObject sobj){
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
         VRNA__PL_Schedule__c newSchedule = new VRNA__PL_Schedule__c();
         for(Field_Pairing__mdt pairing : fieldPairings){
             Object val = sobj.get(pairing.Field_1__c);
-            newSchedule.put(pairing.Field_2__c, convertValue(val, pairing));
+            if(val != null){
+                newSchedule.put(pairing.Field_2__c, convertValue(val, pairing));
+            }
         }
+        newSchedule.put('RecordTypeId', SCHEDULE_RECORDTYPE_MAP.get(assetType));
         return newSchedule;
     }
 

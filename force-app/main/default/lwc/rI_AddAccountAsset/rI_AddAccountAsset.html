@@ -6,6 +6,9 @@
         <template if:true={loading}>
             <c-renegade-loading></c-renegade-loading>
         </template>
+        <template if:true={showSpinner}>
+            <lightning-spinner></lightning-spinner>
+        </template>
         <template if:false={loading}>
             <lightning-input 
                 placeholder="Search Salesforce" 

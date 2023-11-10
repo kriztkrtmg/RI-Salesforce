@@ -19,6 +19,7 @@ export default class RI_AddAccountAsset extends LightningElement {
     @track loading;
     selectedAssets = [];
     cols;
+    showSpinner = false;
 
     constructor(){
         super();
@@ -51,13 +52,18 @@ export default class RI_AddAccountAsset extends LightningElement {
     }
 
     handleSave(){
+        this.showSpinner = true;
         if(this.selectedAssets !== undefined && this.selectedAssets !== null){
             addAssetsToPolicy({policyId: this.policyId, assetsJson: JSON.stringify(this.selectedAssets)})
+            .then(data => {
+                this.dispatchEvent(new CloseActionScreenEvent());
+                this.showSpinner = false;
+            })
             .catch(error => {
                 this._showError(error);
-            });
+                this.showSpinner  = false;
+            })
         }
-        this.dispatchEvent(new CloseActionScreenEvent());
     }
 
     handleSearchChanged(event){
