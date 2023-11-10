@@ -162,6 +162,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         account.Phone = contact.phoneNumber;
         account.VRNA__First_Name__c = contact.firstName;
         account.VRNA__Last_Name__c = contact.lastName;
+        account.Creation_Source__c = 'ILF';
         
         if (String.isNotBlank(contact.dob)) {
             account.VRNA__Birthdate__c = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
