@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Insured Details / Contact Information</fullName>
+        <default>false</default>
+        <label>Insured Details / Contact Information</label>
+    </customValue>
+    <customValue>
+        <fullName>Coverages Unacceptable</fullName>
+        <default>false</default>
+        <label>Coverages Unacceptable</label>
+    </customValue>
+    <customValue>
+        <fullName>Signed Application / UM/UIM Form / PIP</fullName>
+        <default>false</default>
+        <label>Signed Application / UM/UIM Form / PIP</label>
+    </customValue>
+    <customValue>
+        <fullName>Discount Documents / Supporting Documents</fullName>
+        <default>false</default>
+        <label>Discount Documents / Supporting Documents</label>
+    </customValue>
+    <customValue>
+        <fullName>Other</fullName>
+        <default>false</default>
+        <label>Other</label>
+    </customValue>
+    <description>Used with Activities and Submission Tasks</description>
+    <masterLabel>Outcome Reason</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

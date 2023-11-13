@@ -6,15 +6,22 @@
     <description>Used for LOBs for Written Personal Lines policies</description>
     <label>Written PL LOB</label>
     <picklistValues>
+        <picklist>Agent_of_Record__c</picklist>
+        <values>
+            <fullName>Mid-Term AOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal AOR</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Approval_Status__c</picklist>
-        <values>
-            <fullName>AM Approved</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>AM Rejected</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>Draft</fullName>
             <default>false</default>

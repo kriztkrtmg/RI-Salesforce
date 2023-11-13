@@ -21,6 +21,16 @@
                 <default>false</default>
                 <label>Account Manager</label>
             </value>
+            <value>
+                <fullName>New Business Producer</fullName>
+                <default>false</default>
+                <label>New Business Producer</label>
+            </value>
+            <value>
+                <fullName>Audit Producer</fullName>
+                <default>false</default>
+                <label>Audit Producer</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

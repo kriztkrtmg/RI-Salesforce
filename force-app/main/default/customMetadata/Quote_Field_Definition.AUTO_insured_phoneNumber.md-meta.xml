@@ -44,7 +44,7 @@
     </values>
     <values>
         <field>Secondary_SF_Field__c</field>
-        <value xsi:type="xsd:string">PersonHomePhone</value>
+        <value xsi:type="xsd:string">VRNA__Cell_Phone__c</value>
     </values>
     <values>
         <field>Secondary_sObject_Source__c</field>

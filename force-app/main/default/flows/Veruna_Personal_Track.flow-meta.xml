@@ -447,9 +447,21 @@ dept fixed</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__First_Name__c</field>
+            <value>
+                <elementReference>QF_First_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Incumbent_Agency__c</field>
             <value>
                 <elementReference>QF_Current_Carrier</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Last_Name__c</field>
+            <value>
+                <elementReference>QF_Last_Name</elementReference>
             </value>
         </inputAssignments>
         <object>Account</object>

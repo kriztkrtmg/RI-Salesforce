@@ -161,6 +161,10 @@
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Agent_of_Record__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>
@@ -408,12 +412,14 @@
         <relatedList>VRNA__Claims__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
-<excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>MassChangeOwner</excludeButtons>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
+        <fields>Status__c</fields>
+        <fields>Quote_Number__c</fields>
+        <fields>Expected_Premium__c</fields>
         <fields>Carrier_Code__c</fields>
-        <fields>Policy_Term__c</fields>
-        <fields>Bridge_URL__c</fields>
+        <fields>CREATEDBY_USER</fields>
         <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
@@ -431,7 +437,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hHn00000eOAmO</masterLabel>
+        <masterLabel>00h8N000004Vmz5</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>

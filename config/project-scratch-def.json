@@ -18,6 +18,9 @@
         "forceRelogin": false
       }
     },
+    "nameSettings": {
+      "enableMiddleName": true
+    },
     "opportunitySettings": {
       "enableOpportunityTeam": true
     }, 
