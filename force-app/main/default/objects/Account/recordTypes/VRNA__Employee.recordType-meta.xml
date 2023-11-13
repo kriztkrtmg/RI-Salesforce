@@ -106,6 +106,88 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Agency__c</picklist>
+        <values>
+            <fullName>Platform</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retail</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Branch__c</picklist>
+        <values>
+            <fullName>Active Auto Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>All-Star Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>First Avenue Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Florida United Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gary L Harrington Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Holding Co%2E</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>JSI %26 Associates%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Leon Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mckenzie Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Morning Star Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Peacock Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Platform</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Creation_Source__c</picklist>
         <values>
             <fullName>ILF</fullName>
@@ -1144,6 +1226,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Short-Term Disability</fullName>
             <default>false</default>
         </values>
@@ -1167,10 +1253,7 @@
             <fullName>Watercraft</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Renters</fullName>
-            <default>false</default>
-        </values></picklistValues>
+    </picklistValues>
     <picklistValues>
         <picklist>VRNA__UpsellOpportunity__c</picklist>
         <values>

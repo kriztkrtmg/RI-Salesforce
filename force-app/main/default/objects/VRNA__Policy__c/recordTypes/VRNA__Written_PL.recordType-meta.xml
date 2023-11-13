@@ -6,17 +6,32 @@
     <description>Used for Written Personal Lines policies</description>
     <label>Written PL</label>
     <picklistValues>
-        <picklist>Approval_Status__c</picklist>
+        <picklist>Agent_of_Record__c</picklist>
         <values>
-            <fullName>AM Approved</fullName>
+            <fullName>Mid-Term AOR</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>AM Rejected</fullName>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal AOR</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Approval_Status__c</picklist>
+        <values>
+            <fullName>Approved</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Draft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejected</fullName>
             <default>false</default>
         </values>
         <values>
@@ -87,6 +102,14 @@
             <fullName>ABC Agency</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Platform</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retail</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -145,6 +168,74 @@
         <picklist>VRNA__Branch__c</picklist>
         <values>
             <fullName>ABC Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Active Auto Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>All-Star Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>First Avenue Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Florida United Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gary L Harrington Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Holding Co%2E</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>JSI %26 Associates%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Leon Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mckenzie Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Morning Star Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Peacock Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Platform</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Savannah</fullName>
             <default>false</default>
         </values>
     </picklistValues>

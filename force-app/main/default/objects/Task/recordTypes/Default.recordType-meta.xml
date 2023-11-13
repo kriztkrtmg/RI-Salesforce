@@ -16,6 +16,29 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Outcome_Reason__c</picklist>
+        <values>
+            <fullName>Coverages Unacceptable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Discount Documents %2F Supporting Documents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Details %2F Contact Information</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed Application %2F UM%2FUIM Form %2F PIP</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Outcome__c</picklist>
         <values>
             <fullName>Good</fullName>

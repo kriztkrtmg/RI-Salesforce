@@ -6,7 +6,7 @@
         <name>Set_Expiration_Date_from_Policy_Term</name>
         <label>Set Expiration Date from Policy Term</label>
         <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationY>623</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
             <operator>Assign</operator>
@@ -23,7 +23,7 @@
         <name>Update_Policy_Term_on_Expiring_Change</name>
         <label>Update Policy Term on Expiring Change</label>
         <locationX>314</locationX>
-        <locationY>431</locationY>
+        <locationY>623</locationY>
         <assignmentItems>
             <assignToReference>$Record.Policy_Term__c</assignToReference>
             <operator>Assign</operator>
@@ -36,11 +36,37 @@
         </connector>
     </assignments>
     <decisions>
+        <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
+        <name>Agency_and_Branch_Populated</name>
+        <label>Agency and Branch Populated?</label>
+        <locationX>314</locationX>
+        <locationY>323</locationY>
+        <defaultConnector>
+            <targetReference>Was_Policy_Term_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Agency_Branch_on_Account_and_Populate</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Was_Policy_Term_Changed</targetReference>
+            </connector>
+            <label>Agency Branch on Account and Populate?</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Check to see if we need to make any updates due to a change in Policy Term.</description>
         <name>Was_Policy_Term_Changed</name>
         <label>Was Policy Term Changed?</label>
         <locationX>314</locationX>
-        <locationY>323</locationY>
+        <locationY>515</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Policy_Term_Updated</name>
@@ -156,14 +182,14 @@
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
         <locationX>314</locationX>
-        <locationY>623</locationY>
+        <locationY>815</locationY>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
         <locationX>188</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Was_Policy_Term_Changed</targetReference>
+            <targetReference>Agency_and_Branch_Populated</targetReference>
         </connector>
         <filterLogic>(1 OR 2) AND 3</filterLogic>
         <filters>
@@ -191,5 +217,5 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>

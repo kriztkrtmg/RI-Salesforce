@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <decisions>
+        <description>We want to check for the Task Type, so that we can give the right instructions and create the right corresponding task.</description>
+        <name>What_is_the_Task_Type</name>
+        <label>What is the Task Type?</label>
+        <locationX>314</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
+        <rules>
+            <name>AM_Submission_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Submission Verification</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outcome__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Unsuccessful</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outcome_Reason__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Producer_Follow_Up_Task</targetReference>
+            </connector>
+            <label>AM Submission Task</label>
+        </rules>
+        <rules>
+            <name>Audit_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Audit Team</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outcome__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Unsuccessful</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outcome_Reason__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Producer_Audit_Follow_Up_Task</targetReference>
+            </connector>
+            <label>Audit Task</label>
+        </rules>
+    </decisions>
+    <description>This flow is designed to run based on changes to the Outcome field on the task during the submission process.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>Today_Plus_3</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 3</expression>
+    </formulas>
+    <formulas>
+        <name>TODAY_Plus_5</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()+5</expression>
+    </formulas>
+    <interviewLabel>Task - Outcome Automation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Outcome Automation</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>This will create the follow-up that is needed to be completed by the Producer.</description>
+        <name>Create_Producer_Audit_Follow_Up_Task</name>
+        <label>Create Producer Audit Follow-Up Task</label>
+        <locationX>314</locationX>
+        <locationY>431</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>TODAY_Plus_5</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Audit_Body</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Follow_Up_Type__c</field>
+            <value>
+                <stringValue>Audit Producer</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.Policy__r.VRNA__Primary_Producer__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Policy__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>UnsuccessfulSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Required Follow-Up</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Policy__r.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This will create the follow-up that is needed to be completed by the Producer.</description>
+        <name>Create_Producer_Follow_Up_Task</name>
+        <label>Create Producer Follow-Up Task</label>
+        <locationX>50</locationX>
+        <locationY>431</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_3</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>UnsuccessfulDetails</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Follow_Up_Type__c</field>
+            <value>
+                <stringValue>New Business Producer</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.Policy__r.VRNA__Primary_Producer__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Policy__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>UnsuccessfulSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Required Follow-Up</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Policy__r.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <start>
+        <locationX>188</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>What_is_the_Task_Type</targetReference>
+        </connector>
+        <filterLogic>(1 OR 4) AND 2 AND 3</filterLogic>
+        <filters>
+            <field>Outcome__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Outcome__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Unsuccessful</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Outcome_Reason__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Outcome_Reason__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>Audit_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was flagged for correction during an audit .&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Initial Reason: {!$Record.Outcome_Reason__c}&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <description>This is used to describe why the task was unsuccessful and how it can be corrected.</description>
+        <name>UnsuccessfulDetails</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Please review the related Policy(#{!$Record.Policy__r.VRNA__Policy_Number__c}) for details and/or comments on why the submission was rejected. 
+
+Initial Reason: {!$Record.Outcome_Reason__c}</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Used for the subject of the Unsuccessful Task automation</description>
+        <name>UnsuccessfulSubject</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Action Required: Follow-up is needed for Policy#{!$Record.Policy__r.VRNA__Policy_Number__c}</text>
+    </textTemplates>
+</Flow>

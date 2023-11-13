@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outcome_Reason__c</fullName>
+    <description>Please select a reason for this outcome so the right automation can be triggered.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Please select a reason for this outcome so the follow-up is sent to the right individual.</inlineHelpText>
+    <label>Outcome Reason</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Outcome__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetName>Outcome_Reason</valueSetName>
+        <valueSettings>
+            <controllingFieldValue>Unsuccessful</controllingFieldValue>
+            <valueName>Insured Details / Contact Information</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Unsuccessful</controllingFieldValue>
+            <valueName>Coverages Unacceptable</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Unsuccessful</controllingFieldValue>
+            <valueName>Signed Application / UM/UIM Form / PIP</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Unsuccessful</controllingFieldValue>
+            <valueName>Discount Documents / Supporting Documents</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Unsuccessful</controllingFieldValue>
+            <valueName>Other</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

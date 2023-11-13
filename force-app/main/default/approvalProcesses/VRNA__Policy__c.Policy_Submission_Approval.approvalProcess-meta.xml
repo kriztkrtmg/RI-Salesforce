@@ -18,43 +18,6 @@
     </approvalPageFields>
     <approvalStep>
         <allowDelegate>true</allowDelegate>
-        <approvalActions>
-            <action>
-                <name>Update_Status_to_AM_Approval</name>
-                <type>FieldUpdate</type>
-            </action>
-            <action>
-                <name>Update_to_NB_Approved</name>
-                <type>FieldUpdate</type>
-            </action>
-        </approvalActions>
-        <assignedApprover>
-            <approver>
-                <name>New_Business_Queue</name>
-                <type>queue</type>
-            </approver>
-            <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
-        </assignedApprover>
-        <description>The initial review of the Policy after it has been submitted to Renegade.</description>
-        <entryCriteria>
-            <criteriaItems>
-                <field>VRNA__Policy__c.Approval_Status__c</field>
-                <operation>notEqual</operation>
-                <value>AM Rejected</value>
-            </criteriaItems>
-        </entryCriteria>
-        <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
-        <label>New Business Review</label>
-        <name>New_Business_Review</name>
-        <rejectionActions>
-            <action>
-                <name>Update_to_NB_Rejected</name>
-                <type>FieldUpdate</type>
-            </action>
-        </rejectionActions>
-    </approvalStep>
-    <approvalStep>
-        <allowDelegate>true</allowDelegate>
         <assignedApprover>
             <approver>
                 <name>VRNA__Account_Manager__c</name>
@@ -65,15 +28,6 @@
         <description>The linked policy should be reviewed by the associated Account Manager before approval.</description>
         <label>Account Manager Review</label>
         <name>Account_Manager_Review</name>
-        <rejectBehavior>
-            <type>RejectRequest</type>
-        </rejectBehavior>
-        <rejectionActions>
-            <action>
-                <name>Update_to_AM_Rejected</name>
-                <type>FieldUpdate</type>
-            </action>
-        </rejectionActions>
     </approvalStep>
     <description>This approval process is used to verify and validate a Policy submission by an Account Manager before it is approved.</description>
     <emailTemplate>Renegade_Automation_Templates/Policy_Submission_Approval_Request</emailTemplate>
@@ -94,23 +48,19 @@
             <type>Alert</type>
         </action>
         <action>
-            <name>Set_Status_to_Sold</name>
-            <type>FieldUpdate</type>
-        </action>
-        <action>
             <name>Update_Approval_to_Approved</name>
             <type>FieldUpdate</type>
         </action>
     </finalApprovalActions>
-    <finalApprovalRecordLock>true</finalApprovalRecordLock>
+    <finalApprovalRecordLock>false</finalApprovalRecordLock>
     <finalRejectionActions>
-        <action>
-            <name>Return_Status_to_Proposal</name>
-            <type>FieldUpdate</type>
-        </action>
         <action>
             <name>Send_Rejected_Email_to_Primary_Producer</name>
             <type>Alert</type>
+        </action>
+        <action>
+            <name>Update_AS_to_Rejected</name>
+            <type>FieldUpdate</type>
         </action>
         <action>
             <name>Update_Rejected_Date</name>
@@ -124,7 +74,7 @@
             <type>FieldUpdate</type>
         </action>
     </initialSubmissionActions>
-    <label>Policy Submission Approval Process V3</label>
+    <label>Policy Submission Approval</label>
     <processOrder>1</processOrder>
     <recallActions>
         <action>

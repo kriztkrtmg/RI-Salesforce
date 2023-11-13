@@ -24,24 +24,14 @@
                 <label>Submitted</label>
             </value>
             <value>
-                <fullName>NB Rejected</fullName>
+                <fullName>Rejected</fullName>
                 <default>false</default>
-                <label>NB Rejected</label>
+                <label>Rejected</label>
             </value>
             <value>
-                <fullName>NB Approved</fullName>
+                <fullName>Approved</fullName>
                 <default>false</default>
-                <label>NB Approved</label>
-            </value>
-            <value>
-                <fullName>AM Rejected</fullName>
-                <default>false</default>
-                <label>AM Rejected</label>
-            </value>
-            <value>
-                <fullName>AM Approved</fullName>
-                <default>false</default>
-                <label>AM Approved</label>
+                <label>Approved</label>
             </value>
         </valueSetDefinition>
     </valueSet>
