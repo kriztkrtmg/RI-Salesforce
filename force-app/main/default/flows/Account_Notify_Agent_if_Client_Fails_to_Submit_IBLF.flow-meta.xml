@@ -135,8 +135,13 @@
     <formulas>
         <name>Notificationbody</name>
         <dataType>String</dataType>
-        <expression>&quot;Name:  &quot; &amp;{!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
+        <expression>&quot;Name: &quot; &amp; {!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
 &amp; &quot; Inbound Lead Form Name: &quot; &amp; {!$Record.Inbound_Lead_Form__r.Name} 
+&amp; IF(
+    NOT(ISBLANK({!$Record.Effective_Date__c})),
+    &quot; Effective from: &quot; &amp; TEXT({!$Record.Effective_Date__c}),
+    &quot;&quot;
+)
 &amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
     </formulas>
     <interviewLabel>Account - Send {!$Flow.CurrentDateTime}</interviewLabel>
