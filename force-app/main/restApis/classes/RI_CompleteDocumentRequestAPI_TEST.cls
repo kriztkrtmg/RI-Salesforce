@@ -13,6 +13,11 @@ private class RI_CompleteDocumentRequestAPI_TEST {
         System.runAs(adminUser) {
             Account account = RI_TestUtility.createAccount('Personal Test');
             insert account;
+            
+            Contact contact = RI_TestUtility.createContact();
+            contact.AccountId = account.Id;
+            Insert contact;
+            
             VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
             insert policy;
 
