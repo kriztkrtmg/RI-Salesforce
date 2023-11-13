@@ -370,6 +370,7 @@ public without sharing class RI_QuotingController {
     public static void saveQuotes(Id quoteRequestId, List<String> selectedCarriers) {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+            Set<String> carriersSet = new Set<String>(selectedCarriers);
 
             Product2 product = [
                 SELECT Id,
@@ -389,7 +390,7 @@ public without sharing class RI_QuotingController {
             Map<String, Quote_Line_Item__c> quoteLineItemsByProviderId = new Map<String, Quote_Line_Item__c>();
             List<Quote_Line_Item__c> quoteLineItemsToInsert = new List<Quote_Line_Item__c>();
             for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
-                if (
+                if (carriersSet.contains(quoteResultResponse.carrierCode) &&
                     quoteResultResponse.carrierCode != null
                 ) {
                     Quote__c carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
