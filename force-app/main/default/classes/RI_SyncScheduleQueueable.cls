@@ -51,10 +51,11 @@ public with sharing class RI_SyncScheduleQueueable implements Queueable {
         
         List<SObject> objectsToInsert = new List<SObject>();
         List<SObject> objectsToUpdate = new List<SObject>();
-                
-        for(SObject assetsSObject : assetSObject) {
 
-            try {
+        try {
+
+        for(SObject assetsSObject : assetSObject) {
+           
                 VRNA__PL_Schedule__c schedule = null;
                 if(assetsType.equals(ASSETS_TYPE_DRIVER)){
                     Driver__c driver = (Driver__c)assetsSObject;
@@ -93,12 +94,12 @@ public with sharing class RI_SyncScheduleQueueable implements Queueable {
                     	objectsToInsert.add(schedule);
                     }
                 }
-            
-            } catch(Exception ex) {
-                Logger.error(ex.getMessage(), ex);
-                Logger.saveLog();
             }
+        } catch(Exception ex) {
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
         }
+        
         try{
             if (!objectsToInsert.isEmpty()) {
                 insert objectsToInsert;
