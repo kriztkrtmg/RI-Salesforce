@@ -20,6 +20,16 @@
         <default>false</default>
         <label>Negative</label>
     </customValue>
+    <customValue>
+        <fullName>Successful</fullName>
+        <default>false</default>
+        <label>Successful</label>
+    </customValue>
+    <customValue>
+        <fullName>Unsuccessful</fullName>
+        <default>false</default>
+        <label>Unsuccessful</label>
+    </customValue>
     <description>These pick list are used with the outcome from the in-person visit.</description>
     <masterLabel>Outcome</masterLabel>
     <sorted>false</sorted>

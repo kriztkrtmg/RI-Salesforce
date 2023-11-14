@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Branch__c</fullName>
+    <description>The Branch that this Account is associated to.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The Branch that this Account is associated to.</inlineHelpText>
+    <label>Branch</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Agency__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Renegade</fullName>
+                <default>false</default>
+                <label>Renegade</label>
+            </value>
+            <value>
+                <fullName>Platform</fullName>
+                <default>false</default>
+                <label>Platform</label>
+            </value>
+            <value>
+                <fullName>Active Auto Insurance</fullName>
+                <default>false</default>
+                <label>Active Auto Insurance</label>
+            </value>
+            <value>
+                <fullName>All-Star Insurance</fullName>
+                <default>false</default>
+                <label>All-Star Insurance</label>
+            </value>
+            <value>
+                <fullName>Charleston</fullName>
+                <default>false</default>
+                <label>Charleston</label>
+            </value>
+            <value>
+                <fullName>First Avenue Insurance</fullName>
+                <default>false</default>
+                <label>First Avenue Insurance</label>
+            </value>
+            <value>
+                <fullName>Florida United Insurance</fullName>
+                <default>false</default>
+                <label>Florida United Insurance</label>
+            </value>
+            <value>
+                <fullName>Gary L Harrington Insurance</fullName>
+                <default>false</default>
+                <label>Gary L Harrington Insurance</label>
+            </value>
+            <value>
+                <fullName>Golden Insurance</fullName>
+                <default>false</default>
+                <label>Golden Insurance</label>
+            </value>
+            <value>
+                <fullName>HIG Insurance</fullName>
+                <default>false</default>
+                <label>HIG Insurance</label>
+            </value>
+            <value>
+                <fullName>Insurance Holding Co.</fullName>
+                <default>false</default>
+                <label>Insurance Holding Co.</label>
+            </value>
+            <value>
+                <fullName>JSI &amp; Associates, LLC</fullName>
+                <default>false</default>
+                <label>JSI &amp; Associates, LLC</label>
+            </value>
+            <value>
+                <fullName>Leon Insurance</fullName>
+                <default>false</default>
+                <label>Leon Insurance</label>
+            </value>
+            <value>
+                <fullName>Mckenzie Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Mckenzie Insurance Services LLC</label>
+            </value>
+            <value>
+                <fullName>Morning Star Insurance Agency</fullName>
+                <default>false</default>
+                <label>Morning Star Insurance Agency</label>
+            </value>
+            <value>
+                <fullName>Peacock Insurance Agency</fullName>
+                <default>false</default>
+                <label>Peacock Insurance Agency</label>
+            </value>
+            <value>
+                <fullName>Savannah</fullName>
+                <default>false</default>
+                <label>Savannah</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Platform</controllingFieldValue>
+            <valueName>Platform</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Active Auto Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>All-Star Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Charleston</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>First Avenue Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Florida United Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Gary L Harrington Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Golden Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>HIG Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Insurance Holding Co.</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>JSI &amp; Associates, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Leon Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Mckenzie Insurance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Morning Star Insurance Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Peacock Insurance Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Retail</controllingFieldValue>
+            <valueName>Savannah</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

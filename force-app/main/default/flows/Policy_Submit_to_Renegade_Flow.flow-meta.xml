@@ -4,8 +4,8 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>765</locationX>
-        <locationY>2771</locationY>
+        <locationX>633</locationX>
+        <locationY>2279</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -42,7 +42,7 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>765</locationX>
+        <locationX>633</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -52,64 +52,56 @@
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>NB Approval</stringValue>
+                    <stringValue>Written (Sold)</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Submitted</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Draft</stringValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Policy_to_Submitted</targetReference>
+                <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
             </connector>
             <label>New Approval</label>
         </rules>
         <rules>
-            <name>Returning_NB_Approval</name>
+            <name>Returning_From_Rejected</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>NB Approval</stringValue>
+                    <stringValue>Written (Sold)</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Approval_Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>NB Rejected</stringValue>
+                    <stringValue>Submitted</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Rejected</stringValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Policy_Submission_Approval_Process</targetReference>
             </connector>
-            <label>Returning NB Approval</label>
-        </rules>
-        <rules>
-            <name>Returning_AM_Approval</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>NB Approval</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>AM Rejected</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Update_Returning_AM_Approval</targetReference>
-            </connector>
-            <label>Returning AM Approval</label>
+            <label>Returning From Rejected</label>
         </rules>
     </decisions>
     <decisions>
@@ -117,7 +109,7 @@
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>182</locationX>
-        <locationY>2303</locationY>
+        <locationY>1811</locationY>
         <defaultConnector>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </defaultConnector>
@@ -140,16 +132,16 @@
     </decisions>
     <decisions>
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the New Business Queue.</description>
-        <name>Did_We_Find_New_Business_Queue</name>
-        <label>Did We Find New Business Queue?</label>
+        <name>Did_We_Find_CSR_Queue</name>
+        <label>Did We Find CSR Queue?</label>
         <locationX>336</locationX>
         <locationY>971</locationY>
         <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
         <rules>
-            <name>New_Business_Queue_Found</name>
+            <name>CSR_Queue_Found</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Find_New_Business_Queue</leftValueReference>
+                <leftValueReference>Find_CSR_Queue</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -158,33 +150,7 @@
             <connector>
                 <targetReference>Policy_Information_Audit_Task</targetReference>
             </connector>
-            <label>New Business Queue Found</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>This will determine if this was a monoline policy to see if we need to create any additional Tasks.</description>
-        <name>Monoline_Policy</name>
-        <label>Monoline Policy?</label>
-        <locationX>182</locationX>
-        <locationY>1895</locationY>
-        <defaultConnector>
-            <targetReference>Find_Compliance_Team_Queue</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
-        <rules>
-            <name>Monoline</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Package_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Monoline</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>AM_Cross_Sell_Check_Task</targetReference>
-            </connector>
-            <label>Monoline</label>
+            <label>CSR Queue Found</label>
         </rules>
     </decisions>
     <decisions>
@@ -192,9 +158,9 @@
         <name>Policy_LOB</name>
         <label>Policy LOB</label>
         <locationX>182</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <defaultConnector>
-            <targetReference>Type_of_Policy</targetReference>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Other Type</defaultConnectorLabel>
         <rules>
@@ -211,32 +177,6 @@
                 <targetReference>Master_COI_Setup_Task</targetReference>
             </connector>
             <label>CL Type</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Further task creation based on the type of the Policy.</description>
-        <name>Type_of_Policy</name>
-        <label>Type of Policy</label>
-        <locationX>182</locationX>
-        <locationY>1595</locationY>
-        <defaultConnector>
-            <targetReference>Monoline_Policy</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
-        <rules>
-            <name>Homeowners</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Homeowners</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>UW_and_Inspection_Status_Task</targetReference>
-            </connector>
-            <label>Homeowners</label>
         </rules>
     </decisions>
     <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
@@ -285,24 +225,24 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
-        <description>This is used to create the task for &quot;Welcome Email to Insured&quot;</description>
-        <name>AM_Cross_Sell_Check_Task</name>
-        <label>AM Cross-Sell Check Task</label>
-        <locationX>50</locationX>
-        <locationY>2003</locationY>
+        <description>This is used to create the task for &quot;Welcome Call to Insured&quot;</description>
+        <name>AM_Welcome_Call_Task</name>
+        <label>AM Welcome Call Task</label>
+        <locationX>336</locationX>
+        <locationY>755</locationY>
         <connector>
-            <targetReference>Find_Compliance_Team_Queue</targetReference>
+            <targetReference>Find_CSR_Queue</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
-                <elementReference>Today_Plus_30</elementReference>
+                <elementReference>Today_Plus_1</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Description</field>
             <value>
-                <stringValue>Please review for any cross-sell opportunities</stringValue>
+                <stringValue>Please initiate a Welcome Call with the insured. </stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -312,9 +252,21 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Priority</field>
             <value>
                 <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -326,13 +278,7 @@
         <inputAssignments>
             <field>Subject</field>
             <value>
-                <stringValue>Cross-Sell Check</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>AM Verification</stringValue>
+                <stringValue>Welcome Call to Insured</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -349,9 +295,9 @@
         <name>AM_Welcome_Email_Task</name>
         <label>AM Welcome Email Task</label>
         <locationX>336</locationX>
-        <locationY>755</locationY>
+        <locationY>647</locationY>
         <connector>
-            <targetReference>Find_New_Business_Queue</targetReference>
+            <targetReference>AM_Welcome_Call_Task</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -372,9 +318,21 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Priority</field>
             <value>
                 <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -387,12 +345,6 @@
             <field>Subject</field>
             <value>
                 <stringValue>Welcome Email to Insured</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>AM Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -409,7 +361,7 @@
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
         <locationX>50</locationX>
-        <locationY>2411</locationY>
+        <locationY>1919</locationY>
         <connector>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </connector>
@@ -429,6 +381,12 @@
             <field>OwnerId</field>
             <value>
                 <elementReference>Find_Compliance_Team_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -452,7 +410,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit</stringValue>
+                <stringValue>Audit Team</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -466,10 +424,10 @@
     </recordCreates>
     <recordCreates>
         <description>This is used to create the task for &quot;Verify Document Upload to Carrier&quot;</description>
-        <name>Create_Carrier_Document_Verification_Task</name>
-        <label>Create Carrier Document Verification Task</label>
+        <name>Create_Submission_Approval_Task</name>
+        <label>Create Submission Approval Task</label>
         <locationX>336</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <connector>
             <targetReference>AM_Welcome_Email_Task</targetReference>
         </connector>
@@ -482,7 +440,7 @@
         <inputAssignments>
             <field>Description</field>
             <value>
-                <stringValue>Please complete verification of Documents uploaded to the Carrier before Approval. </stringValue>
+                <stringValue>Please complete verification of this Policy before Approval. </stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -492,69 +450,21 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <stringValue>Normal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <stringValue>Verify Document Upload to Carrier</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>AM Verification</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
+            <field>Policy__c</field>
             <value>
                 <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <description>This will create the task for document verification for the AM</description>
-        <name>Create_Document_Verification_Task</name>
-        <label>Create Document Verification Task</label>
-        <locationX>336</locationX>
-        <locationY>539</locationY>
-        <connector>
-            <targetReference>Create_Carrier_Document_Verification_Task</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>Today_Plus_1</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <stringValue>Please complete verification of Documents on this Policy before Approval. </stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
         <inputAssignments>
             <field>Priority</field>
             <value>
                 <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -566,13 +476,13 @@
         <inputAssignments>
             <field>Subject</field>
             <value>
-                <stringValue>Document Verification</stringValue>
+                <stringValue>Submission Approval Task</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>AM Verification</stringValue>
+                <stringValue>Submission Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -589,7 +499,7 @@
         <name>Master_COI_Setup_Task</name>
         <label>Master COI Setup Task</label>
         <locationX>50</locationX>
-        <locationY>1295</locationY>
+        <locationY>1403</locationY>
         <connector>
             <targetReference>Set_Up_ID_Cards_Task</targetReference>
         </connector>
@@ -608,7 +518,13 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Find_New_Business_Queue.Id</elementReference>
+                <elementReference>Find_CSR_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -646,12 +562,84 @@
     </recordCreates>
     <recordCreates>
         <description>This is used to create the task for &quot;Policy Information Audit&quot; Task</description>
+        <name>Payment_Verification_Audit_Task</name>
+        <label>Payment Verification &amp; Audit Task</label>
+        <locationX>182</locationX>
+        <locationY>1187</locationY>
+        <connector>
+            <targetReference>Policy_LOB</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>Today_Plus_15</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Please review the information entered for: Payment Verification, Issuance, Online Account Verification, eSign and Carrier portal audit documentation. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Find_CSR_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Payment and Information Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Payment Verification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>This is used to create the task for &quot;Policy Information Audit&quot; Task</description>
         <name>Policy_Information_Audit_Task</name>
         <label>Policy Information Audit Task</label>
         <locationX>182</locationX>
         <locationY>1079</locationY>
         <connector>
-            <targetReference>Policy_LOB</targetReference>
+            <targetReference>Payment_Verification_Audit_Task</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -668,13 +656,25 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Find_New_Business_Queue.Id</elementReference>
+                <elementReference>Find_CSR_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Priority</field>
             <value>
                 <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -692,7 +692,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>NB Verification</stringValue>
+                <stringValue>CSR Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -709,9 +709,9 @@
         <name>Set_Up_ID_Cards_Task</name>
         <label>Set Up ID Cards Task</label>
         <locationX>50</locationX>
-        <locationY>1403</locationY>
+        <locationY>1511</locationY>
         <connector>
-            <targetReference>Type_of_Policy</targetReference>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -728,7 +728,13 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Find_New_Business_Queue.Id</elementReference>
+                <elementReference>Find_CSR_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -752,67 +758,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>NB Verification</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <description>This is used to create the task for &quot;UW and Inspection Status&quot;</description>
-        <name>UW_and_Inspection_Status_Task</name>
-        <label>UW and Inspection Status Task</label>
-        <locationX>50</locationX>
-        <locationY>1703</locationY>
-        <connector>
-            <targetReference>Monoline_Policy</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>Today_Plus_14</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <stringValue>Please perform all steps needed for UW and Inspection Status</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <stringValue>Normal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <stringValue>UW and Inspection Status</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>AM Verification</stringValue>
+                <stringValue>CSR Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -829,7 +775,7 @@
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>182</locationX>
-        <locationY>2195</locationY>
+        <locationY>1703</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
@@ -856,21 +802,21 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>This GET node will find the New Business Queue so that we can add the New Business tasks needed.</description>
-        <name>Find_New_Business_Queue</name>
-        <label>Find New Business Queue</label>
+        <description>This GET node will find the CSR Queue so that we can add the tasks needed.</description>
+        <name>Find_CSR_Queue</name>
+        <label>Find CSR Queue</label>
         <locationX>336</locationX>
         <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_We_Find_New_Business_Queue</targetReference>
+            <targetReference>Did_We_Find_CSR_Queue</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>New_Business_Queue</stringValue>
+                <stringValue>CSR_Queue</stringValue>
             </value>
         </filters>
         <filters>
@@ -886,41 +832,39 @@
         <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordUpdates>
-        <name>Update_Policy_to_Submitted</name>
-        <label>Update Policy to Submitted</label>
+    <recordLookups>
+        <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
+        <name>Get_Policy_Submission_Task_Record_Type</name>
+        <label>Get Policy Submission Task Record Type</label>
         <locationX>336</locationX>
         <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Document_Verification_Task</targetReference>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
         </connector>
-        <inputAssignments>
-            <field>Approval_Status__c</field>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Submitted</stringValue>
+                <stringValue>Policy_Submission_Task</stringValue>
             </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
-        <description>Update the returning record so that we can continue the approval process correctly.</description>
-        <name>Update_Returning_AM_Approval</name>
-        <label>Update Returning AM Approval</label>
-        <locationX>930</locationX>
-        <locationY>431</locationY>
-        <connector>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>AM Approval</stringValue>
+                <stringValue>Task</stringValue>
             </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
-        <locationX>639</locationX>
+        <locationX>507</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -934,7 +878,7 @@
             </value>
         </filters>
         <filters>
-            <field>VRNA__Status__c</field>
+            <field>Approval_Status__c</field>
             <operator>IsChanged</operator>
             <value>
                 <booleanValue>true</booleanValue>

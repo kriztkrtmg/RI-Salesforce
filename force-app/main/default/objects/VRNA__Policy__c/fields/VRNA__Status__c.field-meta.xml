@@ -42,16 +42,6 @@
                 <label>Renewal Quote</label>
             </value>
             <value>
-                <fullName>NB Approval</fullName>
-                <default>false</default>
-                <label>NB Approval</label>
-            </value>
-            <value>
-                <fullName>AM Approval</fullName>
-                <default>false</default>
-                <label>AM Approval</label>
-            </value>
-            <value>
                 <fullName>Not Written (Not Sold)</fullName>
                 <default>false</default>
                 <label>Not Written (Not Sold)</label>
