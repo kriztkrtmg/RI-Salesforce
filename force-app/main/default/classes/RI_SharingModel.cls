@@ -56,7 +56,7 @@
         tempIdHolder.removeAll(cachedUsers.keySet());
         //Cache user records so we can reduce queries
         if(!tempIdHolder.isEmpty()){
-            cachedUsers.putAll( UserSelector.getUsersByIds(new List<Id>(tempIdHolder)) );
+            cachedUsers.putAll( RI_UserSelector.getUsersByIds(new List<Id>(tempIdHolder)) );
         }
         //gather the Agency ids from the user record
         for(Id userId : ownerIdToAgencyId.keySet()){
@@ -69,7 +69,7 @@
         Map<Id, List<Id>> agencyIdToSiblings = new Map<Id, List<Id>>();
         if(!ownerIdToAgencyId.isEmpty()){
             //grab sibling users based on agency and cache them
-            List<User> allAgencyUsers = UserSelector.getUsersByAgencies( ownerIdToAgencyId.values() );
+            List<User> allAgencyUsers = RI_UserSelector.getUsersByAgencies( ownerIdToAgencyId.values() );
             cachedUsers.putAll( allAgencyUsers );
             //Loop over the siblings and organize them by agency
             for(User userRec : allAgencyUsers){
@@ -118,7 +118,7 @@
             }
         }
         //Query out new and old owners
-        cachedUsers.putAll( UserSelector.getUsersByIds(new List<Id>(ownerIdToAgencyId.keySet())) );
+        cachedUsers.putAll( RI_UserSelector.getUsersByIds(new List<Id>(ownerIdToAgencyId.keySet())) );
         //Gather all agencies
         for(User owner : cachedUsers.values()){
             ownerIdToAgencyId.put(owner.Id, owner.Agency_Id__c);
