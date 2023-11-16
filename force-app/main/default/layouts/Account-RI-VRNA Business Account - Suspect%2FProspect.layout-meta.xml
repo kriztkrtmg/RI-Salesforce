@@ -50,7 +50,7 @@
                 <field>Fax</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Required</behavior>
                 <field>VRNA__Email__c</field>
             </layoutItems>
             <layoutItems>
@@ -67,10 +67,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Primary_Producer__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Primary_EB_Producer__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -98,6 +94,14 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Creation_Source__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Agency__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Branch__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -174,10 +178,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Annual_Surety_Premiums__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Assumed_Surety_Commission__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
@@ -417,7 +417,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00h3h000004VDIr</masterLabel>
+        <masterLabel>00h8N000004Vmys</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>

@@ -10,7 +10,6 @@ public without sharing class RI_QuotingHelper {
         'Property_Street__c', 'Property_City__c', 'Property_State__c', 'Property_Country__c', 'Property_Postal_Code__c', 'Property_County__c'
     };
 
-
     public static Quote__c createQuote(
         Quote_Request__c quoteRequest,
         RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse
@@ -393,7 +392,8 @@ public without sharing class RI_QuotingHelper {
 
             if (!driversToUpsert.isEmpty()) {
                 upsert driversToUpsert;
-                enqueScheduleCreation(policyId, driversToUpsert);
+                
+                enqueScheduleCreation(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_DRIVER, driversToUpsert);
                 
             }
 
@@ -475,7 +475,7 @@ public without sharing class RI_QuotingHelper {
                     vehiclesToUpsert[i].Unique_Key__c = vehiclesToUpsert[i].Id;
                 }
                 upsert vehiclesToUpsert;
-                enqueScheduleCreation(policyId, vehiclesToUpsert);
+                enqueScheduleCreation(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_VEHICLE, vehiclesToUpsert);
             }
 
             // Now update the Quote Request with Vehicle Ids
@@ -494,8 +494,8 @@ public without sharing class RI_QuotingHelper {
         }
     }
     
-    static void enqueScheduleCreation(Id policyId, List<SObject> assetSObject){
-        RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetSObject);
+    static void enqueScheduleCreation(Id policyId, String assetsType, List<SObject> assetSObject){
+        RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, assetsType, assetSObject);
         System.enqueueJob(scheduleQueue);
     }
 

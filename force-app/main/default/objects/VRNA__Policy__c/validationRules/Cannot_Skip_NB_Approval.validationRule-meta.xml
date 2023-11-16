@@ -5,10 +5,11 @@
     <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
     <errorConditionFormula>AND(
         $Permission.Bypass_Object_Validation_Rules = FALSE,
-     ISPICKVAL( VRNA__Status__c ,&quot;AM Approval&quot;),
-     NOT(ISPICKVAL(Approval_Status__c,&quot;NB Approved&quot;)),
-     NOT(ISPICKVAL(Approval_Status__c,&quot;AM Rejected&quot;))
+     ISCHANGED( VRNA__Status__c),
+     ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
+     NOT(ISPICKVAL(Approval_Status__c,&quot;Submitted&quot;)),
+     NOT(ISPICKVAL(Approval_Status__c,&quot;Rejected&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Status__c</errorDisplayField>
-    <errorMessage>You must select NB Approval to initiate the approval process. You cannot go directly to AM Approval.</errorMessage>
+    <errorMessage>You must use the button Submit this Approval to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
 </ValidationRule>

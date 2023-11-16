@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Req_FollowUp_DueDate_Changed</fullName>
+    <active>true</active>
+    <description>Ensures the date isn&apos;t changed on a required follow-up</description>
+    <errorConditionFormula>AND(
+     RecordType.DeveloperName = &quot;Policy_Submission_Task&quot;,
+     $User.VRNA__Producer__c,
+     ISCHANGED(ActivityDate)
+)</errorConditionFormula>
+    <errorDisplayField>ActivityDate</errorDisplayField>
+    <errorMessage>You do not have the required permission to update the due date for this Task Type.</errorMessage>
+</ValidationRule>
