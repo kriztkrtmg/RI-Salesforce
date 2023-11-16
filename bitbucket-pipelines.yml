@@ -52,7 +52,7 @@ pipelines:
     deploy-prod:
       - step:
           name: Deploy Prod
-          deployment: Prod
+          deployment: Production
           script: 
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
