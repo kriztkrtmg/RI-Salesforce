@@ -198,6 +198,10 @@ private class RI_IncomingInboundLeadRequest_TEST {
         Account account = new Account();
         account.Name = 'Company ' + String.valueOf(Math.random());
         account.OwnerId = user.Id;
+        account.BillingStreet = '1516 Graystone Lakes';
+        account.BillingCity = 'Atlanta';
+        account.BillingState = 'Georgia';
+        account.BillingPostalCode = '31206';
         return account;
     }
 }
