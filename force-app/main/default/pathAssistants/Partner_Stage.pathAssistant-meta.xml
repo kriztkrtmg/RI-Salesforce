@@ -5,7 +5,7 @@
     <fieldName>Stage__c</fieldName>
     <masterLabel>Partner Stage</masterLabel>
     <pathAssistantSteps>
-        <info>&lt;p&gt;This stage indicates that your partner has sent at least one lead in the last 90 days. Try calling or stopping by their office.&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is referring at least 4 leads per month to you. Congratulations – keep up the good work!&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>Active</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
@@ -13,7 +13,7 @@
         <picklistValueName>Engaging</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;This stage indicates that your partner is referring at least 4 leads per month to you. Congratulations – keep up the good work!&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner has sent at least one lead in the last 90 days. Try calling or stopping by their office.&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>In-play</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

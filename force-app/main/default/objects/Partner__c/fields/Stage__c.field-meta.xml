@@ -19,14 +19,14 @@
                 <label>Engaging</label>
             </value>
             <value>
-                <fullName>Active</fullName>
-                <default>false</default>
-                <label>Active</label>
-            </value>
-            <value>
                 <fullName>In-play</fullName>
                 <default>false</default>
                 <label>In-play</label>
+            </value>
+            <value>
+                <fullName>Active</fullName>
+                <default>false</default>
+                <label>Active</label>
             </value>
             <value>
                 <fullName>Inactive</fullName>
