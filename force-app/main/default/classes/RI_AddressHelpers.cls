@@ -76,7 +76,6 @@ public class RI_AddressHelpers {
                 response.put('postalCode', String.valueOf(obj.get('MailingPostalCode')));
                 response.put('country', String.valueOf(obj.get('MailingCountryCode')));
                 response.put('city', String.valueOf(obj.get('MailingCity')));
-                response.put('county', String.valueOf(obj.get('Mailing_County__c')));
             }
             when 'Shipping' {
                 response.put('street', String.valueOf(obj.get('ShippingStreet')));
