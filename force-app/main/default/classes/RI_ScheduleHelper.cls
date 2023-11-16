@@ -50,11 +50,11 @@ public without sharing class RI_ScheduleHelper {
         for(VRNA__PL_Schedule__c currentSchedule : allSchedules){
             List<Field_Pairing__mdt> thisObjectsFieldPairings = new List<Field_Pairing__mdt>();
             SObject newAsset;
-            if(currentSchedule.RecordType.Name == 'PL Drivers'){
+            if(currentSchedule.RecordType.Name == 'PL Drivers' && currentSchedule.PL_Driver_Assets__c == null){
                 //create driver
                 newAsset = Schema.getGlobalDescribe().get('Driver__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Driver');
-            }else if(currentSchedule.RecordType.Name == 'Locations'){
+            }else if(currentSchedule.RecordType.Name == 'Locations' && currentSchedule.PL_Property_Assets__c == null){
                 //create location
                 newAsset = Schema.getGlobalDescribe().get('Property__c').newSObject();
                 thisObjectsFieldPairings = fieldPairingsByType.get('Property');
