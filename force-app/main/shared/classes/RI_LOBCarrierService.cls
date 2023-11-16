@@ -60,25 +60,6 @@ public with sharing class RI_LOBCarrierService {
         return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 
-    public static String toggleCarrier(Boolean enable, String carrierCode, String lineOfBusiness){
-        if(!LOB_CODES.contains(lineOfBusiness)) {
-            throw new LOBCarrierServiceException('LOB Code not found');
-        }
-
-        String carrierEndpoint = settings.Renegade_Base_URL__c + String.format(BASE_URL_TOGGLE_CARRIERS, new List<Object>{lineOfBusiness,carrierCode,enable});
-        return performPatchRequest(carrierEndpoint);
-    }
-
-
-    public static String updateJurisdiction(String lineOfBusiness,String carrierCode,List<RI_LOBJurisdiction> jurisdictions){
-        if(!LOB_CODES.contains(lineOfBusiness)) {
-            throw new LOBCarrierServiceException('LOB Code not found');
-        }
-        String carrierEndpoint = settings.Renegade_Base_URL__c + String.format(BASE_URL_UPDATE_JURISDICTION,new List<Object>{lineOfBusiness,carrierCode});
-        return performPutRequest(carrierEndpoint,JSON.serialize(jurisdictions));
-
-    }
-
     private static String performGetRequest(String carriersEndpoint){
         RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(carriersEndpoint);
@@ -91,36 +72,6 @@ public with sharing class RI_LOBCarrierService {
 
         String response = (String) RI_HttpCalloutUtility.doGet(params);
         return response;
-    }
-
-    private static String performPatchRequest(String carrierEndpoint){
-        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
-        params.setUrlOrNamedCredential(carrierEndpoint);
-        params.setHeaderMap(new Map<String, Object>{
-            'Content-Type' => 'application/json',
-            'Accept' => '*/*',
-            'Authorization' => getToken()
-        });
-        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-        params.setPayload('{}');
-
-        String response = (String) RI_HttpCalloutUtility.doPatch(params);
-        return response;
-    }
-
-    private static String performPutRequest(String carrierEndpoint, String payload) {
-        RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
-        params.setUrlOrNamedCredential(carrierEndpoint);
-        params.setHeaderMap(new Map<String, Object>{
-            'Content-Type' => 'application/json',
-            'Accept' => '*/*',
-            'Authorization' => getToken()
-        });
-        params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-        params.setPayload(payload);
-        String response = (String) RI_HttpCalloutUtility.doPut(params);
-        return response;
-        
     }
 
     public class LOBCarrierServiceException extends Exception {}
