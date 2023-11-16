@@ -30,7 +30,10 @@ public with sharing class RI_VehicleSelector {
         'Model_Code__c',
         'Name',
         'CreatedDate',
-        'AntiTheft__c'
+        'AntiTheft__c',
+        'Multi_car_Discount__c',
+        'New_Cost_Amount__c',
+        'AntiLock__c'
     };
 
 
