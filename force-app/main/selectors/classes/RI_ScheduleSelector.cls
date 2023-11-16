@@ -33,7 +33,7 @@ public with sharing class RI_ScheduleSelector {
         return this;
     }
     public RI_ScheduleSelector getSchedulesForPolicy(Id policyId){
-        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = \'' + policyId + '\'' ;
+        this.qry = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = \'' + policyId + '\'' ;
         return this;
     }
     public List<VRNA__PL_Schedule__c> queryData(){
