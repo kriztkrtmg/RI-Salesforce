@@ -14,7 +14,13 @@ public without sharing class RI_VehicleHelper {
         return newVehicle;
     }
 
-    public static void createAssetsForVehicles(VRNA__PL_Vehicle__c[] vehicle){
+    public static void createAssetsForVehicles(VRNA__PL_Vehicle__c[] vehicles){
+        //Filter the vehicles that already have drivers. 
+        for(Integer i = vehicles.size() -1; i >= 0; i--){
+            if(vehicles[i].PL_Vehicle_Assets__c != null){
+                vehicles.remove(i);
+            }
+        }
         Map<Id, VRNA__PL_Vehicle__c> vehicleMap = new Map<Id, VRNA__PL_Vehicle__c>(vehicle);
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForVehicle(RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'));
         List<String> fields = new List<String>();
