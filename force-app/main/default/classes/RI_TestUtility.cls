@@ -373,6 +373,23 @@ public class RI_TestUtility {
 
         return response;
     }
+    
+    @TestVisible
+    static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse(){
+        RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
+        
+        RI_GoogleApiResponseClasses.Candidate candidate = new RI_GoogleApiResponseClasses.Candidate();
+        candidate.formatted_address = 'Atlanta, GA';
+        candidate.place_id = 'ChIJjQmTaV0E9YgRC2MLmS_e_mY';
+        candidate.name = 'Atlanta';
+        
+        response.results = new List<RI_GoogleApiResponseClasses.Candidate>{candidate};
+        
+        response.status = 'OK';
+        
+        return response;
+        
+    }
 
     @TestVisible
     static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType){

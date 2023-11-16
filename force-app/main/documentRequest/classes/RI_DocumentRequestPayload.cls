@@ -1,3 +1,4 @@
+@isTest
 public with sharing class RI_DocumentRequestPayload {
 	public String type;
 	public Agent agent;

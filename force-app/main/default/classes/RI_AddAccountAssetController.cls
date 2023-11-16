@@ -10,7 +10,6 @@ public with sharing class RI_AddAccountAssetController {
             allAssets.addAll(RI_PropertySelector.getPropertiesForAccount(policy.VRNA__Account__c));
             allAssets.addAll(RI_VehicleSelector.getVehiclesForAccount(null, policy.VRNA__Account__c));
             allAssets.addAll(RI_DriverSelector.getDriversForAccount(null, policy.VRNA__Account__c));
-            //List<VRNA__PL_Schedule__c> existingSchedules = RI_ScheduleSelector.getSchedulesForAccount(policy.VRNA__Account__c);
             //One big loop for all the assets
             List<AssetWrapper> responseWrappers = new List<AssetWrapper>();
             for(SObject singleAsset : allAssets){
