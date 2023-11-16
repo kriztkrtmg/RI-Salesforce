@@ -1,3 +1,4 @@
+@isTest
 public with sharing class RI_LOBCarrierLink {
     public String rel,
         href,

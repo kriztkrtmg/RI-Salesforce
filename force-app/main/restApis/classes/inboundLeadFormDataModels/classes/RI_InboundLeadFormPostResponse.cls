@@ -1,6 +1,6 @@
 // This is a wrapper class for the outgoing Inbound Lead Form
 // Response JSON for Insured API PUT/POST calls
-
+@isTest
 public with sharing class RI_InboundLeadFormPostResponse {
     public String formName,
         insuredFormId,

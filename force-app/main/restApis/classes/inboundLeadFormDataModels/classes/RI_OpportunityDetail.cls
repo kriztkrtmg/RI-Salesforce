@@ -1,4 +1,5 @@
 // This is a wrapper object for the Opportunity Detail object on the Incoming Inbound Lead Request
+@isTest
 public with sharing class RI_OpportunityDetail {
     public String productType;
     public String productTypeDesc;
