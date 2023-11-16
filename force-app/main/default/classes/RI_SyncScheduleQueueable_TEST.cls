@@ -103,4 +103,27 @@ private class RI_SyncScheduleQueueable_TEST {
         System.assertEquals('SUZUKI', updatedPLVehicle[0].VRNA__Vehicle_ManufacturersName__c, 'Property should be updated in VRNA__PL_Schedule__c');
         
     }
+    
+    @IsTest
+    static void testSyncScheduleException() {
+        // Create an test data
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c  policy = RI_TestUtility.createPolicy(account.Id, null, false);
+        insert policy;
+        
+        // Create test instance of the queueable class
+        RI_SyncScheduleQueueable syncSchedule = new RI_SyncScheduleQueueable(policy.Id, RI_SyncScheduleQueueable.ASSETS_TYPE_DRIVER, null);
+
+        // Enqueue the queueable for execution
+        Test.startTest();
+        System.enqueueJob(syncSchedule);
+        Test.stopTest();
+
+        // Assert the results or query the database to verify the changes
+        List<VRNA__PL_Schedule__c> updatedDriverSchedules = [SELECT Id FROM VRNA__PL_Schedule__c];
+        System.assertEquals(0, updatedDriverSchedules.size(), 'Driver should not be created in VRNA__PL_Schedule__c');
+        
+    }
 }

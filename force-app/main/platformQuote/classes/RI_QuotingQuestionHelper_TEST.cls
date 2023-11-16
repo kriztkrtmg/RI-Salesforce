@@ -75,6 +75,26 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
     }
 
     @IsTest
+    static void shouldReturnPlaceDetailsFromSearchTerm() {
+        Renegade_Org_Settings__c orgSettings = 
+            new Renegade_Org_Settings__c(Name = 'Setting 1', Enigma_IV__c = 'WENQQzFtSE9CT1hkeHVRaw==', Google_Api_Key__c = 'Z29vZ2xlLmNvbS9hcGk=',
+                                         Enigma_Key__c = 'UmhhNHJGaE5YMHc1akJGZU5adkdmeTNFQlZrMVBGRks=');
+        insert orgSettings;
+
+        RI_GoogleApiResponseClasses.GooglePlacesResponse detailResponse = RI_TestUtility.getMockedPlacesResponse();
+        String rawResponse = JSON.serialize(detailResponse); 
+        
+        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(rawResponse, 200);
+        Test.startTest();
+        {
+            Test.setMock(HttpCalloutMock.class, mock);
+            List<Map<String, Object>> details = RI_QuotingPicklistController.getAddressesForTerm('Atlanta');
+            System.assert(details.size() > 0, 'Details should not be empty.');
+        }
+        Test.stopTest();
+    }
+
+    @IsTest
     static void shouldReturnFollowupQuestions() {
         Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
         insert quoteRequest;

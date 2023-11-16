@@ -13,21 +13,6 @@ public with sharing class RI_ContactSelector {
         'Name',
         'Phone'
         };
-    public static void setFieldList(List<String> newFieldList){
-        fieldList = newFieldList;
-    }
-
-    public static List<Contact> getContactsByUserIds( List<Id> userIds){
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';
-        query += ' WHERE Related_User_Id__c IN (\'' + String.join(userIds, '\',\'') + '\')';
-        return queryData(query);
-    }
-
-    public static List<Contact> getContactsByContactIds( List<Id> contactIds){
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';
-        query += ' WHERE Id IN (\'' + String.join(contactIds, '\',\'') + '\')';
-        return queryData(query);
-    }
 
     public static List<Contact> getContactsByAccountIds( List<Id> accountIds){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';

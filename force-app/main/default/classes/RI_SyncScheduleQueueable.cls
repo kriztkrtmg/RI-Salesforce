@@ -117,12 +117,21 @@ public with sharing class RI_SyncScheduleQueueable implements Queueable {
         VRNA__PL_Schedule__c schedule = RI_ScheduleHelper.createScheduleFromObjectWithType(ASSETS_TYPE_DRIVER, driver);
         schedule.RecordTypeId = PL_SCHEDULE_TO_RTID.get(ASSETS_TYPE_DRIVER);
         schedule.PL_Driver_Assets__c = driver.Id;
+        if(driver.Gender__c != null){
+            schedule.VRNA__Driver_GenderCode__c = RI_Schedule_Asset_PicklistAdapter.mapGenderForScheduleObject(driver.Gender__c);
+        }
+        if(driver.Relationship_To__c != null){
+            schedule.VRNA__Driver_RelationshipCode__c  = RI_Schedule_Asset_PicklistAdapter.mapRelationshipForScheduleObject(driver.Relationship_To__c);
+        }
         return schedule;
     }
     
     private VRNA__PL_Vehicle__c mapVehicle(Vehicle__c vehicle) {
         VRNA__PL_Vehicle__c vrnaVehicle = RI_VehicleHelper.createVehicleFromObjectWithType(ASSETS_TYPE_VEHICLE, vehicle);
         vrnaVehicle.PL_Vehicle_Assets__c = vehicle.Id;
+        if(vehicle.Vehicle_Usage_Code__c != null){
+            vrnaVehicle.VRNA__Vehicle_UseCode__c  = RI_Schedule_Asset_PicklistAdapter.mapVehicleUsageForScheduleObject(vehicle.Vehicle_Usage_Code__c);
+        }
         return vrnaVehicle;
     }
     

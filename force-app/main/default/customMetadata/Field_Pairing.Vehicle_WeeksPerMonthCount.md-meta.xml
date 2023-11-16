@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>Format__c</field>
-        <value xsi:type="xsd:string">Number</value>
+        <value xsi:type="xsd:string">None</value>
     </values>
     <values>
         <field>Object_1__c</field>
