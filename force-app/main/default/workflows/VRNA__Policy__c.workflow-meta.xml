@@ -65,21 +65,30 @@
         <reevaluateOnChange>false</reevaluateOnChange>
     </fieldUpdates>
     <fieldUpdates>
-        <fullName>Update_Approval_Status_to_Rejected</fullName>
-        <description>Updates the Approval status to Rejected after final Rejection</description>
+        <fullName>Update_AS_to_Approved</fullName>
         <field>Approval_Status__c</field>
-        <literalValue>AM Rejected</literalValue>
-        <name>Update Approval Status to Rejected</name>
+        <literalValue>Approved</literalValue>
+        <name>Update AS to Approved</name>
         <notifyAssignee>false</notifyAssignee>
         <operation>Literal</operation>
         <protected>false</protected>
-        <reevaluateOnChange>true</reevaluateOnChange>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_AS_to_Rejected</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>Rejected</literalValue>
+        <name>Update AS to Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
     </fieldUpdates>
     <fieldUpdates>
         <fullName>Update_Approval_to_Approved</fullName>
         <description>Update the status of this Policy to Approved.</description>
         <field>Approval_Status__c</field>
-        <literalValue>AM Approved</literalValue>
+        <literalValue>Approved</literalValue>
         <name>Update Approval to Approved</name>
         <notifyAssignee>false</notifyAssignee>
         <operation>Literal</operation>
@@ -111,7 +120,7 @@
     <fieldUpdates>
         <fullName>Update_Date_Submitted</fullName>
         <field>Submitted_Date__c</field>
-        <formula>TODAY()</formula>
+        <formula>IF( ISBLANK(Submitted_Date__c), TODAY(), Submitted_Date__c)</formula>
         <name>Update Date Submitted</name>
         <notifyAssignee>false</notifyAssignee>
         <operation>Formula</operation>
@@ -126,46 +135,6 @@
         <name>Update Rejected Date</name>
         <notifyAssignee>false</notifyAssignee>
         <operation>Formula</operation>
-        <protected>false</protected>
-        <reevaluateOnChange>false</reevaluateOnChange>
-    </fieldUpdates>
-    <fieldUpdates>
-        <fullName>Update_Status_to_AM_Approval</fullName>
-        <field>VRNA__Status__c</field>
-        <literalValue>AM Approval</literalValue>
-        <name>Update Status to AM Approval</name>
-        <notifyAssignee>false</notifyAssignee>
-        <operation>Literal</operation>
-        <protected>false</protected>
-        <reevaluateOnChange>true</reevaluateOnChange>
-    </fieldUpdates>
-    <fieldUpdates>
-        <fullName>Update_to_AM_Rejected</fullName>
-        <field>Approval_Status__c</field>
-        <literalValue>AM Rejected</literalValue>
-        <name>Update to AM Rejected</name>
-        <notifyAssignee>false</notifyAssignee>
-        <operation>Literal</operation>
-        <protected>false</protected>
-        <reevaluateOnChange>false</reevaluateOnChange>
-    </fieldUpdates>
-    <fieldUpdates>
-        <fullName>Update_to_NB_Approved</fullName>
-        <field>Approval_Status__c</field>
-        <literalValue>NB Approved</literalValue>
-        <name>Update to NB Approved</name>
-        <notifyAssignee>false</notifyAssignee>
-        <operation>Literal</operation>
-        <protected>false</protected>
-        <reevaluateOnChange>true</reevaluateOnChange>
-    </fieldUpdates>
-    <fieldUpdates>
-        <fullName>Update_to_NB_Rejected</fullName>
-        <field>Approval_Status__c</field>
-        <literalValue>NB Rejected</literalValue>
-        <name>Update to NB Rejected</name>
-        <notifyAssignee>false</notifyAssignee>
-        <operation>Literal</operation>
         <protected>false</protected>
         <reevaluateOnChange>false</reevaluateOnChange>
     </fieldUpdates>

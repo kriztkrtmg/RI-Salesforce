@@ -313,10 +313,8 @@ public with sharing class RI_Document_Request {
             }
 
             for (Contact con : contacts) {
-                if(acc.VRNA__Email__c == con.Email) {
-                    accountToContactMap.put(acc.Id, con.Id);
-                    break;
-                }
+                accountToContactMap.put(acc.Id, con.Id);
+                break;
             }
         }
 

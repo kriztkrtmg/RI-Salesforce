@@ -144,6 +144,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Agent_of_Record__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>
             <layoutItems>
@@ -247,11 +251,6 @@
     <platformActionList>
         <actionListContext>Record</actionListContext>
         <platformActionListItems>
-            <actionName>Edit</actionName>
-            <actionType>StandardButton</actionType>
-            <sortOrder>0</sortOrder>
-        </platformActionListItems>
-        <platformActionListItems>
             <actionName>Delete</actionName>
             <actionType>StandardButton</actionType>
             <sortOrder>1</sortOrder>
@@ -285,6 +284,11 @@
             <actionName>VRNA__Clone_Schedules</actionName>
             <actionType>CustomButton</actionType>
             <sortOrder>7</sortOrder>
+        </platformActionListItems>
+        <platformActionListItems>
+            <actionName>Edit</actionName>
+            <actionType>StandardButton</actionType>
+            <sortOrder>0</sortOrder>
         </platformActionListItems>
     </platformActionList>
     <relatedLists>
@@ -327,12 +331,14 @@
         <relatedList>RelatedActivityList</relatedList>
     </relatedLists>
     <relatedLists>
-<excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>MassChangeOwner</excludeButtons>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
+        <fields>Status__c</fields>
+        <fields>Quote_Number__c</fields>
+        <fields>Expected_Premium__c</fields>
         <fields>Carrier_Code__c</fields>
-        <fields>Policy_Term__c</fields>
-        <fields>Bridge_URL__c</fields>
+        <fields>CREATEDBY_USER</fields>
         <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
@@ -365,7 +371,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hHn00000eOAmH</masterLabel>
+        <masterLabel>00h8N000004Vmz3</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>

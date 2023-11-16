@@ -514,7 +514,8 @@ export default class QuoteWizard extends LightningElement {
             .then(data => {
                 this._jumpToWizardStep(this.quote_success_step);
                 this._showSuccessNotice();
-                window.location.reload();
+                //window.location.reload();
+                this.dispatchEvent(new CustomEvent('resettool'));
             })
             .catch(error => {
                 this._showError(error);

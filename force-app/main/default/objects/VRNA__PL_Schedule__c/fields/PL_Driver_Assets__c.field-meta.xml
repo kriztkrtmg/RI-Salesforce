@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PL_Driver_Assets__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>This field stored the assets lookup of the Driver__c</description>
+    <externalId>false</externalId>
+    <label>PL Driver Assets</label>
+    <referenceTo>Driver__c</referenceTo>
+    <relationshipLabel>PL Schedules</relationshipLabel>
+    <relationshipName>PL_Schedules</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

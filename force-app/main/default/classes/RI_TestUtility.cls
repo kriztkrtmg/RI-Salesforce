@@ -83,6 +83,7 @@ public class RI_TestUtility {
        acc.Name = name;
        acc.VRNA__Email__c = EMAIL_VALUE;
        acc.Phone = PHONE_VALUE;
+       acc.Creation_Source__c = 'Manual';
        return acc;
    }
 
@@ -100,7 +101,7 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = System.today();
        policy.VRNA__Target_Premium__c = 1200; 
        policy.VRNA__Annualized_Premium__c = 1200; 
-       policy.VRNA__Policy_Type__c = 'Accident';
+       policy.VRNA__Policy_Type__c = 'Homeowners';
        return policy;
    }
 
@@ -137,6 +138,107 @@ public class RI_TestUtility {
             Phone__c = '9393939393'
         );
         return partner;
+    }
+    
+    @TestVisible
+    static Driver__c createDriver(Id accountId) {
+        Driver__c driver = new Driver__c(
+            Name = 'Test Driver',
+            Account__c = accountId,
+            First_Name__c = 'Driver'
+        );
+        return driver;
+    }
+    
+    @TestVisible
+    static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Driver_GivenName__c = 'TestFirstName',
+            VRNA__Driver_Surname__c = 'TestLastName',
+            PL_Driver_Assets__c = assetsId
+        );
+        return driver;
+    }
+    
+    @TestVisible
+    static Vehicle__c createVehicle(Id accountId) {
+        Vehicle__c vehicle = new Vehicle__c(
+            Multi_car_Discount__c = true,
+            Year__c = '2000',
+            Make__c = 'HONDA',
+            Account__c = accountId
+        );
+        return vehicle;
+    }
+    
+    @TestVisible
+    static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Vehicle_ModelYear__c = '2000',
+            VRNA__Vehicle_ModelName__c = 'CBZ',
+            VRNA__Vehicle_ManufacturersName__c = 'HONDA',
+            PL_Vehicle_Assets__c = assetsId
+        );
+        return vehicle;
+    }
+    
+    @TestVisible
+    static Property__c createProperty(Id accountId) {
+        Property__c property = new Property__c(
+            Account__c = accountId,
+            Property_State__c = 'GA'
+        );
+        return property;
+    }
+    
+    @TestVisible
+    static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Location_PhysicalAddress_CityName__c = 'Fitzgerald',
+            VRNA__Location_PhysicalAddress_LineOne__c = '367 Junkins Avenue',
+            VRNA__Location_PhysicalAddress_PostalCode__c = '31750',
+            VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA',
+            PL_Property_Assets__c = assetsId
+        );
+        return location;
+    }
+    
+    @TestVisible
+    public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType){
+        List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();   
+        if(objectType.equals('Driver')){
+            Field_Pairing__mdt driverFieldPairing = new Field_Pairing__mdt(
+        		Object_1__c = 'Driver',
+            	Object_2__c = 'PL_Schedule',
+            	Field_1__c = 'First_Name__c',
+            	Field_2__c = 'VRNA__Driver_GivenName__c',
+            	Format__c = 'None'
+            );
+            mockedData.add(driverFieldPairing);
+        } else if (objectType.equals('Vehicle')){
+            Field_Pairing__mdt vehicleFieldPairing = new Field_Pairing__mdt(
+                Object_1__c = 'Vehicle',
+                Object_2__c = 'PL_Vehicle',
+                Field_1__c = 'Make__c',
+                Field_2__c = 'VRNA__Vehicle_ManufacturersName__c',
+                Format__c = 'None'
+            );            
+            mockedData.add(vehicleFieldPairing);
+        } else if (objectType.equals('Property')){
+            Field_Pairing__mdt propertyFieldPairing = new Field_Pairing__mdt(
+                Object_1__c = 'Property',
+                Object_2__c = 'PL_Schedule',
+                Field_1__c = 'Property_State__c',
+                Field_2__c = 'VRNA__Location_PhysicalAddress_StateOrProvince__c',
+                Format__c = 'None'
+            );
+            mockedData.add(propertyFieldPairing);            
+        }
+
+        return mockedData;
     }
 
     @TestVisible
@@ -191,6 +293,18 @@ public class RI_TestUtility {
         contact.MailingPostalCode = '1001';
         contact.MailingCountry = 'United States';
         contact.Email = 'unique@renegadeinsurance.com';
+        return contact;
+    }
+
+    @TestVisible
+    static Contact createContactFromAccount(Account account) {
+        Contact contact = new Contact();
+        contact.AccountId = account.Id;
+        contact.FirstName = account.VRNA__First_Name__c;
+        contact.MiddleName = account.VRNA__Middle_Name__c;
+        contact.LastName = account.VRNA__Last_Name__c;
+        contact.Email = account.VRNA__Email__c;
+        contact.Phone = account.Phone;
         return contact;
     }
 
@@ -258,6 +372,23 @@ public class RI_TestUtility {
         response.result.geometry.location.lng = 0.0;
 
         return response;
+    }
+    
+    @TestVisible
+    static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse(){
+        RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
+        
+        RI_GoogleApiResponseClasses.Candidate candidate = new RI_GoogleApiResponseClasses.Candidate();
+        candidate.formatted_address = 'Atlanta, GA';
+        candidate.place_id = 'ChIJjQmTaV0E9YgRC2MLmS_e_mY';
+        candidate.name = 'Atlanta';
+        
+        response.results = new List<RI_GoogleApiResponseClasses.Candidate>{candidate};
+        
+        response.status = 'OK';
+        
+        return response;
+        
     }
 
     @TestVisible

@@ -5,8 +5,10 @@ public with sharing class RI_Document_Request_TEST {
         Account account = RI_TestUtility.createAccount('Personal Account');
         insert account;
 
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'New', false);
-        policy.VRNA__Account__c = account.Id;
+        Contact contact = RI_TestUtility.createContactFromAccount(account);
+        insert contact;
+        
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
         insert policy;
 
         Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);

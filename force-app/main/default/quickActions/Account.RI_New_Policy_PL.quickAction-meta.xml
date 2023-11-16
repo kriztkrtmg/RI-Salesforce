@@ -9,6 +9,14 @@
         <formula>Account.VRNA__Account_Manager__c</formula>
     </fieldOverrides>
     <fieldOverrides>
+        <field>VRNA__Agency__c</field>
+        <formula>TEXT(Account.Agency__c)</formula>
+    </fieldOverrides>
+    <fieldOverrides>
+        <field>VRNA__Branch__c</field>
+        <formula>TEXT(Account.Branch__c)</formula>
+    </fieldOverrides>
+    <fieldOverrides>
         <field>VRNA__Department__c</field>
         <literalValue>Personal</literalValue>
     </fieldOverrides>

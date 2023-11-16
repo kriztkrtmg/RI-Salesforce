@@ -4,12 +4,81 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>actionNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Edit</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Delete</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.VRNA__Renew</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Written (Sold)</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Cancellation_Btn</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewTask</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewEvent</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Submit_This_Policy</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.Approval_Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Approved</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Approval_Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Submitted</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Policy_Submission_Request</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>RNG Producer</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>collapsed</name>
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>enableActionsConfiguration</name>
-                    <value>false</value>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>enableActionsInNative</name>
+                    <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>

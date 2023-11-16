@@ -2,11 +2,42 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
+        <description>Set the Agency and Branch on the Policy if it wasn&apos;t already set.</description>
+        <name>Set_Agency_and_Branch_on_Policy</name>
+        <label>Set Agency and Branch on Policy</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Agency__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__r.Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Branch__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__r.Branch__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicy</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Was_Policy_Term_Changed</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Set the expiration date based on the updated Policy Term</description>
         <name>Set_Expiration_Date_from_Policy_Term</name>
         <label>Set Expiration Date from Policy Term</label>
         <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationY>731</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
             <operator>Assign</operator>
@@ -14,8 +45,38 @@
                 <elementReference>setExpirationDate</elementReference>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicy</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
-            <targetReference>Update_Triggering_Record</targetReference>
+            <targetReference>Submission_Past_Due</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Update_Policy_Exemption</name>
+        <label>Update Policy Exemption</label>
+        <locationX>182</locationX>
+        <locationY>1031</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Commission_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Exempt</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicy</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Policy_Record</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -23,7 +84,7 @@
         <name>Update_Policy_Term_on_Expiring_Change</name>
         <label>Update Policy Term on Expiring Change</label>
         <locationX>314</locationX>
-        <locationY>431</locationY>
+        <locationY>731</locationY>
         <assignmentItems>
             <assignToReference>$Record.Policy_Term__c</assignToReference>
             <operator>Assign</operator>
@@ -31,16 +92,112 @@
                 <stringValue>Other</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicy</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
-            <targetReference>Update_Triggering_Record</targetReference>
+            <targetReference>Submission_Past_Due</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
+        <name>Agency_and_Branch_Populated</name>
+        <label>Agency and Branch Populated?</label>
+        <locationX>314</locationX>
+        <locationY>323</locationY>
+        <defaultConnector>
+            <targetReference>Was_Policy_Term_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Agency_Branch_on_Account_and_Populate</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Agency_and_Branch_on_Policy</targetReference>
+            </connector>
+            <label>Agency Branch on Account and Populate?</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This will check to see if the submission is past-due, and if we should omit commission.</description>
+        <name>Submission_Past_Due</name>
+        <label>Submission Past Due?</label>
+        <locationX>314</locationX>
+        <locationY>923</locationY>
+        <defaultConnector>
+            <targetReference>Update_Policy_Record</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Past_Due</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Days_Between_Bind_Submit__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>3.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Policy_Exemption</targetReference>
+            </connector>
+            <label>Past Due</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This node checks to see if we need to update the Policy record</description>
+        <name>Update_Policy_Record</name>
+        <label>Update Policy Record?</label>
+        <locationX>314</locationX>
+        <locationY>1223</locationY>
+        <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
+        <rules>
+            <name>Update_Policy</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>updatePolicy</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Triggering_Record</targetReference>
+            </connector>
+            <label>Update Policy</label>
+        </rules>
+    </decisions>
     <decisions>
         <description>Check to see if we need to make any updates due to a change in Policy Term.</description>
         <name>Was_Policy_Term_Changed</name>
         <label>Was Policy Term Changed?</label>
         <locationX>314</locationX>
-        <locationY>323</locationY>
+        <locationY>623</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Policy_Term_Updated</name>
@@ -155,15 +312,15 @@
         <description>This is used to update the triggering record after updates are made.</description>
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
-        <locationX>314</locationX>
-        <locationY>623</locationY>
+        <locationX>182</locationX>
+        <locationY>1331</locationY>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
         <locationX>188</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Was_Policy_Term_Changed</targetReference>
+            <targetReference>Agency_and_Branch_Populated</targetReference>
         </connector>
         <filterLogic>(1 OR 2) AND 3</filterLogic>
         <filters>
@@ -192,4 +349,14 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>updatePolicy</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
 </Flow>

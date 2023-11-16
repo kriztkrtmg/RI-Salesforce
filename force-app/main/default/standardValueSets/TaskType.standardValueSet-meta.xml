@@ -252,13 +252,28 @@
         <label>Up-sell</label>
     </standardValue>
     <standardValue>
-        <fullName>AM Verification</fullName>
+        <fullName>Submission Verification</fullName>
         <default>false</default>
-        <label>AM Verification</label>
+        <label>Submission Verification</label>
     </standardValue>
     <standardValue>
-        <fullName>NB Verification</fullName>
+        <fullName>CSR Verification</fullName>
         <default>false</default>
-        <label>NB Verification</label>
+        <label>CSR Verification</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Audit Team</fullName>
+        <default>false</default>
+        <label>Audit Team</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Payment Verification</fullName>
+        <default>false</default>
+        <label>Payment Verification</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Required Follow-Up</fullName>
+        <default>false</default>
+        <label>Required Follow-Up</label>
     </standardValue>
 </StandardValueSet>

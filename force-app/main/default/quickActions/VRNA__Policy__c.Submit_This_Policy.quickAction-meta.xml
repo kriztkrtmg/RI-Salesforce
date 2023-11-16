@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <fieldOverrides>
+        <field>Approval_Status__c</field>
+        <literalValue>Submitted</literalValue>
+    </fieldOverrides>
+    <fieldOverrides>
         <field>VRNA__Status__c</field>
-        <literalValue>NB Approval</literalValue>
+        <literalValue>Written (Sold)</literalValue>
     </fieldOverrides>
     <label>Submit This Policy</label>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>

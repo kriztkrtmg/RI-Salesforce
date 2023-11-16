@@ -149,6 +149,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Agent_of_Record__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>
             <layoutItems>
@@ -308,9 +312,11 @@
         <excludeButtons>MassChangeOwner</excludeButtons>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
+        <fields>Status__c</fields>
+        <fields>Quote_Number__c</fields>
+        <fields>Expected_Premium__c</fields>
         <fields>Carrier_Code__c</fields>
-        <fields>Policy_Term__c</fields>
-        <fields>Bridge_URL__c</fields>
+        <fields>CREATEDBY_USER</fields>
         <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
@@ -358,7 +364,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hD5000000X2M5</masterLabel>
+        <masterLabel>00h8N000004Vmz2</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
