@@ -1,4 +1,3 @@
-
 public without sharing class RI_HttpAuthenticationHelper {
 
     private static final String ZOHO_DESK = 'zoho_desk';
@@ -40,17 +39,6 @@ public without sharing class RI_HttpAuthenticationHelper {
         } else {
             throw new RI_HttpCalloutUtilityHelper.HttpCalloutUtilityException(System.Label.HttpRequest_Authentication_API_Settings_mdt_Null);
         }
-    }
-
-    public static String encodeAsURL(Map<String,String> params) {
-        List<String> concatenates = new List<String>();
-        for (String key : params.keySet()) {
-            concatenates.add(concatenates.size() == 0 ? '' : '&');
-            concatenates.add(key);
-            concatenates.add('=');
-            concatenates.add(params.get(key));
-        }
-        return String.join( concatenates, '');
     }
 
     private static void setQueryStringAuthentication(HttpRequest request, Authentication_API_Settings__mdt setting, RI_HttpCalloutUtilityParams params ){
