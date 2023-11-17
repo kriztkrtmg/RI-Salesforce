@@ -25,6 +25,8 @@ public class RI_TestUtility {
     static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{'+VALIDATION_JSON+'},"category":"SAGE_DRIVER"';
     @TestVisible 
     static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
+    @TestVisible
+    static final String CARRIER_JSON = '[{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_3","carrierCode":"C3","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"C3_RATER"}]},{"carrierName":"CARRIER_4","carrierCode":"C4","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_5","carrierCode":"C5","enabled":false,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]}]';
 
     @TestVisible
 	static User createAdminUser () {

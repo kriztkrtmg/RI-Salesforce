@@ -35,7 +35,7 @@ public with sharing class RI_PropertySelector {
     }
 
     static List<Property__c> queryData(String query){
-        if(Test.isRunningTest()){
+        if(Test.isRunningTest() && mockedData != null){
             return mockedData;
         }
         return Database.query(query);
