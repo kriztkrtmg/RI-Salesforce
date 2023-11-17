@@ -148,13 +148,19 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(2, carrierWrappers.size(), 'The size of map should be 2.');
     }
 
-    /*@IsTest(SeeAllData=true)
+    @IsTest(SeeAllData=true)
     static void testSaveQuotesSuccess() {
-        Contact contact = new Contact(LastName = 'Name');
-        insert contact;
+        Account account = RI_TestUtility.createAccount('Account A');
+        account.Id = null;
+        insert account;
 
+        Contact contact = RI_TestUtility.createContact();
+        insert contact;
+        
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = contact.Id;
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
         insert policy;
 
         Pricebook2 pricebookStandard = [SELECT Id, IsActive FROM Pricebook2 WHERE IsStandard = TRUE LIMIT 1];
@@ -191,21 +197,6 @@ public  class RI_QuotingController_TEST {
         pricebookEntry.Product2Id = product.Id;
         pricebookEntry.UnitPrice = 1.0;
         insert pricebookEntry;
-
-        Provider__c provider = RI_TestUtility.createProvider('ENCOMPASS');
-        provider.Id = null;
-        insert provider;
-
-        Provider_Product__c providerProduct = new Provider_Product__c();
-        providerProduct.Product__c = product.Id;
-        providerProduct.Provider__c = provider.Id;
-        insert providerProduct;
-
-        Jurisdiction__c jurisdiction1 = new Jurisdiction__c();
-        jurisdiction1.Provider__c = provider.Id;
-        jurisdiction1.Provider_Product__c = providerProduct.Id;
-        jurisdiction1.State__c = 'TX';
-        insert jurisdiction1;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ENCOMPASS,PROGRESSIVE';
@@ -261,11 +252,11 @@ public  class RI_QuotingController_TEST {
         RI_QuotingController.saveQuotes(quoteRequest.Id, carrierCodes);
         Test.stopTest();
 
-        List<Quote> quotes = [
+        List<Quote__c> quotes = [
             SELECT Id,
                 Bridge_Url__c,
+                Carrier_Code__c,
                 Carrier_Response__c,
-                ContactId,
                 Expected_Premium__c,
                 Name,
                 Policy__c,
@@ -273,28 +264,27 @@ public  class RI_QuotingController_TEST {
                 Quoting_with__c,
                 Policy_Term__c,
                 Transaction_Id__c
-            FROM Quote
+            FROM Quote__c
             WHERE Quote_Request__c = :quoteRequest.Id
         ];
 
         Set<Id> quoteIds = new Set<Id>();
-        for (Quote quote : quotes) {
+        for (Quote__c quote : quotes) {
             quoteIds.add(quote.Id);
         }
 
-        List<QuoteLIneItem> quoteLineItems = [
+        List<Quote_Line_Item__c> quoteLineItems = [
             SELECT Id,
-                Product2Id,
-                Provider__c,
+                Product__c,
                 Quoting_with__c,
-                QuoteId
-            FROM QuoteLineItem
-            WHERE QuoteId IN :quoteIds
+                Quote__c
+            FROM Quote_Line_Item__c
+            WHERE Quote__c IN :quoteIds
         ];
 
         System.assertEquals(1, quotes.size(), '1 Quote was expected, but not returned.');
         System.assertEquals(1, quoteLineItems.size(), '1 Quote Line Item is expected, but not returned.');
-    }*/
+    }
 
 
     @IsTest
