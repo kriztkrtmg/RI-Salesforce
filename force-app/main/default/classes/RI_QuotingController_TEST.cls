@@ -161,6 +161,7 @@ public  class RI_QuotingController_TEST {
         policy.Primary_Contact__c = contact.Id;
         policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
         insert policy;
 
         Pricebook2 pricebookStandard = [SELECT Id, IsActive FROM Pricebook2 WHERE IsStandard = TRUE LIMIT 1];
