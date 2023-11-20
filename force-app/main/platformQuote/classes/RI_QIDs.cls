@@ -27,4 +27,5 @@ public class RI_QIDs {
     public static final String QUESTION_ID_DRIVER_BIRTHDATE = 'SAGE_PLAUTO_00008';
     public static final String QUESTION_ID_DRIVER_TO_VEHICLE = 'SAGEPL0137';
     public static final String QUESTION_ID_NUMBER_OF_OCCUPANTS = 'SAGE_EZLYNX_HOME_0022';
+    public static final String QUESTION_ID_VEHICLE_USED_WEEKS_PER_MONTH = 'SAGE_EZLYNX_AUTO_0006';
 }

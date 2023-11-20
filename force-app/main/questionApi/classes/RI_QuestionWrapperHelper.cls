@@ -5,6 +5,10 @@ public class RI_QuestionWrapperHelper {
         RI_QIDs.QUESTION_ID_LOSS_OF_USE_LIMIT
     };
 
+    public static final Set<String> QUESTION_IDS_FOR_INTEGER_OVERRIDE = new Set<String>{
+        RI_QIDs.QUESTION_ID_VEHICLE_USED_WEEKS_PER_MONTH
+    };
+
     public static final Set<String> QUESTION_IDS_FOR_DATE_OVERRIDE = new Set<String>{
         RI_QIDs.QUESTION_ID_PRIOR_POLICY_EXPIRATION,
         RI_QIDs.QUESTION_ID_AUTO_PRIOR_POLICY_EXPIRATON,
