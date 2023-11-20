@@ -169,11 +169,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
         
         if (contact.address != null) {
-            account.ShippingStreet = contact.address.line1;
-            account.ShippingCity = contact.address.city;
-            account.ShippingStateCode = contact.address.stateCode;
-            account.ShippingPostalCode = contact.address.zipCode;
-            account.ShippingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
+            account.ShippingStreet = account.BillingStreet = contact.address.line1;
+            account.ShippingCity =  account.BillingCity = contact.address.city;
+            account.ShippingStateCode =  account.BillingStateCode = contact.address.stateCode;
+            account.ShippingPostalCode = account.BillingPostalCode = contact.address.zipCode;
+            account.ShippingCountryCode = account.BillingCountryCode = null != contact.address.countryCode? contact.address.countryCode : 'US';
             account.Mailing_County__c = contact.address.county;
         }
         
