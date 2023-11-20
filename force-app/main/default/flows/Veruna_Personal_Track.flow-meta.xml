@@ -435,6 +435,30 @@ dept fixed</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>ShippingCity</field>
+            <value>
+                <elementReference>QF_City</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingPostalCode</field>
+            <value>
+                <elementReference>QF_Zip_Code</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingStateCode</field>
+            <value>
+                <elementReference>QF_State</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingStreet</field>
+            <value>
+                <elementReference>QF_Street</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Type</field>
             <value>
                 <stringValue>Suspect</stringValue>

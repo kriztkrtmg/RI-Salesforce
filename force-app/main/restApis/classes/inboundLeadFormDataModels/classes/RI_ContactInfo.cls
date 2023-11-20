@@ -1,3 +1,4 @@
+@isTest
 public with sharing class RI_ContactInfo {
     public String firstName,
         lastName,

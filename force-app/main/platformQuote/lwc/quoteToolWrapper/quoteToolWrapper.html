@@ -25,6 +25,7 @@
             <template if:false={showTable}>
                 <c-quote-wizard 
                     class="quoteWizard" 
+                    onresettool={handleResetTool}
                     record-id={recordId} 
                     quote-request-id={quoteRequestId}>
                 </c-quote-wizard>

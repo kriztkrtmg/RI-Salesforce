@@ -16,10 +16,10 @@
     </duplicateRuleFilter>
     <duplicateRuleMatchRules>
         <matchRuleSObjectType>Account</matchRuleSObjectType>
-        <matchingRule>Individual_Account_Matching_Rule</matchingRule>
+        <matchingRule>Employee_Account_Matching_Rule</matchingRule>
         <objectMapping xsi:nil="true"/>
     </duplicateRuleMatchRules>
-    <isActive>false</isActive>
+    <isActive>true</isActive>
     <masterLabel>Employee Duplicate Rule</masterLabel>
     <securityOption>BypassSharingRules</securityOption>
     <sortOrder>4</sortOrder>

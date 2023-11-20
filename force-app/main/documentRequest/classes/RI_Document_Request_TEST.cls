@@ -1,7 +1,7 @@
 @IsTest
 public with sharing class RI_Document_Request_TEST {
 
-    private static Document_Request__c createDocumentRequest() {
+    public static Document_Request__c createDocumentRequest() {
         Account account = RI_TestUtility.createAccount('Personal Account');
         insert account;
 

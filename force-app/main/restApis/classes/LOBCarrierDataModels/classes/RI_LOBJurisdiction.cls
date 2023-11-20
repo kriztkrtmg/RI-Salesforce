@@ -1,3 +1,4 @@
+@isTest
 public with sharing class RI_LOBJurisdiction {
     public String stateOrProvinceName;
     public String stateOrProvinceCode;

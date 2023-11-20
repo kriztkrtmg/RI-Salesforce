@@ -13,6 +13,9 @@
                             <value>Delete</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Add_Account_Assets</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
                                 <criteria>
@@ -21,6 +24,9 @@
                                     <rightValue>Written (Sold)</rightValue>
                                 </criteria>
                             </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.New_Document_Request</value>
                         </valueListItems>
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>

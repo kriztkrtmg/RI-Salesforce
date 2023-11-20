@@ -60,7 +60,7 @@
                 <label>UMBRELLA</label>
             </value>
             <value>
-                <fullName>CL DOCUMENTS</fullName>
+                <fullName>CL_GENERIC</fullName>
                 <default>false</default>
                 <label>CL DOCUMENTS</label>
             </value>
@@ -103,7 +103,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Commercial</controllingFieldValue>
-            <valueName>CL DOCUMENTS</valueName>
+            <valueName>CL_GENERIC</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
