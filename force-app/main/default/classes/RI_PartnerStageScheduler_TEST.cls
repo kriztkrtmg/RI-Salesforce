@@ -9,12 +9,12 @@ private class RI_PartnerStageScheduler_TEST{
 
         insert new List<Partner__c>{ partner1, partner2, partner3 };
 
-        Account account1 = new Account(Partner__c = partner1.Id, LastName = 'Test1');
-        Account account2 = new Account(Partner__c = partner1.Id, LastName = 'Test2');
-        Account account3 = new Account(Partner__c = partner1.Id, LastName = 'Test3');
-        Account account4 = new Account(Partner__c = partner1.Id, LastName = 'Test4');
-        Account account5 = new Account(Partner__c = partner2.Id, LastName = 'Test5');
-        Account account6 = new Account(Partner__c = partner2.Id, LastName = 'Test6');
+        Account account1 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test1');
+        Account account2 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test2');
+        Account account3 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test3');
+        Account account4 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test4');
+        Account account5 = new Account(Partner__c = partner2.Id, VRNA__Last_Name__c = 'Test5');
+        Account account6 = new Account(Partner__c = partner2.Id, VRNA__Last_Name__c = 'Test6');
 
         insert new List<Account>{ account1, account2, account3, account4, account5, account6 };
 
