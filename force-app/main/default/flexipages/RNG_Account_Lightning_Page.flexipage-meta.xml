@@ -1357,6 +1357,15 @@
                             <value>VIN__c</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>Year__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Make__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Model__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>CREATED_DATE</value>
                         </valueListItems>
                     </valueList>
