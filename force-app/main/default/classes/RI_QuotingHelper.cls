@@ -356,7 +356,6 @@ public without sharing class RI_QuotingHelper {
                             );
                         }
                     }
-                    populateDriverName(driver);
                     driversToUpsert.add(driver);
                 }
             } else {
@@ -385,7 +384,6 @@ public without sharing class RI_QuotingHelper {
                             );
                         }
                     }
-                    populateDriverName(driver);
                     driversToUpsert.add(driver);
                 }
             }
@@ -521,14 +519,5 @@ public without sharing class RI_QuotingHelper {
             }
         }
         return null;
-    }
-    
-    private static void populateDriverName(Driver__c driver){
-        String nameString = driver.First_Name__c + ' ' + driver.Last_Name__c;
-        if (nameString.length() <= 80) {
-            driver.Name = nameString;
-        } else {
-            driver.Name = nameString.substring(0, 80);
-        }
     }
 }

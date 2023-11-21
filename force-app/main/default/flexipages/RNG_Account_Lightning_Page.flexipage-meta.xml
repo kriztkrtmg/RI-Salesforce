@@ -1288,7 +1288,10 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
-                            <value>NAME</value>
+                            <value>First_Name__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Last_Name__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Date_of_Birth__c</value>
