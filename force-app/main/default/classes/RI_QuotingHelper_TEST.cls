@@ -192,7 +192,6 @@ private class RI_QuotingHelper_TEST {
         driver.Last_Name__c = 'TestLast';
         driver.Date_of_Birth__c = Date.today().addDays(-15);
         driver.Account__c = account.Id;
-        driver.Name = '123';
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();

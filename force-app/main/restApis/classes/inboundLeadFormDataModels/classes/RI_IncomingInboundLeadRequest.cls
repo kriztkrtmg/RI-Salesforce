@@ -332,14 +332,6 @@ public without sharing class RI_IncomingInboundLeadRequest {
         driver.Primary_Driver__c = autoDriver.primaryDriverIndicator != null ? autoDriver.primaryDriverIndicator : false;
         driver.First_Name__c = String.isNotBlank(autoDriver.firstName) ? autoDriver.firstName : '';
         driver.Last_Name__c = String.isNotBlank(autoDriver.lastName) ? autoDriver.lastName : '';
-
-        String nameString = autoDriver.firstName + ' ' + autoDriver.lastName;
-        if (nameString.length() <= 80) {
-            driver.Name = nameString;
-        } else {
-            driver.Name = nameString.substring(0, 80);
-        }
-
         return driver;
     }
 
