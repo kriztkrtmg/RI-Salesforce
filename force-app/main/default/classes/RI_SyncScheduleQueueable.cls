@@ -121,7 +121,10 @@ public with sharing class RI_SyncScheduleQueueable implements Queueable {
             schedule.VRNA__Driver_GenderCode__c = RI_Schedule_Asset_PicklistAdapter.mapGenderForScheduleObject(driver.Gender__c);
         }
         if(driver.Relationship_To__c != null){
-            schedule.VRNA__Driver_RelationshipCode__c  = RI_Schedule_Asset_PicklistAdapter.mapRelationshipForScheduleObject(driver.Relationship_To__c);
+            schedule.VRNA__Driver_RelationshipCode__c = RI_Schedule_Asset_PicklistAdapter.mapRelationshipForScheduleObject(driver.Relationship_To__c);
+        }
+        if(driver.Marital_Status__c != null){
+            schedule.VRNA__Marital_Status__c = RI_Schedule_Asset_PicklistAdapter.mapMaritalStatusForScheduleObject(driver.Marital_Status__c );
         }
         return schedule;
     }
@@ -130,7 +133,10 @@ public with sharing class RI_SyncScheduleQueueable implements Queueable {
         VRNA__PL_Vehicle__c vrnaVehicle = RI_VehicleHelper.createVehicleFromObjectWithType(ASSETS_TYPE_VEHICLE, vehicle);
         vrnaVehicle.PL_Vehicle_Assets__c = vehicle.Id;
         if(vehicle.Vehicle_Usage_Code__c != null){
-            vrnaVehicle.VRNA__Vehicle_UseCode__c  = RI_Schedule_Asset_PicklistAdapter.mapVehicleUsageForScheduleObject(vehicle.Vehicle_Usage_Code__c);
+            vrnaVehicle.VRNA__Vehicle_UseCode__c = RI_Schedule_Asset_PicklistAdapter.mapVehicleUsageForScheduleObject(vehicle.Vehicle_Usage_Code__c);
+        }
+        if(vehicle.Purchase_Date__c != null){
+            vrnaVehicle.VRNA__Vehicle_PurchaseDate__c = RI_Utils.convertDateToStringMMYYYY(vehicle.Purchase_Date__c);
         }
         return vrnaVehicle;
     }
