@@ -163,9 +163,10 @@
     <externalSharingModel>ControlledByParent</externalSharingModel>
     <label>Driver</label>
     <nameField>
+        <displayFormat>DRV-{00000}</displayFormat>
         <label>Driver Name</label>
         <trackHistory>false</trackHistory>
-        <type>Text</type>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Drivers</pluralLabel>
     <searchLayouts></searchLayouts>

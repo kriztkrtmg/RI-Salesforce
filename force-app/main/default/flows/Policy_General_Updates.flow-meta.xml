@@ -5,8 +5,8 @@
         <description>Set the expiration date based on the updated Policy Term</description>
         <name>Set_Expiration_Date_from_Policy_Term</name>
         <label>Set Expiration Date from Policy Term</label>
-        <locationX>50</locationX>
-        <locationY>623</locationY>
+        <locationX>72</locationX>
+        <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
             <operator>Assign</operator>
@@ -14,16 +14,53 @@
                 <elementReference>setExpirationDate</elementReference>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicyRecord</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
-            <targetReference>Update_Triggering_Record</targetReference>
+            <targetReference>Do_we_need_to_update_the_Policy</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Update_Policy_Record_with_Agency_and_Branch</name>
+        <label>Update Policy Record with Agency and Branch</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <assignmentItems>
+            <assignToReference>updatePolicyRecord</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Agency__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__r.Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Branch__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__r.Branch__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Was_Policy_Term_Changed</targetReference>
         </connector>
     </assignments>
     <assignments>
         <description>This will update Policy Term whenever the expiration date is changed.</description>
         <name>Update_Policy_Term_on_Expiring_Change</name>
         <label>Update Policy Term on Expiring Change</label>
-        <locationX>314</locationX>
-        <locationY>623</locationY>
+        <locationX>336</locationX>
+        <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.Policy_Term__c</assignToReference>
             <operator>Assign</operator>
@@ -31,20 +68,27 @@
                 <stringValue>Other</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>updatePolicyRecord</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
-            <targetReference>Update_Triggering_Record</targetReference>
+            <targetReference>Do_we_need_to_update_the_Policy</targetReference>
         </connector>
     </assignments>
     <decisions>
         <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
         <label>Agency and Branch Populated?</label>
-        <locationX>314</locationX>
+        <locationX>336</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Was_Policy_Term_Changed</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Agency_Branch_on_Account_and_Populate</name>
             <conditionLogic>and</conditionLogic>
@@ -56,21 +100,77 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Was_Policy_Term_Changed</targetReference>
+                <targetReference>Is_Account_Agency_Branch_Populated</targetReference>
             </connector>
             <label>Agency Branch on Account and Populate?</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Update the Policy if we&apos;ve set the flag to true</description>
+        <name>Do_we_need_to_update_the_Policy</name>
+        <label>Do we need to update the Policy?</label>
+        <locationX>336</locationX>
+        <locationY>1115</locationY>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>Updates_are_Needed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>updatePolicyRecord</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Triggering_Record</targetReference>
+            </connector>
+            <label>Updates are Needed</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>We want to check that Aggency and Branch are populated, so that we&apos;re not trying to set NULL for these values.</description>
+        <name>Is_Account_Agency_Branch_Populated</name>
+        <label>Is Account.Agency/Branch Populated?</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <defaultConnector>
+            <targetReference>Was_Policy_Term_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
+        <rules>
+            <name>Agency_Branch_Populated</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Policy_Record_with_Agency_and_Branch</targetReference>
+            </connector>
+            <label>Agency/Branch Populated</label>
         </rules>
     </decisions>
     <decisions>
         <description>Check to see if we need to make any updates due to a change in Policy Term.</description>
         <name>Was_Policy_Term_Changed</name>
         <label>Was Policy Term Changed?</label>
-        <locationX>314</locationX>
-        <locationY>515</locationY>
+        <locationX>336</locationX>
+        <locationY>815</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Policy_Term_Updated</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>1 AND (2 OR 3 OR 5) AND 4</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.Name</leftValueReference>
                 <operator>Contains</operator>
@@ -93,17 +193,17 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Expiration_Date__c</leftValueReference>
-                <operator>IsChanged</operator>
+                <leftValueReference>$Record.VRNA__Effective_Date__c</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Effective_Date__c</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>isNew</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -144,6 +244,11 @@
     <description>This is used for updates needing to be made for the Policy throughout its lifecycle.</description>
     <environments>Default</environments>
     <formulas>
+        <name>isNew</name>
+        <dataType>Boolean</dataType>
+        <expression>isNew()</expression>
+    </formulas>
+    <formulas>
         <name>setExpirationDate</name>
         <dataType>Date</dataType>
         <expression>CASE(
@@ -181,41 +286,38 @@
         <description>This is used to update the triggering record after updates are made.</description>
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
-        <locationX>314</locationX>
-        <locationY>815</locationY>
+        <locationX>204</locationX>
+        <locationY>1223</locationY>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>188</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Agency_and_Branch_Populated</targetReference>
         </connector>
-        <filterLogic>(1 OR 2) AND 3</filterLogic>
-        <filters>
-            <field>Policy_Term__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Expiration_Date__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Effective_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+     OR(
+          ISCHANGED({!$Record.Policy_Term__c}),
+          ISCHANGED({!$Record.VRNA__Expiration_Date__c}),
+          ISNEW()
+     ),
+NOT(ISBLANK({!$Record.VRNA__Effective_Date__c}))
+
+)</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>updatePolicyRecord</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
 </Flow>

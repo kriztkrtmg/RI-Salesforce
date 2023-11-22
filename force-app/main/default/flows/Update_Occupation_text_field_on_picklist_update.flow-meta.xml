@@ -130,9 +130,9 @@
         <filterLogic>and</filterLogic>
         <filters>
             <field>Occupation__c</field>
-            <operator>IsChanged</operator>
+            <operator>IsNull</operator>
             <value>
-                <booleanValue>true</booleanValue>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <object>VRNA__PL_Schedule__c</object>
