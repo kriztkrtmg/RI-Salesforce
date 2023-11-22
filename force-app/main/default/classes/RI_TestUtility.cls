@@ -145,7 +145,6 @@ public class RI_TestUtility {
     @TestVisible
     static Driver__c createDriver(Id accountId) {
         Driver__c driver = new Driver__c(
-            Name = 'Test Driver',
             Account__c = accountId,
             First_Name__c = 'Driver'
         );
