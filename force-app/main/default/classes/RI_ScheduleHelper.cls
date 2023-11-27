@@ -9,8 +9,6 @@ public without sharing class RI_ScheduleHelper {
         'Property' => LOCATION_RECORDTYPE_ID
     };
         
-    
-    
     public static VRNA__PL_Schedule__c createScheduleFromObjectWithType(String assetType, SObject sobj){
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForSchedule(RI_FieldPairingSelector.getFieldPairingsForAssetType(assetType));
         VRNA__PL_Schedule__c newSchedule = new VRNA__PL_Schedule__c();
@@ -35,14 +33,21 @@ public without sharing class RI_ScheduleHelper {
     }
 
     static Object convertValue(Object val, Field_Pairing__mdt pairing){
-        if(pairing.Format__c == 'Number'){
-            return Integer.valueOf((String) val);
-        }else if(pairing.Format__c == 'Date'){
-            return Date.valueOf((String) val);
-        }else if(pairing.Format__c == 'Date_Time'){
-            return DateTime.valueOf((String) val);
-        }else if(pairing.Format__c == 'Boolean'){
-            return Boolean.valueOf((String) val);
+        try{
+            if(val != null){
+            	if(pairing.Format__c == 'Number'){
+                	return Integer.valueOf((String) val);
+            	} else if(pairing.Format__c == 'Date'){
+                	return Date.valueOf((String) val);
+            	} else if(pairing.Format__c == 'Date_Time'){
+                	return DateTime.valueOf((String) val);
+            	} else if(pairing.Format__c == 'Boolean'){
+                	return Boolean.valueOf((String) val);
+            	}
+        	}
+        } catch(TypeException ex){
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
         }
         return val;
     }

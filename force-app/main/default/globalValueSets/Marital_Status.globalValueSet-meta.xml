@@ -30,6 +30,11 @@
         <default>false</default>
         <label>Domestic Partner</label>
     </customValue>
+    <customValue>
+        <fullName>OTHER</fullName>
+        <default>false</default>
+        <label>Other</label>
+    </customValue>
     <masterLabel>Marital Status</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

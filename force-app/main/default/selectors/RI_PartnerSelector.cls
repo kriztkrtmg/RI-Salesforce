@@ -12,10 +12,6 @@ public with sharing class RI_PartnerSelector {
         'Company__r.Name'
     };
 
-    public static void setFieldList(List<String> newFieldList){
-        fieldList = newFieldList;
-    }
-
     public static List<Partner__c> getPartnersByPartnerIds( List<Id> partnerIds) {
         String query = 'SELECT ' + String.join(fieldList, ', ') + ' FROM Partner__c';
         query += ' WHERE Id IN (\'' + String.join(partnerIds, '\',\'') + '\')';

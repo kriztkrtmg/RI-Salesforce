@@ -1,0 +1,13 @@
+.button-wrapper {
+    background-color: #FAFAFA;
+    text-align: right;
+}
+.button-kb {
+    height: 50px;
+    width: 175px;
+    margin: 5px;
+    font-weight: bold;
+    font-size: large;
+    color: #FFFFFF;
+    background-color: #ff8264;
+}

@@ -192,7 +192,6 @@ private class RI_QuotingHelper_TEST {
         driver.Last_Name__c = 'TestLast';
         driver.Date_of_Birth__c = Date.today().addDays(-15);
         driver.Account__c = account.Id;
-        driver.Name = '123';
         insert driver;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -272,10 +271,10 @@ private class RI_QuotingHelper_TEST {
         quoteRequest.Policy__r = policy;
         insert quoteRequest;
 
-        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c();
+        Vehicle__c vehicle = new Vehicle__c();
         vehicle.Unique_Key__c = 'mazda';
-        vehicle.VRNA__Vehicle_VINIdentifier__c  = 'ABCDEF1234';
-        vehicle.VRNA__Policy__c = policy.Id;
+        vehicle.VIN__c  = 'ABCDEF1234';
+        vehicle.Account__c = account.Id;
         insert vehicle;
 
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
@@ -286,7 +285,7 @@ private class RI_QuotingHelper_TEST {
         RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, entries);
         Test.stopTest();
 
-        List<VRNA__PL_Vehicle__c> vehicles = [SELECT Id, Unique_Key__c FROM VRNA__PL_Vehicle__c];
+        List<Vehicle__c> vehicles = [SELECT Id, Unique_Key__c FROM Vehicle__c];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle should not be inserted.');
 

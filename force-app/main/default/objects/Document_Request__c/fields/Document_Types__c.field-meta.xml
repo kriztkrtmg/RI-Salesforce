@@ -144,7 +144,7 @@
             <controllingFieldValue>FLOOD</controllingFieldValue>
             <controllingFieldValue>PET</controllingFieldValue>
             <controllingFieldValue>UMBRELLA</controllingFieldValue>
-            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
             <valueName>DRIVERS_LICENSE</valueName>
         </valueSettings>
         <valueSettings>
@@ -192,6 +192,10 @@
             <valueName>FLOOD_DECLARATION_PAGE</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>HOME</controllingFieldValue>
+            <valueName>HOME_DECLARATION_PAGE</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>RENTERS</controllingFieldValue>
             <valueName>RENTERS_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
@@ -220,19 +224,19 @@
             <valueName>UMBRELLA_PROOF_OF_PRIOR_INSURANCE</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
             <valueName>PROOF_OF_FEIN</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
             <valueName>PROOF_OF_PROPERTY_OWNERSHIP</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
             <valueName>BUSINESS_LICENSE</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>CL DOCUMENTS</controllingFieldValue>
+            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
             <valueName>PROOF_OF_PRIOR_-_DEC_PAGE</valueName>
         </valueSettings>
     </valueSet>

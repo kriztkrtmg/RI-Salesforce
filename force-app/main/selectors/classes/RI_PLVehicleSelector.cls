@@ -14,17 +14,9 @@ public with sharing class RI_PLVehicleSelector {
         'VRNA__Vehicle_PerformanceCode__c',
         'VRNA__Vehicle_UseCode__c',
         'VRNA__Vehicle_VINIdentifier__c',
-        'VRNA__Vehicle_ModelYear__c'
+        'VRNA__Vehicle_ModelYear__c',
+        'PL_Vehicle_Assets__c'
     };
-
-    public static List<VRNA__PL_Vehicle__c> getVehicleById(List<String> sfFields, Id vehicleId){
-        if(sfFields != null && !sfFields.isEmpty()) {
-            fieldList.addAll(sfFields);
-        }
-        String query = 'SELECT ' + String.join((Iterable<String>)fieldList, ',') + ' FROM VRNA__PL_Vehicle__c';
-        query += ' WHERE Id = \'' + vehicleId + '\'';
-        return queryData(query);
-    }
 
     public static List<VRNA__PL_Vehicle__c> getVehiclesForPolicy(List<String> sfFields, Id policyId){
         if(sfFields != null && !sfFields.isEmpty()) {

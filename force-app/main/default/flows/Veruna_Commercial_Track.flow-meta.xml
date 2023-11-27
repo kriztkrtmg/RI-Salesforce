@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-    <apiVersion>49.0</apiVersion>
+    <apiVersion>58.0</apiVersion>
     <choices>
         <name>No</name>
         <choiceText>No</choiceText>
@@ -276,8 +276,8 @@
     <decisions>
         <name>QF_Account_Manager_Decision</name>
         <label>Account Manager Decision</label>
-        <locationX>710</locationX>
-        <locationY>890</locationY>
+        <locationX>800</locationX>
+        <locationY>938</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create</targetReference>
         </defaultConnector>
@@ -301,8 +301,8 @@
     <decisions>
         <name>QF_Account_Manager_Decision_0</name>
         <label>Account Manager Decision</label>
-        <locationX>182</locationX>
-        <locationY>890</locationY>
+        <locationX>272</locationX>
+        <locationY>938</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer</targetReference>
         </defaultConnector>
@@ -326,8 +326,8 @@
     <decisions>
         <name>QF_AnotherLOB</name>
         <label>AnotherLOB</label>
-        <locationX>248</locationX>
-        <locationY>2006</locationY>
+        <locationX>338</locationX>
+        <locationY>2054</locationY>
         <defaultConnector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </defaultConnector>
@@ -343,7 +343,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Add_LOB</targetReference>
             </connector>
             <label>YesAnotherLOB</label>
@@ -352,8 +351,8 @@
     <decisions>
         <name>QF_House_Account_Check_LOB</name>
         <label>House Account LOB</label>
-        <locationX>248</locationX>
-        <locationY>1706</locationY>
+        <locationX>338</locationX>
+        <locationY>1754</locationY>
         <defaultConnector>
             <targetReference>QF_CreateLOB_Producer</targetReference>
         </defaultConnector>
@@ -377,8 +376,8 @@
     <decisions>
         <name>QF_Need_LOB</name>
         <label>Need LOB</label>
-        <locationX>446</locationX>
-        <locationY>1382</locationY>
+        <locationX>536</locationX>
+        <locationY>1430</locationY>
         <defaultConnector>
             <targetReference>QF_Update_Premium</targetReference>
         </defaultConnector>
@@ -402,8 +401,8 @@
     <decisions>
         <name>QF_Producer_Check</name>
         <label>HasProducer</label>
-        <locationX>446</locationX>
-        <locationY>782</locationY>
+        <locationX>536</locationX>
+        <locationY>830</locationY>
         <defaultConnector>
             <targetReference>QF_Account_Manager_Decision</targetReference>
         </defaultConnector>
@@ -427,8 +426,8 @@
     <decisions>
         <name>QF_Producer_Check_Account</name>
         <label>HasProducerForAccount</label>
-        <locationX>446</locationX>
-        <locationY>2348</locationY>
+        <locationX>536</locationX>
+        <locationY>2396</locationY>
         <defaultConnector>
             <targetReference>QF_Final_Screen</targetReference>
         </defaultConnector>
@@ -530,15 +529,15 @@ x-date</description>
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
     <recordCreates>
         <name>QF_Create_Account</name>
         <label>Create Account</label>
-        <locationX>446</locationX>
-        <locationY>458</locationY>
+        <locationX>536</locationX>
+        <locationY>506</locationY>
         <assignRecordIdToReference>varAccountID</assignRecordIdToReference>
         <connector>
             <targetReference>Look_Up_Contact_Record_Type</targetReference>
@@ -546,25 +545,25 @@ x-date</description>
         <inputAssignments>
             <field>BillingCity</field>
             <value>
-                <elementReference>QF_City</elementReference>
+                <elementReference>accountRecord.ShippingCity</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>BillingPostalCode</field>
             <value>
-                <elementReference>QF_Zip_Code</elementReference>
+                <elementReference>accountRecord.ShippingPostalCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>BillingStateCode</field>
             <value>
-                <elementReference>QF_State</elementReference>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>BillingStreet</field>
             <value>
-                <elementReference>QF_Street</elementReference>
+                <elementReference>accountRecord.ShippingStreet</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -577,6 +576,30 @@ x-date</description>
             <field>Phone</field>
             <value>
                 <elementReference>QF_Business_Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingCity</field>
+            <value>
+                <elementReference>accountRecord.ShippingCity</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingPostalCode</field>
+            <value>
+                <elementReference>accountRecord.ShippingPostalCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingStateCode</field>
+            <value>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ShippingStreet</field>
+            <value>
+                <elementReference>accountRecord.ShippingStreet</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -602,8 +625,8 @@ x-date</description>
     <recordCreates>
         <name>QF_Create_Contact</name>
         <label>Create Contact</label>
-        <locationX>446</locationX>
-        <locationY>674</locationY>
+        <locationX>536</locationX>
+        <locationY>722</locationY>
         <connector>
             <targetReference>QF_Producer_Check</targetReference>
         </connector>
@@ -654,8 +677,8 @@ x-date</description>
     <recordCreates>
         <name>QF_CreateLOB_House</name>
         <label>CreateLOB HOUSE</label>
-        <locationX>116</locationX>
-        <locationY>1814</locationY>
+        <locationX>206</locationX>
+        <locationY>1862</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -724,8 +747,8 @@ x-date</description>
     <recordCreates>
         <name>QF_CreateLOB_Producer</name>
         <label>CreateLOB PRODUCER</label>
-        <locationX>380</locationX>
-        <locationY>1814</locationY>
+        <locationX>470</locationX>
+        <locationY>1862</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -794,8 +817,8 @@ x-date</description>
     <recordCreates>
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
-        <locationX>842</locationX>
-        <locationY>998</locationY>
+        <locationX>932</locationX>
+        <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -845,7 +868,7 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>QF_State</elementReference>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -865,8 +888,8 @@ x-date</description>
     <recordCreates>
         <name>QF_Policy_Create_and_AM</name>
         <label>Policy Create HOUSE and AM</label>
-        <locationX>578</locationX>
-        <locationY>998</locationY>
+        <locationX>668</locationX>
+        <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -922,7 +945,7 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>QF_State</elementReference>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -942,8 +965,8 @@ x-date</description>
     <recordCreates>
         <name>QF_Policy_Create_Producer</name>
         <label>Policy Create PRODUCER</label>
-        <locationX>314</locationX>
-        <locationY>998</locationY>
+        <locationX>404</locationX>
+        <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -987,7 +1010,7 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>QF_State</elementReference>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1013,8 +1036,8 @@ x-date</description>
     <recordCreates>
         <name>QF_Policy_Create_Producer_and_AM</name>
         <label>Policy Create PRODUCER and AM</label>
-        <locationX>50</locationX>
-        <locationY>998</locationY>
+        <locationX>140</locationX>
+        <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1064,7 +1087,7 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>QF_State</elementReference>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1090,8 +1113,8 @@ x-date</description>
     <recordLookups>
         <name>Look_Up_Account_Record_Type</name>
         <label>Look Up Account Record Type</label>
-        <locationX>446</locationX>
-        <locationY>134</locationY>
+        <locationX>536</locationX>
+        <locationY>182</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Look_Up_Prospective_CL_Record_Type</targetReference>
@@ -1128,8 +1151,8 @@ x-date</description>
         <description>Looks up the Business Contact Record Type</description>
         <name>Look_Up_Contact_Record_Type</name>
         <label>Look Up Contact Record Type</label>
-        <locationX>446</locationX>
-        <locationY>566</locationY>
+        <locationX>536</locationX>
+        <locationY>614</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Create_Contact</targetReference>
@@ -1165,8 +1188,8 @@ x-date</description>
     <recordLookups>
         <name>Look_Up_Prospective_CL_Record_Type</name>
         <label>Look Up Prospective CL Record Type</label>
-        <locationX>446</locationX>
-        <locationY>242</locationY>
+        <locationX>536</locationX>
+        <locationY>290</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Info_Screen</targetReference>
@@ -1202,8 +1225,8 @@ x-date</description>
     <recordLookups>
         <name>QF_Check_For_Package</name>
         <label>Check For Package</label>
-        <locationX>446</locationX>
-        <locationY>1274</locationY>
+        <locationX>536</locationX>
+        <locationY>1322</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Need_LOB</targetReference>
@@ -1232,8 +1255,8 @@ x-date</description>
     <recordLookups>
         <name>QF_Look_Up_CL_LOB_Record_Type</name>
         <label>Look Up CL LOB Record Type</label>
-        <locationX>248</locationX>
-        <locationY>1490</locationY>
+        <locationX>338</locationX>
+        <locationY>1538</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_LOB</targetReference>
@@ -1269,8 +1292,8 @@ x-date</description>
     <recordUpdates>
         <name>Add_Producer_to_Account</name>
         <label>Add Producer to Account</label>
-        <locationX>314</locationX>
-        <locationY>2456</locationY>
+        <locationX>404</locationX>
+        <locationY>2504</locationY>
         <connector>
             <targetReference>QF_Final_Screen</targetReference>
         </connector>
@@ -1293,8 +1316,8 @@ x-date</description>
     <recordUpdates>
         <name>QF_Update_Premium</name>
         <label>Update Premium and Carrier</label>
-        <locationX>644</locationX>
-        <locationY>1490</locationY>
+        <locationX>734</locationX>
+        <locationY>1538</locationY>
         <connector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </connector>
@@ -1323,8 +1346,8 @@ x-date</description>
     <screens>
         <name>Add_LOB</name>
         <label>Add LOB</label>
-        <locationX>248</locationX>
-        <locationY>1598</locationY>
+        <locationX>338</locationX>
+        <locationY>1646</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1400,8 +1423,8 @@ x-date</description>
     <screens>
         <name>QF_Final_Screen</name>
         <label>Final Screen</label>
-        <locationX>446</locationX>
-        <locationY>2648</locationY>
+        <locationX>536</locationX>
+        <locationY>2696</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1416,8 +1439,8 @@ x-date</description>
     <screens>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
-        <locationX>446</locationX>
-        <locationY>350</locationY>
+        <locationX>536</locationX>
+        <locationY>398</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1442,33 +1465,10 @@ x-date</description>
             <isRequired>true</isRequired>
         </fields>
         <fields>
-            <name>QF_Street</name>
-            <dataType>String</dataType>
-            <fieldText>Street</fieldText>
-            <fieldType>InputField</fieldType>
+            <fieldType>ObjectProvided</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
-        </fields>
-        <fields>
-            <name>QF_City</name>
-            <dataType>String</dataType>
-            <fieldText>City</fieldText>
-            <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
-        </fields>
-        <fields>
-            <name>QF_State</name>
-            <choiceReferences>QFStatePick</choiceReferences>
-            <dataType>String</dataType>
-            <fieldText>State</fieldText>
-            <fieldType>DropdownBox</fieldType>
-            <isRequired>false</isRequired>
-        </fields>
-        <fields>
-            <name>QF_Zip_Code</name>
-            <dataType>String</dataType>
-            <fieldText>Zip Code</fieldText>
-            <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
+            <objectFieldReference>accountRecord.ShippingAddress</objectFieldReference>
         </fields>
         <fields>
             <name>QF_Current_Carrier</name>
@@ -1632,8 +1632,8 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <showHeader>true</showHeader>
     </screens>
     <start>
-        <locationX>320</locationX>
-        <locationY>0</locationY>
+        <locationX>410</locationX>
+        <locationY>48</locationY>
         <connector>
             <targetReference>Look_Up_Account_Record_Type</targetReference>
         </connector>
@@ -1644,6 +1644,15 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isViewedAsPlainText>false</isViewedAsPlainText>
         <text>{!QF_First_Name} {!QF_Last_Name}</text>
     </textTemplates>
+    <variables>
+        <description>This variable is used to store the Account record to be created.</description>
+        <name>accountRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
     <variables>
         <name>varAccountID</name>
         <dataType>String</dataType>

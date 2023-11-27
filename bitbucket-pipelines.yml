@@ -47,8 +47,19 @@ pipelines:
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
               # JWT Authentication to QA Environment
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
-              # Create package version
+              # Deploy changes in QA org
               - sf start deploy project -o QA -d "force-app/main"
+    deploy-prod:
+      - step:
+          name: Deploy Prod
+          deployment: Production
+          script: 
+              # Extract server key
+              - base64 -d <<< $SERVER_KEY > server.key
+              # JWT Authentication to Production Environment
+              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
+              # Deploy changes in Prod org
+              - sf start deploy project -o DevHub -d "force-app/main"
     
     create-scratch-org:
       - variables:

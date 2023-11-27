@@ -6,11 +6,9 @@ public with sharing class RI_AddAccountAssetController {
             VRNA__Policy__c policy = RI_PolicySelector.getPolicyById(policyId)[0];
             //Gather all asset types
             List<SObject> allAssets = new List<SObject>();
-            allAssets.addAll(RI_AssetSelector.getAssetsForAccountId(policy.VRNA__Account__c));
             allAssets.addAll(RI_PropertySelector.getPropertiesForAccount(policy.VRNA__Account__c));
             allAssets.addAll(RI_VehicleSelector.getVehiclesForAccount(null, policy.VRNA__Account__c));
             allAssets.addAll(RI_DriverSelector.getDriversForAccount(null, policy.VRNA__Account__c));
-            //List<VRNA__PL_Schedule__c> existingSchedules = RI_ScheduleSelector.getSchedulesForAccount(policy.VRNA__Account__c);
             //One big loop for all the assets
             List<AssetWrapper> responseWrappers = new List<AssetWrapper>();
             for(SObject singleAsset : allAssets){
@@ -42,7 +40,7 @@ public with sharing class RI_AddAccountAssetController {
     }
 
 
-    class AssetWrapper{
+    public class AssetWrapper{
         @AuraEnabled public Id assetId { get; set; }
         @AuraEnabled public String name { get; set; }
         @AuraEnabled public DateTime createdDate { get; set; }
@@ -59,11 +57,7 @@ public with sharing class RI_AddAccountAssetController {
             this.createdDate = (DateTime)sobj.get('CreatedDate');
             this.assetId = (Id)sobj.get('Id');
             this.covered = false;
-            if(sobj instanceof Asset){
-                Asset assetObj = (Asset)sobj;
-                this.name = assetObj.Name;
-                this.assetType = 'Asset';
-            }else if(sobj instanceof Property__c){
+            if(sobj instanceof Property__c){
                 Property__c propObj = (Property__c)sobj;
                 this.name = propObj.Property_Street__c + ', ' + propObj.Property_Postal_Code__c;
                 this.assetType = 'Property';

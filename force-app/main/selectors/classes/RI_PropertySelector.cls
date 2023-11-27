@@ -15,9 +15,6 @@ public with sharing class RI_PropertySelector {
         'Account__c',
         'CreatedDate'
     };
-    public static void setFieldList(List<String> newFieldList){
-        fieldList = newFieldList;
-    }
     
     public static List<Property__c> getPropertiesForAccount(Id accountId){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Property__c';
@@ -38,7 +35,7 @@ public with sharing class RI_PropertySelector {
     }
 
     static List<Property__c> queryData(String query){
-        if(Test.isRunningTest()){
+        if(Test.isRunningTest() && mockedData != null){
             return mockedData;
         }
         return Database.query(query);

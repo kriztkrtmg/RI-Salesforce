@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PL_Property_Assets__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>This lookup field stores the Property_c object.</description>
+    <externalId>false</externalId>
+    <label>PL Property Assets</label>
+    <referenceTo>Property__c</referenceTo>
+    <relationshipLabel>PL Schedules</relationshipLabel>
+    <relationshipName>PL_Schedules</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -36,4 +36,9 @@
         <default>true</default>
         <label>Carrier/Broker/Billing Company</label>
     </standardValue>
+    <standardValue>
+        <fullName>Referral Partner</fullName>
+        <default>false</default>
+        <label>Referral Partner</label>
+    </standardValue>
 </StandardValueSet>

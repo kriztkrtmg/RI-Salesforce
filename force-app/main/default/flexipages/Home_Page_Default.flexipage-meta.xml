@@ -44,6 +44,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>kB_Home_Page_Button</componentName>
+                <identifier>c_kB_Home_Page_Button</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>home:recentRecordContainer</componentName>
                 <identifier>home_recentRecordContainer</identifier>
             </componentInstance>

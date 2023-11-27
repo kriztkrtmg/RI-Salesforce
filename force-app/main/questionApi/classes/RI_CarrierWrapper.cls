@@ -1,4 +1,5 @@
 @SuppressWarnings( 'PMD.EmptyStatementBlock' )
+@isTest
 public class RI_CarrierWrapper {
     @AuraEnabled public String carrierName {get;set;}
     @AuraEnabled public String carrierCode {get;set;}

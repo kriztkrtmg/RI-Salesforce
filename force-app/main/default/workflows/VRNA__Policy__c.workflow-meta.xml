@@ -120,7 +120,7 @@
     <fieldUpdates>
         <fullName>Update_Date_Submitted</fullName>
         <field>Submitted_Date__c</field>
-        <formula>TODAY()</formula>
+        <formula>IF( ISBLANK(Submitted_Date__c), TODAY(), Submitted_Date__c)</formula>
         <name>Update Date Submitted</name>
         <notifyAssignee>false</notifyAssignee>
         <operation>Formula</operation>

@@ -140,4 +140,14 @@ private class RI_Utils_TEST {
         System.assertEquals(expectedDate, result, 'Conversion of year to date failed.');
 		Test.stopTest();
     }
+    
+    @IsTest
+    static void testConvertDateToMMYYYY() {
+        // Create a test date
+        Date testDate = Date.newInstance(2023, 11, 21);
+        // Actual output
+        String formattedDate = RI_Utils.convertDateToStringMMYYYY(testDate);
+        // Verify the result
+        System.assertEquals('11/2023', formattedDate, 'Conversion to MM/YYYY failed');
+    }
 }

@@ -92,4 +92,11 @@
         <shortDescription>Renegade Cache Name</shortDescription>
         <value>local.partition1.rnqTokenCache</value>
     </labels>
+    <labels>
+        <fullName>KB_URL</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Knowledge Base URL</shortDescription>
+        <value>https://help.renegadeinsurance.com</value>
+    </labels>
 </CustomLabels>

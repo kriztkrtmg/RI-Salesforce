@@ -20,7 +20,7 @@ public with sharing class RI_CalloutServicesUtil {
             propertyOnQuote = properties[0];
         }
         Map<String, String> addressNode = new Map<String, String>();
-        if(propertyOnQuote != null){
+        if(propertyOnQuote != null && quoteRequest.Property__c != null){
             addressNode.put('typeCode', 'MAILING_ADDRESS');
             addressNode.put('line1', propertyOnQuote.Property_Street__c);
             addressNode.put('city', propertyOnQuote.Property_City__c);

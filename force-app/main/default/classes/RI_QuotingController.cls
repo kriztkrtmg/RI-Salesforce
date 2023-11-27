@@ -43,6 +43,7 @@ public without sharing class RI_QuotingController {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
             Id policyId = quoteRequest.Policy__c;
+            Property__c useThisProperty;
             //No existing property, create a new one
             if(String.isBlank(dataPayload.addressData.get('propertyId'))){
                 if(lobType == RI_LineOfBusinessType.HOME.name()){
@@ -52,7 +53,6 @@ public without sharing class RI_QuotingController {
                     propertyKey = propertyKey.replace(' ', '');
                     //Query for duplicate properties for that account
                     List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
-                    Property__c useThisProperty;
                     if(!matchingProperties.isEmpty()){
                         //Duplicate Properties found, use the latest updated
                         useThisProperty = matchingProperties[0];
@@ -65,16 +65,24 @@ public without sharing class RI_QuotingController {
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
-                    RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, new List<Property__c>{useThisProperty});
-        	        System.enqueueJob(scheduleQueue);
+                    
                     quoteRequest.Property__c = useThisProperty.Id;
                     update quoteRequest;
                 }
-            }else{
+            } else{
+                List<Property__c> properties = RI_PropertySelector.getPropertyByIds(new List<Id>{dataPayload.addressData.get('propertyId')});
+                if(!properties.isEmpty()){
+                    useThisProperty = properties.get(0);
+                }
                 //use the existing property id and update the QR
                 RI_QuoteRequestHelper.updateQuoteRequestWithPropertyId(quoteRequest.Id, dataPayload.addressData.get('propertyId')); 
             }
-
+            
+            if(useThisProperty != null){
+                RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY, new List<SObject>{useThisProperty});
+                System.enqueueJob(scheduleQueue);
+            }
+            
             if(dataPayload.updatePrimary){
                 Account accountRecord = new Account(Id = quoteRequest.Policy__r.VRNA__Account__c);
                 accountRecord.ShippingStreet = dataPayload.addressData.get('street');

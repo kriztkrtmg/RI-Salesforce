@@ -29,7 +29,11 @@ public with sharing class RI_VehicleSelector {
         'One_Way_Distance__c',
         'Model_Code__c',
         'Name',
-        'CreatedDate'
+        'CreatedDate',
+        'AntiTheft__c',
+        'Multi_car_Discount__c',
+        'New_Cost_Amount__c',
+        'AntiLock__c'
     };
 
 
