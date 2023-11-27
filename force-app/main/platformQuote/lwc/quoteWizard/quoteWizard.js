@@ -18,6 +18,7 @@ import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 
 import {reduceErrors}       from "c/baseUtils";
 import {configureQuestion}  from "c/quoteQuestionUtils";
+import { RefreshEvent} from 'lightning/refresh';
 
 const ERROR_TITLE = "An error has occurred";
 const NOTICE_TITLE = "Notice";
@@ -516,6 +517,7 @@ export default class QuoteWizard extends LightningElement {
                 this._showSuccessNotice();
                 //window.location.reload();
                 this.dispatchEvent(new CustomEvent('resettool'));
+                this.dispatchEvent(new RefreshEvent());
             })
             .catch(error => {
                 this._showError(error);
