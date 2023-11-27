@@ -26,20 +26,18 @@ public with sharing class RI_AddressVerificationService {
                     Map<String, String> objectAddressMap = addressMapByIds.get(objectToUpdate.Id);
                     RI_GoogleApiResponseClasses.GooglePlacesResponse googlePlacesResponse = 
                         RI_GoogleApis.findPlacesForTerm(objectAddressMap.get('streetToQuery'));
-                    String formattedStreet = objectAddressMap.get('street').replaceAll('[^a-zA-Z0-9\\s+]', '').toLowerCase();
                     
                     Set<String> placeIds = new Set<String>();
                     for (RI_GoogleApiResponseClasses.Candidate candidate : googlePlacesResponse.results) {
-                        String googleFormattedAddress = candidate.formatted_address.replaceAll('[^a-zA-Z0-9\\s+]', '').toLowerCase();
-                        if (googleFormattedAddress.contains(formattedStreet)) {
-                            String placeId = candidate.place_id;
-                            placeIds.add(placeId);
-                        }
+                        String placeId = candidate.place_id;
+                        placeIds.add(placeId);
                     }
                     
                     if (placeIds.isEmpty()) {
                         continue;
                     }
+                    
+                    
                     // Now to get the Place Details from Google API for place ids that might match
                     Integer detailsCounter = 0;
                     Map<String, String> addressMapToUse = new Map<String, String>();

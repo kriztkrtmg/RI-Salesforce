@@ -24,22 +24,44 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Get owner user information</description>
+        <name>Get_Owner_User</name>
+        <label>Get Owner User</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Update_Agency_And_Branch</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Owner:User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <description>Update agency and branch to match information from the user record</description>
         <name>Update_Agency_And_Branch</name>
         <label>Update Agency And Branch</label>
         <locationX>176</locationX>
-        <locationY>287</locationY>
+        <locationY>395</locationY>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>$User.VRNA__Agency__c</elementReference>
+                <elementReference>Get_Owner_User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>$User.VRNA__Branch__c</elementReference>
+                <elementReference>Get_Owner_User.VRNA__Branch__c</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -48,7 +70,7 @@
         <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_Agency_And_Branch</targetReference>
+            <targetReference>Get_Owner_User</targetReference>
         </connector>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
