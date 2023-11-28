@@ -22,9 +22,14 @@ public with sharing class RI_AgencyMemberSelector {
         this.fieldList.addAll(moreFields);
         return this;
     }
-    
-    public RI_AgencyMemberSelector getSchedulesForPolicy(Id policyId){
-        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE VRNA__Policy__c = \'' + policyId + '\'' ;
+    public RI_AgencyMemberSelector getMembersByUserIds(List<Id> userIds){
+        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE User__c IN (\'' +String.join(userIds, '\'),(\'')+ '\')';
+    }
+    public RI_AgencyMemberSelector getMembersByAgencyIds(List<Id> agencyIds){
+        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c IN (\'' +String.join(agencyIds, '\'),(\'')+ '\')';
+    }
+    public RI_AgencyMemberSelector getMembersByAgencyId(Id agencyId){
+        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c = \'' + agecnyId + '\'' ;
         return this;
     }
 
