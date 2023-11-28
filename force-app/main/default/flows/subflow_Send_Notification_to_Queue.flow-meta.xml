@@ -20,13 +20,13 @@
     <assignments>
         <name>Add_User_Ids_to_Collection</name>
         <label>Add User IDs to Collection</label>
-        <locationX>246</locationX>
+        <locationX>270</locationX>
         <locationY>566</locationY>
         <assignmentItems>
             <assignToReference>queueGroupMemberUserIDs</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Loop_Through_Queue_Members.Id</elementReference>
+                <elementReference>Loop_Through_Queue_Members.UserOrGroupId</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -37,7 +37,7 @@
         <description>Check to see if we found any users so that the email will not error out.</description>
         <name>Any_Queue_Members_Found</name>
         <label>Any Queue Members Found?</label>
-        <locationX>300</locationX>
+        <locationX>380</locationX>
         <locationY>350</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
@@ -60,7 +60,7 @@
         <description>Check to see if we found any users so that the email will not error out.</description>
         <name>Did_We_Find_Users</name>
         <label>Did We Find Users?</label>
-        <locationX>158</locationX>
+        <locationX>182</locationX>
         <locationY>866</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
@@ -83,7 +83,7 @@
         <description>Check to see if we have a QueueId populated, so that we can proceed.</description>
         <name>Is_there_an_attached_QueueId</name>
         <label>Is there an attached QueueId?</label>
-        <locationX>459</locationX>
+        <locationX>611</locationX>
         <locationY>134</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
@@ -120,7 +120,7 @@
     <loops>
         <name>Loop_Through_Queue_Members</name>
         <label>Loop Through Queue Members</label>
-        <locationX>158</locationX>
+        <locationX>182</locationX>
         <locationY>458</locationY>
         <collectionReference>Get_Queue_Members</collectionReference>
         <iterationOrder>Asc</iterationOrder>
@@ -154,7 +154,7 @@
         <description>Gets the list of queue members so that we can send an email notification</description>
         <name>Get_Queue_Members</name>
         <label>Get Queue Member(s)</label>
-        <locationX>300</locationX>
+        <locationX>380</locationX>
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -177,7 +177,7 @@
     <recordLookups>
         <name>Get_User_Ids_of_Members</name>
         <label>Get User Ids of Members</label>
-        <locationX>158</locationX>
+        <locationX>182</locationX>
         <locationY>758</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -198,7 +198,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>333</locationX>
+        <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_there_an_attached_QueueId</targetReference>
