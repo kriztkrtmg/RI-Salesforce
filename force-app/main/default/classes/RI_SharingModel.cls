@@ -21,17 +21,6 @@
             return new ContactShare(ContactAccessLevel = access, ContactId = recordId, RowCause = ROW_CAUSE_MANUAL, UserOrGroupId = userId);
         }
     }*/
-    public class LeadShareBuilder implements ShareBuilder{
-        public SObject buildShare(Id recordId, Id userId, String access){
-            return new LeadShare(LeadAccessLevel = access, LeadId = recordId, RowCause = ROW_CAUSE_MANUAL, UserOrGroupId = userId);
-        }
-    }
-    /* Opportunity is not used in the current schema
-    public class OpportunityShareBuilder implements ShareBuilder{
-        public SObject buildShare(Id recordId, Id userId, String access){
-            return new OpportunityShare(OpportunityAccessLevel = access, OpportunityId = recordId, RowCause = ROW_CAUSE_MANUAL, UserOrGroupId = userId);
-        }
-    }*/
     /* Policy is currently controlled by the parent (Account) in the sharing settings so these share records cannot be created.
     public class PolicyShareBuilder implements ShareBuilder{
         public SObject buildShare(Id recordId, Id userId, String access){
@@ -44,7 +33,7 @@
             return new Inbound_Lead_Form__Share(AccessLevel = access, ParentId = recordId, RowCause = ROW_CAUSE_MANUAL, UserOrGroupId = userId);
         }
     }
-    static Map<Id, User> cachedUsers = new Map<Id, User>();
+    static Map<Id, Agency_Member__c> cachedMembers = new Map<Id, Agency_Member__c>();
 
     public static List<SObject> buildAgencyShares(List<SObject> records, SObjectField ownerField, ShareBuilder builder){
         //Using a map to track instead of multiple sets
@@ -53,33 +42,33 @@
             ownerIdToAgencyId.put((Id)record.get(ownerField), null);
         }
         Set<Id> tempIdHolder = ownerIdToAgencyId.keySet().clone();
-        tempIdHolder.removeAll(cachedUsers.keySet());
-        //Cache user records so we can reduce queries
+        tempIdHolder.removeAll(cachedMembers.keySet());
+        //Cache member records so we can reduce queries
         if(!tempIdHolder.isEmpty()){
-            cachedUsers.putAll( RI_UserSelector.getUsersByIds(new List<Id>(tempIdHolder)) );
+            cachedMembers.putAll(RI_AgencyMemberSelector.getMembersByUserIds(new List<Id>(tempIdHoler)));
         }
-        //gather the Agency ids from the user record
+        //gather the Agency ids from the member record
         for(Id userId : ownerIdToAgencyId.keySet()){
-            User userRec = cachedUsers.get(userId);
-            if(String.isNotBlank(userRec.Agency_Id__c)){
-                ownerIdToAgencyId.put(userRec.Id, userRec.Agency_Id__c);
+            Agency_member__c memberRecord = cachedMembers.get(userId);
+            if(String.isNotBlank(memberRecord.Agency__c)){
+                ownerIdToAgencyId.put(memberRecord.Id, memberRecord.Agency__c);
             }
         }
         List<SObject> shares = new List<SObject>();
         Map<Id, List<Id>> agencyIdToSiblings = new Map<Id, List<Id>>();
         if(!ownerIdToAgencyId.isEmpty()){
-            //grab sibling users based on agency and cache them
-            List<User> allAgencyUsers = RI_UserSelector.getUsersByAgencies( ownerIdToAgencyId.values() );
-            cachedUsers.putAll( allAgencyUsers );
+            //grab sibling members based on agency and cache them
+            List<Agency_Member__c> allAgencyUsers = RI_AgencyMemberSelector.getMembersByAgencyIds( ownerIdToAgencyId.values() );
+            cachedMembers.putAll( allAgencyUsers );
             //Loop over the siblings and organize them by agency
-            for(User userRec : allAgencyUsers){
+            for(Agency_Member__c memberRecord : allAgencyUsers){
                 //Owners will already have access no need to make shares for them
-                if(!ownerIdToAgencyId.containsKey(userRec.Id)){
+                if(!ownerIdToAgencyId.containsKey(memberRecord.User__c)){
                     //Pass over the users to gather their agency location
-                    if(agencyIdToSiblings.containsKey(userRec.Agency_Id__c)){
-                        agencyIdToSiblings.get(userRec.Agency_Id__c).add(userRec.Id);
+                    if(agencyIdToSiblings.containsKey(memberRecord.Agency__c)){
+                        agencyIdToSiblings.get(memberRecord.Agency__c).add(memberRecord.User__c);
                     }else{
-                        agencyIdToSiblings.put(userRec.Agency_Id__c, new List<Id>{userRec.Id});
+                        agencyIdToSiblings.put(memberRecord.Agency__c, new List<Id>{memberRecord.User__c});
                     }
                 }
             }
@@ -98,44 +87,6 @@
             }
         }
         return shares;
-    }
-
-    /**
-     * Used to find the SObjects that have had to new owner at a new agency assigned
-     */
-    public static List<SObject> filterByNewAgency(List<SObject> records, Map<Id, SObject> mapOld, SObjectField ownerField){
-        Map<Id, String> ownerIdToAgencyId = new Map<Id, String>();
-        //Gather owner ids
-        for(SObject record : records){
-            SObject oldRecord = mapOld.get(record.Id);
-            //If the owner hasn't changed we don't care
-            if(oldRecord != null && record.get(ownerField) != oldRecord.get(ownerField)){
-                //Get the old owner
-                ownerIdToAgencyId.put((Id)oldRecord.get(ownerField), null);
-
-                //Get the new owner
-                ownerIdToAgencyId.put((Id)record.get(ownerField), null);
-            }
-        }
-        //Query out new and old owners
-        cachedUsers.putAll( RI_UserSelector.getUsersByIds(new List<Id>(ownerIdToAgencyId.keySet())) );
-        //Gather all agencies
-        for(User owner : cachedUsers.values()){
-            ownerIdToAgencyId.put(owner.Id, owner.Agency_Id__c);
-        }
-        List<SObject> agencyChanged = new List<SObject>();
-        //Per record check if the owner change changed the agency
-        for(SObject record : records){
-            SObject oldRecord = mapOld.get(record.Id);
-            if(oldRecord != null){
-                String newOwnerAgency = ownerIdToAgencyId.get((Id)record.get(ownerField));
-                String oldOwnerAgency = ownerIdToAgencyId.get((Id)oldRecord.get(ownerField));
-                if(newOwnerAgency != oldOwnerAgency){
-                    agencyChanged.add(record);
-                }
-            }
-        }
-        return agencyChanged;
     }
 
     public static List<SObject> buildSharesForUser(String uId, List<SObject> records, ShareBuilder builder){
