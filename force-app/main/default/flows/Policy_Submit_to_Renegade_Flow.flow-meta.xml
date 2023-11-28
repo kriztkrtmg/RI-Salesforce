@@ -24,7 +24,7 @@
         <inputParameters>
             <name>processDefinitionNameOrId</name>
             <value>
-                <stringValue>Policy_Submission_Approval_Process_v3</stringValue>
+                <stringValue>Policy_Submission_Approval</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -47,7 +47,7 @@
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 OR 4) AND (2 OR 5) AND 3</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -67,6 +67,20 @@
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Draft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
