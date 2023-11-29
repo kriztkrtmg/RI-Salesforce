@@ -24,12 +24,14 @@ public with sharing class RI_AgencyMemberSelector {
     }
     public RI_AgencyMemberSelector getMembersByUserIds(List<Id> userIds){
         this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE User__c IN (\'' +String.join(userIds, '\'),(\'')+ '\')';
+        return this;
     }
     public RI_AgencyMemberSelector getMembersByAgencyIds(List<Id> agencyIds){
         this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c IN (\'' +String.join(agencyIds, '\'),(\'')+ '\')';
+        return this;
     }
     public RI_AgencyMemberSelector getMembersByAgencyId(Id agencyId){
-        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c = \'' + agecnyId + '\'' ;
+        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c = \'' + agencyId + '\'' ;
         return this;
     }
 
