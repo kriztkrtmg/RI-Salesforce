@@ -25,7 +25,7 @@ public without sharing class RI_AccountSharingBatch {
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
         try{
-            shares.addAll(RI_SharingModel.buildAgencyShares(scope, Account.OwnerId, new SharingModel.AccountShareBuilder()));
+            shares.addAll(RI_SharingModel.buildAgencyShares(scope, Account.OwnerId, new RI_SharingModel.AccountShareBuilder()));
             Logger.info('Share insert count: ' + shares.size());
             insert shares;
         }catch(Exception e){

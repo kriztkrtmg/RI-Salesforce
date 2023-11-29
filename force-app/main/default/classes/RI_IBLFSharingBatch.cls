@@ -25,7 +25,7 @@ public with sharing class RI_IBLFSharingBatch {
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
         try{
-            shares.addAll(RI_SharingModel.buildAgencyShares(scope, Inbound_Lead_Form__c.OwnerId, new SharingModel.IBLFShareBuilder()));
+            shares.addAll(RI_SharingModel.buildAgencyShares(scope, Inbound_Lead_Form__c.OwnerId, new RI_SharingModel.IBLFShareBuilder()));
             Logger.info('Share insert count: ' + shares.size());
             insert shares;
         }catch(Exception e){
