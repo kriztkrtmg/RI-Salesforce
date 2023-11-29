@@ -47,7 +47,7 @@
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
-            <conditionLogic>(1 OR 4) AND (2 OR 5) AND 3</conditionLogic>
+            <conditionLogic>(1 OR 4) AND (3 OR 5) AND 2</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
