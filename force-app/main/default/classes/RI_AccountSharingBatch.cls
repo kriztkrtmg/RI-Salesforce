@@ -1,7 +1,7 @@
 public without sharing class RI_AccountSharingBatch {
     private String userId;
     private String originalLogTransactionId;
-    public AccountSharingBatch(String uId, String parentLogId) {
+    public RI_AccountSharingBatch(String uId, String parentLogId) {
         userId = uId;
         originalLogTransactionId = parentLogId;
         Logger.setParentLogTransactionId(originalLogTransactionId);
@@ -15,7 +15,6 @@ public without sharing class RI_AccountSharingBatch {
             SELECT Id, OwnerId 
             FROM Account
             WHERE OwnerId = :userId
-            AND RecordTypeId != :ACCOUNT_BD_RT 
             ORDER BY Id
         ]);
     }
