@@ -6,6 +6,16 @@
     <externalId>false</externalId>
     <inlineHelpText>Lookup to account to ensure comprehensive tracking of all partners affiliated with a specific company.</inlineHelpText>
     <label>Company</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>You should add a referral partner account</errorMessage>
+        <filterItems>
+            <field>Account.VRNA__Record_Type_Name__c</field>
+            <operation>equals</operation>
+            <value>Referral Partner</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>Account</referenceTo>
     <relationshipLabel>Partners</relationshipLabel>
     <relationshipName>Partners</relationshipName>

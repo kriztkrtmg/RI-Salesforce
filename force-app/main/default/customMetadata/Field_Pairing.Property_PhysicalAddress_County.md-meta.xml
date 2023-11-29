@@ -4,7 +4,7 @@
     <protected>false</protected>
     <values>
         <field>Field_1__c</field>
-        <value xsi:type="xsd:string">County__c</value>
+        <value xsi:type="xsd:string">Property_County__c</value>
     </values>
     <values>
         <field>Field_2__c</field>

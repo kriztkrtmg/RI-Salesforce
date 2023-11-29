@@ -148,13 +148,20 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(2, carrierWrappers.size(), 'The size of map should be 2.');
     }
 
-    /*@IsTest(SeeAllData=true)
+    @IsTest(SeeAllData=true)
     static void testSaveQuotesSuccess() {
-        Contact contact = new Contact(LastName = 'Name');
-        insert contact;
+        Account account = RI_TestUtility.createAccount('Account A');
+        account.Id = null;
+        insert account;
 
+        Contact contact = RI_TestUtility.createContact();
+        insert contact;
+        
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.Primary_Contact__c = contact.Id;
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
         insert policy;
 
         Pricebook2 pricebookStandard = [SELECT Id, IsActive FROM Pricebook2 WHERE IsStandard = TRUE LIMIT 1];
@@ -191,21 +198,6 @@ public  class RI_QuotingController_TEST {
         pricebookEntry.Product2Id = product.Id;
         pricebookEntry.UnitPrice = 1.0;
         insert pricebookEntry;
-
-        Provider__c provider = RI_TestUtility.createProvider('ENCOMPASS');
-        provider.Id = null;
-        insert provider;
-
-        Provider_Product__c providerProduct = new Provider_Product__c();
-        providerProduct.Product__c = product.Id;
-        providerProduct.Provider__c = provider.Id;
-        insert providerProduct;
-
-        Jurisdiction__c jurisdiction1 = new Jurisdiction__c();
-        jurisdiction1.Provider__c = provider.Id;
-        jurisdiction1.Provider_Product__c = providerProduct.Id;
-        jurisdiction1.State__c = 'TX';
-        insert jurisdiction1;
 
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ENCOMPASS,PROGRESSIVE';
@@ -261,11 +253,11 @@ public  class RI_QuotingController_TEST {
         RI_QuotingController.saveQuotes(quoteRequest.Id, carrierCodes);
         Test.stopTest();
 
-        List<Quote> quotes = [
+        List<Quote__c> quotes = [
             SELECT Id,
                 Bridge_Url__c,
+                Carrier_Code__c,
                 Carrier_Response__c,
-                ContactId,
                 Expected_Premium__c,
                 Name,
                 Policy__c,
@@ -273,28 +265,27 @@ public  class RI_QuotingController_TEST {
                 Quoting_with__c,
                 Policy_Term__c,
                 Transaction_Id__c
-            FROM Quote
+            FROM Quote__c
             WHERE Quote_Request__c = :quoteRequest.Id
         ];
 
         Set<Id> quoteIds = new Set<Id>();
-        for (Quote quote : quotes) {
+        for (Quote__c quote : quotes) {
             quoteIds.add(quote.Id);
         }
 
-        List<QuoteLIneItem> quoteLineItems = [
+        List<Quote_Line_Item__c> quoteLineItems = [
             SELECT Id,
-                Product2Id,
-                Provider__c,
+                Product__c,
                 Quoting_with__c,
-                QuoteId
-            FROM QuoteLineItem
-            WHERE QuoteId IN :quoteIds
+                Quote__c
+            FROM Quote_Line_Item__c
+            WHERE Quote__c IN :quoteIds
         ];
 
         System.assertEquals(1, quotes.size(), '1 Quote was expected, but not returned.');
         System.assertEquals(1, quoteLineItems.size(), '1 Quote Line Item is expected, but not returned.');
-    }*/
+    }
 
 
     @IsTest
@@ -546,4 +537,225 @@ public  class RI_QuotingController_TEST {
         System.assertEquals(1,results.size(),'The resulting list of QuoteRequestWrapper should only contain 1 item.');
         System.assertEquals(quoteRequest.Id, results[0].qrId,'Quote_Request__c Id and QuoteRequestWrapper Id must match');
     }
+
+    @IsTest
+    static void shouldBeAbleToUpdateEffectiveDate() {
+        Account account = RI_TestUtility.createAccount('Account A');
+        account.Id = null;
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Test.startTest();
+        Date newDate = Date.valueOf('2023-01-01');
+        RI_QuotingController.savePolicyEffectiveDate(policy.Id, newDate);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPolicy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = : policy.Id];
+
+        System.assert(updatedPolicy != null, 'Policy should be available.');
+        System.assertEquals(newDate, updatedPolicy.VRNA__Effective_Date__c, 'Updated effective date should be matched.');
+    }
+
+    @IsTest
+    static void shouldCreateQuoteRequest() {
+        Account account = RI_TestUtility.createAccount('Account A');
+        account.Id = null;
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Test.startTest();
+        Id quoteRequestId = RI_QuotingController.createQuoteRequest('AUTO', policy.Id);
+        Test.stopTest();
+
+        Quote_Request__c savedQuoteRequest = [Select Policy__c from Quote_Request__c where Id = : quoteRequestId];
+        System.assertEquals(policy.Id, savedQuoteRequest.Policy__c, 'Should create new quote request with policy details.');
+    }
+
+    @IsTest
+    static void shouldCloneQuoteRequest() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        account.Id = null;
+        insert account;
+
+        Contact cont = RI_TestUtility.createContact();
+        cont.Id = null;
+        cont.AccountId = account.Id;
+        insert cont;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
+        quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Policy__r = policy;
+        quoteRequest.JSON_Payload__c = '{"address":{"county":"Bexar","stateOrProvinceCode":"TX","postalCode":"78252","city":"San Antonio","line1":"6750 Luckey Tree","typeCode":"MAILING_ADDRESS"},"carriers":[{"fullQuote":false,"code":"AMERICANRISK"}],"policyData":{"statusOfTransaction":{"lineOfBusiness":"HOME","businessPurposeTypeCode":"NBQ","effectiveDate":1700261123570,"transactionId":"a1NPk000000dvODMAY"},"insured":{"occupationDesc":"ADG","gender":"FEMALE","educationLevel":"BACHELORS","addresses":[{"typeCode":"MAILING_ADDRESS","county":"Bexar","postalCode":"78252","stateOrProvinceCode":"TX","city":"San Antonio","line1":"6750 Luckey Tree"}],"maritalStatus":"MARRIED","phones":[{"phoneNumber":"2103302233"}],"emails":[{"email":"samanthaerr@gmail.com"}],"birthDate":892244723568,"surname":"Errisurez","givenName":"Samantha"}}}';
+        insert quoteRequest;
+
+        Test.startTest();
+        Id clonedQuoteRequest = RI_QuotingController.cloneQuoteRequest(quoteRequest.Id);
+        Test.stopTest();
+
+        Quote_Request__c newQuoteRequest = [Select Carrier_Codes__c, JSON_Payload__c from Quote_Request__c where Id = : clonedQuoteRequest];
+        System.assert(String.isBlank(newQuoteRequest.Carrier_Codes__c), 'Carrier codes should be reset when cloned.');
+        System.assert(!newQuoteRequest.JSON_Payload__c.contains('statusOfTransaction'), 'Status of transaction should not be in JSON payload.');
+
+        Map<String, Object> payload = (Map<String, Object>)JSON.deserializeUntyped(newQuoteRequest.JSON_Payload__c);
+        System.assert(payload.containsKey('policyData'), 'Existing policy data should be cloned.');
+    }
+
+    @IsTest
+    static void shouldSaveAddressForAuto() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        account.Id = null;
+        account.BillingStreet = 'Street1';
+        account.BillingCity = 'Urban';
+        account.BillingState = 'Georgia';
+        account.BillingStateCode = 'GA';
+        account.BillingPostalCode = '10101';
+        insert account;
+
+        Contact cont = RI_TestUtility.createContact();
+        cont.Id = null;
+        cont.AccountId = account.Id;
+        insert cont;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
+
+        Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
+        quoteRequest.Policy__c = policy.Id;
+        insert quoteRequest;
+
+        Test.startTest();
+        RI_QuotingController.saveAddressForOpportunity(quoteRequest.Id, 'AUTO', getMockedAddressPayload());
+        Test.stopTest();
+
+        Account updatedAccount = [Select ShippingStreet, Mailing_County__c from Account where Id = : account.Id];
+        System.assertEquals('Local', updatedAccount.ShippingStreet, 'Street should be updated.');
+        System.assertEquals('DON', updatedAccount.Mailing_County__c, 'Mailing county should be updated.');
+
+    }
+
+    @IsTest
+    static void shouldSaveAddressForHome() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        account.Id = null;
+        account.BillingStreet = 'Street1';
+        account.BillingCity = 'Urban';
+        account.BillingState = 'Georgia';
+        account.BillingStateCode = 'GA';
+        account.BillingPostalCode = '10101';
+        insert account;
+
+        Contact cont = RI_TestUtility.createContact();
+        cont.Id = null;
+        cont.AccountId = account.Id;
+        insert cont;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
+
+        Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
+        quoteRequest.Policy__c = policy.Id;
+        insert quoteRequest;
+
+        Property__c property = RI_TestUtility.createProperty(account.Id);
+        property.Property_Street__c = 'Dead End';
+        property.Property_Postal_Code__c = '00100';
+        property.Property_County__c = 'CC';
+        property.Property_Country__c = 'US';
+        property.Property_City__c = 'New City';
+        insert property;
+        
+        RI_PropertySelector.mockedData = new List<Property__c>{property};
+
+        Test.startTest();
+        RI_QuotingController.saveAddressForOpportunity(quoteRequest.Id, 'HOME', getMockedAddressPayload());
+        Test.stopTest();
+
+        Quote_Request__c updatedQuoteRequest = [Select Property__c from Quote_Request__c where Id = : quoteRequest.Id];
+        System.assertEquals(property.Id, updatedQuoteRequest.Property__c, 'Property should be linked to quote request.');
+
+    }
+
+    @IsTest
+    static void shouldSaveAddressForExistingProperty() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        account.Id = null;
+        account.BillingStreet = 'Street1';
+        account.BillingCity = 'Urban';
+        account.BillingState = 'Georgia';
+        account.BillingStateCode = 'GA';
+        account.BillingPostalCode = '10101';
+        insert account;
+
+        Contact cont = RI_TestUtility.createContact();
+        cont.Id = null;
+        cont.AccountId = account.Id;
+        insert cont;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.Primary_Contact__c = cont.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        policy.VRNA__Account__c = account.Id;
+        insert policy;
+
+        Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
+        quoteRequest.Policy__c = policy.Id;
+        insert quoteRequest;
+
+        Property__c property = RI_TestUtility.createProperty(account.Id);
+        property.Property_Street__c = 'Dead End';
+        property.Property_Postal_Code__c = '00100';
+        property.Property_County__c = 'CC';
+        property.Property_Country__c = 'US';
+        property.Property_City__c = 'New City';
+        insert property;
+        
+        Test.startTest();
+        RI_QuotingController.AddressPayload addressPayload = getMockedAddressPayload();
+        addressPayload.updatePrimary = false;
+        addressPayload.addressData.put('propertyId', property.Id);
+
+        RI_QuotingController.saveAddressForOpportunity(quoteRequest.Id, 'AUTO', addressPayload);
+        Test.stopTest();
+
+        Quote_Request__c updatedQuoteRequest = [Select Property__c from Quote_Request__c where Id = : quoteRequest.Id];
+        System.assertEquals(property.Id, updatedQuoteRequest.Property__c, 'Property should be updated to quote request.');
+
+    }
+
+    private static RI_QuotingController.AddressPayload getMockedAddressPayload() {
+        RI_QuotingController.AddressPayload addressPayload = new RI_QuotingController.AddressPayload();
+        addressPayload.updatePrimary = true;
+        Map<String,String> addressData = new Map<String,String>();
+        addressData.put('city', 'Unknown');
+        addressData.put('street', 'Local');
+        addressData.put('stateCode', 'GA');
+        addressData.put('country', 'US');
+        addressData.put('postalCode', '10101');
+        addressData.put('county', 'DON');
+        addressPayload.addressData = addressData;
+        return addressPayload;
+    }
+
 }

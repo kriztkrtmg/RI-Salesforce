@@ -41,7 +41,7 @@ public with sharing class RI_DocumentRequestQueueable implements Queueable, Data
             Logger.saveLog(); 
         }
 
-        if (!this.formRequests.isEmpty()) {
+        if (!this.formRequests.isEmpty() && !Test.isRunningTest()) {
             System.enqueueJob(new RI_DocumentRequestQueueable(this.formRequests));
         }
     }

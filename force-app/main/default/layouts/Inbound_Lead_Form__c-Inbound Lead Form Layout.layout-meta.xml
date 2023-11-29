@@ -80,14 +80,14 @@
         <detailHeading>false</detailHeading>
         <editHeading>true</editHeading>
         <label>Custom Links</label>
-        <layoutColumns/>
-        <layoutColumns/>
-        <layoutColumns/>
+        <layoutColumns />
+        <layoutColumns />
+        <layoutColumns />
         <style>CustomLinks</style>
     </layoutSections>
     <relatedLists>
         <fields>ACCOUNT.NAME</fields>
-        <fields>VRNA__D_B_A__c</fields>
+        <fields>Effective_Date__c</fields>
         <fields>ACCOUNT.RECORDTYPE</fields>
         <fields>ACCOUNT.TYPE</fields>
         <fields>ACCOUNT.ADDRESS1_CITY</fields>
@@ -126,7 +126,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hDK000002qlCt</masterLabel>
+        <masterLabel>00hD5000000dc0B</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
