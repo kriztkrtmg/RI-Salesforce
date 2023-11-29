@@ -22,7 +22,7 @@ public without sharing class RI_VehicleHelper {
                 vehicles.remove(i);
             }
         }
-        Map<Id, VRNA__PL_Vehicle__c> vehicleMap = new Map<Id, VRNA__PL_Vehicle__c>(vehicle);
+        Map<Id, VRNA__PL_Vehicle__c> vehicleMap = new Map<Id, VRNA__PL_Vehicle__c>(vehicles);
         List<Field_Pairing__mdt> fieldPairings = filterPairingsForVehicle(RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'));
         List<String> fields = new List<String>();
         for(Field_Pairing__mdt pairing : fieldPairings){
