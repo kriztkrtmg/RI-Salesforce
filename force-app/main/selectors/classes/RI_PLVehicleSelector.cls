@@ -28,7 +28,7 @@ public with sharing class RI_PLVehicleSelector {
         return queryData(query);
     }
     
-    public static List<VRNA__PL_Vehicle__c> getVehiclesByIds(List<String> sfFields, List<Id> vehicleIds){
+    public static List<VRNA__PL_Vehicle__c> getVehiclesByIds(List<String> sfFields, Set<Id> vehicleIds){
         if(sfFields != null && !sfFields.isEmpty()){
             fieldList.addAll(sfFields);
         }
