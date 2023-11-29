@@ -115,7 +115,7 @@
             <assignToReference>queueGroupMemberUserIDs</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Loop_Through_Queue_Members.Id</elementReference>
+                <elementReference>Loop_Through_Queue_Members.UserOrGroupId</elementReference>
             </value>
         </assignmentItems>
         <connector>
