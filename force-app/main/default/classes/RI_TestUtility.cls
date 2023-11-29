@@ -75,6 +75,26 @@ public class RI_TestUtility {
 		u.LanguageLocaleKey = 'en_US';
 		return u;
 	}
+    
+    @TestVisible
+    static Agency__c createAgency(String agencyName){
+        Agency__c a = new Agency__c();
+        a.Id = getFakeId(Agency__c.SObjectType);
+        a.Name = agencyName;
+        a.Agency_Status__c = 'Active';
+        a.Agency_Type__c = 'Platform';
+        return a;
+    }
+
+    @TestVisible
+    static Agency_Member__c createAgencyMember(Id agencyId, Id userId){
+        Agency_Member__c am = new Agency_Member__c();
+        am.Id = getFakeId(Agency_Member__c.SObjectType);
+        am.Agency__c = agencyId;
+        am.User__c = userId;
+        am.Agency_Member_Role__c = 'Producer';
+        return am;
+    }
 
 	@TestVisible
     static Account createAccount(String name){
