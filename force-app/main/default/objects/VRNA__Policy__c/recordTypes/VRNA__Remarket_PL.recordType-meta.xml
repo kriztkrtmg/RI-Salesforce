@@ -43,6 +43,36 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Migration_Source__c</picklist>
+        <values>
+            <fullName>EPIC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SALESFORCE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Payment_Type__c</picklist>
+        <values>
+            <fullName>ACH %2F EFT</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Credit Card</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual-Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgagee Pay</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Policy_Term__c</picklist>
         <values>
             <fullName>12</fullName>
@@ -125,7 +155,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Monthly</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quarterly</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Semi-Annual</fullName>
             <default>false</default>
         </values>
         <values>

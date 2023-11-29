@@ -353,6 +353,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Migration_Source__c</picklist>
+        <values>
+            <fullName>EPIC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SALESFORCE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Ownership</picklist>
         <values>
             <fullName>Other</fullName>
@@ -1531,6 +1542,10 @@
         </values>
         <values>
             <fullName>Wind Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Worker%27s Compensation</fullName>
             <default>false</default>
         </values>
         <values>
