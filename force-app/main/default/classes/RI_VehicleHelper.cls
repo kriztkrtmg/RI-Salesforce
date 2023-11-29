@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity' )
 public without sharing class RI_VehicleHelper {
     
     static final String PL_VEHICLE_TYPE = 'PL_Vehicle';
