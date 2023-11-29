@@ -2,7 +2,7 @@
  * Usage: Databse.insert(RI_SharingModel.buildAgencyShares(records, Lead.OwnerId, new RI_sSharingModel.LeadShareBuilder()));
  */
 @SuppressWarnings( 'PMD.CognitiveComplexity' )
- public without sharing class RI_SharingModel {
+public without sharing class RI_SharingModel {
     static final String ROW_CAUSE_MANUAL = 'Manual';
     static final String EDIT_ACCESS = 'Edit';
     
@@ -45,7 +45,9 @@
         tempIdHolder.removeAll(cachedMembers.keySet());
         //Cache member records so we can reduce queries
         if(!tempIdHolder.isEmpty()){
-            cachedMembers.putAll(RI_AgencyMemberSelector.getMembersByUserIds(new List<Id>(tempIdHoler)));
+            cachedMembers.putAll(new RI_AgencyMemberSelector()
+                                    .getMembersByUserIds(new List<Id>(tempIdHolder))
+                                    .queryData());
         }
         //gather the Agency ids from the member record
         for(Id userId : ownerIdToAgencyId.keySet()){
@@ -58,7 +60,9 @@
         Map<Id, List<Id>> agencyIdToSiblings = new Map<Id, List<Id>>();
         if(!ownerIdToAgencyId.isEmpty()){
             //grab sibling members based on agency and cache them
-            List<Agency_Member__c> allAgencyUsers = RI_AgencyMemberSelector.getMembersByAgencyIds( ownerIdToAgencyId.values() );
+            List<Agency_Member__c> allAgencyUsers = new RI_AgencyMemberSelector()
+                                                        .getMembersByAgencyIds(ownerIdToAgencyId.values())
+                                                        .queryData();
             cachedMembers.putAll( allAgencyUsers );
             //Loop over the siblings and organize them by agency
             for(Agency_Member__c memberRecord : allAgencyUsers){
