@@ -1,4 +1,4 @@
-public without sharing class RI_AccountSharingBatch {
+public without sharing class RI_AccountSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
     private String originalLogTransactionId;
     public RI_AccountSharingBatch(String uId, String parentLogId) {

@@ -1,4 +1,4 @@
-public with sharing class RI_IBLFSharingBatch {
+public with sharing class RI_IBLFSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
     private String originalLogTransactionId;
     public RI_IBLFSharingBatch(String uId, String parentLogId) {
