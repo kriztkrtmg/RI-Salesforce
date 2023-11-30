@@ -48,7 +48,7 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
         if(!exceptionThrown){
             for(User_Sharing_Job__c job : jobUpdates){
                 job.Status__c = 'Complete';
-                job.Log_Id__c = logTransactionId;
+                job.Log_Id__c = Logger.getTransactionId();
                 finalUsers.add(job); //Non-errored users
             }
         }
