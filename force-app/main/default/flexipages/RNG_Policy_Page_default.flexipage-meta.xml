@@ -13,15 +13,12 @@
                             <value>Delete</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Add_Account_Assets</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Written (Sold)</rightValue>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -36,6 +33,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>FeedItem.ContentNote</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Global.VRNA__NewTask</value>
@@ -69,6 +69,16 @@
                                     <leftValue>{!$User.Profile.Name}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>RNG Producer</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>

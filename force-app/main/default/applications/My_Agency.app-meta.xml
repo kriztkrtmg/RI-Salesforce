@@ -21,7 +21,7 @@
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>My Agency</label>
-    <navType>Standard</navType>
+    <navType>Console</navType>
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RNG_Agent_Account_Lightning_Page</content>
@@ -101,6 +101,7 @@
     <tabs>Partner__c</tabs>
     <tabs>VRNA__Policy__c</tabs>
     <tabs>VRNA__Claims__c</tabs>
+    <tabs>Carrier_Login_Management</tabs>
     <tabs>Request__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
