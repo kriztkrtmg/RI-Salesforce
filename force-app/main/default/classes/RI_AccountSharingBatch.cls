@@ -1,4 +1,5 @@
 public without sharing class RI_AccountSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
+    final String HIVE_PLATFORM_TYPE = 'Hive/Platform';
     private String userId;
     private String sharingType
     public RI_AccountSharingBatch(String uId,  String shareType) {
