@@ -6,6 +6,7 @@ public without sharing class RI_SharingModel {
     static final String ROW_CAUSE_MANUAL = 'Manual';
     static final String EDIT_ACCESS = 'Edit';
     static final String RETAIL_AGENCY_TYPE = 'Retail';
+    static final String ACTIVE_STATUS = 'Active';
     
     public interface ShareBuilder{
         SObject buildShare(Id recordId, Id userId, String access);
@@ -52,7 +53,7 @@ public without sharing class RI_SharingModel {
         Map<Id, Id> hiveOwnerIdToAgencyId = new Map<Id, Id>();
         for(Id userId : ownerIds){
             Agency_member__c memberRecord = cachedMembers.get(userId);
-            if(String.isNotBlank(memberRecord.Agency__c)){
+            if(memberRecord.Agency_Status__c == ACTIVE_STATUS && String.isNotBlank(memberRecord.Agency__c)){
                 if(memberRecord.Agency__r.Agency_Type__c == RETAIL_AGENCY_TYPE){
                     retailOwnerIdToAgencyId.put(memberRecord.User__c, memberRecord.Agency__c);
                 }else{
