@@ -10,9 +10,9 @@ public without sharing class RI_AgencyTriggerHandler_TEST {
         insert agency1;
 
         //Users
-        producer1 = RI_TestUtility.createUser('FN_TEST_1', 'LN_TEST_1', UserInfo.getProfileId());
+        User producer1 = RI_TestUtility.createUser('FN_TEST_1', 'LN_TEST_1', UserInfo.getProfileId());
         producer1.Id = null;
-        producer2 = RI_TestUtility.createUser('FN_TEST_2', 'LN_TEST_2', UserInfo.getProfileId());
+        User producer2 = RI_TestUtility.createUser('FN_TEST_2', 'LN_TEST_2', UserInfo.getProfileId());
         producer2.Id = null;
         insert new List<User>{ producer1, producer2 };
 
@@ -25,14 +25,16 @@ public without sharing class RI_AgencyTriggerHandler_TEST {
 
         //Accounts
         Account acc1 = RI_TestUtility.createAccount('Acc1');
+        acc1.OwnerId = producer1.Id;
         Account acc2 = RI_TestUtility.createAccount('Acc2');
+        acc2.OwnerId = producer1.Id;
         List<Account> accountData = new List<Account>{ acc1, acc2 };
         insert accountData;
         insert RI_SharingModel.buildAgencyShares(accountData, Account.OwnerId, new RI_SharingModel.AccountShareBuilder());
 
         Test.startTest();
         {
-            agency1.Agency_Status__c = RI_AgencyHelper.CLOSE_STATUS;
+            agency1.Agency_Status__c = RI_AgencyHelper.CLOSED_STATUS;
             update agency1;
         }
         Test.stopTest();
