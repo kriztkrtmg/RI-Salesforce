@@ -47,7 +47,7 @@ public without sharing class RI_SharingModel {
         if(!tempIdHolder.isEmpty()){
             List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
                                                         .getMembersByUserIds(new List<Id>(tempIdHolder))
-                                                        .queryData());
+                                                        .queryData();
             for(Agency_Member__c am : fullMemberList){
                 cachedMembers.put(am.User__c, am);
             }
