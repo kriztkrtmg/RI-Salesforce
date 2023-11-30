@@ -6,7 +6,7 @@ public without sharing class RI_DeleteAgencySharesBatch implements Database.Batc
     List<Id> agencyIds; 
     final String MANUAL_ROW_CAUSE = 'Manual';
     public RI_DeleteAgencySharesBatch(List<Id> agIds){
-        this.agencyIds = agId;
+        this.agencyIds = agIds;
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
