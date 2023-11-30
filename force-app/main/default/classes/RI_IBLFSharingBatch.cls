@@ -1,5 +1,6 @@
 public with sharing class RI_IBLFSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     final String HIVE_PLATFORM_TYPE = 'Hive/Platform';
+    final String SUBPRODUCER_ROLE = 'Subproducer';
     private String userId;
     private String sharingType;
     public RI_IBLFSharingBatch(String uId,  String shareType) {
