@@ -9,7 +9,7 @@ public class RI_AgencyMemberTriggerHandler {
         DoNothing.class, // Before Insert
         AfterInsert.class,  // After Insert
         DoNothing.class, // Before Update
-        AfterUpdate.class,  // After Update
+        DoNothing.class,  // After Update
         DoNothing.class,  // Before Delete
         DoNothing.class,  // After Delete
         DoNothing.class,  // Before Undelete
