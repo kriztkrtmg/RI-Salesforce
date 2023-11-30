@@ -1,14 +1,9 @@
 public without sharing class RI_AccountSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
-    private String originalLogTransactionId;
     private String sharingType
-    public RI_AccountSharingBatch(String uId, String parentLogId, String shareType) {
+    public RI_AccountSharingBatch(String uId,  String shareType) {
         this.userId = uId;
-        this.originalLogTransactionId = parentLogId;
         this.sharingType = shareType;
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('Start of Account Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
@@ -21,7 +16,7 @@ public without sharing class RI_AccountSharingBatch implements Database.Batchabl
     }
 
     public void execute(Database.BatchableContext batchableContext, List<Account> scope) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
+        Logger.info('Start of Account Sharing Job for: ' + userId);
         Logger.info('Start of chunk: ' + scope[0].Id);
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
@@ -54,8 +49,5 @@ public without sharing class RI_AccountSharingBatch implements Database.Batchabl
     }
 
     public void finish(Database.BatchableContext batchableContext) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('End of Account Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 }
