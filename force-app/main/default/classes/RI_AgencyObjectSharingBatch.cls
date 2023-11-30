@@ -1,18 +1,13 @@
 @SuppressWarnings( 'PMD.ApexSOQLInjection' )
 public without sharing class RI_AgencyObjectSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
-    private String originalLogTransactionId;
     private RI_SharingModel.ShareBuilder builder;
     private Id businessDevRecordTypeId;
     private SObjectType objectType;
-    public RI_AgencyObjectSharingBatch(String uId, SObjectType objType, String parentLogId) {
+    public RI_AgencyObjectSharingBatch(String uId, SObjectType objType) {
         this.userId = uId;
-        this.originalLogTransactionId = parentLogId;
         this.objectType = objType;
         this.builder = getBuilder(objectType);
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('Start of '+String.valueOf(objectType)+' Agency Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
@@ -37,7 +32,7 @@ public without sharing class RI_AgencyObjectSharingBatch implements Database.Bat
     }
 
     public void execute(Database.BatchableContext batchableContext, List<Account> scope) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
+        Logger.info('Start of '+String.valueOf(objectType)+' Agency Sharing Job for: ' + userId);
         Logger.info('Start of chunk: ' + scope[0].Id);
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
@@ -53,9 +48,6 @@ public without sharing class RI_AgencyObjectSharingBatch implements Database.Bat
     }
 
     public void finish(Database.BatchableContext batchableContext) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('End of '+String.valueOf(objectType)+' Agency Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 
     static RI_SharingModel.ShareBuilder getBuilder(SObjectType objType){
