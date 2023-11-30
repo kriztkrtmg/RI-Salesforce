@@ -45,9 +45,12 @@ public without sharing class RI_SharingModel {
         tempIdHolder.removeAll(cachedMembers.keySet());
         //Cache member records so we can reduce queries
         if(!tempIdHolder.isEmpty()){
-            cachedMembers.putAll(new RI_AgencyMemberSelector()
-                                    .getMembersByUserIds(new List<Id>(tempIdHolder))
-                                    .queryData());
+            List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
+                                                        .getMembersByUserIds(new List<Id>(tempIdHolder))
+                                                        .queryData());
+            for(Agency_Member__c am : fullMemberList){
+                cachedMembers.put(am.User__c, am);
+            }
         }
         //gather the Agency ids from the member record
         for(Id userId : ownerIdToAgencyId.keySet()){
@@ -63,7 +66,9 @@ public without sharing class RI_SharingModel {
             List<Agency_Member__c> allAgencyUsers = new RI_AgencyMemberSelector()
                                                         .getMembersByAgencyIds(ownerIdToAgencyId.values())
                                                         .queryData();
-            cachedMembers.putAll( allAgencyUsers );
+            for(Agency_Member__c am : allAgencyUsers){
+                cachedMembers.put(am.User__c, am);
+            }
             //Loop over the siblings and organize them by agency
             for(Agency_Member__c memberRecord : allAgencyUsers){
                 //Owners will already have access no need to make shares for them
