@@ -41,22 +41,17 @@ public without sharing class RI_SharingModel {
         for(SObject record : records){
             ownerIdToAgencyId.put((Id)record.get(ownerField), null);
         }
-        Set<Id> tempIdHolder = ownerIdToAgencyId.keySet().clone();
-        tempIdHolder.removeAll(cachedMembers.keySet());
-        //Cache member records so we can reduce queries
-        if(!tempIdHolder.isEmpty()){
-            List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
-                                                        .getMembersByUserIds(new List<Id>(tempIdHolder))
-                                                        .queryData();
-            for(Agency_Member__c am : fullMemberList){
-                cachedMembers.put(am.User__c, am);
-            }
+        List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
+                                                    .getMembersByUserIds(new List<Id>(ownerIdToAgencyId.keySet()))
+                                                    .queryData();
+        for(Agency_Member__c am : fullMemberList){
+            cachedMembers.put(am.User__c, am);
         }
         //gather the Agency ids from the member record
         for(Id userId : ownerIdToAgencyId.keySet()){
             Agency_member__c memberRecord = cachedMembers.get(userId);
             if(String.isNotBlank(memberRecord.Agency__c)){
-                ownerIdToAgencyId.put(memberRecord.Id, memberRecord.Agency__c);
+                ownerIdToAgencyId.put(memberRecord.User__c, memberRecord.Agency__c);
             }
         }
         List<SObject> shares = new List<SObject>();
