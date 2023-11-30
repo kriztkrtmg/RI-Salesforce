@@ -82,7 +82,7 @@ public class RI_TestUtility {
         a.Id = getFakeId(Agency__c.SObjectType);
         a.Name = agencyName;
         a.Agency_Status__c = 'Active';
-        a.Agency_Type__c = 'Platform';
+        a.Agency_Type__c = 'Retail';
         return a;
     }
 
