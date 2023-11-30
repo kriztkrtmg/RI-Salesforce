@@ -1,25 +1,26 @@
 public without sharing class RI_DeleteSharesBatch implements Database.Batchable<SObject>, Database.Stateful {
     String logTransactionId;
     final String MANUAL_ROW_CAUSE = 'Manual';
-    Set<Id> finalUserIds;
+    final String RETAIL_AGENCY_TYPE = 'Retail';
+    List<User_Sharing_Job__c> finalUsers;
     public RI_DeleteSharesBatch(){
         logTransactionId = Logger.getTransactionId();
         Logger.info('Start of Delete Shares Job.');
         Logger.saveLog();
-        finalUserIds = new Set<Id>();
+        finalUsers = new List<User_Sharing_Job__c>();
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         //Causes a table scan, make exclusive if query is too slow
         return Database.getQueryLocator([
-            SELECT Id, User_Id__c 
+            SELECT Id, User_Id__c, Sharing_Type__c 
             FROM User_Sharing_Job__c
             WHERE Status__c = 'New'
             ORDER BY CreatedDate
         ]);
     }
 
-    public void execute(Database.BatchableContext batchableContext, List<User_sharing_Job__c> scope) {
+    public void execute(Database.BatchableContext batchableContext, List<User_Sharing_Job__c> scope) {
         Logger.setParentLogTransactionId(logTransactionId);
         Logger.info('Start of chunk: ' + scope[0].Id);
         Logger.info('Size of chunk: ' + scope.size());
@@ -52,7 +53,7 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
             for(User_Sharing_Job__c job : jobUpdates){
                 job.Status__c = 'Complete';
                 job.Log_Id__c = logTransactionId;
-                finalUserIds.add(job.User_Id__c); //Non-errored users
+                finalUsers.add(job); //Non-errored users
             }
         }
         update jobUpdates;
@@ -60,7 +61,7 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
     }
 
     public void finish(Database.BatchableContext batchableContext) {
-        for(Id job : finalUserIds){
+        for(User_Sharing_Job__c job : finalUsers){
             scheduleBatchesFor(job);
         }
         Logger.setParentLogTransactionId(logTransactionId);
@@ -68,31 +69,36 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
         Logger.saveLog();
     }
 
-    void scheduleBatchesFor(String userId){
+    void scheduleBatchesFor(User_Sharing_Job__c job){
         if(!Test.isRunningTest()){
-            //Accounts
+            /** 
+             * These jobs share the users objects with the agency
+             * */
             System.scheduleBatch(
-                new RI_AccountSharingBatch(userId, logTransactionId), //Job
+                new RI_AccountSharingBatch(userId, logTransactionId, job.Sharing_Type__c), //Job
                 'Account Sharing Batch: ' + userId, //Job Name
                 2 // Minutes from now. 
             );
             System.scheduleBatch(
-                new RI_AgencyObjectSharingBatch(userId, Account.SObjectType, logTransactionId), //Job
-                'Account Agency Sharing Batch: ' + userId, //Job Name
-                2 //Minutes from now.
-            );
-
-            //Inbound Lead Form
-            System.scheduleBatch(
-                new RI_IBLFSharingBatch(userId, logTransactionId), //Job
+                new RI_IBLFSharingBatch(userId, logTransactionId, job.Sharing_Type__c), //Job
                 'IBLF Sharing Batch: ' + userId, //Job Name
                 2 //Minutes from now.
             );
-            System.scheduleBatch(
-                new RI_AgencyObjectSharingBatch(userId, Inbound_Lead_Form__c.SObjectType, logTransactionId), //Job
-                'IBLF Agency Sharing Batch: ' + userId, //Job Name
-                2 //Minutes from now.
-            );
+            /**
+             * These share all objects from the agency to the user
+             */
+            if(job.Sharing_Type__c == RETAIL_AGENCY_TYPE){
+                System.scheduleBatch(
+                    new RI_AgencyObjectSharingBatch(userId, Inbound_Lead_Form__c.SObjectType, logTransactionId), //Job
+                    'IBLF Agency Sharing Batch: ' + userId, //Job Name
+                    2 //Minutes from now.
+                );
+                System.scheduleBatch(
+                    new RI_AgencyObjectSharingBatch(userId, Account.SObjectType, logTransactionId), //Job
+                    'Account Agency Sharing Batch: ' + userId, //Job Name
+                    2 //Minutes from now.
+                );
+            }
         }
     }
 }
