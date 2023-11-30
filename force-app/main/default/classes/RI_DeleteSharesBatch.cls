@@ -2,7 +2,7 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
     String logTransactionId;
     final String MANUAL_ROW_CAUSE = 'Manual';
     Set<Id> finalUserIds;
-    public DeleteSharesBatch(){
+    public RI_DeleteSharesBatch(){
         logTransactionId = Logger.getTransactionId();
         Logger.info('Start of Delete Shares Job.');
         Logger.saveLog();
@@ -35,18 +35,14 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
                                                                     UserOrGroupId IN :userIds];
         Logger.info('Account Shares to Delete: ' + accShares.size());
 
-        List<LeadShare> leadShares = [SELECT Id FROM LeadShare WHERE RowCause = :MANUAL_ROW_CAUSE AND
+        List<Inbound_Lead_Form__Share> iblfShares = [SELECT Id FROM Inbound_Lead_Form__Share WHERE RowCause = :MANUAL_ROW_CAUSE AND
                                                                 UserOrGroupId IN :userIds];
-        Logger.info('Lead Shares to Delete: ' + leadShares.size());
+        Logger.info('IBLF Shares to Delete: ' + iblfShares.size());
 
-        List<OpportunityShare> opportunityShares = [SELECT Id FROM OpportunityShare WHERE RowCause = :MANUAL_ROW_CAUSE AND 
-                                                                                    UserOrGroupId IN :userIds];
-        Logger.info('Opportunity Shares to Delete: ' + opportunityShares.size());
         Boolean exceptionThrown = false;
         try{
             delete accShares;
-            delete leadShares;
-            delete opportunityShares;
+            delete iblfShares;
         }catch(Exception e){
             exceptionThrown = true;
             Logger.error('Error occured while deleting shares.');
@@ -75,40 +71,28 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
     void scheduleBatchesFor(String userId){
         if(!Test.isRunningTest()){
             //Accounts
-            // System.scheduleBatch(
-            //     new AccountSharingBatch(userId, logTransactionId), //Job
-            //     'Account Sharing Batch: ' + userId, //Job Name
-            //     2 // Minutes from now. 
-            // );
-            // System.scheduleBatch(
-            //     new AgencyObjectSharingBatch(userId, Account.SObjectType, logTransactionId), //Job
-            //     'Account Agency Sharing Batch: ' + userId, //Job Name
-            //     2 //Minutes from now.
-            // );
+            System.scheduleBatch(
+                new RI_AccountSharingBatch(userId, logTransactionId), //Job
+                'Account Sharing Batch: ' + userId, //Job Name
+                2 // Minutes from now. 
+            );
+            System.scheduleBatch(
+                new RI_AgencyObjectSharingBatch(userId, Account.SObjectType, logTransactionId), //Job
+                'Account Agency Sharing Batch: ' + userId, //Job Name
+                2 //Minutes from now.
+            );
 
-            // //Leads
-            // System.scheduleBatch(
-            //     new LeadSharingBatch(userId, logTransactionId), //Job
-            //     'Lead Sharing Batch: ' + userId, //Job Name
-            //     2 //Minutes from now.
-            // );
-            // System.scheduleBatch(
-            //     new AgencyObjectSharingBatch(userId, Lead.SObjectType, logTransactionId), //Job
-            //     'Lead Agency Sharing Batch: ' + userId, //Job Name
-            //     2 //Minutes from now.
-            // );
-
-            // //Opportunities
-            // System.scheduleBatch(
-            //     new OpportunitySharingBatch(userId, logTransactionId), //Job
-            //     'Opportunity Sharing Batch: ' + userId, //Job Name
-            //     2 //Minutes from now.
-            // );
-            // System.scheduleBatch(
-            //     new AgencyObjectSharingBatch(userId, Opportunity.SObjectType, logTransactionId), //Job
-            //     'Opportunity Agency Sharing Batch: ' + userId, //Job Name
-            //     2 //Minutes from now.
-            // );
+            //Inbound Lead Form
+            System.scheduleBatch(
+                new RI_IBLFSharingBatch(userId, logTransactionId), //Job
+                'IBLF Sharing Batch: ' + userId, //Job Name
+                2 //Minutes from now.
+            );
+            System.scheduleBatch(
+                new RI_AgencyObjectSharingBatch(userId, Inbound_Lead_Form__c.SObjectType, logTransactionId), //Job
+                'IBLF Agency Sharing Batch: ' + userId, //Job Name
+                2 //Minutes from now.
+            );
         }
     }
 }
