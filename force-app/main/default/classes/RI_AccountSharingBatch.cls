@@ -1,16 +1,17 @@
 public without sharing class RI_AccountSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
     private String originalLogTransactionId;
-    public RI_AccountSharingBatch(String uId, String parentLogId) {
-        userId = uId;
-        originalLogTransactionId = parentLogId;
+    private String sharingType
+    public RI_AccountSharingBatch(String uId, String parentLogId, String shareType) {
+        this.userId = uId;
+        this.originalLogTransactionId = parentLogId;
+        this.sharingType = shareType;
         Logger.setParentLogTransactionId(originalLogTransactionId);
         Logger.info('Start of Account Sharing Job for: ' + userId);
         Logger.saveLog();
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-        //Causes a table scan, make exclusive if query is too slow
         return Database.getQueryLocator([
             SELECT Id, OwnerId 
             FROM Account
@@ -24,8 +25,25 @@ public without sharing class RI_AccountSharingBatch implements Database.Batchabl
         Logger.info('Start of chunk: ' + scope[0].Id);
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
+        if(sharingType == HIVE_PLATFORM_TYPE){
+            Agency_Member__c ownerMember  = new RI_AgencyMemberSelector()
+                                                .getMembersByUserIds(new List<Id>{userId})
+                                                .queryData()[0];
+            List<Agency_Member__c> hiveManager = new RI_AgencyMemberSelector()
+                                                .getHiveManagersByAgencyIds(new List<Id>{ownerMember.Agency__c})
+                                                .queryData();
+            if(!hiveManager.isEmpty()){
+                //No matter what the records get shared with the hive manager
+                shares.addAll(RI_SharingModel.buildSharesForUser(hiveManager[0].User__c, scope, new RI_SharingModel.AccountShareBuilder()));
+            }
+            if(ownerMember.Agency_Member_Role__c == SUBPRODUCER_ROLE){
+                //If you are subproducer share your records with your primary as well. 
+                shares.addAll(RI_SharingModel.buildSharesForUser(ownerMember.Primary_Producer__c, scope, new RI_SharingModel.AccountShareBuilder()));
+            }
+        }else{
+            shares.addAll(RI_SharingModel.buildRetailShares(scope, Account.OwnerId, new RI_SharingModel.AccountShareBuilder()));
+        }
         try{
-            shares.addAll(RI_SharingModel.buildAgencyShares(scope, Account.OwnerId, new RI_SharingModel.AccountShareBuilder()));
             Logger.info('Share insert count: ' + shares.size());
             insert shares;
         }catch(Exception e){
