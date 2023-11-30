@@ -1,7 +1,7 @@
 public without sharing class RI_AgencyHelper {
-    final static String ACTIVE_STATUS = 'Active';
-    final static String SUSPENDED_STATUS = 'Suspended';
-    final static String CLOSED_STATUS = 'Closed';
+    @TestVisible final static String ACTIVE_STATUS = 'Active';
+    @TestVisible final static String SUSPENDED_STATUS = 'Suspended';
+    @TestVisible final static String CLOSED_STATUS = 'Closed';
     
     public static void deleteSharesForInactiveAgencies(List<Agency__c> history, List<Agency__c> updatedAgencies){
         List<String> agencyIdsToClear = new List<String>();
