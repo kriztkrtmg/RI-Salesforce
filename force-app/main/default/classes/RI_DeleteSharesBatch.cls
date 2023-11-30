@@ -70,6 +70,7 @@ public without sharing class RI_DeleteSharesBatch implements Database.Batchable<
     }
 
     void scheduleBatchesFor(User_Sharing_Job__c job){
+        Id userId = job.User_Id__c;
         if(!Test.isRunningTest()){
             /** 
              * These jobs share the users objects with the agency
