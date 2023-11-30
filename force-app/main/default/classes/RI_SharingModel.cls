@@ -5,6 +5,7 @@
 public without sharing class RI_SharingModel {
     static final String ROW_CAUSE_MANUAL = 'Manual';
     static final String EDIT_ACCESS = 'Edit';
+    static final String RETAIL_AGENCY_TYPE = 'Retail';
     
     public interface ShareBuilder{
         SObject buildShare(Id recordId, Id userId, String access);
@@ -36,36 +37,52 @@ public without sharing class RI_SharingModel {
     static Map<Id, Agency_Member__c> cachedMembers = new Map<Id, Agency_Member__c>();
 
     public static List<SObject> buildAgencyShares(List<SObject> records, SObjectField ownerField, ShareBuilder builder){
-        //Using a map to track instead of multiple sets
-        Map<Id, Id> ownerIdToAgencyId = new Map<Id, Id>();
+        Set<Id> ownerIds = new Set<Id>();
         for(SObject record : records){
-            ownerIdToAgencyId.put((Id)record.get(ownerField), null);
+            ownerIds.add((Id)record.get(ownerField));
         }
         List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
-                                                    .getMembersByUserIds(new List<Id>(ownerIdToAgencyId.keySet()))
+                                                    .getMembersByUserIds(new List<Id>(ownerIds))
                                                     .queryData();
         for(Agency_Member__c am : fullMemberList){
             cachedMembers.put(am.User__c, am);
         }
         //gather the Agency ids from the member record
-        for(Id userId : ownerIdToAgencyId.keySet()){
+        Map<Id, Id> retailOwnerIdToAgencyId = new Map<Id, Id>();
+        Map<Id, Id> hiveOwnerIdToAgencyId = new Map<Id, Id>();
+        for(Id userId : ownerIds){
             Agency_member__c memberRecord = cachedMembers.get(userId);
             if(String.isNotBlank(memberRecord.Agency__c)){
-                ownerIdToAgencyId.put(memberRecord.User__c, memberRecord.Agency__c);
+                if(memberRecord.Agency__r.Agency_Type__c == RETAIL_AGENCY_TYPE){
+                    retailOwnerIdToAgencyId.put(memberRecord.User__c, memberRecord.Agency__c);
+                }else{
+                    hiveOwnerIdToAgencyId.put(memberRecord.User__c, memberRecord.Agency__c);
+                }
             }
         }
         List<SObject> shares = new List<SObject>();
-        Map<Id, List<Id>> agencyIdToSiblings = new Map<Id, List<Id>>();
+        if(!retailOwnerIdToAgencyId.isEmpty()){
+            shares.addAll(createRetailSharesForOwners(retailOwnerIdToAgencyId, records, ownerField, builder));
+        }
+        if(!hiveOwnerIdToAgencyId.isEmpty()){
+            shares.addAll(createHivePlatformSharesForOwners(hiveOwnerIdToAgencyId, records, ownerField, builder));
+        }
+        return shares;
+    }
+
+    static List<SObject> createRetailSharesForOwners(Map<Id, Id> ownerIdToAgencyId, List<SObject> records, SObjectField ownerField, ShareBuilder builder){
+        List<SObject> retailShares = new List<SObject>();
         if(!ownerIdToAgencyId.isEmpty()){
             //grab sibling members based on agency and cache them
-            List<Agency_Member__c> allAgencyUsers = new RI_AgencyMemberSelector()
+            List<Agency_Member__c> siblingMembers = new RI_AgencyMemberSelector()
                                                         .getMembersByAgencyIds(ownerIdToAgencyId.values())
                                                         .queryData();
-            for(Agency_Member__c am : allAgencyUsers){
+            for(Agency_Member__c am : siblingMembers){
                 cachedMembers.put(am.User__c, am);
             }
             //Loop over the siblings and organize them by agency
-            for(Agency_Member__c memberRecord : allAgencyUsers){
+            Map<Id, List<Id>> agencyIdToSiblings = new Map<Id, List<Id>>();
+            for(Agency_Member__c memberRecord : siblingMembers){
                 //Owners will already have access no need to make shares for them
                 if(!ownerIdToAgencyId.containsKey(memberRecord.User__c)){
                     //Pass over the users to gather their agency location
@@ -85,10 +102,17 @@ public without sharing class RI_SharingModel {
                 if(String.isNotBlank(agencyId) && agencyIdToSiblings.containsKey(agencyId)){
                     //Loop over that agency's users and make shares
                     for(Id siblingUserId : agencyIdToSiblings.get(agencyId)){
-                        shares.add(builder.buildShare(record.Id, siblingUserId, EDIT_ACCESS));
+                        retailShares.add(builder.buildShare(record.Id, siblingUserId, EDIT_ACCESS));
                     }
                 }
             }
+        }
+        return retailShares;
+    }
+    public static List<SObject> createHivePlatformSharesForOwners(Map<Id, Id> ownerIdToAgencyId, List<SObject> records, SObjectField ownerField, ShareBuilder builder){
+        List<SObject> shares =  new List<SObject>();
+        if(!ownerIdToAgencyId.isEmpty()){
+
         }
         return shares;
     }
