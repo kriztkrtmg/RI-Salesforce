@@ -11,7 +11,8 @@ public with sharing class RI_AgencyMemberSelector {
         'Employee_record_Account__c',
         'Primary_Producer__c',
         'Agency__c',
-        'Agency__r.Agency_Type__c'
+        'Agency__r.Agency_Type__c',
+        'Agency__r.Agency_Status__c'
     };
 
     public RI_AgencyMemberSelector addField(String singleField){
