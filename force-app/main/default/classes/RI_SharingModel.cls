@@ -40,7 +40,7 @@ public without sharing class RI_SharingModel {
     public static List<SObject> buildRetailShares(List<SObject> records, SObjectField ownerField, ShareBuilder builder){
         Map<Id, Id> ownerIdToAgencyId = new Map<Id, Id>();
         for(SObject record : records){
-            ownerIdToAgencyId.add((Id)record.get(ownerField), null);
+            ownerIdToAgencyId.put((Id)record.get(ownerField), null);
         }
         List<Agency_Member__c> fullMemberList = new RI_AgencyMemberSelector()
                                                     .getMembersByUserIds(new List<Id>(ownerIdToAgencyId.keySet()))
@@ -86,7 +86,7 @@ public without sharing class RI_SharingModel {
                 if(String.isNotBlank(agencyId) && agencyIdToSiblings.containsKey(agencyId)){
                     //Loop over that agency's users and make shares
                     for(Id siblingUserId : agencyIdToSiblings.get(agencyId)){
-                        retailShares.add(builder.buildShare(record.Id, siblingUserId, EDIT_ACCESS));
+                        shares.add(builder.buildShare(record.Id, siblingUserId, EDIT_ACCESS));
                     }
                 }
             }
