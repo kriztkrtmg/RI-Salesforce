@@ -10,7 +10,8 @@ public with sharing class RI_AgencyMemberSelector {
         'Agency_Member_Role__c',
         'Employee_record_Account__c',
         'Primary_Producer__c',
-        'Agency__c'
+        'Agency__c',
+        'Agency__r.Agency_Type__c'
     };
 
     public RI_AgencyMemberSelector addField(String singleField){
