@@ -1,14 +1,9 @@
 public with sharing class RI_IBLFSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
-    private String originalLogTransactionId;
     private String sharingType;
-    public RI_IBLFSharingBatch(String uId, String parentLogId, String shareType) {
+    public RI_IBLFSharingBatch(String uId,  String shareType) {
         this.userId = uId;
-        this.originalLogTransactionId = parentLogId;
         this.sharingType = shareType;
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('Start of IBLF Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
@@ -22,7 +17,7 @@ public with sharing class RI_IBLFSharingBatch implements Database.Batchable<SObj
     }
 
     public void execute(Database.BatchableContext batchableContext, List<Inbound_Lead_Form__c> scope) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
+        Logger.info('Start of IBLF Sharing Job: ' + userId);
         Logger.info('Start of chunk: ' + scope[0].Id);
         Logger.info('Size of chunk: ' + scope.size());
         List<SObject> shares = new List<SObject>();
@@ -55,8 +50,5 @@ public with sharing class RI_IBLFSharingBatch implements Database.Batchable<SObj
     }
 
     public void finish(Database.BatchableContext batchableContext) {
-        Logger.setParentLogTransactionId(originalLogTransactionId);
-        Logger.info('End of IBLF Sharing Job for: ' + userId);
-        Logger.saveLog();
     }
 }
