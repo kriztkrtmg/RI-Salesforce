@@ -19,7 +19,6 @@ public with sharing class RI_AgencyMemberSelector {
         this.fieldList.add(singleField);
         return this;
     }
-
     public RI_AgencyMemberSelector addFields(List<String> moreFields){
         this.fieldList.addAll(moreFields);
         return this;
@@ -34,6 +33,12 @@ public with sharing class RI_AgencyMemberSelector {
     }
     public RI_AgencyMemberSelector getMembersByAgencyId(Id agencyId){
         this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency__c = \'' + agencyId + '\'' ;
+        return this;
+    }
+    //This should be a bit more generic if we were following the builder pattern properly.
+    //But this will work for now.
+    public RI_AgencyMemberSelector getHiveManagersByAgencyIds(List<Id> agencyIds){
+        this.query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Agency_Member__c WHERE Agency_Member_Role__c = \'Hive Manager\' AND Agency__c IN (\'' +String.join(agencyIds, '\'),(\'')+ '\')';
         return this;
     }
 
