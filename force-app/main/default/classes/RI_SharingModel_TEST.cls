@@ -26,7 +26,9 @@ public without sharing class RI_SharingModel_TEST {
 
         //Accounts
         Account acc1 = RI_TestUtility.createAccount('Acc1');
+        acc1.OwnerId = producer1.Id;
         Account acc2 = RI_TestUtility.createAccount('Acc2');
+        acc2.OwnerId = producer1.Id;
         List<Account> accountData = new List<Account>{ acc1, acc2 };
         List<AccountShare> accountShare;
         Test.startTest();
