@@ -1,7 +1,8 @@
 /**
  * Used when an agency is moved to inactive. Deletes all share objects for the members.
  */
-public without sharing class RI_DeleteAgencySharesBatch implements Database.Batchable<SObject>, Database.Stateful {
+@SuppressWarnings( 'PMD.EmptyStatementBlock' )
+ public without sharing class RI_DeleteAgencySharesBatch implements Database.Batchable<SObject>, Database.Stateful {
     
     List<Id> agencyIds; 
     final String MANUAL_ROW_CAUSE = 'Manual';

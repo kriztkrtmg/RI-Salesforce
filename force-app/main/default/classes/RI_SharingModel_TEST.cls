@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.MethodNamingConventions' )
 @isTest
 public without sharing class RI_SharingModel_TEST {
     static User producer1,

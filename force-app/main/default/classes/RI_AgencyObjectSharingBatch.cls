@@ -1,4 +1,4 @@
-@SuppressWarnings( 'PMD.ApexSOQLInjection' )
+@SuppressWarnings( 'PMD.ApexSOQLInjection, PMD.EmptyStatementBlock' )
 public without sharing class RI_AgencyObjectSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     private String userId;
     private RI_SharingModel.ShareBuilder builder;

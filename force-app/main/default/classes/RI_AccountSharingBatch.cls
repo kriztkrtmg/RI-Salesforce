@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.EmptyStatementBlock' )
 public without sharing class RI_AccountSharingBatch implements Database.Batchable<SObject>, Database.Stateful {
     final String HIVE_PLATFORM_TYPE = 'Hive/Platform';
     final String SUBPRODUCER_ROLE = 'Subproducer';

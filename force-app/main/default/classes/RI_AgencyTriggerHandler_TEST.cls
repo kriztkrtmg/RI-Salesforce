@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.ApexUnitTestClassShouldHaveAsserts' )
 @isTest
 public without sharing class RI_AgencyTriggerHandler_TEST {
  
