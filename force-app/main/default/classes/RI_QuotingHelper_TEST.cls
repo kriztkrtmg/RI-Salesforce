@@ -194,9 +194,11 @@ private class RI_QuotingHelper_TEST {
         driver.Account__c = account.Id;
         insert driver;
 
+        String driverName = [SELECT Name FROM Driver__c WHERE Id =: driver.Id].Name;
+        
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
         List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
-        entries.put('123', questionWrappers);
+        entries.put(driverName, questionWrappers);
 
         Test.startTest();
         RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, entries);
