@@ -21,7 +21,7 @@
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>My Agency</label>
-    <navType>Console</navType>
+    <navType>Standard</navType>
     <profileActionOverrides>
         <actionName>View</actionName>
         <content>RNG_Agent_Account_Lightning_Page</content>
