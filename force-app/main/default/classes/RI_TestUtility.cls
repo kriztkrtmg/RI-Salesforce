@@ -90,6 +90,20 @@ public class RI_TestUtility {
    }
 
    @TestVisible
+   static Account createAccountWithPartner(String name,Id partnerId){
+      Account acc = new Account();
+      acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+      acc.VRNA__First_Name__c = 'First Name';
+      acc.VRNA__Last_Name__c = 'Last Name';
+      acc.Name = name;
+      acc.Partner__c = partnerId;
+      acc.VRNA__Email__c = name + EMAIL_VALUE;
+      acc.Phone = PHONE_VALUE;
+      acc.Creation_Source__c = 'Manual';
+      return acc;
+  }
+
+   @TestVisible
    static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
        VRNA__Policy__c policy = new VRNA__Policy__c();
        if(setMockId){
