@@ -5,6 +5,11 @@
         <default>false</default>
         <visible>true</visible>
     </applicationVisibilities>
+    <applicationVisibilities>
+        <application>VRNA__LightningVeruna</application>
+        <default>false</default>
+        <visible>false</visible>
+    </applicationVisibilities>
     <custom>true</custom>
     <description>Cloned from the Veruna Standard user, this profile is used for users in Service-Type roles within Veruna and Salesforce.</description>
     <fieldPermissions>
