@@ -1,4 +1,4 @@
-@SuppressWarnings( 'PMD.MethodNamingConventions' )
+@SuppressWarnings( 'PMD.MethodNamingConventions, VariableNamingConventions' )
 @isTest
 private class RI_UpdatePolicyBatch_TEST {
 
