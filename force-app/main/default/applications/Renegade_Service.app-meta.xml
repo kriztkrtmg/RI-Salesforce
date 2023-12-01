@@ -13,7 +13,7 @@
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>Renegade Service</label>
-    <navType>Console</navType>
+    <navType>Standard</navType>
     <tabs>standard-home</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
     <tabs>standard-Account</tabs>
