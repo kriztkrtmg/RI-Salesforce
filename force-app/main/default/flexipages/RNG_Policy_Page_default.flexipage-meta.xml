@@ -23,6 +23,9 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
+                            <value>VRNA__Policy__c.New_Document_Request</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
                         </valueListItems>
                         <valueListItems>
@@ -30,6 +33,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>FeedItem.ContentNote</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Global.VRNA__NewTask</value>
