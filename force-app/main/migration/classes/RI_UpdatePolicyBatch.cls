@@ -1,8 +1,9 @@
-global class RI_UpdatePolicyBatch implements Database.Batchable<sObject>, Database.Stateful {
+@SuppressWarnings( 'PMD.CognitiveComplexity,PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock' )
+public class RI_UpdatePolicyBatch implements Database.Batchable<sObject>, Database.Stateful {
     Map<String, Id> accountMap = new Map<String, Id>();
     List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
-    global Database.QueryLocator start(Database.BatchableContext BC) {
+    public Database.QueryLocator start(Database.BatchableContext BC) {
         // Query for VRNA_Policy__c records where Legacy_AccountId__c is not null
         return Database.getQueryLocator([
             SELECT Id, VRNA__Account__c, Legacy_AccountId__c, Legacy_OpportunityId__c, Legacy_PolicyId__c, OwnerId, VRNA__Agency__c, VRNA__Branch__c
@@ -12,7 +13,7 @@ global class RI_UpdatePolicyBatch implements Database.Batchable<sObject>, Databa
         ]);
     }
 
-    global void execute(Database.BatchableContext BC, List<VRNA__Policy__c> scope) {
+    public void execute(Database.BatchableContext BC, List<VRNA__Policy__c> scope) {
         Set<String> legacyAccountIdsInScope = new Set<String>();
         Set<String> UserIdsInScope = new Set<String>();
 
@@ -58,7 +59,7 @@ global class RI_UpdatePolicyBatch implements Database.Batchable<sObject>, Databa
         }
     }
 
-    global void finish(Database.BatchableContext BC) {
+    public void finish(Database.BatchableContext BC) {
         // Perform any post-processing logic if needed
     }
 }
