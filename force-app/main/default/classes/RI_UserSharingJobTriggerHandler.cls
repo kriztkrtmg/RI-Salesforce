@@ -30,7 +30,7 @@ public class RI_UserSharingJobTriggerHandler {
     //  Before Insert trigger logic
     class AfterInsert implements HandleTrigger {
         public void handle(User_Sharing_Job__c[] history, User_Sharing_Job__c[] current) {
-            Database.executeBatch(new DeleteSharesBatch());
+            Database.executeBatch(new RI_DeleteSharesBatch());
 	    }
     }
 }
