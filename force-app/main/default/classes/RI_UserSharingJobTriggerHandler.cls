@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.EmptyStatementBlock')
-public class RI_UserSharingJobTriggerHandler {
+public without sharing class RI_UserSharingJobTriggerHandler {
     //  Part A: An Interface
     interface HandleTrigger {
         void handle(User_Sharing_Job__c[] history, User_Sharing_Job__c[] current);
