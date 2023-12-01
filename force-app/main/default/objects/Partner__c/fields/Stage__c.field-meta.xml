@@ -15,7 +15,7 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Engaging</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Engaging</label>
             </value>
             <value>
