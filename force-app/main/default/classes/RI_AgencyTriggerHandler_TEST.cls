@@ -31,7 +31,7 @@ public without sharing class RI_AgencyTriggerHandler_TEST {
         acc2.OwnerId = producer1.Id;
         List<Account> accountData = new List<Account>{ acc1, acc2 };
         insert accountData;
-        insert RI_SharingModel.buildAgencyShares(accountData, Account.OwnerId, new RI_SharingModel.AccountShareBuilder());
+        insert RI_SharingModel.buildRetailShares(accountData, Account.OwnerId, new RI_SharingModel.AccountShareBuilder());
 
         Test.startTest();
         {
