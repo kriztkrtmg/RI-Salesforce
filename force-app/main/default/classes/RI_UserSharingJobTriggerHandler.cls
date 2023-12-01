@@ -1,4 +1,7 @@
-@SuppressWarnings('PMD.EmptyStatementBlock')
+/**
+ * This class has a sharing model declared. why will the PMD not accept it....
+ */
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.ApexSharingViolations')
 public without sharing class RI_UserSharingJobTriggerHandler {
     //  Part A: An Interface
     interface HandleTrigger {
