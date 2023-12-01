@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
 public class RI_TestUtility {
     
@@ -61,20 +61,20 @@ public class RI_TestUtility {
 	
     @TestVisible
     static UserMap__c createUserMap(){
-        UserMap__c usr_map = new UserMap__c();
+        UserMap__c usrMap = new UserMap__c();
         //usr_map.Id = getFakeId(User.SObjectType);
-        usr_map.New_UserId__c = '005Hn00000IFXBMIA5';
-        usr_map.New_Name__c = 'Test Updated User';
-        usr_map.Email__c = 'testupdateduser@renegadetest.com';
-        usr_map.New_Username__c = 'Test Updated User';
-        usr_map.New_IsActive__c = true;
-        usr_map.Old_UserId__c = '0053t00000AbkZJAAZ';
-        usr_map.Old_Name__c = 'Test User';
-        usr_map.Old_Username__c = 'testupdateduser@renegadetest.com';
-        usr_map.Old_IsActive__c = true;
-        usr_map.Old_Environment__c = 'SF_PROD';
-        usr_map.New_Environment__c = 'VERUNA_QA';
-     return usr_map;
+        //usrMap.New_UserId__c = '005Hn00000IFXBMIA5';
+        usrMap.New_Name__c = 'Test Updated User';
+        usrMap.Email__c = 'testupdateduser@renegadetest.com';
+        usrMap.New_Username__c = 'Test Updated User';
+        usrMap.New_IsActive__c = true;
+        //usrMap.Old_UserId__c = '0053t00000AbkZJAAZ';
+        usrMap.Old_Name__c = 'Test User';
+        usrMap.Old_Username__c = 'testupdateduser@renegadetest.com';
+        usrMap.Old_IsActive__c = true;
+        usrMap.Old_Environment__c = 'SF_PROD';
+        usrMap.New_Environment__c = 'VERUNA_QA';
+     return usrMap;
     }
     
     @TestVisible
