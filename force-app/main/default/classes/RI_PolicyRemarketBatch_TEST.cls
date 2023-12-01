@@ -16,7 +16,7 @@ private class RI_PolicyRemarketBatch_TEST{
         insert testAccount;
 
         VRNA__Policy__c writtenPCPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_COMMERCIAL), Date.today(), Date.today().addDays(89));
-        writtenPCPolicy.VRNA__Policy = 'Annuity';
+        writtenPCPolicy.VRNA__Policy_Type__c = 'Annuity';
         VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
 
         insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
