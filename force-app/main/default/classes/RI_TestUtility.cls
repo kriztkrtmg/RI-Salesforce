@@ -58,7 +58,25 @@ public class RI_TestUtility {
         insert adminUser;
         return adminUser;
     }
-
+	
+    @TestVisible
+    static UserMap__c createUserMap(){
+        UserMap__c usr_map = new UserMap__c();
+        //usr_map.Id = getFakeId(User.SObjectType);
+        usr_map.New_UserId__c = '005Hn00000IFXBMIA5';
+        usr_map.New_Name__c = 'Test Updated User';
+        usr_map.Email__c = 'testupdateduser@renegadetest.com';
+        usr_map.New_Username__c = 'Test Updated User';
+        usr_map.New_IsActive__c = true;
+        usr_map.Old_UserId__c = '0053t00000AbkZJAAZ';
+        usr_map.Old_Name__c = 'Test User';
+        usr_map.Old_Username__c = 'testupdateduser@renegadetest.com';
+        usr_map.Old_IsActive__c = true;
+        usr_map.Old_Environment__c = 'SF_PROD';
+        usr_map.New_Environment__c = 'VERUNA_QA';
+     return usr_map;
+    }
+    
     @TestVisible
 	static User createUser(String firstName, String lastName, Id profileId){
 		User u = new User();
@@ -75,6 +93,26 @@ public class RI_TestUtility {
 		u.LanguageLocaleKey = 'en_US';
 		return u;
 	}
+    
+    @TestVisible
+	static User createUser(String firstName, String lastName, Id profileId, boolean mock){
+        if(mock){
+            return createUser(firstName,lastName,profileId);
+        }else{
+            User u = new User();
+            u.FirstName = firstName;
+            u.LastName = lastName;
+            u.email = EMAIL_VALUE+counter;
+            u.Username = EMAIL_VALUE+counter;
+            u.Alias = u.Username.substring(0,8);
+            u.TimeZoneSidKey = 'America/New_York';
+            u.LocaleSidKey = 'en_US';
+            u.EmailEncodingKey = 'UTF-8';
+            u.ProfileId = profileId; //Sys Admin
+            u.LanguageLocaleKey = 'en_US';
+            return u;
+        }
+	}
 
 	@TestVisible
     static Account createAccount(String name){
@@ -83,8 +121,8 @@ public class RI_TestUtility {
        acc.VRNA__First_Name__c = 'First Name';
        acc.VRNA__Last_Name__c = 'Last Name';
        acc.Name = name;
-       acc.VRNA__Email__c = EMAIL_VALUE;
-       acc.Phone = PHONE_VALUE;
+       acc.VRNA__Email__c = EMAIL_VALUE+counter;
+       acc.Phone = PHONE_VALUE.replaceFirst('9',counter.format());
        acc.Creation_Source__c = 'Manual';
        return acc;
    }
@@ -131,7 +169,6 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = expirationDate;
        policy.VRNA__Agency__c = 'ABC Agency';
        policy.VRNA__Branch__c = 'ABC Agency';
-       policy.VRNA__Account_Manager__c = UserInfo.getUserId();
        policy.VRNA__Target_Premium__c = 1200;
        policy.VRNA__Annualized_Premium__c = 1200;
        policy.VRNA__Policy_Type__c = 'Homeowners';
