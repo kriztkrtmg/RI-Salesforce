@@ -5,6 +5,11 @@
         <default>false</default>
         <visible>true</visible>
     </applicationVisibilities>
+    <applicationVisibilities>
+        <application>VRNA__LightningVeruna</application>
+        <default>false</default>
+        <visible>false</visible>
+    </applicationVisibilities>
     <custom>true</custom>
     <description>The RNG Standard User Profile is used for Corporate users, Accounting, Agent Success, etc. That need lite permissions, and may be granted additional permissions via Permission Sets or Permission Set Groups.</description>
     <fieldPermissions>

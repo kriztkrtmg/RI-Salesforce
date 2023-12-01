@@ -90,6 +90,20 @@ public class RI_TestUtility {
    }
 
    @TestVisible
+   static Account createAccountWithPartner(String name,Id partnerId){
+      Account acc = new Account();
+      acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+      acc.VRNA__First_Name__c = 'First Name';
+      acc.VRNA__Last_Name__c = 'Last Name';
+      acc.Name = name;
+      acc.Partner__c = partnerId;
+      acc.VRNA__Email__c = name + EMAIL_VALUE;
+      acc.Phone = PHONE_VALUE;
+      acc.Creation_Source__c = 'Manual';
+      return acc;
+  }
+
+   @TestVisible
    static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
        VRNA__Policy__c policy = new VRNA__Policy__c();
        if(setMockId){
@@ -103,6 +117,23 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = System.today();
        policy.VRNA__Target_Premium__c = 1200; 
        policy.VRNA__Annualized_Premium__c = 1200; 
+       policy.VRNA__Policy_Type__c = 'Homeowners';
+       return policy;
+   }
+
+   @TestVisible
+   static VRNA__Policy__c createPolicyWithRecordType(Id accountId, Id recordTypeId, Date effectiveDate, Date expirationDate){
+       VRNA__Policy__c policy = new VRNA__Policy__c();
+       policy.VRNA__Account__c = accountId;
+       policy.RecordTypeId = recordTypeId;
+       policy.VRNA__Status__c = 'New';
+       policy.VRNA__Effective_Date__c = effectiveDate;
+       policy.VRNA__Expiration_Date__c = expirationDate;
+       policy.VRNA__Agency__c = 'ABC Agency';
+       policy.VRNA__Branch__c = 'ABC Agency';
+       policy.VRNA__Account_Manager__c = UserInfo.getUserId();
+       policy.VRNA__Target_Premium__c = 1200;
+       policy.VRNA__Annualized_Premium__c = 1200;
        policy.VRNA__Policy_Type__c = 'Homeowners';
        return policy;
    }
