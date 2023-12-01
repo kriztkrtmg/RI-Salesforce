@@ -1,16 +1,17 @@
-global class RI_UpdateOutreachAccountBatch implements Database.Batchable<sObject>, Database.Stateful {
+@SuppressWarnings( 'PMD.CognitiveComplexity,PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock' )
+public class RI_UpdateOutreachAccountBatch implements Database.Batchable<sObject>, Database.Stateful {
 
     Map<String, Id> accountMap = new Map<String, Id>();
     List<Outreach__c> updates = new List<Outreach__c>();
 
-    global Database.QueryLocator start(Database.BatchableContext bc) {
+    public Database.QueryLocator start(Database.BatchableContext bc) {
         // Query for the records you want to update
         String query = 'SELECT Id, Legacy_OutreachId__c FROM Account WHERE Legacy_OutreachId__c != null';
         System.debug('Start query: ' + query);
         return Database.getQueryLocator(query);
     }
 
-    global void execute(Database.BatchableContext bc, List<Account> scope) {
+    public void execute(Database.BatchableContext bc, List<Account> scope) {
         System.debug('Executing batch with scope size: ' + scope.size());
 
         // Populate the accountMap with Account records based on Legacy_OutreachId__c
@@ -54,7 +55,7 @@ global class RI_UpdateOutreachAccountBatch implements Database.Batchable<sObject
         }
     }
 
-    global void finish(Database.BatchableContext bc) {
+    public void finish(Database.BatchableContext bc) {
         // Update the Outreach__c records
         
     }
