@@ -107,6 +107,22 @@ public class RI_TestUtility {
        return policy;
    }
 
+   @TestVisible
+   static VRNA__Policy__c createPolicyWithRecordType(Id accountId, Id recordTypeId, Date effectiveDate, Date expirationDate){
+       VRNA__Policy__c policy = new VRNA__Policy__c();
+       policy.VRNA__Account__c = accountId;
+       policy.RecordTypeId = recordTypeId;
+       policy.VRNA__Status__c = 'New';
+       policy.VRNA__Effective_Date__c = effectiveDate;
+       policy.VRNA__Expiration_Date__c = expirationDate;
+       policy.VRNA__Agency__c = 'ABC Agency';
+       policy.VRNA__Branch__c = 'ABC Agency';
+       policy.VRNA__Target_Premium__c = 1200;
+       policy.VRNA__Annualized_Premium__c = 1200;
+       policy.VRNA__Policy_Type__c = 'Homeowners';
+       return policy;
+   }
+
 	@TestVisible
 	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
 		Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
