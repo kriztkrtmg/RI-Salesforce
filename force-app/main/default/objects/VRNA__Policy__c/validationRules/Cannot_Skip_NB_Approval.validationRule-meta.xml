@@ -4,12 +4,15 @@
     <active>true</active>
     <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
     <errorConditionFormula>AND(
-        $Permission.Bypass_Object_Validation_Rules = FALSE,
+     $Permission.Bypass_Object_Validation_Rules = FALSE,
      ISCHANGED( VRNA__Status__c),
-     ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
+     OR(
+          ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
+          ISPICKVAL( VRNA__Status__c, &quot;New&quot;)
+     ),
      NOT(ISPICKVAL(Approval_Status__c,&quot;Submitted&quot;)),
      NOT(ISPICKVAL(Approval_Status__c,&quot;Rejected&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Status__c</errorDisplayField>
-    <errorMessage>You must use the button Submit this Approval to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
+    <errorMessage>You must use the button Submit this Policy to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
 </ValidationRule>
