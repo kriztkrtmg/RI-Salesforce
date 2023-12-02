@@ -18,10 +18,8 @@ public class RI_UpdateDocRequestBatch implements Database.Batchable<SObject>, Da
         Map<String, Id> opportunityIdToPolicyIdMap = new Map<String, Id>();
 
         // Query the related Document_Request__c records
-        for (Document_Request__c docRequest : [SELECT Id, Legacy_OpportunityId__c FROM Document_Request__c WHERE Legacy_OpportunityId__c IN :opportunityIdToPolicyIdMap.keySet()]) {
-            if (docRequest.Legacy_OpportunityId__c != null){
+        for (Document_Request__c docRequest : [SELECT Id, Legacy_OpportunityId__c FROM Document_Request__c WHERE Legacy_OpportunityId__c != null]) {
             opportunityIdToPolicyIdMap.put(docRequest.Legacy_OpportunityId__c, null);
-            }
         }
 
         // Populate the Policy__c Id in the map

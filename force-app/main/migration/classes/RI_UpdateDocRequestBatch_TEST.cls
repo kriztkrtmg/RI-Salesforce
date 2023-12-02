@@ -13,7 +13,14 @@ public class RI_UpdateDocRequestBatch_TEST {
         //Create Document records with indexed Legacy_OpportunityId__c
         List<Document_Request__c> docRequests = new List<Document_Request__c>();
         for(Integer i = 0; i < 5; i++) {
-            docRequests.add(new Document_Request__c(Legacy_OpportunityId__c = 'LegacyId' + i));
+            Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
+            docRequestRecord.Legacy_OpportunityId__c = 'LegacyId' + i;
+        	docRequestRecord.Status__c = 'New';
+        	docRequestRecord.Type__c = 'Personal';
+        	docRequestRecord.Product_Type__c = 'AUTO';
+        	docRequestRecord.Document_Types__c = 'Drivers_License';
+        	docRequestRecord.Other_Documents__c = 'Other Doc, Birth Certificate';
+            docRequests.add(docRequestRecord);
         }
         insert docRequests;
         

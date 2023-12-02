@@ -62,15 +62,18 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
             taskWhoIds.add(task.Legacy_WhoId__c);
         }
 
-        List<Contact> contacts = [SELECT Id FROM Contact WHERE Legacy_ContactId__c IN :taskWhoIds];
-        Map<Id, Contact> contactMap = new Map<Id, Contact>(contacts);
+        List<Contact> contacts = [SELECT Id, Legacy_ContactId__c FROM Contact WHERE Legacy_ContactId__c IN :taskWhoIds];
+        Map<Id, Id> contactMap = new Map<Id, Id>();
+        for(Contact contact : contacts){
+            contactMap.put(contact.Legacy_ContactId__c, contact.Id);
+        }
 
         for (Task task : scope) {
             // Update WhoId based on Contact.Legacy_ContactId__c
             if (task.Legacy_WhoId__c != null) {
-                Contact contact = contactMap.get(task.Legacy_WhoId__c);
-                if (contact != null && !uniqueTaskIds.contains(task.Id)) {
-                    task.WhoId = contact.Id;
+                Id contactId = contactMap.get(task.Legacy_WhoId__c);
+                if (contactId != null && !uniqueTaskIds.contains(task.Id)) {
+                    task.WhoId = contactId;
                     tasksToUpdate.add(task);
                     uniqueTaskIds.add(task.Id);
                 }
