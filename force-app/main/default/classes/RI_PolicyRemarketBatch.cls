@@ -7,9 +7,9 @@ public class RI_PolicyRemarketBatch implements Database.Batchable<sObject>, Data
     public Database.QueryLocator start(Database.BatchableContext batchableContext){
         Date expirationDateThresholdWrittenPC = expirationStartDate.addDays(90);
         Date expirationDateThresholdWrittenPL = expirationStartDate.addDays(45);
-        String query = 'SELECT Id, Name, VRNA__Expiration_Date__c, RecordTypeId,VRNA__Effective_Date__c,OwnerId,VRNA__Account__c,VRNA__Account_Manager__c,VRNA__Primary_Producer__c,VRNA__Policy_Type__c FROM VRNA__Policy__c ' + 
+        String query = 'SELECT Id, Name, VRNA__Expiration_Date__c, RecordTypeId,VRNA__Effective_Date__c,OwnerId,VRNA__Account__c,VRNA__Account_Manager__c,VRNA__Primary_Producer__c,VRNA__Policy_Type__c,VRNA__Policy_Number__c FROM VRNA__Policy__c ' + 
                      'WHERE RecordType.DeveloperName IN (\'Written_P_and_C\', \'Written_PL\') ' + 
-                     'AND Cloned_for_remarketing__c != true ' + 
+                     'AND VRNA__Superseded_By__c = null ' + 
                      'AND ((RecordType.DeveloperName = \'Written_P_and_C\' AND VRNA__Expiration_Date__c < :expirationDateThresholdWrittenPC) ' + 
                      'OR (RecordType.DeveloperName = \'Written_PL\' AND VRNA__Expiration_Date__c < :expirationDateThresholdWrittenPL)) ' + 
                      'AND VRNA__Expiration_Date__c >= :expirationStartDate';
@@ -17,23 +17,27 @@ public class RI_PolicyRemarketBatch implements Database.Batchable<sObject>, Data
         return Database.getQueryLocator(query);
     }
 
-    public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> scope){
+    public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> policies){
         List<VRNA__Policy__c> policiesToClone = new List<VRNA__Policy__c>();
 
-        for (VRNA__Policy__c originalPolicy : scope){
-            originalPolicy.Cloned_for_remarketing__c = true;
+        for (VRNA__Policy__c originalPolicy : policies){
             VRNA__Policy__c clonedPolicy = RI_PolicyHelper.getPolicyClonedForRemarket(originalPolicy);
             policiesToClone.add(clonedPolicy);
-            System.debug(clonedPolicy);
+            originalPolicy.VRNA__Superseded_By__c = clonedPolicy.Id;
         }
         if (!policiesToClone.isEmpty()){
-            update scope;
-            insert policiesToClone;
+            List<Database.SaveResult> insertResults = Database.insert (policiesToClone);
+            List<Database.SaveResult> updateResults = Database.update (policies);
+            Logger.info('PolicyRemarketBatch Batch');
+            Logger.info(JSON.serialize(insertResults));
+            Logger.info(JSON.serialize(updateResults));
         }
+        Logger.saveLog();
     }
 
     public void finish(Database.BatchableContext batchableContext){
         Logger.info('PolicyRemarketBatch Batch completed');
+        Logger.saveLog();
     }
 
 }
