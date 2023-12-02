@@ -289,19 +289,26 @@ public without sharing class RI_IncomingInboundLeadRequest {
                         }
                         
                         when 'HOME'{
-                        if (opportunityDetail.home != null) {
-                        	Property__c property = mapProperty(opportunityDetail.home);
-                        	property.Account__c = account.Id;
-                        	objectsToInsert.add(property);
-                        	hasAssets = true;
+                            if (opportunityDetail.home != null) {
+                                Property__c property = mapProperty(opportunityDetail.home);
+                                property.Account__c = account.Id;
+                                objectsToInsert.add(property);
+                                hasAssets = true;
+                            }
                         }
+                        
+                        when 'MOTORCYCLE', 'FLOOD', 'UMBRELLA', 'WIND', 'RENTER', 'PET', 'CONDO'{
+                            if (opportunityDetail.priorPolicy != null) {
+                                hasAssets = true;
+                            }
                         }
                     }
+                    
                     if(hasAssets){
                         account.Type = 'Prospect';
                         account.Has_Assets__c = true;
                         mapAndSavePolicy(account, opportunityDetail);
-                }
+                    }
                 }
             }
             if (!objectsToInsert.isEmpty()) {
