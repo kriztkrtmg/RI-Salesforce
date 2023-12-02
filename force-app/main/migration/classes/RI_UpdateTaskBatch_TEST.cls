@@ -3,21 +3,22 @@ private class RI_UpdateTaskBatch_TEST {
 
     @isTest
     static void testBatchExecution() {
-        User user = [SELECT Id, VRNA__Agency__c, VRNA__Branch__c FROM User WHERE VRNA__Agency__c != null AND VRNA__Branch__c != null LIMIT 1];
+        
+        Contact legacyContact = RI_TestUtility.createContact();
+        legacyContact.Email = 'legacycontact@renegadeinsurance.com';
+        legacyContact.Phone = '8882223434';
+        insert legacyContact;
 
         // Create test data for related objects (Contact, Account, VRNA__Policy__c, Partner__c)
         Contact testContact = RI_TestUtility.createContact();
-        testContact.Legacy_ContactId__c = 'Test Contact';
+        testContact.Legacy_ContactId__c = legacyContact.Id;
         insert testContact;
 
         Account testAccount = new Account(Name='Test Account', Legacy_AccountId__c = 'Test_Account');
         insert testAccount;
 
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Legacy_PolicyId__c = '006LegacyPolicy',
-            OwnerId=user.Id,
-            VRNA__Agency__c=user.VRNA__Agency__c,
-            VRNA__Branch__c=user.VRNA__Branch__c );
+            Legacy_PolicyId__c = '006LegacyPolicy' );
         insert testPolicy;
 
         Partner__c testPartner = new Partner__c(Legacy_PartnerId__c = 'a1f1234567890abcde');

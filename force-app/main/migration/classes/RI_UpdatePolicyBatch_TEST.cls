@@ -18,17 +18,15 @@ private class RI_UpdatePolicyBatch_TEST {
             WHERE Name = 'System Administrator'
         ];
         User adminUser = RI_TestUtility.createUser('test','test',adminProfiles[0].Id,false);
-        adminUser.VRNA__Agency__c = 'test_agency';
-        adminUser.VRNA__Branch__c = 'test_branch';
         insert adminUser;
         
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(accountNew.Id,'Pre-Qualification',false);
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(null,'Pre-Qualification',false);
         testPolicy.OwnerId = adminUser.Id;
         testPolicy.VRNA__Agency__c = adminUser.VRNA__Agency__c;
         testPolicy.VRNA__Branch__c = adminUser.VRNA__Branch__c;
         testPolicy.Legacy_AccountId__c = accountLegacy.Id;
         insert testPolicy;
-
+        
         // Start the batch
         Test.startTest();
         RI_UpdatePolicyBatch batchClassInstance = new RI_UpdatePolicyBatch();
