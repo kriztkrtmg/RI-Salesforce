@@ -32,6 +32,7 @@ private class RI_PolicyRemarketBatch_TEST{
                                     FROM VRNA__Policy__c 
                                     WHERE RecordType.DeveloperName IN ('Remarket_P_C', 'Remarket_PL')];
         System.assertEquals(2, newPoliciesCount, 'Two policies should have been cloned for remarketing.');
+        System.assertNotEquals(null, writtenPLPolicy.VRNA__Superseded_By__c, 'Superseded field should be updated.');
     }
 
 }
