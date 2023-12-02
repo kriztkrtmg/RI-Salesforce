@@ -27,12 +27,15 @@ public class RI_PolicyRemarketBatch implements Database.Batchable<sObject>, Data
         }
         if (!policiesToClone.isEmpty()){
 
-            List<Database.SaveResult> insertResults = Database.insert (policiesToClone);
+
+            List<Database.SaveResult> insertResults = Database.insert (policiesToClone, false);
             for (VRNA__Policy__c original : originalVsCloned.keySet()){
-                original.VRNA__Superseded_By__c = originalVsCloned.get(original).Id;
+                if (originalVsCloned.get(original).Id != null){
+                    original.VRNA__Superseded_By__c = originalVsCloned.get(original).Id;
+                }
             }
 
-            List<Database.SaveResult> updateResults = Database.update (new List<VRNA__Policy__c>(originalVsCloned.keySet()));
+            List<Database.SaveResult> updateResults = Database.update (new List<VRNA__Policy__c>(originalVsCloned.keySet()), false);
             Logger.info('PolicyRemarketBatch Batch');
             Logger.info(JSON.serialize(insertResults));
             Logger.info(JSON.serialize(updateResults));
