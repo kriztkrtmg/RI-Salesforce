@@ -5,7 +5,10 @@
     <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
     <errorConditionFormula>AND(
      $Permission.Bypass_Object_Validation_Rules = FALSE,
-     ISCHANGED( VRNA__Status__c),
+     OR(
+        ISNEW(),
+        ISCHANGED( VRNA__Status__c)
+     ),
      OR(
           ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
           ISPICKVAL( VRNA__Status__c, &quot;New&quot;)
