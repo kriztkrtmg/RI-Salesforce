@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity,PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock, PMD.AvoidDeeplyNestedIfStmts' )
 @isTest
 public class RI_UpdateOwnerBasedOnLegacyIds_TEST {
 

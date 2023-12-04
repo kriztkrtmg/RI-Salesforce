@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity,PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock, PMD.AvoidDeeplyNestedIfStmts' )
 public class RI_UpdateOwnerBasedOnLegacyIds implements Database.Batchable<SObject> {
     private String objectName;
     private List<String> legacyOwnerIds;
