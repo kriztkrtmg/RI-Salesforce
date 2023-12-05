@@ -14,18 +14,16 @@ public class RI_UpdateOwnerBasedOnLegacyIds implements Database.Batchable<SObjec
     }
 
     public void execute(Database.BatchableContext bc, List<SObject> scope) {
-        Set<Id> oldUserIds = new Set<Id>();
         Map<Id, String> userIdMap = new Map<Id, String>();
         Map<Id, User> userFieldsMap = new Map<Id, User>();
         List<SObject> recordsToUpdate = new List<SObject>();
 
         for (UserMap__c userMap : [SELECT New_UserId__c, Old_UserId__c FROM UserMap__c WHERE Old_UserId__c IN :legacyOwnerIds]) {
             userIdMap.put(userMap.Old_UserId__c, userMap.New_UserId__c);
-            oldUserIds.add(userMap.Old_UserId__c);
         }
 
-        if (objectName == 'VRNA__Policy__c' && !oldUserIds.isEmpty()) {
-            for (User user : [SELECT Id, Email, VRNA__Agency__c, VRNA__Branch__c FROM User WHERE Id IN :oldUserIds]) {
+        if (objectName == 'VRNA__Policy__c' && !userIdMap.KeySet().isEmpty()) {
+            for (User user : [SELECT Id, Email, VRNA__Agency__c, VRNA__Branch__c FROM User WHERE Id IN :userIdMap.KeySet()]) {
                 userFieldsMap.put(user.Id, user);
             }
         }
@@ -33,15 +31,11 @@ public class RI_UpdateOwnerBasedOnLegacyIds implements Database.Batchable<SObjec
         for (SObject obj : scope) {
             Id legacyOwnerId = (Id)obj.get('Legacy_OwnerId__c');
             
-            if (legacyOwnerId != null) {
+            if (legacyOwnerId != null && userIdMap.get(legacyOwnerId) != null) {
                 String newUserId = userIdMap.get(legacyOwnerId);
-                
-                if (newUserId != null) {
-                    obj.put('OwnerId', newUserId);
-
+                obj.put('OwnerId', userIdMap.get(legacyOwnerId));
                     if (objectName == 'VRNA__Policy__c') {
                         User userFields = userFieldsMap.get(newUserId);
-                        
                         if (userFields != null) {
                             obj.put('VRNA__Agency__c', userFields.VRNA__Agency__c);
                             obj.put('VRNA__Branch__c', userFields.VRNA__Branch__c);
@@ -51,7 +45,6 @@ public class RI_UpdateOwnerBasedOnLegacyIds implements Database.Batchable<SObjec
                     recordsToUpdate.add(obj);
                 }
             }
-        }
 
         if (!recordsToUpdate.isEmpty()) {
             update recordsToUpdate;
