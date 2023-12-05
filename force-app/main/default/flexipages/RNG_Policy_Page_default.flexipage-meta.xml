@@ -35,18 +35,6 @@
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>FeedItem.ContentNote</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Global.VRNA__NewTask</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Global.VRNA__NewEvent</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>VRNA__Policy__c.Submit_This_Policy</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2</booleanFilter>
@@ -61,6 +49,18 @@
                                     <rightValue>Submitted</rightValue>
                                 </criteria>
                             </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>FeedItem.ContentNote</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewTask</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewEvent</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Policy_Submission_Request</value>
