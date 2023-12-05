@@ -35,18 +35,6 @@
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>FeedItem.ContentNote</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Global.VRNA__NewTask</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Global.VRNA__NewEvent</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>VRNA__Policy__c.Submit_This_Policy</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2</booleanFilter>
@@ -61,6 +49,18 @@
                                     <rightValue>Submitted</rightValue>
                                 </criteria>
                             </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>FeedItem.ContentNote</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewTask</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Global.VRNA__NewEvent</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Policy_Submission_Request</value>
@@ -132,6 +132,26 @@
             <componentInstance>
                 <componentName>VRNA:CommercialPropertyCoverage</componentName>
                 <identifier>VRNA_CommercialPropertyCoverage</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>CL</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>VRNA:Coverages</componentName>
+                <identifier>VRNA_Coverages</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>PL</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>Facet-0cb89eb4-8f24-433e-bbc4-3dd3a097bab8</name>
@@ -1297,6 +1317,13 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer5</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Approval_Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Draft</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
