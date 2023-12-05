@@ -113,7 +113,8 @@ public class RI_TestUtility {
         am.Agency_Member_Role__c = 'Producer';
         return am;
     }
-    
+
+    @TestVisible
 	static User createUser(String firstName, String lastName, Id profileId, boolean mock){
         if(mock){
             return createUser(firstName,lastName,profileId);
