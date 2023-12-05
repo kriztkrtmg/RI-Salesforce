@@ -1189,6 +1189,10 @@
             <fullName>Yacht</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Motorcycle</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__UpsellOpportunity__c</picklist>
