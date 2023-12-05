@@ -9,12 +9,12 @@ private class RI_PartnerStageScheduler_TEST{
 
         insert new List<Partner__c>{ partner1, partner2, partner3 };
 
-        Account account1 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test1');
-        Account account2 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test2');
-        Account account3 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test3');
-        Account account4 = new Account(Partner__c = partner1.Id, VRNA__Last_Name__c = 'Test4');
-        Account account5 = new Account(Partner__c = partner2.Id, VRNA__Last_Name__c = 'Test5');
-        Account account6 = new Account(Partner__c = partner2.Id, VRNA__Last_Name__c = 'Test6');
+        Account account1 = RI_TestUtility.createAccountWithPartner('Test1', partner1.Id);
+        Account account2 = RI_TestUtility.createAccountWithPartner('Test2', partner1.Id);
+        Account account3 = RI_TestUtility.createAccountWithPartner('Test3', partner1.Id);
+        Account account4 = RI_TestUtility.createAccountWithPartner('Test4', partner1.Id);
+        Account account5 = RI_TestUtility.createAccountWithPartner('Test5', partner2.Id);
+        Account account6 = RI_TestUtility.createAccountWithPartner('Test6', partner2.Id);
 
         insert new List<Account>{ account1, account2, account3, account4, account5, account6 };
 

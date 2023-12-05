@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
 public class RI_TestUtility {
     
@@ -58,7 +58,25 @@ public class RI_TestUtility {
         insert adminUser;
         return adminUser;
     }
-
+	
+    @TestVisible
+    static UserMap__c createUserMap(){
+        UserMap__c usrMap = new UserMap__c();
+        //usr_map.Id = getFakeId(User.SObjectType);
+        //usrMap.New_UserId__c = '005Hn00000IFXBMIA5';
+        usrMap.New_Name__c = 'Test Updated User';
+        usrMap.Email__c = 'testupdateduser@renegadetest.com';
+        usrMap.New_Username__c = 'Test Updated User';
+        usrMap.New_IsActive__c = true;
+        //usrMap.Old_UserId__c = '0053t00000AbkZJAAZ';
+        usrMap.Old_Name__c = 'Test User';
+        usrMap.Old_Username__c = 'testupdateduser@renegadetest.com';
+        usrMap.Old_IsActive__c = true;
+        usrMap.Old_Environment__c = 'SF_PROD';
+        usrMap.New_Environment__c = 'VERUNA_QA';
+     return usrMap;
+    }
+    
     @TestVisible
 	static User createUser(String firstName, String lastName, Id profileId){
 		User u = new User();
@@ -96,6 +114,26 @@ public class RI_TestUtility {
         return am;
     }
 
+    @TestVisible
+	static User createUser(String firstName, String lastName, Id profileId, boolean mock){
+        if(mock){
+            return createUser(firstName,lastName,profileId);
+        }else{
+            User u = new User();
+            u.FirstName = firstName;
+            u.LastName = lastName;
+            u.email = EMAIL_VALUE+counter;
+            u.Username = EMAIL_VALUE+counter;
+            u.Alias = u.Username.substring(0,8);
+            u.TimeZoneSidKey = 'America/New_York';
+            u.LocaleSidKey = 'en_US';
+            u.EmailEncodingKey = 'UTF-8';
+            u.ProfileId = profileId; //Sys Admin
+            u.LanguageLocaleKey = 'en_US';
+            return u;
+        }
+	}
+
 	@TestVisible
     static Account createAccount(String name){
        Account acc = new Account();
@@ -103,11 +141,25 @@ public class RI_TestUtility {
        acc.VRNA__First_Name__c = 'First Name';
        acc.VRNA__Last_Name__c = 'Last Name';
        acc.Name = name;
-       acc.VRNA__Email__c = EMAIL_VALUE;
-       acc.Phone = PHONE_VALUE;
+       acc.VRNA__Email__c = EMAIL_VALUE+counter;
+       acc.Phone = PHONE_VALUE.replaceFirst('9',counter.format());
        acc.Creation_Source__c = 'Manual';
        return acc;
    }
+
+   @TestVisible
+   static Account createAccountWithPartner(String name,Id partnerId){
+      Account acc = new Account();
+      acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+      acc.VRNA__First_Name__c = 'First Name';
+      acc.VRNA__Last_Name__c = 'Last Name';
+      acc.Name = name;
+      acc.Partner__c = partnerId;
+      acc.VRNA__Email__c = name + EMAIL_VALUE;
+      acc.Phone = PHONE_VALUE;
+      acc.Creation_Source__c = 'Manual';
+      return acc;
+  }
 
    @TestVisible
    static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
@@ -123,6 +175,22 @@ public class RI_TestUtility {
        policy.VRNA__Expiration_Date__c = System.today();
        policy.VRNA__Target_Premium__c = 1200; 
        policy.VRNA__Annualized_Premium__c = 1200; 
+       policy.VRNA__Policy_Type__c = 'Homeowners';
+       return policy;
+   }
+
+   @TestVisible
+   static VRNA__Policy__c createPolicyWithRecordType(Id accountId, Id recordTypeId, Date effectiveDate, Date expirationDate){
+       VRNA__Policy__c policy = new VRNA__Policy__c();
+       policy.VRNA__Account__c = accountId;
+       policy.RecordTypeId = recordTypeId;
+       policy.VRNA__Status__c = 'New';
+       policy.VRNA__Effective_Date__c = effectiveDate;
+       policy.VRNA__Expiration_Date__c = expirationDate;
+       policy.VRNA__Agency__c = 'ABC Agency';
+       policy.VRNA__Branch__c = 'ABC Agency';
+       policy.VRNA__Target_Premium__c = 1200;
+       policy.VRNA__Annualized_Premium__c = 1200;
        policy.VRNA__Policy_Type__c = 'Homeowners';
        return policy;
    }

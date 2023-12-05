@@ -1024,6 +1024,10 @@
     <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Dwelling Fire</fullName>
             <default>false</default>
         </values>
@@ -1072,7 +1076,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pet</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Recreational Vehicles</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renters</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1081,6 +1093,10 @@
         </values>
         <values>
             <fullName>Watercraft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wind Policies</fullName>
             <default>false</default>
         </values>
     </picklistValues>
