@@ -1028,6 +1028,10 @@
     <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
+            <fullName>Condominium</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Dwelling Fire</fullName>
             <default>false</default>
         </values>
@@ -1040,6 +1044,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Golf Cart</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Homeowners</fullName>
             <default>false</default>
         </values>
@@ -1049,6 +1061,10 @@
         </values>
         <values>
             <fullName>Motorcycle</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1073,6 +1089,10 @@
         </values>
         <values>
             <fullName>Personal Umbrella</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
         <values>

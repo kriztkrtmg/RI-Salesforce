@@ -155,11 +155,27 @@
     <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
         <values>
+            <fullName>Advance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Advance and Transactions</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Annual</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>Installments</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Monthly</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Financed</fullName>
             <default>false</default>
         </values>
         <values>
@@ -168,6 +184,10 @@
         </values>
         <values>
             <fullName>Semi-Annual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Transaction</fullName>
             <default>false</default>
         </values>
     </picklistValues>
