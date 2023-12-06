@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <assignments>
+        <description>This will assign Complete Status to the Task.</description>
+        <name>Assign_Complete_Status_to_Task</name>
+        <label>Assign Complete Status to Task</label>
+        <locationX>371</locationX>
+        <locationY>441</locationY>
+        <assignmentItems>
+            <assignToReference>taskRecord.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Complete_the_Task</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will assign Complete value to Task record.</description>
+        <name>Assign_Complete_to_Task</name>
+        <label>Assign Complete to Task</label>
+        <locationX>367</locationX>
+        <locationY>711</locationY>
+        <assignmentItems>
+            <assignToReference>taskToComplete.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskToComplete.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Complete_Task</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will construct Task record.</description>
+        <name>Construct_Task_record</name>
+        <label>Construct Task record</label>
+        <locationX>628</locationX>
+        <locationY>624</locationY>
+        <assignmentItems>
+            <assignToReference>taskRecord.WhatId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.Subject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Rewrite Policy</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy_record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.ActivityDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>dueDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.Type</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskRecord.RI_Task_Code__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>am_cancellation_task</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_Task_record</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>This will check the value of Payment Received field in Task.</description>
+        <name>Payment_Received_Check</name>
+        <label>Payment Received Check</label>
+        <locationX>500</locationX>
+        <locationY>389</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Payment_Received_Yes</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Payment_Received__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Policy_Reinstated__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Complete_Status_to_Task</targetReference>
+            </connector>
+            <label>Payment Received Yes</label>
+        </rules>
+        <rules>
+            <name>Payment_Received_No</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Payment_Received__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>No</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Policy_Reinstated__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>No</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Policy_Change_record</targetReference>
+            </connector>
+            <label>Payment Received No</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to either create a new Rewrite Task or Close the existing Task.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>This field is used to add Due Date.</description>
+        <name>dueDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + 7</expression>
+    </formulas>
+    <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Payment Received Changed</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>This will create Task record for Account Manager.</description>
+        <name>Create_Task_record</name>
+        <label>Create Task record</label>
+        <locationX>492</locationX>
+        <locationY>686</locationY>
+        <connector>
+            <targetReference>Assign_Complete_to_Task</targetReference>
+        </connector>
+        <inputReference>taskRecord</inputReference>
+    </recordCreates>
+    <recordLookups>
+        <description>This will query for Policy Change record.</description>
+        <name>Get_Policy_Change_record</name>
+        <label>Get Policy Change record</label>
+        <locationX>703</locationX>
+        <locationY>393</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Policy_record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Policy__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This will query for Policy record.</description>
+        <name>Get_Policy_record</name>
+        <label>Get Policy record</label>
+        <locationX>704</locationX>
+        <locationY>527</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Construct_Task_record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_Change_record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Account_Manager__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>This will complete the Task.</description>
+        <name>Complete_the_Task</name>
+        <label>Complete the Task</label>
+        <locationX>245</locationX>
+        <locationY>523</locationY>
+        <inputReference>taskRecord</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>This will Complete the initially assigned Task to CSR.</description>
+        <name>Update_Complete_Task</name>
+        <label>Update Complete Task</label>
+        <locationX>223</locationX>
+        <locationY>734</locationY>
+        <inputReference>taskToComplete</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>410</locationX>
+        <locationY>48</locationY>
+        <connector>
+            <targetReference>Payment_Received_Check</targetReference>
+        </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Payment_Received__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Policy_Reinstated__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>This variable is used to store the Task record.</description>
+        <name>taskRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <description>This variable is used to Complete the Task that was initially assigned to CSR.</description>
+        <name>taskToComplete</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+</Flow>

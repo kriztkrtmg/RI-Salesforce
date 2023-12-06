@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RI_Task_Code__c</fullName>
+    <description>This field is used to store the Task code of the Task being created. It is used for internal purpose.</description>
+    <externalId>false</externalId>
+    <label>RI Task Code</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>csr_cancellation_task</fullName>
+                <default>false</default>
+                <label>CSR Cancellation Task</label>
+            </value>
+            <value>
+                <fullName>am_cancellation_task</fullName>
+                <default>false</default>
+                <label>AM Cancellation Task</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
