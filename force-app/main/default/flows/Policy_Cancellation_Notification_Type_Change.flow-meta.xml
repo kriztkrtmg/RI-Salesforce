@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <assignments>
+        <description>This will assign Status of the Task as In Progress</description>
+        <name>Assign_Status_as_In_Progress</name>
+        <label>Assign Status as In Progress</label>
+        <locationX>408</locationX>
+        <locationY>643</locationY>
+        <assignmentItems>
+            <assignToReference>taskToUpdate.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>In Progress</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskToUpdate.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_the_Task_record</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will assign Subject Payment Due Task</description>
+        <name>Assign_Subject_Payment_Due_Task</name>
+        <label>Assign Subject Payment Due Task</label>
+        <locationX>546</locationX>
+        <locationY>548</locationY>
+        <assignmentItems>
+            <assignToReference>taskSubject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Payment Due Task</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_CSR_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Construct_Task</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will assign subject Rewrite Policy.</description>
+        <name>Assign_Subject_Rewrite_Policy</name>
+        <label>Assign Subject Rewrite Policy</label>
+        <locationX>909</locationX>
+        <locationY>463</locationY>
+        <assignmentItems>
+            <assignToReference>taskSubject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Rewrite Policy</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy_Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Construct_Task</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will Assign Subject Save UW Cancellation.</description>
+        <name>Assign_Subject_Save_UW_Cancellation</name>
+        <label>Assign Subject Save UW Cancellation</label>
+        <locationX>736</locationX>
+        <locationY>519</locationY>
+        <assignmentItems>
+            <assignToReference>taskSubject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Save UW Cancellation</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy_Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Construct_Task</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>This will construct Task record.</description>
+        <name>Construct_Task</name>
+        <label>Construct Task</label>
+        <locationX>906</locationX>
+        <locationY>630</locationY>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.ActivityDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>dueDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.Subject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>taskSubject</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.WhatId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy_Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.RI_Task_Code__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>am_cancellation_task</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>taskForAccountManager.Type</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_Task</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>This will check for the Cancellation Notice Type</description>
+        <name>Check_Cancellation_Notice_Type</name>
+        <label>Check Cancellation Notice Type</label>
+        <locationX>706</locationX>
+        <locationY>312</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Pending_Underwriting_Cancellation</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Cancellation_Notice_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending Underwriting Cancellation</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Subject_Save_UW_Cancellation</targetReference>
+            </connector>
+            <label>Pending Underwriting Cancellation</label>
+        </rules>
+        <rules>
+            <name>Final_Cancellation_Notice</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Cancellation_Notice_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Final Cancellation Notice</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Subject_Rewrite_Policy</targetReference>
+            </connector>
+            <label>Final Cancellation Notice</label>
+        </rules>
+        <rules>
+            <name>Non_Payment_Cancellation</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Cancellation_Notice_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending Non-Payment Cancellation</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Subject_Payment_Due_Task</targetReference>
+            </connector>
+            <label>Non - Payment Cancellation</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This will check if the Policy Change record already has existing AM Cancellation Task.</description>
+        <name>Check_for_existing_AM_Cancellation_Task</name>
+        <label>Check for existing AM Cancellation Task</label>
+        <locationX>903</locationX>
+        <locationY>202</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Has_AM_Cancellation_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_AM_Cancellation_Task.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Policy_Change_Information</targetReference>
+            </connector>
+            <label>Has AM Cancellation Task</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to create additional Task when Cancellation Notification Type field in Task is changed.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>This variable is used to store the due date.</description>
+        <name>dueDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + 7</expression>
+    </formulas>
+    <interviewLabel>Policy - Cancellation Notification Type Change {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Cancellation Notification Type Change</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>This will create Task record.</description>
+        <name>Create_Task</name>
+        <label>Create Task</label>
+        <locationX>616</locationX>
+        <locationY>714</locationY>
+        <connector>
+            <targetReference>Assign_Status_as_In_Progress</targetReference>
+        </connector>
+        <inputReference>taskForAccountManager</inputReference>
+    </recordCreates>
+    <recordLookups>
+        <description>This will fetch the AM Cancellation Task.</description>
+        <name>Get_AM_Cancellation_Task</name>
+        <label>Get AM Cancellation Task</label>
+        <locationX>216</locationX>
+        <locationY>201</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_for_existing_AM_Cancellation_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>RI_Task_Code__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>am_cancellation_task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This will get CSR Queue.</description>
+        <name>Get_CSR_Queue</name>
+        <label>Get CSR Queue</label>
+        <locationX>549</locationX>
+        <locationY>383</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Cancellation_Notice_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CSR_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This will get policy change information from the Policy Change record.</description>
+        <name>Get_Policy_Change_Information</name>
+        <label>Get Policy Change Information</label>
+        <locationX>277</locationX>
+        <locationY>345</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Policy_Record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Policy__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This will query for the Policy record information</description>
+        <name>Get_Policy_Record</name>
+        <label>Get Policy Record</label>
+        <locationX>386</locationX>
+        <locationY>427</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_CSR_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_Change_Information.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Account_Manager__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>This will update the Task record.</description>
+        <name>Update_the_Task_record</name>
+        <label>Update the Task record</label>
+        <locationX>259</locationX>
+        <locationY>607</locationY>
+        <inputReference>taskToUpdate</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>410</locationX>
+        <locationY>49</locationY>
+        <connector>
+            <targetReference>Get_AM_Cancellation_Task</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Cancellation_Notice_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pending Underwriting Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Cancellation_Notice_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Final Cancellation Notice</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Cancellation_Notice_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pending Non-Payment Cancellation</stringValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>This variable is used to store the value of Account Manager.</description>
+        <name>accountManagerId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>This variable stores Task record to be assigned to Account Manager.</description>
+        <name>taskForAccountManager</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <description>This variable is used to store the value of Task subject.</description>
+        <name>taskSubject</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>This variable is used to store the Task record to update.</description>
+        <name>taskToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+</Flow>
