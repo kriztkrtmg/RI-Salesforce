@@ -123,7 +123,6 @@
             </quickActionLayoutItems>
         </quickActionLayoutColumns>
     </quickActionLayout>
-    <successMessage>PL Policy created successfully</successMessage>
     <targetObject>VRNA__Policy__c</targetObject>
     <targetParentField>VRNA__Account__c</targetParentField>
     <targetRecordType>VRNA__Policy__c.VRNA__Prospective_PL</targetRecordType>
