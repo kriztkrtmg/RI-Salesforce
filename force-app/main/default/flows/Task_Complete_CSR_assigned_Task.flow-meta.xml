@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <assignments>
+        <description>This will complete the CSR Cancellation Task.</description>
+        <name>Complete_The_CSR_Cancellation_Task</name>
+        <label>Complete The CSR Cancellation Task</label>
+        <locationX>299</locationX>
+        <locationY>524</locationY>
+        <assignmentItems>
+            <assignToReference>Get_CSR_Cancellation_Task.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Complete_Task_record</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>This will check for the Task code of the Task that is created.</description>
+        <name>Check_for_Task_Code</name>
+        <label>Check for Task Code</label>
+        <locationX>579</locationX>
+        <locationY>343</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>AM_Cancellation_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RI_Task_Code__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>am_cancellation_task</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_CSR_Cancellation_Task</targetReference>
+            </connector>
+            <label>AM Cancellation Task</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to Complete the Cancellation Task assigned to CSR when AM completes its Cancellation Task.</description>
+    <environments>Default</environments>
+    <interviewLabel>Task - Complete CSR assigned Task {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Complete CSR assigned Task</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>This will fetch the CSR Cancellation Task.</description>
+        <name>Get_CSR_Cancellation_Task</name>
+        <label>Get CSR Cancellation Task</label>
+        <locationX>346</locationX>
+        <locationY>383</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Complete_The_CSR_Cancellation_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RI_Task_Code__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>csr_cancellation_task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>This will Complete the CSR Task record.</description>
+        <name>Complete_Task_record</name>
+        <label>Complete Task record</label>
+        <locationX>475</locationX>
+        <locationY>561</locationY>
+        <inputReference>Get_CSR_Cancellation_Task</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>425</locationX>
+        <locationY>13</locationY>
+        <connector>
+            <targetReference>Check_for_Task_Code</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
