@@ -129,10 +129,6 @@
     <picklistValues>
         <picklist>VRNA__Agency__c</picklist>
         <values>
-            <fullName>ABC Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Platform</fullName>
             <default>false</default>
         </values>
@@ -188,10 +184,6 @@
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Branch__c</picklist>
-        <values>
-            <fullName>ABC Agency</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>Active Auto Insurance</fullName>
             <default>false</default>
