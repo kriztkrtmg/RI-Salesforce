@@ -34,6 +34,8 @@ pipelines:
             - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias $BITBUCKET_BRANCH
             # Deploy changes in Dev org
             - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -w 30
+            # Deploy post deployment in Dev org
+            - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "postPkg/main" -w 30
       
   custom:
     deploy-qa:
@@ -49,6 +51,8 @@ pipelines:
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
               # Deploy changes in QA org
               - sf start deploy project -o QA -d "force-app/main"
+              # Deploy post deployment in QA org
+              - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "postPkg/main" -w 30
     deploy-prod:
       - step:
           name: Deploy Prod
@@ -60,6 +64,8 @@ pipelines:
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
               # Deploy changes in Prod org
               - sf start deploy project -o DevHub -d "force-app/main"
+              # Deploy post deployment in Prod org
+              - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "postPkg/main" -w 30
     
     create-scratch-org:
       - variables:
