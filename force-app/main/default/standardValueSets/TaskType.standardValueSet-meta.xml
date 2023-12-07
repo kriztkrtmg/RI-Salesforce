@@ -137,6 +137,11 @@
         <label>Inspection Report</label>
     </standardValue>
     <standardValue>
+        <fullName>Inspection Request</fullName>
+        <default>false</default>
+        <label>Inspection Request</label>
+    </standardValue>
+    <standardValue>
         <fullName>Life Insurance Annual Statement</fullName>
         <default>false</default>
         <label>Life Insurance Annual Statement</label>
@@ -170,6 +175,11 @@
         <fullName>Non-renewal</fullName>
         <default>false</default>
         <label>Non-renewal</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Payment Status Task</fullName>
+        <default>false</default>
+        <label>Payment Status Task</label>
     </standardValue>
     <standardValue>
         <fullName>Premium Finance</fullName>
