@@ -225,6 +225,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Inspection Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Life Insurance Annual Statement</fullName>
             <default>false</default>
         </values>
@@ -250,6 +254,10 @@
         </values>
         <values>
             <fullName>Non-renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Status Task</fullName>
             <default>false</default>
         </values>
         <values>

@@ -1482,10 +1482,6 @@
             <fullName>Renewal</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Rewritten</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Sub_Coverage__c</picklist>
