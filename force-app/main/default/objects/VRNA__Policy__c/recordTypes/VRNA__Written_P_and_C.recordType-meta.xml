@@ -121,17 +121,9 @@
             <fullName>Rewrite</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Undefined</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Agency__c</picklist>
-        <values>
-            <fullName>ABC Agency</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>Platform</fullName>
             <default>false</default>
@@ -188,10 +180,6 @@
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Branch__c</picklist>
-        <values>
-            <fullName>ABC Agency</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>Active Auto Insurance</fullName>
             <default>false</default>
@@ -411,10 +399,6 @@
         </values>
         <values>
             <fullName>Rewrite</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Undefined</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1496,10 +1480,6 @@
         </values>
         <values>
             <fullName>Renewal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rewritten</fullName>
             <default>false</default>
         </values>
     </picklistValues>

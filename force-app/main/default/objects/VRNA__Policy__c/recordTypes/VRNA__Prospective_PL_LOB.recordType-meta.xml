@@ -113,17 +113,6 @@
             <fullName>Rewrite</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Undefined</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Agency__c</picklist>
-        <values>
-            <fullName>ABC Agency</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -175,13 +164,6 @@
         </values>
         <values>
             <fullName>Direct</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>VRNA__Branch__c</picklist>
-        <values>
-            <fullName>ABC Agency</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -335,10 +317,6 @@
         </values>
         <values>
             <fullName>Rewrite</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Undefined</fullName>
             <default>false</default>
         </values>
     </picklistValues>

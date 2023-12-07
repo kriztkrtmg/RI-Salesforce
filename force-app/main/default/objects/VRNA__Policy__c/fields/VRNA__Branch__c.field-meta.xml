@@ -13,11 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>ABC Agency</fullName>
-                <default>true</default>
-                <label>ABC Agency</label>
-            </value>
-            <value>
                 <fullName>Renegade</fullName>
                 <default>false</default>
                 <label>Renegade</label>
@@ -103,10 +98,6 @@
                 <label>Savannah</label>
             </value>
         </valueSetDefinition>
-        <valueSettings>
-            <controllingFieldValue>ABC Agency</controllingFieldValue>
-            <valueName>ABC Agency</valueName>
-        </valueSettings>
         <valueSettings>
             <controllingFieldValue>Platform</controllingFieldValue>
             <valueName>Platform</valueName>
