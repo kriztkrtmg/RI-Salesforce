@@ -72,11 +72,6 @@
                 <label>Non-Renewed</label>
             </value>
             <value>
-                <fullName>Rewritten</fullName>
-                <default>false</default>
-                <label>Rewritten</label>
-            </value>
-            <value>
                 <fullName>Expired</fullName>
                 <default>false</default>
                 <label>Expired</label>
