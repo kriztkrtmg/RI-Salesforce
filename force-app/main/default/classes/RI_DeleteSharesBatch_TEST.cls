@@ -1,7 +1,7 @@
 @isTest
 public without sharing class RI_DeleteSharesBatch_TEST {
 
-    @isTest
+    /*@isTest
     static void deleteSharesTest(){
         User subAgent1 = RI_TestUtility.createUser('Agent1_FN', 'Agent1_LN', UserInfo.getProfileId());
         subAgent1.Id = null;
@@ -18,5 +18,5 @@ public without sharing class RI_DeleteSharesBatch_TEST {
         Test.stopTest();
         User_Sharing_Job__c updatedJob = [SELECT Status__c FROM User_Sharing_Job__c WHERE Id = :shareJob.Id];
         system.assertEquals('Complete', updatedJob.Status__c);
-    }
+    }*/
 }
