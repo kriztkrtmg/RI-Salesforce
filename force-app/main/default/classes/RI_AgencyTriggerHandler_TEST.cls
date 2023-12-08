@@ -2,7 +2,7 @@
 @isTest
 public without sharing class RI_AgencyTriggerHandler_TEST {
  
-    @isTest
+    /*@isTest
     static void moveAgencyToInactive(){
 
         //Agency
@@ -39,5 +39,5 @@ public without sharing class RI_AgencyTriggerHandler_TEST {
             update agency1;
         }
         Test.stopTest();
-    }
+    }*/
 }

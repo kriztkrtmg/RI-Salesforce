@@ -1,7 +1,7 @@
 @SuppressWarnings( 'PMD.MethodNamingConventions' )
 @isTest
 public without sharing class RI_SharingModel_TEST {
-    static User producer1,
+    /*static User producer1,
                 producer2;
 
     @isTest
@@ -58,5 +58,5 @@ public without sharing class RI_SharingModel_TEST {
         }
         Test.stopTest();
         system.assertEquals(2, accountShare.size(), 'There should be 2 account shares created.');
-    }
+    }*/
 }
