@@ -8,7 +8,7 @@
     <subject>Policy #{!VRNA__Policy__c.VRNA__Policy_Number__c} has been REJECTED</subject>
     <textOnly>Hello,
 
-We are pleased to inform you that the following Policy has been REJECTED. Please review the related Policy details below:
+We inform you that the following Policy has been REJECTED. Please review the related Policy details below:
 
 Account: {!VRNA__Policy__c.VRNA__Account__c}
 

@@ -1,5 +1,5 @@
 <p>Hello,</p>
-    <p>We are pleased to inform you that the following Policy has been <strong>REJECTED</strong>. Please review the related Policy details below:</p>
+    <p>We inform you that the following Policy has been <strong>REJECTED</strong>. Please review the related Policy details below:</p>
     <p><strong>Account:</strong> {!VRNA__Policy__c.VRNA__Account__c}</p>
     <p><strong>Policy #:</strong> {!VRNA__Policy__c.VRNA__Policy_Number__c}</p>
     <p><strong>Producer:</strong> {!VRNA__Policy__c.VRNA__Primary_Producer__c}</p>
