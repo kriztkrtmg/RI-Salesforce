@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity,PMD.EmptyStatementBlock' )
 /**
  * @author : Sudin Joshi
  * @date : 2023/12/11

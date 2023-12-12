@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.MethodNamingConventions,PMD.NcssMethodCount,PMD.OneDeclarationPerLine' )
 @isTest
 public class RI_AgencyMembersSharing_PF_Batch_TEST {
     
