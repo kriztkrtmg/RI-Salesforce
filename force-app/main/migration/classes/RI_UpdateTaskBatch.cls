@@ -54,33 +54,38 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
         }
 
         for (Partner__c partner : [SELECT Id, Legacy_PartnerId__c FROM Partner__c WHERE Legacy_PartnerId__c IN :legacyPartnerIdsInScope]) {
+            if(partner.Legacy_PartnerId__c != null){
             partnerMap.put(partner.Legacy_PartnerId__c, partner.Id);
+            }
 		}
 
         List<Id> taskWhoIds = new List<Id>();
         for (Task task : scope) {
-            taskWhoIds.add(task.Legacy_WhoId__c);
+            if (task.Legacy_WhoId__c != null){
+            	taskWhoIds.add(task.Legacy_WhoId__c);
+            }
         }
 
         List<Contact> contacts = [SELECT Id, Legacy_ContactId__c FROM Contact WHERE Legacy_ContactId__c IN :taskWhoIds];
         Map<Id, Id> contactMap = new Map<Id, Id>();
         for(Contact contact : contacts){
+            if (contact.Legacy_ContactId__c != null){
             contactMap.put(contact.Legacy_ContactId__c, contact.Id);
+            }
         }
 
         for (Task task : scope) {
             // Update WhoId based on Contact.Legacy_ContactId__c
             if (task.Legacy_WhoId__c != null) {
                 Id contactId = contactMap.get(task.Legacy_WhoId__c);
-                if (contactId != null && !uniqueTaskIds.contains(task.Id)) {
+                if (contactId != null) {
                     task.WhoId = contactId;
                     tasksToUpdate.add(task);
-                    uniqueTaskIds.add(task.Id);
                 }
             }
 
             // Update WhatId based on different objects
-            if (task.Legacy_WhatId__c != null && task.WhatId == null && !uniqueTaskIds.contains(task.Id)) {
+            if (task.Legacy_WhatId__c != null && task.WhatId == null) {
                 String legacyWhatIdPrefix = task.Legacy_WhatId__c.substring(0, 3); // Extract first 3 characters
 
                 switch on legacyWhatIdPrefix {
@@ -89,7 +94,6 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
                         if (accountMap.containsKey(task.Legacy_WhatId__c)) {
                             task.WhatId = accountMap.get(task.Legacy_WhatId__c);
                             tasksToUpdate.add(task);
-                            uniqueTaskIds.add(task.Id);
                         }
                     }
                     when '006', 'a0H' {
@@ -97,7 +101,6 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
                         if (policyMap.containsKey(task.Legacy_WhatId__c)) {
                             task.WhatId = policyMap.get(task.Legacy_WhatId__c);
                             tasksToUpdate.add(task);
-                            uniqueTaskIds.add(task.Id);
                         }
                     }
                     when 'a1f' {
@@ -105,7 +108,6 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
                         if (partnerMap.containsKey(task.Legacy_WhatId__c)) {
                             task.WhatId = partnerMap.get(task.Legacy_WhatId__c);
                             tasksToUpdate.add(task);
-                            uniqueTaskIds.add(task.Id);
                         }
                     }
                     when else {
@@ -114,8 +116,10 @@ global class RI_UpdateTaskBatch implements Database.Batchable<sObject>, Database
                 }
             }
         }
-
-        // Perform bulk update
+		
+        Set<Task> uniqueTasksSet = new Set<Task>(tasksToUpdate);
+		tasksToUpdate = new List<Task>(uniqueTasksSet);
+        
         if (!tasksToUpdate.isEmpty()) {
             update tasksToUpdate;
         }
