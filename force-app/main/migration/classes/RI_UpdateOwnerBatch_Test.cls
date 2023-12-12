@@ -66,8 +66,8 @@ public class RI_UpdateOwnerBatch_Test {
                             IsActive = false,
                             Username = 'testuser' + timestamp + objectName + '@example.com',
                             Email = 'testuser' + timestamp + '@example.com',
-                            VRNA__Agency__c = 'ABC Agency',
-                            VRNA__Branch__c = 'ABC Agency'
+                            VRNA__Agency__c = 'Platform',
+                            VRNA__Branch__c = 'Platform'
                         );
                         insert newUser;
                     } catch (Exception e) {
