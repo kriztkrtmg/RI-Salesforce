@@ -12,28 +12,46 @@ public class RI_AgencyMembersSharing_PF_Batch_TEST {
         Id profileAdminId = [SELECT Id FROM Profile WHERE Name = 'System Administrator'].Id;
         List<User> userList = new List<User>();
         
-        User userA = RI_TestUtility.createUser('User', 'A', profileId);
+        User userA = RI_TestUtility.createUser('User', 'UserA', profileId);
+        userA.Username = userA.Username + 'a';
+        userA.Email = userA.Email + 'a';
         userA.Id = null;
-        User userB = RI_TestUtility.createUser('User', 'B', profileId);
+        User userB = RI_TestUtility.createUser('User', 'UserB', profileId);
+        userB.Username = userB.Username + 'b';
+        userB.Email = userB.Email + 'b';
         userB.Id = null;
-        User userC = RI_TestUtility.createUser('User', 'C', profileId);
+        User userC = RI_TestUtility.createUser('User', 'UserC', profileId);
+        userC.Username = userC.Username + 'c';
+        userC.Email = userC.Email + 'c';
         userC.Id = null;
         
-        User userD = RI_TestUtility.createUser('User', 'D', profileId);
+        User userD = RI_TestUtility.createUser('User', 'UserD', profileId);
+        userD.Username = userD.Username + 'd';
+        userD.Email = userD.Email + 'd';
         userD.Id = null;
-        User userE = RI_TestUtility.createUser('User', 'E', profileId);
+        User userE = RI_TestUtility.createUser('User', 'UserE', profileId);
+        userE.Username = userE.Username + 'e';
+        userE.Email = userE.Email + 'e';
         userE.Id = null;
-        User userF = RI_TestUtility.createUser('User', 'F', profileId);
+        User userF = RI_TestUtility.createUser('User', 'UserF', profileId);
+        userF.Username = userF.Username + 'f';
+        userF.Email = userF.Email + 'f';
         userF.Id = null;
         
         //region- producer user
-        User userG = RI_TestUtility.createUser('User', 'G', profileId);
+        User userG = RI_TestUtility.createUser('User', 'UserG', profileId);
+        userG.Username = userG.Username + 'g';
+        userG.Email = userG.Email + 'g';
         userG.Id = null;
-        User userH = RI_TestUtility.createUser('User', 'H', profileId);
+        User userH = RI_TestUtility.createUser('User', 'UserH', profileId);
+        userH.Username = userH.Username + 'h';
+        userH.Email = userH.Email + 'h';
         userH.Id = null;
         //endregion-producer user
         
-        user userAdmin = RI_TestUtility.createUser('Admin', 'User', profileAdminId);
+        user userAdmin = RI_TestUtility.createUser('Admin', 'UserUser', profileAdminId);
+        userAdmin.Username = userAdmin.Username + 'admin';
+        userAdmin.Email = userAdmin.Email + 'admin';
         userAdmin.Id = null;
         
         userList.add(userA);
@@ -49,13 +67,22 @@ public class RI_AgencyMembersSharing_PF_Batch_TEST {
         insert userList;
         
         PermissionSet produerPermissionSet = [SELECT Id FROM PermissionSet WHERE Name =: 'RNG_Producer_Permission_Set'];
+
+        List<PermissionSetAssignment> existingPsAssignment = [SELECT Id, AssigneeId, PermissionSetId FROM PermissionSetAssignment WHERE AssigneeId IN : userList AND PermissionSetId =: produerPermissionSet.Id];
         
+        Set<Id> userIds = new Set<Id>();
+        for(PermissionSetAssignment psAssign : existingPsAssignment){
+            userIds.add(psAssign.AssigneeId);
+        }
+
         List<PermissionSetAssignment> permissionSetAssignmentList = new List<PermissionSetAssignment>(); 
         for(User user : userList){
-            permissionSetAssignmentList.add(new PermissionSetAssignment(
-            	PermissionSetId = produerPermissionSet.Id,
-                AssigneeId = user.Id
-            ));
+            if(!userIds.contains(user.Id)){
+                permissionSetAssignmentList.add(new PermissionSetAssignment(
+                    PermissionSetId = produerPermissionSet.Id,
+                    AssigneeId = user.Id
+                ));
+            }
         }
         
         insert permissionSetAssignmentList;
@@ -441,7 +468,8 @@ public class RI_AgencyMembersSharing_PF_Batch_TEST {
             
         }
         
-        
+        List<PermissionSetAssignment> psAssignment = [SELECT Id FROM PermissionSetAssignment WHERE Id IN : permissionSetAssignmentList];
+        delete psAssignment;
     }
 
 }
