@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 /**
  * Handler class for Inbound Lead Form
  */

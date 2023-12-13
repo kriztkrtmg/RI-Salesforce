@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 /**
  * Handler class for Policy object
  */

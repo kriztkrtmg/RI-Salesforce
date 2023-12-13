@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 /**
  * Handler class for Account object
  */ 
