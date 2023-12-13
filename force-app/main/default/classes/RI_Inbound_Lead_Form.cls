@@ -1,3 +1,6 @@
+/**
+ * Handler class for Inbound Lead Form
+ */
 public with sharing class RI_Inbound_Lead_Form {
 
     private List<Inbound_Lead_Form__c> inboundLeadFormList;
@@ -12,6 +15,7 @@ public with sharing class RI_Inbound_Lead_Form {
         if(Trigger.isAfter){
             if(Trigger.isInsert){
                 createInboundLeadForm();
+                shareIblfWithAgencyMembers();
             }
             else if(Trigger.isUpdate){
                 updateInboundLeadForm();
@@ -135,6 +139,76 @@ public with sharing class RI_Inbound_Lead_Form {
         // Pass this into a queueable with the list of wrappers to send
         if (!Test.isRunningTest()) {
             System.enqueueJob(new RI_InboundLeadFormPutQueueable(formPutRequestsByIds));
+        }
+    }
+    
+    /**
+     * Method to share IBLF records with Agency Members
+     * when the IBLF record is inserted
+     */
+    private void shareIblfWithAgencyMembers(){
+        
+        Map<Id, Id> iblfOwnerIblfIdMap = new Map<Id, Id>();
+        Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
+        
+        List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
+        
+        for(Inbound_Lead_Form__c iblf : inboundLeadFormList){
+            iblfOwnerIblfIdMap.put(iblf.OwnerId, iblf.Id);
+        }
+        
+        List<Agency_Member__c> agencyMemberList = [SELECT Id, 
+                                                   User__c,
+                                                   Agency__c,
+                                                   Agency__r.Agency_Status__c,
+                                                   Agency__r.Agency_Type__c
+                                                   FROM Agency_Member__c WHERE User__c IN : iblfOwnerIblfIdMap.keySet()];
+        
+        if(agencyMemberList.size() > 0){
+            for(Agency_Member__c agencyMember : agencyMemberList){
+                if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL){
+                       //Assuming that a same user cannot belong to two different Agencies
+                       agencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                }
+            }
+            
+            Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+                SELECT Id, (
+                    SELECT Id, User__c FROM Agency_Members__r
+                )
+                FROM Agency__c
+                WHERE Id IN : agencyMemberAgencyMap.values()
+            ]);
+            
+            for(Inbound_Lead_Form__c iblf : inboundLeadFormList){
+                Id iblfId = iblf.Id;
+                Id agencyId = agencyMemberAgencyMap.get(iblf.OwnerId);
+                
+                if(agencyMap.containsKey(agencyId)){
+                    List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
+                    for(Agency_Member__c agencyMember : siblingAgencyMembers){
+                        if(iblf.OwnerId != agencyMember.User__c){
+                            iblfShareList.add(new Inbound_Lead_Form__Share(
+                                ParentId = iblf.Id,
+                                AccessLevel = 'Edit',
+                                RowCause = 'Manual',
+                                UserOrGroupId = agencyMember.User__c
+                            ));
+                        }
+                    }
+                }
+            }
+            
+            if(iblfShareList.size() > 0){
+                new RI_WO_IBLF().insertIblfShareObjects(iblfShareList);
+            }
+        }
+    }
+    
+    private without sharing class RI_WO_IBLF{
+        private void insertIblfShareObjects(List<Inbound_Lead_Form__Share> iblfShareList){
+            List<Database.SaveResult> result = Database.insert(iblfShareList, false);
         }
     }
 }

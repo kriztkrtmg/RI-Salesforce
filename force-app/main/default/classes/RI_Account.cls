@@ -1,3 +1,6 @@
+/**
+ * Handler class for Account object
+ */ 
 public with sharing class RI_Account {
 
     List<Account> newList;
@@ -13,6 +16,7 @@ public with sharing class RI_Account {
     public void execute(){
         if(Trigger.isAfter && Trigger.isInsert){
             populateCountyFieldInAccountOnInsert();
+            shareAccountWithAgencyMembers();
         }
         if(Trigger.isAfter && Trigger.isUpdate){
             populateCountyFieldInAccountOnAddressUpdate();
@@ -57,6 +61,77 @@ public with sharing class RI_Account {
         }
         if(accountIds.size() > 0){
         	RI_AddressVerificationService.processAddressVerifications('Account', accountIds);    
+        }
+    }
+    
+    /**
+     * Method to share Account records with Agency Members
+     * when the Account record is inserted
+     */
+    private void shareAccountWithAgencyMembers(){
+        
+        Map<Id, Id> accountOwnerAccountIdMap = new Map<Id, Id>();
+        Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
+        
+        List<AccountShare> accountShareList = new List<AccountShare>();
+        
+        for(Account account : newList){
+            accountOwnerAccountIdMap.put(account.OwnerId, account.Id);
+        }
+        
+        List<Agency_Member__c> agencyMemberList = [SELECT Id, 
+                                                   User__c,
+                                                   Agency__c,
+                                                   Agency__r.Agency_Status__c,
+                                                   Agency__r.Agency_Type__c
+                                                   FROM Agency_Member__c WHERE User__c IN : accountOwnerAccountIdMap.keySet()];
+        
+        if(agencyMemberList.size() > 0){
+            for(Agency_Member__c agencyMember : agencyMemberList){
+                if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL){
+                       //Assuming that a same user cannot belong to two different Agencies
+                       agencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                }
+            }
+            
+            Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+                SELECT Id, (
+                    SELECT Id, User__c FROM Agency_Members__r
+                )
+                FROM Agency__c
+                WHERE Id IN : agencyMemberAgencyMap.values()
+            ]);
+            
+            for(Account account : newList){
+                Id accountId = account.Id;
+                Id agencyId = agencyMemberAgencyMap.get(account.OwnerId);
+                
+                if(agencyMap.containsKey(agencyId)){
+                    List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
+                    for(Agency_Member__c agencyMember : siblingAgencyMembers){
+                        if(account.OwnerId != agencyMember.User__c){
+                            accountShareList.add(new AccountShare(
+                                AccountId = account.Id,
+                                AccountAccessLevel = 'Edit',
+                                OpportunityAccessLevel = 'Edit',
+                                RowCause = 'Manual',
+                                UserOrGroupId = agencyMember.User__c
+                            ));
+                        }
+                    }
+                }
+            }
+            
+            if(accountShareList.size() > 0){
+                new RI_WO_Account().insertAccountShareObjects(accountShareList);
+            }
+        }
+    }
+    
+    private without sharing class RI_WO_Account{
+        private void insertAccountShareObjects(List<AccountShare> accountShareList){
+            List<Database.SaveResult> result = Database.insert(accountShareList, false);
         }
     }
 }
