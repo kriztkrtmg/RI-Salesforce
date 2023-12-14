@@ -30,6 +30,16 @@
         <default>false</default>
         <label>Unsuccessful</label>
     </customValue>
+    <customValue>
+        <fullName>Rewrite Successful</fullName>
+        <default>false</default>
+        <label>Rewrite Successful</label>
+    </customValue>
+    <customValue>
+        <fullName>Rewrite Unsuccessful</fullName>
+        <default>false</default>
+        <label>Rewrite Unsuccessful</label>
+    </customValue>
     <description>These pick list are used with the outcome from the in-person visit.</description>
     <masterLabel>Outcome</masterLabel>
     <sorted>false</sorted>

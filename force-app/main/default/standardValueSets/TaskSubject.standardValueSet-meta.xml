@@ -31,4 +31,19 @@
         <default>false</default>
         <label>Other</label>
     </standardValue>
+    <standardValue>
+        <fullName>Renewal</fullName>
+        <default>false</default>
+        <label>Renewal</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Payment Due</fullName>
+        <default>false</default>
+        <label>Payment Due</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Non-Renewal</fullName>
+        <default>false</default>
+        <label>Non-Renewal</label>
+    </standardValue>
 </StandardValueSet>
