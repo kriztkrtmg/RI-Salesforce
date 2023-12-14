@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
 public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchable<SObject>{
 
     public Database.QueryLocator start(Database.BatchableContext bc){

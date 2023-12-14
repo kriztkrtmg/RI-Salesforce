@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.EmptyStatementBlock')
 public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Database.Batchable<SObject>{
 
     public Database.QueryLocator start(Database.BatchableContext bc){

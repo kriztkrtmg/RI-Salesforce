@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.MethodNamingConventions, PMD.NcssMethodCount, PMD.OneDeclarationPerLine')
 @isTest
 public class RI_IBLFAM_Sharing_Batch_TEST {
 
