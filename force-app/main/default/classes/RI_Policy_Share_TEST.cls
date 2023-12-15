@@ -38,6 +38,8 @@ public class RI_Policy_Share_TEST {
                 AssigneeId = user.Id
             ));
         }
+
+        insert permissionSetAssignmentList;
         
         System.runAs(userAdmin){
             Agency__c agencyA = new Agency__c(
@@ -94,6 +96,9 @@ public class RI_Policy_Share_TEST {
             Database.SaveResult result = Database.update(policy, false);
             System.assertEquals(true, result.isSuccess(), 'The update operation should be successful.');
         }
+
+        List<PermissionSetAssignment> psAssignment = [SELECT Id FROM PermissionSetAssignment WHERE Id IN : permissionSetAssignmentList];
+        delete psAssignment;
     }
     
     /**
@@ -129,6 +134,8 @@ public class RI_Policy_Share_TEST {
                 AssigneeId = user.Id
             ));
         }
+
+        insert permissionSetAssignmentList;
         
         System.runAs(userAdmin){
             Agency__c agencyA = new Agency__c(
@@ -169,5 +176,64 @@ public class RI_Policy_Share_TEST {
             Database.SaveResult result = Database.update(policy, false);
             System.assertEquals(true, result.isSuccess(), 'The update operation should be successful.');
         }
+
+        List<PermissionSetAssignment> psAssignment = [SELECT Id FROM PermissionSetAssignment WHERE Id IN : permissionSetAssignmentList];
+        delete psAssignment;
+    }
+    
+    /**
+     * Given: Account record owned by User A
+     * When: Policy record is inserted by User B
+     * Then: Share the policy record to User A
+     */
+    @isTest
+    public static void givenAccountRecordOwnedByUserA_WhenPolicyInsertedByUserB_ThenSharePolicyWithAccountOwner(){
+        Id profileId = [SELECT Id FROM Profile WHERE Name = 'Standard Platform User'].Id;
+        Id profileAdminId = [SELECT Id FROM Profile WHERE Name = 'System Administrator'].Id;
+        List<User> userList = new List<User>();
+        
+        User userA = RI_TestUtility.createUser('User', 'A', profileId);
+        userA.Id = null;
+        
+        User userAdmin = RI_TestUtility.createUser('Admin', 'User', profileAdminId);
+        userAdmin.Id = null;
+        
+        userList.add(userA);
+        userList.add(userAdmin);
+        
+        insert userList;
+        
+        PermissionSet produerPermissionSet = [SELECT Id FROM PermissionSet WHERE Name =: 'RNG_Producer_Permission_Set'];
+        
+        List<PermissionSetAssignment> permissionSetAssignmentList = new List<PermissionSetAssignment>(); 
+        for(User user : userList){
+            permissionSetAssignmentList.add(new PermissionSetAssignment(
+            	PermissionSetId = produerPermissionSet.Id,
+                AssigneeId = user.Id
+            ));
+        }
+
+        insert permissionSetAssignmentList;
+        
+        Account account;
+        System.runAs(userA){
+            account = RI_TestUtility.createAccount('Account A');
+            insert account;
+        }
+        
+        VRNA__Policy__c policy;
+        System.runAs(userAdmin){
+            policy = RI_TestUtility.createPolicy(account.Id, '', false);
+            policy.Id = null;
+            insert policy;
+        }
+        
+        System.runAs(userA){
+            Database.SaveResult result = Database.update(policy, false);
+            System.assertEquals(true, result.isSuccess(), 'The userA should be able to update the policy record.');
+        }
+
+        List<PermissionSetAssignment> psAssignment = [SELECT Id FROM PermissionSetAssignment WHERE Id IN : permissionSetAssignmentList];
+        delete psAssignment;
     }
 }
