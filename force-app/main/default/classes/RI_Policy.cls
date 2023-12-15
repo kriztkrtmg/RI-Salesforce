@@ -16,6 +16,7 @@ public with sharing class RI_Policy {
         if(Trigger.isAfter){
             if(Trigger.isInsert){
                 sharePolicyWithAgencyMembers();
+                sharePolicyRecordWithAccountOwner();
             }
         }
     }
@@ -66,6 +67,44 @@ public with sharing class RI_Policy {
             
             if(producerSubProducerMap.size() > 0){
                 policyShareList.addAll(getPlatformPolicyShareList(newList, producerSubProducerMap));
+            }
+            
+            if(policyShareList.size() > 0){
+                new RI_WO_Policy().insertPolicyShareObjects(policyShareList);
+            }
+        }
+    }
+    
+    /**
+     * Method to share the Policy record that
+     * was inserted with Account Owner if the
+     * Account Owner is different that Policy Owner
+     */
+    private void sharePolicyRecordWithAccountOwner(){
+        
+        Set<Id> accountIds = new Set<Id>();
+        for(VRNA__Policy__c policy : newList){
+            accountIds.add(policy.VRNA__Account__c);
+        }
+        
+        if(accountIds.size() > 0){
+            Map<Id, Account> accountMap = new Map<Id, Account>([
+                SELECT Id, OwnerId FROM Account
+                WHERE Id IN : accountIds
+            ]);
+            
+            List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
+            
+            for(VRNA__Policy__c policy : newList){
+                Account account = accountMap.get(policy.VRNA__Account__c);
+                if(account != null && account.OwnerId != policy.OwnerId){
+                    policyShareList.add(new VRNA__Policy__Share(
+                    	ParentId = policy.Id,
+                        UserOrGroupId = account.OwnerId,
+                        RowCause = 'Manual',
+                        AccessLevel = 'Edit'
+                    ));
+                }
             }
             
             if(policyShareList.size() > 0){
