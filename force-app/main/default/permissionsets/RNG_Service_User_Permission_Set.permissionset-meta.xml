@@ -90,7 +90,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Event.Assign_Rewrite__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -115,7 +115,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Event.Pay_Mode__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -290,7 +290,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Task.Assign_Rewrite__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -315,7 +315,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Task.Pay_Mode__c</field>
         <readable>true</readable>
     </fieldPermissions>
