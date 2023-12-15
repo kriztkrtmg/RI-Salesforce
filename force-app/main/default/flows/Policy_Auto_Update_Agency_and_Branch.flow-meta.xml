@@ -1,6 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
+    <decisions>
+        <name>Check_if_agency_is_null</name>
+        <label>Check if agency is null</label>
+        <locationX>182</locationX>
+        <locationY>395</locationY>
+        <defaultConnector>
+            <targetReference>Check_if_branch_is_null</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>If_agency_is_null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Agency</targetReference>
+            </connector>
+            <label>If agency is null</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_if_branch_is_null</name>
+        <label>Check if branch is null</label>
+        <locationX>182</locationX>
+        <locationY>695</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>If_branch_is_null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Branch</targetReference>
+            </connector>
+            <label>If branch is null</label>
+        </rules>
+    </decisions>
     <description>Policy - Auto Update Agency and Branch</description>
     <environments>Default</environments>
     <interviewLabel>Policy - Auto Update Agency and Branch {!$Flow.CurrentDateTime}</interviewLabel>
@@ -28,11 +75,11 @@
         <description>Get owner user information</description>
         <name>Get_Owner_User</name>
         <label>Get Owner User</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Agency_And_Branch</targetReference>
+            <targetReference>Check_if_agency_is_null</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -47,17 +94,28 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <description>Update agency and branch to match information from the user record</description>
-        <name>Update_Agency_And_Branch</name>
-        <label>Update Agency And Branch</label>
-        <locationX>176</locationX>
-        <locationY>395</locationY>
+        <description>Update agency to match information from the user record</description>
+        <name>Update_Agency</name>
+        <label>Update Agency</label>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
+        <connector>
+            <targetReference>Check_if_branch_is_null</targetReference>
+        </connector>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
                 <elementReference>Get_Owner_User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update branch to match information from the user record</description>
+        <name>Update_Branch</name>
+        <label>Update Branch</label>
+        <locationX>50</locationX>
+        <locationY>803</locationY>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
@@ -67,11 +125,26 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Owner_User</targetReference>
         </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>VRNA__Agency__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Branch__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
