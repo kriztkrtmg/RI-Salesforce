@@ -1360,6 +1360,44 @@
             <fullName>Yacht</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Contractors Special Liability</fullName>
+            <default>false</default>
+            <label>Contractors Special Liability</label>
+        </values>
+        <values> 
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+            <label>Garage Keepers Legal Liability</label>
+        </values>
+        <values> 
+            <fullName>Occupational Accident</fullName>
+            <default>false</default>
+            <label>Occupational Accident</label>
+        </values>
+        <values> 
+            <fullName>Owners &amp; Contractors</fullName>
+            <default>false</default>
+            <label>Owners &amp; Contractors</label>
+        </values>
+        <values> 
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+            <label>Pet Insurance</label>
+        </values>
+        <values> 
+            <fullName>Physical Damage</fullName>
+            <default>false</default>
+            <label>Physical Damage</label>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Producer_Commission_Type__c</picklist>
