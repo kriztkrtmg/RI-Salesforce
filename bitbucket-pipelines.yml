@@ -48,7 +48,7 @@ pipelines:
               # JWT Authentication to QA Environment
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
               # Deploy changes in QA org
-              - sf start deploy project -o QA -d "force-app/main"
+              - sf start deploy project -o QA -d "force-app/main" -c
     deploy-prod:
       - step:
           name: Deploy Prod

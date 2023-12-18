@@ -151,6 +151,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Monthly</fullName>
             <default>false</default>
         </values>
@@ -1353,6 +1357,38 @@
         </values>
         <values>
             <fullName>Yacht</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Contractors Special Liability</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Occupational Accident</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Owners &amp; Contractors</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
     </picklistValues>
