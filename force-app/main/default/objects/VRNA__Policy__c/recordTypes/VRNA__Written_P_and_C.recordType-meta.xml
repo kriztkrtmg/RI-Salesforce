@@ -151,6 +151,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Monthly</fullName>
             <default>false</default>
         </values>
@@ -499,7 +503,8 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Dwelling Fire - Special with Additional Extended Coverage %28currently Texas Only%29</fullName>
+            <fullName>Dwelling Fire - Special with Additional Extended Coverage %28currently Texas
+                Only%29</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1354,6 +1359,44 @@
         <values>
             <fullName>Yacht</fullName>
             <default>false</default>
+        </values>
+        <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values> 
+            <fullName>Contractors Special Liability</fullName>
+            <default>false</default>
+            <label>Contractors Special Liability</label>
+        </values>
+        <values> 
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+            <label>Garage Keepers Legal Liability</label>
+        </values>
+        <values> 
+            <fullName>Occupational Accident</fullName>
+            <default>false</default>
+            <label>Occupational Accident</label>
+        </values>
+        <values> 
+            <fullName>Owners &amp; Contractors</fullName>
+            <default>false</default>
+            <label>Owners &amp; Contractors</label>
+        </values>
+        <values> 
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+            <label>Pet Insurance</label>
+        </values>
+        <values> 
+            <fullName>Physical Damage</fullName>
+            <default>false</default>
+            <label>Physical Damage</label>
         </values>
     </picklistValues>
     <picklistValues>

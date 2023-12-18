@@ -151,6 +151,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Monthly</fullName>
             <default>false</default>
         </values>
@@ -499,7 +503,8 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Dwelling Fire - Special with Additional Extended Coverage %28currently Texas Only%29</fullName>
+            <fullName>Dwelling Fire - Special with Additional Extended Coverage %28currently Texas
+                Only%29</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1065,6 +1070,34 @@
         </values>
         <values>
             <fullName>Watercraft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Whole Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condominium</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
     </picklistValues>
