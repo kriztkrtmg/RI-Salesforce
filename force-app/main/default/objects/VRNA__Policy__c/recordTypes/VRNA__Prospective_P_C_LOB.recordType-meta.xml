@@ -1162,6 +1162,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Ocean Marine</fullName>
             <default>false</default>
         </values>
@@ -1171,6 +1175,10 @@
         </values>
         <values>
             <fullName>Personal %26 Premises Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
         <values>

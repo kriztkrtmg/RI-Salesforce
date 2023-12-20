@@ -1040,6 +1040,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Personal Auto</fullName>
             <default>false</default>
         </values>
@@ -1065,6 +1069,10 @@
         </values>
         <values>
             <fullName>Pet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
         <values>
