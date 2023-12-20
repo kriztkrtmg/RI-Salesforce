@@ -178,6 +178,54 @@ private class RI_IncomingInboundLeadRequest_TEST {
 
         return request;
     }
+    
+    @IsTest
+    private static void testInsertAndHandleDuplicateAccount() {
+        // Create test data
+        List<Profile> adminProfiles = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'System Administrator'
+        ];
+
+        User adminUser = new User(
+            Username = 'admin@renegadeinsurance.com',
+            Email = 'admin@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            MobilePhone = '3035555555'
+        );
+        insert adminUser;
+
+        Inbound_Lead_Form__c inboundLeadForm = null;
+        
+        System.runAs(adminUser) {
+            inboundLeadForm = createInboundLeadForm(adminUser);
+            insert inboundLeadForm;          
+        }
+
+        Test.startTest();
+
+        RI_IncomingInboundLeadRequest request = createRequest(inboundLeadForm);
+
+        Account createdAccount = request.createAccount();
+        
+        Account duplicateCreatedAccount = request.createAccount();
+
+        Test.stopTest();
+        
+        List<Account> accounts = [SELECT Id FROM Account];
+        
+        // Assertions
+        System.assertEquals(1, accounts.size(), 'Only 1 Account should be created');
+        
+        System.assertEquals(createdAccount.Id, duplicateCreatedAccount.Id, 'Duplicate account should be the original');
+    }
 
     private static Inbound_Lead_Form__c createInboundLeadForm(User user) {
         Inbound_Lead_Form__c inboundLeadForm = new Inbound_Lead_Form__c();

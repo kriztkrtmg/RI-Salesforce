@@ -90,9 +90,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
             mapLOB(account);
         }
 
-        insert account;
-        
-        return account;
+        Account insertedAccount = insertOrHandleDuplicateAccount(account);
+                
+        return insertedAccount;
 
     }
 
@@ -209,6 +209,34 @@ public without sharing class RI_IncomingInboundLeadRequest {
         if (String.isNotBlank(contact.dob)) {
             vrnaContact.Birthdate = RI_Utils.convertEpochStringToDateWithTimeReset(contact.dob);
         }
+    }
+    
+     private Account insertOrHandleDuplicateAccount(Account account){
+        List<Database.Error> errors = new List<Database.Error>();
+        Database.UpsertResult ur = Database.upsert(account, false);
+        if (ur.isSuccess()){
+            return account;
+        } else {
+            errors.addAll(ur.getErrors());
+            Id accountId;
+            if (ur.getErrors().size() == 1 && ur.getErrors()[0] instanceof Database.DuplicateError) {
+                Database.DuplicateError duplicateError = (Database.DuplicateError)ur.getErrors()[0];
+                Datacloud.DuplicateResult duplicateResult = duplicateError.getDuplicateResult();
+                Datacloud.MatchResult[] matchResults = duplicateResult.getMatchResults();
+                Datacloud.MatchResult matchResult = matchResults[0];
+                Datacloud.MatchRecord[] matchRecords = matchResult.getMatchRecords();           
+                ID existingID = matchRecords[0].getRecord().Id;
+                if( existingID != null){
+                    accountId = matchRecords[0].getRecord().Id;
+                }
+            }
+            if(accountId != null){
+                return RI_AccountHelper.getAccountByAccountId(accountId);
+            }
+        }
+        Logger.error(errors.toString());
+        Logger.saveLog();
+        throw new InboundLeadRequestException(errors.toString());
     }
     
     private void mapBusiness(Account account) {
