@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Permission set for agency manager</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Agency Manager Permission Set</label>
+    <license>Salesforce Platform</license>
+    <tabSettings>
+        <tab>Goal_Setting</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

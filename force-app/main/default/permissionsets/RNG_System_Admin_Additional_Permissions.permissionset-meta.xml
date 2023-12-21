@@ -289,11 +289,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Is_Owner_And_Producer_Equal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Account.Jigsaw</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2380,16 +2375,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Days_in_Rejected_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Policy__c.Is_Account_And_Policy_Owner_Equal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Policy__c.Is_Owner_And_Producer_Equal__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

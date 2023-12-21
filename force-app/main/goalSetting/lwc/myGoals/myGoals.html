@@ -1,0 +1,29 @@
+<template>
+    <div class="slds-card forceBaseCard">
+        <div class="slds-card__header">
+            <header>
+                <h2 class="header-title-container">My Goals this month</h2>
+            </header>
+        </div>
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-grid slds-wrap slds-gap">
+                <div class="box slds-col slds-size_12-of-12">
+                    <p class="title">Premium Goal($):</p>
+                    <p class="value_text"> {totalPremiumSoFar}/{totalPremiumGoal}</p>
+                </div>
+                <div class="slds-grid slds-col slds-gap">
+                    <div class="box slds-col slds-size_5-of-12 child">
+                        <p class="title">Partners to Add:</p>
+                        <p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
+                    </div>
+                    <div class="box slds-col slds-size_5-of-12 child">
+                        <p class="title">Office Visits:</p>
+                        <p class="value_text"> {totalOfficeVisitsMade} / {officeVisitsGoal}</p>
+                        <p class="slds-text-body_small slds-text-title_bold"><i> {totalOfficeVisitsScheduled}
+                                scheduled</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
