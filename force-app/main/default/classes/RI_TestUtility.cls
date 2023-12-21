@@ -329,6 +329,14 @@ public class RI_TestUtility {
 
         return mockedData;
     }
+    @TestVisible
+	static Document_Request__c createDocumentRequest(Boolean isFakeId){
+		Document_Request__c docRequest = new Document_Request__c();
+		if(isFakeId){
+			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
+		}
+		return docRequest;
+	}
 
     @TestVisible
 	static Document_Request__c createDocumentRequest(){
