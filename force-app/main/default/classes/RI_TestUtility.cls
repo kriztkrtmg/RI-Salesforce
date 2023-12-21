@@ -329,7 +329,6 @@ public class RI_TestUtility {
 
         return mockedData;
     }
-
     @TestVisible
 	static Document_Request__c createDocumentRequest(Boolean isFakeId){
 		Document_Request__c docRequest = new Document_Request__c();
@@ -337,6 +336,17 @@ public class RI_TestUtility {
 			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
 		}
 		return docRequest;
+	}
+
+    @TestVisible
+	static Document_Request__c createDocumentRequest(){
+		Document_Request__c documentRequest = new Document_Request__c();
+        documentRequest.Status__c = 'New';
+        documentRequest.Type__c = 'Personal';
+        documentRequest.Product_Type__c = 'AUTO';
+        documentRequest.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
+        //documentRequest.Other_Documents__c = 'Other Doc, Birth Certificate';
+        return documentRequest;
 	}
 
     @TestVisible
