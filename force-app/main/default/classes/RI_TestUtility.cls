@@ -332,13 +332,13 @@ public class RI_TestUtility {
 
     @TestVisible
 	static Document_Request__c createDocumentRequest(){
-		Document_Request__c document_request = new Document_Request__c();
-        document_request.Status__c = 'New';
-        document_request.Type__c = 'Personal';
-        document_request.Product_Type__c = 'AUTO';
-        document_request.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
-        //document_request.Other_Documents__c = 'Other Doc, Birth Certificate';
-        return document_request;
+		Document_Request__c documentRequest = new Document_Request__c();
+        documentRequest.Status__c = 'New';
+        documentRequest.Type__c = 'Personal';
+        documentRequest.Product_Type__c = 'AUTO';
+        documentRequest.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
+        //documentRequest.Other_Documents__c = 'Other Doc, Birth Certificate';
+        return documentRequest;
 	}
 
     @TestVisible
