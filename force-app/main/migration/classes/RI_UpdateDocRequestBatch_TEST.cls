@@ -7,6 +7,8 @@ public class RI_UpdateDocRequestBatch_TEST {
         insert accountA;
 
         Account accountB = RI_TestUtility.createAccount('Account B');
+        accountB.VRNA__First_Name__c = 'FirstNameB';
+        accountB.VRNA__Last_Name__c = 'LastNameB';
         insert accountB;
 
         VRNA__Policy__c policyA = RI_TestUtility.createPolicy(accountA.Id, 'Prospect', false);
