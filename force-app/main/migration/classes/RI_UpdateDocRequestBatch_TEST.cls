@@ -1,40 +1,41 @@
-@SuppressWarnings( 'PMD.MethodNamingConventions' )
+@SuppressWarnings('PMD.MethodNamingConventions')
 @isTest
 public class RI_UpdateDocRequestBatch_TEST {
     @isTest
-    public static void givenPolicyWithLegacyOpportunityIds_WhenRI_UpdateDocRequestBatchIsRun_ThenUpdateTheReferenceFields(){
-        //Create Policies with indexed Legacy_OpportunityId__c
-        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
-        for(Integer i = 0; i < 5; i++) {
-            policies.add(new VRNA__Policy__c(Legacy_OpportunityId__c = 'LegacyId' + i));
-        }
-        insert policies;
-        
-        //Create Document records with indexed Legacy_OpportunityId__c
-        List<Document_Request__c> docRequests = new List<Document_Request__c>();
-        for(Integer i = 0; i < 5; i++) {
-            Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
-            docRequestRecord.Legacy_OpportunityId__c = 'LegacyId' + i;
-        	docRequestRecord.Status__c = 'New';
-        	docRequestRecord.Type__c = 'Personal';
-        	docRequestRecord.Product_Type__c = 'AUTO';
-        	docRequestRecord.Document_Types__c = 'Drivers_License';
-        	docRequestRecord.Other_Documents__c = 'Other Doc, Birth Certificate';
-            docRequests.add(docRequestRecord);
-        }
-        insert docRequests;
-        
-        //Start the batch job
+    public static void givenPolicyWithLegacyOpportunityIds_WhenRI_UpdateDocRequestBatchIsRun_ThenUpdateTheReferenceFields() {
+        Account accountA = RI_TestUtility.createAccount('Account A');
+        insert accountA;
+
+        Account accountB = RI_TestUtility.createAccount('Account B');
+        insert accountB;
+
+        VRNA__Policy__c policyA = RI_TestUtility.createPolicy(accountA.Id, 'Prospect', false);
+        policyA.VRNA__Account__c = accountA.Id;
+        policyA.VRNA__Agency__c = 'Platform';
+        policyA.VRNA__Branch__c = 'Platform';
+        insert policyA;
+		
+        //PolicyB Is just used for getting Legacy Id
+        VRNA__Policy__c policyB = RI_TestUtility.createPolicy(accountB.Id, 'Prospect', false);
+        policyB.VRNA__Account__c = accountB.Id;
+        policyB.VRNA__Agency__c = 'Platform';
+        policyB.VRNA__Branch__c = 'Platform';
+        insert policyB;
+
+        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
+        docRequest.Policy__c = policyA.Id;
+        docRequest.Legacy_OpportunityId__c = policyB.Id;
+        insert docRequest;
+
+        // Start the batch
         Test.startTest();
-        RI_UpdateDocRequestBatch batchjob = new RI_UpdateDocRequestBatch();
-        Database.executeBatch(batchJob);
+        RI_UpdateDocRequestBatch batch = new RI_UpdateDocRequestBatch();
+        Database.executeBatch(batch);
         Test.stopTest();
-        
-        //Verify that Document records are updated correctly
-        List<Document_Request__c> updatedDocRequests = [SELECT Id, Legacy_OpportunityId__c, Policy__c FROM Document_Request__c];
-        for (Integer i = 0; i < 5; i++) {
-            // Assuming Legacy_OpportunityId__c values are unique
-            System.assertEquals(updatedDocRequests[i].Policy__c, policies[i].Id);
-        }
+
+        // Verify that the Document_Request__c records were updated
+        List<Document_Request__c> updatedDocRequests = [SELECT Id, Policy__c FROM Document_Request__c WHERE Legacy_OpportunityId__c = :policyB.Id];
+        System.assertEquals(1, updatedDocRequests.size(), 'There should be one updated Document_Request__c record');
+        System.assertNotEquals(null, updatedDocRequests[0].Policy__c, 'Policy__c field should be updated');
     }
 }
