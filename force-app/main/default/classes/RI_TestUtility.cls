@@ -138,8 +138,8 @@ public class RI_TestUtility {
     static Account createAccount(String name){
        Account acc = new Account();
        acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
-       acc.VRNA__First_Name__c = 'First Name';
-       acc.VRNA__Last_Name__c = 'Last Name';
+       acc.VRNA__First_Name__c = 'First Name ' + name;
+       acc.VRNA__Last_Name__c = 'Last Name ' + name;
        acc.Name = name;
        acc.VRNA__Email__c = EMAIL_VALUE+counter;
        acc.Phone = PHONE_VALUE.replaceFirst('9',counter.format());
@@ -331,12 +331,14 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-	static Document_Request__c createDocumentRequest(Boolean isFakeId){
-		Document_Request__c docRequest = new Document_Request__c();
-		if(isFakeId){
-			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
-		}
-		return docRequest;
+	static Document_Request__c createDocumentRequest(){
+		Document_Request__c document_request = new Document_Request__c();
+        document_request.Status__c = 'New';
+        document_request.Type__c = 'Personal';
+        document_request.Product_Type__c = 'AUTO';
+        document_request.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
+        //document_request.Other_Documents__c = 'Other Doc, Birth Certificate';
+        return document_request;
 	}
 
     @TestVisible
