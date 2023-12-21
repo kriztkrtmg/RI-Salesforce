@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock')
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.EmptyStatementBlock, PMD.MethodNamingConventions')
 @isTest
 public class RI_UpdateDocRequestBatch_TEST {
     @isTest
