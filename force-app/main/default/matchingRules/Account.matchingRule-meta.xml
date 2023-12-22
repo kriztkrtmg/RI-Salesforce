@@ -20,7 +20,7 @@
             <fieldName>VRNA__Email__c</fieldName>
             <matchingMethod>Exact</matchingMethod>
         </matchingRuleItems>
-        <ruleStatus>Inactive</ruleStatus>
+        <ruleStatus>Active</ruleStatus>
     </matchingRules>
     <matchingRules>
         <fullName>Employee_Account_Matching_Rule</fullName>
@@ -52,7 +52,7 @@
             <fieldName>VRNA__Cell_Phone__c</fieldName>
             <matchingMethod>Phone</matchingMethod>
         </matchingRuleItems>
-        <ruleStatus>Inactive</ruleStatus>
+        <ruleStatus>Active</ruleStatus>
     </matchingRules>
     <matchingRules>
         <fullName>Individual_Account_Matching_Rule</fullName>
@@ -79,6 +79,6 @@
             <fieldName>Phone</fieldName>
             <matchingMethod>Phone</matchingMethod>
         </matchingRuleItems>
-        <ruleStatus>Inactive</ruleStatus>
+        <ruleStatus>Active</ruleStatus>
     </matchingRules>
 </MatchingRules>
