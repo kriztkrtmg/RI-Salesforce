@@ -19,7 +19,7 @@
         <matchingRule>Business_Account_Matching_Rule</matchingRule>
         <objectMapping xsi:nil="true"/>
     </duplicateRuleMatchRules>
-    <isActive>true</isActive>
+    <isActive>false</isActive>
     <masterLabel>Business Account Duplicate Rule</masterLabel>
     <securityOption>EnforceSharingRules</securityOption>
     <sortOrder>3</sortOrder>
