@@ -1,6 +1,6 @@
 @isTest
 private class RI_GoalSettingHelper_TEST{
-    static TestMethod void setupTestData(){
+    static void setupTestData(){
         // Create a Test User
         Profile p = [SELECT Id
                      FROM Profile

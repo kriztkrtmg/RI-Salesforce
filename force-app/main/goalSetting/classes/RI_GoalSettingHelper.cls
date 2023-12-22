@@ -1,8 +1,8 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')public with sharing class RI_GoalSettingHelper{
-  private static String HIVE_MANAGER = 'Hive Manager';
-  private static String AGENCY_MANAGER = 'Agency Manager';
-  private static String PRODUCER = 'Producer';
-  private static String SUB_PRODUCER = 'Sub Producer';
+  private final static String HIVE_MANAGER = 'Hive Manager';
+  private final static String AGENCY_MANAGER = 'Agency Manager';
+  private final static String PRODUCER = 'Producer';
+  private final static String SUB_PRODUCER = 'Sub Producer';
   @AuraEnabled(cacheable = true)
   public static List<Agency_Member__c> getAllAgencyMembersForUser(Id userId){
     List<Id> agencyIds = new List<Id>();
