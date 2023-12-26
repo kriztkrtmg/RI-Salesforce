@@ -6,11 +6,13 @@
                 <div class="slds-grid slds-wrap slds-gap">
                     <div class="slds-col">
                         <div class="slds-form-element">
-                            <label class="slds-form-element__label" for="select-01">Year</label>
+                            <label class="slds-form-element__label" for="select-01"
+                                onchange={handleYearChange}>Year</label>
                             <div class="slds-form-element__control">
                                 <div class="slds-select_container">
-                                    <select class="slds-select" id="yearSelect">
+                                    <select class="slds-select" id="selectedYear" onchange={handleYearChange}>
                                         <option value="2024">2024</option>
+                                        <option value="2023">2023</option>
                                     </select>
                                 </div>
                             </div>
@@ -42,25 +44,32 @@
                 </div>
             </header>
         </div>
-        <div class="slds-card__body slds-card__body_inner">
-            <div class="slds-grid slds-wrap slds-gap">
-                <div class="box slds-col slds-size_12-of-12">
-                    <p class="title">Premium Goal($):</p>
-                    <p class="value_text"> {totalPremiumSoFar}/{totalPremiumGoal}</p>
-                </div>
-                <div class="slds-grid slds-col slds-gap">
-                    <div class="box slds-col slds-size_5-of-12 child">
-                        <p class="title">Partners to Add:</p>
-                        <p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
+        <template if:true={goalsSet}>
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-grid slds-wrap slds-gap">
+                    <div class="box slds-col slds-size_12-of-12">
+                        <p class="title">Premium Goal($):</p>
+                        <p class="value_text"> {totalPremiumSoFar}/{totalPremiumGoal}</p>
                     </div>
-                    <div class="box slds-col slds-size_5-of-12 child">
-                        <p class="title">Office Visits:</p>
-                        <p class="value_text"> {totalOfficeVisitsMade} / {officeVisitsGoal}</p>
-                        <p class="slds-text-body_small slds-text-title_bold"><i> {totalOfficeVisitsScheduled}
-                                scheduled</i></p>
+                    <div class="slds-grid slds-col slds-gap">
+                        <div class="box slds-col slds-size_5-of-12 child">
+                            <p class="title">Partners to Add:</p>
+                            <p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
+                        </div>
+                        <div class="box slds-col slds-size_5-of-12 child">
+                            <p class="title">Office Visits:</p>
+                            <p class="value_text"> {totalOfficeVisitsMade} / {officeVisitsGoal}</p>
+                            <p class="slds-text-body_small slds-text-title_bold"><i> {totalOfficeVisitsScheduled}
+                                    scheduled</i></p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </template>
+        <template if:false={goalsSet}>
+            <div class="slds-card__body slds-card__body_inner">
+                No Goals Set for this month
+            </div>
+        </template>
     </div>
 </template>

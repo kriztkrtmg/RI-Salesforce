@@ -14,8 +14,8 @@ private class RI_GoalSettingHelper_TEST{
         insert agency;
 
         // Create Agency Members
-        Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id,'Hive Manager');
-        Agency_Member__c agencyMember2 = RI_TestUtility.createAgencyMember(agency.Id, u.Id,'Producer');
+        Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Hive Manager');
+        Agency_Member__c agencyMember2 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Producer');
         insert agencyMember1;
         insert agencyMember2;
 
@@ -51,7 +51,7 @@ private class RI_GoalSettingHelper_TEST{
 
         Goal__c goal = RI_GoalSettingHelper.getProducerGoals([SELECT Id
                                                               FROM User
-                                                              WHERE Alias = 'standt'].Id);
+                                                              WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
         System.assertNotEquals(null, goal);
         // Add assertions for goal fields based on expected values
     }
@@ -62,7 +62,7 @@ private class RI_GoalSettingHelper_TEST{
 
         Integer count = RI_GoalSettingHelper.getNumberOfPartnersCreated([SELECT Id
                                                                          FROM User
-                                                                         WHERE Alias = 'standt'].Id);
+                                                                         WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
         System.assertNotEquals(null, count);
         System.assertEquals(1, count);
     }
@@ -73,7 +73,7 @@ private class RI_GoalSettingHelper_TEST{
 
         List<Task> tasks = RI_GoalSettingHelper.getInPersonMeetings([SELECT Id
                                                                      FROM User
-                                                                     WHERE Alias = 'standt'].Id);
+                                                                     WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
         System.assertNotEquals(null, tasks);
         System.assertEquals(1, tasks.size());
     }
@@ -84,7 +84,7 @@ private class RI_GoalSettingHelper_TEST{
 
         Decimal premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth([SELECT Id
                                                                                FROM User
-                                                                               WHERE Alias = 'standt'].Id);
+                                                                               WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
         System.assertNotEquals(null, premium);
         // Add assertions for the expected premium value
     }

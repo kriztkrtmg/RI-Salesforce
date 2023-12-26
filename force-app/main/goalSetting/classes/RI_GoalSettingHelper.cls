@@ -18,12 +18,7 @@
   }
 
   @AuraEnabled(cacheable = true)
-  public static Goal__c getProducerGoals(Id userId){
-    // Get the current year and month
-    Date currentDate = Date.today();
-    Integer currentYear = currentDate.year();
-    Integer currentMonth = currentDate.month();
-
+  public static Goal__c getProducerGoals(Id userId, Integer year, Integer month){
     // Find the Agency_Member__c record for the user
     Agency_Member__c agent = [SELECT Id
                           FROM Agency_Member__c
@@ -33,53 +28,42 @@
     // Fetch the goal for the current year and month
     Goal__c producerGoal = [SELECT Id, Number_of_Visits__c, Number_of_Quotes__c, Target_Premium__c, Goal_Date__c, Total_referral_partners_required__c
                         FROM Goal__c
-                        WHERE Agency_Member__c = :agent.Id AND CALENDAR_YEAR(Goal_Date__c) = :currentYear AND CALENDAR_MONTH(Goal_Date__c) = :currentMonth
+                        WHERE Agency_Member__c = :agent.Id AND CALENDAR_YEAR(Goal_Date__c) = :year AND CALENDAR_MONTH(Goal_Date__c) = :month
                         LIMIT 1];
 
     return producerGoal;
   }
 
   @AuraEnabled(cacheable = true)
-  public static Integer getNumberOfPartnersCreated(Id userId){
-    // Get the current year and month
-    Date currentDate = Date.today();
-    Integer currentYear = currentDate.year();
-    Integer currentMonth = currentDate.month();
+  public static Integer getNumberOfPartnersCreated(Id userId, Integer year, Integer month){
 
     // Query to count partners created during the current year and month
     Integer partnerCount = [SELECT COUNT()
-                        FROM Partner__c                  // Replace with the actual API name of your partner object
-                        WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :currentYear AND CALENDAR_MONTH(CreatedDate) = :currentMonth];
+                        FROM Partner__c                     // Replace with the actual API name of your partner object
+                        WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
 
     return partnerCount;
   }
 
   @AuraEnabled(cacheable = true)
-  public static List<Task> getInPersonMeetings(Id userId){
-    // Get the current year and month
-    Date currentDate = Date.today();
-    Integer currentYear = currentDate.year();
-    Integer currentMonth = currentDate.month();
+  public static List<Task> getInPersonMeetings(Id userId, Integer year, Integer month){
+
 
     // Query to fetch tasks of type 'IN_PERSON_MEETING' created during the current year and month
     List<Task> inPersonMeetings = [SELECT Status
                                FROM Task
-                               WHERE RecordType.DeveloperName = 'IN_PERSON_MEETING' AND OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :currentYear AND CALENDAR_MONTH(CreatedDate) = :currentMonth];
+                               WHERE RecordType.DeveloperName = 'IN_PERSON_MEETING' AND OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
 
     return inPersonMeetings;
   }
 
   @AuraEnabled(cacheable = true)
-  public static Decimal getTotalPremiumForCurrentMonth(Id userId){
-    // Get the current year and month
-    Date currentDate = Date.today();
-    Integer currentYear = currentDate.year();
-    Integer currentMonth = currentDate.month();
+  public static Decimal getTotalPremiumForCurrentMonth(Id userId, Integer year, Integer month){
 
     // Query to calculate the sum of premium for policies with effective_date in the current year and month
     AggregateResult[] results = [SELECT SUM(VRNA__Current_Annual_Premium__c)
                              FROM VRNA__Policy__c 
-                             WHERE OwnerId = :userId AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :currentYear AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :currentMonth];
+                             WHERE OwnerId = :userId AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month];
 
     // Retrieve the sum of premium from the aggregate result
     Decimal totalPremium = (Decimal) results[0].get('expr0');

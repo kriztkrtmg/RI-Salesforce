@@ -15,49 +15,70 @@ export default class AgentGoals extends LightningElement {
     @track totalOfficeVisitsScheduled = 0;
 
     @api userId = USER_ID;
+    @api _selectedYear = new Date().getFullYear();
+    @api _selectedMonth = new Date().getMonth() + 1; // Convert to '01' format
+    @api _goalsSet = false;
+    @api
+    get selectedYear() {
+        return this._selectedYear;
+    }
+    @api
+    get goalsSet() {
+        return this._goalsSet;
+    }
+    handleYearChange(event) {
+        this._selectedYear =  Number(event.target.value);
+    }
+    @api
+    get selectedMonth() {
+        return this._selectedMonth;
+    }
 
-    @wire(getProducerGoals, { userId: '$userId'  }) 
+    handleMonthChange(event) {
+        this._selectedMonth = Number(event.target.value);
+    }
+
+    @wire(getProducerGoals, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth' }) 
     wiredProducerGoals({ error, data }) {
         if (data) {
+            this._goalsSet = true;
             this.officeVisitsGoal = data.Number_of_Visits__c;
             this.totalPremiumGoal = data.Target_Premium__c;
             this.referralPartnersGoal = data.Total_referral_partners_required__c;
         } else if (error) {
-            // Handle error appropriately
-            console.error('Error fetching goals:', error);
+            this._goalsSet = false;
         }
     }
 
-    @wire(getNumberOfPartnersCreated, { userId: '$userId'  }) 
+    @wire(getNumberOfPartnersCreated, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth'  }) 
     wiredNumberOfPartners({ error, data }) {
         if (data) {
             this.totalReferralPartnersAdded = data;
         } else if (error) {
             // Handle error appropriately
-            console.error('Error fetching goals:', error);
+            console.error('Error fetching partners:', error);
         }
     }
 
-    @wire(getInPersonMeetings, { userId: '$userId'  }) 
+    @wire(getInPersonMeetings, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth'  }) 
     wiredNumberOfInPersonMeetings({ error, data }) {
         if (data) {
             this.totalOfficeVisitsMade = data.filter((visit)=>visit.Status === 'Completed').length;
             this.totalOfficeVisitsScheduled = data.length - this.totalOfficeVisitsMade;
         } else if (error) {
             // Handle error appropriately
-            console.error('Error fetching goals:', error);
+            console.error('Error fetching in person meetings:', error);
         }
     }
 
-    @wire(getTotalPremiumForCurrentMonth, { userId: '$userId'  }) 
+    @wire(getTotalPremiumForCurrentMonth, { userId: '$userId' , year: '$_selectedYear', month: '$_selectedMonth' }) 
     wiredTotalPremiumForCurrentMonth({ error, data }) {
         if (data) {
             this.totalPremiumSoFar = data;
         } else if (error) {
             // Handle error appropriately
-            console.error('Error fetching goals:', error);
+            console.error('Error fetching total premium:', error);
         }
     }
-
 
 }
