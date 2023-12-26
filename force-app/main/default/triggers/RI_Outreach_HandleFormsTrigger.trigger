@@ -1,3 +1,3 @@
 trigger RI_Outreach_HandleFormsTrigger on Outreach__c (after insert) {
-    RI_OutreachTriggerHandler.handleOutreachForms(Trigger.new);
+    RI_Outreach_HandleForms.handleOutreachForms(Trigger.new);
 }
