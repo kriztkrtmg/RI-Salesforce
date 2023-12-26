@@ -21,6 +21,7 @@
             <value>
                 <fullName>Commercial</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Commercial</label>
             </value>
         </valueSetDefinition>

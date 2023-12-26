@@ -10,6 +10,7 @@
     <trackTrending>false</trackTrending>
     <type>MultiselectPicklist</type>
     <valueSet>
+        <controllingField>Insurance_Type__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -24,6 +25,14 @@
                 <label>AUTO</label>
             </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>HOME</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>AUTO</valueName>
+        </valueSettings>
     </valueSet>
     <visibleLines>4</visibleLines>
 </CustomField>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_if_account_has_email_address</fullName>
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Account__r.VRNA__Email__c)</errorConditionFormula>
+    <errorMessage>The email address for this account is missing.</errorMessage>
+</ValidationRule>
