@@ -110,7 +110,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
         }
         
-        if(String.isNotBlank(insuranceType)){
+        if(String.isBlank(account.RecordTypeId) && String.isNotBlank(insuranceType)){
             account.RecordTypeId = ACCOUNT_INSURANCE_TYPE_TO_RTID.get(insuranceType);
         }
 
