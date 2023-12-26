@@ -1,0 +1,40 @@
+@IsTest
+public class RI_PolicyRenewBatch_TEST {
+ @isTest
+    static void testPolicyRemarketBatch(){
+        // Create test policies for Written_P_and_C and Written_PL record types
+        RecordType writtenPCRecordType = [SELECT Id
+                                          FROM RecordType
+                                          WHERE DeveloperName = 'Written_P_and_C' AND SObjectType = 'VRNA__Policy__c'
+                                          LIMIT 1];
+        RecordType writtenPLRecordType = [SELECT Id
+                                          FROM RecordType
+                                          WHERE DeveloperName = 'Written_PL' AND SObjectType = 'VRNA__Policy__c'
+                                          LIMIT 1];
+
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        VRNA__Policy__c writtenPCPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_COMMERCIAL), Date.today(), Date.today().addDays(89));
+        writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
+        VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
+
+        insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
+
+        // Execute the batch
+        Test.startTest();
+        RI_PolicyRenewBatch policyRenewBatch = new RI_PolicyRenewBatch(new List<Id>{ writtenPCPolicy.Id, writtenPLPolicy.Id });
+        Database.executeBatch(policyRenewBatch);
+        Test.stopTest();
+
+        // Verify that new policies are created
+        Integer newPoliciesCount = [SELECT COUNT()
+                                    FROM VRNA__Policy__c 
+                                    WHERE RecordType.DeveloperName IN ('Remarket_P_C', 'Remarket_PL')];
+        System.assertEquals(2, newPoliciesCount, 'Two policies should have been cloned for remarketing.');
+        writtenPLPolicy = [SELECT VRNA__Superseded_By__c FROM VRNA__Policy__c WHERE Id =: writtenPLPolicy.Id];
+        writtenPCPolicy = [SELECT VRNA__Superseded_By__c FROM VRNA__Policy__c WHERE Id =: writtenPCPolicy.Id];
+        System.assertNotEquals(null, writtenPLPolicy.VRNA__Superseded_By__c, 'Superseded field should be updated.');
+    }
+
+}

@@ -2,16 +2,40 @@
 public with sharing class RI_PolicyHelper{
     public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
     public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
+    public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
+    public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C';
+    public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
+    public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
+    public static final String WRITTEN_BENIFITS = 'Written_Benefits';
+    public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
     public static final String WRITTEN_PL = 'Written_PL';
     public static final String REMARKET_PL = 'Remarket_PL';
+    
     private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
-    public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{ REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(), WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(), REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(), WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId() };
+    public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{ 
+        REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(), 
+        WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(), 
+        REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(), 
+        WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId(),
+        REMARKET_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL_LOB).getRecordTypeId(),
+        WRITTEN_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL_LOB).getRecordTypeId(),
+        REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
+        WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
+        REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
+        WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()};
+            
     public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy){
         String finalRecordTypeId;
         if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)){
             finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
         } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)){
             finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
+        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)){
+            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
+        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)){
+            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
+        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)){
+            finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
         }
 
         VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
