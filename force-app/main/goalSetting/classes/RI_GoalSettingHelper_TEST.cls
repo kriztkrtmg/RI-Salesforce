@@ -46,56 +46,64 @@ private class RI_GoalSettingHelper_TEST{
     @isTest
     static void testGetAllAgencyMembersForUser(){
         setupTestData();
+        Id testUserId = [SELECT Id
+                         FROM User
+                         WHERE Alias = 'standt'
+                         LIMIT 1].Id;
 
-        List<Agency_Member__c> members = RI_GoalSettingHelper.getAllAgencyMembersForUser([SELECT Id
-                                                                                          FROM User
-                                                                                          WHERE Alias = 'standt'].Id);
-        System.assertNotEquals(null, members);
-        System.assertEquals(1, members.size());
+        List<Agency_Member__c> members = RI_GoalSettingHelper.getAllAgencyMembersForUser(testUserId);
+        System.assertNotEquals(null, members, 'Expected to retrieve agency members for the test user.');
+        System.assertEquals(1, members.size(), 'Expected exactly one agency member for the test user.');
     }
 
     @isTest
     static void testGetProducerGoals(){
         setupTestData();
+        Id testUserId = [SELECT Id
+                         FROM User
+                         WHERE Alias = 'standt'
+                         LIMIT 1].Id;
 
-        Goal__c goal = RI_GoalSettingHelper.getProducerGoals([SELECT Id
-                                                              FROM User
-                                                              WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, goal);
-        // Add assertions for goal fields based on expected values
+        Goal__c goal = RI_GoalSettingHelper.getProducerGoals(testUserId, Date.today().year(), Date.today().month());
+        System.assertNotEquals(null, goal, 'Expected to retrieve producer goals for the test user.');
     }
 
     @isTest
     static void testGetNumberOfPartnersCreated(){
         setupTestData();
+        Id testUserId = [SELECT Id
+                         FROM User
+                         WHERE Alias = 'standt'
+                         LIMIT 1].Id;
 
-        Integer count = RI_GoalSettingHelper.getNumberOfPartnersCreated([SELECT Id
-                                                                         FROM User
-                                                                         WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, count);
-        System.assertEquals(1, count);
+        Integer count = RI_GoalSettingHelper.getNumberOfPartnersCreated(testUserId, Date.today().year(), Date.today().month());
+        System.assertNotEquals(null, count, 'Expected to retrieve the number of partners created for the test user.');
+        System.assertEquals(1, count, 'Expected exactly one partner created for the test user.');
     }
 
     @isTest
     static void testGetInPersonMeetings(){
         setupTestData();
+        Id testUserId = [SELECT Id
+                         FROM User
+                         WHERE Alias = 'standt'
+                         LIMIT 1].Id;
 
-        List<Task> tasks = RI_GoalSettingHelper.getInPersonMeetings([SELECT Id
-                                                                     FROM User
-                                                                     WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, tasks);
-        System.assertEquals(1, tasks.size());
+        List<Task> tasks = RI_GoalSettingHelper.getInPersonMeetings(testUserId, Date.today().year(), Date.today().month());
+        System.assertNotEquals(null, tasks, 'Expected to retrieve in-person meetings for the test user.');
+        System.assertEquals(1, tasks.size(), 'Expected exactly one in-person meeting for the test user.');
     }
 
     @isTest
     static void testGetTotalPremiumForCurrentMonth(){
         setupTestData();
+        Id testUserId = [SELECT Id
+                         FROM User
+                         WHERE Alias = 'standt'
+                         LIMIT 1].Id;
 
-        Decimal premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth([SELECT Id
-                                                                               FROM User
-                                                                               WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
-        System.assertNotEquals(1200, premium);
-        // Add assertions for the expected premium value
+        Decimal premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth(testUserId, Date.today().year(), Date.today().month());
+        System.assertNotEquals(1200, premium, 'Expected a premium value different from 1200 for the test user.');
     }
 
 }
