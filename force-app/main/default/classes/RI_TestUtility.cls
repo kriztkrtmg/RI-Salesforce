@@ -67,6 +67,7 @@ public class RI_TestUtility{
         u.Alias = u.Username.substring(0, 8);
         u.TimeZoneSidKey = 'America/New_York';
         u.LocaleSidKey = 'en_US';
+        u.Alias = 'standt';
         u.EmailEncodingKey = 'UTF-8';
         u.ProfileId = profileId; //Sys Admin
         u.LanguageLocaleKey = 'en_US';
@@ -154,6 +155,7 @@ public class RI_TestUtility{
         policy.VRNA__Expiration_Date__c = System.today();
         policy.VRNA__Target_Premium__c = 1200;
         policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
         return policy;
     }
@@ -278,7 +280,6 @@ public class RI_TestUtility{
 
     @TestVisible
 	static ContentVersion createContentVersion(String encImage, Boolean isFakeId){
-    static ContentVersion createContentVersion(String encImage, Boolean isFakeId){
         ContentVersion cVersion = new ContentVersion();
         cVersion.Title = 'Test Attachment';
         cVersion.PathOnClient = 'Test Doc' + '.' + 'PNG';

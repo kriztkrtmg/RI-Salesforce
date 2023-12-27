@@ -11,11 +11,14 @@ private class RI_GoalSettingHelper_TEST{
 
         // Create Agency
         Agency__c agency = RI_TestUtility.createAgency('Agency Test');
+        agency.Id = null;
         insert agency;
 
         // Create Agency Members
-        Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Hive Manager');
+        Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Agency Manager');
         Agency_Member__c agencyMember2 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Producer');
+        agencyMember1.Id = null;
+        agencyMember2.Id = null;
         insert agencyMember1;
         insert agencyMember2;
 
@@ -23,15 +26,21 @@ private class RI_GoalSettingHelper_TEST{
         Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Date.today());
         insert partner;
 
-        Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('IN_PERSON_MEETING').getRecordTypeId();
+        Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('In_Person_Meeting').getRecordTypeId();
 
         // Create Task
         Task inPersonMeeting = new Task(OwnerId = u.Id, Subject = 'Meeting', RecordTypeId = recordTypeId, CreatedDate = Date.today());
         insert inPersonMeeting;
 
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
         // Create VRNA Policy
-        VRNA__Policy__c policy = new VRNA__Policy__c(OwnerId = u.Id, VRNA__Effective_Date__c = Date.today(), VRNA__Initial_Premium_Amount__c = 1000);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
         insert policy;
+
+        Goal__c goal = new Goal__c(Agency_Member__c = agencyMember2.Id, Target_Premium__c = '50000', Average_Premium__c = '2200', Close_Rate__c = 40, Goal_Date__c = Date.today());
+        insert goal;
     }
 
     @isTest
@@ -42,7 +51,7 @@ private class RI_GoalSettingHelper_TEST{
                                                                                           FROM User
                                                                                           WHERE Alias = 'standt'].Id);
         System.assertNotEquals(null, members);
-        System.assertEquals(2, members.size());
+        System.assertEquals(1, members.size());
     }
 
     @isTest
@@ -85,7 +94,7 @@ private class RI_GoalSettingHelper_TEST{
         Decimal premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth([SELECT Id
                                                                                FROM User
                                                                                WHERE Alias = 'standt'].Id, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, premium);
+        System.assertNotEquals(1200, premium);
         // Add assertions for the expected premium value
     }
 

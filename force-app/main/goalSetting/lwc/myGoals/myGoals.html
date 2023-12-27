@@ -2,7 +2,7 @@
     <div class="slds-card forceBaseCard">
         <div class="slds-card__header">
             <header>
-                <h2 class="header-title-container">My Goals this month</h2>
+                <h2 class="header-title-container">My Goals</h2>
                 <div class="slds-grid slds-wrap slds-gap">
                     <div class="slds-col">
                         <div class="slds-form-element">
@@ -10,9 +10,9 @@
                                 onchange={handleYearChange}>Year</label>
                             <div class="slds-form-element__control">
                                 <div class="slds-select_container">
-                                    <select class="slds-select" id="selectedYear" onchange={handleYearChange}>
-                                        <option value="2024">2024</option>
-                                        <option value="2023">2023</option>
+                                    <select class="slds-select" data-id="yearSelect" onchange={handleYearChange}>
+                                        <option id="2024" value="2024">2024</option>
+                                        <option id="2023" value="2023">2023</option>
                                     </select>
                                 </div>
                             </div>
@@ -23,7 +23,7 @@
                             <label class="slds-form-element__label" for="select-01">Month</label>
                             <div class="slds-form-element__control">
                                 <div class="slds-select_container">
-                                    <select class="slds-select" id="monthSelect" onchange={handleMonthChange}>
+                                    <select class="slds-select" data-id="monthSelect" onchange={handleMonthChange}>
                                         <option value="01"> January</option>
                                         <option value="02">February</option>
                                         <option value="03">March</option>

@@ -41,6 +41,14 @@ export default class AgentGoals extends LightningElement {
     @wire(getProducerGoals, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth' }) 
     wiredProducerGoals({ error, data }) {
         if (data) {
+            this.template.querySelector("select[data-id=monthSelect]").children.item(Number(this.selectedMonth)-1).setAttribute("selected",true);
+            const items = this.template.querySelector("select[data-id=yearSelect]").children;
+            for(let i = 0; i<items.length;i++){
+                const element = items.item(i);
+                if(element.value == this.selectedYear){
+                    element.setAttribute("selected",true);
+                }
+            }
             this._goalsSet = true;
             this.officeVisitsGoal = data.Number_of_Visits__c;
             this.totalPremiumGoal = data.Target_Premium__c;

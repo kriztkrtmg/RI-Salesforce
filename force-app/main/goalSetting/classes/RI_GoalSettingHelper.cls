@@ -8,7 +8,7 @@
     List<Id> agencyIds = new List<Id>();
     List<Agency_Member__c> members = [SELECT Agency__c
                                   FROM Agency_Member__c
-                                  WHERE Agency_Member_Role__c = :HIVE_MANAGER OR Agency_Member_Role__c = :AGENCY_MANAGER];
+                                  WHERE (Agency_Member_Role__c = :HIVE_MANAGER OR Agency_Member_Role__c = :AGENCY_MANAGER) AND User__c = :userId];
     for (Agency_Member__c member : members){
       agencyIds.add(member.Agency__c);
     }
