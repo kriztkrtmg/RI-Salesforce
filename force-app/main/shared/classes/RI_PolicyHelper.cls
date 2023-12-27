@@ -41,8 +41,9 @@ public with sharing class RI_PolicyHelper{
         VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
         clonedPolicy.RecordTypeId = finalRecordTypeId;
         clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
-        if (originalPolicy.VRNA__Expiration_Date__c != null){
-            clonedPolicy.VRNA__Expiration_Date__c = originalPolicy.VRNA__Expiration_Date__c.addDays(31);
+        if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null){
+            Integer numberOfDays = originalPolicy.VRNA__Effective_Date__c.daysBetween(originalPolicy.VRNA__Expiration_Date__c);
+            clonedPolicy.VRNA__Expiration_Date__c = originalPolicy.VRNA__Expiration_Date__c.addDays(numberOfDays);
         }
         clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
         clonedPolicy.OwnerId = originalPolicy.OwnerId;
