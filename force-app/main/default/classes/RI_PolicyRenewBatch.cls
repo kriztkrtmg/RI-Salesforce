@@ -6,7 +6,7 @@ public class RI_PolicyRenewBatch implements Database.Batchable<sObject>, Databas
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext){
         
-        String query = 'SELECT Id, Name, VRNA__Expiration_Date__c, RecordTypeId, VRNA__Effective_Date__c, OwnerId, VRNA__Account__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Policy_Type__c, VRNA__Policy_Number__c FROM VRNA__Policy__c ' +
+        String query = 'SELECT Id, Name, VRNA__Expiration_Date__c, RecordTypeId, VRNA__Effective_Date__c, OwnerId, VRNA__Account__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Policy_Type__c, VRNA__Policy_Number__c, VRNA__Policy_Issuing_State_picklist__c ,VRNA__Department__c  FROM VRNA__Policy__c ' +
         'WHERE Id IN :policyIds ' +
         'AND RecordType.DeveloperName IN (\'Written_P_and_C\', \'Written_PL\', \'Written_CL_PL_LOB\', \'Written_PL_LOB\', \'Written_Benefits\') ' +
         'AND VRNA__Superseded_By__c = null ' +
