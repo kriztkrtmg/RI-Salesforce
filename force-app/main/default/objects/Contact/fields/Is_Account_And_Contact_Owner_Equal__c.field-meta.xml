@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Account_And_Contact_Owner_Equal__c</fullName>
+    <externalId>false</externalId>
+    <formula>Account.OwnerId = OwnerId</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Is Account And Contact Owner Equal?</label>
+    <type>Checkbox</type>
+</CustomField>
