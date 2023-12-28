@@ -41,14 +41,25 @@ public with sharing class RI_PolicyHelper{
         VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
         clonedPolicy.RecordTypeId = finalRecordTypeId;
         clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
-        if (originalPolicy.VRNA__Expiration_Date__c != null){
-            clonedPolicy.VRNA__Expiration_Date__c = originalPolicy.VRNA__Expiration_Date__c.addDays(31);
+        if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null){
+            Integer numberOfDays = originalPolicy.VRNA__Effective_Date__c.daysBetween(originalPolicy.VRNA__Expiration_Date__c);
+            Date expiryDate = originalPolicy.VRNA__Expiration_Date__c.addDays(numberOfDays);
+            clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
+            clonedPolicy.Name = originalPolicy.VRNA__First_Named_Insured__c + ' - ' + originalPolicy.VRNA__Policy_Type__c + ' Exp: ' + RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
         }
         clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
         clonedPolicy.OwnerId = originalPolicy.OwnerId;
         clonedPolicy.VRNA__Status__c = 'Pre-Renewal Meeting';
-        clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c ;
+        clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = null ;
         clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c ;
+        clonedPolicy.VRNA__Producer_Commission_Rule_Ids__c = null;
+        clonedPolicy.VRNA__Producer_Commission_Type__c = null;
+        clonedPolicy.VRNA__Producer_Commission_Url_Id__c = null;
+        clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
+        clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
+        clonedPolicy.VRNA__Billing_Company__c = null;
+		clonedPolicy.VRNA__Billing_Frequency__c = null;
+		clonedPolicy.VRNA__Billing_Type__c = null;
         
         return clonedPolicy;
     }

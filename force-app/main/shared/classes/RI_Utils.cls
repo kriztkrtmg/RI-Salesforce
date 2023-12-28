@@ -99,5 +99,13 @@ public with sharing class RI_Utils {
     public static String convertDateToStringMMYYYY(Date inputDate) {
         return (inputDate != null) ? DateTime.newInstance(inputDate.year(), inputDate.month(), 1, 0, 0, 0).format('MM/yyyy') : null;
     }
+    
+    public static String convertDateToStringDDMMYYYY(Date inputDate) {
+        if(inputDate != null){
+            Datetime dateTimeValue = Datetime.newInstance(inputDate.year(), inputDate.month(), inputDate.day());
+            return dateTimeValue.format('dd/MM/yyyy');
+        }
+        return null;
+    }      
 
 }

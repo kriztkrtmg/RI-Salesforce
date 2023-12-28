@@ -11,13 +11,21 @@ public class RI_PolicyRenewBatch_TEST {
                                           FROM RecordType
                                           WHERE DeveloperName = 'Written_PL' AND SObjectType = 'VRNA__Policy__c'
                                           LIMIT 1];
-
+        
+        User user = RI_TestUtility.createAdminUser();
+        user.VRNA__Account_Manager__c = true;
+        update user;
+        System.runAs(user) {
+            
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         VRNA__Policy__c writtenPCPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_COMMERCIAL), Date.today(), Date.today().addDays(89));
         writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
+        writtenPCPolicy.VRNA__Account_Manager__c = user.Id;
+
         VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
+        writtenPLPolicy.VRNA__Account_Manager__c = user.Id;
 
         insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
 
@@ -35,6 +43,7 @@ public class RI_PolicyRenewBatch_TEST {
         writtenPLPolicy = [SELECT VRNA__Superseded_By__c FROM VRNA__Policy__c WHERE Id =: writtenPLPolicy.Id];
         writtenPCPolicy = [SELECT VRNA__Superseded_By__c FROM VRNA__Policy__c WHERE Id =: writtenPCPolicy.Id];
         System.assertNotEquals(null, writtenPLPolicy.VRNA__Superseded_By__c, 'Superseded field should be updated.');
+        }
     }
 
 }
