@@ -22,9 +22,11 @@ private class RI_PolicyRemarketBatch_TEST{
         VRNA__Policy__c writtenPCPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_COMMERCIAL), Date.today(), Date.today().addDays(89));
         writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
         writtenPCPolicy.VRNA__Account_Manager__c = user.Id;
+        writtenPCPolicy.Approval_Status__c = 'Submitted';
 
         VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
         writtenPLPolicy.VRNA__Account_Manager__c = user.Id;
+        writtenPLPolicy.Approval_Status__c = 'Submitted';
 
         insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
 
