@@ -12,7 +12,7 @@
     for (Agency_Member__c member : members){
       agencyIds.add(member.Agency__c);
     }
-    return [SELECT Id, Name, User__r.Name, Agency__r.Name
+    return [SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name
         FROM Agency_Member__c
         WHERE Agency__c IN:agencyIds and (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)];
   }
@@ -23,6 +23,7 @@
     Agency_Member__c agent = [SELECT Id
                           FROM Agency_Member__c
                           WHERE User__c = :userId AND (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)
+                          ORDER BY CreatedDate desc
                           LIMIT 1];
 
     // Fetch the goal for the current year and month
@@ -39,7 +40,7 @@
 
     // Query to count partners created during the current year and month
     Integer partnerCount = [SELECT COUNT()
-                        FROM Partner__c                     // Replace with the actual API name of your partner object
+                        FROM Partner__c                       // Replace with the actual API name of your partner object
                         WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
 
     return partnerCount;

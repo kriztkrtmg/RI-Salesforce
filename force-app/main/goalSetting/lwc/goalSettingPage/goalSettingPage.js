@@ -5,9 +5,9 @@ import USER_ID from '@salesforce/user/Id';
 
 const columns = [
     { label: 'Agency', fieldName: 'agencyName', sortable: true },
-    { label:'Agency Member Number',type: 'button', 
-    typeAttributes: { label: { fieldName: 'Name' } ,name: 'viewDetails', variant: 'base' }},
-    { label: 'Producer Name', fieldName: 'producerName', sortable: true },
+    { label:'Member Name',type: 'button', 
+    typeAttributes: { label: { fieldName: 'userName' } ,name: 'viewDetails', variant: 'base' }},
+    { label: 'Email', fieldName: 'producerEmail', sortable: true },
 ];
 
 export default class GoalSettingPage extends NavigationMixin(LightningElement) {
@@ -21,8 +21,9 @@ export default class GoalSettingPage extends NavigationMixin(LightningElement) {
             this.filteredData = data.map(record => {
                 return {
                     ...record,
+                    userName : record.User__r ? record.User__r.Name : null,
                     agencyName: record.Agency__r.Name,
-                    producerName: record.User__r ? record.User__r.Name : null,
+                    producerEmail: record.User__r ? record.User__r.Email : null,
                 };
             });
         } else if (error) {
