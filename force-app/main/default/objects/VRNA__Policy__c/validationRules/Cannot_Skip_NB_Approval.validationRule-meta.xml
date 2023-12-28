@@ -5,22 +5,22 @@
     <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
     <errorConditionFormula>AND(
 $Permission.Bypass_Object_Validation_Rules = FALSE,
+NOT(AND(NOT(ISNEW()),
+OR(
+PRIORVALUE(RecordTypeDeveloperName__c) = &apos;Written_PL&apos;,
+PRIORVALUE(RecordTypeDeveloperName__c) = &apos;Written_P_and_C&apos;
+)
+)),
 OR(
 ISNEW(),
-ISCHANGED( VRNA__Status__c),
-NOT(
-            OR(
-                PRIORVALUE(RecordTypeDeveloperName__c) = &apos;Written_PL&apos;,
-                PRIORVALUE(RecordTypeDeveloperName__c) = &apos;Written_P_and_C&apos;
-            )
-        )
+ISCHANGED( VRNA__Status__c)
 ),
 OR(
-ISPICKVAL( VRNA__Status__c ,&quot;Written (Sold)&quot;),
-ISPICKVAL( VRNA__Status__c, &quot;New&quot;)
+ISPICKVAL( VRNA__Status__c ,&apos;Written (Sold)&apos;),
+ISPICKVAL( VRNA__Status__c,&apos;New&apos;)
 ),
-NOT(ISPICKVAL(Approval_Status__c,&quot;Submitted&quot;)),
-NOT(ISPICKVAL(Approval_Status__c,&quot;Rejected&quot;))
+NOT(ISPICKVAL(Approval_Status__c,&apos;Submitted&apos;)),
+NOT(ISPICKVAL(Approval_Status__c,&apos;Rejected&apos;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Status__c</errorDisplayField>
     <errorMessage>You must use the button Submit this Policy to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
