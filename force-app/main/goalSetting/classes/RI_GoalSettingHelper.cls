@@ -36,14 +36,37 @@
   }
 
   @AuraEnabled(cacheable = true)
-  public static Integer getNumberOfPartnersCreated(Id userId, Integer year, Integer month){
+  public static Map<Id, Integer> getNumberOfAccountsByPartners(Id userId, Integer year, Integer month){
 
-    // Query to count partners created during the current year and month
-    Integer partnerCount = [SELECT COUNT()
-                        FROM Partner__c                       // Replace with the actual API name of your partner object
-                        WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
+    // Query to get partners created during the current year and month for the given user
+    List<Partner__c> partners = [SELECT Id
+                             FROM Partner__c
+                             WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
 
-    return partnerCount;
+    // Extract partner Ids from the list
+    List<Id> partnerIds = new List<Id>();
+    for (Partner__c p : partners){
+      partnerIds.add(p.Id);
+    }
+
+    // Query to count accounts associated with each partner
+    List<AggregateResult> results = [SELECT Partner__c, COUNT(Id)numAccounts
+                                 FROM Account
+                                 WHERE Partner__c IN:partnerIds AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month
+                                 GROUP BY Partner__c ];
+
+    // Populate the map with default counts of 0
+    Map<Id, Integer> partnerAccountCounts = new Map<Id, Integer>();
+    for (Id partnerId : partnerIds){
+      partnerAccountCounts.put(partnerId, 0);  // Default count to 0
+    }
+
+    // Update the map with the actual counts if available
+    for (AggregateResult result : results){
+      partnerAccountCounts.put((Id) result.get('Partner__c'), (Integer) result.get('numAccounts'));
+    }
+
+    return partnerAccountCounts;
   }
 
   @AuraEnabled(cacheable = true)
