@@ -1365,10 +1365,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Term Life</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Transportation</fullName>
             <default>false</default>
         </values>
@@ -1406,10 +1402,6 @@
         </values>
         <values>
             <fullName>Term Life</fullName>
-            <default>false</default>
-        </values>
-        <values> 
-            <fullName>Animal Liability</fullName>
             <default>false</default>
         </values>
         <values> 

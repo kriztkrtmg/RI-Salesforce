@@ -1101,10 +1101,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Animal Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Condominium</fullName>
             <default>false</default>
         </values>

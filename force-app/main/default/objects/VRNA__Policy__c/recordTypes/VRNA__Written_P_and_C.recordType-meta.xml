@@ -1044,10 +1044,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Animal Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Architects Professional</fullName>
             <default>false</default>
         </values>
@@ -1393,10 +1389,6 @@
         </values>
         <values>
             <fullName>Yacht</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Term Life</fullName>
             <default>false</default>
         </values>
         <values> 
