@@ -1189,6 +1189,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pending Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Pre-Renewal Meeting</fullName>
             <default>false</default>
         </values>
