@@ -1,0 +1,42 @@
+:host {
+    display: block;
+    background-color: #f7f9fc;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.box {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background-color: #ffffff;
+    border-radius: 8px;
+    min-height: 150px;
+    font-size: 24px;
+    padding: 8px;
+    border: 1px solid gray;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.box .title {
+    font-size: 16px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.child{
+    flex:1;
+}
+
+.slds-gap{
+    gap:10px;
+}
+
+.box .value_text {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.5;
+    color:#232a40;
+}

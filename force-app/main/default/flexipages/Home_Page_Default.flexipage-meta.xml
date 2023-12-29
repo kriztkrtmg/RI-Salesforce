@@ -82,6 +82,19 @@
                 <identifier>flowruntime_interview</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>myGoals</componentName>
+                <identifier>c_myGoals</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.VRNA__Producer__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>sidebar</name>
         <type>Region</type>
