@@ -43,7 +43,7 @@ public with sharing class RI_PolicyHelper{
         clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
         if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null){
             Integer numberOfDays = originalPolicy.VRNA__Effective_Date__c.daysBetween(originalPolicy.VRNA__Expiration_Date__c);
-            Date expiryDate = originalPolicy.VRNA__Expiration_Date__c.addDays(numberOfDays);
+            Date expiryDate = clonedPolicy.VRNA__Expiration_Date__c.addDays(numberOfDays);
             clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
             clonedPolicy.Name = originalPolicy.VRNA__First_Named_Insured__c + ' - ' + originalPolicy.VRNA__Policy_Type__c + ' Exp: ' + RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
         }
