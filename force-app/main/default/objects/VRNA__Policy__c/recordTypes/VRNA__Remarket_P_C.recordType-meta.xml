@@ -1405,10 +1405,6 @@
             <default>false</default>
         </values>
         <values> 
-            <fullName>Contractors Special Liability</fullName>
-            <default>false</default>
-        </values>
-        <values> 
             <fullName>Garage Keepers Legal Liability</fullName>
             <default>false</default>\
         </values>

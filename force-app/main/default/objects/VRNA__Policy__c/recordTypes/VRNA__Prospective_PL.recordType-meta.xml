@@ -1108,10 +1108,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Condominium</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Non-Trucking Liability</fullName>
             <default>false</default>
         </values>
