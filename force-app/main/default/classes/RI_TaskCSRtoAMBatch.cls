@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts' )
 public class RI_TaskCSRtoAMBatch implements Database.Batchable<sObject>, Database.AllowsCallouts {
     public Database.QueryLocator start(Database.BatchableContext batchableContext){
 		String query = 'SELECT Id, OwnerId, WhatId FROM Task WHERE Owner.Name = \'CSR Queue\' AND WhatId != null';
