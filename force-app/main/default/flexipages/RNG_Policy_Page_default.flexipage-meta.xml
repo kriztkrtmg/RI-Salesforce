@@ -56,7 +56,7 @@
                                 <criteria>
                                     <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
                                     <operator>NE</operator>
-                                    <rightValue>Written_CL</rightValue>
+                                    <rightValue>Written_P_and_C</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -932,16 +932,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rejected_Date__c</fieldItem>
                 <identifier>RecordRejected_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CCV_Policy__c</fieldItem>
-                <identifier>RecordCCV_Policy_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9c714536-a870-4d75-bd94-71622b3222e3</name>
