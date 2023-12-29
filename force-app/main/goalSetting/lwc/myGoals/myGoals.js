@@ -51,7 +51,7 @@ export default class AgentGoals extends LightningElement {
             }
             this._goalsSet = true;
             this.officeVisitsGoal = data.Number_of_Visits__c;
-            this.totalPremiumGoal = data.Target_Premium__c;
+            this.totalPremiumGoal = Number(data.Target_Premium__c).toLocaleString();
             this.referralPartnersGoal = data.Total_referral_partners_required__c;
         } else if (error) {
             this._goalsSet = false;
@@ -59,8 +59,8 @@ export default class AgentGoals extends LightningElement {
     }
 
     @wire(getNumberOfPartnersCreated, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth'  }) 
-    wiredNumberOfPartners({ error, data }) {
-        if (data) {
+    wiredNumberOfPartners({ error, data = 0 }) {
+        if (data != null) {
             this.totalReferralPartnersAdded = data;
         } else if (error) {
             // Handle error appropriately
@@ -80,9 +80,9 @@ export default class AgentGoals extends LightningElement {
     }
 
     @wire(getTotalPremiumForCurrentMonth, { userId: '$userId' , year: '$_selectedYear', month: '$_selectedMonth' }) 
-    wiredTotalPremiumForCurrentMonth({ error, data }) {
-        if (data) {
-            this.totalPremiumSoFar = data;
+    wiredTotalPremiumForCurrentMonth({ error, data = 0 }) {
+        if (data != null) {
+            this.totalPremiumSoFar = Number(data).toLocaleString();
         } else if (error) {
             // Handle error appropriately
             console.error('Error fetching total premium:', error);
