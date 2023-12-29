@@ -37,7 +37,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_This_Policy</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Approval_Status__c}</leftValue>
                                     <operator>NE</operator>
@@ -47,6 +47,16 @@
                                     <leftValue>{!Record.Approval_Status__c}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Submitted</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Written_PL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Written_CL</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
