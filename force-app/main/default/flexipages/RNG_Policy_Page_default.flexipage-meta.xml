@@ -38,7 +38,6 @@
                             <value>VRNA__Policy__c.Submit_This_Policy</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
-                                <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Approval_Status__c}</leftValue>
                                     <operator>NE</operator>
@@ -933,6 +932,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rejected_Date__c</fieldItem>
                 <identifier>RecordRejected_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CCV_Policy__c</fieldItem>
+                <identifier>RecordCCV_Policy_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9c714536-a870-4d75-bd94-71622b3222e3</name>
