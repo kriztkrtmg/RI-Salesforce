@@ -277,6 +277,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pending</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Plan Added in Error</fullName>
             <default>false</default>
         </values>
