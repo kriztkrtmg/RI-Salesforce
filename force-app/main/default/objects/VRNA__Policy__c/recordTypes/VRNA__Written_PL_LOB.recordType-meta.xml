@@ -1097,6 +1097,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pending Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Renewal</fullName>
             <default>false</default>
         </values>

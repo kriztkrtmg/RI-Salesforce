@@ -1,64 +1,43 @@
-@SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
-@IsTest
-public class RI_TestUtility {
-    
-	@TestVisible static Integer counter = 1;
-	@TestVisible static final String EMAIL_VALUE = 'test@country.com';
-	@TestVisible static final String PHONE_VALUE = '9999999999';
-	@TestVisible
-	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = 
-		Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
+@SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')@IsTest
+public class RI_TestUtility{
     @TestVisible
-	static final Id POLICY_PERSONAL_RT_ID = 
-		Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
-
-    /** 
+    static Integer counter = 1;
+    @TestVisible
+    static final String EMAIL_VALUE = 'test@country.com';
+    @TestVisible
+    static final String PHONE_VALUE = '9999999999';
+    @TestVisible
+    static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
+    @TestVisible
+    static final Id POLICY_PERSONAL_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
+    /**
      * JSON Payloads
      */
     @TestVisible
     static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
-
-    @TestVisible 
+    @TestVisible
     static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
     static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
     static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
-    static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{'+VALIDATION_JSON+'},"category":"SAGE_DRIVER"';
-    @TestVisible 
-    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{'+CHOICE_JSON+'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":['+PROP_JSON+'],"presentation":{'+PRESENTATION_JSON+'},"links":[]}]';
+    static final String PRESENTATION_JSON = '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{' + VALIDATION_JSON + '},"category":"SAGE_DRIVER"';
+    @TestVisible
+    static final String QUESTION_PAYLOAD = '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{' + CHOICE_JSON + '},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":[' + PROP_JSON + '],"presentation":{' + PRESENTATION_JSON + '},"links":[]}]';
     @TestVisible
     static final String CARRIER_JSON = '[{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_3","carrierCode":"C3","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"C3_RATER"}]},{"carrierName":"CARRIER_4","carrierCode":"C4","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_5","carrierCode":"C5","enabled":false,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]}]';
-
     @TestVisible
-	static User createAdminUser () {
- 		List<Profile> adminProfiles = [
-            SELECT Id
-            FROM Profile
-            WHERE Name = 'System Administrator'
-        ];
+    static User createAdminUser(){
+        List<Profile> adminProfiles = [SELECT Id
+                                       FROM Profile
+                                       WHERE Name = 'System Administrator'];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
-        User adminUser = new User(
-            Username = 'unitTestUser@renegadeinsurance.com',
-            Email = 'unitTestUser@renegadeinsurance.com',
-            LastName = 'Admin',
-            Alias = 'admin',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            ProfileId = adminProfiles[0].Id,
-            UserRoleId = role.Id,
-            MobilePhone = '3035555555'
-        );
+        User adminUser = new User(Username = 'unitTestUser@renegadeinsurance.com', Email = 'unitTestUser@renegadeinsurance.com', LastName = 'Admin', Alias = 'admin', TimeZoneSidKey = 'America/Los_Angeles', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US', ProfileId = adminProfiles[0].Id, UserRoleId = role.Id, MobilePhone = '3035555555');
         insert adminUser;
         return adminUser;
     }
-	
+
     @TestVisible
     static UserMap__c createUserMap(){
         UserMap__c usrMap = new UserMap__c();
@@ -74,26 +53,27 @@ public class RI_TestUtility {
         usrMap.Old_IsActive__c = true;
         usrMap.Old_Environment__c = 'SF_PROD';
         usrMap.New_Environment__c = 'VERUNA_QA';
-     return usrMap;
+        return usrMap;
     }
-    
+
     @TestVisible
-	static User createUser(String firstName, String lastName, Id profileId){
-		User u = new User();
-		u.Id = getFakeId(User.SObjectType);
-		u.FirstName = firstName;
-		u.LastName = lastName;
-		u.email = EMAIL_VALUE+counter;
-		u.Username = EMAIL_VALUE+counter;
-		u.Alias = u.Username.substring(0,8);
-		u.TimeZoneSidKey = 'America/New_York';
-		u.LocaleSidKey = 'en_US';
-		u.EmailEncodingKey = 'UTF-8';
-		u.ProfileId = profileId; //Sys Admin
-		u.LanguageLocaleKey = 'en_US';
-		return u;
-	}
-    
+    static User createUser(String firstName, String lastName, Id profileId){
+        User u = new User();
+        u.Id = getFakeId(User.SObjectType);
+        u.FirstName = firstName;
+        u.LastName = lastName;
+        u.email = EMAIL_VALUE + counter;
+        u.Username = EMAIL_VALUE + counter;
+        u.Alias = u.Username.substring(0, 8);
+        u.TimeZoneSidKey = 'America/New_York';
+        u.LocaleSidKey = 'en_US';
+        u.Alias = 'standt';
+        u.EmailEncodingKey = 'UTF-8';
+        u.ProfileId = profileId; //Sys Admin
+        u.LanguageLocaleKey = 'en_US';
+        return u;
+    }
+
     @TestVisible
     static Agency__c createAgency(String agencyName){
         Agency__c a = new Agency__c();
@@ -105,26 +85,26 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-    static Agency_Member__c createAgencyMember(Id agencyId, Id userId){
+    static Agency_Member__c createAgencyMember(Id agencyId, Id userId, String agencyMemberRole){
         Agency_Member__c am = new Agency_Member__c();
         am.Id = getFakeId(Agency_Member__c.SObjectType);
         am.Agency__c = agencyId;
         am.User__c = userId;
-        am.Agency_Member_Role__c = 'Producer';
+        am.Agency_Member_Role__c = agencyMemberRole != null ? agencyMemberRole : 'Producer';
         return am;
     }
 
     @TestVisible
-	static User createUser(String firstName, String lastName, Id profileId, boolean mock){
-        if(mock){
-            return createUser(firstName,lastName,profileId);
-        }else{
+    static User createUser(String firstName, String lastName, Id profileId, boolean mock){
+        if (mock){
+            return createUser(firstName, lastName, profileId);
+        } else{
             User u = new User();
             u.FirstName = firstName;
             u.LastName = lastName;
-            u.email = EMAIL_VALUE+counter;
-            u.Username = EMAIL_VALUE+counter;
-            u.Alias = u.Username.substring(0,8);
+            u.email = EMAIL_VALUE + counter;
+            u.Username = EMAIL_VALUE + counter;
+            u.Alias = u.Username.substring(0, 8);
             u.TimeZoneSidKey = 'America/New_York';
             u.LocaleSidKey = 'en_US';
             u.EmailEncodingKey = 'UTF-8';
@@ -132,80 +112,81 @@ public class RI_TestUtility {
             u.LanguageLocaleKey = 'en_US';
             return u;
         }
-	}
+    }
 
-	@TestVisible
+    @TestVisible
     static Account createAccount(String name){
-       Account acc = new Account();
-       acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
-       acc.VRNA__First_Name__c = 'First Name';
-       acc.VRNA__Last_Name__c = 'Last Name';
-       acc.Name = name;
-       acc.VRNA__Email__c = EMAIL_VALUE+counter;
-       acc.Phone = PHONE_VALUE.replaceFirst('9',counter.format());
-       acc.Creation_Source__c = 'Manual';
-       return acc;
-   }
+        Account acc = new Account();
+        acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.VRNA__Email__c = EMAIL_VALUE + counter;
+        acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+        acc.Creation_Source__c = 'Manual';
+        return acc;
+    }
 
-   @TestVisible
-   static Account createAccountWithPartner(String name,Id partnerId){
-      Account acc = new Account();
-      acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
-      acc.VRNA__First_Name__c = 'First Name';
-      acc.VRNA__Last_Name__c = 'Last Name';
-      acc.Name = name;
-      acc.Partner__c = partnerId;
-      acc.VRNA__Email__c = name + EMAIL_VALUE;
-      acc.Phone = PHONE_VALUE;
-      acc.Creation_Source__c = 'Manual';
-      return acc;
-  }
+    @TestVisible
+    static Account createAccountWithPartner(String name, Id partnerId){
+        Account acc = new Account();
+        acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.Partner__c = partnerId;
+        acc.VRNA__Email__c = name + EMAIL_VALUE;
+        acc.Phone = PHONE_VALUE;
+        acc.Creation_Source__c = 'Manual';
+        return acc;
+    }
 
-   @TestVisible
-   static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
-       VRNA__Policy__c policy = new VRNA__Policy__c();
-       if(setMockId){
-           policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
-       } else {
-           policy.VRNA__Account__c = accountId;
-       }
-       policy.RecordTypeId = POLICY_PERSONAL_RT_ID;
-       policy.VRNA__Status__c = status;
-       policy.VRNA__Effective_Date__c = System.today();
-       policy.VRNA__Expiration_Date__c = System.today();
-       policy.VRNA__Target_Premium__c = 1200; 
-       policy.VRNA__Annualized_Premium__c = 1200; 
-       policy.VRNA__Policy_Type__c = 'Homeowners';
-       return policy;
-   }
+    @TestVisible
+    static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        if (setMockId){
+            policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+        } else{
+            policy.VRNA__Account__c = accountId;
+        }
+        policy.RecordTypeId = POLICY_PERSONAL_RT_ID;
+        policy.VRNA__Status__c = status;
+        policy.VRNA__Effective_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today();
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        return policy;
+    }
 
-   @TestVisible
-   static VRNA__Policy__c createPolicyWithRecordType(Id accountId, Id recordTypeId, Date effectiveDate, Date expirationDate){
-       VRNA__Policy__c policy = new VRNA__Policy__c();
-       policy.VRNA__Account__c = accountId;
-       policy.RecordTypeId = recordTypeId;
-       policy.VRNA__Status__c = 'New';
-       policy.VRNA__Effective_Date__c = effectiveDate;
-       policy.VRNA__Expiration_Date__c = expirationDate;
-       policy.VRNA__Agency__c = 'Platform';
-       policy.VRNA__Branch__c = 'Platform';
-       policy.VRNA__Target_Premium__c = 1200;
-       policy.VRNA__Annualized_Premium__c = 1200;
-       policy.VRNA__Policy_Type__c = 'Homeowners';
-       return policy;
-   }
+    @TestVisible
+    static VRNA__Policy__c createPolicyWithRecordType(Id accountId, Id recordTypeId, Date effectiveDate, Date expirationDate){
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = accountId;
+        policy.RecordTypeId = recordTypeId;
+        policy.VRNA__Status__c = 'New';
+        policy.VRNA__Effective_Date__c = effectiveDate;
+        policy.VRNA__Expiration_Date__c = expirationDate;
+        policy.VRNA__Agency__c = 'Platform';
+        policy.VRNA__Branch__c = 'Platform';
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        return policy;
+    }
 
-	@TestVisible
-	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
-		Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
-		inboundLeadForm.OwnerId = user.Id;
-		return inboundLeadForm;
-	}
+    @TestVisible
+    static Inbound_Lead_Form__c createInboundLeadForm(User user){
+        Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
+        inboundLeadForm.OwnerId = user.Id;
+        return inboundLeadForm;
+    }
 
-	@TestVisible
-	static Inbound_Lead_Form__c createInboundLeadForm() {
+    @TestVisible
+    static Inbound_Lead_Form__c createInboundLeadForm(){
         Inbound_Lead_Form__c leadForm = new Inbound_Lead_Form__c();
-        
+
         leadForm.Name = 'Inbound Lead Form ' + String.valueOf(Math.random());
         leadForm.Active__c = true;
         leadForm.Source__c = 'Personal';
@@ -215,128 +196,76 @@ public class RI_TestUtility {
         leadForm.Link__c = 'http://link.com/' + String.valueOf(Math.random());
         leadForm.Type__c = 'PERSONAL';
         leadForm.OwnerId = UserInfo.getUserId();
-        
+
         return leadForm;
-	}
-    
+    }
+
     @TestVisible
-    public static Partner__c createPartner() {
-        Partner__c partner = new Partner__c(
-        	Name = 'UT Partner',
-            Email__c = 'unitTestPartner@renegadeinsurance.com',
-            Partner_Type__c = 'Contractor',
-            Phone__c = '9393939393'
-        );
+    public static Partner__c createPartner(){
+        Partner__c partner = new Partner__c(Name = 'UT Partner', Email__c = 'unitTestPartner@renegadeinsurance.com', Partner_Type__c = 'Contractor', Phone__c = '9393939393');
         return partner;
     }
-    
+
     @TestVisible
-    static Driver__c createDriver(Id accountId) {
-        Driver__c driver = new Driver__c(
-            Account__c = accountId,
-            First_Name__c = 'Driver'
-        );
+    static Driver__c createDriver(Id accountId){
+        Driver__c driver = new Driver__c(Account__c = accountId, First_Name__c = 'Driver');
         return driver;
     }
-    
+
     @TestVisible
-    static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId) {
-        VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(
-            VRNA__Policy__c = policyId,
-            VRNA__Driver_GivenName__c = 'TestFirstName',
-            VRNA__Driver_Surname__c = 'TestLastName',
-            PL_Driver_Assets__c = assetsId
-        );
+    static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId){
+        VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(VRNA__Policy__c = policyId, VRNA__Driver_GivenName__c = 'TestFirstName', VRNA__Driver_Surname__c = 'TestLastName', PL_Driver_Assets__c = assetsId);
         return driver;
     }
-    
+
     @TestVisible
-    static Vehicle__c createVehicle(Id accountId) {
-        Vehicle__c vehicle = new Vehicle__c(
-            Multi_car_Discount__c = true,
-            Year__c = '2000',
-            Make__c = 'HONDA',
-            Account__c = accountId
-        );
+    static Vehicle__c createVehicle(Id accountId){
+        Vehicle__c vehicle = new Vehicle__c(Multi_car_Discount__c = true, Year__c = '2000', Make__c = 'HONDA', Account__c = accountId);
         return vehicle;
     }
-    
+
     @TestVisible
-    static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId) {
-        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
-            VRNA__Policy__c = policyId,
-            VRNA__Vehicle_ModelYear__c = '2000',
-            VRNA__Vehicle_ModelName__c = 'CBZ',
-            VRNA__Vehicle_ManufacturersName__c = 'HONDA',
-            PL_Vehicle_Assets__c = assetsId
-        );
+    static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId){
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(VRNA__Policy__c = policyId, VRNA__Vehicle_ModelYear__c = '2000', VRNA__Vehicle_ModelName__c = 'CBZ', VRNA__Vehicle_ManufacturersName__c = 'HONDA', PL_Vehicle_Assets__c = assetsId);
         return vehicle;
     }
-    
+
     @TestVisible
-    static Property__c createProperty(Id accountId) {
-        Property__c property = new Property__c(
-            Account__c = accountId,
-            Property_State__c = 'GA'
-        );
+    static Property__c createProperty(Id accountId){
+        Property__c property = new Property__c(Account__c = accountId, Property_State__c = 'GA');
         return property;
     }
-    
+
     @TestVisible
-    static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId) {
-        VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(
-            VRNA__Policy__c = policyId,
-            VRNA__Location_PhysicalAddress_CityName__c = 'Fitzgerald',
-            VRNA__Location_PhysicalAddress_LineOne__c = '367 Junkins Avenue',
-            VRNA__Location_PhysicalAddress_PostalCode__c = '31750',
-            VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA',
-            PL_Property_Assets__c = assetsId
-        );
+    static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId){
+        VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(VRNA__Policy__c = policyId, VRNA__Location_PhysicalAddress_CityName__c = 'Fitzgerald', VRNA__Location_PhysicalAddress_LineOne__c = '367 Junkins Avenue', VRNA__Location_PhysicalAddress_PostalCode__c = '31750', VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA', PL_Property_Assets__c = assetsId);
         return location;
     }
-    
+
     @TestVisible
     public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType){
-        List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();   
-        if(objectType.equals('Driver')){
-            Field_Pairing__mdt driverFieldPairing = new Field_Pairing__mdt(
-        		Object_1__c = 'Driver',
-            	Object_2__c = 'PL_Schedule',
-            	Field_1__c = 'First_Name__c',
-            	Field_2__c = 'VRNA__Driver_GivenName__c',
-            	Format__c = 'None'
-            );
+        List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();
+        if (objectType.equals('Driver')){
+            Field_Pairing__mdt driverFieldPairing = new Field_Pairing__mdt(Object_1__c = 'Driver', Object_2__c = 'PL_Schedule', Field_1__c = 'First_Name__c', Field_2__c = 'VRNA__Driver_GivenName__c', Format__c = 'None');
             mockedData.add(driverFieldPairing);
         } else if (objectType.equals('Vehicle')){
-            Field_Pairing__mdt vehicleFieldPairing = new Field_Pairing__mdt(
-                Object_1__c = 'Vehicle',
-                Object_2__c = 'PL_Vehicle',
-                Field_1__c = 'Make__c',
-                Field_2__c = 'VRNA__Vehicle_ManufacturersName__c',
-                Format__c = 'None'
-            );            
+            Field_Pairing__mdt vehicleFieldPairing = new Field_Pairing__mdt(Object_1__c = 'Vehicle', Object_2__c = 'PL_Vehicle', Field_1__c = 'Make__c', Field_2__c = 'VRNA__Vehicle_ManufacturersName__c', Format__c = 'None');
             mockedData.add(vehicleFieldPairing);
         } else if (objectType.equals('Property')){
-            Field_Pairing__mdt propertyFieldPairing = new Field_Pairing__mdt(
-                Object_1__c = 'Property',
-                Object_2__c = 'PL_Schedule',
-                Field_1__c = 'Property_State__c',
-                Field_2__c = 'VRNA__Location_PhysicalAddress_StateOrProvince__c',
-                Format__c = 'None'
-            );
-            mockedData.add(propertyFieldPairing);            
+            Field_Pairing__mdt propertyFieldPairing = new Field_Pairing__mdt(Object_1__c = 'Property', Object_2__c = 'PL_Schedule', Field_1__c = 'Property_State__c', Field_2__c = 'VRNA__Location_PhysicalAddress_StateOrProvince__c', Format__c = 'None');
+            mockedData.add(propertyFieldPairing);
         }
 
         return mockedData;
     }
     @TestVisible
-	static Document_Request__c createDocumentRequest(Boolean isFakeId){
-		Document_Request__c docRequest = new Document_Request__c();
-		if(isFakeId){
-			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
-		}
-		return docRequest;
-	}
+    static Document_Request__c createDocumentRequest(Boolean isFakeId){
+        Document_Request__c docRequest = new Document_Request__c();
+        if (isFakeId){
+            docRequest.Id = getFakeId(Document_Request__c.SObjectType);
+        }
+        return docRequest;
+    }
 
     @TestVisible
 	static Document_Request__c createDocumentRequest(){
@@ -355,30 +284,30 @@ public class RI_TestUtility {
         cVersion.Title = 'Test Attachment';
         cVersion.PathOnClient = 'Test Doc' + '.' + 'PNG';
         cVersion.VersionData = EncodingUtil.base64Decode(encImage);
-		if(isFakeId){
-			cVersion.Id = getFakeId(ContentVersion.SObjectType);
-		}
+        if (isFakeId){
+            cVersion.Id = getFakeId(ContentVersion.SObjectType);
+        }
         return cVersion;
     }
 
-	@TestVisible
-	static ContentDocumentLink createContentVersionLink(String linkedEntityId, String contentDocumentId , Boolean isFakeId){
+    @TestVisible
+    static ContentDocumentLink createContentVersionLink(String linkedEntityId, String contentDocumentId, Boolean isFakeId){
         ContentDocumentLink conDocLink = new ContentDocumentLink();
         conDocLink.LinkedEntityId = linkedEntityId;
         conDocLink.ContentDocumentId = contentDocumentId;
         conDocLink.ShareType = 'V';
         conDocLink.Visibility = 'AllUsers';
-        if (isFakeId) {
+        if (isFakeId){
             conDocLink.id = getFakeId(ContentDocumentLink.SObjectType);
         }
-		return conDocLink;
+        return conDocLink;
     }
 
-	@TestVisible
-	 static Id getFakeId(Schema.SObjectType sObjectType){
-		String result = String.valueOf(counter++);
-		return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12-result.length()) + result;
-	}
+    @TestVisible
+    static Id getFakeId(Schema.SObjectType sObjectType){
+        String result = String.valueOf(counter++);
+        return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12-result.length()) + result;
+    }
 
     @TestVisible
     static Contact createContact(){
@@ -396,7 +325,7 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-    static Contact createContactFromAccount(Account account) {
+    static Contact createContactFromAccount(Account account){
         Contact contact = new Contact();
         contact.AccountId = account.Id;
         contact.FirstName = account.VRNA__First_Name__c;
@@ -408,15 +337,15 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-	 static Product2 createProduct(String productCode, String productName) {
-		Product2 product = new Product2();
-		product.ProductCode = productCode;
-		product.Name = productName;
-		return product;
-	}
+    static Product2 createProduct(String productCode, String productName){
+        Product2 product = new Product2();
+        product.ProductCode = productCode;
+        product.Name = productName;
+        return product;
+    }
 
     @TestVisible
-    static Quote_Request__c createQuoteRequest() {
+    static Quote_Request__c createQuoteRequest(){
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
         quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
@@ -424,33 +353,33 @@ public class RI_TestUtility {
     }
 
     @TestVisible
-    static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
+    static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse(){
         RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
-        postalCode.types = new List<String>{'postal_code'};
+        postalCode.types = new List<String>{ 'postal_code' };
         postalCode.long_name = '00100';
 
         RI_GoogleApiResponseClasses.AddressComponent country = new RI_GoogleApiResponseClasses.AddressComponent();
-        country.types = new List<String>{'country'};
+        country.types = new List<String>{ 'country' };
         country.short_name = 'USA';
 
         RI_GoogleApiResponseClasses.AddressComponent stateCode = new RI_GoogleApiResponseClasses.AddressComponent();
-        stateCode.types = new List<String>{'administrative_area_level_1'};
+        stateCode.types = new List<String>{ 'administrative_area_level_1' };
         stateCode.short_name = 'GA';
 
         RI_GoogleApiResponseClasses.AddressComponent county = new RI_GoogleApiResponseClasses.AddressComponent();
-        county.types = new List<String>{'administrative_area_level_2'};
+        county.types = new List<String>{ 'administrative_area_level_2' };
         county.long_name = 'DANGEROUS Galli';
 
         RI_GoogleApiResponseClasses.AddressComponent city = new RI_GoogleApiResponseClasses.AddressComponent();
-        city.types = new List<String>{'locality'};
+        city.types = new List<String>{ 'locality' };
         city.long_name = 'Famous';
 
         RI_GoogleApiResponseClasses.AddressComponent streetNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-        streetNumber.types = new List<String>{'street_number'};
+        streetNumber.types = new List<String>{ 'street_number' };
         streetNumber.long_name = '010';
 
         RI_GoogleApiResponseClasses.AddressComponent aptNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-        aptNumber.types = new List<String>{'subpremise'};
+        aptNumber.types = new List<String>{ 'subpremise' };
         aptNumber.long_name = '420';
 
         List<RI_GoogleApiResponseClasses.AddressComponent> addressComponents = new List<RI_GoogleApiResponseClasses.AddressComponent>();
@@ -472,27 +401,26 @@ public class RI_TestUtility {
 
         return response;
     }
-    
+
     @TestVisible
     static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse(){
         RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
-        
+
         RI_GoogleApiResponseClasses.Candidate candidate = new RI_GoogleApiResponseClasses.Candidate();
         candidate.formatted_address = 'Atlanta, GA';
         candidate.place_id = 'ChIJjQmTaV0E9YgRC2MLmS_e_mY';
         candidate.name = 'Atlanta';
-        
-        response.results = new List<RI_GoogleApiResponseClasses.Candidate>{candidate};
-        
+
+        response.results = new List<RI_GoogleApiResponseClasses.Candidate>{ candidate };
+
         response.status = 'OK';
-        
+
         return response;
-        
     }
 
     @TestVisible
     static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType){
-        if (objectType.contains('Driver__c')) {
+        if (objectType.contains('Driver__c')){
             Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
             qfd3.Question_Id__c = 'SAGEPL0108';
             qfd3.SF_Field__c = 'Date_of_Birth__c';
@@ -517,8 +445,8 @@ public class RI_TestUtility {
             qfd6.sObject_Source__c = 'Driver__c';
             qfd6.Quote_Type__c = 'AUTO';
             qfd6.Category__c = 'Driver';
-            return new List<Quote_Field_Definition__mdt>{qfd3, qfd4, qfd5, qfd6};
-        } else if (objectType.contains('Vehicle__c')) {
+            return new List<Quote_Field_Definition__mdt>{ qfd3, qfd4, qfd5, qfd6 };
+        } else if (objectType.contains('Vehicle__c')){
             Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
             qfd.Question_Id__c = 'SAGEPL0040';
             qfd.SF_Field__c = 'Annual_Mileage__c';
@@ -531,8 +459,8 @@ public class RI_TestUtility {
             qfd2.sObject_Source__c = 'Vehicle__c';
             qfd2.Quote_Type__c = 'AUTO';
             qfd2.Category__c = 'Vehicle';
-            return new List<Quote_Field_Definition__mdt>{qfd, qfd2};
-        } else if (objectType == 'Contact') {
+            return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
+        } else if (objectType == 'Contact'){
             Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
             qfd.Question_Id__c = 'SAGEPL0040';
             qfd.SF_Field__c = 'FirstName';
@@ -545,15 +473,15 @@ public class RI_TestUtility {
             qfd2.sObject_Source__c = 'Contact';
             qfd2.Quote_Type__c = 'AUTO';
             qfd2.Category__c = 'Parties';
-            return new List<Quote_Field_Definition__mdt>{qfd, qfd2};
+            return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
         }
         return new List<Quote_Field_Definition__mdt>();
     }
 
     @TestVisible
-    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
+    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType){
         List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
-        if (objectType.contains('Driver__c') || objectType == 'SAGE_DRIVER') {
+        if (objectType.contains('Driver__c') || objectType == 'SAGE_DRIVER'){
             RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
             questionWrapper.inputType = 'date';
             questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
@@ -590,7 +518,7 @@ public class RI_TestUtility {
             questionWrapper4.hasFollowUp = false;
             questionWrapper4.answer = 'TestLast';
             questionWrappers.add(questionWrapper4);
-        } else if (objectType.contains('Vehicle__c') || objectType == 'SAGE_VEHICLE') {
+        } else if (objectType.contains('Vehicle__c') || objectType == 'SAGE_VEHICLE'){
             RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
             questionWrapper.inputType = 'integer';
             questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
@@ -614,31 +542,18 @@ public class RI_TestUtility {
         return questionWrappers;
     }
 
-    @TestVisible	
-public static Carrier_Library__c buildCarrierLibrary(
-    String state,
-    String lob,
-    String carrier,
-    Boolean doInsert
-  ) {
-    Carrier_Library__c cLib = new Carrier_Library__c(
-      State__c = state,
-      LOB__c = lob,
-      Carrier__c = carrier,
-      Renegade_Appointment__c = 'YES',
-      Rater_Availability__c = 'Enabled',
-      Remarks__c = 'some remarks',
-      Link__c = 'some link'
-    );
-      
-      if(doInsert){
-          insert cLib;
-      }
-      return cLib;
-  }
-  
     @TestVisible
-    static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(String quoteRequestId, String assetId, String assetType, String category) {
+    public static Carrier_Library__c buildCarrierLibrary(String state, String lob, String carrier, Boolean doInsert){
+        Carrier_Library__c cLib = new Carrier_Library__c(State__c = state, LOB__c = lob, Carrier__c = carrier, Renegade_Appointment__c = 'YES', Rater_Availability__c = 'Enabled', Remarks__c = 'some remarks', Link__c = 'some link');
+
+        if (doInsert){
+            insert cLib;
+        }
+        return cLib;
+    }
+
+    @TestVisible
+    static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(String quoteRequestId, String assetId, String assetType, String category){
         RI_QuestionRequestWrapper requestWrapper = new RI_QuestionRequestWrapper();
         requestWrapper.quoteRequestId = quoteRequestId;
         requestWrapper.assetType = assetType;

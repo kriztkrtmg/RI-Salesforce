@@ -76,6 +76,11 @@
                 <default>false</default>
                 <label>Expired</label>
             </value>
+            <value>
+                <fullName>Pending Cancellation</fullName>
+                <default>false</default>
+                <label>Pending Cancellation</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
