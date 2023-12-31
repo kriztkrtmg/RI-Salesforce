@@ -1649,11 +1649,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Outreach__c.Account__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Outreach__c.Insurance_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
