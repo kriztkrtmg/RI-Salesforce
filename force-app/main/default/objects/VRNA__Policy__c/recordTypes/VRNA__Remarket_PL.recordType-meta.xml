@@ -23,7 +23,15 @@
     <picklistValues>
         <picklist>Approval_Status__c</picklist>
         <values>
+            <fullName>Approved</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Draft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejected</fullName>
             <default>false</default>
         </values>
         <values>
@@ -357,6 +365,10 @@
         </values>
         <values>
             <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1009,6 +1021,14 @@
     <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condominium</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Dwelling Fire</fullName>
             <default>false</default>
         </values>
@@ -1030,6 +1050,10 @@
         </values>
         <values>
             <fullName>Motorcycle</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1074,18 +1098,6 @@
         </values>
         <values>
             <fullName>Term Life</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Animal Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Condominium</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Non-Trucking Liability</fullName>
             <default>false</default>
         </values>
         <values>

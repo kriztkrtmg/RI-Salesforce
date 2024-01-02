@@ -363,6 +363,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pending</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Plan Added in Error</fullName>
             <default>false</default>
         </values>
@@ -1116,6 +1120,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Contractors Special Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Crime</fullName>
             <default>false</default>
         </values>
@@ -1185,6 +1193,10 @@
         </values>
         <values>
             <fullName>Garage And Dealers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Garage Keepers Legal Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1280,6 +1292,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Physicians And Surgeons</fullName>
             <default>false</default>
         </values>
@@ -1324,6 +1344,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Transportation</fullName>
             <default>false</default>
         </values>
@@ -1359,20 +1383,8 @@
             <fullName>Yacht</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Term Life</fullName>
-            <default>false</default>
-        </values>
         <values> 
             <fullName>Animal Liability</fullName>
-            <default>false</default>
-        </values>
-        <values> 
-            <fullName>Contractors Special Liability</fullName>
-            <default>false</default>
-        </values>
-        <values> 
-            <fullName>Garage Keepers Legal Liability</fullName>
             <default>false</default>
         </values>
         <values> 
@@ -1381,14 +1393,6 @@
         </values>
         <values> 
             <fullName>Owners &amp; Contractors</fullName>
-            <default>false</default>
-        </values>
-        <values> 
-            <fullName>Pet Insurance</fullName>
-            <default>false</default>
-        </values>
-        <values> 
-            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
     </picklistValues>
