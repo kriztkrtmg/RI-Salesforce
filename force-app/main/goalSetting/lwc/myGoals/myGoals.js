@@ -1,6 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import getProducerGoals from '@salesforce/apex/RI_GoalSettingHelper.getProducerGoals';
-import getNumberOfPartnersCreated from '@salesforce/apex/RI_GoalSettingHelper.getNumberOfPartnersCreated';
+import getNumberOfAccountsByPartners from '@salesforce/apex/RI_GoalSettingHelper.getNumberOfAccountsByPartners';
 import getInPersonMeetings from '@salesforce/apex/RI_GoalSettingHelper.getInPersonMeetings';
 import getTotalPremiumForCurrentMonth from '@salesforce/apex/RI_GoalSettingHelper.getTotalPremiumForCurrentMonth';
 import USER_ID from '@salesforce/user/Id';
@@ -10,6 +10,7 @@ export default class AgentGoals extends LightningElement {
     @track totalPremiumSoFar = 0;
     @track referralPartnersGoal;
     @track totalReferralPartnersAdded = 0;
+    @track totalActivePartners = 0;
     @track officeVisitsGoal;
     @track totalOfficeVisitsMade = 0;
     @track totalOfficeVisitsScheduled = 0;
@@ -51,17 +52,19 @@ export default class AgentGoals extends LightningElement {
             }
             this._goalsSet = true;
             this.officeVisitsGoal = data.Number_of_Visits__c;
-            this.totalPremiumGoal = data.Target_Premium__c;
+            this.totalPremiumGoal = Number(data.Target_Premium__c).toLocaleString();
             this.referralPartnersGoal = data.Total_referral_partners_required__c;
         } else if (error) {
             this._goalsSet = false;
         }
     }
 
-    @wire(getNumberOfPartnersCreated, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth'  }) 
-    wiredNumberOfPartners({ error, data }) {
-        if (data) {
-            this.totalReferralPartnersAdded = data;
+    @wire(getNumberOfAccountsByPartners, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth'  }) 
+    wiredNumberOfPartners({ error, data = 0 }) {
+        if (data != null) {
+            const totalActivePartners = Object.values(data).filter((item)=>item>3).length;
+            this.totalReferralPartnersAdded = Object.keys(data).length;
+            this.totalActivePartners = totalActivePartners;
         } else if (error) {
             // Handle error appropriately
             console.error('Error fetching partners:', error);
@@ -80,9 +83,9 @@ export default class AgentGoals extends LightningElement {
     }
 
     @wire(getTotalPremiumForCurrentMonth, { userId: '$userId' , year: '$_selectedYear', month: '$_selectedMonth' }) 
-    wiredTotalPremiumForCurrentMonth({ error, data }) {
-        if (data) {
-            this.totalPremiumSoFar = data;
+    wiredTotalPremiumForCurrentMonth({ error, data = 0 }) {
+        if (data != null) {
+            this.totalPremiumSoFar = Number(data).toLocaleString();
         } else if (error) {
             // Handle error appropriately
             console.error('Error fetching total premium:', error);

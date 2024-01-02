@@ -69,16 +69,17 @@ private class RI_GoalSettingHelper_TEST{
     }
 
     @isTest
-    static void testGetNumberOfPartnersCreated(){
+    static void testgetNumberOfAccountsByPartners(){
         setupTestData();
         Id testUserId = [SELECT Id
                          FROM User
                          WHERE Alias = 'standt'
                          LIMIT 1].Id;
 
-        Integer count = RI_GoalSettingHelper.getNumberOfPartnersCreated(testUserId, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, count, 'Expected to retrieve the number of partners created for the test user.');
-        System.assertEquals(1, count, 'Expected exactly one partner created for the test user.');
+        Map<Id, Integer> accountWithPartnersCount = RI_GoalSettingHelper.getNumberOfAccountsByPartners(testUserId, Date.today().year(), Date.today().month());
+
+        System.assertNotEquals(null, accountWithPartnersCount.keySet().size(), 'Expected to retrieve the number of partners created for the test user.');
+        System.assertEquals(1, accountWithPartnersCount.keySet().size(), 'Expected exactly one partner created for the test user.');
     }
 
     @isTest
