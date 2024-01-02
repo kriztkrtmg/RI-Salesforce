@@ -99,7 +99,7 @@
         <inputParameters>
             <name>emailAddresses</name>
             <value>
-                <elementReference>$Record.Account__r.VRNA__Email__c</elementReference>
+                <elementReference>$Record.Contact__r.Email</elementReference>
             </value>
         </inputParameters>
         <inputParameters>

@@ -3,9 +3,10 @@
     <fullName>Contact__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <label>Contact</label>
+    <label>Send Outreach To</label>
     <lookupFilter>
         <active>true</active>
+        <errorMessage>The selected contact does not belong to this account. Kindly associate this contact with the appropriate account.</errorMessage>
         <filterItems>
             <field>Contact.AccountId</field>
             <operation>equals</operation>

@@ -3,7 +3,7 @@ public with sharing class RI_Outreach_EmailLinkToClient {
 
     public static void sendOutreach(List<Outreach__c> newOutreaches, List<Outreach__c> oldOutreaches) {
         Map<Id, Outreach__c> oldOutreachMap = new Map<Id, Outreach__c>(oldOutreaches);
-        Set<Id> accountIds = new Set<Id>();
+        Set<Id> contactIds = new Set<Id>();
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         EmailTemplate emailTemplate = [SELECT Id FROM EmailTemplate WHERE DeveloperName = :EMAIL_TEMPLATE_NAME LIMIT 1];
 
@@ -12,11 +12,11 @@ public with sharing class RI_Outreach_EmailLinkToClient {
 
         // Collect the unique owner IDs
         for (Outreach__c outreach : newOutreaches) {
-            accountIds.add(outreach.Account__c);
+            contactIds.add(outreach.Contact__c);
         }
 
         // Map owners to their email addresses
-        Map<Id, Account> accountMap = new Map<Id, Account>([SELECT Id, VRNA__Email__c FROM Account WHERE Id IN :accountIds]);
+        Map<Id, Contact> contactMap = new Map<Id, Contact>([SELECT Id, Email FROM Contact WHERE Id IN :contactIds]);
 
         for (Outreach__c outreach : newOutreaches) {
             if (outreach.Status__c != 'SENT' || oldOutreachMap.get(outreach.Id).Status__c != 'CREATED' || String.isBlank(outreach.Outreach_URL__c)) {
@@ -29,8 +29,8 @@ public with sharing class RI_Outreach_EmailLinkToClient {
                 email.setOrgWideEmailAddressId(owea[0].Id);
             }
             // Set recipient's email address
-            Account account = accountMap.get(outreach.Account__c);
-            email.setToAddresses(new String[]{account.VRNA__Email__c});
+            Contact contact = contactMap.get(outreach.Contact__c);
+            email.setToAddresses(new String[]{contact.Email});
             emailsToSend.add(email);
         }
         if (!emailsToSend.isEmpty()) {

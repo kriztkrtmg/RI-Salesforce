@@ -3,5 +3,5 @@
     <fullName>Validate_if_contact_has_first_name</fullName>
     <active>true</active>
     <errorConditionFormula>ISBLANK(Contact__r.FirstName)</errorConditionFormula>
-    <errorMessage>The first name of the selected contact is missing.</errorMessage>
+    <errorMessage>The first name for the selected contact is not provided. Please enter the first name for this contact.</errorMessage>
 </ValidationRule>
