@@ -76,7 +76,7 @@
     // Query to fetch tasks of type 'IN_PERSON_MEETING' created during the current year and month
     List<Task> inPersonMeetings = [SELECT Status
                                FROM Task
-                               WHERE RecordType.DeveloperName = 'IN_PERSON_MEETING' AND OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month];
+                               WHERE RecordType.DeveloperName = 'IN_PERSON_MEETING' AND OwnerId = :userId AND CALENDAR_YEAR(Visit_Meeting_Date__c) >= :year AND CALENDAR_MONTH(Visit_Meeting_Date__c) >= :month];
 
     return inPersonMeetings;
   }

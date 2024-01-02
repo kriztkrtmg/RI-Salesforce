@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_Set_Goal_For_Past_Month</fullName>
+    <active>true</active>
+    <description>Cannot set goal for past month</description>
+    <errorConditionFormula>AND (
+$Permission.Bypass_Object_Validation_Rules = FALSE,
+OR(
+    YEAR(Goal_Date__c) &lt; YEAR(TODAY()),
+    AND(
+        YEAR(Goal_Date__c) = YEAR(TODAY()),
+        MONTH(Goal_Date__c) &lt; MONTH(TODAY())
+    )
+)
+)</errorConditionFormula>
+    <errorDisplayField>Goal_Date__c</errorDisplayField>
+    <errorMessage>You can set goals only for the current month and for future date</errorMessage>
+</ValidationRule>
