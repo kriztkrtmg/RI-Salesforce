@@ -563,4 +563,9 @@ public class RI_TestUtility{
         return requestWrapper;
     }
 
+    @TestVisible
+	static Outreach__c createOutreach() {
+        return new Outreach__c (Name = 'Outreach' + String.valueOf(Math.random()), Product_Type__c = 'Home;Auto', Insurance_Type__c = 'PERSONAL');
+	}
+
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_if_contact_has_email_address</fullName>
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Contact__r.Email)</errorConditionFormula>
+    <errorMessage>The email address of the selected contact is missing.</errorMessage>
+</ValidationRule>

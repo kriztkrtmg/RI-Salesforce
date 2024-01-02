@@ -149,7 +149,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         account.Has_Inbound_Lead_Submitted__c = true;
         
-        update account;        
+        update account; 
+        
+        if(String.isNotBlank(outreachRequestId)) {
+        	updateOutreachRequest();
+        }
         
         return account;
 
@@ -195,6 +199,16 @@ public without sharing class RI_IncomingInboundLeadRequest {
             }
         } else {
             account.VRNA__Referral_Source__c = SOURCE_WEBSITE;
+        }
+    }
+    
+    private void updateOutreachRequest(){
+        try{
+            Outreach__c outreach = new Outreach__c(Id = outreachRequestId, Status__c = 'COMPLETED');
+            update outreach;
+        } catch(Exception ex){
+            Logger.error(ex.getMessage());
+            Logger.saveLog();
         }
     }
     

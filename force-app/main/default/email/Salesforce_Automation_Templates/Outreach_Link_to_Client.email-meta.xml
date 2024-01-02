@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <available>true</available>
+    <description>This is to provide outreach link to client</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Outreach Link to Client</name>
+    <style>none</style>
+    <subject>Let&apos;s find the best quote for you, {!relatedTo.Account.Name}</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
