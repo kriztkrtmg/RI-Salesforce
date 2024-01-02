@@ -8,6 +8,26 @@ export default class MyAgencyGoals extends LightningElement {
     @api userId = USER_ID;
     showProgress = true;
     producers = [];
+    @api _selectedYear = new Date().getFullYear();
+    @api _selectedMonth = new Date().getMonth() + 1; // Convert to '01' format
+
+    handleYearChange(event) {
+        this._selectedYear =  Number(event.target.value);
+    }
+    @api
+    get selectedMonth() {
+        return this._selectedMonth;
+    }
+    
+    @api
+    get selectedYear() {
+        return this._selectedYear;
+    }
+
+    handleMonthChange(event) {
+        this._selectedMonth = Number(event.target.value);
+    }
+
 
     @wire(getAllAgencyMembersForUser, { userId: '$userId' }) allProducers({ data, error }) {
         if (data) {
