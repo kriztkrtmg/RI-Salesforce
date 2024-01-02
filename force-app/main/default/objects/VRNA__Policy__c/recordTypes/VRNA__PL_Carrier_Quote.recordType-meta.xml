@@ -954,6 +954,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Personal Auto</fullName>
             <default>false</default>
         </values>

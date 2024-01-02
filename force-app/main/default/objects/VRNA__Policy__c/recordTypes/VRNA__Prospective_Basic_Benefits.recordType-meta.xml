@@ -23,7 +23,15 @@
     <picklistValues>
         <picklist>Approval_Status__c</picklist>
         <values>
+            <fullName>Approved</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Draft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejected</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1047,6 +1055,10 @@
         </values>
         <values>
             <fullName>Medigap</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
             <default>false</default>
         </values>
         <values>
