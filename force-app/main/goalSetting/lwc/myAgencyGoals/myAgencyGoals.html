@@ -1,0 +1,22 @@
+<template>
+    <div class="slds-card forceBaseCard">
+        <div class="slds-card__header">
+            <header>
+                <h2 class="header-title-container">Agency Goals</h2>
+            </header>
+        </div>
+        <!-- Iterate over each producer -->
+        <template for:each={producers} for:item="producer">
+            <div key={producer.Id} class="producer-container">
+                <!-- Display Producer Name -->
+                <div class="producer-name">{producer.userName}</div>
+
+                <!-- Dummy Progress Container for each Producer -->
+                <div class="progress-container">
+                    <div class="progress-bar" style={progressStyle}></div>
+                    <span class="progress-label">{progressPercentage}%</span>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
