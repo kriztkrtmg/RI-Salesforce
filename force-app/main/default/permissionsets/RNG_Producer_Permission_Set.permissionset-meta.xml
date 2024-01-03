@@ -2496,12 +2496,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Outreach__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Outreach__c.Insurance_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2531,7 +2531,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Outreach__c.Product_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>

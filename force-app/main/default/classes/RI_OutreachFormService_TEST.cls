@@ -33,19 +33,27 @@ public class RI_OutreachFormService_TEST {
         
         Account account = RI_TestUtility.createAccount('Test');
         account.Id = null;
+        
+        Contact contact = RI_TestUtility.createContact();
+        contact.OwnerId = adminUser.Id;
+            
         System.runAs(adminUser) {
             insert account;
+            contact.AccountId = account.Id;
+            contact.Email = 'test@test.com';
+            insert contact;
         }
 
         Outreach__C outreach = RI_TestUtility.createOutreach();
         outreach.OwnerId = adminUser.Id;
         outreach.Account__c = account.Id;
+        outreach.Contact__c = contact.Id;
         outreach.Id = null;
         System.runAs(adminUser) {
             insert outreach;
         }
 
-		RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(adminUser, account, outreach);
+		RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(adminUser, account, contact, outreach);
         HttpResponse httpResponse = new HttpResponse();
         httpResponse.setStatusCode(200);
         httpResponse.setBody(OUTREACH_POST_RESPONSE);
@@ -94,13 +102,20 @@ public class RI_OutreachFormService_TEST {
         
         Account account = RI_TestUtility.createAccount('Test');
         account.Id = null;
+        
+        Contact contact = RI_TestUtility.createContact();
+        contact.OwnerId = adminUser.Id;
         System.runAs(adminUser) {
             insert account;
+            contact.AccountId = account.Id;
+            contact.Email = 'test@test.com';
+            insert contact;
         }
-
+        
         Outreach__C outreach = RI_TestUtility.createOutreach();
         outreach.OwnerId = adminUser.Id;
         outreach.Account__c = account.Id;
+        outreach.Contact__c = contact.Id;
         outreach.Id = null;
         outreach.Status__c = 'CREATED';
         System.runAs(adminUser) {

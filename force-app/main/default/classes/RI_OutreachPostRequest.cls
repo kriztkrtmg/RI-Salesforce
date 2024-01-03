@@ -1,6 +1,6 @@
 public class RI_OutreachPostRequest {
     public Agent agent;
-    public Contact contact;
+    public ContactInfo contact;
     public String type;
     public String parentId;
     public String parentType;
@@ -9,11 +9,11 @@ public class RI_OutreachPostRequest {
 
     public RI_OutreachPostRequest() {
         agent = new Agent();
-        contact = new Contact();
+        contact = new ContactInfo();
         templates = new List<String>();
     }
 
-    public class Contact {
+    public class ContactInfo {
         public String firstName;
         public String lastName;
         public String email;
@@ -34,11 +34,11 @@ public class RI_OutreachPostRequest {
 
     // Method to map Outreach__c to OutreachPostRequest
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static RI_OutreachPostRequest mapOutreachToPostRequest(User owner, Account account, Outreach__c outreach) {
+    public static RI_OutreachPostRequest mapOutreachToPostRequest(User owner,Account account, Contact vrnaContact, Outreach__c outreach) {
         RI_OutreachPostRequest postRequest = new RI_OutreachPostRequest();
 
         postRequest.agent = mapOwnerToAgent(owner);
-        postRequest.contact = mapLeadToContact(account);
+        postRequest.contact = mapLeadToContact(vrnaContact);
         postRequest.type = outreach.Insurance_Type__c;
         postRequest.templates = new List<String>(outreach.Product_Type__c.split(';'));
         postRequest.parentId = account.Id;
@@ -61,14 +61,14 @@ public class RI_OutreachPostRequest {
     }
 
     // Method to map Lead fields to Contact
-    private static Contact mapLeadToContact(Account account) {
-        Contact contact = new Contact();
+    private static ContactInfo mapLeadToContact(Contact vrnaContact) {
+        ContactInfo contact = new ContactInfo();
 
-        contact.firstName = account.VRNA__First_Name__c;
-        contact.lastName = account.VRNA__Last_Name__c;
-        contact.email = account.VRNA__Email__c;
-        contact.phoneNumber = account.Phone;
-        contact.gender = account.VRNA__Gender__c;
+        contact.firstName = vrnaContact.FirstName;
+        contact.lastName = vrnaContact.LastName;
+        contact.email = vrnaContact.Email;
+        contact.phoneNumber = vrnaContact.Phone;
+        contact.gender = vrnaContact.Gender__c;
         //contact.dob = lead.Birthdate__c;
 
         return contact;
