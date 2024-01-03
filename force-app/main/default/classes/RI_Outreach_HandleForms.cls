@@ -21,6 +21,7 @@ public with sharing class RI_Outreach_HandleForms {
         enqueueOutreachQueueable(newOutreachList, ownersMap, accountsMap, contactsMap);
     }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void enqueueOutreachQueueable(List<Outreach__c> newOutreachList, Map<Id, User> ownersMap, Map<Id, Account> accountsMap, Map<Id, Contact> contactsMap ) {
         RI_OutreachPostQueueable nextQueueable = null;
         RI_OutreachPostQueueable firstQueueable = null;
