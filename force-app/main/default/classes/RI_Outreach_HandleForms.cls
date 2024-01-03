@@ -2,23 +2,26 @@ public with sharing class RI_Outreach_HandleForms {
     public static void handleOutreachForms(List<Outreach__c> newOutreachList) {
         Set<Id> ownerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
+        Set<Id> contactIds = new Set<Id>();
 
         for (Outreach__c outreach : newOutreachList) {
             ownerIds.add(outreach.OwnerId);
             accountIds.add(outreach.Account__c);
+            contactIds.add(outreach.Contact__c);
         }
 
         Map<Id, User> ownersMap = new Map<Id, User>([SELECT Id, FirstName, LastName, Email, Phone, Name, MediumPhotoUrl FROM User WHERE Id IN :ownerIds]);
         Map<Id, Account> accountsMap = new Map<Id, Account>([SELECT Id, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Gender__c, VRNA__Birthdate__c FROM Account WHERE Id IN :accountIds]);
+        Map<Id, Contact> contactsMap = new Map<Id, Contact>([SELECT Id, FirstName, LastName, Email, Phone, Gender__c FROM Contact WHERE Id IN :contactIds]);
 
         if (ownersMap.isEmpty() || accountsMap.isEmpty()) {
             return;
         }
 
-        enqueueOutreachQueueable(newOutreachList, ownersMap, accountsMap);
+        enqueueOutreachQueueable(newOutreachList, ownersMap, accountsMap, contactsMap);
     }
 
-    private static void enqueueOutreachQueueable(List<Outreach__c> newOutreachList, Map<Id, User> ownersMap, Map<Id, Account> accountsMap) {
+    private static void enqueueOutreachQueueable(List<Outreach__c> newOutreachList, Map<Id, User> ownersMap, Map<Id, Account> accountsMap, Map<Id, Contact> contactsMap ) {
         RI_OutreachPostQueueable nextQueueable = null;
         RI_OutreachPostQueueable firstQueueable = null;
 
@@ -28,6 +31,7 @@ public with sharing class RI_Outreach_HandleForms {
             outreachFormMeta.agents = ownersMap;
             outreachFormMeta.accounts = accountsMap;
             outreachFormMeta.outreach = outreach;
+            outreachFormMeta.contacts = contactsMap;
 
             RI_OutreachPostQueueable queueable = new RI_OutreachPostQueueable(outreachFormMeta);
 

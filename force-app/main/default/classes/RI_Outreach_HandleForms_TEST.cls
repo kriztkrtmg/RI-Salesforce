@@ -33,9 +33,20 @@ private class RI_Outreach_HandleForms_TEST {
         Test.startTest();
         
         System.runAs(adminUser) {
+            Account account = RI_TestUtility.createAccount('Test');
+            account.OwnerId = adminUser.Id;
+            insert account;
+            
+            Contact contact = RI_TestUtility.createContact();
+            contact.OwnerId = adminUser.Id;
+            contact.AccountId = account.Id;
+            insert contact;
+            
             Outreach__C outreach = RI_TestUtility.createOutreach();
             outreach.OwnerId = adminUser.Id;
         	outreach.Id = null;
+            outreach.Account__c = account.Id;
+            outreach.Contact__c = contact.Id;
             insert outreach;
         }
 

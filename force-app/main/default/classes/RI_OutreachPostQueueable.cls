@@ -30,12 +30,13 @@ public with sharing class RI_OutreachPostQueueable implements Queueable, Databas
 
         User agent = outreachFormMeta.agents.get(outreach.OwnerId);
         Account account = outreachFormMeta.accounts.get(outreach.Account__c);
+        Contact contact = outreachFormMeta.contacts.get(outreach.Contact__c);
 
-        if (agent != null && account != null) {
+        if (agent != null && account != null && contact != null) {
             Outreach__c outreachToUpdate;
             try {    
                     
-                RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(agent, account, outreach);
+                RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(agent, account, contact, outreach);
                 RI_OutreachPostResponse response = RI_OutreachFormService.makeOutreachPostCallout(postRequest);
 
                 if (response != null && !String.isBlank(response.link)) {
