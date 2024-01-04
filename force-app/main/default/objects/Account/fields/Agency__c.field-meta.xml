@@ -13,13 +13,25 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
+                <fullName>Renegade Insurance LLC</fullName>
+                <default>false</default>
+                <label>Renegade Insurance LLC</label>
+            </value>
+            <value>
+                <fullName>Renegade Insurance</fullName>
+                <default>false</default>
+                <label>Renegade Insurance</label>
+            </value>
+            <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Platform</label>
             </value>
             <value>
                 <fullName>Retail</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Retail</label>
             </value>
         </valueSetDefinition>

@@ -123,6 +123,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>VRNA__Agency__c</picklist>
+        <values>
+            <fullName>Renegade Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
         <values>
             <fullName>No</fullName>
@@ -1361,6 +1372,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Transportation</fullName>
             <default>false</default>
         </values>
@@ -1404,7 +1419,7 @@
             <fullName>Owners &amp; Contractors</fullName>
             <default>false</default>
         </values>
-     </picklistValues>
+    </picklistValues>
     <picklistValues>
         <picklist>VRNA__Producer_Commission_Type__c</picklist>
         <values>
