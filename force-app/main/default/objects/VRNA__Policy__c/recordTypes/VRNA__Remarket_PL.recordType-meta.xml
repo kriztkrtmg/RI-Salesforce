@@ -1100,14 +1100,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Recreational Vehicles</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Small Farm%2FRanch</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Term Life</fullName>
             <default>false</default>
         </values>
