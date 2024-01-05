@@ -125,11 +125,11 @@
     <picklistValues>
         <picklist>VRNA__Agency__c</picklist>
         <values>
-            <fullName>Platform</fullName>
+            <fullName>Renegade Insurance</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Retail</fullName>
+            <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>

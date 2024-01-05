@@ -3,6 +3,8 @@
   private final static String AGENCY_MANAGER = 'Agency Manager';
   private final static String PRODUCER = 'Producer';
   private final static String SUB_PRODUCER = 'Sub Producer';
+  public final static String TOTAL_PREMIUM = 'TOTAL_PREMIUM';
+  public final static String POLICY_COUNT = 'POLICY_COUNT';
   @AuraEnabled(cacheable = true)
   public static List<Agency_Member__c> getAllAgencyMembersForUser(Id userId){
     List<Id> agencyIds = new List<Id>();
@@ -27,7 +29,7 @@
                           LIMIT 1];
 
     // Fetch the goal for the current year and month
-    Goal__c producerGoal = [SELECT Id, Number_of_Visits__c, Number_of_Quotes__c, Target_Premium__c, Goal_Date__c, Total_referral_partners_required__c
+    Goal__c producerGoal = [SELECT Id, Number_of_Visits__c, Number_Of_Quotes__c, Target_Premium__c, Goal_Date__c, Total_referral_partners_required__c
                         FROM Goal__c
                         WHERE Agency_Member__c = :agent.Id AND CALENDAR_YEAR(Goal_Date__c) = :year AND CALENDAR_MONTH(Goal_Date__c) = :month
                         LIMIT 1];
@@ -82,16 +84,20 @@
   }
 
   @AuraEnabled(cacheable = true)
-  public static Decimal getTotalPremiumForCurrentMonth(Id userId, Integer year, Integer month){
+  public static Map<String, Decimal> getTotalPremiumForCurrentMonth(Id userId, Integer year, Integer month){
 
     // Query to calculate the sum of premium for policies with effective_date in the current year and month
-    AggregateResult[] results = [SELECT SUM(VRNA__Current_Annual_Premium__c)
+    AggregateResult[] results = [SELECT SUM(VRNA__Current_Annual_Premium__c), COUNT(Id)
                              FROM VRNA__Policy__c 
                              WHERE OwnerId = :userId AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month];
 
     // Retrieve the sum of premium from the aggregate result
-    Decimal totalPremium = (Decimal) results[0].get('expr0');
-    return totalPremium;
+    Map<String, Decimal> resultValues = new Map<String, Decimal>();
+    Decimal premium = (Decimal) results[0].get('expr0');
+    Integer policyCount = (Integer) results[0].get('expr1');
+    resultValues.put(TOTAL_PREMIUM, premium);
+    resultValues.put(POLICY_COUNT, policyCount);
+    return resultValues;
   }
 
 }
