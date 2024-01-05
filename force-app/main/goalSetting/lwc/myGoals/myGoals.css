@@ -35,10 +35,18 @@
     gap:10px;
 }
 
+.quotes-box{
+    background-color: rgb(98, 83, 157);
+}
+
 .box .value_text {
     font-size: 36px;
     font-weight: 700;
     margin: 0;
     line-height: 1.5;
     color:#232a40;
+}
+
+.quotes {
+    color: white !important;
 }
