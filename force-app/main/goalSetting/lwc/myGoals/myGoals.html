@@ -47,23 +47,27 @@
         <template if:true={goalsSet}>
             <div class="slds-card__body slds-card__body_inner">
                 <div class="slds-grid slds-wrap slds-gap">
-                    <div class="box slds-col slds-size_12-of-12">
+                    <div class="box stats-card slds-col slds-size_12-of-12">
                         <p class="title">Premium Goal($):</p>
                         <p class="value_text"> {totalPremiumSoFar}/{totalPremiumGoal}</p>
                     </div>
                     <div class="slds-grid slds-col slds-gap">
-                        <div class="box slds-col slds-size_5-of-12 child">
+                        <div class="box stats-card slds-col slds-size_5-of-12 child">
                             <p class="title">Partners Added:</p>
                             <p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
                             <p class="slds-text-body_small"><i> {totalActivePartners}
                                     active</i></p>
                         </div>
-                        <div class="box slds-col slds-size_5-of-12 child">
+                        <div class="box stats-card slds-col slds-size_5-of-12 child">
                             <p class="title">Office Visits Completed:</p>
                             <p class="value_text"> {totalOfficeVisitsMade} / {officeVisitsGoal}</p>
                             <p class="slds-text-body_small"><i> {totalOfficeVisitsScheduled}
                                     scheduled</i></p>
                         </div>
+                    </div>
+                    <div class="box slds-col slds-size_12-of-12">
+                        <p class="title">Number of quotes:</p>
+                        <p class="value_text"> {totalQuotesSoFar} / {totalQuotesRequired}</p>
                     </div>
                 </div>
             </div>
