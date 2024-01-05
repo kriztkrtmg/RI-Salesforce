@@ -103,8 +103,8 @@ private class RI_GoalSettingHelper_TEST{
                          WHERE Alias = 'standt'
                          LIMIT 1].Id;
 
-        Decimal premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth(testUserId, Date.today().year(), Date.today().month());
-        System.assertNotEquals(1200, premium, 'Expected a premium value different from 1200 for the test user.');
+        Map<String, Decimal> premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth(testUserId, Date.today().year(), Date.today().month());
+        System.assertNotEquals(1200, premium.get(RI_GoalSettingHelper.TOTAL_PREMIUM), 'Expected a premium value different from 1200 for the test user.');
     }
 
 }

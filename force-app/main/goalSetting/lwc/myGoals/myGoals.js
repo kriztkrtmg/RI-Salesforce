@@ -5,16 +5,21 @@ import getInPersonMeetings from '@salesforce/apex/RI_GoalSettingHelper.getInPers
 import getTotalPremiumForCurrentMonth from '@salesforce/apex/RI_GoalSettingHelper.getTotalPremiumForCurrentMonth';
 import USER_ID from '@salesforce/user/Id';
 
+const POLICY_COUNT = 'POLICY_COUNT';
+const TOTAL_PREMIUM = 'TOTAL_PREMIUM';
+
 export default class AgentGoals extends LightningElement {
     @track totalPremiumGoal;
     @track totalPremiumSoFar = 0;
+    @track totalQuotesSoFar = 0;
     @track referralPartnersGoal;
     @track totalReferralPartnersAdded = 0;
     @track totalActivePartners = 0;
     @track officeVisitsGoal;
     @track totalOfficeVisitsMade = 0;
     @track totalOfficeVisitsScheduled = 0;
-
+    @track totalQuotesRequired;
+    
     @api userId = USER_ID;
     @api _selectedYear = new Date().getFullYear();
     @api _selectedMonth = new Date().getMonth() + 1; // Convert to '01' format
@@ -54,6 +59,7 @@ export default class AgentGoals extends LightningElement {
             this.officeVisitsGoal = data.Number_of_Visits__c;
             this.totalPremiumGoal = Number(data.Target_Premium__c).toLocaleString();
             this.referralPartnersGoal = data.Total_referral_partners_required__c;
+            this.totalQuotesRequired = data.Number_of_Quotes__c;
         } else if (error) {
             this._goalsSet = false;
         }
@@ -83,13 +89,18 @@ export default class AgentGoals extends LightningElement {
     }
 
     @wire(getTotalPremiumForCurrentMonth, { userId: '$userId' , year: '$_selectedYear', month: '$_selectedMonth' }) 
-    wiredTotalPremiumForCurrentMonth({ error, data = 0 }) {
-        if (data != null) {
-            this.totalPremiumSoFar = Number(data).toLocaleString();
-        } else if (error) {
+    wiredTotalPremiumForCurrentMonth({ error, data }) {
+        if (error) {
             // Handle error appropriately
             console.error('Error fetching total premium:', error);
         }
+        if(data == null) return;
+        if (data[TOTAL_PREMIUM] != null) {
+            this.totalPremiumSoFar = Number(data[TOTAL_PREMIUM]).toLocaleString();
+        } 
+        if (data[POLICY_COUNT] != null) {
+            this.totalQuotesSoFar = data[POLICY_COUNT];
+        } 
     }
 
 }
