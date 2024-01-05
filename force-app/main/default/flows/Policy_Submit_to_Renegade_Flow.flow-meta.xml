@@ -393,9 +393,9 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
-        <description>This is used to create the task for &quot;Welcome Call to Insured&quot;</description>
-        <name>AM_Welcome_Call_Task</name>
-        <label>AM Welcome Call Task</label>
+        <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
+        <name>AM_Welcome_Email_Call_Task</name>
+        <label>AM Welcome Email &amp; Call Task</label>
         <locationX>1265</locationX>
         <locationY>755</locationY>
         <connector>
@@ -408,9 +408,21 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Called_Insured__c</field>
+            <value>
+                <stringValue>No</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Description</field>
             <value>
-                <stringValue>Please initiate a Welcome Call with the insured. </stringValue>
+                <stringValue>Please initiate a Welcome Email &amp; Call with the insured. </stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Email_Sent__c</field>
+            <value>
+                <stringValue>No</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -434,7 +446,7 @@
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
-                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
+                <elementReference>Get_Welcome_Task_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -446,73 +458,13 @@
         <inputAssignments>
             <field>Subject</field>
             <value>
-                <stringValue>Welcome Call to Insured</stringValue>
+                <stringValue>Welcome Email &amp; Call to Insured</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>WhatId</field>
+            <field>Type</field>
             <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <description>This is used to create the task for &quot;Welcome Email to Insured&quot;</description>
-        <name>AM_Welcome_Email_Task</name>
-        <label>AM Welcome Email Task</label>
-        <locationX>1265</locationX>
-        <locationY>647</locationY>
-        <connector>
-            <targetReference>AM_Welcome_Call_Task</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>Today_Plus_1</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <stringValue>Please send a Welcome Email to the insured. </stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Policy__c</field>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <stringValue>Normal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RecordTypeId</field>
-            <value>
-                <elementReference>Get_Policy_Submission_Task_Record_Type.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <stringValue>Welcome Email to Insured</stringValue>
+                <stringValue>Conversation</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -668,9 +620,9 @@
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
         <locationX>1265</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <connector>
-            <targetReference>AM_Welcome_Email_Task</targetReference>
+            <targetReference>AM_Welcome_Email_Call_Task</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -795,7 +747,7 @@
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Submission_Approval_Task</targetReference>
+            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -803,6 +755,37 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Policy_Submission_Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
+        <name>Get_Welcome_Task_Record_Type</name>
+        <label>Get Welcome Task Record Type</label>
+        <locationX>1265</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Welcome_Insured_Task</stringValue>
             </value>
         </filters>
         <filters>
