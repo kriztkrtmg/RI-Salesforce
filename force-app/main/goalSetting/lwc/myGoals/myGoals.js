@@ -16,6 +16,7 @@ export default class AgentGoals extends LightningElement {
     @track totalOfficeVisitsScheduled = 0;
 
     @api userId = USER_ID;
+    @api userIds = [USER_ID];
     @api _selectedYear = new Date().getFullYear();
     @api _selectedMonth = new Date().getMonth() + 1; // Convert to '01' format
     @api _goalsSet = false;
@@ -39,9 +40,9 @@ export default class AgentGoals extends LightningElement {
         this._selectedMonth = Number(event.target.value);
     }
 
-    @wire(getProducerGoals, { userId: '$userId', year: '$_selectedYear', month: '$_selectedMonth' }) 
+    @wire(getProducerGoals, { userIds: '$userIds', year: '$_selectedYear', month: '$_selectedMonth' }) 
     wiredProducerGoals({ error, data }) {
-        if (data) {
+        if (data!= null && data[this.userId]) {
             this.template.querySelector("select[data-id=monthSelect]").children.item(Number(this.selectedMonth)-1).setAttribute("selected",true);
             const items = this.template.querySelector("select[data-id=yearSelect]").children;
             for(let i = 0; i<items.length;i++){
@@ -50,10 +51,12 @@ export default class AgentGoals extends LightningElement {
                     element.setAttribute("selected",true);
                 }
             }
+            const producerGoal = data[this.userId];
             this._goalsSet = true;
-            this.officeVisitsGoal = data.Number_of_Visits__c;
-            this.totalPremiumGoal = Number(data.Target_Premium__c).toLocaleString();
-            this.referralPartnersGoal = data.Total_referral_partners_required__c;
+
+            this.officeVisitsGoal = producerGoal.Number_of_Visits__c;
+            this.totalPremiumGoal = Number(producerGoal.Target_Premium__c).toLocaleString();
+            this.referralPartnersGoal = producerGoal.Total_referral_partners_required__c;
         } else if (error) {
             this._goalsSet = false;
         }

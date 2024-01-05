@@ -18,21 +18,41 @@
   }
 
   @AuraEnabled(cacheable = true)
-  public static Goal__c getProducerGoals(Id userId, Integer year, Integer month){
-    // Find the Agency_Member__c record for the user
-    Agency_Member__c agent = [SELECT Id
-                          FROM Agency_Member__c
-                          WHERE User__c = :userId AND (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)
-                          ORDER BY CreatedDate desc
-                          LIMIT 1];
+  public static Map<Id, Goal__c> getProducerGoals(List<Id> userIds, Integer year, Integer month){
+    // Find the Agency_Member__c records for the users
+    try{
+      List<Agency_Member__c> agents = [SELECT Id, User__c
+                                 FROM Agency_Member__c
+                                 WHERE User__c IN:userIds AND (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)
+                                 ORDER BY CreatedDate desc];
+      List<Id> agentIds = new List<Id>();
+      for (Agency_Member__c agencyMember : agents){
+        agentIds.add(agencyMember.Id);
+      }
+      // Fetch the goals for the current year and month for each user
+      List<Goal__c> producerGoals = [SELECT Id, Agency_Member__c, Number_of_Visits__c, Number_of_Quotes__c, Target_Premium__c, Goal_Date__c, Total_referral_partners_required__c
+                               FROM Goal__c
+                               WHERE Agency_Member__c IN:agentIds AND CALENDAR_YEAR(Goal_Date__c) = :year AND CALENDAR_MONTH(Goal_Date__c) = :month];
 
-    // Fetch the goal for the current year and month
-    Goal__c producerGoal = [SELECT Id, Number_of_Visits__c, Number_of_Quotes__c, Target_Premium__c, Goal_Date__c, Total_referral_partners_required__c
-                        FROM Goal__c
-                        WHERE Agency_Member__c = :agent.Id AND CALENDAR_YEAR(Goal_Date__c) = :year AND CALENDAR_MONTH(Goal_Date__c) = :month
-                        LIMIT 1];
-
-    return producerGoal;
+      // Create a map to hold the results
+      Map<Id, Goal__c> goalsMap = new Map<Id, Goal__c>();
+      Logger.info(JSON.serialize(producerGoals));
+      Logger.saveLog();
+      // Populate the map with userIds and their corresponding goals
+      for (Agency_Member__c agent : agents){
+        for (Goal__c goal : producerGoals){
+          if (goal.Agency_Member__c == agent.Id && goalsMap.get(agent.User__c) == null){
+            goalsMap.put(agent.User__c, goal);
+            break; // Exit the loop once the goal for the user is found
+          }
+        }
+      }
+      return goalsMap;
+    } catch (Exception e){
+      Logger.info(e.getMessage());
+      Logger.saveLog();
+      return null;
+    }
   }
 
   @AuraEnabled(cacheable = true)

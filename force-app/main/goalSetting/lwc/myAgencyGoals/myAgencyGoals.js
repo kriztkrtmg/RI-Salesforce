@@ -1,5 +1,6 @@
-import { LightningElement, api, wire } from 'lwc';
+import { LightningElement, api, wire,  } from 'lwc';
 import getAllAgencyMembersForUser from '@salesforce/apex/RI_GoalSettingHelper.getAllAgencyMembersForUser';
+import getProducerGoals from '@salesforce/apex/RI_GoalSettingHelper.getProducerGoals';
 import USER_ID from '@salesforce/user/Id';
 
 export default class MyAgencyGoals extends LightningElement {
@@ -7,7 +8,7 @@ export default class MyAgencyGoals extends LightningElement {
     @api totalPremium = 100000;
     @api userId = USER_ID;
     showProgress = true;
-    producers = [];
+    @api producers = [];
     @api _selectedYear = new Date().getFullYear();
     @api _selectedMonth = new Date().getMonth() + 1; // Convert to '01' format
 
@@ -18,7 +19,13 @@ export default class MyAgencyGoals extends LightningElement {
     get selectedMonth() {
         return this._selectedMonth;
     }
-    
+
+    @api
+    get getProducers() {
+        if(this.producers==null)return [];
+        return this.producers?.map((producer)=>producer.User__c);
+    }
+
     @api
     get selectedYear() {
         return this._selectedYear;
@@ -39,17 +46,10 @@ export default class MyAgencyGoals extends LightningElement {
                     agencyName: record.Agency__r.Name,
                     producerEmail: record.User__r ? record.User__r.Email : null,
                 };
-            });
+            }) ?? [];
         } else if (error) {
             this.showToast('error', 'error', error.body.message, 'dismissible');
         }
     }
 
-    get progressPercentage() {
-        return ((this.accumulatedPremium / this.totalPremium) * 100).toFixed(2);
-    }
-
-    get progressStyle() {
-        return `width: ${this.progressPercentage}%`;
-    }
 }

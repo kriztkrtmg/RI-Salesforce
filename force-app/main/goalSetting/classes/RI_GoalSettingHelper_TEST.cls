@@ -38,7 +38,7 @@ private class RI_GoalSettingHelper_TEST{
         // Create VRNA Policy
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
         insert policy;
-
+        
         Goal__c goal = new Goal__c(Agency_Member__c = agencyMember2.Id, Target_Premium__c = '50000', Average_Premium__c = '2200', Close_Rate__c = 40, Goal_Date__c = Date.today());
         insert goal;
     }
@@ -64,8 +64,15 @@ private class RI_GoalSettingHelper_TEST{
                          WHERE Alias = 'standt'
                          LIMIT 1].Id;
 
-        Goal__c goal = RI_GoalSettingHelper.getProducerGoals(testUserId, Date.today().year(), Date.today().month());
-        System.assertNotEquals(null, goal, 'Expected to retrieve producer goals for the test user.');
+        // Fetch goals using the updated method
+        Map<Id, Goal__c> goalsMap = RI_GoalSettingHelper.getProducerGoals(new List<Id>{ testUserId }, Date.today().year(), Date.today().month());
+
+        // Verify that the map contains the expected user ID and goal
+        System.assertNotEquals(null, goalsMap, 'Expected to retrieve producer goals for the test user.');
+        System.assertEquals(1, goalsMap.keySet().size(), 'Expected only one goal for the test user.');
+
+        Goal__c goal = goalsMap.get(testUserId);
+        System.assertNotEquals(null, goal, 'Expected to retrieve goal for the test user.');
     }
 
     @isTest
