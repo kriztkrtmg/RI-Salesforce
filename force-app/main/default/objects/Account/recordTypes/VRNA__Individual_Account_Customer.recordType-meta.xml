@@ -108,11 +108,11 @@
     <picklistValues>
         <picklist>Agency__c</picklist>
         <values>
-            <fullName>Platform</fullName>
+            <fullName>Renegade Insurance</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Retail</fullName>
+            <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1327,6 +1327,10 @@
         </values>
         <values>
             <fullName>Open Cargo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Auto</fullName>
             <default>false</default>
         </values>
         <values>

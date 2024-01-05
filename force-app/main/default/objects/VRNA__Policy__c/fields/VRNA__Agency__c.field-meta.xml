@@ -12,14 +12,14 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Platform</fullName>
+                <fullName>Renegade Insurance</fullName>
                 <default>false</default>
-                <label>Platform</label>
+                <label>Renegade Insurance</label>
             </value>
             <value>
-                <fullName>Retail</fullName>
+                <fullName>Renegade Insurance LLC</fullName>
                 <default>false</default>
-                <label>Retail</label>
+                <label>Renegade Insurance LLC</label>
             </value>
         </valueSetDefinition>
     </valueSet>

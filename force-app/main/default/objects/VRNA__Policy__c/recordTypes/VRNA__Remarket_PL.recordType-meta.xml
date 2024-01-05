@@ -123,6 +123,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>VRNA__Agency__c</picklist>
+        <values>
+            <fullName>Renegade Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
         <values>
             <fullName>No</fullName>
@@ -1086,14 +1097,6 @@
         </values>
         <values>
             <fullName>Small Farm%2FRanch</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Watercraft</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Whole Life</fullName>
             <default>false</default>
         </values>
         <values>
