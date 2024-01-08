@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Email_Sent__c</fullName>
-    <defaultValue>&quot;No&quot;</defaultValue>
     <description>Has the email been sent to the insured? This field ensures the welcome email is sent to the insured. ticket VRNA-475</description>
     <externalId>false</externalId>
     <label>Email Sent</label>
-    <required>true</required>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
