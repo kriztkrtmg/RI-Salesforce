@@ -1,3 +1,4 @@
+@SuppressWarnings( 'PMD.ExcessivePublicCount' )
 public class RI_OutreachPostRequest {
     public Agent agent;
     public ContactInfo contact;
@@ -21,6 +22,20 @@ public class RI_OutreachPostRequest {
         public String gender;
         public String maritalStatus;
         public Date dob;
+        public Address address;
+    }
+    
+    public class Address {
+        public String line1;
+        public String line2;
+        public String city;
+        public String county;
+        public String stateCode;
+        public String zipCode;
+        public String countryCode;
+        public String stateOrProvinceCode;
+        public String postalCode;
+        public String typeCode;
     }
 
     public class Agent {
@@ -34,11 +49,11 @@ public class RI_OutreachPostRequest {
 
     // Method to map Outreach__c to OutreachPostRequest
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static RI_OutreachPostRequest mapOutreachToPostRequest(User owner,Account account, Contact vrnaContact, Outreach__c outreach) {
+    public static RI_OutreachPostRequest mapOutreachToPostRequest(User owner, Account account, Contact vrnaContact, Outreach__c outreach) {
         RI_OutreachPostRequest postRequest = new RI_OutreachPostRequest();
 
         postRequest.agent = mapOwnerToAgent(owner);
-        postRequest.contact = mapLeadToContact(vrnaContact);
+        postRequest.contact = mapLeadToContact(account, vrnaContact);
         postRequest.type = outreach.Insurance_Type__c;
         postRequest.templates = new List<String>(outreach.Product_Type__c.split(';'));
         postRequest.parentId = account.Id;
@@ -61,14 +76,28 @@ public class RI_OutreachPostRequest {
     }
 
     // Method to map Lead fields to Contact
-    private static ContactInfo mapLeadToContact(Contact vrnaContact) {
+    private static ContactInfo mapLeadToContact(Account account, Contact vrnaContact) {
         ContactInfo contact = new ContactInfo();
+        Address address = new Address();
 
-        contact.firstName = vrnaContact.FirstName;
-        contact.lastName = vrnaContact.LastName;
+        contact.firstName = account.VRNA__First_Name__c;
+        contact.lastName = account.VRNA__Last_Name__c;
         contact.email = vrnaContact.Email;
-        contact.phoneNumber = vrnaContact.Phone;
-        contact.gender = vrnaContact.Gender__c;
+        if(!String.isBlank(vrnaContact.Phone)){
+            contact.phoneNumber = vrnaContact.Phone;
+        } else {
+            contact.phoneNumber = vrnaContact.MobilePhone;
+        }
+        contact.gender = account.VRNA__Gender__c;
+        if(account.ShippingAddress != null){
+            address.line1 = account.ShippingStreet;
+            address.city = account.ShippingCity;
+            address.stateCode = account.ShippingStateCode;
+            address.zipCode = account.ShippingPostalCode;
+            address.county = account.Mailing_County__c;
+
+            contact.address = address;
+        }
         //contact.dob = lead.Birthdate__c;
 
         return contact;
