@@ -409,9 +409,6 @@
         </inputAssignments>
         <inputAssignments>
             <field>Called_Insured__c</field>
-            <value>
-                <stringValue>No</stringValue>
-            </value>
         </inputAssignments>
         <inputAssignments>
             <field>Description</field>
@@ -421,9 +418,6 @@
         </inputAssignments>
         <inputAssignments>
             <field>Email_Sent__c</field>
-            <value>
-                <stringValue>No</stringValue>
-            </value>
         </inputAssignments>
         <inputAssignments>
             <field>OwnerId</field>
