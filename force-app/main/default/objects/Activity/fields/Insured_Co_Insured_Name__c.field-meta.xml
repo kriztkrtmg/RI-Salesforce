@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Insured_Co_Insured_Name__c</fullName>
     <externalId>false</externalId>
-    <label>Insured &amp; Co-Insured Name</label>
+    <label>Correct Insured &amp; Co-Insured Name</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>
