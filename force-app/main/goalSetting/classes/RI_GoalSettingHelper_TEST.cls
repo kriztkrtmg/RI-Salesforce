@@ -29,7 +29,7 @@ private class RI_GoalSettingHelper_TEST{
         Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('In_Person_Meeting').getRecordTypeId();
 
         // Create Task
-        Task inPersonMeeting = new Task(OwnerId = u.Id, Subject = 'Meeting', RecordTypeId = recordTypeId, CreatedDate = Date.today());
+        Task inPersonMeeting = new Task(OwnerId = u.Id, Subject = 'Meeting', RecordTypeId = recordTypeId, Visit_Meeting_Date__c = Date.today().addDays(2));
         insert inPersonMeeting;
 
         Account account = RI_TestUtility.createAccount('Test Account');
