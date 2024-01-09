@@ -11,17 +11,23 @@ public class RI_UpdateOutreachAccountBatch_Test {
     @isTest
     public static void givenAccountWithLegacyOutreachId_WhenRI_UpdateOutreachAccountBatchIsRun_ThenUpdateTheAccountIdOfOutreach(){
      
+        Account account = RI_TestUtility.createAccount('Account A');
+        insert account;
+        
+        Contact contact = RI_TestUtility.createContact();
+        contact.AccountId = account.Id;
+        insert contact;
+  
        	Outreach__c outReachLegacy = new OutReach__c();
+        outReachLegacy.Account__c = account.Id;
+        outReachLegacy.Contact__c = contact.Id;
         insert outReachLegacy;
         
         Outreach__c outReachNew = new OutReach__c();
         outReachNew.Legacy_OutreachId__c = outReachLegacy.Id;
+        outReachNew.Account__c = account.Id;
+        outReachNew.Contact__c = contact.Id;
         insert outReachNew;
- 
-        Account account = RI_TestUtility.createAccount('Account A');
-        account.Legacy_OutreachId__c = outReachLegacy.Id;
-        insert account;
-        
         
         //ACT: Batch script was run
         Test.startTest();

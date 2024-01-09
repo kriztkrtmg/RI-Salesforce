@@ -19,6 +19,8 @@ private class RI_UpdateTaskBatch_TEST {
 
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(
             Legacy_PolicyId__c = '006LegacyPolicy' );
+        testPolicy.VRNA__Account__c = testAccount.Id;
+        testPolicy.VRNA__Policy_Type__c = 'Flood';
         insert testPolicy;
 
         Partner__c testPartner = new Partner__c(Legacy_PartnerId__c = 'a1f1234567890abcde');

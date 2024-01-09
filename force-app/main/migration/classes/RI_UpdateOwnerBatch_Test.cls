@@ -104,8 +104,10 @@ public class RI_UpdateOwnerBatch_Test {
                             testObject_1 = new Task(Subject = 'Test Task1' + timestamp, Legacy_OwnerId__c = newUser.Id);
                             testObject_2 = new Task(Subject = 'Test Task2' + timestamp, Legacy_OwnerId__c = newUser.Id);
                         } else if (objectName.equalsIgnoreCase('VRNA__Policy__c')) {
-                            testObject_1 = new VRNA__Policy__c(Name = 'Test Policy1' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c);
-                            testObject_2 = new VRNA__Policy__c(Name = 'Test Policy2' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c);
+                            Account account = RI_TestUtility.createAccount('test account');
+                            insert account;
+                            testObject_1 = new VRNA__Policy__c(Name = 'Test Policy1' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood');
+                            testObject_2 = new VRNA__Policy__c(Name = 'Test Policy2' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood');
                         }
 
                         // Add similar blocks for other objects

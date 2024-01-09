@@ -25,6 +25,7 @@ private class RI_UpdatePolicyBatch_TEST {
         testPolicy.VRNA__Agency__c = adminUser.VRNA__Agency__c;
         testPolicy.VRNA__Branch__c = adminUser.VRNA__Branch__c;
         testPolicy.Legacy_AccountId__c = accountLegacy.Id;
+        testPolicy.VRNA__Account__c = accountNew.Id;
         insert testPolicy;
         
         // Start the batch
