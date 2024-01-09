@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Monitored_Alarm_Fire_or_Burglar_or_Spr__c</fullName>
     <externalId>false</externalId>
-    <label>Monitored Alarm (Fire or Burglar) or Spr</label>
+    <label>Monitored Alarm (fire/burglar/sprinkler)</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>

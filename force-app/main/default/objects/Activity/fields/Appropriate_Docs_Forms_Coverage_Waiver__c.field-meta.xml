@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Appropriate_Docs_Forms_Coverage_Waiver__c</fullName>
     <externalId>false</externalId>
-    <label>Appropriate Docs, Forms, Coverage Waiver</label>
+    <label>All Docs, Forms and Cov Waivers Signed</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>
