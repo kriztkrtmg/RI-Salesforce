@@ -11,8 +11,8 @@ public with sharing class RI_Outreach_HandleForms {
         }
 
         Map<Id, User> ownersMap = new Map<Id, User>([SELECT Id, FirstName, LastName, Email, Phone, Name, MediumPhotoUrl FROM User WHERE Id IN :ownerIds]);
-        Map<Id, Account> accountsMap = new Map<Id, Account>([SELECT Id, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Gender__c, VRNA__Birthdate__c FROM Account WHERE Id IN :accountIds]);
-        Map<Id, Contact> contactsMap = new Map<Id, Contact>([SELECT Id, FirstName, LastName, Email, Phone, Gender__c FROM Contact WHERE Id IN :contactIds]);
+        Map<Id, Account> accountsMap = new Map<Id, Account>([SELECT Id, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Gender__c, VRNA__Birthdate__c, ShippingAddress, ShippingStreet, ShippingCity, ShippingStateCode, ShippingPostalCode, Mailing_County__c FROM Account WHERE Id IN :accountIds]);
+        Map<Id, Contact> contactsMap = new Map<Id, Contact>([SELECT Id, FirstName, LastName, Email, Phone, Gender__c, MobilePhone FROM Contact WHERE Id IN :contactIds]);
 
         if (ownersMap.isEmpty() || accountsMap.isEmpty()) {
             return;

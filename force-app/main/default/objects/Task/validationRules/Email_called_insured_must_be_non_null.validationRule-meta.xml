@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_called_insured_must_be_non_null</fullName>
+    <active>true</active>
+    <description>Welcome task should contain value on the Email_Sent__c and Called_Insured__c to mark completed</description>
+    <errorConditionFormula>AND(
+NOT(ISNEW()),
+$Permission.Bypass_Object_Validation_Rules = FALSE,
+Contains(RecordType.Name, &quot;Welcome Insured Task&quot;),
+ISPICKVAL(Email_Sent__c, &apos;&apos;),
+ISPICKVAL(Called_Insured__c, &apos;&apos;)
+)</errorConditionFormula>
+    <errorMessage>Email Sent and Called Insured must be filled to complete the task. Please choose one of the options.</errorMessage>
+</ValidationRule>
