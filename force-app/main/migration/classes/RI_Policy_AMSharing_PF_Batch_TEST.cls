@@ -97,6 +97,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountA.VRNA__Email__c = 'account.a@example.com';
             accountA.Phone = '8882221212';
             accountA.Id = null;
+            accountA.BillingStreet = 'Street1';
+            accountA.BillingCity = 'Urban';
+            accountA.BillingState = 'Georgia';
+            accountA.BillingStateCode = 'GA';
+            accountA.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountA;
             
@@ -110,6 +115,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountB.VRNA__Email__c = 'account.b@example.com';
             accountB.Phone = '8881212333';
             accountB.Id = null;
+            accountB.BillingStreet = 'Street1';
+            accountB.BillingCity = 'Urban';
+            accountB.BillingState = 'Georgia';
+            accountB.BillingStateCode = 'GA';
+            accountB.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountB;
             
@@ -123,6 +133,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountC.VRNA__Email__c = 'account.c@example.com';
             accountC.Phone = '8889898765';
             accountC.Id = null;
+            accountC.BillingStreet = 'Street1';
+            accountC.BillingCity = 'Urban';
+            accountC.BillingState = 'Georgia';
+            accountC.BillingStateCode = 'GA';
+            accountC.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountC;
             
@@ -136,6 +151,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountD.VRNA__Email__c = 'account.d@example.com';
             accountD.Phone = '8881200234';
             accountD.Id = null;
+            accountD.BillingStreet = 'Street1';
+            accountD.BillingCity = 'Urban';
+            accountD.BillingState = 'Georgia';
+            accountD.BillingStateCode = 'GA';
+            accountD.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountD;
             
@@ -149,6 +169,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountE.VRNA__Email__c = 'account.e@example.com';
             accountE.Phone = '8881233434';
             accountE.Id = null;
+            accountE.BillingStreet = 'Street1';
+            accountE.BillingCity = 'Urban';
+            accountE.BillingState = 'Georgia';
+            accountE.BillingStateCode = 'GA';
+            accountE.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountE;
             
@@ -162,6 +187,11 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
             accountF.VRNA__Email__c = 'account.f@example.com';
             accountF.Phone = '8886681989';
             accountF.Id = null;
+            accountF.BillingStreet = 'Street1';
+            accountF.BillingCity = 'Urban';
+            accountF.BillingState = 'Georgia';
+            accountF.BillingStateCode = 'GA';
+            accountF.BillingPostalCode = '10101';
             accountA.RecordTypeId = accountSuspect;
             insert accountF;
             

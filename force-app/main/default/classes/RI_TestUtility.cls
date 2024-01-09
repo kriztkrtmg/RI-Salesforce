@@ -121,6 +121,11 @@ public class RI_TestUtility{
         acc.VRNA__First_Name__c = 'First Name';
         acc.VRNA__Last_Name__c = 'Last Name';
         acc.Name = name;
+        acc.BillingStreet = 'Street1';
+        acc.BillingCity = 'Urban';
+        acc.BillingState = 'Georgia';
+        acc.BillingStateCode = 'GA';
+        acc.BillingPostalCode = '10101';
         acc.VRNA__Email__c = EMAIL_VALUE + counter;
         acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
         acc.Creation_Source__c = 'Manual';
