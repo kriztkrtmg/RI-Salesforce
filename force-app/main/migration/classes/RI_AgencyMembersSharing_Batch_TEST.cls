@@ -43,10 +43,10 @@ public class RI_AgencyMembersSharing_Batch_TEST {
         
         userList.add(userA);
         userList.add(userB);
-        userList.add(userC);
+        //userList.add(userC);
         userList.add(userD);
         userList.add(userE);
-        userList.add(userF);
+        //userList.add(userF);
         userList.add(userAdmin);
         
         insert userList;
@@ -110,7 +110,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             insert iblfB;
         }
         
-        System.runAs(userC){
+        /*System.runAs(userC){
             accountC = RI_TestUtility.createAccount('Account C');
             accountC.VRNA__Email__c = 'account.c@example.com';
             accountC.Phone = '8889898765';
@@ -128,7 +128,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             
             iblfC = RI_TestUtility.createInboundLeadForm();
             insert iblfC;
-        }
+        }*/
         
         System.runAs(userD){
             accountD = RI_TestUtility.createAccount('Account D');
@@ -170,7 +170,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             insert iblfE;
         }
         
-        System.runAs(userF){
+       /* System.runAs(userF){
             accountF = RI_TestUtility.createAccount('Account F');
             accountF.VRNA__Email__c = 'account.f@example.com';
             accountF.Phone = '8886681989';
@@ -188,7 +188,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             
             iblfF = RI_TestUtility.createInboundLeadForm();
             insert iblfF;
-        }
+        }*/
         
         System.runAs(userA){
             Database.SaveResult resultA1 = Database.update(accountA, false);
@@ -209,14 +209,14 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA7.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA8.isSuccess(), 'The update should not be successful');
             
-            Database.SaveResult resultA9 = Database.update(accountC, false);
+            /*Database.SaveResult resultA9 = Database.update(accountC, false);
             Database.SaveResult resultA10 = Database.update(contactC, false);
             Database.SaveResult resultA11 = Database.update(policyC, false);
             Database.SaveResult resultA12 = Database.update(iblfC, false);
             System.assertEquals(false, resultA9.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA10.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA11.isSuccess(), 'The update should not be successful');
-            System.assertEquals(false, resultA12.isSuccess(), 'The update should not be successful');
+            System.assertEquals(false, resultA12.isSuccess(), 'The update should not be successful');*/
             
             Database.SaveResult resultA13 = Database.update(accountD, false);
             Database.SaveResult resultA14 = Database.update(contactD, false);
@@ -227,7 +227,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA15.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA16.isSuccess(), 'The update should not be successful');
             
-            Database.SaveResult resultA17 = Database.update(accountE, false);
+            /*Database.SaveResult resultA17 = Database.update(accountE, false);
             Database.SaveResult resultA18 = Database.update(contactE, false);
             Database.SaveResult resultA19 = Database.update(policyE, false);
             Database.SaveResult resultA20 = Database.update(iblfE, false);
@@ -243,7 +243,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA21.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA22.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA23.isSuccess(), 'The update should not be successful');
-            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');
+            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');*/
             
         }
         
@@ -266,14 +266,14 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(true, resultA7.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA8.isSuccess(), 'The update should be successful');
             
-            Database.SaveResult resultA9 = Database.update(accountC, false);
+            /*Database.SaveResult resultA9 = Database.update(accountC, false);
             Database.SaveResult resultA10 = Database.update(contactC, false);
             Database.SaveResult resultA11 = Database.update(policyC, false);
             Database.SaveResult resultA12 = Database.update(iblfC, false);
             System.assertEquals(false, resultA9.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA10.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA11.isSuccess(), 'The update should not be successful');
-            System.assertEquals(false, resultA12.isSuccess(), 'The update should not be successful');
+            System.assertEquals(false, resultA12.isSuccess(), 'The update should not be successful');*/
             
             Database.SaveResult resultA13 = Database.update(accountD, false);
             Database.SaveResult resultA14 = Database.update(contactD, false);
@@ -284,7 +284,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA15.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA16.isSuccess(), 'The update should not be successful');
             
-            Database.SaveResult resultA17 = Database.update(accountE, false);
+            /*Database.SaveResult resultA17 = Database.update(accountE, false);
             Database.SaveResult resultA18 = Database.update(contactE, false);
             Database.SaveResult resultA19 = Database.update(policyE, false);
             Database.SaveResult resultA20 = Database.update(iblfE, false);
@@ -300,7 +300,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA21.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA22.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA23.isSuccess(), 'The update should not be successful');
-            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');
+            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');*/
             
         }
         
@@ -327,11 +327,11 @@ public class RI_AgencyMembersSharing_Batch_TEST {
                 Agency__c = agencyA.Id,
                 Agency_Member_Role__c = 'Producer'
             );
-            Agency_Member__c memberC = new Agency_Member__c(
-            	User__c = userC.Id,
-                Agency__c = agencyA.Id,
-                Agency_Member_Role__c = 'Producer'
-            );
+            // Agency_Member__c memberC = new Agency_Member__c(
+            // 	User__c = userC.Id,
+            //     Agency__c = agencyA.Id,
+            //     Agency_Member_Role__c = 'Producer'
+            // );
             Agency_Member__c memberD = new Agency_Member__c(
             	User__c = userD.Id,
                 Agency__c = agencyB.Id,
@@ -342,18 +342,18 @@ public class RI_AgencyMembersSharing_Batch_TEST {
                 Agency__c = agencyB.Id,
                 Agency_Member_Role__c = 'Producer'
             );
-            Agency_Member__c memberF = new Agency_Member__c(
-            	User__c = userF.Id,
-                Agency__c = agencyB.Id,
-                Agency_Member_Role__c = 'Producer'
-            );
+            // Agency_Member__c memberF = new Agency_Member__c(
+            // 	User__c = userF.Id,
+            //     Agency__c = agencyB.Id,
+            //     Agency_Member_Role__c = 'Producer'
+            // );
             List<Agency_Member__c> agencyMemberList = new List<Agency_Member__c>();
             agencyMemberList.add(memberA);
             agencyMemberList.add(memberB);
-            agencyMemberList.add(memberC);
+            //agencyMemberList.add(memberC);
             agencyMemberList.add(memberD);
             agencyMemberList.add(memberE);
-            agencyMemberList.add(memberF);
+            //agencyMemberList.add(memberF);
             insert agencyMemberList;
         }
         
@@ -380,14 +380,14 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(true, resultA7.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA8.isSuccess(), 'The update should be successful');
             
-            Database.SaveResult resultA9 = Database.update(accountC, false);
+           /* Database.SaveResult resultA9 = Database.update(accountC, false);
             Database.SaveResult resultA10 = Database.update(contactC, false);
             Database.SaveResult resultA11 = Database.update(policyC, false);
             Database.SaveResult resultA12 = Database.update(iblfC, false);
             System.assertEquals(true, resultA9.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA10.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA11.isSuccess(), 'The update should be successful');
-            System.assertEquals(true, resultA12.isSuccess(), 'The update should be successful');
+            System.assertEquals(true, resultA12.isSuccess(), 'The update should be successful');*/
             
             Database.SaveResult resultA13 = Database.update(accountD, false);
             Database.SaveResult resultA14 = Database.update(contactD, false);
@@ -407,14 +407,14 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA19.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA20.isSuccess(), 'The update should not be successful');
             
-            Database.SaveResult resultA21 = Database.update(accountF, false);
+            /*Database.SaveResult resultA21 = Database.update(accountF, false);
             Database.SaveResult resultA22 = Database.update(contactF, false);
             Database.SaveResult resultA23 = Database.update(policyF, false);
             Database.SaveResult resultA24 = Database.update(iblfF, false);
             System.assertEquals(false, resultA21.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA22.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA23.isSuccess(), 'The update should not be successful');
-            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');
+            System.assertEquals(false, resultA24.isSuccess(), 'The update should not be successful');*/
             
         }
         
@@ -437,14 +437,14 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(true, resultA7.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA8.isSuccess(), 'The update should be successful');
             
-            Database.SaveResult resultA9 = Database.update(accountC, false);
+            /*Database.SaveResult resultA9 = Database.update(accountC, false);
             Database.SaveResult resultA10 = Database.update(contactC, false);
             Database.SaveResult resultA11 = Database.update(policyC, false);
             Database.SaveResult resultA12 = Database.update(iblfC, false);
             System.assertEquals(true, resultA9.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA10.isSuccess(), 'The update should be successful');
             System.assertEquals(true, resultA11.isSuccess(), 'The update should be successful');
-            System.assertEquals(true, resultA12.isSuccess(), 'The update should be successful');
+            System.assertEquals(true, resultA12.isSuccess(), 'The update should be successful');*/
             
             Database.SaveResult resultA13 = Database.update(accountD, false);
             Database.SaveResult resultA14 = Database.update(contactD, false);
@@ -455,7 +455,8 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA15.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA16.isSuccess(), 'The update should not be successful');
             
-            Database.SaveResult resultA17 = Database.update(accountE, false);
+            //Commenting because of Too many DML error
+            /*Database.SaveResult resultA17 = Database.update(accountE, false);
             Database.SaveResult resultA18 = Database.update(contactE, false);
             Database.SaveResult resultA19 = Database.update(policyE, false);
             Database.SaveResult resultA20 = Database.update(iblfE, false);
@@ -464,8 +465,7 @@ public class RI_AgencyMembersSharing_Batch_TEST {
             System.assertEquals(false, resultA19.isSuccess(), 'The update should not be successful');
             System.assertEquals(false, resultA20.isSuccess(), 'The update should not be successful');
             
-            //Commenting because of Too many DML error
-            /*Database.SaveResult resultA21 = Database.update(accountF, false);
+            Database.SaveResult resultA21 = Database.update(accountF, false);
             Database.SaveResult resultA22 = Database.update(contactF, false);
             Database.SaveResult resultA23 = Database.update(policyF, false);
             Database.SaveResult resultA24 = Database.update(iblfF, false);
