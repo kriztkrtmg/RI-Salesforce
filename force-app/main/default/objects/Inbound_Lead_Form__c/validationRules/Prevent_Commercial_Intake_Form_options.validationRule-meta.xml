@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prevent_Commercial_Intake_Form_options</fullName>
+    <active>true</active>
+    <description>Ensures other templates are not chosen when the Commercial Intake Form Template picklist value has been selected.</description>
+    <errorConditionFormula>AND(
+      $Permission.Bypass_Object_Validation_Rules = FALSE,
+      ISPICKVAL(Type__c, &quot;Commercial&quot;),
+      INCLUDES( Template__c , &quot;COMMERCIAL_INTAKE_FORM&quot;),
+      OR(
+          INCLUDES(Template__c , &quot;Property&quot;),
+          INCLUDES(Template__c , &quot;Property &amp; Liability&quot;)
+
+	
+         )
+)</errorConditionFormula>
+    <errorDisplayField>Template__c</errorDisplayField>
+    <errorMessage>You cannot choose other options if you choose a Commercial Intake Form template.</errorMessage>
+</ValidationRule>

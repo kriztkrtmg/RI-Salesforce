@@ -4,6 +4,7 @@
 public without sharing class RI_IncomingInboundLeadRequest {
     private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
     private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
+    private static final String INSURANCE_TYPE_TRUCKING = 'TRUCKING';
     private static final String PRODUCT_TYPE_AUTO = 'AUTO';
     private static final String PRODUCT_TYPE_HOME = 'HOME';
     private static final String SOURCE_WEBSITE = 'Website';
@@ -19,12 +20,14 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     private static final Map<String, Id> POLICY_INSURANCE_TYPE_TO_RTID = new Map<String, Id>{
         INSURANCE_TYPE_PERSONAL => POLICY_RT_DEVNAME_TO_RTI.get(POLICY_RT_DEVNAME_PERSONAL).getRecordTypeId(),
-        INSURANCE_TYPE_COMMERCIAL => POLICY_RT_DEVNAME_TO_RTI.get(POLICY_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
+        INSURANCE_TYPE_COMMERCIAL => POLICY_RT_DEVNAME_TO_RTI.get(POLICY_RT_DEVNAME_COMMERCIAL).getRecordTypeId(),
+        INSURANCE_TYPE_TRUCKING => POLICY_RT_DEVNAME_TO_RTI.get(POLICY_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
     };
         
     private static final Map<String, Id> ACCOUNT_INSURANCE_TYPE_TO_RTID = new Map<String, Id>{
         INSURANCE_TYPE_PERSONAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_PERSONAL).getRecordTypeId(),
-        INSURANCE_TYPE_COMMERCIAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
+        INSURANCE_TYPE_COMMERCIAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId(),
+        INSURANCE_TYPE_TRUCKING => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
     }; 
 
     public RI_ContactInfo contact;
@@ -341,6 +344,24 @@ public without sharing class RI_IncomingInboundLeadRequest {
                         
                         when 'MOTORCYCLE', 'FLOOD', 'UMBRELLA', 'WIND', 'RENTER', 'PET', 'CONDO'{
                             if (opportunityDetail.priorPolicy != null) {
+                                hasAssets = true;
+                            }
+                        }
+                        
+                        when 'TRUCKING'{
+                            if (opportunityDetail.trucking != null) {
+                                hasAssets = true;
+                            }
+                        }
+                        
+                        when 'BUSINESS_OWNERS_POLICY', 'GENERAL_LIABILITY', 'ERRORS_AND_OMISSIONS', 'WORKERS_COMPENSATION', 'CYBER_LIABILITY', 'COMMERCIAL_UMBRELLA', 'COMMERCIAL_AUTO'{
+                            if (opportunityDetail.priorPolicy != null) {
+                                hasAssets = true;
+                            }
+                        }
+                        
+                        when 'PROPERTY'{
+                            if (opportunityDetail.properties != null && !opportunityDetail.properties.isEmpty()) {
                                 hasAssets = true;
                             }
                         }
