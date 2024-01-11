@@ -188,10 +188,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.QR_Code__c</fieldItem>
-                <identifier>RecordQR_Code_cField</identifier>
+                <fieldItem>Record.QR_Code_Image__c</fieldItem>
+                <identifier>RecordQR_Code_Image_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

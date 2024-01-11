@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>QR_Code_Image__c</fullName>
+    <description>This field stores the QR code Image.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+  NOT(ISBLANK(Link__c)),
+  IMAGE(&quot;https://chart.googleapis.com/chart?chs=200x200&amp;cht=qr&amp;chl=&quot; &amp; Link__c, &quot;QR Code&quot;),
+  &apos;Inbound lead form link is not available.&apos;
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>QR Code Image</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
