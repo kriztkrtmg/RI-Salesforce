@@ -1818,6 +1818,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Inbound_Lead_Form__c.QR_Code_Image__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Inbound_Lead_Form__c.QR_Code__c</field>
         <readable>true</readable>
