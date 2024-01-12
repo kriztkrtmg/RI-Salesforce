@@ -302,7 +302,7 @@
                 <field>VRNA__Prior_Expired_Policy__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>VRNA__Superseded_By__c</field>
             </layoutItems>
         </layoutColumns>
@@ -459,7 +459,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hD5000000dc0d</masterLabel>
+        <masterLabel>00hHn00000d9FKG</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
