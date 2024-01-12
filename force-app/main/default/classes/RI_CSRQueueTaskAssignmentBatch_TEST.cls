@@ -24,6 +24,8 @@ public class RI_CSRQueueTaskAssignmentBatch_TEST{
         List<Task> tasks = new List<Task>();
         for (Integer i = 0; i < 10; i++){
             Task task = new Task(Subject = 'Test Task ' + i, ActivityDate = Date.today().addDays(i), OwnerId = queueGroup.Id);
+            task.Email_Sent__c = 'No';
+            task.Called_Insured__c = 'No';
             tasks.add(task) ;
         }
         insert tasks;

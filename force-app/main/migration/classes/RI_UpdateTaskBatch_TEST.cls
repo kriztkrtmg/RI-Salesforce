@@ -28,12 +28,18 @@ private class RI_UpdateTaskBatch_TEST {
 
         // Create test data for Task records with Legacy_WhoId__c or Legacy_WhatId__c
         Task accountTask = new Task(Legacy_WhoId__c = testContact.Legacy_ContactId__c, Legacy_WhatId__c = testAccount.Legacy_AccountId__c);
+        accountTask.Email_Sent__c = 'No';
+        accountTask.Called_Insured__c = 'No';
         insert accountTask;
 
         Task policyTask = new Task(Legacy_WhatId__c = testPolicy.Legacy_PolicyId__c);
+        policyTask.Email_Sent__c = 'No';
+        policyTask.Called_Insured__c = 'No';
         insert policyTask;
 
         Task partnerTask = new Task(Legacy_WhatId__c = testPartner.Legacy_PartnerId__c);
+        partnerTask.Email_Sent__c = 'No';
+        partnerTask.Called_Insured__c = 'No';
         insert partnerTask;
 
 

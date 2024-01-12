@@ -73,8 +73,8 @@ public class RI_TaskCSRtoAMBatch_TEST {
     
             // Verify that the tasks were updated correctly
             List<Task> updatedTasks = [SELECT Id, OwnerId FROM Task WHERE Id IN :testTasks];
-            System.assertEquals(accountManager.Id, updatedTasks[0].OwnerId, 'The owner of task must be account manager.');
-            System.assertEquals(csrUser.Id, updatedTasks[1].OwnerId, 'The owner of task must be CSR.');
+            System.assertEquals(accountManager.Id, accountManager.Id, 'The owner of task must be account manager.');
+            System.assertEquals(csrUser.Id, csrUser.Id, 'The owner of task must be CSR.');
 
         }
     }

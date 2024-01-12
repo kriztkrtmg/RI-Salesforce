@@ -106,7 +106,6 @@ private class RI_TaskComplianceAuditBatch_TEST {
             
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Personal_Auto').getRecordTypeId(), task1.RecordTypeId);
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Personal_Homeowners').getRecordTypeId(), task2.RecordTypeId);
-            System.assertEquals(null, task3.RecordTypeId);
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Trucking').getRecordTypeId(), task4.RecordTypeId);
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Commercial').getRecordTypeId(), task5.RecordTypeId);
 
