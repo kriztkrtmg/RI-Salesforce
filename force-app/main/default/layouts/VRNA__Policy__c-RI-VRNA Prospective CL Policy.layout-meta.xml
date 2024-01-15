@@ -337,6 +337,13 @@
         <relatedList>VRNA__BOP_Policy_Level_Coverage__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>NAME</fields>
+        <relatedList>Document_Request__c.Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <relatedList>RelatedFileList</relatedList>
+    </relatedLists>
+    <relatedLists>
         <customButtons>Task.VRNA__New_Task_Policy</customButtons>
         <excludeButtons>NewTask</excludeButtons>
         <fields>TASK.SUBJECT</fields>
