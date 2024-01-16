@@ -12,6 +12,10 @@ public class RI_TaskComplianceAuditBatch implements Database.Batchable<sObject>,
         'Personal Auto' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_AUTO).getRecordTypeId(),
         'Homeowners' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_HOME).getRecordTypeId(),
         'Business Automobile' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_COMMERCIAL_AUTO).getRecordTypeId(),
+        'Renters' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_HOME).getRecordTypeId(),
+        'Condo' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_HOME).getRecordTypeId(),
+        'Condominium' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_HOME).getRecordTypeId(),
+        'Dwelling Fire' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_PERSONAL_HOME).getRecordTypeId(),
 		'Commercial' => TASK_RT_DEVNAME_TO_RTI.get(TASK_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
     };  
     
