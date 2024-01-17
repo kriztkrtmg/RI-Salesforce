@@ -541,6 +541,13 @@
         <relatedList>VRNA__Claims__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>NAME</fields>
+        <relatedList>Document_Request__c.Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <relatedList>RelatedFileList</relatedList>
+    </relatedLists>
+    <relatedLists>
         <customButtons>VRNA__New_Producer_Sub_Producer_Commission_Rate</customButtons>
         <customButtons>VRNA__Adjust_Producer_Rates</customButtons>
         <excludeButtons>New</excludeButtons>
@@ -586,7 +593,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00h03000002UtXb</masterLabel>
+        <masterLabel>00hHn00000eOAmN</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
