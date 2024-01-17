@@ -5901,6 +5901,10 @@
         <enabled>true</enabled>
     </pageAccesses>
     <recordTypeVisibilities>
+        <recordType>Account.Referral_Partner</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <recordType>Account.VRNA__Business_Account_Customer</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
