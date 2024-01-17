@@ -54,7 +54,7 @@
         <label>Notes Log (Please use Edit button to add comments)</label>
         <layoutColumns>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>Description</field>
             </layoutItems>
         </layoutColumns>
