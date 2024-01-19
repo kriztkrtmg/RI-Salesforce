@@ -286,6 +286,31 @@
         </platformActionListItems>
     </platformActionList>
     <relatedLists>
+        <fields>NAME</fields>
+        <fields>AcctSeed__Proprietary_Billing_Number__c</fields>
+        <fields>AcctSeed__Customer__c</fields>
+        <fields>AcctSeed__Accounting_Period__c</fields>
+        <fields>AcctSeed__Date__c</fields>
+        <fields>AcctSeed__Status__c</fields>
+        <fields>AcctSeed__Type__c</fields>
+        <fields>AcctSeed__Total__c</fields>
+        <fields>AcctSeed__Balance__c</fields>
+        <relatedList>AcctSeed__Billing__c.VRAS__Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
+        <fields>AcctSeed__Accounting_Period__c</fields>
+        <fields>AcctSeed__Payee__c</fields>
+        <fields>AcctSeed__Date__c</fields>
+        <fields>AcctSeed__Due_Date__c</fields>
+        <fields>AcctSeed__Status__c</fields>
+        <fields>AcctSeed__Payment_Status__c</fields>
+        <fields>AcctSeed__Type__c</fields>
+        <fields>AcctSeed__Balance__c</fields>
+        <fields>AcctSeed__Total__c</fields>
+        <relatedList>AcctSeed__Account_Payable__c.VRAS__Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
         <fields>VRNA__Policy_Type__c</fields>
@@ -335,7 +360,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hHn00000d3GxP</masterLabel>
+        <masterLabel>00hD5000000derc</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
