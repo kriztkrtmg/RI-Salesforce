@@ -8,7 +8,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+            <targetReference>Request_Closed</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -99,10 +99,6 @@
         <label>Assignment Check</label>
         <locationX>446</locationX>
         <locationY>1505</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>Skip Assignment</defaultConnectorLabel>
         <rules>
             <name>Product</name>
@@ -199,7 +195,7 @@
         <locationX>446</locationX>
         <locationY>2021</locationY>
         <defaultConnector>
-            <targetReference>Do_we_need_to_provide_Requestor_record_access</targetReference>
+            <targetReference>Request_Closed</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
@@ -216,32 +212,6 @@
                 <targetReference>Send_Queue_Email_for_New</targetReference>
             </connector>
             <label>Recipients Found!</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>We want to determine if share records already exist, or if we need to create new ones for the Requestor.</description>
-        <name>Do_Share_Records_Already_Exist</name>
-        <label>Do Share Records Already Exist?</label>
-        <locationX>292</locationX>
-        <locationY>2537</locationY>
-        <defaultConnector>
-            <targetReference>Request_Closed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Share Records Exist</defaultConnectorLabel>
-        <rules>
-            <name>Share_Records_Don_t_Exist</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Existing_Request_Shares</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Create_Request_Record_Shares</targetReference>
-            </connector>
-            <label>Share Records Don&apos;t Exist</label>
         </rules>
     </decisions>
     <decisions>
@@ -293,60 +263,6 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This decision node will check to see if we need to provide access to the Requestor.</description>
-        <name>Do_we_need_to_provide_Requestor_record_access</name>
-        <label>Do we need to provide Requestor record access?</label>
-        <locationX>446</locationX>
-        <locationY>2321</locationY>
-        <defaultConnector>
-            <targetReference>Request_Closed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No Change is Needed</defaultConnectorLabel>
-        <rules>
-            <name>Requestor_Populated</name>
-            <conditionLogic>((1 AND 2) OR (2 AND (3 OR 4))) AND 5</conditionLogic>
-            <conditions>
-                <leftValueReference>isNew</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Requestor__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.OwnerId</leftValueReference>
-                <operator>IsChanged</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Requestor__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <elementReference>$Record__Prior.Requestor__c</elementReference>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.OwnerId</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <elementReference>$Record.Requestor__r.Id</elementReference>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Existing_Request_Shares</targetReference>
-            </connector>
-            <label>Requestor Populated</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
@@ -377,7 +293,7 @@
         <name>Request_Closed</name>
         <label>Request Closed?</label>
         <locationX>446</locationX>
-        <locationY>2921</locationY>
+        <locationY>2321</locationY>
         <defaultConnectorLabel>No Action</defaultConnectorLabel>
         <rules>
             <name>Closing_Request</name>
@@ -471,41 +387,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordCreates>
-        <name>Create_Request_Record_Shares</name>
-        <label>Create Request Record Shares</label>
-        <locationX>160</locationX>
-        <locationY>2645</locationY>
-        <connector>
-            <targetReference>Request_Closed</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>AccessLevel</field>
-            <value>
-                <stringValue>Read</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>ParentId</field>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RowCause</field>
-            <value>
-                <stringValue>Manual</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>UserOrGroupId</field>
-            <value>
-                <elementReference>$Record.Requestor__r.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Request__Share</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
     <recordLookups>
         <name>Get_Account_Manager_Queue</name>
         <label>Get Account Manager Queue</label>
@@ -564,44 +445,6 @@
         <object>Group</object>
         <sortField>Id</sortField>
         <sortOrder>Asc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Checks to see if the Requestor already has access to the record or not.</description>
-        <name>Get_Existing_Request_Shares</name>
-        <label>Get Existing Request Shares</label>
-        <locationX>292</locationX>
-        <locationY>2429</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Do_Share_Records_Already_Exist</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>UserOrGroupId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Requestor__r.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>IsDeleted</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Request__Share</object>
-        <sortField>LastModifiedDate</sortField>
-        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -705,7 +548,7 @@
         <name>Update_for_Closing_Request</name>
         <label>Update for Closing Request</label>
         <locationX>314</locationX>
-        <locationY>3029</locationY>
+        <locationY>2429</locationY>
         <inputAssignments>
             <field>Date_Time_Closed__c</field>
             <value>
