@@ -62,7 +62,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>Correct_Policy_Term__c</field>
+                <field>Failure_to_Pay__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Required</behavior>
+                <field>Appointed_With_Carrier__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
@@ -126,6 +130,10 @@
                 <behavior>Required</behavior>
                 <field>Monitored_Alarm__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Required</behavior>
+                <field>Correct_Policy_Term__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
@@ -140,7 +148,12 @@
                 <field>Description</field>
             </layoutItems>
         </layoutColumns>
-        <layoutColumns/>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Send_to_Producer__c</field>
+            </layoutItems>
+        </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
