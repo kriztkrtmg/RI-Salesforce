@@ -3021,6 +3021,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Event.Compliance_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Correct_Email_Contact_Number__c</field>
         <readable>true</readable>
@@ -3122,6 +3127,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.Mortgage_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.New_Biz_Submission__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3168,6 +3178,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4161,6 +4176,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.Compliance_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Correct_Email_Contact_Number__c</field>
         <readable>true</readable>
@@ -4262,6 +4282,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Mortgage_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.New_Biz_Submission__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4308,6 +4333,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

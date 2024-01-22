@@ -211,7 +211,7 @@
             <label>If Commercial Auto</label>
         </rules>
         <rules>
-            <name>Of_Personal_Homeowner</name>
+            <name>If_Personal_Homeowner</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
