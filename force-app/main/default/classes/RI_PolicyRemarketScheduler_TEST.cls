@@ -24,10 +24,14 @@ public class RI_PolicyRemarketScheduler_TEST {
         writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
         writtenPCPolicy.VRNA__Account_Manager__c = user.Id;
         writtenPCPolicy.Approval_Status__c = 'Submitted';
+        writtenPCPolicy.VRNA__Status__c = 'New';
+        writtenPCPolicy.Policy_Term__c = '3';
 
-        VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(45));
+        VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(60));
         writtenPLPolicy.VRNA__Account_Manager__c = user.Id;
         writtenPLPolicy.Approval_Status__c = 'Submitted';
+        writtenPLPolicy.VRNA__Status__c = 'Pending Cancellation';
+        writtenPLPolicy.Policy_Term__c = 'Other';
 
         insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
 
