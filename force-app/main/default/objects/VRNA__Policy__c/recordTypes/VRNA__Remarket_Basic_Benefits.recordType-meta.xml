@@ -941,71 +941,7 @@
     <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
-            <fullName>AD%26D</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Accident</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Annuity</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>COBRA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Cancer Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Critical Illness</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>ERISA</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>FSA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group Dental</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group Life</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group Medical</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Group Vision</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HR Consulting</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HRA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>HSA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Hospital Indemnity</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Dental</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1013,71 +949,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Individual Medical</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Retirement Account</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Short-Term Medical</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Vision</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Life</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Life %26 AD%26D</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Life Dependent</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Long-Term Care</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Long-Term Disability</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medical Indemnity</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medical Malpractice</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medical Professional Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medicare Advantage</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medicare Part D</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medicare Supplement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medigap</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Non-Trucking Liability</fullName>
+            <fullName>Mutual Fund</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1085,19 +957,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Retirement Plan</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Self-Funded RX</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Short-Term Disability</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Stop-Loss</fullName>
+            <fullName>Term Life</fullName>
             <default>false</default>
         </values>
     </picklistValues>
