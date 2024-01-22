@@ -131,7 +131,7 @@
                 <field>Monitored_Alarm__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Required</behavior>
                 <field>Correct_Policy_Term__c</field>
             </layoutItems>
         </layoutColumns>
