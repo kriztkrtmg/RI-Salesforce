@@ -1193,6 +1193,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Compliance_Audit__c.Approval_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Compliance_Audit__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Contact.Is_Account_And_Contact_Owner_Equal__c</field>
         <readable>true</readable>
@@ -1534,6 +1544,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.Compliance_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.Correct_Email_Contact_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1655,6 +1670,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2524,6 +2544,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Compliance_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Correct_Email_Contact_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2645,6 +2670,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
