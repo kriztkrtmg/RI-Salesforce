@@ -8,8 +8,8 @@ public class RI_PolicyRemarketScheduler implements Database.Batchable<sObject>, 
             'WHERE RecordType.DeveloperName IN (\'Written_P_and_C\', \'Written_PL\') ' +
             'AND VRNA__Superseded_By__c = null ' +
             'AND Cloned_for_remarketing__c != true ' +
-            'AND ((RecordType.DeveloperName = \'Written_P_and_C\' AND VRNA__Expiration_Date__c = :expirationDateThresholdWrittenPC) ' +
-            'OR (RecordType.DeveloperName = \'Written_PL\' AND VRNA__Expiration_Date__c = :expirationDateThresholdWrittenPL)) ' +
+            'AND ((RecordType.DeveloperName = \'Written_P_and_C\' AND VRNA__Expiration_Date__c <= :expirationDateThresholdWrittenPC) ' +
+            'OR (RecordType.DeveloperName = \'Written_PL\' AND VRNA__Expiration_Date__c <= :expirationDateThresholdWrittenPL)) ' +
             'AND Policy_Term__c != null ' +
             'AND VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\')';
 
