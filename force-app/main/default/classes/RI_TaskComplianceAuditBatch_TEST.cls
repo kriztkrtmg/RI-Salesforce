@@ -60,7 +60,7 @@ private class RI_TaskComplianceAuditBatch_TEST {
             insert policy4;
             
             VRNA__Policy__c policy5 = RI_TestUtility.createPolicy(commercialAccount.Id, null, false);
-            policy5.VRNA__Policy_Type__c = 'Term Life';
+            policy5.VRNA__Policy_Type__c = 'Accident';
             policy5.Id = null;
             policy5.OwnerId = user1.Id;
             policy5.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_P_C').getRecordTypeId();
