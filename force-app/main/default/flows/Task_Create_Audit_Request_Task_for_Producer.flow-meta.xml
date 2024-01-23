@@ -190,7 +190,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>$Record.OwnerId</elementReference>
+                <elementReference>Get_Policy_for_Task.OwnerId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
