@@ -17,9 +17,11 @@ public class RI_TaskCSRtoAMBatch_TEST {
                                        WHERE Name = 'System Administrator'];
             
             User accountManager = RI_TestUtility.createUser('Account', 'Owner', adminProfiles[0].Id);
-            accountManager.VRNA__Account_Manager__c = true;
             accountManager.Id = null;
         	insert accountManager;
+            
+            accountManager.VRNA__Account_Manager__c = true;
+            update accountManager;
 
             List<Task> testTasks = new List<Task>();
             List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
