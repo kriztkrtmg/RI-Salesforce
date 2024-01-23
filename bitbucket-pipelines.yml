@@ -19,7 +19,7 @@ pipelines:
             # Extract server key
           - base64 -d <<< $SERVER_KEY > server.key
             # JWT Authentication to Val org
-          - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias $BITBUCKET_BRANCH
+          - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias VAL
             # Run Unit test QA org
           - sf apex run test -c -l RunLocalTests -u VAL -r human -w 60 -y
             # Validate changes in Val org
