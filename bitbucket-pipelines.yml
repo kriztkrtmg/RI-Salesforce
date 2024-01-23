@@ -32,6 +32,8 @@ pipelines:
             - base64 -d <<< $SERVER_KEY > server.key
             # JWT Authentication to Dev org
             - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias $BITBUCKET_BRANCH
+            # Run Unit test QA org
+            - sf apex run test -c -l RunLocalTests -u DEV -r human -w 60 -y
             # Deploy changes in Dev org
             - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -w 30
       
