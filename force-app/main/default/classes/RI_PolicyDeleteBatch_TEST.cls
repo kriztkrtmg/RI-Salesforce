@@ -8,6 +8,7 @@ private class RI_PolicyDeleteBatch_TEST {
 
         // Create test data
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+        
         for (Integer i = 0; i < 5; i++) {
             policies.add(new VRNA__Policy__c(Name = 'Policy ' + i));
         }
@@ -18,8 +19,6 @@ private class RI_PolicyDeleteBatch_TEST {
         for (VRNA__Policy__c policy : policies) {
             policyIdsToDelete.add(policy.Id);
         }
-
-
 
         // Run the test as the admin user
         System.runAs(adminUser) {

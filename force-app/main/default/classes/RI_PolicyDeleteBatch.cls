@@ -5,7 +5,7 @@ public class RI_PolicyDeleteBatch implements Database.Batchable<sObject> {
     public RI_PolicyDeleteBatch(List<Id> policyIds) {
         this.policyIds = policyIds;
     }
-
+    
     public Database.QueryLocator start(Database.BatchableContext BC) {
         String query = 'SELECT Id FROM VRNA__Policy__c WHERE Id IN :policyIds';
         return Database.getQueryLocator(query);
@@ -21,8 +21,8 @@ public class RI_PolicyDeleteBatch implements Database.Batchable<sObject> {
         if(!policiesToDelete.isEmpty()){
             List<Database.DeleteResult> deleteResults = Database.delete(policiesToDelete, false);
             Logger.info('RI_PolicyDelete Batch');
-        	Logger.info(JSON.serialize(deleteResults));
-        	Logger.saveLog();
+            Logger.info(JSON.serialize(deleteResults));
+            Logger.saveLog();
         }
     }
 
