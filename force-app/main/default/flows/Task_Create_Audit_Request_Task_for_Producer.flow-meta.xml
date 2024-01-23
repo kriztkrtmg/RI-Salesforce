@@ -190,7 +190,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Get_Policy_for_Task.OwnerId</elementReference>
+                <elementReference>Get_Policy_for_Task.VRNA__Primary_Producer__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
