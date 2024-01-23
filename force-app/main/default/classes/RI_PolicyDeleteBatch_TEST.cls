@@ -2,13 +2,13 @@
 private class RI_PolicyDeleteBatch_TEST {
 
     @isTest
-    static void testRI_PolicyDeleteBatch() {
+    static void executeTest() {
         // Create admin user
         User adminUser = RI_TestUtility.createAdminUser();
 
         // Create test data
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
-        
+
         for (Integer i = 0; i < 5; i++) {
             policies.add(new VRNA__Policy__c(Name = 'Policy ' + i));
         }
