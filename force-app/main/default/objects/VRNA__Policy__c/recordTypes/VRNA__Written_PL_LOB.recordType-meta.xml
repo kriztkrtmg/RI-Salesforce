@@ -942,8 +942,44 @@
             <default>false</default>
         </values>
     </picklistValues>
-    <picklistValues>
+<picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
+        <values>
+            <fullName>Annuity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boiler And Machinery</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>COBRA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancer Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Computers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condominium</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Critical Illness</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dental %28for use with accounting download only - Std%2E 703%29</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Dwelling Fire</fullName>
             <default>false</default>
@@ -953,7 +989,43 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Excess Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fine Arts</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Dental</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Vision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HRA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HSA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Health</fullName>
             <default>false</default>
         </values>
         <values>
@@ -961,7 +1033,79 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Hospital Indemnity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Dental</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Retirement Account</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Short-Term Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Vision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Agents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life %26 AD%26D</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life Dependent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Livestock Mortality</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Long-Term Care</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Long-Term Disability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>MPCI</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medicare Part D</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medicare Supplement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medigap</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mobile Homeowners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Motor Carrier</fullName>
             <default>false</default>
         </values>
         <values>
@@ -969,7 +1113,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non-Trucking Liability</fullName>
+            <fullName>Personal %26 Premises Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -985,7 +1129,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Personal Multi-Line</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Package</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Personal Umbrella</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pet Insurance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -993,11 +1153,59 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Small Farm%2FRanch</fullName>
+            <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retirement Plan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Scheduled Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Short-Term Disability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Special Multi-Peril</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Stop-Loss</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tail Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Travel</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Watercraft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Whole Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wind Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yacht</fullName>
             <default>false</default>
         </values>
     </picklistValues>
