@@ -254,19 +254,19 @@
             <label>If Personal Homeowner</label>
         </rules>
         <rules>
-            <name>If_Commercial</name>
+            <name>If_General_Liability</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
-                <operator>Contains</operator>
+                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Business</stringValue>
+                    <stringValue>General Liability</stringValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Assign_compliance_task_record_type_Commercial</targetReference>
             </connector>
-            <label>If Commercial</label>
+            <label>If General Liability</label>
         </rules>
     </decisions>
     <decisions>
@@ -377,6 +377,11 @@
     </decisions>
     <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>ComplianceAuditTaskSubject</name>
+        <dataType>String</dataType>
+        <expression>&apos;Compliance Audit Task - &apos; &amp; {!TEXT($Record.VRNA__Branch__c)} &amp; &apos; - &apos; &amp; {!$Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos;&amp; {!TEXT($Record.VRNA__Policy_Type__c)}</expression>
+    </formulas>
     <formulas>
         <description>Today + 1</description>
         <name>Today_Plus_1</name>
@@ -546,7 +551,7 @@
         <inputAssignments>
             <field>Subject</field>
             <value>
-                <stringValue>Compliance Audit Task</stringValue>
+                <elementReference>ComplianceAuditTaskSubject</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -619,7 +624,7 @@
         <inputAssignments>
             <field>Subject</field>
             <value>
-                <stringValue>Compliance Audit Task</stringValue>
+                <elementReference>ComplianceAuditTaskSubject</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

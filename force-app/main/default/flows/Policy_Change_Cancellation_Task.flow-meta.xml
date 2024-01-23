@@ -5,8 +5,8 @@
         <description>This will assign values in CSR Task.</description>
         <name>Assign_Values_in_Task</name>
         <label>Assign Values in Task</label>
-        <locationX>437</locationX>
-        <locationY>391</locationY>
+        <locationX>542</locationX>
+        <locationY>596</locationY>
         <assignmentItems>
             <assignToReference>csrTask.WhatId</assignToReference>
             <operator>Assign</operator>
@@ -32,7 +32,7 @@
             <assignToReference>csrTask.Subject</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Cancellation Notice Received</stringValue>
+                <elementReference>CSRTaskSubject</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -46,8 +46,18 @@
             <targetReference>Create_Task_record</targetReference>
         </connector>
     </assignments>
-    <description>This flow is used to create a Task for the CSR when a Policy Change with cancellation reason Cancellation is created.</description>
+    <description>This flow is used to create a Task for the CSR when a Policy Change with
+        cancellation reason Cancellation is created.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>Task Activity Description</description>
+        <name>CSRTaskSubject</name>
+        <dataType>String</dataType>
+        <expression>&apos;Cancellation Notice Received - &apos; &amp;
+            {!TEXT($Record.VRNA__Policy__r.VRNA__Branch__c)} &amp; &apos; - &apos; &amp;
+            {!$Record.VRNA__Policy__r.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp;
+            {!TEXT($Record.VRNA__Policy__r.VRNA__Policy_Type__c)}</expression>
+    </formulas>
     <formulas>
         <description>This field is used to store the Due Date of the Task.</description>
         <name>taskDueDate</name>
@@ -79,16 +89,16 @@
         <description>This will create Task record for the CSR.</description>
         <name>Create_Task_record</name>
         <label>Create Task record</label>
-        <locationX>338</locationX>
-        <locationY>607</locationY>
+        <locationX>542</locationX>
+        <locationY>819</locationY>
         <inputReference>csrTask</inputReference>
     </recordCreates>
     <recordLookups>
         <description>This will get the Id of CSR Queue.</description>
         <name>Get_CSR_Queue</name>
         <label>Get CSR Queue</label>
-        <locationX>228</locationX>
-        <locationY>312</locationY>
+        <locationX>542</locationX>
+        <locationY>427</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_Values_in_Task</targetReference>
@@ -106,8 +116,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>410</locationX>
-        <locationY>48</locationY>
+        <locationX>418</locationX>
+        <locationY>45</locationY>
         <connector>
             <targetReference>Get_CSR_Queue</targetReference>
         </connector>
