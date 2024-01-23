@@ -9,6 +9,8 @@ public class RI_TestUtility{
     @TestVisible
     static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
     @TestVisible
+    static final Id CERTIFICATE_LIABILITY_INSURANCE = Schema.SObjectType.VRNA__Certificates_Evidence__c.getRecordTypeInfosByDeveloperName().get('Certificate').getRecordTypeId();
+    @TestVisible
     static final Id POLICY_PERSONAL_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId();
     /**
      * JSON Payloads
@@ -145,6 +147,16 @@ public class RI_TestUtility{
         acc.Creation_Source__c = 'Manual';
         return acc;
     }
+    
+    @TestVisible
+    static VRNA__Certificates_Evidence__c createCertificate(Id accountId){
+        VRNA__Certificates_Evidence__c certificate = new VRNA__Certificates_Evidence__c();
+        certificate.Name = 'Test Certificate';
+        certificate.RecordTypeId = CERTIFICATE_LIABILITY_INSURANCE;
+        certificate.VRNA__Account__c = accountId;
+        return certificate;
+    }
+
 
     @TestVisible
     static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId){
