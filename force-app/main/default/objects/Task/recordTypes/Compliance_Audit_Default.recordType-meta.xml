@@ -1,0 +1,1602 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Compliance_Audit_Default</fullName>
+    <active>true</active>
+    <description>This record type is used to identify the compliance audit task for default.</description>
+    <label>Compliance Audit Default</label>
+    <picklistValues>
+        <picklist>Agency_Billed_Premium_Financed__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Agency_Billed_or_Premium_Financed__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>All_Household_Members_Listed__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Annual_Mileage__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Appointed_With_Carrier__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Appropriate_Docs_Forms_Coverage_Waiver__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Assign_Rewrite__c</picklist>
+        <values>
+            <fullName>Non-Renewal by Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Increase %2B25%25</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Auto_Liability__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Autopay__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Autopay_or_Mrg_Billed__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>BI_Coverage__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Called_Insured__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cancellation_Notice_Type__c</picklist>
+        <values>
+            <fullName>Final Cancellation Notice</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending Non-Payment Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending Underwriting Cancellation</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Carrier_Notes_Task__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Changes_Done_After_Bind__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Class_Code__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Correct_Email_Contact_Number__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Correct_Policy_Term__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Coverage_A__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Coverage_E__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Coverages__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Discounts__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Driver_Details__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>E_S_Documents__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Email_Sent__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Exposure_Pool_Trampoline__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Failure_to_Pay__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Follow_Up_Type__c</picklist>
+        <values>
+            <fullName>Account Manager</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Audit Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Business Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Opportunity Owner</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>GL__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Insured_Co_Insured_Name__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Loss_Runs__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>MVR__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Mailing_vs_Garaging__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Migration_Source__c</picklist>
+        <values>
+            <fullName>EPIC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SALESFORCE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Monitored_Alarm_Fire_or_Burglar_or_Spr__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Monitored_Alarm__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Mortgage_Details__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>New_Biz_Submission__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Outcome_Reason__c</picklist>
+        <values>
+            <fullName>Coverages Unacceptable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Discount Documents %2F Supporting Documents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Details %2F Contact Information</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed Application %2F UM%2FUIM Form %2F PIP</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Outcome__c</picklist>
+        <values>
+            <fullName>Good</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Great</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Negative</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Neutral</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rewrite Successful</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rewrite Unsuccessful</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Successful</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unsuccessful</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Pay_Mode__c</picklist>
+        <values>
+            <fullName>Agency Bill</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Autopay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Autopay - Mortgage Billed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Payment_Received__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Policy_Reinstated__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Policy_Type__c</picklist>
+        <values>
+            <fullName>AD%26D</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Accident</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Accidental Death %26 Dismemberment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Accountants Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agricultural Output Program</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agriculture Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agriculture Package</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agriculture Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Animal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Annuity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Architects Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Artisans</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aviation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>BOP Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>BOP Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boiler And Machinery</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boiler And Machinery Small Business Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Automobile</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Owners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>COBRA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancer Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Articles</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Cyber And Privacy Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Fire</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Inland Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Multi-Line</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Output Program</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Package</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Umbrella</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Computers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condominium</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Consulting Agreement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contractor%27s Equipment Floater</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contractors Special Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Crime</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Critical Illness</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Crop</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Crop Revenue</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Crop-Hail</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dental %28for use with accounting download only - Std%2E 703%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Directors And Officers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dwelling Fire</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ERISA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ERISA Bond</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Earthquake</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Electronic Data Processing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Employers Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Employment Practices Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Equine Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Errors And Omissions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Excess Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Excess Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>FSA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fiduciary</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Financial Institution Bond</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fine Arts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Garage And Dealers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>General Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Glass</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Dental</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Group Vision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HR Consulting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HRA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HSA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Health</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Homeowners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hospital Indemnity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Identity Theft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Dental</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Retirement Account</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Short-Term Medical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual Vision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inland Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Installation %2F Builders Risk</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Agents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Internet Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Joint Apprentice Training Committee</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Kidnap and Ransom</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Labor Organization Bond</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawyers Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life %26 AD%26D</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life Dependent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Liquor Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Livestock Mortality</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Long-Term Care</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Long-Term Disability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>MPCI</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Media Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medical Indemnity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medical Malpractice</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medical Professional Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medicare Advantage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medicare Part D</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medicare Supplement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medigap</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Miscellaneous Professional Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mobile Homeowners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Motor Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Motor Truck Cargo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Motorcycle</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Municipal Fiduciary Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mutual Fund</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non Profit Directors %26 Officers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Occupational Accident</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ocean Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ocean Marine - Commercial</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Open Cargo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Organ Transplant</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Owners %26 Contractors</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal %26 Premises Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Auto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Inland Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Multi-Line</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Package</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Umbrella</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pet Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physical Damage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Physicians And Surgeons</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pollution Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Professional Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Railroad Protective Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recreational Vehicles</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retirement Plan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Scheduled Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Self-Funded RX</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Short-Term Disability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Small Farm%2FRanch</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Special Event</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Special Multi-Peril</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Stop-Loss</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Surety</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tail Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Term Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Transportation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Travel</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Truckers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Trustee Fiduciary Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Union Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Valuable Papers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Watercraft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Whole Life</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wind Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Worker%27s Compensation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Workers Compensation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Workplace Violence</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yacht</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Prior_Carrier_Coverage_Lapse_Accidents__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Priority</picklist>
+        <values>
+            <fullName>High</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Normal</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>RCE_Verification__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>RI_Task_Code__c</picklist>
+        <values>
+            <fullName>am_cancellation_task</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>csr_cancellation_task</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Radius__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Signed_Application__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status</picklist>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Deferred</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Started</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Waiting on someone else</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Subject</picklist>
+        <values>
+            <fullName>Call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In-Person Meeting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Due</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Send Letter</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Send Quote</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>T_Docs_Coverage_Waivers__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>AOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Add EE</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Audit Team</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Auto ID Card</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>BOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Beneficiary Form</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Benefit Summary</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bid Bond</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Billing Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Binder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bond</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bond Line of Authority</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>COBRA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>CSR Verification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Census</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Certificate of Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Change Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Claim</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contact</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Conversation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Coverage Question</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cross-sell</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Employee Enrollment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Evidence of Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ex-date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Explanation of Benefits</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inspection Report</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inspection Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Life Insurance Annual Statement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Control</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Notice</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Runs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Narrative</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Status Task</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Verification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Finance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote %E2%80%93 New Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote %E2%80%93 New LOB</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote %E2%80%93 Rated internally</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote %E2%80%93 Submission to Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reinstatement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Remarket</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Required Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Risk Management Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Statement of Values</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Submission Verification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Termination</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Information</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Up-sell</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Goal_Activity__c</picklist>
+        <values>
+            <fullName>Initial Meeting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pre-Qualification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Written %28Sold%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Wind_MIT_FL__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>X4_Point__c</picklist>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
