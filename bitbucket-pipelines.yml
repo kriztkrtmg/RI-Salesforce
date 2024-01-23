@@ -43,10 +43,10 @@ pipelines:
           script: 
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
-              # JWT Authentication to Production Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
               # JWT Authentication to QA Environment
               - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
+              # Run Unit test QA org
+              - sf apex run test -c -l RunLocalTests -u QA -r human -w 60 -y
               # Deploy changes in QA org
               - sf start deploy project -o QA -d "force-app/main" -c
     deploy-prod:
