@@ -36,7 +36,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.Id</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -272,7 +272,7 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Obsolete</status>
+    <status>Active</status>
     <variables>
         <name>Get_Notification_recipients</name>
         <dataType>String</dataType>
