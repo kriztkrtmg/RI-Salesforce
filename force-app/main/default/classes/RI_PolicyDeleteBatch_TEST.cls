@@ -2,7 +2,7 @@
 private class RI_PolicyDeleteBatch_TEST {
 
     @isTest
-    static void testRI_PolicyDeleteBatch() {
+    static void execute() {
         // Create admin user
         User adminUser = RI_TestUtility.createAdminUser();
 
