@@ -134,7 +134,7 @@
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
-                <field>Agency_Billed_Premium_Financed__c</field>
+                <field>Agency_Billed_or_Premium_Financed__c</field>
                 <uiBehavior>Required</uiBehavior>
             </quickActionLayoutItems>
             <quickActionLayoutItems>
