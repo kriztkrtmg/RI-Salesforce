@@ -6,7 +6,7 @@ public class RI_PolicyIssuingBillingBatch implements Database.Batchable<sObject>
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-        List<Id> policyIds = policyIssuingBillingMap.keySet();
+        List<Id> policyIds = new ArrayList<>(policyIssuingBillingMap.keySet());
         String query = 'SELECT Id, Name, VRNA__Issuing_Carrier__c, VRNA__Billing_Company__c FROM VRNA__Policy__c WHERE Id IN :policyIds';
         return Database.getQueryLocator(query);
     }
