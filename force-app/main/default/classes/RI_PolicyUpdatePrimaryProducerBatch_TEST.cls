@@ -4,20 +4,17 @@ public class RI_PolicyUpdatePrimaryProducerBatch_TEST {
     static void testBatch() {
         
         User admin = RI_TestUtility.createAdminUser();
-        admin.VRNA__Producer__c = true;
-        update admin;
         
         System.runAs(admin) {
             List<Profile> adminProfiles = [SELECT Id
                                        FROM Profile
                                        WHERE Name = 'System Administrator'];
             
-            User user = RI_TestUtility.createUser('firstName', 'lastName', adminProfiles[0].Id);            
+            User user = RI_TestUtility.createUser('firstName', 'lastName', adminProfiles[0].Id);
+            
             user.Id = null;
             
             insert user;
-            user.VRNA__Producer__c = true;
-            update user;
             
             List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
     
