@@ -17,9 +17,8 @@ private class RI_UpdateTaskBatch_TEST {
         Account testAccount = new Account(Name='Test Account', Legacy_AccountId__c = 'Test_Account');
         insert testAccount;
 
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Legacy_PolicyId__c = '006LegacyPolicy' );
-        testPolicy.VRNA__Account__c = testAccount.Id;
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+        testPolicy.Legacy_PolicyId__c = '006LegacyPolicy';
         testPolicy.VRNA__Policy_Type__c = 'Flood';
         insert testPolicy;
 

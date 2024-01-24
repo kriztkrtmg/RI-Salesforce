@@ -6,11 +6,11 @@ public class RI_PolicyNullPrimaryProducerBatch_TEST {
         User admin = RI_TestUtility.createAdminUser();
         
         System.runAs(admin) {
-            List<Profile> adminProfiles = [SELECT Id
+            List<Profile> profiles = [SELECT Id
                                        FROM Profile
-                                       WHERE Name = 'System Administrator'];
+                                       WHERE Name = 'Standard Platform User'];
             
-            User user = RI_TestUtility.createUser('firstName', 'lastName', adminProfiles[0].Id);
+            User user = RI_TestUtility.createUser('firstName', 'lastName', profiles[0].Id);
             
             user.Id = null;
             
