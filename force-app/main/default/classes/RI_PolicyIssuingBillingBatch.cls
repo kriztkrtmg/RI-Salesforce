@@ -1,13 +1,13 @@
 public class RI_PolicyIssuingBillingBatch implements Database.Batchable<sObject> {
-    private Map<Id, List<Id>> policyIcoPpeMap;
+    private Map<Id, List<Id>> policyIssuingBillingMap;
 
     public RI_PolicyIssuingBillingBatch(Map<Id, List<Id>> policyIcoPpeMap) {
-        this.policyIcoPpeMap = policyIcoPpeMap;
+        this.policyIssuingBillingMap = policyIssuingBillingMap;
     }
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         List<Id> policyIds = new List<Id>();
-        for (Id policyId : policyIcoPpeMap.keySet()) {
+        for (Id policyId : policyIssuingBillingMap.keySet()) {
             policyIds.add(policyId);
         }
 
@@ -19,11 +19,11 @@ public class RI_PolicyIssuingBillingBatch implements Database.Batchable<sObject>
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
         for (VRNA__Policy__c policy : policies) {
-            if (policyIcoPpeMap.containsKey(policy.Id)) {
-                List<Id> icoPpeIds = policyIcoPpeMap.get(policy.Id);
+            if (policyIssuingBillingMap.containsKey(policy.Id)) {
+                List<Id> issuingBillingIds = policyIssuingBillingMap.get(policy.Id);
                 if (icoPpeIds.size() == 2) {
-                    policy.VRNA__Issuing_Carrier__c = icoPpeIds[0];
-                    policy.VRNA__Billing_Company__c = icoPpeIds[1];
+                    policy.VRNA__Issuing_Carrier__c = issuingBillingIds[0];
+                    policy.VRNA__Billing_Company__c = issuingBillingIds[1];
                 }
             }
             policiesToUpdate.add(policy);

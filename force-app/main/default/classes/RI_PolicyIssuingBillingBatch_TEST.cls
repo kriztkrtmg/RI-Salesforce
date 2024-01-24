@@ -27,8 +27,6 @@ public class RI_PolicyIssuingBillingBatch_TEST {
             
 			// Create Policy
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-            testPolicy.VRNA__Issuing_Carrier__c = testIssuingCarrier.Id;
-            testPolicy.VRNA__Billing_Company__c = testBillingCarrier.Id;
             insert testPolicy;
             
             Test.startTest();
