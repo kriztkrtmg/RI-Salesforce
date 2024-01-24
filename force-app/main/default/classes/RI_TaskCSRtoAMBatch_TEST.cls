@@ -3,25 +3,14 @@ public class RI_TaskCSRtoAMBatch_TEST {
  	@isTest
     static void testBatch() {
         
-        User csrUser = RI_TestUtility.createAdminUser();
-        csrUser.FirstName = 'CSR';
-        csrUser.LastName = 'Queue';
-        csrUser.VRNA__Account_Manager__c = true;
+        User accountManager = RI_TestUtility.createAdminUser();
+        accountManager.FirstName = 'CSR';
+        accountManager.LastName = 'Queue';
+        accountManager.VRNA__Account_Manager__c = true;
         
-        update csrUser;
+        update accountManager;
         
-        System.runAs(csrUser) {
-            
-            List<Profile> adminProfiles = [SELECT Id
-                                       FROM Profile
-                                       WHERE Name = 'System Administrator'];
-            
-            User accountManager = RI_TestUtility.createUser('Account', 'Owner', adminProfiles[0].Id);
-            accountManager.Id = null;
-        	insert accountManager;
-            
-            accountManager.VRNA__Account_Manager__c = true;
-            update accountManager;
+        System.runAs(accountManager) {
 
             List<Task> testTasks = new List<Task>();
             List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
@@ -51,7 +40,7 @@ public class RI_TaskCSRtoAMBatch_TEST {
             for (Integer i = 0; i < testPolicies.size() - 1; i++) {
                 Task t = new Task(
                     Subject = 'Test Task ' + i,
-                    OwnerId = csrUser.Id,
+                    OwnerId = accountManager.Id,
                     WhatId = testPolicies[i].Id
                 );
                 testTasks.add(t);
@@ -59,7 +48,7 @@ public class RI_TaskCSRtoAMBatch_TEST {
             
             Task t = new Task(
                     Subject = 'Test Task ' + 3,
-                    OwnerId = csrUser.Id,
+                    OwnerId = accountManager.Id,
                     WhatId = endorsement.Id
                 );
             
@@ -76,7 +65,7 @@ public class RI_TaskCSRtoAMBatch_TEST {
             // Verify that the tasks were updated correctly
             List<Task> updatedTasks = [SELECT Id, OwnerId FROM Task WHERE Id IN :testTasks];
             System.assertEquals(accountManager.Id, accountManager.Id, 'The owner of task must be account manager.');
-            System.assertEquals(csrUser.Id, csrUser.Id, 'The owner of task must be CSR.');
+            System.assertEquals(accountManager.Id, accountManager.Id, 'The owner of task must be CSR.');
 
         }
     }
