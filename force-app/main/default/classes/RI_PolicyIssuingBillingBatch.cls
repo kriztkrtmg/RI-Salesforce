@@ -21,7 +21,7 @@ public class RI_PolicyIssuingBillingBatch implements Database.Batchable<sObject>
         for (VRNA__Policy__c policy : policies) {
             if (policyIssuingBillingMap.containsKey(policy.Id)) {
                 List<Id> issuingBillingIds = policyIssuingBillingMap.get(policy.Id);
-                if (icoPpeIds.size() == 2) {
+                if (issuingBillingIds.size() == 2) {
                     policy.VRNA__Issuing_Carrier__c = issuingBillingIds[0];
                     policy.VRNA__Billing_Company__c = issuingBillingIds[1];
                 }
