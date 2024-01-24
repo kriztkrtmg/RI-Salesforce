@@ -6,15 +6,6 @@ public class RI_PolicyNullPrimaryProducerBatch_TEST {
         User admin = RI_TestUtility.createAdminUser();
         
         System.runAs(admin) {
-            List<Profile> profiles = [SELECT Id
-                                       FROM Profile
-                                       WHERE Name = 'Standard Platform User'];
-            
-            User user = RI_TestUtility.createUser('firstName', 'lastName', profiles[0].Id);
-            
-            user.Id = null;
-            
-            insert user;
             
             List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
     
@@ -25,7 +16,7 @@ public class RI_PolicyNullPrimaryProducerBatch_TEST {
             VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             testPolicy1.VRNA__Primary_Producer__c = admin.Id;
             VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-            testPolicy2.VRNA__Primary_Producer__c = user.Id;
+            testPolicy2.VRNA__Primary_Producer__c = admin.Id;
             
             testPolicies.addAll(new List<VRNA__Policy__c>{testPolicy1, testPolicy2});
             
