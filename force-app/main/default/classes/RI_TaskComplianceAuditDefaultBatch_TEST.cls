@@ -7,24 +7,13 @@ public class RI_TaskComplianceAuditDefaultBatch_TEST {
         User adminUser = RI_TestUtility.createAdminUser();
         
         System.runAs(adminUser){
-             // Create test data - Queue and Users
-            User currentTestUser = [Select id
-                                    from User
-                                    where id = :UserInfo.getUserId()];
-            Id profileId = [SELECT Id
-                            FROM Profile
-                            WHERE Name = 'Standard Platform User'].Id;
+            // Create test data - Queue and Users
             Group queueGroup = new Group(Name = 'Compliance Team', Type = 'Queue');
             insert queueGroup;
-            User user1 = RI_TestUtility.createUser('User', 'A', profileId);
-            user1.Id = null;
-            insert user1;
             
-            System.runAs(currentTestUser){
-                QueuesObject testQueue = new QueueSObject(QueueID = queueGroup.id, SobjectType = 'Task');
-                insert testQueue;
-            }
-            
+            QueuesObject testQueue = new QueueSObject(QueueID = queueGroup.id, SobjectType = 'Task');
+            insert testQueue;
+
             // Create test data
             Account personalAccount = RI_TestUtility.createAccount('Test');
             insert personalAccount;
@@ -36,26 +25,26 @@ public class RI_TaskComplianceAuditDefaultBatch_TEST {
             VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(personalAccount.Id, null, false);
             policy1.VRNA__Policy_Type__c = 'Personal Auto';
             policy1.Id = null;
-            policy1.OwnerId = user1.Id;
+            policy1.OwnerId = adminUser.Id;
             insert policy1;
             
             VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(personalAccount.Id, null, false);
             policy2.VRNA__Policy_Type__c = 'Homeowners';
             policy2.Id = null;
-            policy2.OwnerId = user1.Id;        
+            policy2.OwnerId = adminUser.Id;        
             insert policy2;
         
             
             VRNA__Policy__c policy3 = RI_TestUtility.createPolicy(personalAccount.Id, null, false);
             policy3.VRNA__Policy_Type__c = 'Flood';
             policy3.Id = null;
-            policy3.OwnerId = user1.Id;
+            policy3.OwnerId = adminUser.Id;
             insert policy3;
 
     		VRNA__Policy__c policy4 = RI_TestUtility.createPolicy(commercialAccount.Id, null, false);
             policy4.VRNA__Policy_Type__c = 'Business Automobile';
             policy4.Id = null;
-            policy4.OwnerId = user1.Id;
+            policy4.OwnerId = adminUser.Id;
             policy4.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_P_C').getRecordTypeId();
             insert policy4;
             
