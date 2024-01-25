@@ -297,7 +297,7 @@
         </filters>
         <filters>
             <field>Subject</field>
-            <operator>EqualTo</operator>
+            <operator>Contains</operator>
             <value>
                 <stringValue>Audit Request Task</stringValue>
             </value>
