@@ -32,8 +32,21 @@ public class RI_PolicyRemarketScheduler_TEST {
         writtenPLPolicy.Approval_Status__c = 'Submitted';
         writtenPLPolicy.VRNA__Status__c = 'Pending Cancellation';
         writtenPLPolicy.Policy_Term__c = 'Other';
+            
+        VRNA__Policy__c writtenPLPolicy1 = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(60));
+        writtenPLPolicy1.VRNA__Account_Manager__c = user.Id;
+        writtenPLPolicy1.Approval_Status__c = 'Submitted';
+        writtenPLPolicy1.VRNA__Status__c = 'Pending Cancellation';
+        writtenPLPolicy1.Policy_Term__c = 'Other';
+        writtenPLPolicy1.CCV_Policy__c = true;
+            
+        VRNA__Policy__c writtenPLPolicy2 = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today());
+        writtenPLPolicy2.VRNA__Account_Manager__c = user.Id;
+        writtenPLPolicy2.Approval_Status__c = 'Submitted';
+        writtenPLPolicy2.VRNA__Status__c = 'Pending Cancellation';
+        writtenPLPolicy2.Policy_Term__c = 'Other';
 
-        insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
+        insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy, writtenPLPolicy1, writtenPLPolicy2 };
 
         // Execute the batch
         Test.startTest();
