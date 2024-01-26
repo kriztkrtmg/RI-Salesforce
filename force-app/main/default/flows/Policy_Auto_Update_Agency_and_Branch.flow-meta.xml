@@ -1,6 +1,277 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assign_Agency_From_Account</name>
+        <label>Assign Agency From Account</label>
+        <locationX>314</locationX>
+        <locationY>1727</locationY>
+        <assignmentItems>
+            <assignToReference>Agency</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Account.Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agency</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Agency_from_Prior_Policy</name>
+        <label>Assign Agency from Prior Policy</label>
+        <locationX>50</locationX>
+        <locationY>1619</locationY>
+        <assignmentItems>
+            <assignToReference>Agency</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Prior_Policy.VRNA__Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agency</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Agency_From_User</name>
+        <label>Assign Agency From User</label>
+        <locationX>578</locationX>
+        <locationY>1727</locationY>
+        <assignmentItems>
+            <assignToReference>Agency</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_User_Record.VRNA__Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agency</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Branch_from_Account</name>
+        <label>Assign Branch from Account</label>
+        <locationX>314</locationX>
+        <locationY>935</locationY>
+        <assignmentItems>
+            <assignToReference>Branch</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Account.Branch__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Branch</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Branch_from_Prior_Policy</name>
+        <label>Assign Branch from Prior Policy</label>
+        <locationX>50</locationX>
+        <locationY>827</locationY>
+        <assignmentItems>
+            <assignToReference>Branch</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Prior_Policy.VRNA__Branch__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Branch</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Branch_From_User_Renewal</name>
+        <label>Assign Branch From User</label>
+        <locationX>578</locationX>
+        <locationY>935</locationY>
+        <assignmentItems>
+            <assignToReference>Branch</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_User_Record.VRNA__Branch__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Branch</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Agency_is_null</name>
+        <label>Is Agency null?</label>
+        <locationX>545</locationX>
+        <locationY>1403</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Agency_is_null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Did_we_find_the_prior_policy_for_agency</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_Account_Record_for_Agency</name>
+        <label>Did we find Account Record?</label>
+        <locationX>446</locationX>
+        <locationY>1619</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Agency_From_User</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_Agency_in_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Account.Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Agency_From_Account</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_Account_Record_For_Branch</name>
+        <label>Did we find Account Record?</label>
+        <locationX>446</locationX>
+        <locationY>827</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Branch_From_User_Renewal</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_account_for_branch</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Account.Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Branch_from_Account</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_the_prior_policy</name>
+        <label>Did we find the prior policy?</label>
+        <locationX>248</locationX>
+        <locationY>719</locationY>
+        <defaultConnector>
+            <targetReference>Did_we_find_Account_Record_For_Branch</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_PP</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Prior_Policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Prior_Policy.VRNA__Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Branch_from_Prior_Policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_the_prior_policy_for_agency</name>
+        <label>Did we find the prior policy?</label>
+        <locationX>248</locationX>
+        <locationY>1511</locationY>
+        <defaultConnector>
+            <targetReference>Did_we_find_Account_Record_for_Agency</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_prior_policy</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Prior_Policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Prior_Policy.VRNA__Agency__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Agency_from_Prior_Policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Branch_null</name>
+        <label>Is Branch null?</label>
+        <locationX>545</locationX>
+        <locationY>611</locationY>
+        <defaultConnector>
+            <targetReference>Agency_is_null</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Branch_is_null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Did_we_find_the_prior_policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>Policy - Auto Update Agency and Branch</description>
     <environments>Default</environments>
     <interviewLabel>Policy - Auto Update Agency and Branch {!$Flow.CurrentDateTime}</interviewLabel>
@@ -25,21 +296,62 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <description>Get owner user information</description>
-        <name>Get_Owner_User</name>
-        <label>Get Owner User</label>
-        <locationX>176</locationX>
-        <locationY>287</locationY>
+        <name>Get_Account</name>
+        <label>Get Account</label>
+        <locationX>545</locationX>
+        <locationY>503</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Agency_And_Branch</targetReference>
+            <targetReference>Is_Branch_null</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.Owner:User.Id</elementReference>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Prior_Policy</name>
+        <label>Get Prior Policy</label>
+        <locationX>545</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_User_Record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Prior_Expired_Policy__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_User_Record</name>
+        <label>Get User Record</label>
+        <locationX>545</locationX>
+        <locationY>395</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -47,34 +359,74 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <description>Update agency and branch to match information from the user record</description>
-        <name>Update_Agency_And_Branch</name>
-        <label>Update Agency And Branch</label>
-        <locationX>176</locationX>
-        <locationY>395</locationY>
+        <description>Update agency to match information from the prior policy or user record</description>
+        <name>Update_Agency</name>
+        <label>Update Agency</label>
+        <locationX>248</locationX>
+        <locationY>2003</locationY>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>Get_Owner_User.VRNA__Agency__c</elementReference>
+                <elementReference>Agency</elementReference>
             </value>
         </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update agency to match information from the prior policy or user record</description>
+        <name>Update_Branch</name>
+        <label>Update Branch</label>
+        <locationX>248</locationX>
+        <locationY>1211</locationY>
+        <connector>
+            <targetReference>Agency_is_null</targetReference>
+        </connector>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>Get_Owner_User.VRNA__Branch__c</elementReference>
+                <elementReference>Branch</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>419</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Owner_User</targetReference>
+            <targetReference>Get_Prior_Policy</targetReference>
         </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>VRNA__Agency__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Branch__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>Agency</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Branch</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
