@@ -10,8 +10,8 @@ public class RI_PolicyRemarketScheduler implements Database.Batchable<sObject>, 
             'AND Cloned_for_remarketing__c != true ' +
             'AND ((RecordType.DeveloperName = \'Written_P_and_C\' AND VRNA__Expiration_Date__c <= :expirationDateThresholdWrittenPC) ' +
             'OR (RecordType.DeveloperName = \'Written_PL\' AND VRNA__Expiration_Date__c <= :expirationDateThresholdWrittenPL)) ' +
-            'AND Policy_Term__c != null ' +
-            'AND VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\')';
+            'AND VRNA__Status__c IN (\'New\', \'Renewal\', \'Pending Cancellation\') ' +
+            'AND CCV_Policy__c = false';    
 
         return Database.getQueryLocator(query);
     }
@@ -20,9 +20,11 @@ public class RI_PolicyRemarketScheduler implements Database.Batchable<sObject>, 
         List<VRNA__Policy__c> policiesToClone = new List<VRNA__Policy__c>();
         Map<VRNA__Policy__c, VRNA__Policy__c> originalVsCloned = new Map<VRNA__Policy__c, VRNA__Policy__c>();
         for (VRNA__Policy__c originalPolicy : policies){
-            VRNA__Policy__c clonedPolicy = RI_PolicyHelper.getPolicyClonedForRemarket(originalPolicy);
-            originalVsCloned.put(originalPolicy, clonedPolicy);
-            policiesToClone.add(clonedPolicy);
+            if(originalPolicy.VRNA__Expiration_Date__c != originalPolicy.VRNA__Effective_Date__c) {
+                VRNA__Policy__c clonedPolicy = RI_PolicyHelper.getPolicyClonedForRemarket(originalPolicy);
+            	originalVsCloned.put(originalPolicy, clonedPolicy);
+            	policiesToClone.add(clonedPolicy);   
+            }
         }
         if (!policiesToClone.isEmpty()){
 
