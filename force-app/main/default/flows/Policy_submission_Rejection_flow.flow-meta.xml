@@ -214,6 +214,8 @@ This is later added to the Task description</description>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ProcessInstanceStep</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -235,13 +237,6 @@ This is later added to the Task description</description>
             </value>
         </filters>
         <filters>
-            <field>Status</field>
-            <operator>NotEqualTo</operator>
-            <value>
-                <stringValue>Completed</stringValue>
-            </value>
-        </filters>
-        <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
@@ -253,6 +248,13 @@ This is later added to the Task description</description>
             <operator>GreaterThanOrEqualTo</operator>
             <value>
                 <elementReference>Today</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
