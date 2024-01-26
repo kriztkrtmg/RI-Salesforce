@@ -755,17 +755,17 @@
         <default>false</default>
         <label>Pet</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Whole Life</fullName>
         <default>false</default>
         <label>Whole Life</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Term Life</fullName>
         <default>false</default>
         <label>Term Life</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Animal Liability</fullName>
         <default>false</default>
         <label>Animal Liability</label>
@@ -775,27 +775,27 @@
         <default>false</default>
         <label>Condominium</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Contractors Special Liability</fullName>
         <default>false</default>
         <label>Contractors Special Liability</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Garage Keepers Legal Liability</fullName>
         <default>false</default>
         <label>Garage Keepers Legal Liability</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Non-Trucking Liability</fullName>
         <default>false</default>
         <label>Non-Trucking Liability</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Occupational Accident</fullName>
         <default>false</default>
         <label>Occupational Accident</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Owners &amp; Contractors</fullName>
         <default>false</default>
         <label>Owners &amp; Contractors</label>
@@ -805,21 +805,14 @@
         <default>false</default>
         <label>Pet Insurance</label>
     </customValue>
-    <customValue> 
+    <customValue>
         <fullName>Physical Damage</fullName>
         <default>false</default>
         <label>Physical Damage</label>
     </customValue>
     <customValue>
-        <fullName>Foreign Liability</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Foreign Liability</label>
-    </customValue>
-    <customValue>
         <fullName>Golf Cart</fullName>
         <default>false</default>
-        <isActive>false</isActive>
         <label>Golf Cart</label>
     </customValue>
     <customValue>
@@ -827,6 +820,12 @@
         <default>false</default>
         <isActive>false</isActive>
         <label>Snow Mobile</label>
+    </customValue>
+    <customValue>
+        <fullName>Foreign Liability</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Foreign Liability</label>
     </customValue>
     <customValue>
         <fullName>Trailer Interchange</fullName>
