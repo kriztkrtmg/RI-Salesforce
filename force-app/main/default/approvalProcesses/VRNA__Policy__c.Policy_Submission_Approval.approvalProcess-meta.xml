@@ -21,6 +21,10 @@
         <type>role</type>
     </allowedSubmitters>
     <allowedSubmitters>
+        <submitter>Platform_Agent</submitter>
+        <type>role</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
         <submitter>CL_PL_Producer</submitter>
         <type>roleSubordinates</type>
     </allowedSubmitters>
