@@ -7,6 +7,9 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>ChangeRecordType</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Edit</value>
                         </valueListItems>
                         <valueListItems>
@@ -37,7 +40,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_This_Policy</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3 AND 4 AND (NOT 5)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Approval_Status__c}</leftValue>
                                     <operator>NE</operator>
@@ -57,6 +60,11 @@
                                     <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Written_P_and_C</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -149,6 +157,12 @@
                         <rightValue>CL</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>VRNA:businessAutoCoverages</componentName>
+                <identifier>VRNA_businessAutoCoverages</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
