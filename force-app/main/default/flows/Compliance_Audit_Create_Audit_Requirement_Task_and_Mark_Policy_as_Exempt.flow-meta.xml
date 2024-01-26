@@ -99,7 +99,7 @@
     <decisions>
         <name>Did_we_find_Policy_and_Process_Instance_record</name>
         <label>Did we find Policy and Process Instance record?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -244,7 +244,7 @@
     <recordLookups>
         <name>Get_Policy</name>
         <label>Get Policy</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -265,7 +265,7 @@
     <recordLookups>
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -302,6 +302,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ProcessInstanceStep</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -329,7 +331,7 @@
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Policy</targetReference>
@@ -360,7 +362,7 @@
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <name>AccountManagerIds</name>
         <dataType>String</dataType>
