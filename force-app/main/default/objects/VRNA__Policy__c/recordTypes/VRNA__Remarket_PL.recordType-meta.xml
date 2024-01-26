@@ -1029,7 +1029,7 @@
             <default>false</default>
         </values>
     </picklistValues>
-<picklistValues>
+    <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
             <fullName>Annuity</fullName>
@@ -1085,6 +1085,10 @@
         </values>
         <values>
             <fullName>Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Golf Cart</fullName>
             <default>false</default>
         </values>
         <values>

@@ -997,6 +997,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Golf Cart</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Group Dental</fullName>
             <default>false</default>
         </values>
