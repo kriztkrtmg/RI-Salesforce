@@ -18,10 +18,16 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND (NOT 2)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
