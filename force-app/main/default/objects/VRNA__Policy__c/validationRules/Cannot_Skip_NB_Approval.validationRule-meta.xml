@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule ensures that the submission was approved by NB before it can be approved.</description>
     <errorConditionFormula>AND(
+ISBLANK(VRNA__LOBs_Parent_Policy__c),
 $Permission.Bypass_Object_Validation_Rules = FALSE,
 NOT(AND(NOT(ISNEW()),
 OR(
