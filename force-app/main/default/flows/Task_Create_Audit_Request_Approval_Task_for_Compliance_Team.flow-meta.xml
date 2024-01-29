@@ -181,13 +181,10 @@
         <name>Task_Due_Date</name>
         <dataType>Date</dataType>
         <expression>CASE(
-  MOD( (TODAY() - TODAY()), 7), 
-  0 , CASE( MOD( 5 , 7), 0 , TODAY() + 5, TODAY() + 7),
-  1 , CASE( MOD( 4 , 7), 0 , TODAY() + 4, TODAY() + 6),
-  2 , CASE( MOD( 3 , 7), 0 , TODAY() + 3, TODAY() + 6),
-  3 , CASE( MOD( 2 , 7), 0 , TODAY() + 2, TODAY() + 5),
-  4 , CASE( MOD( 1 , 7), 0 , TODAY() + 1, TODAY() + 5),
-  TODAY() + 5
+  WEEKDAY(TODAY()), 
+  0, TODAY() + 5,
+  1, TODAY() + 4,
+  TODAY() + 6
 )</expression>
     </formulas>
     <interviewLabel>Task - Create Audit Request Task for Producer {!$Flow.CurrentDateTime}</interviewLabel>
