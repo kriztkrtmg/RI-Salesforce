@@ -95,14 +95,12 @@
         <description>This holds the three working days date time excludes weekends</description>
         <name>ThreeWorkingDays</name>
         <dataType>Date</dataType>
-        <expression>CASE(
-    MOD((TODAY() - DATE(1985,6,24)), 7),
-    0, CASE(MOD(3, 7), 0, TODAY() + 5, TODAY() + 8),
-    1, CASE(MOD(2, 7), 0, TODAY() + 4, TODAY() + 7),
-    2, CASE(MOD(1, 7), 0, TODAY() + 3, TODAY() + 6),
-    3, CASE(MOD(0, 7), 0, TODAY() + 2, TODAY() + 5),
-    4, CASE(MOD(6, 7), 0, TODAY() + 1, TODAY() + 4),
-    CASE(MOD(5, 7), 0, TODAY() + 3, TODAY() + 6)
+        <expression>CASE(WEEKDAY(TODAY()),
+0,TODAY()+4,
+4,TODAY()+4,
+5,TODAY()+4,
+6,TODAY()+5,
+TODAY()+2
 )</expression>
     </formulas>
     <formulas>
