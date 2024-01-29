@@ -33,9 +33,14 @@
         List<Inbound_Lead_Form__Share> iblfShares = [SELECT Id FROM Inbound_Lead_Form__Share WHERE RowCause = :MANUAL_ROW_CAUSE AND
                                                                 UserOrGroupId IN :userIds];
         Logger.info('IBLF Shares to Delete: ' + iblfShares.size());
+
+        List<VRNA__Policy__Share> policyShares = [SELECT Id FROM VRNA__Policy__Share WHERE RowCause = :MANUAL_ROW_CAUSE AND
+                                                                UserOrGroupId IN :userIds];
+        Logger.info('Policy Shares to Delete: ' + policyShares.size());
         try{
             delete accShares;
             delete iblfShares;
+            delete policyShares;
         }catch(Exception e){
             Logger.error('Error occured while deleting shares.');
             Logger.error(e.getMessage());
