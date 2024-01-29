@@ -5,74 +5,64 @@
         <name>Assign_Agency_From_User</name>
         <label>Assign Agency From User</label>
         <locationX>50</locationX>
-        <locationY>395</locationY>
+        <locationY>611</locationY>
         <assignmentItems>
             <assignToReference>Agency</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$User.VRNA__Agency__c</elementReference>
+                <elementReference>Get_owner_of_the_account.VRNA__Agency__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Is_Branch_Empty</targetReference>
+            <targetReference>Update_Agency</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_Branch_from_User</name>
         <label>Assign Branch from User</label>
         <locationX>50</locationX>
-        <locationY>695</locationY>
+        <locationY>1019</locationY>
         <assignmentItems>
             <assignToReference>Branch</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$User.VRNA__Branch__c</elementReference>
+                <elementReference>Get_owner_of_the_account.VRNA__Branch__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_Agency_and_Branch</targetReference>
+            <targetReference>Update_Branch</targetReference>
         </connector>
     </assignments>
-    <assignments>
-        <name>Assign_Existing_Agency</name>
-        <label>Assign Existing Agency</label>
-        <locationX>314</locationX>
+    <decisions>
+        <name>Did_we_find_the_owner_of_the_account</name>
+        <label>Did we find the owner of the account?</label>
+        <locationX>336</locationX>
         <locationY>395</locationY>
-        <assignmentItems>
-            <assignToReference>Agency</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>$Record.Agency__c</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Is_Branch_Empty</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_Existing_Branch</name>
-        <label>Assign Existing Branch</label>
-        <locationX>314</locationX>
-        <locationY>695</locationY>
-        <assignmentItems>
-            <assignToReference>Branch</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>$Record.Branch__c</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Agency_and_Branch</targetReference>
-        </connector>
-    </assignments>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_user</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_owner_of_the_account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_Agency_Field_Empty</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <decisions>
         <description>Check if the Agency field is empty</description>
         <name>Is_Agency_Field_Empty</name>
         <label>Is Agency Field Empty</label>
         <locationX>182</locationX>
-        <locationY>287</locationY>
+        <locationY>503</locationY>
         <defaultConnector>
-            <targetReference>Assign_Existing_Agency</targetReference>
+            <targetReference>Is_Branch_Empty</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -95,10 +85,7 @@
         <name>Is_Branch_Empty</name>
         <label>Is Branch Empty</label>
         <locationX>182</locationX>
-        <locationY>587</locationY>
-        <defaultConnector>
-            <targetReference>Assign_Existing_Branch</targetReference>
-        </defaultConnector>
+        <locationY>911</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Branch_Is_Empty</name>
@@ -139,18 +126,50 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_owner_of_the_account</name>
+        <label>Get owner of the account</label>
+        <locationX>336</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_the_owner_of_the_account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
-        <description>Update the Agency and Branch from the Logged-in User</description>
-        <name>Update_Agency_and_Branch</name>
-        <label>Update Agency and Branch</label>
-        <locationX>182</locationX>
-        <locationY>887</locationY>
+        <description>Update the Agency from the Logged-in User</description>
+        <name>Update_Agency</name>
+        <label>Update Agency</label>
+        <locationX>50</locationX>
+        <locationY>719</locationY>
+        <connector>
+            <targetReference>Is_Branch_Empty</targetReference>
+        </connector>
         <inputAssignments>
             <field>Agency__c</field>
             <value>
                 <elementReference>Agency</elementReference>
             </value>
         </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update the Branch from the Logged-in User</description>
+        <name>Update_Branch</name>
+        <label>Update Branch</label>
+        <locationX>50</locationX>
+        <locationY>1127</locationY>
         <inputAssignments>
             <field>Branch__c</field>
             <value>
@@ -160,11 +179,33 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_Agency_Field_Empty</targetReference>
+            <targetReference>Get_owner_of_the_account</targetReference>
         </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Agency__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Branch__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>Account</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
