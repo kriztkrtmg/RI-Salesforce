@@ -167,24 +167,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>VRNA:newPolicyLevelCoverage</componentName>
-                <identifier>VRNA_newPolicyLevelCoverage</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:businessAutoCoverages</componentName>
-                <identifier>VRNA_businessAutoCoverages</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:CommercialPropertyCoverage</componentName>
-                <identifier>VRNA_CommercialPropertyCoverage2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>VRNA:Coverages</componentName>
                 <identifier>VRNA_Coverages</identifier>
                 <visibilityRule>
@@ -1608,7 +1590,11 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value>&lt;p style=&quot;user-select: auto;&quot;&gt;&lt;b style=&quot;color: rgb(255, 0, 0); font-size: 14px; font-family: sans-serif; user-select: auto;&quot;&gt;&lt;span class=&quot;ql-cursor&quot; style=&quot;user-select: auto;&quot;&gt;﻿&lt;/span&gt;Policy is Expiring soon!&amp;nbsp;&lt;/b&gt;&lt;/p&gt;</value>
+                    <value>&lt;p style=&quot;user-select: auto;&quot;&gt;&lt;b style=&quot;color:
+                        rgb(255, 0, 0); font-size: 14px; font-family: sans-serif; user-select:
+                        auto;&quot;&gt;&lt;span class=&quot;ql-cursor&quot; style=&quot;user-select:
+                        auto;&quot;&gt;﻿&lt;/span&gt;Policy is Expiring
+                        soon!&amp;nbsp;&lt;/b&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText</identifier>
