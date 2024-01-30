@@ -13,15 +13,15 @@ public class RI_UpdateDocRequestBatch_TEST {
 
         VRNA__Policy__c policyA = RI_TestUtility.createPolicy(accountA.Id, 'Prospect', false);
         policyA.VRNA__Account__c = accountA.Id;
-        policyA.VRNA__Agency__c = 'Platform';
-        policyA.VRNA__Branch__c = 'Platform';
+        //policyA.VRNA__Agency__c = 'Platform';
+        //policyA.VRNA__Branch__c = 'Platform';
         insert policyA;
 		
         //PolicyB Is just used for getting Legacy Id
         VRNA__Policy__c policyB = RI_TestUtility.createPolicy(accountB.Id, 'Prospect', false);
         policyB.VRNA__Account__c = accountB.Id;
-        policyB.VRNA__Agency__c = 'Platform';
-        policyB.VRNA__Branch__c = 'Platform';
+        //policyB.VRNA__Agency__c = 'Platform';
+        //policyB.VRNA__Branch__c = 'Platform';
         insert policyB;
 
         Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();

@@ -65,9 +65,9 @@ public class RI_UpdateOwnerBatch_Test {
                             ProfileId = adminProfiles[0].Id,
                             IsActive = false,
                             Username = 'testuser' + timestamp + objectName + '@example.com',
-                            Email = 'testuser' + timestamp + '@example.com',
-                            VRNA__Agency__c = 'Platform',
-                            VRNA__Branch__c = 'Platform'
+                            Email = 'testuser' + timestamp + '@example.com'
+                            //VRNA__Agency__c = 'Platform',
+                            //VRNA__Branch__c = 'Platform'
                         );
                         insert newUser;
                     } catch (Exception e) {
