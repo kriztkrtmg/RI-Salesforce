@@ -55,22 +55,6 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Assign_compliance_task_Default</name>
-        <label>Assign compliance task Default</label>
-        <locationX>1106</locationX>
-        <locationY>1187</locationY>
-        <assignmentItems>
-            <assignToReference>Compliance_recordtype_developer_name</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Compliance_Audit_Default</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Check_compliance_task_developer_name</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
         <locationX>50</locationX>
@@ -189,9 +173,6 @@
         <label>Check policy type</label>
         <locationX>578</locationX>
         <locationY>1079</locationY>
-        <defaultConnector>
-            <targetReference>Assign_compliance_task_Default</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>If_Personal_Auto</name>
