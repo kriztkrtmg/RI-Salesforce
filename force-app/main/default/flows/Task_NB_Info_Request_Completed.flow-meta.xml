@@ -4,8 +4,8 @@
         <description>When the task NB Info Request is completed within the 3 days time then crate a new Policy Approval for the AM</description>
         <name>Policy_Approval_to_AM</name>
         <label>Policy Approval to AM</label>
-        <locationX>50</locationX>
-        <locationY>647</locationY>
+        <locationX>176</locationX>
+        <locationY>431</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -13,12 +13,6 @@
             <name>objectId</name>
             <value>
                 <elementReference>$Record.WhatId</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>comment</name>
-            <value>
-                <stringValue>Policy Approval</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -44,46 +38,6 @@
         <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>60.0</apiVersion>
-    <assignments>
-        <description>Assign the account Manager ID from the policy</description>
-        <name>Assign_Approver_with_Account_Manager_Id</name>
-        <label>Assign Approver with Account Manager Id</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
-        <assignmentItems>
-            <assignToReference>ApproverIds</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>Get_Associated_Policy.VRNA__Account_Manager__r.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Policy_Approval_to_AM</targetReference>
-        </connector>
-    </assignments>
-    <decisions>
-        <description>Check if we have the associated policy</description>
-        <name>Do_we_have_associated_Policy</name>
-        <label>Do we have associated Policy</label>
-        <locationX>182</locationX>
-        <locationY>431</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Associated_Policy</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_Approver_with_Account_Manager_Id</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
     <description>This flow is triggered when the task whose subject is NB Info Request and which is completed within the due date</description>
     <environments>Default</environments>
     <interviewLabel>Task - NB Info Request Completed {!$Flow.CurrentDateTime}</interviewLabel>
@@ -107,15 +61,14 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <description>Extract the associated Policy of this task</description>
-        <name>Get_Associated_Policy</name>
-        <label>Get Associated Policy</label>
-        <locationX>182</locationX>
+    <recordUpdates>
+        <description>It updates the approval status of the policy field.</description>
+        <name>Update_Approval_Status_of_the_Policy</name>
+        <label>Update Approval Status of the Policy</label>
+        <locationX>176</locationX>
         <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Do_we_have_associated_Policy</targetReference>
+            <targetReference>Policy_Approval_to_AM</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -132,15 +85,26 @@
                 <elementReference>$Record.OwnerId</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <filters>
+            <field>Approval_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Rejected</stringValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Approval_Status__c</field>
+            <value>
+                <stringValue>Submitted</stringValue>
+            </value>
+        </inputAssignments>
         <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
+    </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Associated_Policy</targetReference>
+            <targetReference>Update_Approval_Status_of_the_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
