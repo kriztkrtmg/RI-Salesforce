@@ -144,8 +144,8 @@
         <dataType>Date</dataType>
         <expression>CASE(
             WEEKDAY(TODAY()), 
-            0, TODAY() + 5,
-            1, TODAY() + 4,
+            1, TODAY() + 5,
+            2, TODAY() + 4,
             TODAY() + 6
           )
         </expression>

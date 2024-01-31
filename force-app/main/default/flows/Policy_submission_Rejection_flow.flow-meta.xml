@@ -96,12 +96,12 @@
         <name>ThreeWorkingDays</name>
         <dataType>Date</dataType>
         <expression>CASE(WEEKDAY(TODAY()),
-0,TODAY()+4,
-4,TODAY()+4,
-5,TODAY()+4,
-6,TODAY()+5,
-TODAY()+2
-)</expression>
+            1,TODAY()+4,
+            5,TODAY()+4,
+            6,TODAY()+4,
+            7,TODAY()+5,
+            TODAY()+2
+            )</expression>
     </formulas>
     <formulas>
         <description>Today date</description>
