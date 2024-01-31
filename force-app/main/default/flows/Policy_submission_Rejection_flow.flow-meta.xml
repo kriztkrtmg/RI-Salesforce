@@ -96,7 +96,7 @@
         <name>ThreeWorkingDays</name>
         <dataType>Date</dataType>
         <expression>CASE(WEEKDAY(TODAY()),
-            1,TODAY()+4,
+            1,TODAY()+3,
             5,TODAY()+4,
             6,TODAY()+4,
             7,TODAY()+5,
