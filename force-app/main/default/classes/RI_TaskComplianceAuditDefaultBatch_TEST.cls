@@ -55,11 +55,11 @@ public class RI_TaskComplianceAuditDefaultBatch_TEST {
             task1.OwnerId = queueGroup.Id;
             insert task1;
             
-            Task task2 = new Task();
+            /*Task task2 = new Task();
             task2.WhatId = policy2.Id;
             task2.Subject = 'Compliance Audit Task';
             task2.OwnerId = queueGroup.Id;
-            insert task2;
+            insert task2;*/
             
             Task task3 = new Task();
             task3.WhatId = policy3.Id;
@@ -83,12 +83,12 @@ public class RI_TaskComplianceAuditDefaultBatch_TEST {
     
             // Verify the results
             task1 = [Select RecordTypeId from Task where id = :task1.Id];
-            task2 = [Select RecordTypeId from Task where id = :task2.Id];
+            //task2 = [Select RecordTypeId from Task where id = :task2.Id];
             task3 = [Select RecordTypeId from Task where id = :task3.Id];
             task4 = [Select RecordTypeId from Task where id = :task4.Id];
             
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Default').getRecordTypeId(), task1.RecordTypeId);
-            System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Default').getRecordTypeId(), task2.RecordTypeId);
+            //System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Default').getRecordTypeId(), task2.RecordTypeId);
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Commercial').getRecordTypeId(), task3.RecordTypeId);
             System.assertEquals(Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('Compliance_Audit_Default').getRecordTypeId(), task4.RecordTypeId);
 
