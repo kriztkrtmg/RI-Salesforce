@@ -32,7 +32,7 @@ private class RI_Task_UpdateCSRTasks_TEST {
 		Test.stopTest();
 
 		// Verify that tasks have been updated and deleted
-		Task updatedTask = [SELECT Id FROM Task WHERE Owner.Name = 'CSR Queue' AND Id = :task.Id];
+		Task updatedTask = [SELECT Id, Status FROM Task WHERE Owner.Name = 'CSR Queue' AND Id = :task.Id];
 		System.assertEquals(updatedTask.Status, 'Completed', 'Status Updated to Completed');
 	}
 }
