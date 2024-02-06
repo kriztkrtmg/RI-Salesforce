@@ -10,6 +10,8 @@ public class RI_Policy_UpdateCancellationDate_TEST {
 
 			VRNA__Policy__c testPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
 			testPolicy.VRNA__Status__c = 'Cancelled';
+			testPolicy.VRNA__Agency__c = null;
+			testPolicy.VRNA__Branch__c = null;
 			insert testPolicy;
 
 			Test.startTest();
