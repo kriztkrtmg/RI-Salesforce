@@ -324,6 +324,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>UW Reason</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Withdrawn</fullName>
             <default>false</default>
         </values>
