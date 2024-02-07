@@ -137,7 +137,10 @@
     <formulas>
         <name>Get_Compliance_Policy_Name</name>
         <dataType>String</dataType>
-        <expression>&apos;Compliance Audit Request Approval - &apos; + {!Get_Policy_for_Task.VRNA__First_Named_Insured__c}  + &apos; &apos; +{!Get_Policy_for_Task.VRNA__First_Named_Insured_Last_Name__c} + &apos; - &apos; + TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c})</expression>
+        <expression>LEFT(&apos;Compliance Audit Request Approval - &apos; + 
+{!Get_Policy_for_Task.VRNA__First_Named_Insured__c} + &apos; &apos; +
+{!Get_Policy_for_Task.VRNA__First_Named_Insured_Last_Name__c} + &apos; - &apos; + 
+TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     </formulas>
     <formulas>
         <name>Task_Due_Date</name>

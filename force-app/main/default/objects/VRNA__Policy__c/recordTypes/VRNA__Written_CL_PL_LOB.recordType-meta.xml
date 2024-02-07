@@ -324,6 +324,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>UW Reason</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Withdrawn</fullName>
             <default>false</default>
         </values>
@@ -942,7 +946,7 @@
             <default>false</default>
         </values>
     </picklistValues>
- <picklistValues>
+    <picklistValues>
         <picklist>VRNA__Policy_Type__c</picklist>
         <values>
             <fullName>Accident</fullName>
