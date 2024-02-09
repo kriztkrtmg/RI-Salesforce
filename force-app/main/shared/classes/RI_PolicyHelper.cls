@@ -1,67 +1,83 @@
 @TestVisible
-public with sharing class RI_PolicyHelper{
-    public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
-    public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
-    public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
-    public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C';
-    public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
-    public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
-    public static final String WRITTEN_BENIFITS = 'Written_Benefits';
-    public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
-    public static final String WRITTEN_PL = 'Written_PL';
-    public static final String REMARKET_PL = 'Remarket_PL';
-    
-    private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
-    public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{ 
-        REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(), 
-        WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(), 
-        REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(), 
-        WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId(),
-        REMARKET_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL_LOB).getRecordTypeId(),
-        WRITTEN_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL_LOB).getRecordTypeId(),
-        REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
-        WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
-        REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
-        WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()};
-            
-    public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy){
-        String finalRecordTypeId;
-        if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)){
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)){
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)){
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)){
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)){
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
-        }
+public with sharing class RI_PolicyHelper {
+	public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
+	public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
+	public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
+	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C';
+	public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
+	public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
+	public static final String WRITTEN_BENIFITS = 'Written_Benefits';
+	public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
+	public static final String WRITTEN_PL = 'Written_PL';
+	public static final String REMARKET_PL = 'Remarket_PL';
 
-        VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
-        clonedPolicy.RecordTypeId = finalRecordTypeId;
-        clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
-        if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null){
-            Integer numberOfDays = originalPolicy.VRNA__Effective_Date__c.daysBetween(originalPolicy.VRNA__Expiration_Date__c);
-            Date expiryDate = clonedPolicy.VRNA__Expiration_Date__c.addDays(numberOfDays);
-            clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
-            clonedPolicy.Name = originalPolicy.VRNA__First_Named_Insured__c + ' - ' + originalPolicy.VRNA__Policy_Type__c + ' Exp: ' + RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
-        }
-        clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
-        clonedPolicy.OwnerId = originalPolicy.OwnerId;
-        clonedPolicy.VRNA__Status__c = 'Pre-Renewal Meeting';
-        clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = null ;
-        clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c ;
-        clonedPolicy.VRNA__Producer_Commission_Rule_Ids__c = null;
-        clonedPolicy.VRNA__Producer_Commission_Type__c = null;
-        clonedPolicy.VRNA__Producer_Commission_Url_Id__c = null;
-        clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Billing_Company__c = null;
+	private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
+	public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{
+		REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(),
+		WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(),
+		REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(),
+		WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId(),
+		REMARKET_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL_LOB).getRecordTypeId(),
+		WRITTEN_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL_LOB).getRecordTypeId(),
+		REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
+		WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
+		REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
+		WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()
+	};
+
+	public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy) {
+		String finalRecordTypeId;
+		if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
+		}
+
+		VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
+		clonedPolicy.RecordTypeId = finalRecordTypeId;
+		clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
+		if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null) {
+			Date expiryDate = adjustClonedPolicyExpiration(
+				originalPolicy.VRNA__Effective_Date__c,
+				originalPolicy.VRNA__Expiration_Date__c
+			);
+			clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
+			clonedPolicy.Name =
+				originalPolicy.VRNA__First_Named_Insured__c +
+				' - ' +
+				originalPolicy.VRNA__Policy_Type__c +
+				' Exp: ' +
+				RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
+		}
+		clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
+		clonedPolicy.OwnerId = originalPolicy.OwnerId;
+		clonedPolicy.VRNA__Status__c = 'Pre-Renewal Meeting';
+		clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = null;
+		clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
+		clonedPolicy.VRNA__Producer_Commission_Rule_Ids__c = null;
+		clonedPolicy.VRNA__Producer_Commission_Type__c = null;
+		clonedPolicy.VRNA__Producer_Commission_Url_Id__c = null;
+		clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
+		clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
+		clonedPolicy.VRNA__Billing_Company__c = null;
 		clonedPolicy.VRNA__Billing_Frequency__c = null;
 		clonedPolicy.VRNA__Billing_Type__c = null;
-        
-        return clonedPolicy;
-    }
 
+		return clonedPolicy;
+	}
+
+	private static Date adjustClonedPolicyExpiration(Date originalEffectiveDate, Date originalExpirationDate) {
+		Integer totalMonths = originalEffectiveDate.monthsBetween(originalExpirationDate);
+		Date tempExpirationDate = originalEffectiveDate.addMonths(totalMonths);
+		if (originalExpirationDate.day() > originalEffectiveDate.day()) {
+			totalMonths++;
+		}
+		return originalExpirationDate.addMonths(totalMonths);
+	}
 }
