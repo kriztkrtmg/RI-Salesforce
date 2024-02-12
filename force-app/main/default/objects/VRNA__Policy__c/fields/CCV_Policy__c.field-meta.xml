@@ -5,7 +5,7 @@
     <description>This field is used to check if the policy is CVV Policy.</description>
     <externalId>false</externalId>
     <label>CCV Policy</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>
