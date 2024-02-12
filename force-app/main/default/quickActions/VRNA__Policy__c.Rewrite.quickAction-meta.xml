@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Rewrite the cancelled policy.</description>
+    <height>145</height>
+    <label>Rewrite</label>
+    <lightningComponent>VRNA__RenewButtonConfirmation</lightningComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningComponent</type>
+    <width>-100</width>
+</QuickAction>
