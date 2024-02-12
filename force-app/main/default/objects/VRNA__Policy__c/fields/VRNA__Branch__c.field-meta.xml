@@ -13,6 +13,11 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
+                <fullName>Renegade</fullName>
+                <default>false</default>
+                <label>Renegade</label>
+            </value>
+            <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
                 <label>Platform</label>
@@ -155,7 +160,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Platform</valueName>
+            <valueName>Renegade</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
