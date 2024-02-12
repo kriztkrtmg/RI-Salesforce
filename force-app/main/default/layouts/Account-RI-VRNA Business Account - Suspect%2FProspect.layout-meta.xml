@@ -365,7 +365,7 @@
             <sortOrder>6</sortOrder>
         </platformActionListItems>
         <platformActionListItems>
-            <actionName>Account.VRNA__New_CL_Policy</actionName>
+            <actionName>Account.RI_New_CL_Policy</actionName>
             <actionType>QuickAction</actionType>
             <sortOrder>7</sortOrder>
         </platformActionListItems>
@@ -391,7 +391,7 @@
             <quickActionName>VRNA__NewContact</quickActionName>
         </quickActionListItems>
         <quickActionListItems>
-            <quickActionName>Account.VRNA__New_CL_Policy</quickActionName>
+            <quickActionName>Account.RI_New_CL_Policy</quickActionName>
         </quickActionListItems>
     </quickActionList>
     <relatedLists>
@@ -441,7 +441,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hD5000000dc0O</masterLabel>
+        <masterLabel>00hHn00000d9FJy</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
