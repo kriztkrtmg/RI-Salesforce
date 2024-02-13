@@ -1,0 +1,18 @@
+<!-- sldsValidatorIgnore -->
+<template>
+	<lightning-quick-action-panel header="Policy Renewal/Rewrite Alert">
+		<p>
+			This policy already has a renewal/remarket policy associated with it. Please click on continue to go to the
+			associated policy.
+		</p>
+		<div slot="footer">
+			<lightning-button variant="neutral" label="Cancel" onclick={closeModal}></lightning-button>
+			<lightning-button
+				variant="brand"
+				label="Continue"
+				class="slds-m-left_x-small"
+				onclick={handleContinue}
+			></lightning-button>
+		</div>
+	</lightning-quick-action-panel>
+</template>
