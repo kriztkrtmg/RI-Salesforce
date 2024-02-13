@@ -81,6 +81,11 @@
                 <default>false</default>
                 <label>Pending Cancellation</label>
             </value>
+            <value>
+                <fullName>Rewritten</fullName>
+                <default>false</default>
+                <label>Rewritten</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
