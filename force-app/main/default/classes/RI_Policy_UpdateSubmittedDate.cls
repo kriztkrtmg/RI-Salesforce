@@ -1,12 +1,16 @@
 public class RI_Policy_UpdateSubmittedDate implements Database.Batchable<sObject> {
-	public RI_Policy_UpdateSubmittedDate(String createdDate) {
+	private Date createdDate;
+
+	public RI_Policy_UpdateSubmittedDate(String someDate) {
 		try {
-			Date createdDate = Date.valueOf(createdDate);
+			this.createdDate = Date.valueOf(someDate);
 		} catch (Exception e) {
 			// Handle the parsing error
 			System.debug('Error parsing date: ' + e.getMessage());
+			// Set a default value or handle the error according to your requirement
+			// For example:
+			this.createdDate = Date.today(); // Set today's date as default
 		}
-		this.createdDate = createdDate;
 	}
 
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
