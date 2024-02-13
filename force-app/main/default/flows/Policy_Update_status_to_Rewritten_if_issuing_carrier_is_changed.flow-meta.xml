@@ -64,6 +64,9 @@
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Remarket_P_C</stringValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_prior_policy</targetReference>
