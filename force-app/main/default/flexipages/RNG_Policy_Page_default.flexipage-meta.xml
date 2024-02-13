@@ -18,7 +18,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND (NOT 2)</booleanFilter>
+                                <booleanFilter>1 AND (NOT 2) AND 3 AND 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
@@ -26,6 +26,90 @@
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.RI_Renew</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND (NOT 2) AND 3 AND 4</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Rewrite</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND (NOT 3) AND 4</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.RI_Rewrite</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3 AND (NOT 4)</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>LOB</rightValue>
                                 </criteria>

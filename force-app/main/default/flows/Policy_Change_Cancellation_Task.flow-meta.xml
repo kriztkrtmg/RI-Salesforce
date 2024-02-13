@@ -5,8 +5,8 @@
         <description>This will assign values in CSR Task.</description>
         <name>Assign_Values_in_Task</name>
         <label>Assign Values in Task</label>
-        <locationX>542</locationX>
-        <locationY>596</locationY>
+        <locationX>176</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>csrTask.WhatId</assignToReference>
             <operator>Assign</operator>
@@ -42,6 +42,13 @@
                 <stringValue>csr_cancellation_task</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>csrTask.RecordTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Cancellation_Notice_Task_Record_Type.Id</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Create_Task_record</targetReference>
         </connector>
@@ -75,7 +82,7 @@
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>FREE_FORM_CANVAS</stringValue>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processMetadataValues>
@@ -89,19 +96,40 @@
         <description>This will create Task record for the CSR.</description>
         <name>Create_Task_record</name>
         <label>Create Task record</label>
-        <locationX>542</locationX>
-        <locationY>819</locationY>
+        <locationX>176</locationX>
+        <locationY>647</locationY>
         <inputReference>csrTask</inputReference>
     </recordCreates>
+    <recordLookups>
+        <name>Get_Cancellation_Notice_Task_Record_Type</name>
+        <label>Get Cancellation Notice Task Record Type</label>
+        <locationX>176</locationX>
+        <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Values_in_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation_Notice_Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <description>This will get the Id of CSR Queue.</description>
         <name>Get_CSR_Queue</name>
         <label>Get CSR Queue</label>
-        <locationX>542</locationX>
-        <locationY>427</locationY>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Assign_Values_in_Task</targetReference>
+            <targetReference>Get_Cancellation_Notice_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -116,8 +144,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>418</locationX>
-        <locationY>45</locationY>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
         <connector>
             <targetReference>Get_CSR_Queue</targetReference>
         </connector>

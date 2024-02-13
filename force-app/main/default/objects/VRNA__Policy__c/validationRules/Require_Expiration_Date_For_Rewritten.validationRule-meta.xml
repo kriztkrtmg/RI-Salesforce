@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Expiration_Date_For_Rewritten</fullName>
+    <active>true</active>
+    <description>Expiration dates should be required while editing the policies after rewriting them.</description>
+    <errorConditionFormula>AND(
+  NOT(ISNEW()),
+  Is_Rewrite_Policy__c = true,
+  CONTAINS(RecordType.Name, &apos;Remarket&apos;),
+  ISBLANK(VRNA__Expiration_Date__c)
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Expiration_Date__c</errorDisplayField>
+    <errorMessage>Expiration dates must be provided when editing policies that have been rewritten.</errorMessage>
+</ValidationRule>
