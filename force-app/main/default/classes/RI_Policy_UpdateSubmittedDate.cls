@@ -12,7 +12,7 @@ public class RI_Policy_UpdateSubmittedDate implements Database.Batchable<sObject
 			'AND CreatedDate < :createdDate ' +
 			'AND Approval_Status__c != \'Approved\' ' +
 			'AND Submitted_Date__c = null ' +
-			'AND RecordType.DeveloperName IN (\'Written_P_and_C\', \'Written_PL\', \'Written_CL_PL_LOB\', \'Written_PL_LOB\', \'Written_Benefits\', \'Remarket\', \'Pending Cancellation\') ' +
+			'AND RecordType.DeveloperName IN (\'Written_P_and_C\', \'Written_PL\', \'Written_CL_PL_LOB\', \'Written_PL_LOB\', \'Written_Benefits\', \'Remarket_Basic_Benefits\', \'Remarket_P_C\', \'Remarket_P_C_LOB\', \'Remarket_PL\', \'Remarket_PL_LOB\') ' +
 			'AND VRNA__Superseded_By__c = null';
 		return Database.getQueryLocator(query);
 	}
