@@ -15,9 +15,15 @@ public class RI_Policy_UpdateExpirationDate implements Database.Batchable<sObjec
 
 		for (VRNA__Policy__c policy : policies) {
 			String dateString = policyExpDateMap.get(policy.Id);
-			Date expirationDate = Date.valueOf(dateString);
-			policy.VRNA__Expiration_Date__c = expirationDate;
-			policiesToUpdate.add(policy);
+			// Attempt to parse the dateString into a Date object
+			try {
+				Date expirationDate = Date.valueOf(dateString);
+				policy.VRNA__Expiration_Date__c = expirationDate;
+				policiesToUpdate.add(policy);
+			} catch (Exception e) {
+				// Handle the parsing error
+				System.debug('Error parsing date: ' + e.getMessage());
+			}
 		}
 		if (!policiesToUpdate.isEmpty()) {
 			List<Database.SaveResult> updateResults = Database.update(policiesToUpdate, false);
