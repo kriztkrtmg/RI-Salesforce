@@ -10,7 +10,7 @@ private class RI_Policy_Check_Duplicate_Renewal_TEST {
 		insert testPolicy1;
 
 		VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-		insert testPolicyπ2;
+		insert testPolicy2;
 
 		testPolicy1.VRNA__Superseded_By__c = testPolicy2.Id;
 		update testPolicy1;
