@@ -1,4 +1,4 @@
-public class RI_Policy_Check_Duplicate_Renewal {
+public with sharing class RI_Policy_Check_Duplicate_Renewal {
 	@AuraEnabled
 	public static String checkPolicyAndRedirect(Id policyId) {
 		List<VRNA__Policy__c> policies = [
