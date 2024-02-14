@@ -7,7 +7,7 @@ public class RI_Policy_UpdatePolicyOwner_TEST {
 		update csrUser;
 
 		System.runAs(csrUser) {
-			Id profileId = [SELECT Id FROM Profile WHERE Name = 'Standard Platform User'].Id;
+			Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
 			User userA = RI_TestUtility.createUser('User', 'UserA', profileId);
 			userA.Username = userA.Username + 'a';
 			userA.Email = userA.Email + 'a';
