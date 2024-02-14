@@ -53,7 +53,7 @@ private class RI_GoalSettingHelper_TEST{
 
         List<Agency_Member__c> members = RI_GoalSettingHelper.getAllAgencyMembersForUser(testUserId);
         System.assertNotEquals(null, members, 'Expected to retrieve agency members for the test user.');
-        System.assertEquals(1, members.size(), 'Expected exactly one agency member for the test user.');
+        System.assertEquals(2, members.size(), 'Expected exactly one agency member for the test user.');
     }
 
     @isTest
