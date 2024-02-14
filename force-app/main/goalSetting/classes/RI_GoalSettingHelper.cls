@@ -16,7 +16,7 @@
       agencyIds.add(member.Agency__c);
     }
     return [
-        SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name
+        SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name, Agency_Member_Role__c
         FROM Agency_Member__c
         WHERE Agency__c IN :agencyIds AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER))
     ];
