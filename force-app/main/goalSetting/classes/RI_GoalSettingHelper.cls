@@ -18,7 +18,7 @@
     return [
         SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name, Agency_Member_Role__c
         FROM Agency_Member__c
-        WHERE Agency__c IN :agencyIds AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER))
+        WHERE Agency__c IN :agencyIds AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER))
     ];
   }
 
@@ -27,7 +27,7 @@
     // Find the Agency_Member__c record for the user
     Agency_Member__c agent = [SELECT Id
                           FROM Agency_Member__c
-                          WHERE User__c = :userId AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER))
+                          WHERE User__c = :userId AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER))
                           ORDER BY CreatedDate desc
                           LIMIT 1];
 
