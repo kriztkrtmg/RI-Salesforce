@@ -27,12 +27,6 @@
                 <default>false</default>
                 <label>Rewrite</label>
             </value>
-            <value>
-                <fullName>Undefined</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Undefined</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
