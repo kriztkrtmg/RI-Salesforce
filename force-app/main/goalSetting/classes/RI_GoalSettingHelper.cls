@@ -1,8 +1,9 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')public with sharing class RI_GoalSettingHelper{
   private final static String HIVE_MANAGER = 'Hive Manager';
   private final static String AGENCY_MANAGER = 'Agency Manager';
+  private final static String ACCOUNT_MANAGER = 'Account Manager';
   private final static String PRODUCER = 'Producer';
-  private final static String SUB_PRODUCER = 'Sub Producer';
+  private final static String SUB_PRODUCER = 'Subproducer';
   public final static String TOTAL_PREMIUM = 'TOTAL_PREMIUM';
   public final static String POLICY_COUNT = 'POLICY_COUNT';
   @AuraEnabled(cacheable = true)
@@ -14,9 +15,11 @@
     for (Agency_Member__c member : members){
       agencyIds.add(member.Agency__c);
     }
-    return [SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name
+    return [
+        SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name
         FROM Agency_Member__c
-        WHERE Agency__c IN:agencyIds and (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)];
+        WHERE Agency__c IN :agencyIds AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER))
+    ];
   }
 
   @AuraEnabled(cacheable = true)
@@ -24,7 +27,7 @@
     // Find the Agency_Member__c record for the user
     Agency_Member__c agent = [SELECT Id
                           FROM Agency_Member__c
-                          WHERE User__c = :userId AND (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)
+                          WHERE User__c = :userId AND (Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER))
                           ORDER BY CreatedDate desc
                           LIMIT 1];
 
@@ -101,3 +104,7 @@
   }
 
 }
+
+
+// add account manager and CSR roles for agency roles
+// add ability to set goals for account manager and sub producer
