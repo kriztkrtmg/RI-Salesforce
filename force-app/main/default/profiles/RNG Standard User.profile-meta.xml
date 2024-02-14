@@ -527,4 +527,8 @@
         <enabled>true</enabled>
         <name>ViewRoles</name>
     </userPermissions>
+    <classAccesses>
+        <apexClass>RI_Policy_Check_Duplicate_Renewal</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
 </Profile>

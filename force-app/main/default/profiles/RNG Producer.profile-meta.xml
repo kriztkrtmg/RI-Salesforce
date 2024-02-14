@@ -11,6 +11,10 @@
         <visible>false</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>RI_Policy_Check_Duplicate_Renewal</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>DataTableService</apexClass>
         <enabled>false</enabled>
     </classAccesses>

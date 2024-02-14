@@ -2799,6 +2799,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Legacy_AccountId__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2855,6 +2860,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Submitted_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
