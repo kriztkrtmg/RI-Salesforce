@@ -131,10 +131,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Is_Pushed__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>VRNA__Related_Download_Record__c</field>
             </layoutItems>
         </layoutColumns>
