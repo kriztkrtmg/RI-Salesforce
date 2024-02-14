@@ -12,6 +12,8 @@ public class RI_Policy_UpdateSubmittedDate_TEST {
 			testPolicy.Approval_Status__c = null;
 			testPolicy.Submitted_Date__c = null;
 			testPolicy.VRNA__Superseded_By__c = null;
+			testPolicy.VRNA__Agency__c = null;
+			testPolicy.VRNA__Branch__c = null;
 			insert testPolicy;
 
 			Test.startTest();
