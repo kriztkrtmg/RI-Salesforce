@@ -92,7 +92,7 @@
     // Query to calculate the sum of premium for policies with effective_date in the current year and month
     AggregateResult[] results = [SELECT SUM(VRNA__Current_Annual_Premium__c), COUNT(Id)
                              FROM VRNA__Policy__c 
-                             WHERE OwnerId = :userId AND VRNA__Account__r.Partner__c != null AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month];
+                             WHERE OwnerId = :userId AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month];
 
     // Retrieve the sum of premium from the aggregate result
     Map<String, Decimal> resultValues = new Map<String, Decimal>();
