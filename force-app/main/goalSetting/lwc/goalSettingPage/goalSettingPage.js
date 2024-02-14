@@ -7,6 +7,7 @@ const columns = [
     { label: 'Agency', fieldName: 'agencyName', sortable: true },
     { label:'Member Name',type: 'button', 
     typeAttributes: { label: { fieldName: 'userName' } ,name: 'viewDetails', variant: 'base' }},
+    { label: 'Member Role', fieldName: 'memberRole', sortable: true },
     { label: 'Email', fieldName: 'producerEmail', sortable: true },
 ];
 
@@ -24,6 +25,7 @@ export default class GoalSettingPage extends NavigationMixin(LightningElement) {
                     userName : record.User__r ? record.User__r.Name : null,
                     agencyName: record.Agency__r.Name,
                     producerEmail: record.User__r ? record.User__r.Email : null,
+                    memberRole: record.Agency_Member_Role__c
                 };
             });
         } else if (error) {

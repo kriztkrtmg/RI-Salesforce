@@ -24,6 +24,16 @@
                 <label>Agency Manager</label>
             </value>
             <value>
+                <fullName>Account Manager</fullName>
+                <default>false</default>
+                <label>Account Manager</label>
+            </value>
+            <value>
+                <fullName>CSR</fullName>
+                <default>false</default>
+                <label>CSR</label>
+            </value>
+            <value>
                 <fullName>Producer</fullName>
                 <default>false</default>
                 <label>Producer</label>

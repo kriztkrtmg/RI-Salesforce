@@ -4,8 +4,8 @@
     <decisions>
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
-        <locationX>182</locationX>
-        <locationY>323</locationY>
+        <locationX>380</locationX>
+        <locationY>287</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -25,7 +25,29 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_policy_with_empty_effective_and_expiration_date</targetReference>
+                <targetReference>Update_triggered_policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_the_policy_commercial</name>
+        <label>Is the policy commercial?</label>
+        <locationX>182</locationX>
+        <locationY>503</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_the_policy_is_CL</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Remarket_P_C</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Agency_Business_Type_and_Carrier_Business_Type_status</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -54,21 +76,58 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordUpdates>
-        <description>Update policy with empty effective and expiration date.</description>
-        <name>Update_policy_with_empty_effective_and_expiration_date</name>
-        <label>Update policy with empty effective and expiration date</label>
+        <name>Update_Agency_Business_Type_and_Carrier_Business_Type_status</name>
+        <label>Update Agency Business Type and Carrier Business Type status</label>
         <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationY>611</locationY>
+        <inputAssignments>
+            <field>VRNA__Agency_Business_Type__c</field>
+            <value>
+                <stringValue>Rewrite</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Carrier_Business_Type__c</field>
+            <value>
+                <stringValue>New Business</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
+        <name>Update_triggered_policy</name>
+        <label>Update triggered policy</label>
+        <locationX>182</locationX>
+        <locationY>395</locationY>
+        <connector>
+            <targetReference>Is_the_policy_commercial</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Approval_Status__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Is_Rewrite_Policy__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Billing_Company__c</field>
+        </inputAssignments>
         <inputAssignments>
             <field>VRNA__Effective_Date__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Expiration_Date__c</field>
         </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Issuing_Carrier__c</field>
+        </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
@@ -90,7 +149,7 @@
         </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
-        <triggerType>RecordAfterSave</triggerType>
+        <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
 </Flow>
