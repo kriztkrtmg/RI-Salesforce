@@ -2,8 +2,9 @@
 public with sharing class RI_GoalSettingHelper {
 	private final static String HIVE_MANAGER = 'Hive Manager';
 	private final static String AGENCY_MANAGER = 'Agency Manager';
+	private final static String ACCOUNT_MANAGER = 'Account Manager';
 	private final static String PRODUCER = 'Producer';
-	private final static String SUB_PRODUCER = 'Sub Producer';
+	private final static String SUB_PRODUCER = 'Subproducer';
 	public final static String TOTAL_PREMIUM = 'TOTAL_PREMIUM';
 	public final static String POLICY_COUNT = 'POLICY_COUNT';
 	@AuraEnabled(cacheable=true)
@@ -21,28 +22,27 @@ public with sharing class RI_GoalSettingHelper {
 			agencyIds.add(member.Agency__c);
 		}
 		return [
-			SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name
+			SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name, Agency_Member_Role__c
 			FROM Agency_Member__c
 			WHERE
 				Agency__c IN :agencyIds
-				AND (Agency_Member_Role__c = :PRODUCER
-				OR Agency_Member_Role__c = :SUB_PRODUCER)
+				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER)
 		];
 	}
-
 	@AuraEnabled(cacheable=true)
 	public static Goal__c getProducerGoals(Id userId, Integer year, Integer month) {
 		// Find the Agency_Member__c record for the user
 		Agency_Member__c agent = [
 			SELECT Id
 			FROM Agency_Member__c
-			WHERE User__c = :userId AND (Agency_Member_Role__c = :PRODUCER OR Agency_Member_Role__c = :SUB_PRODUCER)
+			WHERE
+				User__c = :userId
+				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER)
 			ORDER BY CreatedDate DESC
 			LIMIT 1
 		];
-
 		// Fetch the goal for the current year and month
-		List<Goal__c> producerGoals = [
+		Goal__c producerGoal = [
 			SELECT
 				Id,
 				Number_of_Visits__c,
@@ -55,14 +55,10 @@ public with sharing class RI_GoalSettingHelper {
 				Agency_Member__c = :agent.Id
 				AND CALENDAR_YEAR(Goal_Date__c) = :year
 				AND CALENDAR_MONTH(Goal_Date__c) = :month
+			LIMIT 1
 		];
-
-		if (!producerGoals.isEmpty()) {
-			return producerGoals[0];
-		}
-		return null;
+		return producerGoal;
 	}
-
 	@AuraEnabled(cacheable=true)
 	public static Map<Id, Integer> getNumberOfAccountsByPartners(Id userId, Integer year, Integer month) {
 		// Query to get partners created during the current year and month for the given user
@@ -71,13 +67,11 @@ public with sharing class RI_GoalSettingHelper {
 			FROM Partner__c
 			WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month
 		];
-
 		// Extract partner Ids from the list
 		List<Id> partnerIds = new List<Id>();
 		for (Partner__c p : partners) {
 			partnerIds.add(p.Id);
 		}
-
 		// Query to count accounts associated with each partner
 		List<AggregateResult> results = [
 			SELECT Partner__c, COUNT(Id) numAccounts
@@ -88,21 +82,17 @@ public with sharing class RI_GoalSettingHelper {
 				AND CALENDAR_MONTH(CreatedDate) = :month
 			GROUP BY Partner__c
 		];
-
 		// Populate the map with default counts of 0
 		Map<Id, Integer> partnerAccountCounts = new Map<Id, Integer>();
 		for (Id partnerId : partnerIds) {
 			partnerAccountCounts.put(partnerId, 0); // Default count to 0
 		}
-
 		// Update the map with the actual counts if available
 		for (AggregateResult result : results) {
 			partnerAccountCounts.put((Id) result.get('Partner__c'), (Integer) result.get('numAccounts'));
 		}
-
 		return partnerAccountCounts;
 	}
-
 	@AuraEnabled(cacheable=true)
 	public static List<Task> getInPersonMeetings(Id userId, Integer year, Integer month) {
 		// Query to fetch tasks of type 'IN_PERSON_MEETING' created during the current year and month
@@ -115,10 +105,8 @@ public with sharing class RI_GoalSettingHelper {
 				AND CALENDAR_YEAR(Visit_Meeting_Date__c) >= :year
 				AND CALENDAR_MONTH(Visit_Meeting_Date__c) >= :month
 		];
-
 		return inPersonMeetings;
 	}
-
 	@AuraEnabled(cacheable=true)
 	public static Map<String, Decimal> getTotalPremiumForCurrentMonth(Id userId, Integer year, Integer month) {
 		// Query to calculate the sum of premium for policies with effective_date in the current year and month
@@ -127,11 +115,9 @@ public with sharing class RI_GoalSettingHelper {
 			FROM VRNA__Policy__c
 			WHERE
 				OwnerId = :userId
-				AND VRNA__Account__r.Partner__c != NULL
 				AND CALENDAR_YEAR(VRNA__Effective_Date__c) = :year
 				AND CALENDAR_MONTH(VRNA__Effective_Date__c) = :month
 		];
-
 		// Retrieve the sum of premium from the aggregate result
 		Map<String, Decimal> resultValues = new Map<String, Decimal>();
 		Decimal premium = (Decimal) results[0].get('expr0');

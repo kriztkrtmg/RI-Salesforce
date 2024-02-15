@@ -10,12 +10,10 @@ private class RI_GoalSettingHelper_TEST {
 		User u = RI_TestUtility.createUser('firstName', 'lastName', p.Id);
 		u.Id = null;
 		insert u;
-
 		// Create Agency
 		Agency__c agency = RI_TestUtility.createAgency('Agency Test');
 		agency.Id = null;
 		insert agency;
-
 		// Create Agency Members
 		Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Agency Manager');
 		Agency_Member__c agencyMember2 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Producer');
@@ -23,15 +21,12 @@ private class RI_GoalSettingHelper_TEST {
 		agencyMember2.Id = null;
 		insert agencyMember1;
 		insert agencyMember2;
-
 		// Create Partner
 		Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Date.today());
 		insert partner;
-
 		Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
 			.get('In_Person_Meeting')
 			.getRecordTypeId();
-
 		// Create Task
 		Task inPersonMeeting = new Task(
 			OwnerId = u.Id,
@@ -40,14 +35,11 @@ private class RI_GoalSettingHelper_TEST {
 			Visit_Meeting_Date__c = Date.today().addDays(2)
 		);
 		insert inPersonMeeting;
-
 		Account account = RI_TestUtility.createAccount('Test Account');
 		insert account;
-
 		// Create VRNA Policy
 		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
 		insert policy;
-
 		Goal__c goal = new Goal__c(
 			Agency_Member__c = agencyMember2.Id,
 			Target_Premium__c = '50000',
@@ -57,7 +49,6 @@ private class RI_GoalSettingHelper_TEST {
 		);
 		insert goal;
 	}
-
 	@isTest
 	static void testGetAllAgencyMembersForUser() {
 		setupTestData();
@@ -68,12 +59,10 @@ private class RI_GoalSettingHelper_TEST {
 			LIMIT 1
 		]
 		.Id;
-
 		List<Agency_Member__c> members = RI_GoalSettingHelper.getAllAgencyMembersForUser(testUserId);
 		System.assertNotEquals(null, members, 'Expected to retrieve agency members for the test user.');
-		System.assertEquals(true, members.size() >= 1, 'Expected one or more agency member for the test user.');
+		System.assertEquals(2, members.size(), 'Expected exactly two agency member for the test user.');
 	}
-
 	@isTest
 	static void testGetProducerGoals() {
 		setupTestData();
@@ -84,11 +73,9 @@ private class RI_GoalSettingHelper_TEST {
 			LIMIT 1
 		]
 		.Id;
-
 		Goal__c goal = RI_GoalSettingHelper.getProducerGoals(testUserId, Date.today().year(), Date.today().month());
 		System.assertNotEquals(null, goal, 'Expected to retrieve producer goals for the test user.');
 	}
-
 	@isTest
 	static void testgetNumberOfAccountsByPartners() {
 		setupTestData();
@@ -99,13 +86,11 @@ private class RI_GoalSettingHelper_TEST {
 			LIMIT 1
 		]
 		.Id;
-
 		Map<Id, Integer> accountWithPartnersCount = RI_GoalSettingHelper.getNumberOfAccountsByPartners(
 			testUserId,
 			Date.today().year(),
 			Date.today().month()
 		);
-
 		System.assertNotEquals(
 			null,
 			accountWithPartnersCount.keySet().size(),
@@ -117,7 +102,6 @@ private class RI_GoalSettingHelper_TEST {
 			'Expected exactly one partner created for the test user.'
 		);
 	}
-
 	@isTest
 	static void testGetInPersonMeetings() {
 		setupTestData();
@@ -128,7 +112,6 @@ private class RI_GoalSettingHelper_TEST {
 			LIMIT 1
 		]
 		.Id;
-
 		List<Task> tasks = RI_GoalSettingHelper.getInPersonMeetings(
 			testUserId,
 			Date.today().year(),
@@ -137,7 +120,6 @@ private class RI_GoalSettingHelper_TEST {
 		System.assertNotEquals(null, tasks, 'Expected to retrieve in-person meetings for the test user.');
 		System.assertEquals(1, tasks.size(), 'Expected exactly one in-person meeting for the test user.');
 	}
-
 	@isTest
 	static void testGetTotalPremiumForCurrentMonth() {
 		setupTestData();
@@ -148,7 +130,6 @@ private class RI_GoalSettingHelper_TEST {
 			LIMIT 1
 		]
 		.Id;
-
 		Map<String, Decimal> premium = RI_GoalSettingHelper.getTotalPremiumForCurrentMonth(
 			testUserId,
 			Date.today().year(),
