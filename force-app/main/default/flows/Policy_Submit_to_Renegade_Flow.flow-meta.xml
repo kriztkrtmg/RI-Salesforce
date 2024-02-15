@@ -4,7 +4,7 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>1348</locationX>
+        <locationX>1612</locationX>
         <locationY>2429</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
@@ -267,7 +267,7 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1348</locationX>
+        <locationX>1612</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -309,7 +309,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+                <targetReference>Get_Welcome_Task_Record_Type</targetReference>
             </connector>
             <label>New Approval</label>
         </rules>
@@ -342,6 +342,56 @@
             </connector>
             <label>Returning From Rejected</label>
         </rules>
+        <rules>
+            <name>Rewrite_Policy</name>
+            <conditionLogic>1 AND (2 OR 3 OR 6) AND (4 OR 5)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Is_Rewrite_Policy__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Written (Sold)</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Draft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renewal</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Did_we_find_the_prior_policy</targetReference>
+            </connector>
+            <label>Rewrite Policy</label>
+        </rules>
     </decisions>
     <decisions>
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
@@ -367,6 +417,31 @@
                 <targetReference>Check_policy_type</targetReference>
             </connector>
             <label>Compliance Team Queue Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_the_prior_policy</name>
+        <label>Did we find the prior policy?</label>
+        <locationX>1854</locationX>
+        <locationY>431</locationY>
+        <defaultConnector>
+            <targetReference>Update_rewrite_policy_status_to_New</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_prior_policy</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_rewrite_policy_status_to_Renewal</targetReference>
+            </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
@@ -424,9 +499,9 @@
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
         <locationX>974</locationX>
-        <locationY>755</locationY>
+        <locationY>539</locationY>
         <connector>
-            <targetReference>Find_Compliance_Team_Queue</targetReference>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -641,9 +716,9 @@
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
         <locationX>974</locationX>
-        <locationY>647</locationY>
+        <locationY>755</locationY>
         <connector>
-            <targetReference>AM_Welcome_Email_Call_Task</targetReference>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -765,10 +840,10 @@
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
         <locationX>974</locationX>
-        <locationY>431</locationY>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -796,10 +871,10 @@
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
         <locationX>974</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Submission_Approval_Task</targetReference>
+            <targetReference>AM_Welcome_Email_Call_Task</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -822,8 +897,42 @@
         <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Update_rewrite_policy_status_to_New</name>
+        <label>Update rewrite policy status to New</label>
+        <locationX>1986</locationX>
+        <locationY>539</locationY>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_rewrite_policy_status_to_Renewal</name>
+        <label>Update rewrite policy status to Renewal</label>
+        <locationX>1722</locationX>
+        <locationY>539</locationY>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>Renewal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
-        <locationX>1222</locationX>
+        <locationX>1486</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
