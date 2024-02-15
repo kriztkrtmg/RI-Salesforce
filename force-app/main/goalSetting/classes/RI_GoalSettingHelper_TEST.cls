@@ -40,6 +40,9 @@ private class RI_GoalSettingHelper_TEST {
 		// Create VRNA Policy
 		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
 		insert policy;
+
+		List<Goal__c> goalsToInsert = new List<Goal__c>();
+
 		Goal__c goal = new Goal__c(
 			Agency_Member__c = agencyMember2.Id,
 			Target_Premium__c = '50000',
@@ -47,7 +50,17 @@ private class RI_GoalSettingHelper_TEST {
 			Close_Rate__c = 40,
 			Goal_Date__c = Date.today()
 		);
-		insert goal;
+
+		Goal__c goal2 = new Goal__c(
+			Agency_Member__c = agencyMember1.Id,
+			Target_Premium__c = '50000',
+			Average_Premium__c = '2200',
+			Close_Rate__c = 40,
+			Goal_Date__c = Date.today()
+		);
+		goalsToInsert.add(goal);
+		goalsToInsert.add(goal2);
+		insert goalsToInsert;
 	}
 	@isTest
 	static void testGetAllAgencyMembersForUser() {
