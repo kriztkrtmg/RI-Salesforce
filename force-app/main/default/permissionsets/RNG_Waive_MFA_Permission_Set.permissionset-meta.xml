@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This permission allows you to exclude a user from MFA without modifying the org-wide MFA settings.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Waive MFA Permission Set</label>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>BypassMFAForUiLogins</name>
+    </userPermissions>
+</PermissionSet>
