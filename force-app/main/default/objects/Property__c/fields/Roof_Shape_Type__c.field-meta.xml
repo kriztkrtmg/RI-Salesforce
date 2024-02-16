@@ -67,6 +67,11 @@
                 <default>false</default>
                 <label>Turret</label>
             </value>
+            <value>
+                <fullName>BUTTERFLY</fullName>
+                <default>false</default>
+                <label>Butterfly</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
