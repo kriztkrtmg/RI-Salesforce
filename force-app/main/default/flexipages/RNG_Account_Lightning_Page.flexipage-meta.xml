@@ -103,6 +103,16 @@
                 <identifier>RecordBranch_cField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Language_Preference__c</fieldItem>
+                <identifier>RecordLanguage_Preference_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b47bfbd7-5a5b-42e2-ad21-13696e618dcb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2838,6 +2848,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Branch__c</fieldItem>
                 <identifier>RecordBranch_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Language_Preference__c</fieldItem>
+                <identifier>RecordLanguage_Preference_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ef2f14cd-238c-45b1-b88e-c7b3e05a1c75</name>
