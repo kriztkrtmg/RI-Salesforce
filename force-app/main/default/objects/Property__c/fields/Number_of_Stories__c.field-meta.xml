@@ -57,6 +57,11 @@
                 <default>false</default>
                 <label>Split Level</label>
             </value>
+            <value>
+                <fullName>THREEANDHALFSTORY</fullName>
+                <default>false</default>
+                <label>3-1/2 Story</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

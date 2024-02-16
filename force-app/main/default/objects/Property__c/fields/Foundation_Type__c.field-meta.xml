@@ -232,6 +232,16 @@
                 <default>false</default>
                 <label>Wood Stilts/Pilings</label>
             </value>
+            <value>
+                <fullName>CRAWLSPACE_FOUNDATION_AND_PIERS</fullName>
+                <default>false</default>
+                <label>Crawlspace/Foundations and Piers greater than 6 feet elevations</label>
+            </value>
+            <value>
+                <fullName>PIERANDBEAM</fullName>
+                <default>false</default>
+                <label>Pier And Beam</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
