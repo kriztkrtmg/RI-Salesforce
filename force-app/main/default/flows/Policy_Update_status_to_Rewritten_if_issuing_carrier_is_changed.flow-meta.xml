@@ -128,6 +128,18 @@
             <field>Approval_Status__c</field>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Agency_Business_Type__c</field>
+            <value>
+                <stringValue>Rewrite</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Carrier_Business_Type__c</field>
+            <value>
+                <stringValue>New Business</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
                 <stringValue>Rewritten</stringValue>
