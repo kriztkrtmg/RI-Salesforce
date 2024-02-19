@@ -13,20 +13,20 @@ trigger RI_AgencyMemberTrigger on Agency_Member__c(
 	}
 	if (Trigger.isInsert) {
 		if (Trigger.isAfter) {
-			RI_Account_AgencyMembersSharing_PF_Batch batch_one = new RI_Account_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batch_one);
-			RI_AccountAM_Sharing_Batch batch_two = new RI_AccountAM_Sharing_Batch();
-			Database.executeBatch(batch_two);
+			RI_Account_AgencyMembersSharing_PF_Batch batchOne = new RI_Account_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(batchOne);
+			RI_AccountAM_Sharing_Batch batchTwo = new RI_AccountAM_Sharing_Batch();
+			Database.executeBatch(batchTwo);
 
-			RI_Policy_AgencyMembersSharing_PF_Batch batch_three = new RI_Policy_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batch_three);
-			RI_PolicyAM_Sharing_Batch batch_four = new RI_PolicyAM_Sharing_Batch();
-			Database.executeBatch(batch_four);
+			RI_Policy_AgencyMembersSharing_PF_Batch batchThree = new RI_Policy_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(batchThree);
+			RI_PolicyAM_Sharing_Batch batchFour = new RI_PolicyAM_Sharing_Batch();
+			Database.executeBatch(batchFour);
 
-			RI_IBLF_AgencyMembersSharing_PF_Batch batch_five = new RI_IBLF_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batch_five);
-			RI_IBLFAM_Sharing_Batch batch_six = new RI_IBLFAM_Sharing_Batch();
-			Database.executeBatch(batch_six);
+			RI_IBLF_AgencyMembersSharing_PF_Batch batchFive = new RI_IBLF_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(batchFive);
+			RI_IBLFAM_Sharing_Batch batchSix = new RI_IBLFAM_Sharing_Batch();
+			Database.executeBatch(batchSix);
 		}
 	}
 }
