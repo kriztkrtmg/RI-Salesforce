@@ -388,7 +388,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Did_we_find_the_prior_policy</targetReference>
+                <targetReference>Update_rewrite_policy_ABT_and_CBT</targetReference>
             </connector>
             <label>Rewrite Policy</label>
         </rules>
@@ -423,7 +423,7 @@
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
         <locationX>1854</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
         </defaultConnector>
@@ -898,10 +898,32 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
+        <name>Update_rewrite_policy_ABT_and_CBT</name>
+        <label>Update rewrite policy ABT and CBT</label>
+        <locationX>1854</locationX>
+        <locationY>431</locationY>
+        <connector>
+            <targetReference>Did_we_find_the_prior_policy</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>VRNA__Agency_Business_Type__c</field>
+            <value>
+                <stringValue>Rewrite</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Carrier_Business_Type__c</field>
+            <value>
+                <stringValue>New Business</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
         <locationX>1986</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
@@ -918,7 +940,7 @@
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
         <locationX>1722</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
