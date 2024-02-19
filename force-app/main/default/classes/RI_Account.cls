@@ -73,7 +73,8 @@ public with sharing class RI_Account {
         
         Map<Id, Id> accountOwnerAccountIdMap = new Map<Id, Id>();
         Map<Id, Id> retailAgencyMemberAgencyMap = new Map<Id, Id>();
-        Map<Id, Id> producerSubProducerMap = new Map<Id, Id>();
+        Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
+        Map<Id, Id> subProducerToProducerUserMap = new Map<Id, Id>();
         
         List<AccountShare> accountShareList = new List<AccountShare>();
         
@@ -101,16 +102,28 @@ public with sharing class RI_Account {
                    && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
                        && agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
                        //Assuming a sub producer cannot have multiple primary producers
-                       producerSubProducerMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+                       subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
                 }
+                else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE){
+                    if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+                     subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+                    } 
+                    //create map of agencyMember and agency
+                    hiveAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+             }
             }
             
             if(retailAgencyMemberAgencyMap.size() > 0){
                 accountShareList.addAll(getRetailAccountShareList(newList, retailAgencyMemberAgencyMap));
             }
+
+            if(hiveAgencyMemberAgencyMap.size() > 0){
+                accountShareList.addAll(getHiveManagerAccountShareList(newList, hiveAgencyMemberAgencyMap));
+            }
             
-            if(producerSubProducerMap.size() > 0){
-                accountShareList.addAll(getPlatformAccountShareList(newList, producerSubProducerMap));
+            if(subProducerToProducerUserMap.size() > 0){
+                accountShareList.addAll(getProducerSubProducerShareList(newList, subProducerToProducerUserMap));
             }
             
             if(accountShareList.size() > 0){
@@ -158,23 +171,60 @@ public with sharing class RI_Account {
     
     /**
      * Method to return Account Share Object
-     * for Platform Agency
+     * based on Producer SubProducer hierarchy
      */
-    private List<AccountShare> getPlatformAccountShareList(List<Account> accountList, Map<Id, Id> producerSubProducerMap){
+    private List<AccountShare> getProducerSubProducerShareList(List<Account> accountList, Map<Id, Id> subProducerToProducerUserMap){
         List<AccountShare> accountShareList = new List<AccountShare>();
         
         for(Account account : accountList){
-            if(producerSubProducerMap.containsKey(account.OwnerId)){
+            if(subProducerToProducerUserMap.containsKey(account.OwnerId)){
                 accountShareList.add(new AccountShare(
                     AccountId = account.Id,
                     AccountAccessLevel = 'Edit',
                     OpportunityAccessLevel = 'Edit',
                     RowCause = 'Manual',
-                    UserOrGroupId = producerSubProducerMap.get(account.OwnerId)
+                    UserOrGroupId = subProducerToProducerUserMap.get(account.OwnerId)
                 ));
             }
         }
         
+        return accountShareList;
+    }
+
+    /**
+     * Method to return Account Share Object
+     * for Hive Agency
+     */
+    private List<AccountShare> getHiveManagerAccountShareList(List<Account> accountList, Map<Id, Id> hiveAgencyMemberAgencyMap){
+        List<AccountShare> accountShareList = new List<AccountShare>();
+        
+        Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+            SELECT Id, (
+                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
+            )
+            FROM Agency__c
+            WHERE Id IN : hiveAgencyMemberAgencyMap.values()
+        ]);
+        
+        for(Account account : accountList){
+            Id accountId = account.Id;
+            Id agencyId = hiveAgencyMemberAgencyMap.get(account.OwnerId);
+            
+            if(agencyMap.containsKey(agencyId)){
+                List<Agency_Member__c> hiverManagers = agencyMap.get(agencyId).Agency_Members__r;
+                for(Agency_Member__c agencyMember : hiverManagers){
+                    if(account.OwnerId != agencyMember.User__c){
+                        accountShareList.add(new AccountShare(
+                            AccountId = account.Id,
+                            AccountAccessLevel = 'Edit',
+                    		OpportunityAccessLevel = 'Edit',
+                            RowCause = 'Manual',
+                            UserOrGroupId = agencyMember.User__c
+                        ));
+                    }
+                }
+            }
+        }
         return accountShareList;
     }
     

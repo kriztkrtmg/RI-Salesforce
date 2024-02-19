@@ -191,7 +191,7 @@ public with sharing class RI_Policy {
         
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
             SELECT Id, (
-                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c = : RI_Agency_Member.AGENCY_MEMBER_ROLE_HIVE_MANAGER
+                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
             )
             FROM Agency__c
             WHERE Id IN : hiveAgencyMemberAgencyMap.values()
