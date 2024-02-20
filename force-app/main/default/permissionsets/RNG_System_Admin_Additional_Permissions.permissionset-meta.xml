@@ -292,7 +292,7 @@
         <field>Account.Jigsaw</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Account.Language_Preference__c</field>
         <readable>true</readable>
@@ -375,6 +375,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Phone</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Property_Lookup__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
