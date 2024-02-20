@@ -36,6 +36,11 @@ export default class QuoteAddressConfirmation extends LightningElement {
     _lobType;
 
     @api quoteRequestId;
+    //region Home lookups
+    @api googleMaps;
+    @api zillowLookup;
+    @api femaLookup;
+    //endregion Home lookups
     disablePrimary;
     message;
     showSave;
@@ -185,6 +190,7 @@ export default class QuoteAddressConfirmation extends LightningElement {
         if(this.selectedAddress.id){
             this.propertyId = this.selectedAddress.id;
         }
+        this._buildPropertyLookupQueries();
     }
 
     _buildAddressPayload(){
@@ -244,5 +250,19 @@ export default class QuoteAddressConfirmation extends LightningElement {
                 duration: 3000 //3 seconds
             })
         );
+    }
+
+    _buildPropertyLookupQueries() {
+        let commonAddressQueryParameter = this.street + "," + this.city + "," + this.stateCode + "," + this.postalCode + "," + this.country;
+        let zillowAddress = this.street + "-" + this.city + "-" + this.stateCode + "-" + this.postalCode;
+        zillowAddress = this._replaceWhiteSpaceWithDash(zillowAddress);
+
+        this.googleMaps = "https://www.google.com/maps?q=" + commonAddressQueryParameter
+        this.zillowLookup = "https://www.zillow.com/homes/" + zillowAddress;
+        this.femaLookup = "https://msc.fema.gov/portal/search?AddressQuery=" + commonAddressQueryParameter;
+    }
+
+    _replaceWhiteSpaceWithDash(string) {
+        return string.replace(/\s+/g, "-");
     }
 }
