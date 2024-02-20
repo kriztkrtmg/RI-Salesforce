@@ -51,8 +51,8 @@ private class RI_ProcessInstanceUpdateBatch_TEST {
 			Test.startTest();
 			RI_ProcessInstanceUpdateBatch batchProcess = new RI_ProcessInstanceUpdateBatch(
 				Date.today(),
-				'Approve',
-				'Approved by Renegade System.',
+				'Removed',
+				'Removed by Renegade System.',
 				new List<String>{ processInstances1[0].Id }
 			);
 			Database.executeBatch(batchProcess);
@@ -68,15 +68,15 @@ private class RI_ProcessInstanceUpdateBatch_TEST {
 				!processInstances2.isEmpty(),
 				'There should be at least one ProcessInstance related to the testPolicy record.'
 			);
-			Boolean isApproved = false;
+			Boolean isRemoved = false;
 
 			for (ProcessInstance pi : processInstances2) {
-				if ('Approved'.equals(pi.Status)) {
-					isApproved = true;
+				if ('Removed'.equals(pi.Status)) {
+					isRemoved = true;
 					break;
 				}
 			}
-			System.assert(isApproved, 'The approval request should be approved.');
+			System.assert(isRemoved, 'The approval request should be removed.');
 		}
 	}
 }
