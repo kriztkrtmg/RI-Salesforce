@@ -1,0 +1,10 @@
+.icon-container {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    width: 400px;
+}
+
+.icon-div {
+    margin: 0 5px;
+}

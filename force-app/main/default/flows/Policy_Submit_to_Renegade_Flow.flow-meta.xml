@@ -173,6 +173,10 @@
         <label>Check policy type</label>
         <locationX>578</locationX>
         <locationY>1079</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Policy_Submission_Approval_Process</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>If_Personal_Auto</name>
