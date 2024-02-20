@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public class RI_ProcessInstanceUpdateBatch implements Database.Batchable<SObject> {
 	private DateTime createdDate;
 	private String action;
