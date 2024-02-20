@@ -23,22 +23,23 @@ public with sharing class RI_Iblf_AgencySharingHive implements Database.Batchabl
 						User__c,
 						User__r.IsActive
 					FROM Agency_Members__r
+					WHERE User__r.IsActive = true
 				)
 			FROM Agency__c
-			WHERE Agency_Type__c = :'Hive' AND Agency_Status__c = :'Active'
+			WHERE Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
 		];
 
 		for (Agency__c agency : agencyList) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
 				if (agencyMember.User__r.IsActive) {
-					if (agencyMember.Agency_Member_Role__c == 'Subproducer') {
+					if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
 						subProducerProducerId.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
 					}
 					if (
-						agencyMember.Agency_Member_Role__c == 'Hive Manager' ||
-						agencyMember.Agency_Member_Role__c == 'Agency Manager' ||
-						agencyMember.Agency_Member_Role__c == 'Account Manager' ||
-						agencyMember.Agency_Member_Role__c == 'CSR'
+						agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_HIVE_MANAGER ||
+						agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_AGENCY_MANAGER ||
+						agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_ACCOUNT_MANAGER ||
+						agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_CSR
 					) {
 						if (agencyHiveManagersMap.containsKey(agencyMember.Agency__c)) {
 							agencyHiveManagersMap.get(agencyMember.Agency__c).add(agencyMember.User__c);
