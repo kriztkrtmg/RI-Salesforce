@@ -1,8 +1,8 @@
-@SuppressWarnings('PMD.MethodNamingConventions,PMD.NcssMethodCount,PMD.OneDeclarationPerLine')
+@SuppressWarnings('PMD.NcssMethodCount,PMD.OneDeclarationPerLine')
 @isTest
 public class RI_Account_AgencySharingHive_TEST {
 	@isTest
-	public static void givenAgencyWithAgencyMembers_WhenBatchScriptIsRun_ThenShareTheAccountContactPolicyAndInboundLeadFormRecordsWithAgencyMembers() {
+	public static void givenAgencyWithAgencyMembersWhenBatchScriptIsRunThenShareTheAccountContactPolicyAndInboundLeadFormRecordsWithAgencyMembers() {
 		//Arrange: Create Users, Accounts
 
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;

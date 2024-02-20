@@ -1,8 +1,8 @@
-@SuppressWarnings('PMD.MethodNamingConventions,PMD.NcssMethodCount,PMD.OneDeclarationPerLine')
+@SuppressWarnings('PMD.NcssMethodCount,PMD.OneDeclarationPerLine')
 @isTest
 public class RI_Iblf_AgencySharingHive_TEST {
 	@isTest
-	public static void givenAgencyWithAgencyMembers_WhenBatchScriptIsRun_ThenShareTheIblfRecordsWithAgencyMembers_Hive() {
+	public static void givenAgencyWithAgencyMembersWhenBatchScriptIsRunThenShareTheIblfRecordsWithAgencyMembersHive() {
 		//Arrange: Create Users, Inbound Lead Forms
 
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
