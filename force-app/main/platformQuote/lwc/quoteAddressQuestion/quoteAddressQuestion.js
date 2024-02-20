@@ -33,6 +33,11 @@ export default class QuoteAddressQuestion extends LightningElement {
     @api country;
     @api county;
     @api prePopulatedPayload;
+    //Home lookups
+    @api googleMaps;
+    @api zillowLookup;
+    @api femaLookup;
+
     //Google Look up vars
     lstResult = []; // to store list of returned records
     hasRecords = true; 
@@ -52,6 +57,7 @@ export default class QuoteAddressQuestion extends LightningElement {
         this.countryInputName = COUNTRY_INPUT_NAME;
         this.disableInputs = true;
         this.required = true;
+        console.log("From Quote Address Question google Maps "+this.googleMaps); 
     }
 
     connectedCallback(){
