@@ -26,12 +26,12 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 	}
 
 	//  This does nothing. It acts as a placeholder and runs quickly.
-	class DoNothing implements HandleTrigger {
+	public with sharing class DoNothing implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 		}
 	}
 
-	class AfterInsert implements HandleTrigger {
+	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			// RI_AgencyMemberHelper.calculateSharesForMembers(history, current);
 
