@@ -3,7 +3,7 @@
     <apiVersion>58.0</apiVersion>
     <packageVersions>
         <majorNumber>1</majorNumber>
-        <minorNumber>804</minorNumber>
+        <minorNumber>774</minorNumber>
         <namespace>VRNA</namespace>
     </packageVersions>
     <status>Active</status>
