@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.EmptyStatementBlock')
-public class RI_AgencyMemberTriggerHandler {
+public with sharing class RI_AgencyMemberTriggerHandler {
 	//  Part A: An Interface
 	interface HandleTrigger {
 		void handle(Agency_Member__c[] history, Agency_Member__c[] current);
