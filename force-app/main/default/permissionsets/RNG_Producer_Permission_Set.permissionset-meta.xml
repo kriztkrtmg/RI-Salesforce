@@ -1132,6 +1132,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Language_Preference__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Mailing_County__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5200,7 +5205,7 @@
         <field>VRNA__Policy__c.Days_in_Rejected_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
         <readable>true</readable>
@@ -5215,7 +5220,7 @@
         <field>VRNA__Policy__c.Policy_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>

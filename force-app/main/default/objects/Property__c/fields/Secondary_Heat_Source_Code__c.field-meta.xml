@@ -88,6 +88,11 @@
                 <default>false</default>
                 <label>Wood Professionally Installed</label>
             </value>
+            <value>
+                <fullName>NONE</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -44,6 +44,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Language_Preference__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Legacy_AccountId__c</field>
         <readable>true</readable>
@@ -978,7 +983,7 @@
         <field>VRNA__Policy__c.Agent_of_Record__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
         <readable>true</readable>
@@ -1033,7 +1038,7 @@
         <field>VRNA__Policy__c.Policy_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>
