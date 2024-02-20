@@ -5,28 +5,5 @@ trigger RI_AgencyMemberTrigger on Agency_Member__c(
 	after update,
 	after delete
 ) {
-	//RI_AgencyMemberTriggerHandler.execute(Trigger.old, Trigger.new);
-	if (Trigger.isDelete) {
-		if (Trigger.isAfter) {
-			new RI_AgencySharingDeletion(Trigger.old).execute();
-		}
-	}
-	if (Trigger.isInsert) {
-		if (Trigger.isAfter) {
-			RI_Account_AgencyMembersSharing_PF_Batch batchOne = new RI_Account_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batchOne);
-			RI_AccountAM_Sharing_Batch batchTwo = new RI_AccountAM_Sharing_Batch();
-			Database.executeBatch(batchTwo);
-
-			RI_Policy_AgencyMembersSharing_PF_Batch batchThree = new RI_Policy_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batchThree);
-			RI_PolicyAM_Sharing_Batch batchFour = new RI_PolicyAM_Sharing_Batch();
-			Database.executeBatch(batchFour);
-
-			RI_IBLF_AgencyMembersSharing_PF_Batch batchFive = new RI_IBLF_AgencyMembersSharing_PF_Batch();
-			Database.executeBatch(batchFive);
-			RI_IBLFAM_Sharing_Batch batchSix = new RI_IBLFAM_Sharing_Batch();
-			Database.executeBatch(batchSix);
-		}
-	}
+	RI_AgencyMemberTriggerHandler.execute(Trigger.old, Trigger.new);
 }
