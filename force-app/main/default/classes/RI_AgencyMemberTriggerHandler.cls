@@ -39,22 +39,22 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			Database.executeBatch(accountAMSharingPFBatch);
 			RI_AccountAM_Sharing_Batch accountAMSharingRetailBatch = new RI_AccountAM_Sharing_Batch();
 			Database.executeBatch(accountAMSharingRetailBatch);
-			// RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
-			// Database.executeBatch(accountAMSharingHiveBatch);
+			RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
+			Database.executeBatch(accountAMSharingHiveBatch);
 
 			RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
 			Database.executeBatch(policyAMSharingPFBatch);
 			RI_PolicyAM_Sharing_Batch policyAMSharingRetailBatch = new RI_PolicyAM_Sharing_Batch();
 			Database.executeBatch(policyAMSharingRetailBatch);
-			// RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
-			// Database.executeBatch(policyAMSharingHiveBatch);
+			RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
+			Database.executeBatch(policyAMSharingHiveBatch);
 
 			RI_IBLF_AgencyMembersSharing_PF_Batch iblfAMSharingPFBatch = new RI_IBLF_AgencyMembersSharing_PF_Batch();
 			Database.executeBatch(iblfAMSharingPFBatch);
 			RI_IBLFAM_Sharing_Batch iblfAMSharingRetailBatch = new RI_IBLFAM_Sharing_Batch();
 			Database.executeBatch(iblfAMSharingRetailBatch);
-			// RI_Iblf_AgencySharingHive iblfAMSharingHiveBatch = new RI_Iblf_AgencySharingHive();
-			// Database.executeBatch(iblfAMSharingHiveBatch);
+			RI_Iblf_AgencySharingHive iblfAMSharingHiveBatch = new RI_Iblf_AgencySharingHive();
+			Database.executeBatch(iblfAMSharingHiveBatch);
 		}
 	}
 }
