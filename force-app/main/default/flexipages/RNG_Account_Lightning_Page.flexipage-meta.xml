@@ -103,7 +103,7 @@
                 <identifier>RecordBranch_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -443,7 +443,7 @@
                 <identifier>RecordMailing_County_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -808,28 +808,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-4g2p4fbxdn2</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>Account.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>Contacts</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>GRID</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>force_relatedListSingleContainer</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-dbfxx7h0kvh</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1447,7 +1425,7 @@
         <name>Facet-38bd770c-2204-4ac1-9f0b-4544097200e2</name>
         <type>Facet</type>
     </flexiPageRegions>
-<flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1536,20 +1514,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab9</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-dbfxx7h0kvh</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Contacts</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>customTab10</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1664,7 +1628,7 @@
                 <identifier>flexipage_tab10</identifier>
             </componentInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -2082,7 +2046,7 @@
                 <identifier>RecordMailing_County_cField3</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -2906,7 +2870,7 @@
                 <identifier>RecordBranch_cField</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3182,7 +3146,7 @@
                 <identifier>RecordMailing_County_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3554,28 +3518,6 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListApiName</name>
-                    <value>Contacts</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>GRID</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>force_relatedListSingleContainer14</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-9njvdp306lr</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>Account.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
                     <value>AccountContactRelations</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -3897,7 +3839,7 @@
         <name>Facet-b94tyrci5hv</name>
         <type>Facet</type>
     </flexiPageRegions>
-<flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3992,20 +3934,6 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-9njvdp306lr</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Contacts</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>customTab30</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
                     <value>Facet-35505094-71c6-4ba7-8b8b-4d37518cc2e7</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -4058,7 +3986,7 @@
                 <identifier>flexipage_tab11</identifier>
             </componentInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
