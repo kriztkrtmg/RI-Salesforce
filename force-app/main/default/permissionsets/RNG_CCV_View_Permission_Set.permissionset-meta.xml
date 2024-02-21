@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This permission set allows the user to view the CCV</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG CCV View Permission Set</label>
+</PermissionSet>
