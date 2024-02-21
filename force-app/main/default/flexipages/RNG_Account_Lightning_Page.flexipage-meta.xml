@@ -1447,6 +1447,36 @@
         <name>Facet-38bd770c-2204-4ac1-9f0b-4544097200e2</name>
         <type>Facet</type>
     </flexiPageRegions>
+<flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>Account.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Histories</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer39</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-68ac4ace-11d2-4d0e-8426-5a1e3cbb60e3</name>
+        <type>Facet</type>
+    </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
@@ -1632,6 +1662,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab10</identifier>
+            </componentInstance>
+        </itemInstances>
+<itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-68ac4ace-11d2-4d0e-8426-5a1e3cbb60e3</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Account History</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab18</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-bbd79285-0006-41b1-a9c0-0328d81ec463</name>
@@ -2036,6 +2080,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Mailing_County__c</fieldItem>
                 <identifier>RecordMailing_County_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Property_Lookup__c</fieldItem>
+                <identifier>RecordProperty_Lookup_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-85bac5d9-5bc5-475c-8186-8204577341fe</name>
@@ -2850,6 +2904,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Branch__c</fieldItem>
                 <identifier>RecordBranch_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+<itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Language_Preference__c</fieldItem>
+                <identifier>RecordLanguage_Preference_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ef2f14cd-238c-45b1-b88e-c7b3e05a1c75</name>
