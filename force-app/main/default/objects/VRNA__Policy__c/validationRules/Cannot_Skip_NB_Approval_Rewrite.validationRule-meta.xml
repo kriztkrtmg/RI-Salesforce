@@ -11,9 +11,7 @@
         RecordTypeDeveloperName__c = &apos;Written_P_and_C&apos;
     ),
     ISCHANGED(VRNA__Status__c),
-    OR(
-        ISPICKVAL(VRNA__Status__c, &apos;Renewal&apos;)
-    ),
+    ISPICKVAL(VRNA__Status__c, &apos;Renewal&apos;),
     NOT(ISPICKVAL(Approval_Status__c, &apos;Submitted&apos;)),
     NOT(ISPICKVAL(Approval_Status__c, &apos;Rejected&apos;)),
     Is_Rewrite_Policy__c
