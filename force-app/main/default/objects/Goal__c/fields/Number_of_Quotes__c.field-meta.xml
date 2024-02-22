@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <formula>(  VALUE(BLANKVALUE(TEXT( Target_Premium__c ),&apos;0&apos;))  /  VALUE(BLANKVALUE(TEXT( Average_Premium__c  ),&apos;0&apos;)) )/ Close_Rate__c</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Number of Quotes</label>
+    <label>Number of Opportunities</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>

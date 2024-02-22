@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Completed_Number_of_Visits__c</fullName>
+    <description>Total number of visits during the goal duration period. Gets updated as In-person meetings get&apos;s created/deleted</description>
+    <externalId>false</externalId>
+    <label>Completed Number of Visits</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
