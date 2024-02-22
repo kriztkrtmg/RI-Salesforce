@@ -6,18 +6,13 @@
     <inlineHelpText>The Branch that this Account is associated to.</inlineHelpText>
     <label>Branch</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <controllingField>Agency__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
-            <value>
-                <fullName>Renegade</fullName>
-                <default>false</default>
-                <label>Renegade</label>
-            </value>
             <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
@@ -98,11 +93,13 @@
                 <default>false</default>
                 <label>Savannah</label>
             </value>
+            <value>
+                <fullName>Renegade</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Renegade</label>
+            </value>
         </valueSetDefinition>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Renegade</valueName>
-        </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Active Auto Insurance</valueName>
@@ -162,6 +159,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Savannah</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Platform</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
