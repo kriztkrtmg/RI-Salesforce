@@ -9,6 +9,10 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>RI_Policy_Check_Duplicate_Renewal</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>VRAS__ManualEntryDirectBill</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -43,7 +47,7 @@
         <field>Account.Incumbent_Carrier__c</field>
         <readable>true</readable>
     </fieldPermissions>
-<fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Language_Preference__c</field>
         <readable>true</readable>
@@ -1043,7 +1047,7 @@
         <field>VRNA__Policy__c.Policy_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>
-<fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>
