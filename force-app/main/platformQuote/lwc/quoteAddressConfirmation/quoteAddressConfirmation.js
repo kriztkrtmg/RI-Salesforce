@@ -40,6 +40,7 @@ export default class QuoteAddressConfirmation extends LightningElement {
     @api googleMaps;
     @api zillowLookup;
     @api femaLookup;
+    renderAddressLookup = true;
     //endregion Home lookups
     disablePrimary;
     message;
