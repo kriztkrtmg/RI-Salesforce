@@ -35,31 +35,25 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			if (Schema.sObjectType.Agency__c.isQueryable()) {
 				Set<Id> agencyIds = new Set<Id>();
 				Set<String> agencyTypes = new Set<String>();
-				Map<Id, Agency__c> agencyTypeMap = new Map<Id, Agency__c>();
 
 				// Gather Agency__c record IDs
 				for (Agency_Member__c agencyMember : current) {
 					agencyIds.add(agencyMember.Agency__c);
 				}
 
-				agencyTypeMap = new Map<Id, Agency__c>(
-					[SELECT Id, Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]
-				);
-
-				// Process each Agency_Member__c record
-				for (Agency_Member__c agencyMember : current) {
-					String agencyName = agencyTypeMap.get(agencyMember.Agency__c).Agency_Type__c;
-					agencyTypes.add(agencyName);
+				// Gather the unique Agency Types for the agencies in which new members are added
+				for (Agency__c agency : [SELECT Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]) {
+					agencyTypes.add(agency.Agency_Type__c);
 				}
 
-				processBatchesForAgencyTypes(agencyTypes);
+				processAgencyTypes(agencyTypes);
 			} else {
 				System.debug('User does not have read access to Agency__c object');
 			}
 		}
 
 		// Method to process the set of agency types and execute appropriate batch jobs
-		private void processBatchesForAgencyTypes(Set<String> agencyTypes) {
+		private void processAgencyTypes(Set<String> agencyTypes) {
 			if (!agencyTypes.isEmpty()) {
 				if (agencyTypes.contains(RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL)) {
 					processRetailBatches();
