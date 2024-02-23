@@ -33,63 +33,74 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			if (Schema.sObjectType.Agency__c.isQueryable()) {
-				Set<String> agencyTypes = gatherAgencyTypes(current);
+				Set<Id> agencyIds = new Set<Id>();
+				Set<String> agencyTypes = new Set<String>();
+				Map<Id, Agency__c> agencyTypeMap = new Map<Id, Agency__c>();
+
+				// Gather Agency__c record IDs
+				for (Agency_Member__c agencyMember : current) {
+					agencyIds.add(agencyMember.Agency__c);
+				}
+
+				agencyTypeMap = new Map<Id, Agency__c>(
+					[SELECT Id, Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]
+				);
+
+				// Process each Agency_Member__c record
+				for (Agency_Member__c agencyMember : current) {
+					String agencyName = agencyTypeMap.get(agencyMember.Agency__c).Agency_Type__c;
+					agencyTypes.add(agencyName);
+				}
+
 				processAgencyTypes(agencyTypes);
 			} else {
 				System.debug('User does not have read access to Agency__c object');
 			}
 		}
 
-		// Method to gather unique agency types from the current Agency_Member__c records
-		private Set<String> gatherAgencyTypes(Agency_Member__c[] current) {
-			Set<String> agencyTypes = new Set<String>();
-			for (Agency_Member__c agencyMember : current) {
-				agencyTypes.add(getAgencyType(agencyMember));
-			}
-			return agencyTypes;
-		}
-
-		// Method to get the agency type from an Agency_Member__c record
-		private String getAgencyType(Agency_Member__c agencyMember) {
-			// Assuming Agency__c is a lookup field on Agency_Member__c
-			Agency__c agency = [SELECT Agency_Type__c FROM Agency__c WHERE Id = :agencyMember.Agency__c LIMIT 1];
-			return (agency != null) ? agency.Agency_Type__c : null;
-		}
-
 		// Method to process the set of agency types and execute appropriate batch jobs
 		private void processAgencyTypes(Set<String> agencyTypes) {
 			if (!agencyTypes.isEmpty()) {
-				if (agencyTypes.contains('Retail')) {
-					RI_AccountAM_Sharing_Batch accountAMSharingRetailBatch = new RI_AccountAM_Sharing_Batch();
-					Database.executeBatch(accountAMSharingRetailBatch);
-
-					RI_PolicyAM_Sharing_Batch policyAMSharingRetailBatch = new RI_PolicyAM_Sharing_Batch();
-					Database.executeBatch(policyAMSharingRetailBatch);
-
-					RI_IBLFAM_Sharing_Batch iblfAMSharingRetailBatch = new RI_IBLFAM_Sharing_Batch();
-					Database.executeBatch(iblfAMSharingRetailBatch);
+				if (agencyTypes.contains(RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL)) {
+					processRetailBatches();
 				}
-				if (agencyTypes.contains('Platform')) {
-					RI_Account_AgencyMembersSharing_PF_Batch accountAMSharingPFBatch = new RI_Account_AgencyMembersSharing_PF_Batch();
-					Database.executeBatch(accountAMSharingPFBatch);
-
-					RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
-					Database.executeBatch(policyAMSharingPFBatch);
-
-					RI_IBLF_AgencyMembersSharing_PF_Batch iblfAMSharingPFBatch = new RI_IBLF_AgencyMembersSharing_PF_Batch();
-					Database.executeBatch(iblfAMSharingPFBatch);
+				if (agencyTypes.contains(RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM)) {
+					processPFBatches();
 				}
-				if (agencyTypes.contains('Hive')) {
-					RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
-					Database.executeBatch(accountAMSharingHiveBatch);
-
-					RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
-					Database.executeBatch(policyAMSharingHiveBatch);
-
-					RI_Iblf_AgencySharingHive iblfAMSharingHiveBatch = new RI_Iblf_AgencySharingHive();
-					Database.executeBatch(iblfAMSharingHiveBatch);
+				if (agencyTypes.contains(RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE)) {
+					processHiveBatches();
 				}
 			}
+		}
+		private void processRetailBatches() {
+			RI_AccountAM_Sharing_Batch accountAMSharingRetailBatch = new RI_AccountAM_Sharing_Batch();
+			Database.executeBatch(accountAMSharingRetailBatch);
+
+			RI_PolicyAM_Sharing_Batch policyAMSharingRetailBatch = new RI_PolicyAM_Sharing_Batch();
+			Database.executeBatch(policyAMSharingRetailBatch);
+
+			RI_IBLFAM_Sharing_Batch iblfAMSharingRetailBatch = new RI_IBLFAM_Sharing_Batch();
+			Database.executeBatch(iblfAMSharingRetailBatch);
+		}
+		private void processPFBatches() {
+			RI_Account_AgencyMembersSharing_PF_Batch accountAMSharingPFBatch = new RI_Account_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(accountAMSharingPFBatch);
+
+			RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(policyAMSharingPFBatch);
+
+			RI_IBLF_AgencyMembersSharing_PF_Batch iblfAMSharingPFBatch = new RI_IBLF_AgencyMembersSharing_PF_Batch();
+			Database.executeBatch(iblfAMSharingPFBatch);
+		}
+		private void processHiveBatches() {
+			RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
+			Database.executeBatch(accountAMSharingHiveBatch);
+
+			RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
+			Database.executeBatch(policyAMSharingHiveBatch);
+
+			RI_Iblf_AgencySharingHive iblfAMSharingHiveBatch = new RI_Iblf_AgencySharingHive();
+			Database.executeBatch(iblfAMSharingHiveBatch);
 		}
 	}
 }
