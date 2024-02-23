@@ -52,14 +52,14 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 					agencyTypes.add(agencyName);
 				}
 
-				processAgencyTypes(agencyTypes);
+				processBatchesForAgencyTypes(agencyTypes);
 			} else {
 				System.debug('User does not have read access to Agency__c object');
 			}
 		}
 
 		// Method to process the set of agency types and execute appropriate batch jobs
-		private void processAgencyTypes(Set<String> agencyTypes) {
+		private void processBatchesForAgencyTypes(Set<String> agencyTypes) {
 			if (!agencyTypes.isEmpty()) {
 				if (agencyTypes.contains(RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL)) {
 					processRetailBatches();
