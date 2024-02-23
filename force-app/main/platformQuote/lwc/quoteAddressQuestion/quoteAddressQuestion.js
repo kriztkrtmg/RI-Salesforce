@@ -37,6 +37,7 @@ export default class QuoteAddressQuestion extends LightningElement {
     @api googleMaps;
     @api zillowLookup;
     @api femaLookup;
+    @api renderLookups = false;
 
     //Google Look up vars
     lstResult = []; // to store list of returned records
