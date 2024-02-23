@@ -103,7 +103,7 @@
                 <identifier>RecordBranch_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -443,7 +443,7 @@
                 <identifier>RecordMailing_County_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -451,6 +451,12 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Property_Lookup__c</fieldItem>
                 <identifier>RecordProperty_Lookup_Google_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.ShippingStreet}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1ff2c43c-6f83-4940-a2f5-6ea72d372c37</name>
@@ -810,7 +816,7 @@
         <name>Facet-4g2p4fbxdn2</name>
         <type>Facet</type>
     </flexiPageRegions>
-    <flexiPageRegions>
+        <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1425,7 +1431,7 @@
         <name>Facet-38bd770c-2204-4ac1-9f0b-4544097200e2</name>
         <type>Facet</type>
     </flexiPageRegions>
-    <flexiPageRegions>
+<flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1516,7 +1522,7 @@
                 <identifier>customTab9</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
+                <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -1628,7 +1634,7 @@
                 <identifier>flexipage_tab10</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -2870,7 +2876,7 @@
                 <identifier>RecordBranch_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3146,7 +3152,7 @@
                 <identifier>RecordMailing_County_cField</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3154,6 +3160,12 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Property_Lookup__c</fieldItem>
                 <identifier>RecordProperty_Lookup_Google_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.ShippingStreet}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-5bbea0ee-e1e0-4b47-bc2c-51a101cfbbaa</name>
@@ -3509,7 +3521,7 @@
         <name>Facet-1506bfda-3cc9-4add-baa0-b211f77ff557</name>
         <type>Facet</type>
     </flexiPageRegions>
-    <flexiPageRegions>
+        <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3839,7 +3851,7 @@
         <name>Facet-b94tyrci5hv</name>
         <type>Facet</type>
     </flexiPageRegions>
-    <flexiPageRegions>
+<flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3930,7 +3942,7 @@
                 <identifier>customTab29</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
+                <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -3986,7 +3998,7 @@
                 <identifier>flexipage_tab11</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
+<itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
