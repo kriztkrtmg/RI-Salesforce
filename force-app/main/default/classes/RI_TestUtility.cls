@@ -132,6 +132,15 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static Goal__c createGoal(Id agencyMemberId) {
+		Goal__c testGoal = new Goal__c();
+		testGoal.Agency_Member__c = agencyMemberId;
+		testGoal.Close_Rate__c = 0.0;
+		testGoal.Goal_Date__c = Date.today();
+		return testGoal;
+	}
+
+	@TestVisible
 	static User createUser(String firstName, String lastName, Id profileId, boolean mock) {
 		if (mock) {
 			return createUser(firstName, lastName, profileId);
