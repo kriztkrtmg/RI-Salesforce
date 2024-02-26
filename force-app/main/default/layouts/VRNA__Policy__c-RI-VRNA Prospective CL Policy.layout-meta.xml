@@ -251,6 +251,10 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Package_Type__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Prior_Expired_Policy__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

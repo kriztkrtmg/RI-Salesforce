@@ -165,6 +165,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>VRNA__Prior_Expired_Policy__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Primary_Producer__c</field>
             </layoutItems>
             <layoutItems>
