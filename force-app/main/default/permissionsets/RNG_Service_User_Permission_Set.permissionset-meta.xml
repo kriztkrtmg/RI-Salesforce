@@ -992,7 +992,7 @@
         <field>VRNA__Policy__c.Agent_of_Record__c</field>
         <readable>true</readable>
     </fieldPermissions>
-<fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
         <readable>true</readable>
@@ -1005,6 +1005,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Legacy_AccountId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.VRNA__Prior_Expired_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
