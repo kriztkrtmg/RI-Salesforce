@@ -15,7 +15,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_new_NB_Info_Request_Task</targetReference>
+            <targetReference>Get_Default_Record_Type</targetReference>
         </connector>
     </assignments>
     <decisions>
@@ -47,7 +47,7 @@
         <locationX>297</locationX>
         <locationY>863</locationY>
         <defaultConnector>
-            <targetReference>Create_new_NB_Info_Request_Task</targetReference>
+            <targetReference>Get_Default_Record_Type</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>We Don&apos;t</defaultConnectorLabel>
         <rules>
@@ -135,7 +135,7 @@
         <name>Create_new_NB_Info_Request_Task</name>
         <label>Create new NB Info Request Task</label>
         <locationX>297</locationX>
-        <locationY>1163</locationY>
+        <locationY>1271</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -152,6 +152,12 @@
             <field>OwnerId</field>
             <value>
                 <elementReference>$Record.VRNA__Primary_Producer__r.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Default_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -175,6 +181,35 @@
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
+    <recordLookups>
+        <description>Fetches the Default Record Type for the Task Object</description>
+        <name>Get_Default_Record_Type</name>
+        <label>Get Default Record Type</label>
+        <locationX>297</locationX>
+        <locationY>1163</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_new_NB_Info_Request_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Default</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <description>Get&apos;s the approval process instance</description>
         <name>Get_Process_Instance</name>
