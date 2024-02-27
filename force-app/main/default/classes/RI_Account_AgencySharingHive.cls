@@ -31,20 +31,20 @@ public with sharing class RI_Account_AgencySharingHive implements Database.Batch
 
 		for (Agency__c agency : agencyList) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-					if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
-						subProducerProducerId.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-					}
-					if (
+				if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+					subProducerProducerId.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+				}
+				if (
 						RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)
 					) {
-						if (agencyHiveManagersMap.containsKey(agencyMember.Agency__c)) {
-							agencyHiveManagersMap.get(agencyMember.Agency__c).add(agencyMember.User__c);
-						} else {
-							agencyHiveManagersMap.put(agencyMember.Agency__c, new Set<Id>{ agencyMember.User__c });
-						}
+					if (agencyHiveManagersMap.containsKey(agencyMember.Agency__c)) {
+						agencyHiveManagersMap.get(agencyMember.Agency__c).add(agencyMember.User__c);
+					} else {
+						agencyHiveManagersMap.put(agencyMember.Agency__c, new Set<Id>{ agencyMember.User__c });
 					}
-					agencyMembersAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
 				}
+				agencyMembersAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+			}
 		}
 
 		List<AccountShare> accountShareList = new List<AccountShare>();
@@ -71,19 +71,19 @@ public with sharing class RI_Account_AgencySharingHive implements Database.Batch
 							)
 						);
 					}
+				}
 
-					// Add share for producer (Edit access) if applicable
-					if (producerId != null) {
-						accountShareList.add(
-							new AccountShare(
-								AccountId = account.Id,
-								UserOrGroupId = producerId,
-								AccountAccessLevel = 'Edit', // Adjust level as needed
-								OpportunityAccessLevel = 'Edit', // Adjust level as needed
-								RowCause = 'Manual'
-							)
-						);
-					}
+				// Add share for producer (Edit access) if applicable
+				if (producerId != null) {
+					accountShareList.add(
+						new AccountShare(
+							AccountId = account.Id,
+							UserOrGroupId = producerId,
+							AccountAccessLevel = 'Edit', // Adjust level as needed
+							OpportunityAccessLevel = 'Edit', // Adjust level as needed
+							RowCause = 'Manual'
+						)
+					);
 				}
 			}
 		}
@@ -95,6 +95,6 @@ public with sharing class RI_Account_AgencySharingHive implements Database.Batch
 
 	public void finish(Database.BatchableContext bc) {
 		Logger.info('RI_Account_AgencySharingHive Batch completed');
-        Logger.saveLog();
+		Logger.saveLog();
 	}
 }
