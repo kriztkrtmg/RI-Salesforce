@@ -70,18 +70,18 @@ public with sharing class RI_Iblf_AgencySharingHive implements Database.Batchabl
 							)
 						);
 					}
+				}
 
-					// Add share for producer (Edit access) if applicable
-					if (producerId != null) {
-						iblfShareList.add(
-							new Inbound_Lead_Form__Share(
-								ParentId = iblf.Id,
-								UserOrGroupId = producerId,
-								AccessLevel = 'Edit', // Adjust level as needed
-								RowCause = 'Manual'
-							)
-						);
-					}
+				// Add share for producer (Edit access) if applicable
+				if (producerId != null) {
+					iblfShareList.add(
+						new Inbound_Lead_Form__Share(
+							ParentId = iblf.Id,
+							UserOrGroupId = producerId,
+							AccessLevel = 'Edit', // Adjust level as needed
+							RowCause = 'Manual'
+						)
+					);
 				}
 			}
 		}
