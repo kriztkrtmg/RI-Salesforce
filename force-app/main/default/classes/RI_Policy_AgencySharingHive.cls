@@ -70,18 +70,18 @@ public with sharing class RI_Policy_AgencySharingHive implements Database.Batcha
 							)
 						);
 					}
+				}
 
-					// Add share for producer (Edit access) if applicable
-					if (producerId != null) {
-						policyShareList.add(
-							new VRNA__Policy__Share(
-								ParentId = policy.Id,
-								UserOrGroupId = producerId,
-								AccessLevel = 'Edit', // Adjust level as needed
-								RowCause = 'Manual'
-							)
-						);
-					}
+				// Add share for producer (Edit access) if applicable
+				if (producerId != null) {
+					policyShareList.add(
+						new VRNA__Policy__Share(
+							ParentId = policy.Id,
+							UserOrGroupId = producerId,
+							AccessLevel = 'Edit', // Adjust level as needed
+							RowCause = 'Manual'
+						)
+					);
 				}
 			}
 		}
