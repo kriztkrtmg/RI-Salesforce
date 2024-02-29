@@ -3072,11 +3072,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.Rate_Increase_Reason__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Policy__c.RecordTypeDeveloperName__c</field>
         <readable>false</readable>
     </fieldPermissions>
