@@ -103,3 +103,4 @@ public with sharing class RI_AgencyMemberTriggerHandler {
             Database.executeBatch(deleteAgencySharingBatch);
 		}
     }
+}
