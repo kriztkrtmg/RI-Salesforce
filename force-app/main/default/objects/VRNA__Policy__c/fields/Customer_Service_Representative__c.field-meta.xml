@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Service_Representative__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>The field Customer Service Representative CSR extracted from the User who has Account Manager checked.</description>
+    <externalId>false</externalId>
+    <label>Customer Service Representative</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>$User.VRNA__Account_Manager__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Policies</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
