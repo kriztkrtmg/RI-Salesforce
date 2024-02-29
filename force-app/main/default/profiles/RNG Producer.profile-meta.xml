@@ -4687,11 +4687,6 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>false</default>
-        <recordType>VRNA__Policy__c.VRNA__Prospective</recordType>
-        <visible>false</visible>
-    </recordTypeVisibilities>
-    <recordTypeVisibilities>
-        <default>false</default>
         <recordType>VRNA__Policy__c.VRNA__Prospective_Basic_Benefits</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
