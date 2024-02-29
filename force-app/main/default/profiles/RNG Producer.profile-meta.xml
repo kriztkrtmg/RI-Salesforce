@@ -4112,11 +4112,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.lob__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Vehicle__c.Actual_Year_Built__c</field>
         <readable>false</readable>
     </fieldPermissions>
