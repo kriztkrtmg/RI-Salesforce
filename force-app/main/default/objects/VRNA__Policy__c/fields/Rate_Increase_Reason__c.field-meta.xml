@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rate_Increase_Reason__c</fullName>
+    <externalId>false</externalId>
+    <label>Rate Increase Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>None</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+            <value>
+                <fullName>Endorsement</fullName>
+                <default>false</default>
+                <label>Endorsement</label>
+            </value>
+            <value>
+                <fullName>Claim</fullName>
+                <default>false</default>
+                <label>Claim</label>
+            </value>
+            <value>
+                <fullName>Tickets/Accident</fullName>
+                <default>false</default>
+                <label>Tickets/Accident</label>
+            </value>
+            <value>
+                <fullName>Weather</fullName>
+                <default>false</default>
+                <label>Weather</label>
+            </value>
+            <value>
+                <fullName>Pay History</fullName>
+                <default>false</default>
+                <label>Pay History</label>
+            </value>
+            <value>
+                <fullName>Lost Defensive Driving Discount</fullName>
+                <default>false</default>
+                <label>Lost Defensive Driving Discount</label>
+            </value>
+            <value>
+                <fullName>Lost Pay in Full or EFT Discount</fullName>
+                <default>false</default>
+                <label>Lost Pay in Full or EFT Discount</label>
+            </value>
+            <value>
+                <fullName>Youthful Driver</fullName>
+                <default>false</default>
+                <label>Youthful Driver</label>
+            </value>
+            <value>
+                <fullName>Protection Class</fullName>
+                <default>false</default>
+                <label>Protection Class</label>
+            </value>
+            <value>
+                <fullName>Company Rate Increase</fullName>
+                <default>false</default>
+                <label>Company Rate Increase</label>
+            </value>
+            <value>
+                <fullName>Lost Multi-Policy Discount</fullName>
+                <default>false</default>
+                <label>Lost Multi-Policy Discount</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
