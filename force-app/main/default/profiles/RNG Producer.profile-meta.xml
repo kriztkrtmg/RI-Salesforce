@@ -2571,31 +2571,6 @@
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Renegade_Announcement__c.Active__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Renegade_Announcement__c.Announcement_Check__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Renegade_Announcement__c.Announcement_Date__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Renegade_Announcement__c.Description__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Renegade_Announcement__c.User__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Task.ActivityDate</field>
         <readable>true</readable>
@@ -4464,9 +4439,6 @@
         <layout>Outreach__c-Outreach Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Renegade_Announcement__c-Renegade Announcement Layout</layout>
-    </layoutAssignments>
-    <layoutAssignments>
         <layout>Task-Compliance Audit Task Commercial Layout</layout>
         <recordType>Task.Compliance_Audit_Commercial</recordType>
     </layoutAssignments>
@@ -4767,10 +4739,6 @@
     <tabVisibilities>
         <tab>Partner__c</tab>
         <visibility>Hidden</visibility>
-    </tabVisibilities>
-    <tabVisibilities>
-        <tab>Renegade_Announcement__c</tab>
-        <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>VRNA__Policy__c</tab>
