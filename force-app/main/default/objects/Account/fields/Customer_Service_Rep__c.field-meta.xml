@@ -5,7 +5,7 @@
     <description>The Customer Service Rep that is assigned to this Account.</description>
     <externalId>false</externalId>
     <inlineHelpText>The Customer Service Rep that is assigned to this Account.</inlineHelpText>
-    <label>Customer Service Rep</label>
+    <label>Customer Service Representative</label>
     <referenceTo>User</referenceTo>
     <relationshipName>Accounts_CSR</relationshipName>
     <required>false</required>
