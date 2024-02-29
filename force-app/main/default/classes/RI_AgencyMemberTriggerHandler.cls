@@ -9,7 +9,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		DoNothing.class, // Before Update
 		DoNothing.class, // After Update
 		DoNothing.class, // Before Delete
-		DoNothing.class, // After Delete
+		AfterDelete.class, // After Delete
 		DoNothing.class, // Before Undelete
 		DoNothing.class // After Undelete
 	};
@@ -97,4 +97,9 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			Database.executeBatch(iblfAMSharingHiveBatch);
 		}
 	}
-}
+    public with sharing class AfterDelete implements HandleTrigger {
+		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
+			RI_AgencySharingDeleteBatch deleteAgencySharingBatch = new RI_AgencySharingDeleteBatch(history);
+            Database.executeBatch(deleteAgencySharingBatch);
+		}
+    }
