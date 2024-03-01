@@ -48,10 +48,6 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_FloodQuoteRequest</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_GoalSettingHelper</apexClass>
         <enabled>false</enabled>
     </classAccesses>
