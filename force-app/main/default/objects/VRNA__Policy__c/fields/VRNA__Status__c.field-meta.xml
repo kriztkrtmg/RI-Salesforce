@@ -22,6 +22,16 @@
                 <label>Pre-Renewal Meeting</label>
             </value>
             <value>
+                <fullName>Pre-Renewal</fullName>
+                <default>false</default>
+                <label>Pre-Renewal</label>
+            </value>
+            <value>
+                <fullName>Remarketing</fullName>
+                <default>false</default>
+                <label>Remarketing</label>
+            </value>
+            <value>
                 <fullName>Information Gathering</fullName>
                 <default>false</default>
                 <label>Information Gathering</label>
