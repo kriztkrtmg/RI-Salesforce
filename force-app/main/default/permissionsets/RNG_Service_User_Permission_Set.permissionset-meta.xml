@@ -1007,8 +1007,8 @@
         <field>VRNA__Policy__c.Legacy_AccountId__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
-        <editable>true</editable>
+    <fieldPermissions>
+<editable>true</editable>
         <field>VRNA__Policy__c.VRNA__Prior_Expired_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1053,11 +1053,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Rate_Increase_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <hasActivationRequired>false</hasActivationRequired>
+        <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Service User Permission Set</label>
     <objectPermissions>
         <allowCreate>true</allowCreate>
