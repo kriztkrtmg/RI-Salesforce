@@ -40,14 +40,6 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_AgencySharingDeleteBatch</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_AgencySharingDeleteBatch_TEST</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_AgencySharingDeletion</apexClass>
         <enabled>false</enabled>
     </classAccesses>
