@@ -69,16 +69,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
-                <identifier>RecordCustomer_Service_Rep_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField2</identifier>
             </fieldInstance>
@@ -103,7 +93,7 @@
                 <identifier>RecordBranch_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -295,6 +285,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Sub_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Sub_Producer_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -816,7 +816,7 @@
         <name>Facet-4g2p4fbxdn2</name>
         <type>Facet</type>
     </flexiPageRegions>
-        <flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1431,7 +1431,7 @@
         <name>Facet-38bd770c-2204-4ac1-9f0b-4544097200e2</name>
         <type>Facet</type>
     </flexiPageRegions>
-<flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1522,7 +1522,7 @@
                 <identifier>customTab9</identifier>
             </componentInstance>
         </itemInstances>
-                <itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -1634,7 +1634,7 @@
                 <identifier>flexipage_tab10</identifier>
             </componentInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -1680,16 +1680,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Status__c</fieldItem>
                 <identifier>RecordCustomer_Status_cField3</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
-                <identifier>RecordCustomer_Service_Rep_cField3</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1912,6 +1902,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Total_Prospective_Policies__c</fieldItem>
                 <identifier>RecordVRNA_Total_Prospective_Policies_cField2</identifier>
             </fieldInstance>
@@ -2052,7 +2052,7 @@
                 <identifier>RecordMailing_County_cField3</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -2876,7 +2876,7 @@
                 <identifier>RecordBranch_cField</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3521,7 +3521,7 @@
         <name>Facet-1506bfda-3cc9-4add-baa0-b211f77ff557</name>
         <type>Facet</type>
     </flexiPageRegions>
-        <flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3851,7 +3851,7 @@
         <name>Facet-b94tyrci5hv</name>
         <type>Facet</type>
     </flexiPageRegions>
-<flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3942,7 +3942,7 @@
                 <identifier>customTab29</identifier>
             </componentInstance>
         </itemInstances>
-                <itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -3998,7 +3998,7 @@
                 <identifier>flexipage_tab11</identifier>
             </componentInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
@@ -4044,16 +4044,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Status__c</fieldItem>
                 <identifier>RecordCustomer_Status_cField4</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
-                <identifier>RecordCustomer_Service_Rep_cField4</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4276,6 +4266,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField4</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Total_Prospective_Policies__c</fieldItem>
                 <identifier>RecordVRNA_Total_Prospective_Policies_cField3</identifier>
             </fieldInstance>
@@ -4416,7 +4416,7 @@
                 <identifier>RecordMailing_County_cField4</identifier>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
