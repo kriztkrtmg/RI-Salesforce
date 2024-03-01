@@ -40,10 +40,6 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_AgencySharingDeletion</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_Agency_Member</apexClass>
         <enabled>false</enabled>
     </classAccesses>
