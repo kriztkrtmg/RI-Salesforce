@@ -216,14 +216,6 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_Task_DeleteCSRTasks</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_Task_DeleteCSRTasks_TEST</apexClass>
-        <enabled>false</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_Task_UpdateCSRTasks</apexClass>
         <enabled>false</enabled>
     </classAccesses>
