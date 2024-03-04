@@ -201,11 +201,6 @@
   TODAY() + 6
 )</expression>
     </formulas>
-    <formulas>
-        <name>Today</name>
-        <dataType>Date</dataType>
-        <expression>today()</expression>
-    </formulas>
     <interviewLabel>Task - Create Audit Request Task for Producer {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Create Audit Request Approval for Compliance Team</label>
     <processMetadataValues>
