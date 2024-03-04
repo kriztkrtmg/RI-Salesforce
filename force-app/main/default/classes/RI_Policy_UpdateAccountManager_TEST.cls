@@ -2,15 +2,11 @@
 public class RI_Policy_UpdateAccountManager_TEST {
 	@isTest
 	static void testBatch() {
-		User csrUser = RI_TestUtility.createAdminUser();
+		User adminUser = RI_TestUtility.createAdminUser();
+		adminUser.VRNA__Account_Manager__c = true;
+		update adminUser;
 
-		System.runAs(csrUser) {
-			Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
-			User amUser = RI_TestUtility.createUser('Account', 'Manager', profileId);
-			amUser.VRNA__Account_Manager__c = true;
-			amUser.Id = null;
-			insert amUser;
-
+		System.runAs(adminUser) {
 			// Create some accounts with the required conditions
 			Account testAccount = RI_TestUtility.createAccount('testAccount');
 			insert testAccount;
@@ -21,7 +17,7 @@ public class RI_Policy_UpdateAccountManager_TEST {
 			Test.startTest();
 			// Execute the batch
 			RI_Policy_UpdateAccountManager batchInstance = new RI_Policy_UpdateAccountManager(
-				new Map<Id, Id>{ testPolicy.Id => amUser.Id }
+				new Map<Id, Id>{ testPolicy.Id => adminUser.Id }
 			);
 			Database.executeBatch(batchInstance);
 			Test.stopTest();
@@ -33,7 +29,7 @@ public class RI_Policy_UpdateAccountManager_TEST {
 				WHERE Id = :testPolicy.Id
 			];
 			System.assertEquals(
-				amUser.Id,
+				adminUser.Id,
 				updatedPolicy.VRNA__Account_Manager__c,
 				'Success Updating Account Manager Name'
 			);
