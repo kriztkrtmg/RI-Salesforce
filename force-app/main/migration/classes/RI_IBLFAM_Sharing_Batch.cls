@@ -1,38 +1,27 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
-public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<SObject> {
-	public Database.QueryLocator start(Database.BatchableContext bc) {
+public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<SObject>{
+
+	public Database.QueryLocator start(Database.BatchableContext bc){
 		String query = 'SELECT Id, OwnerId FROM Inbound_Lead_Form__c';
 		return Database.getQueryLocator(query);
 	}
 
-	public void execute(Database.BatchableContext bc, List<Inbound_Lead_Form__c> scope) {
-		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-			[
-				SELECT
-					Id,
-					(
-						SELECT
-							Id,
-							Agency_Member_Role__c,
-							Employee_Record_Account__c,
-							Primary_Producer__c,
-							User__c,
-							User__r.IsActive
-						FROM Agency_Members__r
-						WHERE User__c != NULL
-					)
+	public void execute(Database.BatchableContext bc, List<Inbound_Lead_Form__c> scope){
+        
+		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+				SELECT Id,
+					(SELECT Id, Agency_Member_Role__c, Employee_Record_Account__c, Primary_Producer__c, User__c, User__r.IsActive FROM Agency_Members__r WHERE User__c != null)
 				FROM Agency__c
-				WHERE Agency_Type__c = 'Retail' AND Agency_Status__c = 'Active'
-			]
-		);
+				WHERE Agency_Type__c = 'Retail'
+            AND Agency_Status__c = 'Active'
+			]);
 
 		Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
 		Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
-		Map<Id, String> agencyMemberRoleMap = new Map<Id, String>();
-
-		for (Agency__c agency : agencyMap.values()) {
-			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				if (agencyMember.User__r.IsActive) {
+		
+		for(Agency__c agency : agencyMap.values()){
+			for(Agency_Member__c agencyMember : agency.Agency_Members__r){
+				if(agencyMember.User__r.IsActive){
 					agencyMemberAgencyMap.put(agencyMember.User__c, agency.Id);
 					agencyMemberRoleMap.put(agencyMember.User__c, agencyMember.Agency_Member_Role__c);
 					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
@@ -46,12 +35,12 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
 
 		List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
 
-		for (Inbound_Lead_Form__c iblf : scope) {
+		for(Inbound_Lead_Form__c iblf : scope){
 			Id iblfOwnerId = iblf.OwnerId;
 			System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
 			System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
 			Id iblfOwnerAgencyId = agencyMemberAgencyMap.get(iblfOwnerId);
-			if (iblfOwnerAgencyId != null) {
+			if(iblfOwnerAgencyId != null){
 				Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(iblfOwnerAgencyId);
 				for (Id siblingUserId : siblingUserIds) {
 					if (siblingUserId != iblf.OwnerId) {
@@ -70,11 +59,12 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
 			}
 		}
 
-		if (iblfShareList.size() > 0) {
+		if(iblfShareList.size() > 0){
 			insert iblfShareList;
 		}
 	}
 
-	public void finish(Database.BatchableContext bc) {
+	public void finish(Database.BatchableContext bc){
+        
 	}
 }

@@ -3,23 +3,22 @@
  * Handler class for Inbound Lead Form
  */
 public with sharing class RI_Inbound_Lead_Form {
+
 	private List<Inbound_Lead_Form__c> inboundLeadFormList;
 	private Map<Id, Inbound_Lead_Form__c> oldInboundLeadFormMap;
 
-	public RI_Inbound_Lead_Form(
-		List<Inbound_Lead_Form__c> inboundLeadFormList,
-		Map<Id, Inbound_Lead_Form__c> oldInboundLeadFormMap
-	) {
+	public RI_Inbound_Lead_Form(List<Inbound_Lead_Form__c> inboundLeadFormList, Map<Id, Inbound_Lead_Form__c> oldInboundLeadFormMap) {
 		this.inboundLeadFormList = inboundLeadFormList;
 		this.oldInboundLeadFormMap = oldInboundLeadFormMap;
 	}
 
-	public void execute() {
-		if (Trigger.isAfter) {
-			if (Trigger.isInsert) {
+	public void execute(){
+		if(Trigger.isAfter){
+			if(Trigger.isInsert){
 				createInboundLeadForm();
 				shareIblfWithAgencyMembers();
-			} else if (Trigger.isUpdate) {
+			}
+            else if(Trigger.isUpdate){
 				updateInboundLeadForm();
 			}
 		}
@@ -47,13 +46,10 @@ public with sharing class RI_Inbound_Lead_Form {
 
 		List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
 		//partnerId vs referral partner's map
-		Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(
-			RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds)
-		);
+		Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
 
-		Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = new Map<Id, Inbound_Lead_Form_Branding__c>(
-			RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds)
-		);
+		Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
+            new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
 		for (Inbound_Lead_Form__c inboundLeadForm : this.inboundLeadFormList) {
 			if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
 				Partner__c referralPartner = referralPartnersMap.get(inboundLeadForm.Partner__c);
@@ -90,23 +86,18 @@ public with sharing class RI_Inbound_Lead_Form {
 			// QR_Code__c, UUID__c for Campaign Id, Link__c, then if those aren't being populated,
 			// then create the wrappers to callout to PUT the Inbound Lead Form in Insured API
 			if (
-				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).QR_Code__c !=
-				updatedInboundLeadForm.QR_Code__c &&
+				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).QR_Code__c != updatedInboundLeadForm.QR_Code__c &&
 				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).UUID__c != updatedInboundLeadForm.UUID__c &&
 				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Link__c != updatedInboundLeadForm.Link__c
 			) {
 				continue;
 			} else if (
 				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Name == updatedInboundLeadForm.Name &&
-				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Template__c ==
-				updatedInboundLeadForm.Template__c &&
-				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Source__c ==
-				updatedInboundLeadForm.Source__c &&
+				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Template__c == updatedInboundLeadForm.Template__c &&
+				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Source__c == updatedInboundLeadForm.Source__c &&
 				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Type__c == updatedInboundLeadForm.Type__c &&
-				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Partner__c ==
-				updatedInboundLeadForm.Partner__c &&
-				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Active__c ==
-				updatedInboundLeadForm.Active__c &&
+				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Partner__c == updatedInboundLeadForm.Partner__c &&
+				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).Active__c == updatedInboundLeadForm.Active__c &&
 				this.oldInboundLeadFormMap.get(updatedInboundLeadForm.Id).OwnerId == updatedInboundLeadForm.OwnerId
 			) {
 				// Continuing so we don't end up in an infinite loop after the insert and POST callout.
@@ -123,12 +114,9 @@ public with sharing class RI_Inbound_Lead_Form {
 
 		List<Id> referralPartnerIds = RI_InboundLeadForm_RequestHelper.getPartnerIds(this.inboundLeadFormList);
 
-		Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(
-			RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds)
-		);
-		Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = new Map<Id, Inbound_Lead_Form_Branding__c>(
-			RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds)
-		);
+		Map<Id, Partner__c> referralPartnersMap = new Map<Id, Partner__c>(RI_PartnerSelector.getPartnersByPartnerIds(referralPartnerIds));
+		Map<Id, Inbound_Lead_Form_Branding__c> userVsBranding = 
+        new Map<Id, Inbound_Lead_Form_Branding__c>(RI_InboundLeadFormBrandingSelector.getInboundLeadFormBrandingForUsers(userIds));
 
 		for (Inbound_Lead_Form__c inboundLeadForm : inboundLeadFormsForRequests) {
 			if (userByUserIds.containsKey(inboundLeadForm.OwnerId)) {
@@ -159,7 +147,8 @@ public with sharing class RI_Inbound_Lead_Form {
 	 * Method to share IBLF records with Agency Members
 	 * when the IBLF record is inserted
 	 */
-	private void shareIblfWithAgencyMembers() {
+	private void shareIblfWithAgencyMembers(){
+        
 		Map<Id, Id> iblfOwnerIblfIdMap = new Map<Id, Id>();
 		Map<Id, Id> retailAgencyMemberAgencyMap = new Map<Id, Id>();
 		Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
@@ -167,43 +156,35 @@ public with sharing class RI_Inbound_Lead_Form {
 
 		List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
 
-		for (Inbound_Lead_Form__c iblf : inboundLeadFormList) {
+		for(Inbound_Lead_Form__c iblf : inboundLeadFormList){
 			iblfOwnerIblfIdMap.put(iblf.OwnerId, iblf.Id);
 		}
 
-		List<Agency_Member__c> agencyMemberList = [
-			SELECT
-				Id,
+		List<Agency_Member__c> agencyMemberList = [SELECT Id,
 				User__c,
 				Agency__c,
 				Agency__r.Agency_Status__c,
 				Agency__r.Agency_Type__c,
 				Primary_Producer__c,
 				Agency_Member_Role__c
-			FROM Agency_Member__c
-			WHERE User__c IN :iblfOwnerIblfIdMap.keySet()
-		];
+			FROM Agency_Member__c WHERE User__c IN : iblfOwnerIblfIdMap.keySet()];
 
-		if (agencyMemberList.size() > 0) {
-			for (Agency_Member__c agencyMember : agencyMemberList) {
-				if (
-					agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-					agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
-				) {
+		if(agencyMemberList.size() > 0){
+			for(Agency_Member__c agencyMember : agencyMemberList){
+				if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL){
 					//Assuming that a same user cannot belong to two different Agencies
 					retailAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
-				} else if (
-					agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-					agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM &&
-					agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
-				) {
+				}
+                else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
+                       && agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
 					//Assuming a sub producer cannot have multiple primary producers
 					subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-				} else if (
-					agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-					agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
-				) {
-					if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+				}
+                else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
+                && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE){
+					if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
 						subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
 					}
 					//create map of agencyMember and agency
@@ -211,19 +192,19 @@ public with sharing class RI_Inbound_Lead_Form {
 				}
 			}
 
-			if (retailAgencyMemberAgencyMap.size() > 0) {
+			if(retailAgencyMemberAgencyMap.size() > 0){
 				iblfShareList.addAll(getRetailIblfShareList(inboundLeadFormList, retailAgencyMemberAgencyMap));
 			}
 
-			if (hiveAgencyMemberAgencyMap.size() > 0) {
+			if(hiveAgencyMemberAgencyMap.size() > 0){
 				iblfShareList.addAll(getHiveManagerIblfShareList(inboundLeadFormList, hiveAgencyMemberAgencyMap));
 			}
 
-			if (subProducerToProducerUserMap.size() > 0) {
+			if(subProducerToProducerUserMap.size() > 0){
 				iblfShareList.addAll(getPlatformIblfShareList(inboundLeadFormList, subProducerToProducerUserMap));
 			}
 
-			if (iblfShareList.size() > 0) {
+			if(iblfShareList.size() > 0){
 				new RI_WO_IBLF().insertIblfShareObjects(iblfShareList);
 			}
 		}
@@ -233,25 +214,21 @@ public with sharing class RI_Inbound_Lead_Form {
 	 * Method to return Iblf Share Object
 	 * for Retail Agency
 	 */
-	private List<Inbound_Lead_Form__Share> getRetailIblfShareList(
-		List<Inbound_Lead_Form__c> iblfList,
-		Map<Id, Id> retailAgencyMemberAgencyMap
-	) {
+	private List<Inbound_Lead_Form__Share> getRetailIblfShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> retailAgencyMemberAgencyMap){
 		List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
 
 		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
 			[
 				SELECT Id, (SELECT Id, User__c, Agency_Member_Role__c FROM Agency_Members__r)
 				FROM Agency__c
-				WHERE Id IN :retailAgencyMemberAgencyMap.values()
-			]
-		);
+				WHERE Id IN : retailAgencyMemberAgencyMap.values()
+			]);
 
-		for (Inbound_Lead_Form__c iblf : iblfList) {
+		for(Inbound_Lead_Form__c iblf : iblfList){
 			Id iblfId = iblf.Id;
 			Id agencyId = retailAgencyMemberAgencyMap.get(iblf.OwnerId);
 
-			if (agencyMap.containsKey(agencyId)) {
+			if(agencyMap.containsKey(agencyId)){
 				List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
 				for (Agency_Member__c agencyMember : siblingAgencyMembers) {
 					if (iblf.OwnerId != agencyMember.User__c) {
@@ -276,68 +253,53 @@ public with sharing class RI_Inbound_Lead_Form {
 	 * Method to return Iblf Share Object
 	 * based on Producer SubProducer hierarchy
 	 */
-	private List<Inbound_Lead_Form__Share> getPlatformIblfShareList(
-		List<Inbound_Lead_Form__c> iblfList,
-		Map<Id, Id> subProducerToProducerUserMap
-	) {
+	private List<Inbound_Lead_Form__Share> getPlatformIblfShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> subProducerToProducerUserMap){
 		List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
 
-		for (Inbound_Lead_Form__c iblf : iblfList) {
-			if (subProducerToProducerUserMap.containsKey(iblf.OwnerId)) {
-				iblfShareList.add(
-					new Inbound_Lead_Form__Share(
+		for(Inbound_Lead_Form__c iblf : iblfList){
+			if(subProducerToProducerUserMap.containsKey(iblf.OwnerId)){
+				iblfShareList.add(new Inbound_Lead_Form__Share(
 						ParentId = iblf.Id,
 						AccessLevel = 'Edit',
 						RowCause = 'Manual',
 						UserOrGroupId = subProducerToProducerUserMap.get(iblf.OwnerId)
-					)
-				);
+					));
 			}
 		}
 
 		return iblfShareList;
 	}
 
+
 	/**
 	 * Method to return iblf Share Object
 	 * for Hive Agency
 	 */
-	private List<Inbound_Lead_Form__Share> getHiveManagerIblfShareList(
-		List<Inbound_Lead_Form__c> iblfList,
-		Map<Id, Id> hiveAgencyMemberAgencyMap
-	) {
+	private List<Inbound_Lead_Form__Share> getHiveManagerIblfShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> hiveAgencyMemberAgencyMap){
 		List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
 
-		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-			[
-				SELECT
-					Id,
-					(
-						SELECT Id, User__c
-						FROM Agency_Members__r
-						WHERE Agency_Member_Role__c IN :RI_Agency_Member.MANAGER_ROLES
+		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+				SELECT Id, (
+						SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
 					)
 				FROM Agency__c
-				WHERE Id IN :hiveAgencyMemberAgencyMap.values()
-			]
-		);
+				WHERE Id IN : hiveAgencyMemberAgencyMap.values()
+			]);
 
-		for (Inbound_Lead_Form__c iblf : iblfList) {
+		for(Inbound_Lead_Form__c iblf : iblfList){
 			Id iblfId = iblf.Id;
 			Id agencyId = hiveAgencyMemberAgencyMap.get(iblf.OwnerId);
 
-			if (agencyMap.containsKey(agencyId)) {
+			if(agencyMap.containsKey(agencyId)){
 				List<Agency_Member__c> hiverManagers = agencyMap.get(agencyId).Agency_Members__r;
-				for (Agency_Member__c agencyMember : hiverManagers) {
-					if (iblf.OwnerId != agencyMember.User__c) {
-						iblfShareList.add(
-							new Inbound_Lead_Form__Share(
+				for(Agency_Member__c agencyMember : hiverManagers){
+					if(iblf.OwnerId != agencyMember.User__c){
+						iblfShareList.add(new Inbound_Lead_Form__Share(
 								ParentId = iblf.Id,
 								AccessLevel = 'Edit',
 								RowCause = 'Manual',
 								UserOrGroupId = agencyMember.User__c
-							)
-						);
+							));
 					}
 				}
 			}
@@ -349,8 +311,8 @@ public with sharing class RI_Inbound_Lead_Form {
 	 * Without Sharing is used because we are trying to give access
 	 * of records to the User who doesn't have the access
 	 */
-	private without sharing class RI_WO_IBLF {
-		private void insertIblfShareObjects(List<Inbound_Lead_Form__Share> iblfShareList) {
+	private without sharing class RI_WO_IBLF{
+		private void insertIblfShareObjects(List<Inbound_Lead_Form__Share> iblfShareList){
 			List<Database.SaveResult> result = Database.insert(iblfShareList, false);
 		}
 	}
