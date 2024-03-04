@@ -1384,7 +1384,7 @@
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset3</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4 OR 5) AND (NOT 2) AND (NOT 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3 OR 4) AND (NOT 2)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
@@ -1394,11 +1394,6 @@
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>LOB</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>Benefits</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
