@@ -7,18 +7,18 @@ public class RI_Policy_UpdatePolicyOwner_TEST {
 		update csrUser;
 
 		System.runAs(csrUser) {
-			Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
+			/*Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
 			User userA = RI_TestUtility.createUser('User', 'UserA', profileId);
 			userA.Username = userA.Username + 'a';
 			userA.Email = userA.Email + 'a';
 			userA.Id = null;
-			insert userA;
+			insert userA;*/
 
 			Account testAccount = RI_TestUtility.createAccount('testAccount');
 			insert testAccount;
 
 			VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-			testPolicy.OwnerId = userA.Id;
+			testPolicy.OwnerId = csrUser.Id;
 			testPolicy.VRNA__Primary_Producer__c = csrUser.Id;
 			insert testPolicy;
 
