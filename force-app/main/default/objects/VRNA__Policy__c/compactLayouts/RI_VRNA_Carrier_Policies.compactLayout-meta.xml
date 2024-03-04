@@ -5,9 +5,10 @@
     <fields>RecordTypeId</fields>
     <fields>VRNA__Status__c</fields>
     <fields>VRNA__Target_Premium__c</fields>
-    <fields>VRNA__Primary_Producer__c</fields>
     <fields>VRNA__Superseded_By__c</fields>
     <fields>VRNA__Prior_Expired_Policy__c</fields>
+    <fields>At_Risk__c</fields>
+    <fields>VRNA__Primary_Producer__c</fields>
     <fields>VRNA__Account_Manager__c</fields>
     <label>RI VRNA Carrier Policies</label>
 </CompactLayout>
