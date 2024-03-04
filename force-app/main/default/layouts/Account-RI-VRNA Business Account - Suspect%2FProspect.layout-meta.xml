@@ -76,15 +76,15 @@
                 <field>VRNA__Sub_Producer__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Customer_Service_Rep__c</field>
+            </layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Customer_Status__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Customer_Service_Rep__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

@@ -5,7 +5,16 @@
     <description>The Customer Service Rep that is assigned to this Account.</description>
     <externalId>false</externalId>
     <inlineHelpText>The Customer Service Rep that is assigned to this Account.</inlineHelpText>
-    <label>Customer Service Rep</label>
+    <label>Customer Service Representative</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>User.VRNA__Account_Manager__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>User</referenceTo>
     <relationshipName>Accounts_CSR</relationshipName>
     <required>false</required>
