@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lost_Reason__c</fullName>
+    <description>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
+    <externalId>false</externalId>
+    <label>Lost Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Account No Longer Meets Eligibility</fullName>
+                <default>false</default>
+                <label>Account No Longer Meets Eligibility</label>
+            </value>
+            <value>
+                <fullName>Affordability concerns</fullName>
+                <default>false</default>
+                <label>Affordability concerns</label>
+            </value>
+            <value>
+                <fullName>Agent or broker change</fullName>
+                <default>false</default>
+                <label>Agent or broker change</label>
+            </value>
+            <value>
+                <fullName>Better-priced quote found</fullName>
+                <default>false</default>
+                <label>Better-priced quote found</label>
+            </value>
+            <value>
+                <fullName>Changed life circumstances</fullName>
+                <default>false</default>
+                <label>Changed life circumstances</label>
+            </value>
+            <value>
+                <fullName>Disagreement with adjustments / exclusions</fullName>
+                <default>false</default>
+                <label>Disagreement with adjustments / exclusions</label>
+            </value>
+            <value>
+                <fullName>Dissatisfaction with agent</fullName>
+                <default>false</default>
+                <label>Dissatisfaction with agent</label>
+            </value>
+            <value>
+                <fullName>Insufficient coverage options</fullName>
+                <default>false</default>
+                <label>Insufficient coverage options</label>
+            </value>
+            <value>
+                <fullName>Insured went out of business</fullName>
+                <default>false</default>
+                <label>Insured went out of business</label>
+            </value>
+            <value>
+                <fullName>Lack of communication on Renewals</fullName>
+                <default>false</default>
+                <label>Lack of communication on Renewals</label>
+            </value>
+            <value>
+                <fullName>Lack of personalized service by agency</fullName>
+                <default>false</default>
+                <label>Lack of personalized service by agency</label>
+            </value>
+            <value>
+                <fullName>Licensing issues</fullName>
+                <default>false</default>
+                <label>Licensing issues</label>
+            </value>
+            <value>
+                <fullName>Location or asset change</fullName>
+                <default>false</default>
+                <label>Location or asset change</label>
+            </value>
+            <value>
+                <fullName>Other reasons</fullName>
+                <default>false</default>
+                <label>Other reasons</label>
+            </value>
+            <value>
+                <fullName>Policy or process complexity</fullName>
+                <default>false</default>
+                <label>Policy or process complexity</label>
+            </value>
+            <value>
+                <fullName>Poor customer service</fullName>
+                <default>false</default>
+                <label>Poor customer service</label>
+            </value>
+            <value>
+                <fullName>Underwriting guidelines not met</fullName>
+                <default>false</default>
+                <label>Underwriting guidelines not met</label>
+            </value>
+            <value>
+                <fullName>Unfavorable policy changes</fullName>
+                <default>false</default>
+                <label>Unfavorable policy changes</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
