@@ -170,6 +170,10 @@
                 <field>VRNA__Override_Agency_Commission_Rules__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Rate_Increase_Reason__c</field>
+            </layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
@@ -391,7 +395,7 @@
             <actionType>QuickAction</actionType>
             <sortOrder>7</sortOrder>
         </platformActionListItems>
-    </platformActionList>
+            </platformActionList>
     <quickActionList/>
     <relatedLists>
         <fields>NAME</fields>

@@ -204,6 +204,10 @@
                 <behavior>Readonly</behavior>
                 <field>VRNA__Total_Claims_Paid__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Rate_Increase_Reason__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
@@ -477,7 +481,7 @@
             <actionType>CustomButton</actionType>
             <sortOrder>2</sortOrder>
         </platformActionListItems>
-        <platformActionListItems>
+                <platformActionListItems>
             <actionName>VRNA__Policy__c.VRNA__Renew</actionName>
             <actionType>QuickAction</actionType>
             <sortOrder>3</sortOrder>
