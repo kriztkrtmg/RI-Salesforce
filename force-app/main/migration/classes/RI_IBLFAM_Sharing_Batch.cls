@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<SObject>{
-
+    public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
     public Database.QueryLocator start(Database.BatchableContext bc){
         String query = 'SELECT Id, OwnerId FROM Inbound_Lead_Form__c';
         return Database.getQueryLocator(query);
@@ -45,7 +45,7 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
                 Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(iblfOwnerAgencyId);
                 for(Id siblingUserId : siblingUserIds){
                     if(siblingUserId != iblf.OwnerId){
-						if (agencyMemberRoleMap.get(siblingUserId) != 'Subproducer'){
+						if (agencyMemberRoleMap.containsKey(siblingUserId) && agencyMemberRoleMap.get(siblingUserId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
 							iblfShareList.add(new Inbound_Lead_Form__Share(
 								UserOrGroupId = siblingUserId,
 								AccessLevel = 'Edit',

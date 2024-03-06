@@ -1,5 +1,6 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchable<SObject> {
+	public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Account';
 		return Database.getQueryLocator(query);
@@ -54,7 +55,7 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 				Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(accountOwnerAgencyId);
 				for (Id siblingUserId : siblingUserIds) {
 					if (siblingUserId != account.OwnerId) {
-						if (agencyMemberRoleMap.get(siblingUserId) != 'Subproducer') {
+						if (agencyMemberRoleMap.containsKey(siblingUserId) && agencyMemberRoleMap.get(siblingUserId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
 							accountShareList.add(
 							new AccountShare(
 								UserOrGroupId = siblingUserId,
