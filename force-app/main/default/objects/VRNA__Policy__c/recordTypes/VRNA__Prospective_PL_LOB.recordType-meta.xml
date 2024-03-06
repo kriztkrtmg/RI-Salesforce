@@ -51,6 +51,81 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Lost_Reason__c</picklist>
+        <values>
+            <fullName>Account No Longer Meets Eligibility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Affordability concerns</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent or broker change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Better-priced quote found</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Changed life circumstances</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Disagreement with adjustments %2F exclusions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dissatisfaction with agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insufficient coverage options</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured went out of business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lack of communication on Renewals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lack of personalized service by agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Licensing issues</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Location or asset change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other reasons</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy or process complexity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Poor customer service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting guidelines not met</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unfavorable policy changes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Migration_Source__c</picklist>
         <values>
             <fullName>EPIC</fullName>
