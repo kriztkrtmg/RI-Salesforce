@@ -35,6 +35,7 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
 				if (agencyMember.User__r.IsActive) {
 					agencyMemberAgencyMap.put(agencyMember.User__c, agency.Id);
+					agencyMemberRoleMap.put(agencyMember.User__c, agencyMember.Agency_Member_Role__c);
 					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
 						agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
 					} else {
