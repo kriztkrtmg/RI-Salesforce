@@ -1,5 +1,6 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchable<SObject> {
+	public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Account';
 		return Database.getQueryLocator(query);
@@ -28,6 +29,7 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 
 		Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
 		Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
+		Map<Id, String> agencyMemberRoleMap = new Map<Id, String>();
 
 		for (Agency__c agency : agencyMap.values()) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
@@ -53,7 +55,8 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 				Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(accountOwnerAgencyId);
 				for (Id siblingUserId : siblingUserIds) {
 					if (siblingUserId != account.OwnerId) {
-						accountShareList.add(
+						if (agencyMemberRoleMap.containsKey(siblingUserId) && agencyMemberRoleMap.get(siblingUserId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+							accountShareList.add(
 							new AccountShare(
 								UserOrGroupId = siblingUserId,
 								AccountAccessLevel = 'Edit',
@@ -62,6 +65,7 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 								AccountId = account.Id
 							)
 						);
+						}					
 					}
 				}
 			}

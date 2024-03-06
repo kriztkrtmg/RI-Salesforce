@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<SObject>{
-
+    public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
     public Database.QueryLocator start(Database.BatchableContext bc){
         String query = 'SELECT Id, OwnerId FROM Inbound_Lead_Form__c';
         return Database.getQueryLocator(query);
@@ -18,6 +18,7 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
         
         Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
         Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
+		Map<Id, String> agencyMemberRoleMap = new Map<Id, String>();
         
         for(Agency__c agency : agencyMap.values()){
             for(Agency_Member__c agencyMember : agency.Agency_Members__r){
@@ -44,12 +45,14 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
                 Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(iblfOwnerAgencyId);
                 for(Id siblingUserId : siblingUserIds){
                     if(siblingUserId != iblf.OwnerId){
-                        iblfShareList.add(new Inbound_Lead_Form__Share(
-                            UserOrGroupId = siblingUserId,
-                            AccessLevel = 'Edit',
-                            RowCause = 'Manual',
-                            ParentId = iblf.Id
-                        ));
+						if (agencyMemberRoleMap.containsKey(siblingUserId) && agencyMemberRoleMap.get(siblingUserId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+							iblfShareList.add(new Inbound_Lead_Form__Share(
+								UserOrGroupId = siblingUserId,
+								AccessLevel = 'Edit',
+								RowCause = 'Manual',
+								ParentId = iblf.Id
+							));
+						} 
                     }
                 }
             }

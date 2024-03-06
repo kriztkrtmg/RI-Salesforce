@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
 public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchable<SObject>{
-
+    public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
     public Database.QueryLocator start(Database.BatchableContext bc){
         String query = 'SELECT Id, OwnerId FROM VRNA__Policy__c';
         return Database.getQueryLocator(query);
@@ -18,6 +18,7 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
         
         Map<Id, Id> agencyMemberAgencyMap = new Map<Id, Id>();
         Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
+		Map<Id, String> agencyMemberRoleMap = new Map<Id, String>();
         
         for(Agency__c agency : agencyMap.values()){
             for(Agency_Member__c agencyMember : agency.Agency_Members__r){
@@ -44,12 +45,14 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
                 Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(policyOwnerAgencyId);
                 for(Id siblingUserId : siblingUserIds){
                     if(siblingUserId != policy.OwnerId){
-                        policyShareList.add(new VRNA__Policy__Share(
+						if (agencyMemberRoleMap.containsKey(siblingUserId) && agencyMemberRoleMap.get(siblingUserId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+							policyShareList.add(new VRNA__Policy__Share(
                             UserOrGroupId = siblingUserId,
                             AccessLevel = 'Edit',
                             RowCause = 'Manual',
                             ParentId = policy.Id
                         ));
+						}                       
                     }
                 }
             }

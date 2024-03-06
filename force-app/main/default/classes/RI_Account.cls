@@ -141,7 +141,7 @@ public with sharing class RI_Account {
         
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
             SELECT Id, (
-                SELECT Id, User__c FROM Agency_Members__r
+                SELECT Id, User__c, Agency_Member_Role__c FROM Agency_Members__r
             )
             FROM Agency__c
             WHERE Id IN : retailAgencyMemberAgencyMap.values()
@@ -155,13 +155,15 @@ public with sharing class RI_Account {
                 List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
                 for(Agency_Member__c agencyMember : siblingAgencyMembers){
                     if(account.OwnerId != agencyMember.User__c){
-                        accountShareList.add(new AccountShare(
+						if(agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+							accountShareList.add(new AccountShare(
                             AccountId = account.Id,
                             AccountAccessLevel = 'Edit',
                             OpportunityAccessLevel = 'Edit',
                             RowCause = 'Manual',
                             UserOrGroupId = agencyMember.User__c
                         ));
+						}                     
                     }
                 }
             }
