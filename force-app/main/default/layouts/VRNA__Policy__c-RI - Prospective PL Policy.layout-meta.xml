@@ -79,6 +79,10 @@
             <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Lost_Reason__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -193,6 +197,10 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>At_Risk__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Superseded_By__c</field>
             </layoutItems>
             <layoutItems>
@@ -202,6 +210,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Package_Type__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Prior_Expired_Policy__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

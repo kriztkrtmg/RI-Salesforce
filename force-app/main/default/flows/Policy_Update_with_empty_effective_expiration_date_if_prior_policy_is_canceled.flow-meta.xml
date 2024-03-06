@@ -113,16 +113,10 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Billing_Company__c</field>
-        </inputAssignments>
-        <inputAssignments>
             <field>VRNA__Effective_Date__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Expiration_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Issuing_Carrier__c</field>
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>

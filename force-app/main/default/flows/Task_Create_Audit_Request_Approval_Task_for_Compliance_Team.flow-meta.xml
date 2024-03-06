@@ -4,7 +4,7 @@
         <name>Audit_Request_Approval</name>
         <label>Audit Request Approval</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>755</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <connector>
@@ -49,7 +49,7 @@
         <name>Notify_Compliance_About_Audit_Approval_Request</name>
         <label>Notify Compliance About Audit Approval Request</label>
         <locationX>50</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -91,7 +91,7 @@
         <name>Assign_Approver_Ids</name>
         <label>Assign Approver Ids</label>
         <locationX>182</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <assignmentItems>
             <assignToReference>ApproverIds</assignToReference>
             <operator>Add</operator>
@@ -107,7 +107,7 @@
         <name>Assign_Audit_Request_Approval_Recipients</name>
         <label>Assign Audit Request Approval Recipients</label>
         <locationX>50</locationX>
-        <locationY>1079</locationY>
+        <locationY>1187</locationY>
         <assignmentItems>
             <assignToReference>Notification_Recipients</assignToReference>
             <operator>Add</operator>
@@ -123,7 +123,7 @@
         <name>Did_we_find_Audit_Request_Approval_Notification_Type</name>
         <label>Did we find Audit Request Approval Notification Type?</label>
         <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationY>1079</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Audit_Request_Approval_Notification_Type</name>
@@ -152,7 +152,7 @@
         <name>Did_We_Find_Compliance_Team</name>
         <label>Did We Find Compliance Team?</label>
         <locationX>380</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -162,6 +162,20 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Policy.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.OwnerId</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -212,7 +226,7 @@
         <name>Get_Approval_Request_Item</name>
         <label>Get Approval Request Item</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_Audit_Request_Approval_Notification_Type</targetReference>
@@ -233,7 +247,7 @@
         <name>Get_Audit_Request_Approval_Notification_Type</name>
         <label>Get Audit Request Approval Notification Type</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Approval_Request_Item</targetReference>
@@ -254,7 +268,7 @@
         <name>Get_Compliance_Team</name>
         <label>Get Compliance Team</label>
         <locationX>380</locationX>
-        <locationY>323</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team</targetReference>
@@ -278,11 +292,32 @@
         <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Policy</name>
+        <label>Get Policy</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Compliance_Team</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Compliance_Team</targetReference>
+            <targetReference>Get_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
