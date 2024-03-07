@@ -155,7 +155,7 @@ public with sharing class RI_Account {
                 List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
                 for(Agency_Member__c agencyMember : siblingAgencyMembers){
                     if(account.OwnerId != agencyMember.User__c){
-						if(agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+						if(agencyMember.Agency_Member_Role__c != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
 							accountShareList.add(new AccountShare(
                             AccountId = account.Id,
                             AccountAccessLevel = 'Edit',
