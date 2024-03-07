@@ -35,6 +35,7 @@ public without sharing class RI_AgencySharingDeleteBatch implements Database.Bat
 		];
 
 		// Set sharing settings so that only the removed members can see their own records
+		/*
 		List<Account> accountsToUpdate = [SELECT Id FROM Account WHERE OwnerId IN :userIds];
 		List<Inbound_Lead_Form__c> inboundLeadFormsToUpdate = [
 			SELECT Id
@@ -64,6 +65,7 @@ public without sharing class RI_AgencySharingDeleteBatch implements Database.Bat
 				WHERE ParentId IN :policiesToUpdate AND RowCause = :ROW_CAUSE_MANUAL
 			]
 		);
+		*/
 
 		if (!accountSharesToDelete.isEmpty()) {
 			List<Database.DeleteResult> deleteResults = Database.delete(accountSharesToDelete, false);
