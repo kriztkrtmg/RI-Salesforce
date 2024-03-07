@@ -33,56 +33,8 @@ public without sharing class RI_AgencySharingDeleteBatch implements Database.Bat
 			FROM VRNA__Policy__Share
 			WHERE UserOrGroupId IN :userIds AND RowCause = :ROW_CAUSE_MANUAL
 		];
-
-		// Set sharing settings so that only the removed members can see their own records
-		List<Account> accountsToUpdate = [SELECT Id FROM Account WHERE OwnerId IN :userIds];
-		List<Inbound_Lead_Form__c> inboundLeadFormsToUpdate = [
-			SELECT Id
-			FROM Inbound_Lead_Form__c
-			WHERE OwnerId IN :userIds
-		];
-		List<VRNA__Policy__c> policiesToUpdate = [SELECT Id FROM VRNA__Policy__c WHERE OwnerId IN :userIds];
-
-		accountSharesToDelete.addAll(
-			[
-				SELECT Id
-				FROM AccountShare
-				WHERE AccountId IN :accountsToUpdate AND RowCause = :ROW_CAUSE_MANUAL
-			]
-		);
-		inboundLeadFormSharesToDelete.addAll(
-			[
-				SELECT Id
-				FROM Inbound_Lead_Form__Share
-				WHERE ParentId IN :inboundLeadFormsToUpdate AND RowCause = :ROW_CAUSE_MANUAL
-			]
-		);
-		policySharesToDelete.addAll(
-			[
-				SELECT Id
-				FROM VRNA__Policy__Share
-				WHERE ParentId IN :policiesToUpdate AND RowCause = :ROW_CAUSE_MANUAL
-			]
-		);
-
-		if (!accountSharesToDelete.isEmpty()) {
-			List<Database.DeleteResult> deleteResults = Database.delete(accountSharesToDelete, false);
-			Logger.info('RI_AgencySharingDeleteBatch');
-			Logger.info(JSON.serialize(deleteResults));
-		}
-
-		if (!inboundLeadFormSharesToDelete.isEmpty()) {
-			List<Database.DeleteResult> deleteResults = Database.delete(inboundLeadFormSharesToDelete, false);
-			Logger.info('RI_AgencySharingDeleteBatch');
-			Logger.info(JSON.serialize(deleteResults));
-		}
-
-		if (!policySharesToDelete.isEmpty()) {
-			List<Database.DeleteResult> deleteResults = Database.delete(policySharesToDelete, false);
-			Logger.info('RI_AgencySharingDeleteBatch');
-			Logger.info(JSON.serialize(deleteResults));
-		}
 	}
+	
 	public void finish(Database.BatchableContext batchableContext) {
 		Logger.info('RI_AgencySharingDeleteBatch Batch completed');
 		Logger.saveLog();
