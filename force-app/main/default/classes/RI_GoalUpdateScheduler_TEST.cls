@@ -60,7 +60,11 @@ private class RI_GoalUpdateScheduler_TEST {
 
 			// Verification - Assert the outcomes
 			Goal__c updatedGoal = [
-				SELECT Accumulated_Sum_Of_Premium__c, Acquired_Number_Of_Partners__c, Completed_Number_of_Visits__c
+				SELECT
+					Accumulated_Sum_Of_Premium__c,
+					Acquired_Number_Of_Partners__c,
+					Completed_Number_of_Visits__c,
+					Acquired_Number_of_Opportunities__c
 				FROM Goal__c
 				WHERE Id = :testGoal.Id
 			];
@@ -68,6 +72,11 @@ private class RI_GoalUpdateScheduler_TEST {
 			System.assertEquals(2400.0, updatedGoal.Accumulated_Sum_Of_Premium__c, 'Premium sum should be updated');
 			System.assertEquals(1.0, updatedGoal.Acquired_Number_Of_Partners__c, 'Partner count should be updated');
 			System.assertEquals(1.0, updatedGoal.Completed_Number_of_Visits__c, 'Completed visits should be updated');
+			System.assertEquals(
+				2.0,
+				updatedGoal.Acquired_Number_of_Opportunities__c,
+				'Opportunities count should be updated'
+			);
 		}
 
 	}
