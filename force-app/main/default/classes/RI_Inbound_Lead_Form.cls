@@ -233,7 +233,7 @@ public with sharing class RI_Inbound_Lead_Form {
                 List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
                 for(Agency_Member__c agencyMember : siblingAgencyMembers){
                     if(iblf.OwnerId != agencyMember.User__c){
-						if(agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+						if(agencyMember.Agency_Member_Role__c != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
 							iblfShareList.add(new Inbound_Lead_Form__Share(
                             ParentId = iblf.Id,
                             AccessLevel = 'Edit',
