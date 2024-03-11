@@ -2409,11 +2409,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Property__c.Occupancy__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Property__c.Other_Heat_Source_Description__c</field>
         <readable>false</readable>
     </fieldPermissions>
