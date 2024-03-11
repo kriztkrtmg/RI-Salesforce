@@ -2219,11 +2219,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Property__c.Basement__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Property__c.Burglar_Protection_Device__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -2370,11 +2365,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Property__c.Migration_Source__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Property__c.NumberOfSteps__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
