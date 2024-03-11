@@ -11,6 +11,7 @@ public class RI_GoalUpdateScheduler implements Database.Batchable<sObject>, Sche
 	private Set<Id> agencyMemberIds = new Set<Id>();
 	private Set<Id> userIds = new Set<Id>();
 	private Map<Id, Agency_Member__c> agencyMemberMap = new Map<Id, Agency_Member__c>();
+	Map<Id, Integer> policyCountMap = new Map<Id, Integer>();
 	Map<Id, Integer> inPersonMeetingTaskCountsMap = new Map<Id, Integer>();
 	Map<Id, Double> policyPremiumAmountMap = new Map<Id, Double>();
 	Map<Id, Integer> partnerCountMap = new Map<Id, Integer>();
@@ -18,6 +19,7 @@ public class RI_GoalUpdateScheduler implements Database.Batchable<sObject>, Sche
 
 	public void execute(Database.BatchableContext batchableContext, List<Goal__c> goals) {
 		extractUserIdsFromGoals(goals);
+		aggregatePolicyCounts();
 		aggregatePremiumAmounts();
 		countPartners();
 		countInPersonMeetingTasks();
@@ -37,6 +39,19 @@ public class RI_GoalUpdateScheduler implements Database.Batchable<sObject>, Sche
 			if (agencyMember.User__c != null) {
 				userIds.add(agencyMember.User__c);
 			}
+		}
+	}
+
+	private void aggregatePolicyCounts() {
+		List<AggregateResult> policyAggregateResults = [
+			SELECT OwnerId, COUNT(Id) policyCount
+			FROM VRNA__Policy__c
+			WHERE OwnerId IN :userIds AND CreatedDate = THIS_MONTH
+			GROUP BY OwnerId
+		];
+
+		for (AggregateResult aggregateResult : policyAggregateResults) {
+			policyCountMap.put((Id) aggregateResult.get('OwnerId'), (Integer) aggregateResult.get('policyCount'));
 		}
 	}
 
@@ -91,6 +106,15 @@ public class RI_GoalUpdateScheduler implements Database.Batchable<sObject>, Sche
 			boolean hasGoalChanged = false;
 			if (agencyMemberMap.containsKey(goal.Agency_Member__c)) {
 				Agency_Member__c agencyMember = agencyMemberMap.get(goal.Agency_Member__c);
+
+				if (
+					policyCountMap.containsKey(agencyMember.User__c) &&
+					goal.Acquired_Number_of_Opportunities__c != policyCountMap.get(agencyMember.User__c)
+				) {
+					goal.Acquired_Number_of_Opportunities__c = policyCountMap.get(agencyMember.User__c);
+					hasGoalChanged = true;
+				}
+
 				if (
 					policyPremiumAmountMap.containsKey(agencyMember.User__c) &&
 					goal.Accumulated_Sum_Of_Premium__c != policyPremiumAmountMap.get(agencyMember.User__c)
@@ -137,6 +161,6 @@ public class RI_GoalUpdateScheduler implements Database.Batchable<sObject>, Sche
 	}
 
 	private String getFields() {
-		return 'Id, Agency_Member__c, Accumulated_Sum_Of_Premium__c, Acquired_Number_Of_Partners__c, Completed_Number_of_Visits__c';
+		return 'Id, Agency_Member__c, Accumulated_Sum_Of_Premium__c, Acquired_Number_Of_Partners__c, Completed_Number_of_Visits__c, Acquired_Number_of_Opportunities__c';
 	}
 }

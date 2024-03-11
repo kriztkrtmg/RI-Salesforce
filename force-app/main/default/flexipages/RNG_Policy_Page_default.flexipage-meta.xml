@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -222,14 +222,14 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>VRNA:showWarningMessage</componentName>
-                <identifier>showWarningMessage</identifier>
+                <componentName>force:detailPanel</componentName>
+                <identifier>force_detailPanel</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>force:detailPanel</componentName>
-                <identifier>force_detailPanel</identifier>
+                <componentName>VRNA:showWarningMessage</componentName>
+                <identifier>showWarningMessage</identifier>
             </componentInstance>
         </itemInstances>
         <name>facet-0e8e9586-86ba-475e-9bf5-d8a3bbafb8e7</name>
@@ -807,7 +807,7 @@
         <itemInstances>
             <componentInstance>
                 <componentName>force:detailPanel</componentName>
-                <identifier>force_detailPanel3</identifier>
+                <identifier>force_detailPanel2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-297f3641-722c-451e-8434-f360c7e39b39</name>
@@ -1156,7 +1156,7 @@
         <itemInstances>
             <componentInstance>
                 <componentName>force:detailPanel</componentName>
-                <identifier>force_detailPanel4</identifier>
+                <identifier>force_detailPanel3</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-8ed18810-5b9a-4326-a7a3-505a2ae9d310</name>
@@ -1237,6 +1237,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Approval_Status__c</fieldItem>
+                <identifier>RecordApproval_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Submitted_Date__c</fieldItem>
                 <identifier>RecordSubmitted_Date_cField</identifier>
             </fieldInstance>
@@ -1261,30 +1271,10 @@
                 <identifier>RecordRejected_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CCV_Policy__c</fieldItem>
-                <identifier>RecordCCV_Policy_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-9c714536-a870-4d75-bd94-71622b3222e3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Approval_Status__c</fieldItem>
-                <identifier>RecordApproval_Status_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -1303,6 +1293,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Days_in_Rejected_Status__c</fieldItem>
                 <identifier>RecordDays_in_Rejected_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CCV_Policy__c</fieldItem>
+                <identifier>RecordCCV_Policy_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-bd39d966-02c9-4d82-bc94-620fea7ae155</name>
