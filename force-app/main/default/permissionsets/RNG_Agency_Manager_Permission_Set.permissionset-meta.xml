@@ -206,13 +206,18 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Goal__c.Accumulated_Sum_Of_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Goal__c.Acquired_Number_Of_Partners__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Goal__c.Acquired_Number_of_Opportunities__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -221,12 +226,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Goal__c.Completed_Number_of_Quotes__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Goal__c.Completed_Number_of_Visits__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -238,6 +243,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Goal__c.Number_of_Visits__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Goal__c.Required_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -4,6 +4,7 @@ public with sharing class RI_GoalSettingHelper {
 	private final static String AGENCY_MANAGER = 'Agency Manager';
 	private final static String ACCOUNT_MANAGER = 'Account Manager';
 	private final static String PRODUCER = 'Producer';
+	private final static String CSR = 'CSR';
 	private final static String SUB_PRODUCER = 'Subproducer';
 	public final static String TOTAL_PREMIUM = 'TOTAL_PREMIUM';
 	public final static String POLICY_COUNT = 'POLICY_COUNT';
@@ -26,7 +27,7 @@ public with sharing class RI_GoalSettingHelper {
 			FROM Agency_Member__c
 			WHERE
 				Agency__c IN :agencyIds
-				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER)
+				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER, :CSR)
 		];
 	}
 	@AuraEnabled(cacheable=true)
@@ -37,7 +38,7 @@ public with sharing class RI_GoalSettingHelper {
 			FROM Agency_Member__c
 			WHERE
 				User__c = :userId
-				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER)
+				AND Agency_Member_Role__c IN (:PRODUCER, :SUB_PRODUCER, :ACCOUNT_MANAGER, :AGENCY_MANAGER, :CSR)
 			ORDER BY CreatedDate DESC
 			LIMIT 1
 		];
