@@ -4475,9 +4475,6 @@
         <layout>Quote_Field_Definition__mdt-Quote Field Definition Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Renegade_Announcement__c-Renegade Announcement Layout</layout>
-    </layoutAssignments>
-    <layoutAssignments>
         <layout>Task-Compliance Audit Task Commercial Layout</layout>
         <recordType>Task.Compliance_Audit_Commercial</recordType>
     </layoutAssignments>
@@ -4803,10 +4800,6 @@
     <tabVisibilities>
         <tab>Partner__c</tab>
         <visibility>Hidden</visibility>
-    </tabVisibilities>
-    <tabVisibilities>
-        <tab>Renegade_Announcement__c</tab>
-        <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>VRNA__Policy__c</tab>
