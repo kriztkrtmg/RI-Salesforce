@@ -2983,11 +2983,6 @@
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>User.Check_Announcement__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Change_Request_Endorsement__c.VRNA__Cancellation_Reason__c</field>
         <readable>true</readable>
