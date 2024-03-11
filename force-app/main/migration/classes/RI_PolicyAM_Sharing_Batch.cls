@@ -16,19 +16,19 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
             AND Agency_Status__c = 'Active'
         ]);
         
-		Map<Id, Map<Id, String>> agencyMemberAgencyMap = new Map<Id, Map<Id, String>>();
+		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = new Map<Id, Map<Id, String>>();
         Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
         
         for(Agency__c agency : agencyMap.values()){
             for(Agency_Member__c agencyMember : agency.Agency_Members__r){
-                if (agencyMemberAgencyMap.containsKey(agencyMember.User__c)) {
-                    Map<Id, String> agencyRoleMap = agencyMemberAgencyMap.get(agencyMember.User__c);
+                if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
+                    Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
                     agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-                    agencyMemberAgencyMap.put(agencyMember.User__c, agencyRoleMap);
+                    agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
                 } else {
                     Map<Id, String> agencyRoleMap = new Map<Id, String>();
                     agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-                    agencyMemberAgencyMap.put(agencyMember.User__c, agencyRoleMap);
+                    agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
                 }				
                 if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
                     agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
@@ -44,14 +44,14 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
             Id policyOwnerId = policy.OwnerId;
             System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
             System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
-            Map<Id, String> policyOwnerAgencyIdsMap = agencyMemberAgencyMap.get(policyOwnerId);
+            Map<Id, String> policyOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(policyOwnerId);
             if(policyOwnerAgencyIdsMap != null){
                 Set<Id> policyOwnerAgencyIds = policyOwnerAgencyIdsMap.keySet();
                 for (Id policyOwnerAgencyId : policyOwnerAgencyIds){
                     Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(policyOwnerAgencyId);
                     for(Id siblingUserId : siblingUserIds){
                         if(siblingUserId != policy.OwnerId){
-                            if (agencyMemberAgencyMap.containsKey(siblingUserId) && agencyMemberAgencyMap.get(siblingUserId).get(policyOwnerAgencyId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+                            if (agencyMemberAgencyRoleMap.containsKey(siblingUserId) && agencyMemberAgencyRoleMap.get(siblingUserId).get(policyOwnerAgencyId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
                                 policyShareList.add(new VRNA__Policy__Share(
                                 UserOrGroupId = siblingUserId,
                                 AccessLevel = 'Edit',

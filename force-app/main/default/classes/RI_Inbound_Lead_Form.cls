@@ -222,8 +222,8 @@ public with sharing class RI_Inbound_Lead_Form {
         List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
         Set<Id> allAgenciesSet = new Set<Id>();
 
-        for (Set<Id> valueSet: retailAgencyMemberAgencyMap.values()) {
-            allAgenciesSet.addAll(valueSet);
+        for (Set<Id> agency: retailAgencyMemberAgencyMap.values()) {
+            allAgenciesSet.addAll(agency);
         }
 
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([

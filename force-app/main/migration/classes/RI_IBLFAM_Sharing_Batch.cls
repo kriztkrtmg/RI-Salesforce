@@ -16,20 +16,20 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
             AND Agency_Status__c = 'Active'
         ]);
         
-		Map<Id, Map<Id, String>> agencyMemberAgencyMap = new Map<Id, Map<Id, String>>();
+		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = new Map<Id, Map<Id, String>>();
         Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
         
         for(Agency__c agency : agencyMap.values()){
             for(Agency_Member__c agencyMember : agency.Agency_Members__r){
                 if(agencyMember.User__r.IsActive){
-					if (agencyMemberAgencyMap.containsKey(agencyMember.User__c)) {
-						Map<Id, String> agencyRoleMap = agencyMemberAgencyMap.get(agencyMember.User__c);
+					if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
+						Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
 						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyMap.put(agencyMember.User__c, agencyRoleMap);
+						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
             		} else {
 						Map<Id, String> agencyRoleMap = new Map<Id, String>();
 						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyMap.put(agencyMember.User__c, agencyRoleMap);
+						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
             		}				
 					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
 						agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
@@ -46,14 +46,14 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
             Id iblfOwnerId = iblf.OwnerId;
             System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
             System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
-            Map<Id, String> iblfOwnerAgencyIdsMap = agencyMemberAgencyMap.get(iblfOwnerId);
+            Map<Id, String> iblfOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(iblfOwnerId);
             if(iblfOwnerAgencyIdsMap != null){
                 Set<Id> iblfOwnerAgencyIds = iblfOwnerAgencyIdsMap.keySet();
                 for (Id iblfOwnerAgencyId : iblfOwnerAgencyIds){
                     Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(iblfOwnerAgencyId);
                     for(Id siblingUserId : siblingUserIds){
                         if(siblingUserId != iblf.OwnerId){
-                            if (agencyMemberAgencyMap.containsKey(siblingUserId) && agencyMemberAgencyMap.get(siblingUserId).get(iblfOwnerAgencyId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+                            if (agencyMemberAgencyRoleMap.containsKey(siblingUserId) && agencyMemberAgencyRoleMap.get(siblingUserId).get(iblfOwnerAgencyId) != AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
                                 iblfShareList.add(new Inbound_Lead_Form__Share(
                                     UserOrGroupId = siblingUserId,
                                     AccessLevel = 'Edit',

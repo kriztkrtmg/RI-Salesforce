@@ -137,8 +137,8 @@ public with sharing class RI_Policy {
         List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
         Set<Id> allAgenciesSet = new Set<Id>();
 
-        for (Set<Id> valueSet: retailAgencyMemberAgencyMap.values()) {
-            allAgenciesSet.addAll(valueSet);
+        for (Set<Id> agency: retailAgencyMemberAgencyMap.values()) {
+            allAgenciesSet.addAll(agency);
         }
 
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([

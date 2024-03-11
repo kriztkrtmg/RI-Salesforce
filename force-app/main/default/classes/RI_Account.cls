@@ -144,8 +144,8 @@ public with sharing class RI_Account {
         List<AccountShare> accountShareList = new List<AccountShare>();
         Set<Id> allAgenciesSet = new Set<Id>();
 
-        for (Set<Id> valueSet: retailAgencyMemberAgencyMap.values()) {
-            allAgenciesSet.addAll(valueSet);
+        for (Set<Id> agency: retailAgencyMemberAgencyMap.values()) {
+            allAgenciesSet.addAll(agency);
         }
         
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
@@ -156,7 +156,7 @@ public with sharing class RI_Account {
             WHERE Id IN : allAgenciesSet
         ]);
         
-        for(Account account : newList){
+        for(Account account : accountList){
             Id accountId = account.Id;
             Set<Id> agencyIds = retailAgencyMemberAgencyMap.get(account.OwnerId);
             
