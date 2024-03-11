@@ -4753,10 +4753,6 @@
         <visibility>Hidden</visibility>
     </tabVisibilities>
     <tabVisibilities>
-        <tab>Renegade_Announcement__c</tab>
-        <visibility>DefaultOn</visibility>
-    </tabVisibilities>
-    <tabVisibilities>
         <tab>VRNA__Policy__c</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
