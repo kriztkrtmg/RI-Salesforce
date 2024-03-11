@@ -4534,13 +4534,6 @@
         <recordType>VRNA__Policy__c.VRNA__Written_PL</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Prospective Benefits</layout>
-        <recordType>VRNA__Policy__c.VRNA__Prospective_Basic_Benefits</recordType>
-    </layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Remarket Benefits</layout>
-        <recordType>VRNA__Policy__c.VRNA__Remarket_Basic_Benefits</recordType>
-    </layoutAssignments>
-    <layoutAssignments>
         <layout>VRNA__Policy__c-VRNA__VRNA Written Benefits</layout>
         <recordType>VRNA__Policy__c.VRNA__Written_Benefits</recordType>
     </layoutAssignments>
