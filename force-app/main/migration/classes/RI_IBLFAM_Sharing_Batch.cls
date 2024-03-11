@@ -44,8 +44,6 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
         
         for(Inbound_Lead_Form__c iblf : scope){
             Id iblfOwnerId = iblf.OwnerId;
-            System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
-            System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
             Map<Id, String> iblfOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(iblfOwnerId);
             if(iblfOwnerAgencyIdsMap != null){
                 Set<Id> iblfOwnerAgencyIds = iblfOwnerAgencyIdsMap.keySet();

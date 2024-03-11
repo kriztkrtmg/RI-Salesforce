@@ -55,8 +55,6 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 
 		for (Account account : scope) {
 			Id accountOwnerId = account.OwnerId;
-			System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
-			System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
 			Map<Id, String> accountOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(accountOwnerId);
 			if (accountOwnerAgencyIdsMap != null) {
                 Set<Id> accountOwnerAgencyIds = accountOwnerAgencyIdsMap.keySet();

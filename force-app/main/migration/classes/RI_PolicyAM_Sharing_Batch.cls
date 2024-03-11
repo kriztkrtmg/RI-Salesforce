@@ -42,8 +42,6 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
         
         for(VRNA__Policy__c policy : scope){
             Id policyOwnerId = policy.OwnerId;
-            System.debug('The agencyMemberAgencyMap is : ' + JSON.serialize(agencyMemberAgencyMap));
-            System.debug('The agencyAgencyMemberUserIdsMap is : ' + JSON.serialize(agencyAgencyMemberUserIdsMap));
             Map<Id, String> policyOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(policyOwnerId);
             if(policyOwnerAgencyIdsMap != null){
                 Set<Id> policyOwnerAgencyIds = policyOwnerAgencyIdsMap.keySet();
