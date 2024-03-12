@@ -57,7 +57,7 @@ export default class AgentGoals extends LightningElement {
             }
             this._goalsSet = true;
             this.officeVisitsGoal = data.Number_of_Visits__c;
-            this.totalPremiumGoal = Number(data.Target_Premium__c).toLocaleString();
+            this.totalPremiumGoal = data.Target_Premium__c;
             this.referralPartnersGoal = data.Total_referral_partners_required__c;
             this.totalQuotesRequired = data.Number_of_Quotes__c;
         } else if (error) {
@@ -96,11 +96,23 @@ export default class AgentGoals extends LightningElement {
         }
         if(data == null) return;
         if (data[TOTAL_PREMIUM] != null) {
-            this.totalPremiumSoFar = Number(data[TOTAL_PREMIUM]).toLocaleString();
+            this.totalPremiumSoFar = data[TOTAL_PREMIUM];
         } 
         if (data[POLICY_COUNT] != null) {
             this.totalQuotesSoFar = data[POLICY_COUNT];
         } 
+    }
+
+    get formattedTotalPremiumSoFar() {
+        return this.formatNumber(Number(this.totalPremiumSoFar));
+    }
+    
+    get formattedTotalPremiumGoal() {
+        return this.formatNumber(Number(this.totalPremiumGoal));
+    }
+
+    formatNumber(num) {
+        return num >= 1000 ? `${(num / 1000).toFixed(0)}k` : num.toString();
     }
 
 }

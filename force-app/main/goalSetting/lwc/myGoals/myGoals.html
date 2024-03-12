@@ -1,81 +1,78 @@
 <template>
-    <div class="slds-card forceBaseCard">
-        <div class="slds-card__header">
-            <header>
-                <h2 class="header-title-container">My Goals</h2>
-                <div class="slds-grid slds-wrap slds-gap">
-                    <div class="slds-col">
-                        <div class="slds-form-element">
-                            <label class="slds-form-element__label" for="select-01"
-                                onchange={handleYearChange}>Year</label>
-                            <div class="slds-form-element__control">
-                                <div class="slds-select_container">
-                                    <select class="slds-select" data-id="yearSelect" onchange={handleYearChange}>
-                                        <option id="2024" value="2024">2024</option>
-                                        <option id="2023" value="2023">2023</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="slds-col">
-                        <div class="slds-form-element">
-                            <label class="slds-form-element__label" for="select-01">Month</label>
-                            <div class="slds-form-element__control">
-                                <div class="slds-select_container">
-                                    <select class="slds-select" data-id="monthSelect" onchange={handleMonthChange}>
-                                        <option value="01"> January</option>
-                                        <option value="02">February</option>
-                                        <option value="03">March</option>
-                                        <option value="04">April</option>
-                                        <option value="05">May</option>
-                                        <option value="06">June</option>
-                                        <option value="07">July</option>
-                                        <option value="08">August</option>
-                                        <option value="09">September</option>
-                                        <option value="10">October</option>
-                                        <option value="11">November</option>
-                                        <option value="12">December</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </header>
-        </div>
-        <template if:true={goalsSet}>
-            <div class="slds-card__body slds-card__body_inner">
-                <div class="slds-grid slds-wrap slds-gap">
-                    <div class="box stats-card slds-col slds-size_12-of-12">
-                        <p class="title">Premium Goal($):</p>
-                        <p class="value_text"> {totalPremiumSoFar}/{totalPremiumGoal}</p>
-                    </div>
-                    <div class="slds-grid slds-col slds-gap">
-                        <div class="box stats-card slds-col slds-size_5-of-12 child">
-                            <p class="title">Partners Added:</p>
-                            <p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
-                            <p class="slds-text-body_small"><i> {totalActivePartners}
-                                    active</i></p>
-                        </div>
-                        <div class="box stats-card slds-col slds-size_5-of-12 child">
-                            <p class="title">Office Visits Completed:</p>
-                            <p class="value_text"> {totalOfficeVisitsMade} / {officeVisitsGoal}</p>
-                            <p class="slds-text-body_small"><i> {totalOfficeVisitsScheduled}
-                                    scheduled</i></p>
-                        </div>
-                    </div>
-                    <div class="box slds-col slds-size_12-of-12 quotes-box">
-                        <p class="title quotes">Number of opportunities:</p>
-                        <p class="value_text quotes"> {totalQuotesSoFar} / {totalQuotesRequired}</p>
-                    </div>
-                </div>
-            </div>
-        </template>
-        <template if:false={goalsSet}>
-            <div class="slds-card__body slds-card__body_inner">
-                No Goals Set for this month
-            </div>
-        </template>
-    </div>
+	<div class="slds-card forceBaseCard">
+		<div class="slds-card__header">
+			<header>
+				<h2 class="header-title-container">My Goals</h2>
+				<div class="slds-grid slds-wrap slds-gap">
+					<div class="slds-col">
+						<div class="slds-form-element">
+							<label class="slds-form-element__label" for="select-01" onchange={handleYearChange}
+								>Year</label
+							>
+							<div class="slds-form-element__control">
+								<div class="slds-select_container">
+									<select class="slds-select" data-id="yearSelect" onchange={handleYearChange}>
+										<option id="2024" value="2024">2024</option>
+										<option id="2023" value="2023">2023</option>
+									</select>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="slds-col">
+						<div class="slds-form-element">
+							<label class="slds-form-element__label" for="select-01">Month</label>
+							<div class="slds-form-element__control">
+								<div class="slds-select_container">
+									<select class="slds-select" data-id="monthSelect" onchange={handleMonthChange}>
+										<option value="01">January</option>
+										<option value="02">February</option>
+										<option value="03">March</option>
+										<option value="04">April</option>
+										<option value="05">May</option>
+										<option value="06">June</option>
+										<option value="07">July</option>
+										<option value="08">August</option>
+										<option value="09">September</option>
+										<option value="10">October</option>
+										<option value="11">November</option>
+										<option value="12">December</option>
+									</select>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</header>
+		</div>
+		<template if:true={goalsSet}>
+			<div class="slds-card__body slds-card__body_inner">
+				<div class="slds-grid slds-wrap slds-gap">
+					<div class="box stats-card slds-col slds-size_12-of-12">
+						<p class="title">Premium Goal($):</p>
+						<p class="value_text">{formattedTotalPremiumSoFar} / {formattedTotalPremiumGoal}</p>
+					</div>
+					<div class="slds-grid slds-col slds-gap">
+						<div class="box stats-card slds-col slds-size_5-of-12 child">
+							<p class="title">Number of opportunities:</p>
+							<p class="value_text">{totalQuotesSoFar} / {totalQuotesRequired}</p>
+						</div>
+						<div class="box stats-card slds-col slds-size_5-of-12 child">
+							<p class="title">Partners Added:</p>
+							<p class="value_text">{totalReferralPartnersAdded} / {referralPartnersGoal}</p>
+							<p class="slds-text-body_small"><i> {totalActivePartners} active</i></p>
+						</div>
+					</div>
+					<div class="box slds-col slds-size_12-of-12 quotes-box">
+						<p class="title quotes">Office Visits Completed:</p>
+						<p class="value_text quotes">{totalOfficeVisitsMade} / {officeVisitsGoal}</p>
+						<p class="slds-text-body_small quotes"><i> {totalOfficeVisitsScheduled} scheduled</i></p>
+					</div>
+				</div>
+			</div>
+		</template>
+		<template if:false={goalsSet}>
+			<div class="slds-card__body slds-card__body_inner">No Goals Set for this month</div>
+		</template>
+	</div>
 </template>
