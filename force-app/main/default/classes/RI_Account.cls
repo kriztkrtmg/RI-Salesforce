@@ -75,6 +75,7 @@ public with sharing class RI_Account {
         Map<Id, Set<Id>> retailAgencyMemberAgencyMap = new Map<Id, Set<Id>>();
         Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
         Map<Id, Id> subProducerToProducerUserMap = new Map<Id, Id>();
+        Map<Id, Id> platformAgencyMemberAgencyMap = new Map<Id, Id>();
         
         List<AccountShare> accountShareList = new List<AccountShare>();
         
@@ -103,11 +104,13 @@ public with sharing class RI_Account {
                        }
                 }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
-                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
-                       && agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM){
+                       if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
                        //Assuming a sub producer cannot have multiple primary producers
                        subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-                }
+                        }
+                        platformAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                    }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
                 && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE){
                     if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
@@ -128,6 +131,10 @@ public with sharing class RI_Account {
             
             if(subProducerToProducerUserMap.size() > 0){
                 accountShareList.addAll(getProducerSubProducerShareList(newList, subProducerToProducerUserMap));
+            }
+
+            if(platformAgencyMemberAgencyMap.size() > 0){
+                accountShareList.addAll(getPlatformAccountShareList(newList, platformAgencyMemberAgencyMap));
             }
             
             if(accountShareList.size() > 0){
@@ -241,6 +248,43 @@ public with sharing class RI_Account {
         return accountShareList;
     }
     
+    /**
+     * Method to return Account Share Object
+     * for Platform Agency
+     */
+    private List<AccountShare> getPlatformAccountShareList(List<Account> accountList, Map<Id, Id> platformAgencyMemberAgencyMap){
+        List<AccountShare> accountShareList = new List<AccountShare>();
+        
+        Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+            SELECT Id, (
+                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
+            )
+            FROM Agency__c
+            WHERE Id IN : platformAgencyMemberAgencyMap.values()
+        ]);
+        
+        for(Account account : accountList){
+            Id accountId = account.Id;
+            Id agencyId = platformAgencyMemberAgencyMap.get(account.OwnerId);
+            
+            if(agencyMap.containsKey(agencyId)){
+                List<Agency_Member__c> platformManagers = agencyMap.get(agencyId).Agency_Members__r;
+                for(Agency_Member__c agencyMember : platformManagers){
+                    if(account.OwnerId != agencyMember.User__c){
+                        accountShareList.add(new AccountShare(
+                            AccountId = account.Id,
+                            AccountAccessLevel = 'Edit',
+                    		OpportunityAccessLevel = 'Edit',
+                            RowCause = 'Manual',
+                            UserOrGroupId = agencyMember.User__c
+                        ));
+                    }
+                }
+            }
+        }
+        return accountShareList;
+    }
+
     /**
      * Without Sharing is used because we are trying to give access
      * of records to the User who doesn't have the access
