@@ -65,7 +65,7 @@ public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Datab
 							new Inbound_Lead_Form__Share(
 								ParentId = iblf.Id,
 								UserOrGroupId = agencyManager,
-								AccessLevel = 'Edit', // Adjust level as needed
+								AccessLevel = 'Edit',
 								RowCause = 'Manual'
 							)
 						);
@@ -78,7 +78,7 @@ public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Datab
 						new Inbound_Lead_Form__Share(
 							ParentId = iblf.Id,
 							UserOrGroupId = producerId,
-							AccessLevel = 'Edit', // Adjust level as needed
+							AccessLevel = 'Edit',
 							RowCause = 'Manual'
 						)
 					);
@@ -88,6 +88,9 @@ public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Datab
 
 		if (iblfShareList.size() > 0) {
 			List<Database.SaveResult> result = Database.insert(iblfShareList, false);
+			Logger.info('RI_IBLF_AgencyMembersSharing_PF_Batch');
+            Logger.info(JSON.serialize(result));
+            Logger.saveLog();
 		}
 	}
 

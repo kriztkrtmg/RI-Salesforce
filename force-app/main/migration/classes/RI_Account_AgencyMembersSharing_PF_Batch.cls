@@ -59,8 +59,8 @@ public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Da
 							new AccountShare(
 								AccountId = account.Id,
 								UserOrGroupId = agencyManager,
-								AccountAccessLevel = 'Edit', // Adjust level as needed
-								OpportunityAccessLevel = 'Edit', // Adjust level as needed
+								AccountAccessLevel = 'Edit',
+								OpportunityAccessLevel = 'Edit',
 								RowCause = 'Manual'
 							)
 						);
@@ -73,8 +73,8 @@ public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Da
 						new AccountShare(
 							AccountId = account.Id,
 							UserOrGroupId = producerId,
-							AccountAccessLevel = 'Edit', // Adjust level as needed
-							OpportunityAccessLevel = 'Edit', // Adjust level as needed
+							AccountAccessLevel = 'Edit',
+							OpportunityAccessLevel = 'Edit',
 							RowCause = 'Manual'
 						)
 					);
@@ -84,6 +84,9 @@ public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Da
         
         if(accountShareList.size() > 0){
 			List<Database.SaveResult> result = Database.insert(accountShareList, false);
+			Logger.info('RI_Account_AgencyMembersSharing_PF_Batch');
+            Logger.info(JSON.serialize(result));
+            Logger.saveLog();
         }
     }
     

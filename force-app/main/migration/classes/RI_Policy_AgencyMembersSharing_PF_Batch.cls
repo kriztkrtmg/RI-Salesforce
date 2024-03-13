@@ -59,7 +59,7 @@ public with sharing class RI_Policy_AgencyMembersSharing_PF_Batch implements Dat
 							new VRNA__Policy__Share(
 								ParentId = policy.Id,
 								UserOrGroupId = agencyManager,
-								AccessLevel = 'Edit', // Adjust level as needed
+								AccessLevel = 'Edit',
 								RowCause = 'Manual'
 							)
 						);
@@ -72,7 +72,7 @@ public with sharing class RI_Policy_AgencyMembersSharing_PF_Batch implements Dat
 						new VRNA__Policy__Share(
 							ParentId = policy.Id,
 							UserOrGroupId = producerId,
-							AccessLevel = 'Edit', // Adjust level as needed
+							AccessLevel = 'Edit',
 							RowCause = 'Manual'
 						)
 					);
@@ -82,6 +82,9 @@ public with sharing class RI_Policy_AgencyMembersSharing_PF_Batch implements Dat
         
         if(policyShareList.size() > 0){
 			List<Database.SaveResult> result = Database.insert(policyShareList, false);
+			Logger.info('RI_Policy_AgencyMembersSharing_PF_Batch');
+            Logger.info(JSON.serialize(result));
+            Logger.saveLog();
         }
     }
     

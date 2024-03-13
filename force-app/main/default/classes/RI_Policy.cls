@@ -4,12 +4,12 @@
  */
 public with sharing class RI_Policy {
 
-    List<VRNA__Policy__c> newList;
-    Map<Id, VRNA__Policy__c> oldMap;
+    List<VRNA__Policy__c> newPolicyList;
+    Map<Id, VRNA__Policy__c> oldPolicyMap;
     
-    public RI_Policy(List<VRNA__Policy__c> newList, Map<Id, VRNA__Policy__c> oldMap){
-        this.newList = newList;
-        this.oldMap = oldMap;
+    public RI_Policy(List<VRNA__Policy__c> newPolicyList, Map<Id, VRNA__Policy__c> oldPolicyMap){
+        this.newPolicyList = newPolicyList;
+        this.oldPolicyMap = oldPolicyMap;
     }
     
     public void execute(){
@@ -35,7 +35,7 @@ public with sharing class RI_Policy {
 
         List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
         
-        for(VRNA__Policy__c policy : newList){
+        for(VRNA__Policy__c policy : newPolicyList){
             policyOwnerAndPolicyIdMap.put(policy.OwnerId, policy.Id);
         }
         
@@ -78,19 +78,19 @@ public with sharing class RI_Policy {
             }
             
             if(retailAgencyMemberAgencyMap.size() > 0){
-                policyShareList.addAll(getRetailPolicyShareList(newList, retailAgencyMemberAgencyMap));
+                policyShareList.addAll(getRetailPolicyShareList(newPolicyList, retailAgencyMemberAgencyMap));
             }
             
             if(hiveAgencyMemberAgencyMap.size() > 0){
-                policyShareList.addAll(getHiveManagerPolicyShareList(newList, hiveAgencyMemberAgencyMap));
+                policyShareList.addAll(getHiveManagerPolicyShareList(newPolicyList, hiveAgencyMemberAgencyMap));
             }
             
             if(subProducerToProducerUserMap.size() > 0){
-                policyShareList.addAll(getProducerSubProducerPolicyShareList(newList, subProducerToProducerUserMap));
+                policyShareList.addAll(getProducerSubProducerPolicyShareList(newPolicyList, subProducerToProducerUserMap));
             }
 
             if(platformAgencyMemberAgencyMap.size() > 0){
-                policyShareList.addAll(getPlatformPolicyShareList(newList, platformAgencyMemberAgencyMap));
+                policyShareList.addAll(getPlatformPolicyShareList(newPolicyList, platformAgencyMemberAgencyMap));
             }
             
             if(policyShareList.size() > 0){
@@ -107,7 +107,7 @@ public with sharing class RI_Policy {
     private void sharePolicyRecordWithAccountOwner(){
         
         Set<Id> accountIds = new Set<Id>();
-        for(VRNA__Policy__c policy : newList){
+        for(VRNA__Policy__c policy : newPolicyList){
             accountIds.add(policy.VRNA__Account__c);
         }
         
@@ -119,7 +119,7 @@ public with sharing class RI_Policy {
             
             List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
             
-            for(VRNA__Policy__c policy : newList){
+            for(VRNA__Policy__c policy : newPolicyList){
                 Account account = accountMap.get(policy.VRNA__Account__c);
                 if(account != null && account.OwnerId != policy.OwnerId){
                     policyShareList.add(new VRNA__Policy__Share(

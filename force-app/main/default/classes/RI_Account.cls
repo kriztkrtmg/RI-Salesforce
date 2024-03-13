@@ -4,14 +4,14 @@
  */ 
 public with sharing class RI_Account {
 
-    List<Account> newList;
-    Map<Id, Account> oldMap;
+    List<Account> newAccountList;
+    Map<Id, Account> oldAccountMap;
     
     public static Boolean addressVerified = false;
     
-    public RI_Account(List<Account> newList, Map<Id, Account> oldMap){
-        this.newList = newList;
-        this.oldMap = oldMap;
+    public RI_Account(List<Account> newAccountList, Map<Id, Account> oldAccountMap){
+        this.newAccountList = newAccountList;
+        this.oldAccountMap = oldAccountMap;
     }
     
     public void execute(){
@@ -30,7 +30,7 @@ public with sharing class RI_Account {
      */
     private void populateCountyFieldInAccountOnInsert(){
         Set<Id> accountIds = new Set<Id>();
-        for(Account account : newList){
+        for(Account account : newAccountList){
             if(String.isNotBlank(account.ShippingStreet) &&
               String.isNotBlank(account.ShippingCity) &&
               String.isNotBlank(account.ShippingStateCode) &&
@@ -52,11 +52,11 @@ public with sharing class RI_Account {
             return;
         }
         Set<Id> accountIds = new Set<Id>();
-        for(Account account : newList){
-            if(account.ShippingStreet != oldMap.get(account.Id).ShippingStreet &&
-              account.ShippingCity != oldMap.get(account.Id).ShippingCity &&
-              account.ShippingStateCode != oldMap.get(account.Id).ShippingStateCode &&
-              account.ShippingPostalCode != oldMap.get(account.Id).ShippingPostalCode){
+        for(Account account : newAccountList){
+            if(account.ShippingStreet != oldAccountMap.get(account.Id).ShippingStreet &&
+              account.ShippingCity != oldAccountMap.get(account.Id).ShippingCity &&
+              account.ShippingStateCode != oldAccountMap.get(account.Id).ShippingStateCode &&
+              account.ShippingPostalCode != oldAccountMap.get(account.Id).ShippingPostalCode){
                    accountIds.add(account.Id);
                }
         }
@@ -79,7 +79,7 @@ public with sharing class RI_Account {
         
         List<AccountShare> accountShareList = new List<AccountShare>();
         
-        for(Account account : newList){
+        for(Account account : newAccountList){
             accountOwnerAccountIdMap.put(account.OwnerId, account.Id);
         }
         
@@ -122,19 +122,19 @@ public with sharing class RI_Account {
             }
             
             if(retailAgencyMemberAgencyMap.size() > 0){
-                accountShareList.addAll(getRetailAccountShareList(newList, retailAgencyMemberAgencyMap));
+                accountShareList.addAll(getRetailAccountShareList(newAccountList, retailAgencyMemberAgencyMap));
             }
 
             if(hiveAgencyMemberAgencyMap.size() > 0){
-                accountShareList.addAll(getHiveManagerAccountShareList(newList, hiveAgencyMemberAgencyMap));
+                accountShareList.addAll(getHiveManagerAccountShareList(newAccountList, hiveAgencyMemberAgencyMap));
             }
             
             if(subProducerToProducerUserMap.size() > 0){
-                accountShareList.addAll(getProducerSubProducerShareList(newList, subProducerToProducerUserMap));
+                accountShareList.addAll(getProducerSubProducerShareList(newAccountList, subProducerToProducerUserMap));
             }
 
             if(platformAgencyMemberAgencyMap.size() > 0){
-                accountShareList.addAll(getPlatformAccountShareList(newList, platformAgencyMemberAgencyMap));
+                accountShareList.addAll(getPlatformAccountShareList(newAccountList, platformAgencyMemberAgencyMap));
             }
             
             if(accountShareList.size() > 0){
