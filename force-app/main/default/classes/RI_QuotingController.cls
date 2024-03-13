@@ -231,6 +231,7 @@ public without sharing class RI_QuotingController {
             OnloadWrapper returnWrapper = new OnloadWrapper();
             returnWrapper.autoCategories = lobToCategory.get('AUTO');
             returnWrapper.homeCategories = lobToCategory.get('HOME');
+            returnWrapper.floodCategories = lobToCategory.get('FLOOD');
             return returnWrapper;
     }
 
@@ -502,6 +503,7 @@ public without sharing class RI_QuotingController {
         //Doesn't scale well, but JS struggles with maps
         @AuraEnabled public List<QuestionScreenWrapper> autoCategories { get; set; }
         @AuraEnabled public List<QuestionScreenWrapper> homeCategories { get; set; }
+        @AuraEnabled public List<QuestionScreenWrapper> floodCategories { get; set; }
     }
 
     public class QuestionScreenWrapper{
