@@ -53,10 +53,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_AutoQuoteRequest</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_CalloutServicesUtil</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -186,10 +182,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_HomeOpportunity</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_HomeQuoteRequest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -3502,6 +3494,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Condo_Floor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Construction_Style__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3558,6 +3555,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Electrical_Update__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Elevation__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.EntireMultifamilyBldg__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3633,6 +3640,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Latitude_Longitude__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.NumberOfSteps__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

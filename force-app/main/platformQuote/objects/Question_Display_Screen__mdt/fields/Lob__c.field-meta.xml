@@ -21,6 +21,11 @@
                 <default>false</default>
                 <label>AUTO</label>
             </value>
+            <value>
+                <fullName>FLOOD</fullName>
+                <default>false</default>
+                <label>FLOOD</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

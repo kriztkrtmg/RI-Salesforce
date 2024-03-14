@@ -116,6 +116,7 @@ export default class QuoteWizard extends LightningElement {
             })
             .catch(error => {
                 this._showError(error);
+                this.bufferLoading = false;
             });
     }
 
@@ -215,6 +216,7 @@ export default class QuoteWizard extends LightningElement {
                 this.lobTypeToQuestionCategories = {};
                 this.lobTypeToQuestionCategories["AUTO"] = [...data.autoCategories].sort((a, b) => a.priority - b.priority);
                 this.lobTypeToQuestionCategories["HOME"] = [...data.homeCategories].sort((a, b) => a.priority - b.priority);
+                this.lobTypeToQuestionCategories["FLOOD"] = [...data.floodCategories].sort((a, b) => a.priority - b.priority);
                 this.bufferLoading = true;
                 this.currentQuestionCategory = this.lobTypeToQuestionCategories[this.lineOfBusiness][0];
                 this._jumpToWizardStep(this.question_step);
@@ -281,7 +283,6 @@ export default class QuoteWizard extends LightningElement {
             if (eventPayload.nextCategory === true) {
                 const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
                 const currentCategory = questionCategories[currentQuestionCategoryIndex];
-                console.log(currentCategory);
                 if (currentCategory.apiName === 'SAGE_VEHICLE' || currentCategory.apiName === 'SAGE_DRIVER') {
                     this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries);
                 }
@@ -349,6 +350,8 @@ export default class QuoteWizard extends LightningElement {
             "Auto_Filled": LOB_ICONS + "/Auto_Filled.png",
             "Home": LOB_ICONS + "/Home.png",
             "Home_Filled": LOB_ICONS + "/Home_Filled.png",
+            "Flood": LOB_ICONS + "/Flood.png",
+            "Flood_Filled": LOB_ICONS + "/Flood_Filled.png",
         };
         this._stepHeaderOptions = this._buildStepHeaders();
     }
@@ -371,6 +374,7 @@ export default class QuoteWizard extends LightningElement {
                     .then(data =>{
                         this.lobTypeToQuestionCategories["AUTO"] = [...data.autoCategories].sort((a, b) => a.priority - b.priority);
                         this.lobTypeToQuestionCategories["HOME"] = [...data.homeCategories].sort((a, b) => a.priority - b.priority);
+                        this.lobTypeToQuestionCategories["FLOOD"] = [...data.floodCategories].sort((a, b) => a.priority - b.priority);
                         getQuoteRequestData({ quoteRequestId: this._quoteRequestId })
                         .then(data => {
                             if(data && data[0] != null){
