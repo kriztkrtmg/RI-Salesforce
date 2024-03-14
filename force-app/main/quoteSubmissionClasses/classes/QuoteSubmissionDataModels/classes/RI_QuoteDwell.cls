@@ -16,10 +16,13 @@ public with sharing class RI_QuoteDwell {
     public Boolean businessOnPremisesIndicator;
     public List<AnimalExposure> animalExposures;
     public Coverages coverages;
+    public FloodInfo floodInfo;
+    public String dwellingType;
 
     public class Location {
         public RI_QuoteAddress address;
         public String earthquakeZoneCode;
+        public String unitNumber;
     }
 
     public class BuildingProtection {
@@ -45,6 +48,7 @@ public with sharing class RI_QuoteDwell {
             numberOfHalfBaths;
         public List<RoofingMaterial> roofingMaterials;
         public Map<String, RI_QuoteAnswer> questionAnswers; //Key here is Question Code
+        public Integer numberOfStepsToFrontDoor;
     }
 
     public class RoofingMaterial {
@@ -98,6 +102,11 @@ public with sharing class RI_QuoteDwell {
         public Integer numberOfAnimals;
         public String breed;
         public Boolean biteHistoryIndicator;
+    }
+
+    public class FloodInfo {
+        public String floodZoneCode;
+        public Integer lowFloorElevation;
     }
 
     public class Coverages {

@@ -122,9 +122,24 @@ public with sharing class RI_GoalSettingHelper {
 		// Retrieve the sum of premium from the aggregate result
 		Map<String, Decimal> resultValues = new Map<String, Decimal>();
 		Decimal premium = (Decimal) results[0].get('expr0');
-		Integer policyCount = (Integer) results[0].get('expr1');
+		Integer policyCount = getOpportunitiesCountCurrentMonth(userId, year, month);
 		resultValues.put(TOTAL_PREMIUM, premium);
 		resultValues.put(POLICY_COUNT, policyCount);
 		return resultValues;
+	}
+
+	@AuraEnabled(cacheable=true)
+	public static Integer getOpportunitiesCountCurrentMonth(Id userId, Integer year, Integer month) {
+		// Query to calculate the sum of premium for policies with effective_date in the current year and month
+		AggregateResult[] results = [
+			SELECT COUNT(Id)
+			FROM VRNA__Policy__c
+			WHERE OwnerId = :userId AND CALENDAR_YEAR(CreatedDate) = :year AND CALENDAR_MONTH(CreatedDate) = :month
+		];
+		// Retrieve the count of opportunity from the aggregate result
+		if (results != null && results.size() > 0) {
+			return (Integer) results[0].get('expr0');
+		}
+		return 0;
 	}
 }

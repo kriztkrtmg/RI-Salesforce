@@ -1470,6 +1470,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Payment Pending</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Pre-Qualification</fullName>
             <default>true</default>
         </values>

@@ -3,5 +3,5 @@
     <description>Dev API Remote Site Setting</description>
     <disableProtocolSecurity>false</disableProtocolSecurity>
     <isActive>true</isActive>
-    <url>https://dev.api.v2.renegadeinsurance.com</url>
+    <url>https://dev.api.vrna.renegadeinsurance.com</url>
 </RemoteSiteSetting>
