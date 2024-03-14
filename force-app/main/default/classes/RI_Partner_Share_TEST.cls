@@ -7,7 +7,7 @@ public class RI_Partner_Share_TEST {
 	 * Then: Share Partner record with Agency member under same agency
 	 */
 	@isTest
-	public static void givenAgencyWithAgencyMembersWhenPartnerIsInsertedThenShareTheIblfRecordWithAgencyMembersUnderSameAgency() {
+	public static void givenAgencyWithAgencyMembersWhenPartnerIsInsertedThenShareThePartnerRecordWithAgencyMembersUnderSameAgency() {
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'Standard Platform User'].Id;
 		Id profileAdminId = [SELECT Id FROM Profile WHERE Name = 'System Administrator'].Id;
 		List<User> userList = new List<User>();
@@ -91,7 +91,7 @@ public class RI_Partner_Share_TEST {
 	 * Then: Share the Partner record with its primary producer from Agency member record
 	 */
 	@isTest
-	public static void givenAgencyWithAgencyMembers_WhenIblfIsInserted_ThenShareIblfWithItsPrimaryProducerFromAgencyMemberRecord() {
+	public static void givenAgencyWithAgencyMembersWhenPartnerIsInsertedThenSharePartnerWithItsPrimaryProducerFromAgencyMemberRecord() {
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'Standard Platform User'].Id;
 		Id profileAdminId = [SELECT Id FROM Profile WHERE Name = 'System Administrator'].Id;
 		List<User> userList = new List<User>();
