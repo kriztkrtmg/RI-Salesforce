@@ -47,8 +47,10 @@ public with sharing class RI_Partner {
 				partnerOwnerIdsSet.add(partner.OwnerId);
 			}
 
+			List<Agency_Member__c> agencyMemberList = new List<Agency_Member__c>();
+
 			if (Schema.sObjectType.Agency_Member__c.isQueryable()) {
-				List<Agency_Member__c> agencyMemberList = [
+				agencyMemberList = [
 					SELECT
 						Id,
 						User__c,
@@ -203,7 +205,7 @@ public with sharing class RI_Partner {
 		 * Method to return partner Share Object
 		 * for Hive Agency
 		 */
-		private List<Partner__Share> getHiveManagerPartnerShareList(
+		private List<Partner__Share> getHivePartnerShareList(
 			List<Partner__c> partnerList,
 			Map<Id, Id> hiveAgencyMemberAgencyMap
 		) {
@@ -245,15 +247,15 @@ public with sharing class RI_Partner {
 			}
 			return partnerShareList;
 		}
+	}
 
-		/**
-		 * Without Sharing is used because we are trying to give access
-		 * of records to the User who doesn't have the access
-		 */
-		private without sharing class RI_WO_Partner {
-			private void insertPartnerShareObjects(List<Partner__Share> partnerShareList) {
-				List<Database.SaveResult> result = Database.insert(partnerShareList, false);
-			}
+	/**
+	 * Without Sharing is used because we are trying to give access
+	 * of records to the User who doesn't have the access
+	 */
+	private without sharing class RI_WO_Partner {
+		private void insertPartnerShareObjects(List<Partner__Share> partnerShareList) {
+			List<Database.SaveResult> result = Database.insert(partnerShareList, false);
 		}
 	}
 }
