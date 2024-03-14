@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Remarket_P_C</fullName>
     <active>true</active>
@@ -1570,19 +1570,15 @@
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
         <values>
-            <fullName>Information Gathering</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Not Written %28Not Sold%29</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Pending Cancellation</fullName>
+            <fullName>Payment Pending</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Pre-Renewal Meeting</fullName>
+            <fullName>Pre-Renewal</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1590,11 +1586,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Renewal Quote</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rewritten</fullName>
+            <fullName>Remarket Needed</fullName>
             <default>false</default>
         </values>
         <values>

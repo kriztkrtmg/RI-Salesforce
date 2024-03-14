@@ -142,7 +142,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Rewritten</stringValue>
+                <stringValue>Written (Sold)</stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
