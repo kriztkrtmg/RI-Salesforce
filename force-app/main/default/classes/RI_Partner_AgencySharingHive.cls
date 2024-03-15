@@ -78,7 +78,7 @@ public with sharing class RI_Partner_AgencySharingHive implements Database.Batch
 						new Partner__Share(
 							ParentId = partner.Id,
 							UserOrGroupId = producerId,
-							AccessLevel = 'Edit', // Adjust level as needed
+							AccessLevel = 'Edit',
 							RowCause = 'Manual'
 						)
 					);
