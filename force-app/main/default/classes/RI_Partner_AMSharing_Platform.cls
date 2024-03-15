@@ -88,7 +88,7 @@ public with sharing class RI_Partner_AMSharing_Platform implements Database.Batc
 
 		if (!partnerShareList.isEmpty()) {
 			List<Database.SaveResult> result = Database.insert(partnerShareList, false);
-			String logInfo = string.format('{0} Partner__Share Objects Inserted!!', new List<string>{ result.size() });
+			String logInfo = String.format('{0} Partner__Share Objects Inserted!!', new List<Object>{ result.size() });
 			Logger.info(logInfo);
 		}
 	}
