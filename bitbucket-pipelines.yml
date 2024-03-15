@@ -5,7 +5,7 @@ pipelines:
     pull-requests:
         "**":
             - step:
-                  name: Code Quality - PMD
+                  name: Code Quality - PMD Check
                   deployment: Validation
                   script:
                       # Install PMD
@@ -14,18 +14,20 @@ pipelines:
                       # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
                       - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: "Validate Pull request"
+                  name: Validate Pull Request
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                         # JWT Authentication to Val org
                       - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias $BITBUCKET_BRANCH
+                        # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests -u $BITBUCKET_BRANCH -r human -w 60 -y
                         # Validate changes in Val org
                       - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -c -w 30
     branches:
         develop:
             - step:
-                  name: Deploy Source to org
+                  name: Deploy Develop to Dev
                   deployment: Develop
                   script:
                       # Extract server key
@@ -48,6 +50,15 @@ pipelines:
                       # Deploy changes in QA org
                       - sfdx force:source:deploy -u QA -p "force-app/main" -w 30
         hotfix/*:
+            - step:
+                  name: Code Quality - PMD Check
+                  deployment: Validation
+                  script:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
                   name: Deploy Hotfix to QA
                   deployment: QA
@@ -76,7 +87,7 @@ pipelines:
                       - sf start deploy project -o QA -d "force-app/main" -c
         deploy-prod:
             - step:
-                  name: Deploy Prod
+                  name: Deploy to Prod
                   deployment: Production
                   script:
                       # Extract server key
@@ -91,7 +102,7 @@ pipelines:
                   - name: ORGNAME
                   - name: DEVHUB_USERNAME
             - step:
-                  name: Create Org
+                  name: Create Scratch Org
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
