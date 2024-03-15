@@ -36,7 +36,7 @@ pipelines:
                       - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -w 30
         release/*:
             - step:
-                  name: Deploy QA
+                  name: Deploy Release to QA
                   deployment: QA
                   script:
                       # Extract server key
@@ -49,8 +49,8 @@ pipelines:
                       - sfdx force:source:deploy -u QA -p "force-app/main" -w 30
         hotfix/*:
             - step:
-                  name: Deploy Release to QA
-                  deployment: Release-QA
+                  name: Deploy Hotfix to QA
+                  deployment: QA
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
@@ -63,8 +63,8 @@ pipelines:
     custom:
         deploy-qa:
             - step:
-                  name: Deploy Hotfix to QA
-                  deployment: Hotfix-QA
+                  name: Deploy to QA
+                  deployment: QA
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
