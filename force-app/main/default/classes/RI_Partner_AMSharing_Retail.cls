@@ -56,8 +56,8 @@ public with sharing class RI_Partner_AMSharing_Retail implements Database.Batcha
 
 		for (Partner__c partner : scope) {
 			Id partnerOwnerId = partner.OwnerId;
-			Map<Id, String> partnerOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(partnerOwnerId);
-			if (partnerOwnerAgencyIdsMap != null) {
+			if (agencyMemberAgencyRoleMap.containsKey(partnerOwnerId)) {
+				Map<Id, String> partnerOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(partnerOwnerId);
 				Set<Id> partnerOwnerAgencyIds = partnerOwnerAgencyIdsMap.keySet();
 				for (Id partnerOwnerAgencyId : partnerOwnerAgencyIds) {
 					Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(partnerOwnerAgencyId);

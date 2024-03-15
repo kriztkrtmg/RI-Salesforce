@@ -54,8 +54,8 @@ public with sharing class RI_Partner_AMSharing_Platform implements Database.Batc
 			Id producerId = subProducerProducerIdMap.get(partnerOwnerId);
 
 			// Check for Agency Managers within the agency
-			Id agency = agencyMembersAgencyMap.get(partnerOwnerId);
-			if (agency != null) {
+			if (agencyMembersAgencyMap.containsKey(partnerOwnerId)) {
+				Id agency = agencyMembersAgencyMap.get(partnerOwnerId);
 				Set<Id> agencyManagers = agencyPlatformManagersMap.get(agency);
 
 				if (agencyManagers != null && !agencyManagers.isEmpty()) {
