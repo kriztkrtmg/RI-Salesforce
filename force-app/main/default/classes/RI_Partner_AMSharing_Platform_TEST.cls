@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.MethodNamingConventions, PMD.NcssMethodCount, PMD.OneDeclarationPerLine')
+@SuppressWarnings('PMD.NcssMethodCount')
 @isTest
 public class RI_Partner_AMSharing_Platform_TEST {
 	@isTest
@@ -76,7 +76,12 @@ public class RI_Partner_AMSharing_Platform_TEST {
 
 		Database.insert(permissionSetAssignmentList, false);
 
-		Partner__c partnerA, partnerB, partnerC, partnerD, partnerE, partnerF;
+		Partner__c partnerA;
+		Partner__c partnerB;
+		Partner__c partnerC;
+		Partner__c partnerD;
+		Partner__c partnerE;
+		Partner__c partnerF;
 
 		System.runAs(userA) {
 			partnerA = RI_TestUtility.createPartner();
