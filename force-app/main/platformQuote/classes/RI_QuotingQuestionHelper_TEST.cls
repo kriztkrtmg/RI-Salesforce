@@ -127,7 +127,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 
         Vehicle__c vehicle = new Vehicle__c();
         vehicle.Unique_Key__c = 'Redbull';
-        vehicle.VIN__c = '123';
+        vehicle.VIN__c = '5J8TB1H58BA002459';
         vehicle.Account__c = account.Id;
         insert vehicle;
 

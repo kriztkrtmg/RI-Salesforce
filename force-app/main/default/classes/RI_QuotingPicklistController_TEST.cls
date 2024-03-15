@@ -108,13 +108,13 @@ public class RI_QuotingPicklistController_TEST {
 
         Vehicle__c vehicle = new Vehicle__c();
         vehicle.Unique_Key__c = 'Redbull';
-        vehicle.VIN__c = '123';
+        vehicle.VIN__c = '5J8TB1H58BA002459';
         vehicle.Account__c = account.Id;
         insert vehicle;
 
         Vehicle__c vehicle1 = new Vehicle__c();
         vehicle1.Unique_Key__c = 'BlackPanda';
-        vehicle1.VIN__c = '456';
+        vehicle1.VIN__c = '5J8TB1H58BA002459';
         vehicle1.Account__c = account.Id;
         insert vehicle1;
         
