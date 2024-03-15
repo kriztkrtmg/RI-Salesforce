@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VIN_Length_should_be_exactly_17</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(VIN__c)),  NOT(REGEX(VIN__c, &apos;^[A-HJ-NPR-Z0-9]{17}$&apos;)))</errorConditionFormula>
+    <errorDisplayField>VIN__c</errorDisplayField>
+    <errorMessage>VIN should have exactly 17 characters</errorMessage>
+</ValidationRule>

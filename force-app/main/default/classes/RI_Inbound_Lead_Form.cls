@@ -153,6 +153,7 @@ public with sharing class RI_Inbound_Lead_Form {
         Map<Id, Set<Id>> retailAgencyMemberAgencyMap = new Map<Id, Set<Id>>();
         Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
         Map<Id, Id> subProducerToProducerUserMap = new Map<Id, Id>();
+        Map<Id, Id> platformAgencyMemberAgencyMap = new Map<Id, Id>();
         
         List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
         
@@ -181,11 +182,13 @@ public with sharing class RI_Inbound_Lead_Form {
                        }
                 }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
-                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
-                       && agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM){
+                       if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
                        //Assuming a sub producer cannot have multiple primary producers
                        subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-                }
+                        }
+                        platformAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                    }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
                 && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE){
                     if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
@@ -205,7 +208,11 @@ public with sharing class RI_Inbound_Lead_Form {
             }
             
             if(subProducerToProducerUserMap.size() > 0){
-                iblfShareList.addAll(getPlatformIblfShareList(inboundLeadFormList, subProducerToProducerUserMap));
+                iblfShareList.addAll(getProducerSubProducerShareList(inboundLeadFormList, subProducerToProducerUserMap));
+            }
+
+            if(platformAgencyMemberAgencyMap.size() > 0){
+                iblfShareList.addAll(getPlatformIblfShareList(inboundLeadFormList, platformAgencyMemberAgencyMap));
             }
             
             if(iblfShareList.size() > 0){
@@ -264,7 +271,7 @@ public with sharing class RI_Inbound_Lead_Form {
      * Method to return Iblf Share Object
      * based on Producer SubProducer hierarchy
      */
-    private List<Inbound_Lead_Form__Share> getPlatformIblfShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> subProducerToProducerUserMap){
+    private List<Inbound_Lead_Form__Share> getProducerSubProducerShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> subProducerToProducerUserMap){
         List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
         
         for(Inbound_Lead_Form__c iblf : iblfList){
@@ -304,6 +311,42 @@ public with sharing class RI_Inbound_Lead_Form {
             if(agencyMap.containsKey(agencyId)){
                 List<Agency_Member__c> hiverManagers = agencyMap.get(agencyId).Agency_Members__r;
                 for(Agency_Member__c agencyMember : hiverManagers){
+                    if(iblf.OwnerId != agencyMember.User__c){
+                        iblfShareList.add(new Inbound_Lead_Form__Share(
+                            ParentId = iblf.Id,
+                            AccessLevel = 'Edit',
+                            RowCause = 'Manual',
+                            UserOrGroupId = agencyMember.User__c
+                        ));
+                    }
+                }
+            }
+        }
+        return iblfShareList;
+    }
+
+    /**
+     * Method to return Account Share Object
+     * for Platform Agency
+     */
+    private List<Inbound_Lead_Form__Share> getPlatformIblfShareList(List<Inbound_Lead_Form__c> iblfList, Map<Id, Id> platformAgencyMemberAgencyMap){
+        List<Inbound_Lead_Form__Share> iblfShareList = new List<Inbound_Lead_Form__Share>();
+        
+        Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+            SELECT Id, (
+                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
+            )
+            FROM Agency__c
+            WHERE Id IN : platformAgencyMemberAgencyMap.values()
+        ]);
+        
+        for(Inbound_Lead_Form__c iblf : iblfList){
+            Id accountId = iblf.Id;
+            Id agencyId = platformAgencyMemberAgencyMap.get(iblf.OwnerId);
+            
+            if(agencyMap.containsKey(agencyId)){
+                List<Agency_Member__c> platformManagers = agencyMap.get(agencyId).Agency_Members__r;
+                for(Agency_Member__c agencyMember : platformManagers){
                     if(iblf.OwnerId != agencyMember.User__c){
                         iblfShareList.add(new Inbound_Lead_Form__Share(
                             ParentId = iblf.Id,

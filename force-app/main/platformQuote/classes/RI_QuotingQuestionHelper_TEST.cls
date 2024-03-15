@@ -127,7 +127,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 
         Vehicle__c vehicle = new Vehicle__c();
         vehicle.Unique_Key__c = 'Redbull';
-        vehicle.VIN__c = '123';
+        vehicle.VIN__c = '5J8TB1H58BA002459';
         vehicle.Account__c = account.Id;
         insert vehicle;
 
@@ -143,7 +143,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
         {
             List<RI_QuotingQuestionHelper.PopulatedQuestionWrapper> questions = RI_QuotingQuestionHelper.fetchSavedAssetQuestions(requestWrapper);
             System.assert(questions.get(0).questions.size() == 2, 'Should return saved vehicle questions.');
-            System.assertEquals('VIN: 123', questions.get(0).displayName, 'Should return vehicle display name as VIN: 123');
+            System.assertEquals('VIN: 5J8TB1H58BA002459', questions.get(0).displayName, 'Should return vehicle display name as VIN: 5J8TB1H58BA002459');
         }
         Test.stopTest();
     }
