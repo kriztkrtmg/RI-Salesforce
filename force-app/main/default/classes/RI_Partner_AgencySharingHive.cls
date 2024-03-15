@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_Partner_AgencySharingHive implements Database.Batchable<SObject> {
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Partner__c';
