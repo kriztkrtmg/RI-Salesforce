@@ -14,7 +14,7 @@ public class RI_AddAccountAssetController_TEST {
         insert account;
         
         Vehicle__c vehicle1 = RI_TestUtility.createVehicle(account.Id);
-        vehicle1.VIN__c = '1234';
+        vehicle1.VIN__c = '5J8TB1H58BA002459';
         insert vehicle1;
         
         Vehicle__c vehicle2 = RI_TestUtility.createVehicle(account.Id);

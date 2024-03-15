@@ -384,7 +384,7 @@ public  class RI_QuotingController_TEST {
 
         Vehicle__c vehicle = new Vehicle__c();
         vehicle.Unique_Key__c = 'mazda';
-        vehicle.VIN__c = 'ABCDEF1234';
+        vehicle.VIN__c = '5J8TB1H58BA002459';
         vehicle.Account__c = account.Id;
         insert vehicle;
 
