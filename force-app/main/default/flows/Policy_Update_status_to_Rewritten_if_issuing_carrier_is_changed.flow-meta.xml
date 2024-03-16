@@ -139,12 +139,6 @@
                 <stringValue>New Business</stringValue>
             </value>
         </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Rewritten</stringValue>
-            </value>
-        </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>

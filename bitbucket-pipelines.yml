@@ -1,103 +1,138 @@
-image: 
-  name: salesforce/cli:latest-full
-  
+image:
+    name: salesforce/cli:latest-full
+
 pipelines:
-  pull-requests:
-    '**':
-    - step:
-        name: Code Quality - PMD 
-        deployment: Validation
-        script: 
-            # Install PMD 
-            - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-            - unzip pmd-bin-6.36.0.zip
-            # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable 
-            - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
-    - step:
-        name: "Validate Pull request"
-        script:
-            # Extract server key
-          - base64 -d <<< $SERVER_KEY > server.key
-            # JWT Authentication to Val org
-          - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_VAL --jwtkeyfile server.key --username $USERNAME_VAL --setalias $BITBUCKET_BRANCH
-            # Validate changes in Val org
-          - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -c -w 30
-  branches:
-    develop:
-      - step:
-          name: Deploy Source to org 
-          deployment: Develop
-          script:
-            # Extract server key
-            - base64 -d <<< $SERVER_KEY > server.key
-            # JWT Authentication to Dev org
-            - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias $BITBUCKET_BRANCH
-            # Deploy changes in Dev org
-            - sfdx force:source:deploy -u $BITBUCKET_BRANCH -p "force-app/main" -w 30
-      
-  custom:
-    deploy-qa:
-      - step:
-          name: Deploy QA
-          deployment: QA
-          script: 
-              # Extract server key
-              - base64 -d <<< $SERVER_KEY > server.key
-              # JWT Authentication to QA Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_QA --jwtkeyfile server.key --username $USERNAME_QA --setalias QA
-              # Run Unit test QA org
-              - sf apex run test -c -l RunLocalTests -u QA -r human -w 60 -y
-              # Deploy changes in QA org
-              - sf start deploy project -o QA -d "force-app/main" -c
-    deploy-prod:
-      - step:
-          name: Deploy Prod
-          deployment: Production
-          script: 
-              # Extract server key
-              - base64 -d <<< $SERVER_KEY > server.key
-              # JWT Authentication to Production Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $USERNAME_PROD --setalias DevHub
-              # Deploy changes in Prod org
-              - sf start deploy project -o DevHub -d "force-app/main"
-    
-    create-scratch-org:
-      - variables:
-          - name: ORGNAME
-          - name: DEVHUB_USERNAME
-      - step:
-          name: Create Org
-          script: 
-              # Extract server key
-              - base64 -d <<< $SERVER_KEY > server.key
-              # JWT Authentication to Production Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_PROD --jwtkeyfile server.key --username $DEVHUB_USERNAME --setalias DevHub
-              # Create Scratch Org
-              - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
-              # Generate password
-              - sf force user password generate -u $ORGNAME
-              # Display user info
-              - sf org display user -o $ORGNAME
-              # Open scratch org
-              - sf org open -o $ORGNAME -r
-              # Install Veruna Packages
-              - sf package install --package 04t5Y0000015lmOQAQ -o $ORGNAME -w 60 -r
-              - sf package install --package 04t2M000002egMyQAI -o $ORGNAME -w 60 -r
-              - sf package install --package 04t3b000000yel5AAA -o $ORGNAME -w 60 -r
-              - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
-              - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r  
-              # Deploy Renegade source to org
-              - sfdx force:source:deploy -u $ORGNAME -p "prePkg/main, verunaUnpackaged/main"
-              - sfdx force:source:push -u $ORGNAME -f
+    pull-requests:
+        "**":
+            - step:
+                  name: Code Quality - PMD Check
+                  deployment: Validation
+                  script:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step:
+                  name: Validate Pull Request
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                        # JWT Authentication to Val org
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias $BITBUCKET_BRANCH
+                        # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests --target-org $BITBUCKET_BRANCH -r human -w 60 -y
+                        # Validate changes in Val org
+                      - sfdx force:source:deploy --target-org $BITBUCKET_BRANCH -p "force-app/main" -c -w 30
+    branches:
+        develop:
+            - step:
+                  name: Deploy Develop to Dev
+                  deployment: Develop
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to Dev org
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $BITBUCKET_BRANCH
+                      # Deploy changes in Dev org
+                      - sfdx force:source:deploy --target-org $BITBUCKET_BRANCH -p "force-app/main" -w 30
+        release/*:
+            - step:
+                  name: Deploy Release to QA
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to QA Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
+                      # Deploy changes in QA org
+                      - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
+        hotfix/*:
+            - step:
+                  name: Code Quality - PMD Check
+                  deployment: Validation
+                  script:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step:
+                  name: Deploy Hotfix to QA
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to QA Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
+                      # Deploy changes in QA org
+                      - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
+    custom:
+        deploy-qa:
+            - step:
+                  name: Deploy to QA
+                  deployment: QA
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to QA Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
+                      # Deploy changes in QA org
+                      - sf start deploy project -o QA -d "force-app/main" -c
+        deploy-prod:
+            - step:
+                  name: Deploy to Prod
+                  deployment: Production
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to Production Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias DevHub
+                      # Deploy changes in Prod org
+                      - sf start deploy project -o DevHub -d "force-app/main"
 
-    run-unit-test:
-      - step:
-          name: Run Tests
-          script: 
-              # Extract server key
-              - base64 -d <<< $SERVER_KEY > server.key
-              # JWT Authentication to Production Environment
-              - sfdx force:auth:jwt:grant --clientid $CONSUMERKEY_DEV --jwtkeyfile server.key --username $USERNAME_DEV --setalias DevOrg
-              # Run Unit Test
-              - sf apex run test -c -l RunLocalTests -u DevOrg -r human -w 60 -y
+        create-scratch-org:
+            - variables:
+                  - name: ORGNAME
+                  - name: DEVHUB_USERNAME
+            - step:
+                  name: Create Scratch Org
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to Production Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $DEVHUB_USERNAME --alias DevHub
+                      # Create Scratch Org
+                      - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
+                      # Generate password
+                      - sf force user password generate --target-org $ORGNAME
+                      # Display user info
+                      - sf org display user -o $ORGNAME
+                      # Open scratch org
+                      - sf org open -o $ORGNAME -r
+                      # Install Veruna Packages
+                      - sf package install --package 04t5Y0000015lmOQAQ -o $ORGNAME -w 60 -r
+                      - sf package install --package 04t2M000002egMyQAI -o $ORGNAME -w 60 -r
+                      - sf package install --package 04t3b000000yel5AAA -o $ORGNAME -w 60 -r
+                      - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
+                      - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r
+                      # Deploy Renegade source to org
+                      - sfdx force:source:deploy --target-org $ORGNAME -p "prePkg/main, verunaUnpackaged/main"
+                      - sfdx force:source:push --target-org $ORGNAME -f
 
+        run-unit-test:
+            - step:
+                  name: Run Tests
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to Production Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DevOrg
+                      # Run Unit Test
+                      - sf apex run test -c -l RunLocalTests --target-org DevOrg -r human -w 60 -y
