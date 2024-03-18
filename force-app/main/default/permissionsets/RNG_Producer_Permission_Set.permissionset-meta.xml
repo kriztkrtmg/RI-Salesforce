@@ -3962,16 +3962,7 @@
         <field>Quote_Request__c.Quick_Quote__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Quote_Request__c.Quote_Failure_Reason__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Quote_Request__c.Quote_Success__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
+   
     <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Request__c.Rating_Response__c</field>
