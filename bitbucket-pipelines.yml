@@ -19,11 +19,11 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                         # JWT Authentication to Val org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias $BITBUCKET_BRANCH
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                         # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org $BITBUCKET_BRANCH -r human -w 60 -y
+                      - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
                         # Validate changes in Val org
-                      - sfdx force:source:deploy --target-org $BITBUCKET_BRANCH -p "force-app/main" -c -w 30
+                      - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
     branches:
         develop:
             - step:
@@ -33,23 +33,10 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Dev org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $BITBUCKET_BRANCH
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
-                      - sfdx force:source:deploy --target-org $BITBUCKET_BRANCH -p "force-app/main" -w 30
-        release/*:
-            - step:
-                  name: Deploy Release to QA
-                  deployment: QA
-                  script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      # JWT Authentication to QA Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
-                      # Deploy changes in QA org
-                      - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
-        hotfix/*:
+                      - sfdx force:source:deploy --target-org DEVORG -p "force-app/main" -w 30
+        "{release/*,hotfix/*}":
             - step:
                   name: Code Quality - PMD Check
                   deployment: Validation
@@ -60,8 +47,9 @@ pipelines:
                       # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
                       - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: Deploy Hotfix to QA
+                  name: Deploy to QA
                   deployment: QA
+                  trigger: manual
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
@@ -71,31 +59,54 @@ pipelines:
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
                       - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
-    custom:
-        deploy-qa:
+        master:
             - step:
-                  name: Deploy to QA
-                  deployment: QA
+                  name: Code Quality - PMD Check
+                  deployment: Validation
                   script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      # JWT Authentication to QA Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
-                      # Deploy changes in QA org
-                      - sf start deploy project -o QA -d "force-app/main" -c
-        deploy-prod:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: Deploy to Prod
+                  name: Deploy to Production
                   deployment: Production
+                  trigger: manual
                   script:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias DevHub
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
-                      - sf start deploy project -o DevHub -d "force-app/main"
+                      - sf start deploy project -o PROD -d "force-app/main"
+        # custom:
+        #     deploy-qa:
+        #         - step:
+        #               name: Deploy to QA
+        #               deployment: QA
+        #               trigger: manual
+        #               script:
+        #                   # Extract server key
+        #                   - base64 -d <<< $SERVER_KEY > server.key
+        #                   # JWT Authentication to QA Environment
+        #                   - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+        #                   # Run Unit test QA org
+        #                   - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
+        #                   # Deploy changes in QA org
+        #                   - sf start deploy project -o QA -d "force-app/main" -c
+        #     deploy-prod:
+        #         - step:
+        #               name: Deploy to Prod
+        #               deployment: Production
+        #               trigger: manual
+        #               script:
+        #                   # Extract server key
+        #                   - base64 -d <<< $SERVER_KEY > server.key
+        #                   # JWT Authentication to Production Environment
+        #                   - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+        #                   # Deploy changes in Prod org
+        #                   - sf start deploy project -o PROD -d "force-app/main"
 
         create-scratch-org:
             - variables:
@@ -133,6 +144,6 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DevOrg
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias PROD
                       # Run Unit Test
-                      - sf apex run test -c -l RunLocalTests --target-org DevOrg -r human -w 60 -y
+                      - sf apex run test -c -l RunLocalTests --target-org PROD -r human -w 60 -y
