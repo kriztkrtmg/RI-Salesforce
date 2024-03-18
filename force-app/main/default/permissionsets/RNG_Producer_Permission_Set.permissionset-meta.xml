@@ -3962,7 +3962,6 @@
         <field>Quote_Request__c.Quick_Quote__c</field>
         <readable>true</readable>
     </fieldPermissions>
-   
     <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Request__c.Rating_Response__c</field>
@@ -4008,9 +4007,15 @@
         <field>Quote_Response__c.Policy_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
+
     <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Response__c.Success__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Response__c.transactionId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

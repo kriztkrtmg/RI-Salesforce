@@ -2412,7 +2412,6 @@
         <field>Property__c.swimmingPoolIndicator__c</field>
         <readable>true</readable>
     </fieldPermissions>
-   
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Agency_Name__c</field>

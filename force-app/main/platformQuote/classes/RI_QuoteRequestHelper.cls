@@ -29,9 +29,7 @@ public without sharing class RI_QuoteRequestHelper {
         }
         if (String.isNotBlank(quoteReqResponse)) {
             quoteRequest.Rating_Response__c = quoteReqResponse;
-
-            List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultFlattenedResponses = getQuoteResultFlattenedResponses(quoteRequest);
-            RI_QuoteResponseHelper.saveQuoteResponseFromRnQ(quoteResultFlattenedResponses, quoteRequest.Policy__c);
+            RI_QuoteResponseHelper.saveQuoteResponseFromRnQ(quoteRequest);
         }
         if (String.isNotBlank(status)) {
             quoteRequest.Status__c = status;
@@ -40,11 +38,7 @@ public without sharing class RI_QuoteRequestHelper {
     }
 
 
-    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultFlattenedResponses(Quote_Request__c quoteRequest) {
-         return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
-    quoteRequest.Rating_Response__c,
-    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class);
-    }
+    
 
 
 }
