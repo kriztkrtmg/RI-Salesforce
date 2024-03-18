@@ -47,7 +47,7 @@ pipelines:
                       # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
                       - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: Deploy Release to QA
+                  name: Deploy to QA
                   deployment: QA
                   trigger: manual
                   script:
