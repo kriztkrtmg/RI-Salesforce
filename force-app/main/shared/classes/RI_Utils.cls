@@ -106,6 +106,14 @@ public with sharing class RI_Utils {
             return dateTimeValue.format('dd/MM/yyyy');
         }
         return null;
-    }      
+    }
+
+    public staic boolean isEpochDateInPast(Long epochValue){
+        return epochValue < epochLongNow();
+    }    
+
+    public staic boolean epochLongNow(){
+        return DateTime.now().getTime();
+    }    
 
 }

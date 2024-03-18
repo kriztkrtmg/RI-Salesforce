@@ -279,30 +279,39 @@ export default class QuoteWizard extends LightningElement {
             //Go back to carrier Select
             this.proceedToCarrierSelect(event);
         }else{
+            //Try to hold it there.
             // Make call to create assets for vehicles and drivers
             if (eventPayload.nextCategory === true) {
                 const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
                 const currentCategory = questionCategories[currentQuestionCategoryIndex];
                 if (currentCategory.apiName === 'SAGE_VEHICLE' || currentCategory.apiName === 'SAGE_DRIVER') {
-                    this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries);
+                    this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
+                        .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
+                        .catch(error => {
+                            this._showError(error);  
+                        })
+                        .finally(() => {
+                            this.bufferLoading = false;
+                        });
+                    return;
                 }
             }
-            this.currentQuestionCategory = questionCategories[nextQuestionCategoryIndex];
-            this._saveAndGetCategoryQuestions(eventPayload.answeredQuestions);
+            this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload);
         }
+    }
+
+    _getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload) {
+        this.currentQuestionCategory = questionCategories[nextQuestionCategoryIndex];
+        this._saveAndGetCategoryQuestions(eventPayload.answeredQuestions);
     }
 
     _createAssetsOnAccount(questionCategory, formEntryMap){
         const formEntries = Object.assign({}, formEntryMap);
-        createAssetsOnAccount({
+        return createAssetsOnAccount({
             quoteRequestId: this._quoteRequestId,
             questionCategory: questionCategory,
             formEntries: formEntries,
-        }).then(() => {
         })
-            .catch(error => {
-                this._showError(error);
-            });
     }
 
     /**
