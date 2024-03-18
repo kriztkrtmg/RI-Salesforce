@@ -2,7 +2,7 @@
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
-    <compactLayoutAssignment>VRNA__Written_Remarket_Policies</compactLayoutAssignment>
+    <compactLayoutAssignment>RI_VRNA_Written_Remarket_Policies</compactLayoutAssignment>
     <description>Used for Written Commercial Lines policies</description>
     <label>Written CL</label>
     <picklistValues>
@@ -152,6 +152,10 @@
         </values>
         <values>
             <fullName>Mortgagee Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid in Full</fullName>
             <default>false</default>
         </values>
     </picklistValues>

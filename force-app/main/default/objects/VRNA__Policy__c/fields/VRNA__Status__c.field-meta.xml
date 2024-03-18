@@ -22,6 +22,21 @@
                 <label>Pre-Renewal Meeting</label>
             </value>
             <value>
+                <fullName>Pre-Renewal</fullName>
+                <default>false</default>
+                <label>Pre-Renewal</label>
+            </value>
+            <value>
+                <fullName>Remarket Needed</fullName>
+                <default>false</default>
+                <label>Remarket Needed</label>
+            </value>
+            <value>
+                <fullName>Remarketing</fullName>
+                <default>false</default>
+                <label>Remarketing</label>
+            </value>
+            <value>
                 <fullName>Information Gathering</fullName>
                 <default>false</default>
                 <label>Information Gathering</label>
@@ -45,6 +60,11 @@
                 <fullName>Not Written (Not Sold)</fullName>
                 <default>false</default>
                 <label>Not Written (Not Sold)</label>
+            </value>
+            <value>
+                <fullName>Payment Pending</fullName>
+                <default>false</default>
+                <label>Payment Pending</label>
             </value>
             <value>
                 <fullName>Written (Sold)</fullName>

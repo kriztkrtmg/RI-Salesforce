@@ -3,5 +3,5 @@
     <description>UAT API Remote Site Setting</description>
     <disableProtocolSecurity>false</disableProtocolSecurity>
     <isActive>true</isActive>
-    <url>https://uat.api.v2.renegadeinsurance.com</url>
+    <url>https://uat.api.vrna.renegadeinsurance.com</url>
 </RemoteSiteSetting>
