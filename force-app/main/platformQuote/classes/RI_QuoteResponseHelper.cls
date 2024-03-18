@@ -37,7 +37,7 @@ public without sharing class RI_QuoteResponseHelper {
 
         } catch (Exception e) {
             System.debug('Error Occurred during storing Quote_Response__c for policy Id = ' + quoteRequest.Policy__r.id);
-            System.debug('Exception is ' + e.getMessage());
+            System.debug('Exception message is ' + e.getMessage());
         }
 
     }
