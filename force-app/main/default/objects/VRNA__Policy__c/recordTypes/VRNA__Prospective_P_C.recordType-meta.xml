@@ -2,7 +2,7 @@
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Prospective_P_C</fullName>
     <active>true</active>
-    <compactLayoutAssignment>VRNA__Prospective_P_C_Policy</compactLayoutAssignment>
+    <compactLayoutAssignment>RI_VRNA_Prospective_P_C_Policies</compactLayoutAssignment>
     <description>Used for Prospective Commercial Lines policies</description>
     <label>Prospective CL</label>
     <picklistValues>
