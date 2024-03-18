@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <available>true</available>
+    <description>Welcome Email to be sent to Customer on Sold Policy</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Welcome email to Client on Sold Policy</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>804</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
+    <style>none</style>
+    <subject>Welcome to Renegade!</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

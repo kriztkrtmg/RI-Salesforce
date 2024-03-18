@@ -4,8 +4,8 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>1282</locationX>
-        <locationY>2621</locationY>
+        <locationX>1986</locationX>
+        <locationY>431</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -37,12 +37,108 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
         <versionSegment>1</versionSegment>
     </actionCalls>
+    <actionCalls>
+        <description>Send a notification to the AM if an email is sent via system so that they don&apos;t need to send it manually.</description>
+        <name>Send</name>
+        <label>Send Notification to AM</label>
+        <locationX>974</locationX>
+        <locationY>1403</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <connector>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_custom_Notification.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>Get_WelcomeEmail_Notification_Recipient</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>Welcome Email Sent to Customer</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>Notification_Body_for_WelcomeEmail</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
+        <description>Send the email to the new customer</description>
+        <name>Send_NB_Welcome_Email</name>
+        <label>Send NB Welcome Email</label>
+        <locationX>974</locationX>
+        <locationY>1079</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Get_custom_Notification</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>Get_associated_Contact.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_No_Reply_Email_Address_from_Organization_wide.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>Get_associated_Contact.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateId</name>
+            <value>
+                <elementReference>Get_the_NB_Welcome_Email_Template.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>58.0</apiVersion>
     <assignments>
         <name>Assign_Compliance_record_type_id</name>
         <label>Assign Compliance record type id</label>
-        <locationX>732</locationX>
-        <locationY>1811</locationY>
+        <locationX>292</locationX>
+        <locationY>2567</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_Id</assignToReference>
             <operator>Assign</operator>
@@ -57,8 +153,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
-        <locationX>490</locationX>
-        <locationY>1295</locationY>
+        <locationX>50</locationX>
+        <locationY>2051</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -73,8 +169,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Commercial</name>
         <label>Assign compliance task record type Commercial</label>
-        <locationX>1282</locationX>
-        <locationY>1295</locationY>
+        <locationX>842</locationX>
+        <locationY>2051</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -89,8 +185,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Home</name>
         <label>Assign compliance task record type Home</label>
-        <locationX>1018</locationX>
-        <locationY>1295</locationY>
+        <locationX>578</locationX>
+        <locationY>2051</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -105,8 +201,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Trucking</name>
         <label>Assign compliance task record type Trucking</label>
-        <locationX>754</locationX>
-        <locationY>1295</locationY>
+        <locationX>314</locationX>
+        <locationY>2051</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -118,11 +214,27 @@
             <targetReference>Check_compliance_task_developer_name</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Assign_notification_recipient_Ids</name>
+        <label>Assign notification recipient Ids</label>
+        <locationX>974</locationX>
+        <locationY>1295</locationY>
+        <assignmentItems>
+            <assignToReference>Get_WelcomeEmail_Notification_Recipient</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Check_compliance_task_developer_name</name>
         <label>Check compliance task developer name</label>
-        <locationX>1018</locationX>
-        <locationY>1487</locationY>
+        <locationX>578</locationX>
+        <locationY>2243</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -146,8 +258,8 @@
     <decisions>
         <name>Check_if_record_type_present</name>
         <label>Check if record type present</label>
-        <locationX>864</locationX>
-        <locationY>1703</locationY>
+        <locationX>424</locationX>
+        <locationY>2459</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -171,8 +283,8 @@
     <decisions>
         <name>Check_policy_type</name>
         <label>Check policy type</label>
-        <locationX>1018</locationX>
-        <locationY>1187</locationY>
+        <locationX>578</locationX>
+        <locationY>1943</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -271,7 +383,7 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1282</locationX>
+        <locationX>2299</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -313,7 +425,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+                <targetReference>Get_List_of_Sold_Policies</targetReference>
             </connector>
             <label>New Approval</label>
         </rules>
@@ -435,12 +547,39 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Check the existing policies with sold status in the associated account to be null</description>
+        <name>Did_we_find_any_existing_sold_Policies</name>
+        <label>Did we find any existing sold Policies?</label>
+        <locationX>1557</locationX>
+        <locationY>539</locationY>
+        <defaultConnector>
+            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Existing_Sold_Policy_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_List_of_Sold_Policies</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_No_Reply_Email_Address_from_Organization_wide</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
-        <locationX>1414</locationX>
-        <locationY>1079</locationY>
+        <locationX>974</locationX>
+        <locationY>1835</locationY>
         <defaultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
@@ -461,9 +600,49 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Are all the parameters for sending the email available</description>
+        <name>Did_we_find_the_placeholders_for_the_email</name>
+        <label>Did we find the placeholders for the email?</label>
+        <locationX>1304</locationX>
+        <locationY>971</locationY>
+        <defaultConnector>
+            <targetReference>Get_Welcome_Task_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>The_required_parameters_are_available</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_associated_Contact</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_the_NB_Welcome_Email_Template</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_No_Reply_Email_Address_from_Organization_wide</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_NB_Welcome_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>1700</locationX>
+        <locationX>2382</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -491,6 +670,11 @@
         <name>ComplianceAuditTaskSubject</name>
         <dataType>String</dataType>
         <expression>&apos;Compliance Audit Task - &apos; &amp; {!TEXT($Record.VRNA__Branch__c)} &amp; &apos; - &apos; &amp; {!$Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos;&amp; {!TEXT($Record.VRNA__Policy_Type__c)}</expression>
+    </formulas>
+    <formulas>
+        <name>Notification_Body_for_WelcomeEmail</name>
+        <dataType>String</dataType>
+        <expression>&quot;A welcome email has been sent to  &quot; &amp; {!Get_associated_Contact.Name}&amp; &quot; at &quot; &amp; {!Get_associated_Contact.Email} &amp; &quot; for the policy &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot; at &quot; &amp; TEXT(NOW())</expression>
     </formulas>
     <formulas>
         <description>Today + 1</description>
@@ -539,8 +723,8 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationX>1557</locationX>
+        <locationY>3551</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
@@ -618,9 +802,10 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
-        <locationX>1018</locationX>
-        <locationY>2261</locationY>
+        <locationX>578</locationX>
+        <locationY>3017</locationY>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </connector>
         <inputAssignments>
@@ -684,8 +869,8 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task_with_record_type</name>
         <label>Compliance Audit Task with record type</label>
-        <locationX>732</locationX>
-        <locationY>1919</locationY>
+        <locationX>292</locationX>
+        <locationY>2675</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -757,8 +942,8 @@
         <description>This is used to create the task for &quot;Verify Document Upload to Carrier&quot;</description>
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
-        <locationX>1414</locationX>
-        <locationY>863</locationY>
+        <locationX>974</locationX>
+        <locationY>1619</locationY>
         <connector>
             <targetReference>Find_Compliance_Team_Queue</targetReference>
         </connector>
@@ -829,8 +1014,8 @@
         <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
-        <locationX>1414</locationX>
-        <locationY>971</locationY>
+        <locationX>974</locationX>
+        <locationY>1727</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
@@ -857,10 +1042,32 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Get the Contact from the associated Account to retrieve the email</description>
+        <name>Get_associated_Contact</name>
+        <label>Get associated Contact</label>
+        <locationX>1304</locationX>
+        <locationY>863</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_the_placeholders_for_the_email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Compliance_Audit_Record_Type</name>
         <label>Get Compliance Audit Record Type</label>
-        <locationX>864</locationX>
-        <locationY>1595</locationY>
+        <locationX>424</locationX>
+        <locationY>2351</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_record_type_present</targetReference>
@@ -878,11 +1085,91 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_custom_Notification</name>
+        <label>Get custom Notification</label>
+        <locationX>974</locationX>
+        <locationY>1187</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_notification_recipient_Ids</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>WelcomeEmailSentToCustomer</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Get the list of all existing sold policies for the associated Account</description>
+        <name>Get_List_of_Sold_Policies</name>
+        <label>Get List of Sold Policies</label>
+        <locationX>1557</locationX>
+        <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_any_existing_sold_Policies</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Written (Sold)</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_No_Reply_Email_Address_from_Organization_wide</name>
+        <label>Get No-Reply Email Address from Organization-wide</label>
+        <locationX>1304</locationX>
+        <locationY>647</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_the_NB_Welcome_Email_Template</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Address</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>donotreply@renegadeinsurance.com</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
-        <locationX>1414</locationX>
-        <locationY>755</locationY>
+        <locationX>974</locationX>
+        <locationY>1511</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_Submission_Approval_Task</targetReference>
@@ -909,11 +1196,33 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Getting the relevant template from all the existing templates</description>
+        <name>Get_the_NB_Welcome_Email_Template</name>
+        <label>Get the NB Welcome Email Template</label>
+        <locationX>1304</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_associated_Contact</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Welcome_email_to_Client_on_Sold_Policy</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationX>1557</locationX>
+        <locationY>3443</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>AM_Welcome_Email_Call_Task</targetReference>
@@ -942,7 +1251,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>1700</locationX>
+        <locationX>2382</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -964,7 +1273,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>1986</locationX>
+        <locationX>2514</locationX>
         <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -981,9 +1290,10 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>1414</locationX>
+        <locationX>2250</locationX>
         <locationY>647</locationY>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <inputAssignments>
@@ -995,7 +1305,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1156</locationX>
+        <locationX>2173</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -1019,7 +1329,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <name>Compliance_recordtype_developer_name</name>
         <dataType>String</dataType>
@@ -1029,6 +1339,21 @@
     </variables>
     <variables>
         <name>Compliance_recordtype_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>The list of recipients for notification on sending the NB Welcome Email</description>
+        <name>Get_WelcomeEmail_Notification_Recipient</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Notification_recipient_Ids</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
