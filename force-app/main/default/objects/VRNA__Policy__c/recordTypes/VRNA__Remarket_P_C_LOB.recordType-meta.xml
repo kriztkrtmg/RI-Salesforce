@@ -146,6 +146,10 @@
             <fullName>Mortgagee Pay</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Paid in Full</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Policy_Term__c</picklist>
