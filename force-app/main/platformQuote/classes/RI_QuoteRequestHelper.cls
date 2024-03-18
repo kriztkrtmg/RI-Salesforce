@@ -41,21 +41,10 @@ public without sharing class RI_QuoteRequestHelper {
 
 
     public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultFlattenedResponses(Quote_Request__c quoteRequest) {
-        // Deserialize the JSON string into a List<Object>
-        List<Object> deserializedObjects = (List<Object>) JSON.deserialize(
-                quoteRequest.Rating_Response__c,
-                List<Object>.class
-        );
-
-// Create a new list to hold QuoteResultFlattenedResponse objects
-        List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultFlattenedResponses = new List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>();
-
-// Iterate over each deserialized object and cast it to QuoteResultFlattenedResponse
-        for (Object obj : deserializedObjects) {
-            RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse response = (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse) obj;
-            quoteResultFlattenedResponses.add(response);
-        }
-        return quoteResultFlattenedResponses;
+         return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
+    quoteRequest.Rating_Response__c,
+    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class);
     }
+
 
 }
