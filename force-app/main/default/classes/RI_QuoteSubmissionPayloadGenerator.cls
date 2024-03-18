@@ -5,6 +5,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
     final static String CARRIER_KEY = 'carriers';
     final static String STATUS_TRANSACTION_KEY = 'statusOfTransaction';
     final static String MAILING_ADDRESS_TYPE_CODE = 'MAILING_ADDRESS';
+    final static String PRODUCER_NAME = 'producerName';
     final static Map<String, String> QUESTION_PATH_TO_NODE_NAME = new Map<String, String>{
         'addDriver' => 'drivers',
         'addVehicle' => 'vehicles',
@@ -77,6 +78,10 @@ public class RI_QuoteSubmissionPayloadGenerator {
         }
         //Carrier Data
         objectPayload.put(CARRIER_KEY, RI_CalloutServicesUtil.buildCarrierNode(quoteRequest));
+        
+        //User info
+        objectPayload.put(PRODUCER_NAME, UserInfo.getName());
+
         //Address Data
         if(!objectPayload.containsKey(ADDRESS_KEY)){
             objectPayload.put(ADDRESS_KEY, RI_CalloutServicesUtil.buildAddressNode(quoteRequest));
