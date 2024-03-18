@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__PL_Carrier_Quote</fullName>
     <active>true</active>
@@ -144,6 +144,10 @@
         </values>
         <values>
             <fullName>Mortgagee Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid in Full</fullName>
             <default>false</default>
         </values>
     </picklistValues>
