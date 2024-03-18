@@ -108,11 +108,11 @@ public with sharing class RI_Utils {
         return null;
     }
 
-    public staic boolean isEpochDateInPast(Long epochValue){
+    public static boolean isEpochDateInPast(Long epochValue){
         return epochValue < epochLongNow();
     }    
 
-    public staic boolean epochLongNow(){
+    public static boolean epochLongNow(){
         return DateTime.now().getTime();
     }    
 
