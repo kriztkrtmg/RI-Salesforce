@@ -112,7 +112,7 @@ public with sharing class RI_Utils {
         return epochValue < epochLongNow();
     }    
 
-    public static boolean epochLongNow(){
+    public static Long epochLongNow(){
         return DateTime.now().getTime();
     }    
 
