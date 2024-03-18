@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
-    <compactLayoutAssignment>VRNA__Written_Remarket_Policies</compactLayoutAssignment>
+    <compactLayoutAssignment>RI_VRNA_Written_Remarket_Policies</compactLayoutAssignment>
     <description>Used for Written Commercial Lines policies</description>
     <label>Written CL</label>
     <picklistValues>
