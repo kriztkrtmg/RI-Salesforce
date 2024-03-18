@@ -36,7 +36,7 @@ pipelines:
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
                       - sfdx force:source:deploy --target-org DEVORG -p "force-app/main" -w 30
-    '{release/*,hotfix/*}':
+        "{release/*,hotfix/*}":
             - step:
                   name: Code Quality - PMD Check
                   deployment: Validation
