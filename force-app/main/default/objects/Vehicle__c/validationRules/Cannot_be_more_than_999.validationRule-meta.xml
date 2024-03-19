@@ -2,7 +2,7 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cannot_be_more_than_999</fullName>
     <active>true</active>
-    <description>Cannot be more than 999</description>
+    <description>one way distance cannot be more than 999”</description>
     <errorConditionFormula>One_Way_Distance__c &gt;= 1000</errorConditionFormula>
     <errorMessage>One way Distance cannot be more than 999</errorMessage>
 </ValidationRule>
