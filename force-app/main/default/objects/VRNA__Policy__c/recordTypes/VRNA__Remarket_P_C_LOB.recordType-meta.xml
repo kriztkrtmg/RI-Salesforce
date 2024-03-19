@@ -2,7 +2,7 @@
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Remarket_P_C_LOB</fullName>
     <active>true</active>
-    <compactLayoutAssignment>VRNA__Written_Remarket_Policies</compactLayoutAssignment>
+    <compactLayoutAssignment>RI_VRNA_Written_Remarket_Policies</compactLayoutAssignment>
     <description>Used for Remarket CL LOB policies</description>
     <label>Remarket CL LOB</label>
     <picklistValues>
@@ -109,6 +109,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Unable to contact insured</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Underwriting guidelines not met</fullName>
             <default>false</default>
         </values>
@@ -144,6 +148,10 @@
         </values>
         <values>
             <fullName>Mortgagee Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid in Full</fullName>
             <default>false</default>
         </values>
     </picklistValues>

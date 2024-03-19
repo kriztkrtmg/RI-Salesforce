@@ -9,7 +9,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		DoNothing.class, // Before Update
 		DoNothing.class, // After Update
 		DoNothing.class, // Before Delete
-		AfterDelete.class, // After Delete
+		DoNothing.class, // After Delete
 		DoNothing.class, // Before Undelete
 		DoNothing.class // After Undelete
 	};
@@ -75,6 +75,9 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 
 			RI_IBLFAM_Sharing_Batch iblfAMSharingRetailBatch = new RI_IBLFAM_Sharing_Batch();
 			Database.executeBatch(iblfAMSharingRetailBatch);
+
+			RI_Partner_AMSharing_Retail partnerAMSharingRetailBatch = new RI_Partner_AMSharing_Retail();
+			Database.executeBatch(partnerAMSharingRetailBatch);
 		}
 		private void processPFBatches() {
 			RI_Account_AgencyMembersSharing_PF_Batch accountAMSharingPFBatch = new RI_Account_AgencyMembersSharing_PF_Batch();
@@ -85,6 +88,9 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 
 			RI_IBLF_AgencyMembersSharing_PF_Batch iblfAMSharingPFBatch = new RI_IBLF_AgencyMembersSharing_PF_Batch();
 			Database.executeBatch(iblfAMSharingPFBatch);
+
+			RI_Partner_AMSharing_Platform partnerAMSharingPFBatch = new RI_Partner_AMSharing_Platform();
+			Database.executeBatch(partnerAMSharingPFBatch);
 		}
 		private void processHiveBatches() {
 			RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
@@ -95,12 +101,18 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 
 			RI_Iblf_AgencySharingHive iblfAMSharingHiveBatch = new RI_Iblf_AgencySharingHive();
 			Database.executeBatch(iblfAMSharingHiveBatch);
+
+			RI_Partner_AgencySharingHive partnerAMSharingHiveBatch = new RI_Partner_AgencySharingHive();
+			Database.executeBatch(partnerAMSharingHiveBatch);
 		}
 	}
-    public with sharing class AfterDelete implements HandleTrigger {
+
+	/*
+	public with sharing class AfterDelete implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			RI_AgencySharingDeleteBatch deleteAgencySharingBatch = new RI_AgencySharingDeleteBatch(history);
-            Database.executeBatch(deleteAgencySharingBatch);
+			Database.executeBatch(deleteAgencySharingBatch);
 		}
-    }
+	}
+	*/
 }

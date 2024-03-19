@@ -4,7 +4,7 @@
     <externalId>false</externalId>
     <label>Payment Type</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -30,6 +30,11 @@
                 <fullName>Manual-Pay</fullName>
                 <default>false</default>
                 <label>Manual-Pay</label>
+            </value>
+            <value>
+                <fullName>Paid in Full</fullName>
+                <default>false</default>
+                <label>Paid in Full</label>
             </value>
         </valueSetDefinition>
     </valueSet>

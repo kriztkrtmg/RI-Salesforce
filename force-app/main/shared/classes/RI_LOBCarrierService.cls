@@ -1,6 +1,7 @@
 public with sharing class RI_LOBCarrierService {
     public static final String LOB_CODE_HOME = 'HOME';
     public static final String LOB_CODE_AUTO = 'AUTO';
+    public static final String LOB_CODE_FLOOD = 'FLOOD';
     public static final String STATE_PARAMS = '?stateOrProvinceCode=';
     public static final String BASE_URL = '/phoenix/api/v2/line-of-business/{0}/carriers';
     public static final String BASE_URL_ALL_CARRIERS = '/phoenix/api/v2/line-of-business/carriers';
@@ -10,7 +11,8 @@ public with sharing class RI_LOBCarrierService {
 
     public static final Set<String> LOB_CODES = new Set<String> {
         LOB_CODE_AUTO,
-        LOB_CODE_HOME
+        LOB_CODE_HOME,
+        LOB_CODE_FLOOD
     };
 
     public static Map<String, RI_LOBCarrier> getLOBCarriersByCarrierCode(String lineOfBusinessCode) {

@@ -4,12 +4,12 @@
  */
 public with sharing class RI_Policy {
 
-    List<VRNA__Policy__c> newList;
-    Map<Id, VRNA__Policy__c> oldMap;
+    List<VRNA__Policy__c> newPolicyList;
+    Map<Id, VRNA__Policy__c> oldPolicyMap;
     
-    public RI_Policy(List<VRNA__Policy__c> newList, Map<Id, VRNA__Policy__c> oldMap){
-        this.newList = newList;
-        this.oldMap = oldMap;
+    public RI_Policy(List<VRNA__Policy__c> newPolicyList, Map<Id, VRNA__Policy__c> oldPolicyMap){
+        this.newPolicyList = newPolicyList;
+        this.oldPolicyMap = oldPolicyMap;
     }
     
     public void execute(){
@@ -28,12 +28,14 @@ public with sharing class RI_Policy {
     private void sharePolicyWithAgencyMembers(){
         
         Map<Id, Id> policyOwnerAndPolicyIdMap = new Map<Id, Id>();
-        Map<Id, Id> retailAgencyMemberAgencyMap = new Map<Id, Id>();
+        Map<Id, Set<Id>> retailAgencyMemberAgencyMap = new Map<Id, Set<Id>>();
         Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
         Map<Id, Id> subProducerToProducerUserMap = new Map<Id, Id>();
+        Map<Id, Id> platformAgencyMemberAgencyMap = new Map<Id, Id>();
+
         List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
         
-        for(VRNA__Policy__c policy : newList){
+        for(VRNA__Policy__c policy : newPolicyList){
             policyOwnerAndPolicyIdMap.put(policy.OwnerId, policy.Id);
         }
         
@@ -50,15 +52,21 @@ public with sharing class RI_Policy {
             for(Agency_Member__c agencyMember : agencyMemberList){
                 if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
                    && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL){
-                       //Assuming that a same user cannot belong to two different Agencies
-                       retailAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                       //Assuming that a same user can belong to two different Agencies
+                       if (retailAgencyMemberAgencyMap.containsKey(agencyMember.User__c)){
+                        retailAgencyMemberAgencyMap.get(agencyMember.User__c).add(agencyMember.Agency__c);
+                       } else {
+                        retailAgencyMemberAgencyMap.put(agencyMember.User__c, new Set<Id>{agencyMember.Agency__c});
+                       }
                 }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
-                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
-                       && agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+                   && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM){
+                       if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
                        //Assuming a sub producer cannot have multiple primary producers
                        subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-                }
+                        }
+                        platformAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
+                    }
                 else if(agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE 
                    && agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE){
                        if( agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
@@ -70,15 +78,19 @@ public with sharing class RI_Policy {
             }
             
             if(retailAgencyMemberAgencyMap.size() > 0){
-                policyShareList.addAll(getRetailPolicyShareList(newList, retailAgencyMemberAgencyMap));
+                policyShareList.addAll(getRetailPolicyShareList(newPolicyList, retailAgencyMemberAgencyMap));
             }
             
             if(hiveAgencyMemberAgencyMap.size() > 0){
-                policyShareList.addAll(getHiveManagerPolicyShareList(newList, hiveAgencyMemberAgencyMap));
+                policyShareList.addAll(getHiveManagerPolicyShareList(newPolicyList, hiveAgencyMemberAgencyMap));
             }
             
             if(subProducerToProducerUserMap.size() > 0){
-                policyShareList.addAll(getProducerSubProducerPolicyShareList(newList, subProducerToProducerUserMap));
+                policyShareList.addAll(getProducerSubProducerPolicyShareList(newPolicyList, subProducerToProducerUserMap));
+            }
+
+            if(platformAgencyMemberAgencyMap.size() > 0){
+                policyShareList.addAll(getPlatformPolicyShareList(newPolicyList, platformAgencyMemberAgencyMap));
             }
             
             if(policyShareList.size() > 0){
@@ -95,7 +107,7 @@ public with sharing class RI_Policy {
     private void sharePolicyRecordWithAccountOwner(){
         
         Set<Id> accountIds = new Set<Id>();
-        for(VRNA__Policy__c policy : newList){
+        for(VRNA__Policy__c policy : newPolicyList){
             accountIds.add(policy.VRNA__Account__c);
         }
         
@@ -107,7 +119,7 @@ public with sharing class RI_Policy {
             
             List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
             
-            for(VRNA__Policy__c policy : newList){
+            for(VRNA__Policy__c policy : newPolicyList){
                 Account account = accountMap.get(policy.VRNA__Account__c);
                 if(account != null && account.OwnerId != policy.OwnerId){
                     policyShareList.add(new VRNA__Policy__Share(
@@ -129,36 +141,44 @@ public with sharing class RI_Policy {
      * Method to return Policy Share Object
      * for Retail Agency
      */
-    private List<VRNA__Policy__Share> getRetailPolicyShareList(List<VRNA__Policy__c> policyList, Map<Id, Id> retailAgencyMemberAgencyMap){
+    private List<VRNA__Policy__Share> getRetailPolicyShareList(List<VRNA__Policy__c> policyList, Map<Id, Set<Id>> retailAgencyMemberAgencyMap){
         List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
-        
+        Set<Id> allAgenciesSet = new Set<Id>();
+
+        for (Set<Id> agency: retailAgencyMemberAgencyMap.values()) {
+            allAgenciesSet.addAll(agency);
+        }
+
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
             SELECT Id, (
                 SELECT Id, User__c, Agency_Member_Role__c FROM Agency_Members__r
             )
             FROM Agency__c
-            WHERE Id IN : retailAgencyMemberAgencyMap.values()
+            WHERE Id IN : allAgenciesSet
         ]);
         
         for(VRNA__Policy__c policy : policyList){
             Id policyId = policy.Id;
-            Id agencyId = retailAgencyMemberAgencyMap.get(policy.OwnerId);
+            Set<Id> agencyIds = retailAgencyMemberAgencyMap.get(policy.OwnerId);
             
-            if(agencyMap.containsKey(agencyId)){
-                List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
-                for(Agency_Member__c agencyMember : siblingAgencyMembers){
-                    if(policy.OwnerId != agencyMember.User__c){
-						if(agencyMember.Agency_Member_Role__c != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
-							policyShareList.add(new VRNA__Policy__Share(
-								ParentId = policy.Id,
-								AccessLevel = 'Edit',
-								RowCause = 'Manual',
-								UserOrGroupId = agencyMember.User__c
-							));
-						}                     
+            for (Id agencyId : agencyIds){
+                if(agencyMap.containsKey(agencyId)){
+                    List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
+                    for(Agency_Member__c agencyMember : siblingAgencyMembers){
+                        if(policy.OwnerId != agencyMember.User__c){
+                            if(agencyMember.Agency_Member_Role__c != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER){
+                                policyShareList.add(new VRNA__Policy__Share(
+                                    ParentId = policy.Id,
+                                    AccessLevel = 'Edit',
+                                    RowCause = 'Manual',
+                                    UserOrGroupId = agencyMember.User__c
+                                ));
+                            }                     
+                        }
                     }
                 }
             }
+            
         }
         return policyShareList;
     }
@@ -206,6 +226,42 @@ public with sharing class RI_Policy {
             if(agencyMap.containsKey(agencyId)){
                 List<Agency_Member__c> hiverManagers = agencyMap.get(agencyId).Agency_Members__r;
                 for(Agency_Member__c agencyMember : hiverManagers){
+                    if(policy.OwnerId != agencyMember.User__c){
+                        policyShareList.add(new VRNA__Policy__Share(
+                            ParentId = policy.Id,
+                            AccessLevel = 'Edit',
+                            RowCause = 'Manual',
+                            UserOrGroupId = agencyMember.User__c
+                        ));
+                    }
+                }
+            }
+        }
+        return policyShareList;
+    }
+
+    /**
+     * Method to return Account Share Object
+     * for Platform Agency
+     */
+    private List<VRNA__Policy__Share> getPlatformPolicyShareList(List<VRNA__Policy__c> policyList, Map<Id, Id> platformAgencyMemberAgencyMap){
+        List<VRNA__Policy__Share> policyShareList = new List<VRNA__Policy__Share>();
+        
+        Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
+            SELECT Id, (
+                SELECT Id, User__c FROM Agency_Members__r where Agency_Member_Role__c IN : RI_Agency_Member.MANAGER_ROLES
+            )
+            FROM Agency__c
+            WHERE Id IN : platformAgencyMemberAgencyMap.values()
+        ]);
+        
+        for(VRNA__Policy__c policy : policyList){
+            Id policyId = policy.Id;
+            Id agencyId = platformAgencyMemberAgencyMap.get(policy.OwnerId);
+            
+            if(agencyMap.containsKey(agencyId)){
+                List<Agency_Member__c> platformManagers = agencyMap.get(agencyId).Agency_Members__r;
+                for(Agency_Member__c agencyMember : platformManagers){
                     if(policy.OwnerId != agencyMember.User__c){
                         policyShareList.add(new VRNA__Policy__Share(
                             ParentId = policy.Id,
