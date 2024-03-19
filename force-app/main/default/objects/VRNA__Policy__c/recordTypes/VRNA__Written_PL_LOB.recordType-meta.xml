@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_PL_LOB</fullName>
     <active>true</active>
@@ -114,6 +114,10 @@
         </values>
         <values>
             <fullName>Poor customer service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unable to contact insured</fullName>
             <default>false</default>
         </values>
         <values>

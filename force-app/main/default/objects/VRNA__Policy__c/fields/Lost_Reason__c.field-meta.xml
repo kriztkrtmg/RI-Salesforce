@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lost_Reason__c</fullName>
-    <description
-	>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
+    <description>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
     <externalId>false</externalId>
     <label>Lost Reason</label>
     <required>false</required>
@@ -92,6 +91,11 @@
                 <fullName>Poor customer service</fullName>
                 <default>false</default>
                 <label>Poor customer service</label>
+            </value>
+            <value>
+                <fullName>Unable to contact insured</fullName>
+                <default>false</default>
+                <label>Unable to contact insured</label>
             </value>
             <value>
                 <fullName>Underwriting guidelines not met</fullName>
