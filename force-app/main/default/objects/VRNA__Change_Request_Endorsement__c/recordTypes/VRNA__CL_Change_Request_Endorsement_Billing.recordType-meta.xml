@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__CL_Change_Request_Endorsement_Billing</fullName>
+    <active>true</active>
+    <compactLayoutAssignment>VRNA__Veruna_Policy_Change</compactLayoutAssignment>
+    <label>CL Change Request &amp; Endorsement Billing</label>
+    <picklistValues>
+        <picklist>Cancellation_Type__c</picklist>
+        <values>
+            <fullName>Agent Errors</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent No Longer Represents the Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent not providing docs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent%2FCompany Termination %28Non-Renewal Only%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agents applying discounts the insureds don%27t qualify for</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Builders Risk - Construction Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business %2F Contents Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contents Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Couldn%27t afford %28going without insurance%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Duplicate NFIP Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Establish Common Expiration Date with Other Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Failed Inspection</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Improper UW</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured passed away</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Runs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Misrating</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Modifications not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgage Paid Off</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Insurable Interest</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - FEMA Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - Removed from SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required by Mortgagee - Physical Map Revision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No longer needed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Taken</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>One Shot %2F Special Event</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Out of Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Received</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Photo proofs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Written to Wrong Facility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Previous claims history not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Price</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proof of Garaging address</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Risk Not Eligible for Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed app not shared</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Renegade %2F Service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Due to Credit Card Error</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Prior to Effective Date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Work Completed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Cancellation_Method__c</picklist>
+        <values>
+            <fullName>F - Flat</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>N - None</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>P - Pro Rata</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>S - Short</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Cancellation_Reason__c</picklist>
+        <values>
+            <fullName>AOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Broker of Record Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Payment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Reasons</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Insured_Paid_by__c</picklist>
+        <values>
+            <fullName>Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Finance Company</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Paid_To_Party__c</picklist>
+        <values>
+            <fullName>Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Billing Company</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Finance Company</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Policy_Types_Affected__c</picklist>
+        <values>
+            <fullName>Auto</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Owners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>General Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inland Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Motor Carriers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Property</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Truckers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Umbrella</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Workers Comp</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Status__c</picklist>
+        <values>
+            <fullName>Completed by System</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Finished</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Started</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Type__c</picklist>
+        <values>
+            <fullName>Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Change Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Endorsement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reinstatement</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
