@@ -109,6 +109,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Unable to contact insured</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Underwriting guidelines not met</fullName>
             <default>false</default>
         </values>
