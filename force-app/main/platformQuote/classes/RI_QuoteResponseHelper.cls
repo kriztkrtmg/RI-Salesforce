@@ -17,8 +17,10 @@ public without sharing class RI_QuoteResponseHelper {
             if (!result.isEmpty()) {
                 recordCountForTransactionIds = (Integer) result[0].get('expr0');
             }
+            
+            boolean recordDoesnotExistForTransactionIds = recordCountForTransactionIds != quoteResultFlattenedResponses.size();
 
-            if (recordCountForTransactionIds != quoteResultFlattenedResponses.size()) {
+            if (recordDoesnotExistForTransactionIds) {
                 List<Quote_Response__c> quoteResponsesToStore = new List<Quote_Response__c>();
 
                 for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultFromRNQ : quoteResultFlattenedResponses) {

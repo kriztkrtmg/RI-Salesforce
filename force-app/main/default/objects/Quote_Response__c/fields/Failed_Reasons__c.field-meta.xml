@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Failed_Reasons__c</fullName>
-    <description>contains failed reasons</description>
+    <description>Failure reasons for the specific carrier. To Know the associated carrier see Carrier_Name__c and CarrierCode__c</description>
     <externalId>false</externalId>
     <label>Failed Reasons</label>
     <length>225</length>
