@@ -38,6 +38,11 @@
                 <label>AOR</label>
             </value>
             <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
                 <fullName>Agent Errors</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -198,12 +203,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>One Shot / Special Event</label>
-            </value>
-            <value>
-                <fullName>Other</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Other</label>
             </value>
             <value>
                 <fullName>Out of Business</fullName>
