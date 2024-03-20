@@ -997,9 +997,9 @@
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.At_Risk__c</field>
+        <field>VRNA__Policy__c.Bookroll_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1013,7 +1013,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-<editable>true</editable>
+        <editable>true</editable>
         <field>VRNA__Policy__c.VRNA__Prior_Expired_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1077,7 +1077,7 @@
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <hasActivationRequired>false</hasActivationRequired>
+    <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Service User Permission Set</label>
     <objectPermissions>
         <allowCreate>true</allowCreate>
