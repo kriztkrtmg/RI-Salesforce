@@ -2,6 +2,7 @@ public with sharing class RI_HomeDetailsService {
     static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
     public static final String HOME_DETAILS_ENDPOINT =  '/lookup/api/v1/HOME';
     public static RI_HomeDetailsInfo makeHomeDetailsLookupRequest(RI_HomeDetailsRequest detailsRequest) {
+        try{
         RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + HOME_DETAILS_ENDPOINT);
         params.setPayload(JSON.serialize(detailsRequest));
@@ -20,6 +21,11 @@ public with sharing class RI_HomeDetailsService {
         );
 
         return responseWrapper;
+        }catch(Exception e){
+            System.debug('Exception Occured While making REST call to ' + HOME_DETAILS_ENDPOINT + ' returning empty object as default');
+            System.debug('Exception message is ' + e.getMessage());
+            return new RI_HomeDetailsInfo();
+        }
     }
 
     static String getToken(){
