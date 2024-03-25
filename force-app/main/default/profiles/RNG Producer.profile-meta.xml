@@ -24,6 +24,10 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Account_AgencyMembersSharing_PF_Batch</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_Account_AgencySharingHive</apexClass>
         <enabled>false</enabled>
     </classAccesses>
@@ -32,11 +36,23 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_AddAccountAssetController_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AgencyMemberTriggerHandler</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
         <apexClass>RI_AgencyMembersSharing_PF_Batch_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_AgencySharingDeleteBatch</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_AgencySharingDeleteBatch_TEST</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -68,6 +84,10 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_IBLFAM_Sharing_Batch</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_IBLF_AgencyMembersSharing_PF_Batch</apexClass>
         <enabled>false</enabled>
     </classAccesses>
@@ -88,7 +108,47 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_LineOfBusinessType</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AMSharing_Platform</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AMSharing_Platform_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AMSharing_Retail</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AMSharing_Retail_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AgencySharingHive</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_AgencySharingHive_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Partner_Share_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_Policy</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyAM_Sharing_Batch</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -125,6 +185,26 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_Policy_Check_Duplicate_Renewal_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Policy_Share_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Policy_UpdateAccountManager</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Policy_UpdateAccountManager_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Policy_UpdateCSR</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Policy_UpdateCSR_TEST</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -168,6 +248,14 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuestionCategoryType</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuestionWrapperHelper</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuoteDwell</apexClass>
         <enabled>false</enabled>
     </classAccesses>
@@ -176,7 +264,47 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuoteSubmissionCalloutService</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuoteSubmissionPayloadGenerator</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuoteSubmissionPayloadGenerator_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuotingController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingController_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingHelper</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingHelper_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingPicklistController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingPicklistController_TEST</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingQuestionHelper</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingQuestionHelper_TEST</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -240,7 +368,7 @@
         <enabled>false</enabled>
     </classAccesses>
     <custom>true</custom>
-    <description>Cloned from the Veruna Lite user, this is a profile used to assign to different types of Producers at Renegade.</description>
+    <description>This is a profile used to assign to different types of Producers at Renegade.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
@@ -2543,6 +2671,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Quote_Field_Definition__mdt.Quote_Type__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Quote_Request__c.Line_of_Business_Type__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -2912,6 +3045,11 @@
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Change_Request_Endorsement__c.Cancellation_Type__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Change_Request_Endorsement__c.VRNA__Cancellation_Reason__c</field>
         <readable>true</readable>
@@ -2933,6 +3071,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.At_Risk__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Bookroll_Policy__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.CCV_Policy__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -2944,6 +3092,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Commission_Status__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Customer_Service_Representative__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3015,6 +3168,11 @@
         <editable>false</editable>
         <field>VRNA__Policy__c.Legacy_Policy_ID__c</field>
         <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Lost_Reason__c</field>
+        <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
@@ -4380,6 +4538,15 @@
         <layout>Outreach__c-Outreach Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Property__c-Property Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Question_Display_Screen__mdt-Question Display Screen Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Quote_Field_Definition__mdt-Quote Field Definition Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Task-Compliance Audit Task Commercial Layout</layout>
         <recordType>Task.Compliance_Audit_Commercial</recordType>
     </layoutAssignments>
@@ -4413,6 +4580,14 @@
         <layout>VRNA__Change_Request_Endorsement__c-RI - Change Request %26 Endorsement Billing Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>VRNA__Change_Request_Endorsement__c-RI - Change Request %26 Endorsement Billing Layout</layout>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__CL_Change_Request_Endorsement_Billing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Change_Request_Endorsement__c-RI - PL Change Request %26 Endorsement Billing Layout</layout>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__PL_Change_Request_Endorsement_Billing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>VRNA__Policy__c-RI-VRNA Prospective CL Policy</layout>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
     </layoutAssignments>
@@ -4437,6 +4612,33 @@
         <recordType>VRNA__Policy__c.VRNA__Written_PL</recordType>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective Benefits</layout>
+        <recordType>VRNA__Policy__c.VRNA__Prospective_Basic_Benefits</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL LOB</layout>
+        <recordType>VRNA__Policy__c.VRNA__Prospective_P_C_LOB</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
+        <recordType>VRNA__Policy__c.VRNA__Benefits_Carrier_Quote</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
+        <recordType>VRNA__Policy__c.VRNA__CL_Carrier_Quote</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
+        <recordType>VRNA__Policy__c.VRNA__PL_Carrier_Quote</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
+        <recordType>VRNA__Policy__c.VRNA__Prospective</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>VRNA__Policy__c-VRNA__VRNA Remarket Benefits</layout>
         <recordType>VRNA__Policy__c.VRNA__Remarket_Basic_Benefits</recordType>
     </layoutAssignments>
@@ -4453,8 +4655,16 @@
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Written Benefits</layout>
+        <recordType>VRNA__Policy__c.VRNA__Written_Benefits</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>VRNA__Policy__c-VRNA__VRNA Written CL LOB - Producer</layout>
         <recordType>VRNA__Policy__c.VRNA__Written_CL_PL_LOB</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>VRNA__Policy__c-VRNA__VRNA Written PL LOB - Producer</layout>
+        <recordType>VRNA__Policy__c.VRNA__Written_PL_LOB</recordType>
     </layoutAssignments>
     <objectPermissions>
         <allowCreate>true</allowCreate>
@@ -4467,11 +4677,74 @@
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Compliance_Audit__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Driver__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
+        <object>HelpMe__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Inbound_Lead_Form__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Partner__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Property__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
         <object>VRNA__Policy__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Vehicle__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <recordTypeVisibilities>
@@ -4486,7 +4759,6 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>true</default>
-        <personAccountDefault>true</personAccountDefault>
         <recordType>Account.VRNA__Business_Account_Suspect_Prospect</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -4547,7 +4819,6 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>true</default>
-        <personAccountDefault>true</personAccountDefault>
         <recordType>Task.Default</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -4569,6 +4840,16 @@
     <recordTypeVisibilities>
         <default>false</default>
         <recordType>Task.Welcome_Insured_Task</recordType>
+        <visible>false</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__CL_Change_Request_Endorsement_Billing</recordType>
+        <visible>false</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>VRNA__Change_Request_Endorsement__c.VRNA__PL_Change_Request_Endorsement_Billing</recordType>
         <visible>false</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
@@ -4603,7 +4884,6 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>true</default>
-        <personAccountDefault>true</personAccountDefault>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
