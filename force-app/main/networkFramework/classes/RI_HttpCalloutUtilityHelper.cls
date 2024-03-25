@@ -91,10 +91,10 @@ public with sharing class RI_HttpCalloutUtilityHelper {
 		) {
 			setBody(request, params.payload);
 		}
-		if (setting != null) {
+		/*if (setting != null) {
 			//Needs to run AFTER setEndpoint has run
-			//RI_HttpAuthenticationHelper.setAuthentication(request, setting, params );
-		}
+			RI_HttpAuthenticationHelper.setAuthentication(request, setting, params );
+		}*/
 		request.setTimeout(120000);
 		Logger.debug(request.toString());
 		return request;
