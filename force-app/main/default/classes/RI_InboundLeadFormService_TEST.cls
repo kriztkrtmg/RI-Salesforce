@@ -17,7 +17,7 @@ private class RI_InboundLeadFormService_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(INBOUND_LEAD_FORM_POST_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(INBOUND_LEAD_FORM_POST_RESPONSE)
 		);
 		mock.addResponse(httpResponse);
 
@@ -48,7 +48,7 @@ private class RI_InboundLeadFormService_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(INBOUND_LEAD_FORM_PUT_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(INBOUND_LEAD_FORM_PUT_RESPONSE)
 		);
 		mock.addResponse(httpResponse);
 
