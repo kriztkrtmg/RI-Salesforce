@@ -4635,10 +4635,6 @@
         <recordType>VRNA__Policy__c.VRNA__PL_Carrier_Quote</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL Policy</layout>
-        <recordType>VRNA__Policy__c.VRNA__Prospective_P_C</recordType>
-    </layoutAssignments>
-    <layoutAssignments>
         <layout>VRNA__Policy__c-VRNA__VRNA Remarket Benefits</layout>
         <recordType>VRNA__Policy__c.VRNA__Remarket_Basic_Benefits</recordType>
     </layoutAssignments>
