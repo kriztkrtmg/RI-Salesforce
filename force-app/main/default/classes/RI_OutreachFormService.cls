@@ -13,8 +13,7 @@ public with sharing class RI_OutreachFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
