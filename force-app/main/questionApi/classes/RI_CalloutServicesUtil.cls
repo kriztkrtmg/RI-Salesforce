@@ -59,6 +59,8 @@ public with sharing class RI_CalloutServicesUtil {
     public static Long determineEffectiveDate(Quote_Request__c quoteRequest){
         Long actualEffectiveDate = RI_Utils.convertDateStringToEpochLong(String.valueOf(quoteRequest.Policy__r.VRNA__Effective_Date__c));
         if(RI_Utils.isEpochDateInPast(actualEffectiveDate)){
+            System.debug('Updating the effective date in Policy to now as it is in past');
+            RI_QuotingController.savePolicyEffectiveDate(quoteRequest.Policy__c, DateTime.now());
             System.debug('Effective Date is in Past Defaulting to Now for transactionId '+ quoteRequest.Id);
             return RI_Utils.epochLongNow(); 
         }
