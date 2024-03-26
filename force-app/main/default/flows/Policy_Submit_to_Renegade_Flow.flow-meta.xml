@@ -138,7 +138,7 @@
         <name>Assign_Compliance_record_type_id</name>
         <label>Assign Compliance record type id</label>
         <locationX>292</locationX>
-        <locationY>2567</locationY>
+        <locationY>2759</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_Id</assignToReference>
             <operator>Assign</operator>
@@ -154,7 +154,7 @@
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
         <locationX>50</locationX>
-        <locationY>2051</locationY>
+        <locationY>2243</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -170,7 +170,7 @@
         <name>Assign_compliance_task_record_type_Commercial</name>
         <label>Assign compliance task record type Commercial</label>
         <locationX>842</locationX>
-        <locationY>2051</locationY>
+        <locationY>2243</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -186,7 +186,7 @@
         <name>Assign_compliance_task_record_type_Home</name>
         <label>Assign compliance task record type Home</label>
         <locationX>578</locationX>
-        <locationY>2051</locationY>
+        <locationY>2243</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -202,7 +202,7 @@
         <name>Assign_compliance_task_record_type_Trucking</name>
         <label>Assign compliance task record type Trucking</label>
         <locationX>314</locationX>
-        <locationY>2051</locationY>
+        <locationY>2243</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -234,7 +234,7 @@
         <name>Check_compliance_task_developer_name</name>
         <label>Check compliance task developer name</label>
         <locationX>578</locationX>
-        <locationY>2243</locationY>
+        <locationY>2435</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -259,7 +259,7 @@
         <name>Check_if_record_type_present</name>
         <label>Check if record type present</label>
         <locationX>424</locationX>
-        <locationY>2459</locationY>
+        <locationY>2651</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -284,7 +284,7 @@
         <name>Check_policy_type</name>
         <label>Check policy type</label>
         <locationX>578</locationX>
-        <locationY>1943</locationY>
+        <locationY>2135</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -421,7 +421,7 @@
                 <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -577,7 +577,7 @@
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>974</locationX>
-        <locationY>1835</locationY>
+        <locationY>2027</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -664,6 +664,32 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <description>Check if the policy has House checked</description>
+        <name>Is_the_policy_In_House</name>
+        <label>Is the policy In-House?</label>
+        <locationX>974</locationX>
+        <locationY>1727</locationY>
+        <defaultConnector>
+            <targetReference>Find_Compliance_Team_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Yes</defaultConnectorLabel>
+        <rules>
+            <name>No</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Find_Compliance_Team_Queue</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
     <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
     <formulas>
@@ -724,7 +750,7 @@
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
         <locationX>1557</locationX>
-        <locationY>3551</locationY>
+        <locationY>3743</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
@@ -803,7 +829,7 @@
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
         <locationX>578</locationX>
-        <locationY>3017</locationY>
+        <locationY>3209</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -870,7 +896,7 @@
         <name>Compliance_Audit_Task_with_record_type</name>
         <label>Compliance Audit Task with record type</label>
         <locationX>292</locationX>
-        <locationY>2675</locationY>
+        <locationY>2867</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
@@ -945,7 +971,7 @@
         <locationX>974</locationX>
         <locationY>1619</locationY>
         <connector>
-            <targetReference>Find_Compliance_Team_Queue</targetReference>
+            <targetReference>Is_the_policy_In_House</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -1015,7 +1041,7 @@
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>974</locationX>
-        <locationY>1727</locationY>
+        <locationY>1919</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
@@ -1067,7 +1093,7 @@
         <name>Get_Compliance_Audit_Record_Type</name>
         <label>Get Compliance Audit Record Type</label>
         <locationX>424</locationX>
-        <locationY>2351</locationY>
+        <locationY>2543</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_record_type_present</targetReference>
@@ -1222,7 +1248,7 @@
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
         <locationX>1557</locationX>
-        <locationY>3443</locationY>
+        <locationY>3635</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>AM_Welcome_Email_Call_Task</targetReference>

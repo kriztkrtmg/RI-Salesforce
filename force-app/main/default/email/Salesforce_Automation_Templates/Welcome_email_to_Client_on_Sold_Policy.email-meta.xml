@@ -7,7 +7,7 @@
     <name>Welcome email to Client on Sold Policy</name>
     <packageVersions>
         <majorNumber>1</majorNumber>
-        <minorNumber>774</minorNumber>
+        <minorNumber>804</minorNumber>
         <namespace>VRNA</namespace>
     </packageVersions>
     <style>none</style>
