@@ -106,11 +106,11 @@ public with sharing class RI_Utils {
             return dateTimeValue.format('dd/MM/yyyy');
         }
         return null;
+    }  
+    
+    public static boolean isDatePast(Date inputDate){
+        return inputDate != null && inputDate < Date.today();
     }
-
-    public static boolean isEpochDateInPast(Long epochValue){
-        return epochValue < epochLongNow();
-    }    
 
     public static Long epochLongNow(){
         return DateTime.now().getTime();
