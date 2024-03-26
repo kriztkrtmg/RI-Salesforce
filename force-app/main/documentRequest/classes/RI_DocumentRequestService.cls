@@ -1,7 +1,6 @@
 public with sharing class RI_DocumentRequestService {
 	public static final String DOCUMENT_REQUEST_ENDPOINT = '/precis/impl/api/v1/outboundleads/documents';
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-	public static final String RENEGADE_AUTH_API = 'callout:Renegade_Auth';
 
 	public static ResponseWrapper makeDocumentRequestCallout(RI_DocumentRequestPayload requestWrapper) {
 		RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();

@@ -1,7 +1,6 @@
 public with sharing class RI_InboundLeadFormService {
 	public static final String INBOUND_LEADS_ENDPOINT = '/precis/impl/api/v1/inboundleads';
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-	public static final String RENEGADE_AUTH_API = 'callout:Renegade_Auth';
 	public static RI_InboundLeadFormPostResponse makeInboundLeadFormPostCallout(
 		RI_InboundLeadFormPostRequest requestWrapper
 	) {
