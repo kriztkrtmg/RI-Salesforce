@@ -80,4 +80,19 @@ public with sharing class RI_PolicyHelper {
 		}
 		return originalExpirationDate.addMonths(totalMonths);
 	}
+    
+    public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId){
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];
+        Date effectiveDate = policy.VRNA__Effective_Date__c;        
+        if(RI_Utils.isDatePast(effectiveDate)){
+           policy.VRNA__Effective_Date__c = Date.today();
+		   try{
+			update policy;
+			} catch( Exception e ) {
+            Logger.error(e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException(e.getMessage());
+        }
+        }
+    }
 }

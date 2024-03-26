@@ -333,6 +333,8 @@ public without sharing class RI_QuotingController {
 
         String transactionId = RI_QuoteSubmissionCalloutService.submitQuote(quoteRequest);
         RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, submissionPayload, transactionId, null, 'Quote Submitted');
+        //checking and updating effective date here to resolve error - "You have uncommitted work pending. Please commit or rollback before calling out"
+        RI_PolicyHelper.checkIfEffectiveDateIsPastThenUpdateToNow(quoteRequest.Policy__c);
         return transactionId;
     }
 
