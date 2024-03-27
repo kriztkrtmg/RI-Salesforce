@@ -50,9 +50,10 @@ public with sharing class RI_CalloutServicesUtil {
     public static Map<String, Object> buildStatusTransactionNode(Quote_Request__c quoteRequest){
         Map<String, Object> statusOfTransaction = new Map<String, Object>();
         statusOfTransaction.put('transactionId', quoteRequest.Id);
-        statusOfTransaction.put('effectiveDate', RI_Utils.convertDateStringToEpochLong(String.valueOf(quoteRequest.Policy__r.VRNA__Effective_Date__c)));
+        statusOfTransaction.put('effectiveDate', RI_PolicyHelper.determineEffectiveDate(quoteRequest));
         statusOfTransaction.put('businessPurposeTypeCode', 'NBQ');
         statusOfTransaction.put('lineOfBusiness', quoteRequest.Line_of_Business_Type__c);
         return statusOfTransaction;
     }
+   
 }
