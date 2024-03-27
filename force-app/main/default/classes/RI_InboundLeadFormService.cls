@@ -1,7 +1,6 @@
 public with sharing class RI_InboundLeadFormService {
 	public static final String INBOUND_LEADS_ENDPOINT = '/precis/impl/api/v1/inboundleads';
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-	public static final String RENEGADE_AUTH_API = 'callout:Renegade_Auth';
 	public static RI_InboundLeadFormPostResponse makeInboundLeadFormPostCallout(
 		RI_InboundLeadFormPostRequest requestWrapper
 	) {
@@ -13,8 +12,7 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -41,8 +39,7 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);

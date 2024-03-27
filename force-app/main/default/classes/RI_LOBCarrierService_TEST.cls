@@ -9,7 +9,7 @@ private class RI_LOBCarrierService_TEST {
 		carrierResponse.setStatusCode(200);
 		carrierResponse.setBody(CARRIER_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(CARRIER_RESPONSE)
 		);
 		mock.addResponse(carrierResponse);
 
@@ -29,7 +29,7 @@ private class RI_LOBCarrierService_TEST {
 		carrierResponse.setStatusCode(200);
 		carrierResponse.setBody(CARRIER_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(CARRIER_RESPONSE)
 		);
 		mock.addResponse(carrierResponse);
 
@@ -49,7 +49,7 @@ private class RI_LOBCarrierService_TEST {
 		carrierResponse.setStatusCode(200);
 		carrierResponse.setBody(CARRIER_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(CARRIER_RESPONSE)
 		);
 		mock.addResponse(carrierResponse);
 		Map<String, RI_LOBCarrier> lobCarriersByCarrierCodes = new Map<String, RI_LOBCarrier>();

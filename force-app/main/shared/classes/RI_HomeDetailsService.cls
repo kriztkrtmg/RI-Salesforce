@@ -9,8 +9,7 @@ public with sharing class RI_HomeDetailsService {
 			new Map<String, Object>{
 				'Content-Type' => 'application/json',
 				'Accept' => 'application/json',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);

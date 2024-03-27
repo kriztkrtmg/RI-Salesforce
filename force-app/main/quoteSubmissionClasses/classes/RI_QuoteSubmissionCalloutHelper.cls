@@ -17,9 +17,7 @@ public class RI_QuoteSubmissionCalloutHelper {
 		RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
 		wrapper.setUrlOrNamedCredential(submissionEndpoint);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(
-			new Map<String, Object>{ 'Authorization' => getToken(), 'Content-Type' => 'application/json' }
-		);
+		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
 		wrapper.payload = payload;
 		return (String) RI_HttpCalloutUtility.doPost(wrapper);
 	}
@@ -30,9 +28,7 @@ public class RI_QuoteSubmissionCalloutHelper {
 		RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
 		wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(
-			new Map<String, Object>{ 'Authorization' => getToken(), 'Content-Type' => 'application/json' }
-		);
+		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
 		return (String) RI_HttpCalloutUtility.doGet(wrapper);
 	}
 
@@ -42,9 +38,7 @@ public class RI_QuoteSubmissionCalloutHelper {
 		RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
 		wrapper.setUrlOrNamedCredential(quoteResultEndpoint);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(
-			new Map<String, Object>{ 'Authorization' => getToken(), 'Content-Type' => 'application/json' }
-		);
+		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
 		return (String) RI_HttpCalloutUtility.doGet(wrapper);
 	}
 

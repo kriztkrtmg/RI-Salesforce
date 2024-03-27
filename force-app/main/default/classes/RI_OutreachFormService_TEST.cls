@@ -60,7 +60,7 @@ public class RI_OutreachFormService_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(OUTREACH_POST_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
 		);
 		mock.addResponse(httpResponse);
 
@@ -126,7 +126,7 @@ public class RI_OutreachFormService_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(OUTREACH_POST_RESPONSE);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
 		);
 		mock.addResponse(httpResponse);
 

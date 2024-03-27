@@ -4,7 +4,11 @@ import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
 import getChoicesForDependentQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
 import getFollowUpQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getFollowUpQuestion";
+
 const ERROR_TITLE = "An error has occurred.";
+const INVALID_VIN_TITLE = "Invalid VIN entered.";
+const INVALID_VIN_MESSAGE = "Invalid VIN entered. Please check input and try again.";
+
 export default class QuoteFollowupQuestion extends LightningElement {
     @api quoteRequestId;
     @api prefillQuestions;
