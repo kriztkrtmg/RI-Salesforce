@@ -14,10 +14,23 @@ public with sharing class RI_HomeDetailsService {
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
 
-		String response = (String) RI_HttpCalloutUtility.doPost(params);
-		RI_HomeDetailsInfo responseWrapper = (RI_HomeDetailsInfo) JSON.deserialize(response, RI_HomeDetailsInfo.class);
+		try {
+			String response = (String) RI_HttpCalloutUtility.doPost(params);
+			RI_HomeDetailsInfo responseWrapper = (RI_HomeDetailsInfo) JSON.deserialize(
+				response,
+				RI_HomeDetailsInfo.class
+			);
 
-		return responseWrapper;
+			return responseWrapper;
+		} catch (Exception e) {
+			System.debug(
+				'Exception Occured While making REST call to ' +
+					HOME_DETAILS_ENDPOINT +
+					' returning empty object as default'
+			);
+			System.debug('Exception message is ' + e.getMessage());
+			return new RI_HomeDetailsInfo();
+		}
 	}
 
 	static String getToken() {

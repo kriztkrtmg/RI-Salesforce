@@ -3,7 +3,10 @@ public with sharing class RI_HomeDetailsInfo {
     public String parsedAddress;
     public RatingInfo ratingInfo;
 
-    public RI_HomeDetailsInfo() {}
+    public RI_HomeDetailsInfo() {
+        this.parsedAddress = '';
+        this.ratingInfo = new RatingInfo();
+    }
     public class RatingInfo {
         public Boolean propertyInsCancelledLapsed;
         public String structure,
@@ -36,6 +39,10 @@ public with sharing class RI_HomeDetailsInfo {
         public String plumbingUpdate;
         public Long purchaseDate;
         public Boolean woodBurningStove;
+
+        public RatingInfo(){
+            
+        }
     }
 
     public class ReplacementCost {
