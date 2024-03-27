@@ -108,7 +108,7 @@ public with sharing class RI_Utils {
         return null;
     }  
     
-    public static boolean isDatePast(Date inputDate){
+    public static boolean isPastDate(Date inputDate){
         return inputDate != null && inputDate < Date.today();
     }
 

@@ -80,6 +80,15 @@ public with sharing class RI_PolicyHelper {
 		}
 		return originalExpirationDate.addMonths(totalMonths);
 	}
+
+	public static Long determineEffectiveDate(Quote_Request__c quoteRequest){
+        Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
+        if(RI_Utils.isDatePast(effectiveDate)){
+           System.debug('Effective Date is in Past Defaulting to Now for transactionId '+ quoteRequest.Id);
+           return RI_Utils.epochLongNow();
+        }
+        return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
+    }
     
     public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId){
         VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];

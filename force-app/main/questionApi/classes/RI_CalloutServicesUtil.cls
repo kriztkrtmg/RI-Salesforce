@@ -50,19 +50,10 @@ public with sharing class RI_CalloutServicesUtil {
     public static Map<String, Object> buildStatusTransactionNode(Quote_Request__c quoteRequest){
         Map<String, Object> statusOfTransaction = new Map<String, Object>();
         statusOfTransaction.put('transactionId', quoteRequest.Id);
-        statusOfTransaction.put('effectiveDate', determineEffectiveDate(quoteRequest));
+        statusOfTransaction.put('effectiveDate', RI_PolicyHelper.determineEffectiveDate(quoteRequest));
         statusOfTransaction.put('businessPurposeTypeCode', 'NBQ');
         statusOfTransaction.put('lineOfBusiness', quoteRequest.Line_of_Business_Type__c);
         return statusOfTransaction;
-    }
-
-    public static Long determineEffectiveDate(Quote_Request__c quoteRequest){
-        Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
-        if(RI_Utils.isDatePast(effectiveDate)){
-           System.debug('Effective Date is in Past Defaulting to Now for transactionId '+ quoteRequest.Id);
-           return RI_Utils.epochLongNow();
-        }
-        return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
     }
    
 }
