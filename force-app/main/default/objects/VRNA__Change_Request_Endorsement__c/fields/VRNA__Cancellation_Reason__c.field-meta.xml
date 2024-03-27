@@ -38,12 +38,6 @@
                 <label>AOR</label>
             </value>
             <value>
-                <fullName>Agent not providing docs</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Agent not providing docs</label>
-            </value>
-            <value>
                 <fullName>Agent Errors</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
