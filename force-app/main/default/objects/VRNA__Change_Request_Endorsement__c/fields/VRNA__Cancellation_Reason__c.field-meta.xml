@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Cancellation_Reason__c</fullName>
     <deprecated>false</deprecated>
@@ -36,6 +36,12 @@
                 <fullName>AOR</fullName>
                 <default>false</default>
                 <label>AOR</label>
+            </value>
+            <value>
+                <fullName>Agent not providing docs</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Agent not providing docs</label>
             </value>
             <value>
                 <fullName>Agent Errors</fullName>
@@ -198,12 +204,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>One Shot / Special Event</label>
-            </value>
-            <value>
-                <fullName>Other</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Other</label>
             </value>
             <value>
                 <fullName>Out of Business</fullName>
