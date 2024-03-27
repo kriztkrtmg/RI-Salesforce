@@ -83,7 +83,7 @@ public with sharing class RI_PolicyHelper {
 
 	public static Long determineEffectiveDate(Quote_Request__c quoteRequest){
         Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
-        if(RI_Utils.isDatePast(effectiveDate)){
+        if(RI_Utils.isPastDate(effectiveDate)){
            System.debug('Effective Date is in Past Defaulting to Now for transactionId '+ quoteRequest.Id);
            return RI_Utils.epochLongNow();
         }
@@ -93,7 +93,7 @@ public with sharing class RI_PolicyHelper {
     public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId){
         VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];
         Date effectiveDate = policy.VRNA__Effective_Date__c;        
-        if(RI_Utils.isDatePast(effectiveDate)){
+        if(RI_Utils.isPastDate(effectiveDate)){
            policy.VRNA__Effective_Date__c = Date.today();
 		   try{
 			update policy;
