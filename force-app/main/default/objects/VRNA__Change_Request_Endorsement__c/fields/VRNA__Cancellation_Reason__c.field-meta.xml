@@ -38,6 +38,12 @@
                 <label>AOR</label>
             </value>
             <value>
+                <fullName>Agent not providing docs</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Agent not providing docs</label>
+            </value>
+            <value>
                 <fullName>Agent Errors</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -48,12 +54,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Agent No Longer Represents the Carrier</label>
-            </value>
-            <value>
-                <fullName>Agent not providing docs</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Agent not providing docs</label>
             </value>
             <value>
                 <fullName>Agent/Company Termination (Non-Renewal Only)</fullName>
