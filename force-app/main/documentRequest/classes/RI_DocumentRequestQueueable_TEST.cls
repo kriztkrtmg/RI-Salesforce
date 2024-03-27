@@ -17,7 +17,7 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(documentResponse);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(documentResponse)
 		);
 		mock.addResponse(httpResponse);
 
@@ -49,7 +49,7 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 		httpResponse.setStatusCode(200);
 		httpResponse.setBody(documentResponse);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(documentResponse)
 		);
 		mock.addResponse(httpResponse);
 
@@ -91,7 +91,7 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 		Test.stopTest();
 
 		System.assertEquals(
-			'New',
+			'Error',
 			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c
 		);
 	}

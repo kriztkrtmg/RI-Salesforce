@@ -81,7 +81,7 @@ public class RI_QuotingPicklistController_TEST {
 		carrierRes.setStatusCode(200);
 		carrierRes.setBody(RI_TestUtility.CARRIER_JSON);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(RI_TestUtility.CARRIER_JSON)
 		);
 		mock.addResponse(carrierRes);
 

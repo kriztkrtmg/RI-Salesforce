@@ -5,12 +5,13 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 		Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
 		insert quoteRequest;
 
+		String rawChoices = '[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
+
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(rawChoices)
 		);
 		HttpResponse choiceResponse = new HttpResponse();
 		choiceResponse.setStatusCode(200);
-		String rawChoices = '[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
 		List<RI_ChoiceWrapper> expectedResults = (List<RI_ChoiceWrapper>) JSON.deserialize(
 			rawChoices,
 			List<RI_ChoiceWrapper>.class
@@ -36,12 +37,13 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 		Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
 		insert quoteRequest;
 
+		String rawChoices = '[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
+
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(rawChoices)
 		);
 		HttpResponse choiceResponse = new HttpResponse();
 		choiceResponse.setStatusCode(200);
-		String rawChoices = '[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
 		List<RI_ChoiceWrapper> expectedResults = (List<RI_ChoiceWrapper>) JSON.deserialize(
 			rawChoices,
 			List<RI_ChoiceWrapper>.class
@@ -119,7 +121,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 		questionRes.setStatusCode(200);
 		questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(RI_TestUtility.QUESTION_PAYLOAD)
 		);
 		mock.addResponse(questionRes);
 		Test.startTest();
@@ -218,7 +220,7 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 		questionRes.setStatusCode(200);
 		questionRes.setBody(RI_TestUtility.QUESTION_PAYLOAD);
 		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
-			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock()
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(RI_TestUtility.QUESTION_PAYLOAD)
 		);
 		mock.addResponse(questionRes);
 

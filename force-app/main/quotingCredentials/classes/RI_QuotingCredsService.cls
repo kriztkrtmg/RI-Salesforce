@@ -4,7 +4,6 @@ public with sharing class RI_QuotingCredsService {
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 	public static final String HOME_PRODUCT = 'HOME';
 	public static final String CARRIER_CODES = 'carrierCodes';
-	public static final String RENEGADE_AUTH_API = 'callout:Renegade_Auth';
 	public static RI_QuotingCredsResponse makeQuoteCredsPOSTCall(RI_QuotingCredsRequest credsRequest) {
 		RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
 		params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + QUOTING_CREDS_ENDPOINT);
@@ -14,8 +13,7 @@ public with sharing class RI_QuotingCredsService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -38,8 +36,7 @@ public with sharing class RI_QuotingCredsService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -71,8 +68,7 @@ public with sharing class RI_QuotingCredsService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -100,8 +96,7 @@ public with sharing class RI_QuotingCredsService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -128,8 +123,7 @@ public with sharing class RI_QuotingCredsService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive',
-				'Authorization' => getToken()
+				'Connection' => 'keep-alive'
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
