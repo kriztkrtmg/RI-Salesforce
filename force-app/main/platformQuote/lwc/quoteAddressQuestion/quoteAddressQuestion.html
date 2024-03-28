@@ -1,131 +1,177 @@
 <template>
-    <lightning-layout multiple-rows="true">
-        <lightning-layout-item size="12">
-            <template if:false={disableInputs}>
-                <div class="slds-form-element" onblur={closeResultsContainer}  data-source="lookupContainer">      
-                    <div class="slds-combobox_container slds-has-selection">
-                        <div class="lookupInputContainer slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click" aria-expanded="false" aria-haspopup="listbox" role="combobox"> 
-                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_left-right" role="none">
-                                <div class="slds-show">
-                                    <!--Lookup Input Field-->
-                                    <lightning-input 
-                                        type="search"
-                                        name={streetInputName}
-                                        label="Street" 
-                                        value={street}
-                                        data-source="searchInputField"
-                                        required={required}
-                                        is-loading={isSearchLoading}
-                                        onclick={openResultsContainer}
-                                        onchange={handleKeyChange}
-                                        disabled={disableInputs}
-                                        message-when-value-missing="Please enter a street address.">
-                                    </lightning-input>
-                                </div>
-                            </div>
-                            <!-- lookup search result part start -->
-                            <div style="margin-top:0px" id="listbox-id-5" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
-                                <ul class="slds-listbox slds-listbox_vertical" role="presentation">
-                                    <template for:each={lstResult} for:item="obj">
-                                        <li key={obj.value} role="presentation" class="slds-listbox__item">
-                                            <div data-recid={obj.value} onclick={handleSelectedRecord} class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
-                                                <span style="pointer-events: none;" class="slds-media__body" >
-                                                    <span  class="slds-listbox__option-text slds-listbox__option-text_entity">{obj.label}</span>
-                                                </span>
-                                            </div>
-                                        </li>
-                                    </template>
-                                    <!-- ERROR msg, if there is no records.. -->
-                                    <template if:false={hasRecords}>
-                                        <li class="slds-listbox__item" style="text-align: center; font-weight: bold;">No Records Found...</li>
-                                    </template>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </template>
-            <template if:true={disableInputs}>
-                <lightning-input 
-                    name={streetInputName}
-                    label="Street" 
-                    value={street}
-                    required={required}
-                    disabled={disableInputs}>
-                </lightning-input>
-            </template>
-        </lightning-layout-item>
-        <lightning-layout-item size="8">
-            <lightning-input 
-                name={cityInputName}
-                label="City" 
-                value={city}
-                required={required}
-                onblur={onBlurHandler}
-                disabled={disableInputs}
-                message-when-value-missing="Please enter a city.">
-            </lightning-input>
-        </lightning-layout-item>
-        <lightning-layout-item size="1" ></lightning-layout-item>
-        <lightning-layout-item size="3">
-            <lightning-combobox
-                name={stateInputName}
-                label="State" 
-                value={stateCode}
-                required={required}
-                options={stateOptions}
-                onblur={onBlurHandler}
-                dropdown-alignment="auto"
-                disabled={disableInputs}>
-            </lightning-combobox>
-        </lightning-layout-item>
-        <lightning-layout-item size="8">
-            <lightning-input 
-                name={zipInputName}
-                label="Zip Code" 
-                value={postalCode}
-                placeholder="#####"
-                required={required}
-                maxlength="5"
-                minlength="5"
-                onblur={onBlurHandler}
-                disabled={disableInputs}
-                message-when-value-missing="Please enter a zip code.">
-            </lightning-input>
-        </lightning-layout-item>
-        <lightning-layout-item size="1" ></lightning-layout-item>
-        <lightning-layout-item size="3" >
-            <lightning-input 
-                label="Country" 
-                value={country}
-                disabled=true>
-            </lightning-input>
-        </lightning-layout-item>
-        <lightning-layout-item size="12">
-            <lightning-input 
-                name={countyInputName}
-                label="County" 
-                value={county}
-                required={required}
-                onblur={onBlurHandler}
-                disabled={disableInputs}
-                message-when-value-missing="Please enter a county.">
-            </lightning-input>
-        </lightning-layout-item>
-        <template if:true={renderLookups}>
-            <lightning-layout-item size="12">
-                <div class="icon-container">
-                    <div class="icon-div"> <a href={googleMaps} target="_blank" rel="noopener noreferrer">
-                        <img src="https://madeby.google.com/static/images/google_g_logo.svg" alt="Google Map" width="20" height="17">
-                    </a></div>
-                    <div class="icon-div"> <a href={zillowLookup} target="_blank" rel="noopener noreferrer">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Zillow_logo.svg" alt="Zillow Lookup" width="70" height="23">
-                    </a></div>
-                    <div class="icon-div"><a href={femaLookup} target="_blank" rel="noopener noreferrer">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/archive/6/67/20061125153958%21FEMA_logo.svg" alt="FEMA Lookup" width="60" height="17">
-                    </a></div>
-                </div>
-            </lightning-layout-item>
-        </template>
-    </lightning-layout>
+	<lightning-layout multiple-rows="true">
+		<lightning-layout-item size="12">
+			<template if:false={disableInputs}>
+				<div class="slds-form-element" onblur={closeResultsContainer} data-source="lookupContainer">
+					<div class="slds-combobox_container slds-has-selection">
+						<div
+							class="lookupInputContainer slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click"
+							aria-expanded="false"
+							aria-haspopup="listbox"
+							role="combobox"
+						>
+							<div
+								class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_left-right"
+								role="none"
+							>
+								<div class="slds-show">
+									<!--Lookup Input Field-->
+									<lightning-input
+										type="search"
+										name={streetInputName}
+										label="Street"
+										value={street}
+										data-source="searchInputField"
+										required={required}
+										is-loading={isSearchLoading}
+										onclick={openResultsContainer}
+										onchange={handleKeyChange}
+										disabled={disableInputs}
+										message-when-value-missing="Please enter a street address."
+									>
+									</lightning-input>
+								</div>
+							</div>
+							<!-- lookup search result part start -->
+							<div
+								style="margin-top: 0px"
+								id="listbox-id-5"
+								class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid"
+								role="listbox"
+							>
+								<ul class="slds-listbox slds-listbox_vertical" role="presentation">
+									<template for:each={lstResult} for:item="obj">
+										<li key={obj.value} role="presentation" class="slds-listbox__item">
+											<div
+												data-recid={obj.value}
+												onclick={handleSelectedRecord}
+												class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta"
+												role="option"
+											>
+												<span style="pointer-events: none" class="slds-media__body">
+													<span
+														class="slds-listbox__option-text slds-listbox__option-text_entity"
+														>{obj.label}</span
+													>
+												</span>
+											</div>
+										</li>
+									</template>
+									<!-- ERROR msg, if there is no records.. -->
+									<template if:false={hasRecords}>
+										<li class="slds-listbox__item" style="text-align: center; font-weight: bold">
+											No Records Found...
+										</li>
+									</template>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</template>
+			<template if:true={disableInputs}>
+				<lightning-input
+					name={streetInputName}
+					label="Street"
+					value={street}
+					required={required}
+					disabled={disableInputs}
+				>
+				</lightning-input>
+			</template>
+		</lightning-layout-item>
+		<lightning-layout-item size="8">
+			<lightning-input
+				name={cityInputName}
+				label="City"
+				value={city}
+				required={required}
+				onblur={onBlurHandler}
+				disabled={disableInputs}
+				message-when-value-missing="Please enter a city."
+			>
+			</lightning-input>
+		</lightning-layout-item>
+		<lightning-layout-item size="1"></lightning-layout-item>
+		<lightning-layout-item size="3">
+			<lightning-combobox
+				name={stateInputName}
+				label="State"
+				value={stateCode}
+				required={required}
+				options={stateOptions}
+				onblur={onBlurHandler}
+				dropdown-alignment="auto"
+				disabled={disableInputs}
+			>
+			</lightning-combobox>
+		</lightning-layout-item>
+		<lightning-layout-item size="8">
+			<lightning-input
+				name={zipInputName}
+				label="Zip Code"
+				value={postalCode}
+				placeholder="#####"
+				required={required}
+				maxlength="5"
+				minlength="5"
+				onblur={onBlurHandler}
+				disabled={disableInputs}
+				message-when-value-missing="Please enter a zip code."
+			>
+			</lightning-input>
+		</lightning-layout-item>
+		<lightning-layout-item size="1"></lightning-layout-item>
+		<lightning-layout-item size="3">
+			<lightning-input label="Country" value={country} disabled="true"> </lightning-input>
+		</lightning-layout-item>
+		<lightning-layout-item size="12">
+			<lightning-input
+				name={countyInputName}
+				label="County"
+				value={county}
+				required={required}
+				onblur={onBlurHandler}
+				disabled={disableInputs}
+				message-when-value-missing="Please enter a county."
+			>
+			</lightning-input>
+		</lightning-layout-item>
+		<template if:true={renderLookups}>
+			<lightning-layout-item size="12">
+				<div class="icon-container">
+					<div class="icon-div">
+						<a href={googleMaps} target="_blank" rel="noopener noreferrer">
+							<img
+								src="https://s3.amazonaws.com/ri.website.artifacts/public/Google_Maps_Logo.svg"
+								alt="Google Map"
+								width="75"
+								height="17"
+							/>
+						</a>
+					</div>
+					<div class="icon-div">
+						<a href={zillowLookup} target="_blank" rel="noopener noreferrer">
+							<img
+								src="https://s3.amazonaws.com/ri.website.artifacts/public/Zillow_logo.svg"
+								alt="Zillow Lookup"
+								width="50"
+								height="17"
+							/>
+						</a>
+					</div>
+					<div class="icon-div">
+						<a href={femaLookup} target="_blank" rel="noopener noreferrer">
+							<img
+								src="https://s3.amazonaws.com/ri.website.artifacts/public/FEMA_logo.svg"
+								alt="FEMA Lookup"
+								width="50"
+								height="17"
+							/>
+						</a>
+					</div>
+				</div>
+			</lightning-layout-item>
+		</template>
+	</lightning-layout>
 </template>
