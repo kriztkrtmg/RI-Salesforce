@@ -411,6 +411,7 @@ public without sharing class RI_QuotingHelper {
         }
     }
 
+//@TODO: looks like the code to save the Vehicle__c is done here.
     public static void saveVehiclesForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries){
         try {
             List<Vehicle__c> vehiclesToUpsert = new List<Vehicle__c>();
@@ -467,12 +468,24 @@ public without sharing class RI_QuotingHelper {
             }
 
             if (!vehiclesToUpsert.isEmpty()) {
+                try {
                 upsert vehiclesToUpsert;
                 // Populate Unique_Key__c after upsert
                 for (Integer i = 0; i < vehiclesToUpsert.size(); i++) {
                     vehiclesToUpsert[i].Unique_Key__c = vehiclesToUpsert[i].Id;
                 }
                 upsert vehiclesToUpsert;
+                } catch (Exception e) {
+                     for (Integer i = 0; i < e.getNumDml(); i++) {
+                        List<String> validationErrorMessages = new List<String>();
+                        if(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION == e.getDmlType(i)){
+                            validationErrorMessages.add(e.getDmlMessage(i));
+                        }
+                        System.debug('DML operation failed on record: ' + e.getDmlMessage(i));
+                        System.debug('Failed on field(s): ' + e.getDmlFieldNames(i));
+                        throw new AuraHandledException(String.join(validationErrorMessages, ','));
+                        }
+                    }
                 enqueScheduleCreation(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_VEHICLE, vehiclesToUpsert);
             }
 

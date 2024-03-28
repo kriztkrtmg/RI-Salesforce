@@ -14,6 +14,14 @@ public class RI_RenegadeAuthCalloutService_TEST {
 		return authRes;
 	}
 
+	@TestVisible
+	static HttpResponse getAuthResponseMock(String responseBody) {
+		HttpResponse authRes = new HttpResponse();
+		authRes.setStatusCode(200);
+		authRes.setBody(responseBody);
+		return authRes;
+	}
+
 	/**
 	 * Note: There is no 100% way of testing cached values. Need to revisit this in the future if issues arise.
 	 */
