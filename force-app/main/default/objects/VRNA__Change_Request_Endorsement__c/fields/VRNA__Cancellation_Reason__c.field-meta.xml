@@ -215,12 +215,6 @@
                 <label>Others</label>
             </value>
             <value>
-                <fullName>Others</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Otherss</label>
-            </value>
-            <value>
                 <fullName>Out of Business</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
