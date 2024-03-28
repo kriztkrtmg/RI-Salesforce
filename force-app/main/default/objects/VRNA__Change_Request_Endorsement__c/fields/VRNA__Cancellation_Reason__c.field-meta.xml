@@ -38,10 +38,19 @@
                 <label>AOR</label>
             </value>
             <value>
-                <fullName>Agent not providing docs</fullName>
+                <fullName>Other</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
-                <label>Agent not providing docs</label>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Rewritten</fullName>
+                <default>false</default>
+                <label>Rewritten</label>
+            </value>
+            <value>
+                <fullName>Not Taken</fullName>
+                <default>false</default>
+                <label>Not Taken</label>
             </value>
             <value>
                 <fullName>Agent Errors</fullName>
@@ -54,6 +63,12 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Agent No Longer Represents the Carrier</label>
+            </value>
+            <value>
+                <fullName>Agent not providing docs</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Agent not providing docs</label>
             </value>
             <value>
                 <fullName>Agent/Company Termination (Non-Renewal Only)</fullName>
@@ -188,16 +203,22 @@
                 <label>Not SFHA</label>
             </value>
             <value>
-                <fullName>Not Taken</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Not Taken</label>
-            </value>
-            <value>
                 <fullName>One Shot / Special Event</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>One Shot / Special Event</label>
+            </value>
+            <value>
+                <fullName>others</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Others</label>
+            </value>
+            <value>
+                <fullName>Otherss</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Otherss</label>
             </value>
             <value>
                 <fullName>Out of Business</fullName>
@@ -246,12 +267,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Proof of Garaging address</label>
-            </value>
-            <value>
-                <fullName>Rewritten</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Rewritten</label>
             </value>
             <value>
                 <fullName>Risk Not Eligible for Coverage</fullName>
