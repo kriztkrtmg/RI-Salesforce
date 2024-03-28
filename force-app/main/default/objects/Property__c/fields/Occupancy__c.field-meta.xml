@@ -17,14 +17,29 @@
                 <label>Condo</label>
             </value>
             <value>
-                <fullName>MULTIFAMILY</fullName>
+                <fullName>TWOFAMILIES</fullName>
                 <default>false</default>
-                <label>Multi-family</label>
+                <label>Two Families</label>
             </value>
             <value>
                 <fullName>SINGLEFAMILY</fullName>
                 <default>false</default>
                 <label>Single Family</label>
+            </value>
+            <value>
+                <fullName>THREEFAMILIES</fullName>
+                <default>false</default>
+                <label>Three Families</label>
+            </value>
+            <value>
+                <fullName>FOURFAMILIES</fullName>
+                <default>false</default>
+                <label>Four Families</label>
+            </value>
+            <value>
+                <fullName>4+FAMILIES</fullName>
+                <default>false</default>
+                <label>More Than 4 Families</label>
             </value>
         </valueSetDefinition>
     </valueSet>
