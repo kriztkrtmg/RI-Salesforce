@@ -212,7 +212,12 @@
         <field>Account.BillingAddress</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Bookroll_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Branch__c</field>
         <readable>true</readable>
@@ -2004,6 +2009,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Basement_Coverage_Endorsement__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Basement_Enclosure__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2064,6 +2074,26 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Dwelling_Coverage_More_Than_Replacement__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Dwelling_Is_Container__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Dwelling_Located_OverWater__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Dwelling_Mobile_Home__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Dwelling_Replacement_Cost__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2090,6 +2120,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Expiration_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Finished_Basement__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2269,6 +2304,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Prior_Loss_Damage_Repaired__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Property_City__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2329,6 +2369,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Replacement_Cost_MoreThan_Market__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Roof_Material_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2359,6 +2404,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Property__c.Smarts_vents_indicator__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Smoke_Detectors__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2375,6 +2425,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Square_Footage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Supplemental_Personal_Property__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2410,6 +2465,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Property__c.Unique_Key__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Wind_Storm_Policy_InPlace__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
