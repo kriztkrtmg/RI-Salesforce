@@ -210,8 +210,8 @@
 )
 &amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
     </formulas>
-    <interviewLabel>Account - Trigger {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Notify Agent and Client on Lead Submission From IBLF</label>
+    <interviewLabel>Outreach - Trigger {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Outreach - Notify Agent and Client on Lead Submission From Outreach</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
