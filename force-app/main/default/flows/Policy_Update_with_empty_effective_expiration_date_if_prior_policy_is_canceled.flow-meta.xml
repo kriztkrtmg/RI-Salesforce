@@ -130,6 +130,9 @@
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
         <inputAssignments>
+            <field>Lost_Reason__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
                 <stringValue>Pre-Renewal</stringValue>
