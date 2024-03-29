@@ -478,8 +478,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
   TODAY()
 )</expression>
     </formulas>
-    <interviewLabel>Task - Create a task for Producer or AM when there is a policy cancelled within 30 days or prior effective date {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Task - Create a task for Producer or AM when there is a policy cancelled within 30 days or prior to effective date</label>
+    <interviewLabel>Policy - Create a task for Producer or AM when there is a policy cancelled within 30 days or prior effective date {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Create a task for Producer or AM when there is a policy cancelled within 30 days or prior to effective date</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
