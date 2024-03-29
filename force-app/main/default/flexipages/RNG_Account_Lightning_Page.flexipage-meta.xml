@@ -531,6 +531,16 @@
                 <identifier>RecordOwnerIdField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Bookroll_Account__c</fieldItem>
+                <identifier>RecordBookroll_Account_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-c9badae5-99d2-44a3-80bb-9e2472f3f4c0</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3228,6 +3238,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.RecordTypeId</fieldItem>
                 <identifier>RecordRecordTypeIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Bookroll_Account__c</fieldItem>
+                <identifier>RecordBookroll_Account_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9fd5b3ad-2031-4900-aea3-21fa03731211</name>
