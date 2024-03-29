@@ -17,7 +17,7 @@
                 <label>Below ground</label>
             </value>
             <value>
-                <fullName>WALKOUTBASEMNET</fullName>
+                <fullName>WALKOUTBASEMENT</fullName>
                 <default>false</default>
                 <label>Walk-out basement</label>
             </value>
