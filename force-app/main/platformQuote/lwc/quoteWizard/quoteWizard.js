@@ -271,6 +271,7 @@ export default class QuoteWizard extends LightningElement {
         let questionCategories = this.lobTypeToQuestionCategories[this.lineOfBusiness];
         const eventPayload = event.detail;
         const categoryModifier = eventPayload.nextCategory === true ? 1 : -1 ; //move forward or backward in the categories.
+        //nextQuestionCategoryIndex is subtrated by 1 if previous is clicked otherwise added by 1 
         const nextQuestionCategoryIndex = questionCategories.findIndex(a => a.apiName === this.currentQuestionCategory.apiName) + categoryModifier;
         this.bufferLoading = true;
         if(nextQuestionCategoryIndex === questionCategories.length) {//When there is no categories left
@@ -295,10 +296,10 @@ export default class QuoteWizard extends LightningElement {
                             this.bufferLoading = false;
                         });
                     return;
-                }else{
-                    this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload);
                 }
             }
+            //since this is needed to display the previous and next header questions
+            this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload);
         }
     }
 
