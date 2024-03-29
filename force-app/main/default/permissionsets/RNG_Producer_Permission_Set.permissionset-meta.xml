@@ -564,7 +564,7 @@
         <apexClass>RI_QuoteRequestSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <classAccesses>
+        <classAccesses>
         <apexClass>RI_QuoteStatusOfTransaction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -3277,7 +3277,7 @@
         <field>Goal__c.Average_Quote_Per_Referral_Partner__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Goal__c.Number_of_Quotes__c</field>
         <readable>true</readable>
@@ -3287,7 +3287,7 @@
         <field>Goal__c.Number_of_Visits__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Goal__c.Total_referral_partners_required__c</field>
         <readable>true</readable>
@@ -3477,7 +3477,7 @@
         <field>Property__c.Animal_Exposure__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Basement_Coverage_Endorsement__c</field>
         <readable>true</readable>
@@ -3492,7 +3492,7 @@
         <field>Property__c.Basement__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Building_Construction_Type__c</field>
         <readable>true</readable>
@@ -3547,7 +3547,7 @@
         <field>Property__c.Dwell_Use__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Dwelling_Coverage_More_Than_Replacement__c</field>
         <readable>true</readable>
@@ -3607,7 +3607,7 @@
         <field>Property__c.Expiration_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Finished_Basement__c</field>
         <readable>true</readable>
@@ -3627,7 +3627,7 @@
         <field>Property__c.Fire_Protection_Device__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.First_Floor_Elevation__c</field>
         <readable>true</readable>
@@ -3687,7 +3687,7 @@
         <field>Property__c.Latitude_Longitude__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Mitigation_Type__c</field>
         <readable>true</readable>
@@ -3777,7 +3777,7 @@
         <field>Property__c.Prior_Insurance_Lapsed_Cancelled__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Prior_Loss_Damage_Repaired__c</field>
         <readable>true</readable>
@@ -3842,7 +3842,7 @@
         <field>Property__c.Purchase_Year__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Replacement_Cost_MoreThan_Market__c</field>
         <readable>true</readable>
@@ -3877,7 +3877,7 @@
         <field>Property__c.Secondary_Heat_Source_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Smarts_vents_indicator__c</field>
         <readable>true</readable>
@@ -3902,7 +3902,7 @@
         <field>Property__c.Square_Footage__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Supplemental_Personal_Property__c</field>
         <readable>true</readable>
@@ -3942,7 +3942,7 @@
         <field>Property__c.Unique_Key__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Wind_Storm_Policy_InPlace__c</field>
         <readable>true</readable>
@@ -4062,7 +4062,7 @@
         <field>Quote_Request__c.Vehicles__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>true</editable>
         <field>Quote__c.Bridge_URL__c</field>
         <readable>true</readable>
@@ -6691,7 +6691,7 @@
         <object>Quote_Request__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
-    <objectPermissions>
+        <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
