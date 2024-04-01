@@ -150,8 +150,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             1, TODAY() + 5,
             2, TODAY() + 4,
             TODAY() + 6
-          )
-        </expression>
+          )</expression>
     </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Create Audit Request Task for Producer</label>

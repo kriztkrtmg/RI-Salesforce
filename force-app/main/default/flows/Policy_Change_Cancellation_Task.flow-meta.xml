@@ -162,7 +162,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Obsolete</status>
+    <status>Draft</status>
     <variables>
         <description>This variable is used to store the Task record to be assigned to CSR.</description>
         <name>csrTask</name>
