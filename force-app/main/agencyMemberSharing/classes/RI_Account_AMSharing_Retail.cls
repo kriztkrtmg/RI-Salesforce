@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
-public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchable<SObject> {
+public with sharing class RI_Account_AMSharing_Retail implements Database.Batchable<SObject> {
 	public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Account';

@@ -67,7 +67,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			}
 		}
 		private void processRetailBatches() {
-			RI_AccountAM_Sharing_Batch accountAMSharingRetailBatch = new RI_AccountAM_Sharing_Batch();
+			RI_Account_AMSharing_Retail accountAMSharingRetailBatch = new RI_Account_AMSharing_Retail();
 			Database.executeBatch(accountAMSharingRetailBatch);
 
 			RI_PolicyAM_Sharing_Batch policyAMSharingRetailBatch = new RI_PolicyAM_Sharing_Batch();
@@ -80,7 +80,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			Database.executeBatch(partnerAMSharingRetailBatch);
 		}
 		private void processPFBatches() {
-			RI_Account_AgencyMembersSharing_PF_Batch accountAMSharingPFBatch = new RI_Account_AgencyMembersSharing_PF_Batch();
+			RI_Account_AMSharing_Platform accountAMSharingPFBatch = new RI_Account_AMSharing_Platform();
 			Database.executeBatch(accountAMSharingPFBatch);
 
 			RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
