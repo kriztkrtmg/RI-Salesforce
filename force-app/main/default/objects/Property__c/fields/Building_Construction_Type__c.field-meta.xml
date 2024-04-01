@@ -27,12 +27,12 @@
                 <label>Manufactured</label>
             </value>
             <value>
-                <fullName>PRE-FABRICATED</fullName>
+                <fullName>PRE_FABRICATED</fullName>
                 <default>false</default>
                 <label>Pre-Fabricated</label>
             </value>
             <value>
-                <fullName>LOG DWELLINGS</fullName>
+                <fullName>LOG_DWELLINGS</fullName>
                 <default>false</default>
                 <label>Log Dwellings</label>
             </value>

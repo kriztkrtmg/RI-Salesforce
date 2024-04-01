@@ -22,7 +22,7 @@
                 <label>Basement</label>
             </value>
             <value>
-                <fullName>WALK-OUT BASEMENT</fullName>
+                <fullName>WALKOUTBASEMENT</fullName>
                 <default>false</default>
                 <label>Walk-out basement</label>
             </value>
