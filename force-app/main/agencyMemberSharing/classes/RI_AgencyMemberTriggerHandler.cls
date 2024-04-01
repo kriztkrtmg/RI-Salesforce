@@ -86,7 +86,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
 			Database.executeBatch(policyAMSharingPFBatch);
 
-			RI_IBLF_AgencyMembersSharing_PF_Batch iblfAMSharingPFBatch = new RI_IBLF_AgencyMembersSharing_PF_Batch();
+			RI_IBLF_AMSharing_Platform iblfAMSharingPFBatch = new RI_IBLF_AMSharing_Platform();
 			Database.executeBatch(iblfAMSharingPFBatch);
 
 			RI_Partner_AMSharing_Platform partnerAMSharingPFBatch = new RI_Partner_AMSharing_Platform();

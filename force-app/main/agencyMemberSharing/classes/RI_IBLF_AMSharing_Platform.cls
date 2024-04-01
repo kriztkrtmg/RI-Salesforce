@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
-public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Database.Batchable<SObject> {
+public with sharing class RI_IBLF_AMSharing_Platform implements Database.Batchable<SObject> {
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Inbound_Lead_Form__c';
 		return Database.getQueryLocator(query);
@@ -88,14 +88,14 @@ public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Datab
 
 		if (iblfShareList.size() > 0) {
 			List<Database.SaveResult> result = Database.insert(iblfShareList, false);
-			Logger.info('RI_IBLF_AgencyMembersSharing_PF_Batch');
+			Logger.info('RI_IBLF_AMSharing_Platform');
 			Logger.info(JSON.serialize(result));
 			Logger.saveLog();
 		}
 	}
 
 	public void finish(Database.BatchableContext bc) {
-		Logger.info('RI_IBLF_AgencyMembersSharing_PF_Batch Completed');
+		Logger.info('RI_IBLF_AMSharing_Platform Batch Completed');
 		Logger.saveLog();
 	}
 }
