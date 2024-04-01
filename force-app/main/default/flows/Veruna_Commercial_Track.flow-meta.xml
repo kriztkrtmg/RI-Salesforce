@@ -542,6 +542,9 @@ x-date</description>
         <connector>
             <targetReference>Look_Up_Contact_Record_Type</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>BillingCity</field>
             <value>
@@ -630,6 +633,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Producer_Check</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>AccountId</field>
             <value>
@@ -682,6 +688,9 @@ x-date</description>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -752,6 +761,9 @@ x-date</description>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -817,12 +829,15 @@ x-date</description>
     <recordCreates>
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
-        <locationX>932</locationX>
-        <locationY>1046</locationY>
+        <locationX>1056</locationX>
+        <locationY>1030</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -894,6 +909,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -971,6 +989,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1042,6 +1063,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1119,6 +1143,9 @@ x-date</description>
         <connector>
             <targetReference>Look_Up_Prospective_CL_Record_Type</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>IsActive</field>
@@ -1157,6 +1184,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Create_Contact</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>IsActive</field>
@@ -1189,11 +1219,14 @@ x-date</description>
         <name>Look_Up_Prospective_CL_Record_Type</name>
         <label>Look Up Prospective CL Record Type</label>
         <locationX>536</locationX>
-        <locationY>290</locationY>
+        <locationY>300</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Info_Screen</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>IsActive</field>
@@ -1231,6 +1264,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Need_LOB</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -1261,6 +1297,9 @@ x-date</description>
         <connector>
             <targetReference>Add_LOB</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>IsActive</field>
@@ -1297,6 +1336,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Final_Screen</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -1321,6 +1363,9 @@ x-date</description>
         <connector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -1421,6 +1466,23 @@ x-date</description>
         <showHeader>true</showHeader>
     </screens>
     <screens>
+        <description>Display error occurred for commercial flow</description>
+        <name>Error</name>
+        <label>Error Screen</label>
+        <locationX>1827</locationX>
+        <locationY>1625</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <fields>
+            <name>flowErrorDisplayer</name>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;You have an error, but we are here to help you please send this message to your support team. We&apos;ll make sure to reach out to you as soon as we can. [ {!flowErrorMessage} ]&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
         <name>QF_Final_Screen</name>
         <label>Final Screen</label>
         <locationX>536</locationX>
@@ -1440,7 +1502,7 @@ x-date</description>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
         <locationX>536</locationX>
-        <locationY>398</locationY>
+        <locationY>397</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1547,7 +1609,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <dataType>String</dataType>
             <fieldText>Email</fieldText>
             <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>ProspectivePolicyInfo</name>
@@ -1652,6 +1714,17 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>false</isInput>
         <isOutput>false</isOutput>
         <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <description>Error message generated in the flow</description>
+        <name>flowErrorMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <elementReference>$Flow.FaultMessage</elementReference>
+        </value>
     </variables>
     <variables>
         <name>varAccountID</name>
