@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.MethodNamingConventions, PMD.NcssMethodCount, PMD.OneDeclarationPerLine')
 @isTest
-public class RI_Account_AMSharing_PF_Batch_TEST {
+public class RI_Account_AMSharing_Platform_TEST {
 	@isTest
 	public static void givenPlatFormSubProducerAgencyMembers_WhenBatchScriptIsRun_ThenShareTheAccountRecordsWithItsAssociatedPrimaryProducer() {
 		//Region-Prepare Test Data: Create Users, Accounts, Contact, Inbound Lead Forms, and Policies
@@ -264,7 +264,7 @@ public class RI_Account_AMSharing_PF_Batch_TEST {
 		}
 
 		Test.startTest();
-		Database.executeBatch(new RI_Account_AgencyMembersSharing_PF_Batch());
+		Database.executeBatch(new RI_Account_AMSharing_Platform());
 		Test.stopTest();
 
 		System.runAs(userA) {
