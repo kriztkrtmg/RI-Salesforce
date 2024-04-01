@@ -279,27 +279,25 @@ export default class QuoteWizard extends LightningElement {
         }else if(nextQuestionCategoryIndex === -1) {//default flow if there is no category
             //Go back to carrier Select
             this.proceedToCarrierSelect(event);
-        }else{
-            //In case there is category
-            // Make call to create assets for vehicles and drivers
-            if (eventPayload.nextCategory === true) {
-                const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
-                const currentCategory = questionCategories[currentQuestionCategoryIndex];
-                if (currentCategory.apiName === 'SAGE_VEHICLE' || currentCategory.apiName === 'SAGE_DRIVER') {
-                    //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
-                    this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
-                        .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
-                        .catch(error => {
-                            this._showError(error);  
-                        })
-                        .finally(() => {
-                            this.bufferLoading = false;
-                        });
-                    return;
-                }
+        } else {
+            const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
+            const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
+            const currentCategory = questionCategories[currentQuestionCategoryIndex];
+
+            if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
+                //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
+                this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
+                    .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
+                    .catch(error => {
+                        this._showError(error);
+                    })
+                    .finally(() => {
+                        this.bufferLoading = false;
+                    });
+                return;
+            } else {
+                this._getNextQuestionCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
             }
-            //since this is needed to display the previous and next header questions
-            this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload);
         }
     }
 
