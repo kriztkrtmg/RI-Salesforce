@@ -6,7 +6,7 @@
         <name>Assign_Account_Manager_as_Task_Owner</name>
         <label>Assign Account Manager as Task Owner</label>
         <locationX>644</locationX>
-        <locationY>1284</locationY>
+        <locationY>1176</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -32,7 +32,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Is_the_Policy_Housed</targetReference>
+            <targetReference>Is_the_Policy_new_or_renewal</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -40,7 +40,7 @@
         <name>Assign_Flat_Cancellation_Subject</name>
         <label>Assign Flat Cancellation Subject</label>
         <locationX>578</locationX>
-        <locationY>900</locationY>
+        <locationY>792</locationY>
         <assignmentItems>
             <assignToReference>Subject</assignToReference>
             <operator>Assign</operator>
@@ -49,7 +49,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Is_the_Policy_Housed</targetReference>
+            <targetReference>Is_the_Policy_new_or_renewal</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -57,7 +57,7 @@
         <name>Assign_Primary_Producer_as_Task_Owner</name>
         <label>Assign Primary Producer as Task Owner</label>
         <locationX>116</locationX>
-        <locationY>1284</locationY>
+        <locationY>1176</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -108,16 +108,16 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Policy_Status_to_Flat_Cancelled</targetReference>
+                <targetReference>Assign_Flat_Cancellation_Subject</targetReference>
             </connector>
             <label>No</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Is_the_Policy_Housed</name>
+        <name>Is_the_Policy_new_or_renewal</name>
         <label>Is the Policy new or renewal?</label>
         <locationX>644</locationX>
-        <locationY>1176</locationY>
+        <locationY>1068</locationY>
         <defaultConnectorLabel>Do nothing</defaultConnectorLabel>
         <rules>
             <name>New_Business_Assign_Task_to_Primary_Producer</name>
@@ -190,7 +190,7 @@
             <name>Renewal_Assign_Task_to_Primary_Producer</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Primary_Producer__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -263,13 +263,6 @@
                     <numberValue>0.0</numberValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>Get_Cancelation_Task</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Get_Cancelation_Task</targetReference>
             </connector>
@@ -290,13 +283,6 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Flat_Cancelation_Task</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -369,7 +355,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Create_Cancellation_Task</name>
         <label>Create Cancellation Task</label>
         <locationX>644</locationX>
-        <locationY>1476</locationY>
+        <locationY>1368</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -379,7 +365,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <inputAssignments>
             <field>Description</field>
             <value>
-                <stringValue>Please review the Policy for anything related its cancellation..</stringValue>
+                <stringValue>Please review the Policy for anything related its cancellation.</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -452,13 +438,6 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
                 <elementReference>SaveCancellationSubject</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>Status</field>
-            <operator>NotEqualTo</operator>
-            <value>
-                <stringValue>Completed</stringValue>
-            </value>
-        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -522,40 +501,17 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
                 <elementReference>SaveFlatCancellationSubject</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>Status</field>
-            <operator>NotEqualTo</operator>
-            <value>
-                <stringValue>Completed</stringValue>
-            </value>
-        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordUpdates>
-        <name>Update_Policy_Status_to_Flat_Cancelled</name>
-        <label>Update Policy Status to Flat Cancelled</label>
-        <locationX>578</locationX>
-        <locationY>792</locationY>
-        <connector>
-            <targetReference>Assign_Flat_Cancellation_Subject</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Flat Cancelled</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
     <start>
         <locationX>914</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_the_policy_Written</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND 4</filterLogic>
         <filters>
             <field>VRNA__Effective_Date__c</field>
             <operator>IsNull</operator>
@@ -575,6 +531,13 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancelled</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
