@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
-public with sharing class RI_Account_AgencySharingHive implements Database.Batchable<SObject> {
+public with sharing class RI_Account_AMSharing_Hive implements Database.Batchable<SObject> {
 	public Database.QueryLocator start(Database.BatchableContext bc) {
 		String query = 'SELECT Id, OwnerId FROM Account';
 		return Database.getQueryLocator(query);
@@ -94,7 +94,7 @@ public with sharing class RI_Account_AgencySharingHive implements Database.Batch
 	}
 
 	public void finish(Database.BatchableContext bc) {
-		Logger.info('RI_Account_AgencySharingHive Batch completed');
+		Logger.info('RI_Account_AMSharing_Hive Batch completed');
 		Logger.saveLog();
 	}
 }

@@ -93,7 +93,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			Database.executeBatch(partnerAMSharingPFBatch);
 		}
 		private void processHiveBatches() {
-			RI_Account_AgencySharingHive accountAMSharingHiveBatch = new RI_Account_AgencySharingHive();
+			RI_Account_AMSharing_Hive accountAMSharingHiveBatch = new RI_Account_AMSharing_Hive();
 			Database.executeBatch(accountAMSharingHiveBatch);
 
 			RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
