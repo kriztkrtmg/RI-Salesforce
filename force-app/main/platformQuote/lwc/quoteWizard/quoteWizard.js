@@ -271,6 +271,7 @@ export default class QuoteWizard extends LightningElement {
         let questionCategories = this.lobTypeToQuestionCategories[this.lineOfBusiness];
         const eventPayload = event.detail;
         const categoryModifier = eventPayload.nextCategory === true ? 1 : -1 ; //move forward or backward in the categories.
+        //nextQuestionCategoryIndex is subtrated by 1 if previous is clicked otherwise added by 1 
         const nextQuestionCategoryIndex = questionCategories.findIndex(a => a.apiName === this.currentQuestionCategory.apiName) + categoryModifier;
         this.bufferLoading = true;
         if(nextQuestionCategoryIndex === questionCategories.length) {//When there is no categories left
@@ -278,26 +279,24 @@ export default class QuoteWizard extends LightningElement {
         }else if(nextQuestionCategoryIndex === -1) {//default flow if there is no category
             //Go back to carrier Select
             this.proceedToCarrierSelect(event);
-        }else{
-            //In case there is category
-            // Make call to create assets for vehicles and drivers
-            if (eventPayload.nextCategory === true) {
-                const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
-                const currentCategory = questionCategories[currentQuestionCategoryIndex];
-                if (currentCategory.apiName === 'SAGE_VEHICLE' || currentCategory.apiName === 'SAGE_DRIVER') {
-                    //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
-                    this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
-                        .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
-                        .catch(error => {
-                            this._showError(error);  
-                        })
-                        .finally(() => {
-                            this.bufferLoading = false;
-                        });
-                    return;
-                }else{
-                    this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload);
-                }
+        } else {
+            const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
+            const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
+            const currentCategory = questionCategories[currentQuestionCategoryIndex];
+
+            if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
+                //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
+                this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
+                    .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
+                    .catch(error => {
+                        this._showError(error);
+                    })
+                    .finally(() => {
+                        this.bufferLoading = false;
+                    });
+                return;
+            } else {
+                this._getNextQuestionCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
             }
         }
     }
