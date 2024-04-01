@@ -5,8 +5,8 @@
         <description>Assign Account Manager as Task Owner</description>
         <name>Assign_Account_Manager_as_Task_Owner</name>
         <label>Assign Account Manager as Task Owner</label>
-        <locationX>1722</locationX>
-        <locationY>1884</locationY>
+        <locationX>644</locationX>
+        <locationY>1284</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -23,7 +23,7 @@
         <name>Assign_Cancellation_Subject</name>
         <label>Assign Cancellation Subject</label>
         <locationX>50</locationX>
-        <locationY>684</locationY>
+        <locationY>792</locationY>
         <assignmentItems>
             <assignToReference>Subject</assignToReference>
             <operator>Assign</operator>
@@ -36,43 +36,11 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Assign_CL_LOB_Policy_Record_Type</name>
-        <label>Assign CL LOB Policy Record Type</label>
-        <locationX>1282</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Prospective_CL_LOB_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_CL_Policy_Record_Type</name>
-        <label>Assign CL Policy Record Type</label>
-        <locationX>754</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Prospective_CL_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
         <description>Assign Flat Cancellation Subject</description>
         <name>Assign_Flat_Cancellation_Subject</name>
         <label>Assign Flat Cancellation Subject</label>
-        <locationX>1194</locationX>
-        <locationY>684</locationY>
+        <locationX>578</locationX>
+        <locationY>900</locationY>
         <assignmentItems>
             <assignToReference>Subject</assignToReference>
             <operator>Assign</operator>
@@ -81,47 +49,15 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Is_the_policy_Remarket</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_PL_LOB_Policy_Record_Type</name>
-        <label>Assign PL LOB Policy Record Type</label>
-        <locationX>1018</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Prospective_PL_LOB_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_PL_Policy_Record_Type</name>
-        <label>Assign PL Policy Record Type</label>
-        <locationX>490</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Prospective_PL_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
+            <targetReference>Is_the_Policy_Housed</targetReference>
         </connector>
     </assignments>
     <assignments>
         <description>Assign Primary Producer as Task Owner</description>
         <name>Assign_Primary_Producer_as_Task_Owner</name>
         <label>Assign Primary Producer as Task Owner</label>
-        <locationX>1194</locationX>
-        <locationY>1884</locationY>
+        <locationX>116</locationX>
+        <locationY>1284</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -133,75 +69,55 @@
             <targetReference>Create_Cancellation_Task</targetReference>
         </connector>
     </assignments>
-    <assignments>
-        <name>Assign_Remarket_CL_LOB_Policy_Record_Type</name>
-        <label>Assign Remarket CL LOB Policy Record Type</label>
-        <locationX>2602</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Remarket_CL_LOB_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_Remarket_CL_Policy_Record_Type</name>
-        <label>Assign Remarket CL Policy Record Type</label>
-        <locationX>2074</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Remarket_CL_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_Remarket_PL_LOB_Policy_Record_Type</name>
-        <label>Assign Remarket PL LOB Policy Record Type</label>
-        <locationX>2338</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Remarket_PL_LOB_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_Remarket_PL_Policy_Record_Type</name>
-        <label>Assign Remarket PL Policy Record Type</label>
-        <locationX>1810</locationX>
-        <locationY>1224</locationY>
-        <assignmentItems>
-            <assignToReference>PolicyRecordType</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Remarket_PL_RecordType.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_Policy_record_type</targetReference>
-        </connector>
-    </assignments>
+    <decisions>
+        <name>Does_the_Cancellation_Task_Exist</name>
+        <label>Does the Cancellation Task Exist?</label>
+        <locationX>182</locationX>
+        <locationY>684</locationY>
+        <defaultConnectorLabel>Yes</defaultConnectorLabel>
+        <rules>
+            <name>No_Cancellation_Task_Does_not_Exist</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Cancelation_Task.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Cancellation_Subject</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Does_the_Flat_Cancellation_Task_Exists</name>
+        <label>Does the Flat Cancellation Task Exist?</label>
+        <locationX>710</locationX>
+        <locationY>684</locationY>
+        <defaultConnectorLabel>Yes</defaultConnectorLabel>
+        <rules>
+            <name>No_the_flat_cancellation_task_does_not_exist</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Flat_Cancelation_Task</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Policy_Status_to_Flat_Cancelled</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Is_the_Policy_Housed</name>
         <label>Is the Policy new or renewal?</label>
-        <locationX>1722</locationX>
-        <locationY>1776</locationY>
+        <locationX>644</locationX>
+        <locationY>1176</locationY>
         <defaultConnectorLabel>Do nothing</defaultConnectorLabel>
         <rules>
             <name>New_Business_Assign_Task_to_Primary_Producer</name>
@@ -295,81 +211,23 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_the_Policy_new_or_renewal_Flat</name>
-        <label>Is the Policy new or renewal?</label>
-        <locationX>2074</locationX>
-        <locationY>900</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Is_the_Policy_Housed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Create Cancellation Task</defaultConnectorLabel>
-        <rules>
-            <name>New_Business_Assign_Task_to_Primary_Producer_Flat</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Agency_Business_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>New Business</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Primary_Producer__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>What_is_the_record_type_of_the_Policy</targetReference>
-            </connector>
-            <label>New Business - Assign Task to Primary Producer</label>
-        </rules>
-        <rules>
-            <name>Renewal_Assign_Task_to_Account_Manager_Flat</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Account_Manager__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Agency_Business_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Renewal</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>What_is_the_record_type_of_the_Policy_Renewal</targetReference>
-            </connector>
-            <label>Renewal - Assign Task to Account Manager</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_the_policy_Remarket</name>
-        <label>Is the policy Remarket?</label>
-        <locationX>1194</locationX>
-        <locationY>792</locationY>
-        <defaultConnector>
-            <targetReference>Is_the_Policy_new_or_renewal_Flat</targetReference>
-        </defaultConnector>
+        <name>Is_the_policy_Written</name>
+        <label>Is the policy Written?</label>
+        <locationX>1040</locationX>
+        <locationY>252</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_the_policy_is_remarket</name>
+            <name>Yes_the_policy_is_written</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.Name</leftValueReference>
                 <operator>Contains</operator>
                 <rightValue>
-                    <stringValue>Remarket</stringValue>
+                    <stringValue>Written</stringValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_the_Policy_Housed</targetReference>
+                <targetReference>Get_Cancellation_Notice_Task_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -378,8 +236,8 @@
         <description>What is the Differences of cancellation date and effective date?</description>
         <name>What_is_the_Differences_of_cancellation_date_and_effective_date</name>
         <label>What is the Differences of cancellation date and effective date?</label>
-        <locationX>1722</locationX>
-        <locationY>576</locationY>
+        <locationX>644</locationX>
+        <locationY>468</locationY>
         <defaultConnectorLabel>Do nothing</defaultConnectorLabel>
         <rules>
             <name>Leas_than_or_equals_to_30</name>
@@ -413,7 +271,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_Cancellation_Subject</targetReference>
+                <targetReference>Get_Cancelation_Task</targetReference>
             </connector>
             <label>Leas than or equals to 30</label>
         </rules>
@@ -442,151 +300,9 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_Flat_Cancellation_Subject</targetReference>
+                <targetReference>Get_Flat_Cancelation_Task</targetReference>
             </connector>
             <label>Leas than or equals to 0</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>What_is_the_record_type_of_the_Policy</name>
-        <label>What is the record type of the Policy?</label>
-        <locationX>1018</locationX>
-        <locationY>1008</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Is_the_Policy_Housed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Create Cancellation Task</defaultConnectorLabel>
-        <rules>
-            <name>PL_RecordType</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>PL</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Prospective_PL_RecordType</targetReference>
-            </connector>
-            <label>PL RecordType</label>
-        </rules>
-        <rules>
-            <name>CL_RecordType</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>CL</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Prospective_CL_RecordType</targetReference>
-            </connector>
-            <label>CL RecordType</label>
-        </rules>
-        <rules>
-            <name>PL_LOB_RecordType</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>PL LOB</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Prospective_PL_LOB_RecordType</targetReference>
-            </connector>
-            <label>PL LOB RecordType</label>
-        </rules>
-        <rules>
-            <name>CL_LOB_RecordType</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>CL LOB</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Prospective_CL_LOB_RecordType</targetReference>
-            </connector>
-            <label>CL LOB RecordType</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>What_is_the_record_type_of_the_Policy_Renewal</name>
-        <label>What is the record type of the Policy?</label>
-        <locationX>2338</locationX>
-        <locationY>1008</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Is_the_Policy_Housed</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Create Cancellation Task</defaultConnectorLabel>
-        <rules>
-            <name>PL_RecordType_Renewal</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>PL</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_PL_RecordType</targetReference>
-            </connector>
-            <label>PL RecordType</label>
-        </rules>
-        <rules>
-            <name>CL_RecordType_Renewal</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>CL</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_CL_RecordType</targetReference>
-            </connector>
-            <label>CL RecordType Renewal</label>
-        </rules>
-        <rules>
-            <name>PL_LOB_RecordType_Renewal</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>PL LOB</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_PL_LOB_RecordType</targetReference>
-            </connector>
-            <label>PL LOB RecordType</label>
-        </rules>
-        <rules>
-            <name>CL_LOB_RecordType_Renewal</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.Name</leftValueReference>
-                <operator>EndsWith</operator>
-                <rightValue>
-                    <stringValue>CL LOB</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_CL_LOB_RecordType</targetReference>
-            </connector>
-            <label>CL LOB RecordType</label>
         </rules>
     </decisions>
     <description>Create a task for Producer or AM when there is a policy cancelled within 30 days or prior to effective date</description>
@@ -652,8 +368,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <description>Create Cancellation Task</description>
         <name>Create_Cancellation_Task</name>
         <label>Create Cancellation Task</label>
-        <locationX>1722</locationX>
-        <locationY>2076</locationY>
+        <locationX>644</locationX>
+        <locationY>1476</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -708,11 +424,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Cancelation_Task</name>
         <label>Get Cancelation Task</label>
-        <locationX>1722</locationX>
-        <locationY>360</locationY>
+        <locationX>182</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Flat_Cancelation_Task</targetReference>
+            <targetReference>Does_the_Cancellation_Task_Exist</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -750,11 +466,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Cancellation_Notice_Task_Record_Type</name>
         <label>Get Cancellation Notice Task Record Type</label>
-        <locationX>1722</locationX>
-        <locationY>252</locationY>
+        <locationX>644</locationX>
+        <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Cancelation_Task</targetReference>
+            <targetReference>What_is_the_Differences_of_cancellation_date_and_effective_date</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -778,11 +494,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Flat_Cancelation_Task</name>
         <label>Get Flat Cancelation Task</label>
-        <locationX>1722</locationX>
-        <locationY>468</locationY>
+        <locationX>710</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>What_is_the_Differences_of_cancellation_date_and_effective_date</targetReference>
+            <targetReference>Does_the_Flat_Cancellation_Task_Exists</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -817,260 +533,27 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <description>Get Prospective CL LOB Record Type</description>
-        <name>Get_Prospective_CL_LOB_RecordType</name>
-        <label>Get Prospective CL LOB RecordType</label>
-        <locationX>1282</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_CL_LOB_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Prospective_P_C_LOB</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Prospective CL Record Type</description>
-        <name>Get_Prospective_CL_RecordType</name>
-        <label>Get Prospective CL RecordType</label>
-        <locationX>754</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_CL_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Prospective_P_C</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Prospective PL LOB Record Type</description>
-        <name>Get_Prospective_PL_LOB_RecordType</name>
-        <label>Get Prospective PL LOB RecordType</label>
-        <locationX>1018</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_PL_LOB_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Prospective_PL_LOB</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Prospective PL Record Type</description>
-        <name>Get_Prospective_PL_RecordType</name>
-        <label>Get Prospective PL RecordType</label>
-        <locationX>490</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_PL_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Prospective_PL</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Remarket CL LOB Record Type</description>
-        <name>Get_Remarket_CL_LOB_RecordType</name>
-        <label>Get Remarket CL LOB RecordType</label>
-        <locationX>2602</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_Remarket_CL_LOB_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Remarket_P_C_LOB</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Remarket CL Record Type</description>
-        <name>Get_Remarket_CL_RecordType</name>
-        <label>Get Remarket CL RecordType</label>
-        <locationX>2074</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_Remarket_CL_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Remarket_P_C</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Remarket PL LOB Record Type</description>
-        <name>Get_Remarket_PL_LOB_RecordType</name>
-        <label>Get Remarket PL LOB RecordType</label>
-        <locationX>2338</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_Remarket_PL_LOB_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Remarket_PL_LOB</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get Remarket PL Record Type</description>
-        <name>Get_Remarket_PL_RecordType</name>
-        <label>Get Remarket PL RecordType</label>
-        <locationX>1810</locationX>
-        <locationY>1116</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_Remarket_PL_Policy_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Remarket_PL</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>VRNA__Policy__c</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordUpdates>
-        <description>Change record type.</description>
-        <name>Update_Policy_record_type</name>
-        <label>Update Policy record type</label>
-        <locationX>2074</locationX>
-        <locationY>1500</locationY>
+        <name>Update_Policy_Status_to_Flat_Cancelled</name>
+        <label>Update Policy Status to Flat Cancelled</label>
+        <locationX>578</locationX>
+        <locationY>792</locationY>
         <connector>
-            <targetReference>Is_the_Policy_Housed</targetReference>
+            <targetReference>Assign_Flat_Cancellation_Subject</targetReference>
         </connector>
         <inputAssignments>
-            <field>RecordTypeId</field>
+            <field>VRNA__Status__c</field>
             <value>
-                <elementReference>PolicyRecordType</elementReference>
+                <stringValue>Flat Cancelled</stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1596</locationX>
+        <locationX>914</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Cancellation_Notice_Task_Record_Type</targetReference>
+            <targetReference>Is_the_policy_Written</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
