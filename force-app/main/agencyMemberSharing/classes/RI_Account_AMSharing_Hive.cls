@@ -29,7 +29,9 @@ public with sharing class RI_Account_AMSharing_Hive implements Database.Batchabl
 			if (agencyId != null) {
 				Set<Id> agencyManagers = sharingMaps.agencyAgencyMembersWithManagersRolesMap.get(agencyId);
 				if (agencyManagers != null && !agencyManagers.isEmpty()) {
-					addAccountShares(accountShares, account, agencyManagers);
+					for (Id agencyManager : agencyManagers) {
+						addAccountShare(accountShares, account, agencyManager);
+					}
 				}
 
 				if (producerId != null) {
@@ -38,12 +40,6 @@ public with sharing class RI_Account_AMSharing_Hive implements Database.Batchabl
 			}
 		}
 		return accountShares;
-	}
-
-	private void addAccountShares(List<AccountShare> accountShares, Account account, Set<Id> userOrGroupIds) {
-		for (Id userOrGroupId : userOrGroupIds) {
-			addAccountShare(accountShares, account, userOrGroupId);
-		}
 	}
 
 	private void addAccountShare(List<AccountShare> accountShares, Account account, Id userOrGroupId) {
