@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.NcssMethodCount,PMD.OneDeclarationPerLine')
 @isTest
-public class RI_Iblf_AgencySharingHive_TEST {
+public class RI_IBLF_AMSharing_Hive_TEST {
 	@isTest
 	public static void givenAgencyWithAgencyMembersWhenBatchScriptIsRunThenShareTheIblfRecordsWithAgencyMembersHive() {
 		//Arrange: Create Users, Inbound Lead Forms
@@ -186,7 +186,7 @@ public class RI_Iblf_AgencySharingHive_TEST {
 		}
 
 		Test.startTest();
-		Database.executeBatch(new RI_Iblf_AgencySharingHive());
+		Database.executeBatch(new RI_IBLF_AMSharing_Hive());
 		Test.stopTest();
 
 		System.runAs(userA) {
