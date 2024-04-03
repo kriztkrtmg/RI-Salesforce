@@ -1,100 +1,65 @@
-@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_Partner_AMSharing_Platform implements Database.Batchable<SObject> {
+	private static final String ACCESS_LEVEL = 'Edit';
+	private static final String ROW_CAUSE = 'Manual';
+
 	public Database.QueryLocator start(Database.BatchableContext bc) {
-		String query = 'SELECT Id, OwnerId FROM Partner__c';
-		return Database.getQueryLocator(query);
+		return Database.getQueryLocator([SELECT Id, OwnerId FROM Partner__c]);
 	}
 
 	public void execute(Database.BatchableContext bc, List<Partner__c> scope) {
-		Map<Id, Id> subProducerProducerIdMap = new Map<Id, Id>();
-		Map<Id, Set<Id>> agencyPlatformManagersMap = new Map<Id, Set<Id>>();
-		Map<Id, Id> agencyMembersAgencyMap = new Map<Id, Id>();
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps = RI_AMSharing_Utility.getSharingMaps(
+			RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
+		);
+		List<Partner__Share> partnerShares = generatePartnerShares(scope, sharingMaps);
+		insertPartnerShares(partnerShares);
+	}
 
-		List<Agency__c> agencyList = [
-			SELECT
-				Id,
-				(
-					SELECT
-						Id,
-						Agency_Member_Role__c,
-						Employee_Record_Account__c,
-						Primary_Producer__c,
-						User__c,
-						User__r.IsActive,
-						Agency__c
-					FROM Agency_Members__r
-					WHERE User__r.IsActive = TRUE
-				)
-			FROM Agency__c
-			WHERE
-				Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
-				AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-		];
-
-		for (Agency__c agency : agencyList) {
-			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
-					subProducerProducerIdMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-				}
-				if (RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)) {
-					if (agencyPlatformManagersMap.containsKey(agencyMember.Agency__c)) {
-						agencyPlatformManagersMap.get(agencyMember.Agency__c).add(agencyMember.User__c);
-					} else {
-						agencyPlatformManagersMap.put(agencyMember.Agency__c, new Set<Id>{ agencyMember.User__c });
-					}
-				}
-				agencyMembersAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
-			}
-		}
-
-		List<Partner__Share> partnerShareList = new List<Partner__Share>();
+	private List<Partner__Share> generatePartnerShares(
+		List<Partner__c> scope,
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
+	) {
+		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
 		for (Partner__c partner : scope) {
 			Id partnerOwnerId = partner.OwnerId;
-			Id producerId = subProducerProducerIdMap.get(partnerOwnerId);
-
-			// Check for Agency Managers within the agency
-			if (agencyMembersAgencyMap.containsKey(partnerOwnerId)) {
-				Id agency = agencyMembersAgencyMap.get(partnerOwnerId);
-				Set<Id> agencyManagers = agencyPlatformManagersMap.get(agency);
-
+			Id agencyId = sharingMaps.agencyMembersAgencyMap.get(partnerOwnerId);
+			if (agencyId != null) {
+				Set<Id> agencyManagers = sharingMaps.agencyAgencyMembersWithManagersRolesMap.get(agencyId);
 				if (agencyManagers != null && !agencyManagers.isEmpty()) {
-					// Add shares for Agency Managers (Read access)
 					for (Id agencyManager : agencyManagers) {
-						partnerShareList.add(
-							new Partner__Share(
-								ParentId = partner.Id,
-								UserOrGroupId = agencyManager,
-								AccessLevel = 'Edit', // Adjust level as needed
-								RowCause = 'Manual'
-							)
-						);
+						partnerShares.add(getPartnerShare(partner, agencyManager));
 					}
 				}
 
-				// Add share for producer (Edit access) if applicable
+				Id producerId = sharingMaps.subProducerProducerIdMap.get(partnerOwnerId);
 				if (producerId != null) {
-					partnerShareList.add(
-						new Partner__Share(
-							ParentId = partner.Id,
-							UserOrGroupId = producerId,
-							AccessLevel = 'Edit', // Adjust level as needed
-							RowCause = 'Manual'
-						)
-					);
+					partnerShares.add(getPartnerShare(partner, producerId));
 				}
 			}
 		}
+		return partnerShares;
+	}
 
-		if (!partnerShareList.isEmpty()) {
-			List<Database.SaveResult> result = Database.insert(partnerShareList, false);
-			String logInfo = String.format('{0} Partner__Share Objects Inserted!!', new List<Object>{ result.size() });
-			Logger.info(logInfo);
+	private Partner__Share getPartnerShare(Partner__c partner, Id userOrGroupId) {
+		return new Partner__Share(
+			ParentId = partner.Id,
+			UserOrGroupId = userOrGroupId,
+			AccessLevel = ACCESS_LEVEL,
+			RowCause = ROW_CAUSE
+		);
+	}
+
+	private void insertPartnerShares(List<Partner__Share> partnerShares) {
+		if (!partnerShares.isEmpty()) {
+			List<Database.SaveResult> results = Database.insert(partnerShares, false);
+			Logger.info(results.size() + ' Partner__Share objects inserted.');
+			Logger.info(JSON.serialize(results));
+			Logger.saveLog();
 		}
 	}
 
 	public void finish(Database.BatchableContext bc) {
-		Logger.info('RI_Partner_AMSharing_Platform Batch Completed');
+		Logger.info('RI_Partner_AMSharing_Platform Batch completed');
 		Logger.saveLog();
 	}
 }
