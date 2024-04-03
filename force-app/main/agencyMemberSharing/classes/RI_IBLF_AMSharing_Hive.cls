@@ -22,33 +22,30 @@ public with sharing class RI_IBLF_AMSharing_Hive implements Database.Batchable<S
 
 		for (Inbound_Lead_Form__c iblf : scope) {
 			Id iblfOwnerId = iblf.OwnerId;
-			Id producerId = sharingMaps.subProducerProducerIdMap.get(iblfOwnerId);
-
 			Id agencyId = sharingMaps.agencyMembersAgencyMap.get(iblfOwnerId);
 			if (agencyId != null) {
 				Set<Id> agencyManagers = sharingMaps.agencyAgencyMembersWithManagersRolesMap.get(agencyId);
 				if (agencyManagers != null && !agencyManagers.isEmpty()) {
 					for (Id agencyManager : agencyManagers) {
-						addIBLFShare(iblfShares, iblf, agencyManager);
+						iblfShares.add(getIBLFShare(iblf, agencyManager));
 					}
 				}
 
+				Id producerId = sharingMaps.subProducerProducerIdMap.get(iblfOwnerId);
 				if (producerId != null) {
-					addIBLFShare(iblfShares, iblf, producerId);
+					iblfShares.add(getIBLFShare(iblf, producerId));
 				}
 			}
 		}
 		return iblfShares;
 	}
 
-	private void addIBLFShare(List<Inbound_Lead_Form__Share> iblfShares, Inbound_Lead_Form__c iblf, Id userOrGroupId) {
-		iblfShares.add(
-			new Inbound_Lead_Form__Share(
-				ParentId = iblf.Id,
-				UserOrGroupId = userOrGroupId,
-				AccessLevel = ACCESS_LEVEL,
-				RowCause = ROW_CAUSE
-			)
+	private Inbound_Lead_Form__Share getIBLFShare(Inbound_Lead_Form__c iblf, Id userOrGroupId) {
+		return new Inbound_Lead_Form__Share(
+			ParentId = iblf.Id,
+			UserOrGroupId = userOrGroupId,
+			AccessLevel = ACCESS_LEVEL,
+			RowCause = ROW_CAUSE
 		);
 	}
 
