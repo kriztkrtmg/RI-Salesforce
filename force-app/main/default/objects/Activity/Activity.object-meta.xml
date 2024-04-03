@@ -122,5 +122,5 @@
         <searchResultsAdditionalFields>Outcome__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Visit_Meeting_Date__c</searchResultsAdditionalFields>
     </searchLayouts>
-    <sharingModel>Private</sharingModel>
+    <sharingModel>ControlledByParent</sharingModel>
 </CustomObject>
