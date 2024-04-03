@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.MethodNamingConventions, PMD.NcssMethodCount, PMD.OneDeclarationPerLine')
 @isTest
-public class RI_Policy_AMSharing_PF_Batch_TEST {
+public class RI_Policy_AMSharing_Platform_TEST {
 	@isTest
 	public static void givenPlatFormSubProducerAgencyMembers_WhenBatchScriptIsRun_ThenShareThePolicyrecordsWithItsAssociatedPrimaryProducer() {
 		//Region-Prepare Test Data: Create Users, Accounts, Contact, Inbound Lead Forms, and Policies
@@ -292,7 +292,7 @@ public class RI_Policy_AMSharing_PF_Batch_TEST {
 		}
 
 		Test.startTest();
-		Database.executeBatch(new RI_Policy_AgencyMembersSharing_PF_Batch());
+		Database.executeBatch(new RI_Policy_AMSharing_Platform());
 		Test.stopTest();
 
 		//userG should be able to edit A,B, and C potfixed objects
