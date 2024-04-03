@@ -5,8 +5,8 @@
         <description>Assign the Rejection comment from the AM</description>
         <name>Assign_Rejection_Comment</name>
         <label>Assign Rejection Comment</label>
-        <locationX>165</locationX>
-        <locationY>971</locationY>
+        <locationX>434</locationX>
+        <locationY>1187</locationY>
         <assignmentItems>
             <assignToReference>RejectionComment</assignToReference>
             <operator>Assign</operator>
@@ -21,8 +21,8 @@
     <decisions>
         <name>Do_we_have_Process_Instance</name>
         <label>Do we have Process Instance?</label>
-        <locationX>451</locationX>
-        <locationY>647</locationY>
+        <locationX>720</locationX>
+        <locationY>863</locationY>
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
             <name>Yup</name>
@@ -44,8 +44,8 @@
         <description>Determines whether we have Instanec step or not</description>
         <name>Do_we_have_Process_Instance_Step</name>
         <label>Do we have Process Instance Step?</label>
-        <locationX>297</locationX>
-        <locationY>863</locationY>
+        <locationX>566</locationX>
+        <locationY>1079</locationY>
         <defaultConnector>
             <targetReference>Get_Default_Record_Type</targetReference>
         </defaultConnector>
@@ -67,20 +67,43 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Checks if NB Info task is already completed once.</description>
+        <name>Task_already_completed_once</name>
+        <label>Task already completed once</label>
+        <locationX>445</locationX>
+        <locationY>647</locationY>
+        <defaultConnector>
+            <targetReference>Get_Process_Instance</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>already_completed</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_completed_task_with_title_NB_Info_Request</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>determines if there NB Info Request task already existing</description>
         <name>Task_already_exists</name>
         <label>Task already exists?</label>
         <locationX>176</locationX>
         <locationY>431</locationY>
         <defaultConnector>
-            <targetReference>Get_Process_Instance</targetReference>
+            <targetReference>Get_completed_task_with_title_NB_Info_Request</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Task_with_title_NB_Info_Request</leftValueReference>
+                <leftValueReference>Get_opened_task_with_title_NB_Info_Request</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -134,8 +157,8 @@
         <description>creates a new Task titled NB Info Request Task</description>
         <name>Create_new_NB_Info_Request_Task</name>
         <label>Create new NB Info Request Task</label>
-        <locationX>297</locationX>
-        <locationY>1271</locationY>
+        <locationX>566</locationX>
+        <locationY>1487</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -182,11 +205,47 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <description>Fetch any one task with title &quot;NB Info Request&quot; which has completed status.</description>
+        <name>Get_completed_task_with_title_NB_Info_Request</name>
+        <label>Get completed task with title NB Info Request</label>
+        <locationX>445</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Task_already_completed_once</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>NB Info Request</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Fetches the Default Record Type for the Task Object</description>
         <name>Get_Default_Record_Type</name>
         <label>Get Default Record Type</label>
-        <locationX>297</locationX>
-        <locationY>1163</locationY>
+        <locationX>566</locationX>
+        <locationY>1379</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_new_NB_Info_Request_Task</targetReference>
@@ -211,56 +270,9 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>Get&apos;s the approval process instance</description>
-        <name>Get_Process_Instance</name>
-        <label>Get Process Instance</label>
-        <locationX>451</locationX>
-        <locationY>539</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Do_we_have_Process_Instance</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>TargetObjectId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>ProcessInstance</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Extracts the approval steps that contain the comment into it.
-This is later added to the Task description</description>
-        <name>Get_Process_Instance_Step</name>
-        <label>Get Process Instance Step</label>
-        <locationX>297</locationX>
-        <locationY>755</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Do_we_have_Process_Instance_Step</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>ProcessInstanceId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Process_Instance.Id</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>ProcessInstanceStep</object>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Extract all the tasks with the title NB Info Request, whose status is not completed and whose due date is not past</description>
-        <name>Task_with_title_NB_Info_Request</name>
-        <label>Task with title NB Info Request</label>
+        <description>Extract any one task with the title NB Info Request, whose status is not completed and whose due date is not past</description>
+        <name>Get_opened_task_with_title_NB_Info_Request</name>
+        <label>Get opened task with title NB Info Request</label>
         <locationX>176</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
@@ -300,11 +312,58 @@ This is later added to the Task description</description>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <description>Get&apos;s the approval process instance</description>
+        <name>Get_Process_Instance</name>
+        <label>Get Process Instance</label>
+        <locationX>720</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_Process_Instance</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>TargetObjectId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProcessInstance</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Extracts the approval steps that contain the comment into it.
+This is later added to the Task description</description>
+        <name>Get_Process_Instance_Step</name>
+        <label>Get Process Instance Step</label>
+        <locationX>566</locationX>
+        <locationY>971</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_Process_Instance_Step</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProcessInstanceId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Process_Instance.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProcessInstanceStep</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Task_with_title_NB_Info_Request</targetReference>
+            <targetReference>Get_opened_task_with_title_NB_Info_Request</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
