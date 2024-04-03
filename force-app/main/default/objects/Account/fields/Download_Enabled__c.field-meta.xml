@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Is_Download_Carrier__c</fullName>
+    <fullName>Download_Enabled__c</fullName>
     <defaultValue>false</defaultValue>
     <description>Various carriers send data via Downloads. To identify the carriers that send data via downloads, an Identifier needs to be added in Carrier/Broker/Billing Account type so that the Identifier can be used for various functionalities example: Changing the status to Pending Payment.</description>
     <externalId>false</externalId>
-    <label>Is Download Carrier?</label>
+    <label>Download Enabled</label>
     <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

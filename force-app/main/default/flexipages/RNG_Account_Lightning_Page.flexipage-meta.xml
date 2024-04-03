@@ -4156,8 +4156,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Is_Download_Carrier__c</fieldItem>
-                <identifier>RecordIs_Download_Carrier_cField</identifier>
+                <fieldItem>Record.Download_Enabled__c</fieldItem>
+                <identifier>RecordDownload_Enabled__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</name>

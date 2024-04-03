@@ -294,7 +294,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Is_Download_Carrier__c</field>
+        <field>Account.Download_Enabled__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

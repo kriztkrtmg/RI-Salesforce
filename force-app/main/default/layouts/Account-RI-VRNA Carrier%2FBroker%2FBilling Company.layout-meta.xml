@@ -120,7 +120,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Is_Download_Carrier__c</field>
+                <field>Download_Enabled__c</field>
             </layoutItems>
             <layoutItems>
                 <emptySpace>true</emptySpace>
