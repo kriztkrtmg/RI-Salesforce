@@ -70,20 +70,20 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			RI_Account_AMSharing_Retail accountAMSharingRetailBatch = new RI_Account_AMSharing_Retail();
 			Database.executeBatch(accountAMSharingRetailBatch);
 
-			RI_PolicyAM_Sharing_Batch policyAMSharingRetailBatch = new RI_PolicyAM_Sharing_Batch();
+			RI_Policy_AMSharing_Retail policyAMSharingRetailBatch = new RI_Policy_AMSharing_Retail();
 			Database.executeBatch(policyAMSharingRetailBatch);
 
-			RI_IBLFAM_Sharing_Batch iblfAMSharingRetailBatch = new RI_IBLFAM_Sharing_Batch();
+			RI_IBLF_AMSharing_Retail iblfAMSharingRetailBatch = new RI_IBLF_AMSharing_Retail();
 			Database.executeBatch(iblfAMSharingRetailBatch);
 
-			RI_Partner_AMSharing_Retail partnerAMSharingRetailBatch = new RI_Partner_AMSharing_Retail();
+			RI_Account_AMSharing_Retail partnerAMSharingRetailBatch = new RI_Account_AMSharing_Retail();
 			Database.executeBatch(partnerAMSharingRetailBatch);
 		}
 		private void processPFBatches() {
 			RI_Account_AMSharing_Platform accountAMSharingPFBatch = new RI_Account_AMSharing_Platform();
 			Database.executeBatch(accountAMSharingPFBatch);
 
-			RI_Policy_AgencyMembersSharing_PF_Batch policyAMSharingPFBatch = new RI_Policy_AgencyMembersSharing_PF_Batch();
+			RI_Policy_AMSharing_Platform policyAMSharingPFBatch = new RI_Policy_AMSharing_Platform();
 			Database.executeBatch(policyAMSharingPFBatch);
 
 			RI_IBLF_AMSharing_Platform iblfAMSharingPFBatch = new RI_IBLF_AMSharing_Platform();
@@ -96,13 +96,13 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			RI_Account_AMSharing_Hive accountAMSharingHiveBatch = new RI_Account_AMSharing_Hive();
 			Database.executeBatch(accountAMSharingHiveBatch);
 
-			RI_Policy_AgencySharingHive policyAMSharingHiveBatch = new RI_Policy_AgencySharingHive();
+			RI_Policy_AMSharing_Hive policyAMSharingHiveBatch = new RI_Policy_AMSharing_Hive();
 			Database.executeBatch(policyAMSharingHiveBatch);
 
 			RI_IBLF_AMSharing_Hive iblfAMSharingHiveBatch = new RI_IBLF_AMSharing_Hive();
 			Database.executeBatch(iblfAMSharingHiveBatch);
 
-			RI_Partner_AgencySharingHive partnerAMSharingHiveBatch = new RI_Partner_AgencySharingHive();
+			RI_Partner_AMSharing_Hive partnerAMSharingHiveBatch = new RI_Partner_AMSharing_Hive();
 			Database.executeBatch(partnerAMSharingHiveBatch);
 		}
 	}
