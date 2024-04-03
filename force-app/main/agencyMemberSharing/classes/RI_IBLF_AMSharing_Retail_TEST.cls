@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.MethodNamingConventions, PMD.NcssMethodCount, PMD.OneDeclarationPerLine')
 @isTest
-public class RI_IBLFAM_Sharing_Batch_TEST {
+public class RI_IBLF_AMSharing_Retail_TEST {
 	@isTest
 	public static void givenAgencyWithAgencyMembers_WhenBatchScriptIsRun_ThenShareTheInboundLeadFormRecordsWithAgencyMembers() {
 		//Arrange: Create Users, Accounts, Contacts, Inbound Lead Forms
@@ -185,7 +185,7 @@ public class RI_IBLFAM_Sharing_Batch_TEST {
 		}
 
 		Test.startTest();
-		Database.executeBatch(new RI_IBLFAM_Sharing_Batch());
+		Database.executeBatch(new RI_IBLF_AMSharing_Retail());
 		Test.stopTest();
 
 		System.runAs(userA) {
