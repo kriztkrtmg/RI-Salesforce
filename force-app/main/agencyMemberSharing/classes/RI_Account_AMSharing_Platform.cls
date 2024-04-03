@@ -23,34 +23,31 @@ public with sharing class RI_Account_AMSharing_Platform implements Database.Batc
 
 		for (Account account : scope) {
 			Id accountOwnerId = account.OwnerId;
-			Id producerId = sharingMaps.subProducerProducerIdMap.get(accountOwnerId);
-
 			Id agencyId = sharingMaps.agencyMembersAgencyMap.get(accountOwnerId);
 			if (agencyId != null) {
 				Set<Id> agencyManagers = sharingMaps.agencyAgencyMembersWithManagersRolesMap.get(agencyId);
 				if (agencyManagers != null && !agencyManagers.isEmpty()) {
 					for (Id agencyManager : agencyManagers) {
-						addAccountShare(accountShares, account, agencyManager);
+						accountShares.add(getAccountShare(account, agencyManager));
 					}
 				}
 
+				Id producerId = sharingMaps.subProducerProducerIdMap.get(accountOwnerId);
 				if (producerId != null) {
-					addAccountShare(accountShares, account, producerId);
+					accountShares.add(getAccountShare(account, producerId));
 				}
 			}
 		}
 		return accountShares;
 	}
 
-	private void addAccountShare(List<AccountShare> accountShares, Account account, Id userOrGroupId) {
-		accountShares.add(
-			new AccountShare(
-				AccountId = account.Id,
-				UserOrGroupId = userOrGroupId,
-				AccountAccessLevel = ACCOUNT_ACCESS_LEVEL,
-				OpportunityAccessLevel = OPPORTUNITY_ACCESS_LEVEL,
-				RowCause = ROW_CAUSE
-			)
+	private AccountShare getAccountShare(Account account, Id userOrGroupId) {
+		return new AccountShare(
+			AccountId = account.Id,
+			UserOrGroupId = userOrGroupId,
+			AccountAccessLevel = ACCOUNT_ACCESS_LEVEL,
+			OpportunityAccessLevel = OPPORTUNITY_ACCESS_LEVEL,
+			RowCause = ROW_CAUSE
 		);
 	}
 
