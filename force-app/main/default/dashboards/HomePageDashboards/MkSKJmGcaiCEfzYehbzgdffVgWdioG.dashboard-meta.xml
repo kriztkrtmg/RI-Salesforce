@@ -253,7 +253,7 @@
                 <header>Active Policies by Status</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>6</maxValuesDisplayed>
-                <report>HomePageDashboardReports/Active_Policies_by_Status_rTO</report>
+                <report>DashboardReports/HomePageDashboardReports/Active_Policies_by_Status_rTO</report>
                 <showPercentage>true</showPercentage>
                 <showTotal>true</showTotal>
                 <showValues>true</showValues>
