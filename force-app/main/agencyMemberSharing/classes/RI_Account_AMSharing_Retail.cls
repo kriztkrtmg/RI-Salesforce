@@ -25,7 +25,7 @@ public with sharing class RI_Account_AMSharing_Retail implements Database.Batcha
 			Set<Id> siblingUserIds = getSiblingsUserIds(account, sharingMaps);
 			for (Id siblingUserId : siblingUserIds) {
 				if (shouldAddAccountShare(siblingUserId, account.OwnerId, sharingMaps)) {
-					addAccountShare(accountShares, account, siblingUserId);
+					accountShares.add(getAccountShare(account, siblingUserId));
 				}
 			}
 		}
@@ -62,6 +62,16 @@ public with sharing class RI_Account_AMSharing_Retail implements Database.Batcha
 
 		return userAgencyRoles != null &&
 			userAgencyRoles.get(accountOwnerId) != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER;
+	}
+
+	private AccountShare getAccountShare(Account account, Id userOrGroupId) {
+		return new AccountShare(
+			AccountId = account.Id,
+			UserOrGroupId = userOrGroupId,
+			AccountAccessLevel = ACCOUNT_ACCESS_LEVEL,
+			OpportunityAccessLevel = OPPORTUNITY_ACCESS_LEVEL,
+			RowCause = ROW_CAUSE
+		);
 	}
 
 	private void insertAccountShares(List<AccountShare> accountShares) {
