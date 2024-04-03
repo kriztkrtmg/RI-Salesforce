@@ -1,93 +1,80 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_Account_AMSharing_Retail implements Database.Batchable<SObject> {
-	public static final String AGENCY_MEMBER_ROLE_SUB_PRODUCER = 'Subproducer';
+	private static final String ACCOUNT_ACCESS_LEVEL = 'Edit';
+	private static final String OPPORTUNITY_ACCESS_LEVEL = 'Edit';
+	private static final String ROW_CAUSE = 'Manual';
+
 	public Database.QueryLocator start(Database.BatchableContext bc) {
-		String query = 'SELECT Id, OwnerId FROM Account';
-		return Database.getQueryLocator(query);
+		return Database.getQueryLocator([SELECT Id, OwnerId FROM Account]);
 	}
 
 	public void execute(Database.BatchableContext bc, List<Account> scope) {
-		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-			[
-				SELECT
-					Id,
-					(
-						SELECT
-							Id,
-							Agency_Member_Role__c,
-							Employee_Record_Account__c,
-							Primary_Producer__c,
-							User__c,
-							User__r.IsActive
-						FROM Agency_Members__r
-						WHERE User__c != NULL
-					)
-				FROM Agency__c
-				WHERE Agency_Type__c = 'Retail' AND Agency_Status__c = 'Active'
-			]
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps = RI_AMSharing_Utility.getSharingMaps(
+			RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
 		);
+		List<AccountShare> accountShares = generateAccountShares(scope, sharingMaps);
+		insertAccountShares(accountShares);
+	}
 
-		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = new Map<Id, Map<Id, String>>();
-		Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
-
-		for (Agency__c agency : agencyMap.values()) {
-			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				if (agencyMember.User__r.IsActive) {
-					if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
-						Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-					} else {
-						Map<Id, String> agencyRoleMap = new Map<Id, String>();
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-					}
-					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
-						agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
-					} else {
-						agencyAgencyMemberUserIdsMap.put(agency.Id, new Set<Id>{ agencyMember.User__c });
-					}
-				}
-			}
-		}
-
-		List<AccountShare> accountShareList = new List<AccountShare>();
+	public List<AccountShare> generateAccountShares(
+		List<Account> scope,
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
+	) {
+		List<AccountShare> accountShares = new List<AccountShare>();
 
 		for (Account account : scope) {
-			Id accountOwnerId = account.OwnerId;
-			Map<Id, String> accountOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(accountOwnerId);
-			if (accountOwnerAgencyIdsMap != null) {
-				Set<Id> accountOwnerAgencyIds = accountOwnerAgencyIdsMap.keySet();
-				for (Id accountOwnerAgencyId : accountOwnerAgencyIds) {
-					Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(accountOwnerAgencyId);
-					for (Id siblingUserId : siblingUserIds) {
-						if (siblingUserId != account.OwnerId) {
-							if (
-								agencyMemberAgencyRoleMap.containsKey(siblingUserId) &&
-								agencyMemberAgencyRoleMap.get(siblingUserId).get(accountOwnerAgencyId) !=
-								AGENCY_MEMBER_ROLE_SUB_PRODUCER
-							) {
-								accountShareList.add(
-									new AccountShare(
-										UserOrGroupId = siblingUserId,
-										AccountAccessLevel = 'Edit',
-										OpportunityAccessLevel = 'Edit',
-										RowCause = 'Manual',
-										AccountId = account.Id
-									)
-								);
-							}
-						}
-					}
+			Set<Id> siblingUserIds = getSiblingsUserIds(account, sharingMaps);
+			for (Id siblingUserId : siblingUserIds) {
+				if (shouldAddAccountShare(siblingUserId, account.OwnerId, sharingMaps)) {
+					addAccountShare(accountShares, account, siblingUserId);
 				}
 			}
 		}
 
-		if (accountShareList.size() > 0) {
-			insert accountShareList;
+		return accountShares;
+	}
+
+	private Set<Id> getSiblingsUserIds(Account account, RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps) {
+		Id accountOwnerId = account.OwnerId;
+		Map<Id, String> accountOwnerAgencyIdsMap = sharingMaps.agencyMemberAgencyRoleMap.get(accountOwnerId);
+		Set<Id> siblingUserIds = new Set<Id>();
+
+		if (accountOwnerAgencyIdsMap != null) {
+			for (Id accountOwnerAgencyId : accountOwnerAgencyIdsMap.keySet()) {
+				siblingUserIds.addAll(
+					sharingMaps.agencyAgencyMemberUserIdsMap.containsKey(accountOwnerAgencyId)
+						? sharingMaps.agencyAgencyMemberUserIdsMap.get(accountOwnerAgencyId)
+						: new Set<Id>()
+				);
+			}
+		}
+
+		siblingUserIds.remove(accountOwnerId);
+		return siblingUserIds;
+	}
+
+	private Boolean shouldAddAccountShare(
+		Id siblingUserId,
+		Id accountOwnerId,
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
+	) {
+		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = sharingMaps.agencyMemberAgencyRoleMap;
+		Map<Id, String> userAgencyRoles = agencyMemberAgencyRoleMap.get(siblingUserId);
+
+		return userAgencyRoles != null &&
+			userAgencyRoles.get(accountOwnerId) != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER;
+	}
+
+	private void insertAccountShares(List<AccountShare> accountShares) {
+		if (!accountShares.isEmpty()) {
+			List<Database.SaveResult> results = Database.insert(accountShares, false);
+			Logger.info(results.size() + ' AccountShare objects inserted.');
+			Logger.info(JSON.serialize(results));
+			Logger.saveLog();
 		}
 	}
 
 	public void finish(Database.BatchableContext bc) {
+		Logger.info('RI_Account_AMSharing_Platform Completed');
+		Logger.saveLog();
 	}
 }
