@@ -21,11 +21,6 @@
                 <label>Purchased List</label>
             </value>
             <value>
-                <fullName>Radio Ad</fullName>
-                <default>false</default>
-                <label>Radio Ad</label>
-            </value>
-            <value>
                 <fullName>Website</fullName>
                 <default>false</default>
                 <label>Website</label>
@@ -34,6 +29,46 @@
                 <fullName>Inbound Lead Form</fullName>
                 <default>false</default>
                 <label>Inbound Lead Form</label>
+            </value>
+            <value>
+                <fullName>Customer Referral</fullName>
+                <default>false</default>
+                <label>Customer Referral</label>
+            </value>
+            <value>
+                <fullName>Walk-in</fullName>
+                <default>false</default>
+                <label>Walk-in</label>
+            </value>
+            <value>
+                <fullName>Referral Partner</fullName>
+                <default>false</default>
+                <label>Referral Partner</label>
+            </value>
+            <value>
+                <fullName>Social Media</fullName>
+                <default>false</default>
+                <label>Social Media</label>
+            </value>
+            <value>
+                <fullName>Events</fullName>
+                <default>false</default>
+                <label>Events</label>
+            </value>
+            <value>
+                <fullName>Inbound Call</fullName>
+                <default>false</default>
+                <label>Inbound Call</label>
+            </value>
+            <value>
+                <fullName>Google My Business (GMB)</fullName>
+                <default>false</default>
+                <label>Google My Business (GMB)</label>
+            </value>
+            <value>
+                <fullName>None/Others</fullName>
+                <default>false</default>
+                <label>None/Others</label>
             </value>
         </valueSetDefinition>
     </valueSet>
