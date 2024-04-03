@@ -24,7 +24,7 @@ public with sharing class RI_Partner_AMSharing_Retail implements Database.Batcha
 			Set<Id> siblingUserIds = getSiblingsUserIds(partner, sharingMaps);
 			for (Id siblingUserId : siblingUserIds) {
 				if (shouldAddPartnerShare(siblingUserId, partner.OwnerId, sharingMaps)) {
-					partnerShares.add(getIBLFShare(partner, siblingUserId));
+					partnerShares.add(getPartnerShare(partner, siblingUserId));
 				}
 			}
 		}
@@ -63,7 +63,7 @@ public with sharing class RI_Partner_AMSharing_Retail implements Database.Batcha
 			userAgencyRoles.get(partnerOwnerId) != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER;
 	}
 
-	private Partner__Share getIBLFShare(Partner__c partner, Id userOrGroupId) {
+	private Partner__Share getPartnerShare(Partner__c partner, Id userOrGroupId) {
 		return new Partner__Share(
 			ParentId = partner.Id,
 			UserOrGroupId = userOrGroupId,
