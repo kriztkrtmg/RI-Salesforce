@@ -1,92 +1,83 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.EmptyStatementBlock')
 public with sharing class RI_Partner_AMSharing_Retail implements Database.Batchable<SObject> {
+	private static final String ACCESS_LEVEL = 'Edit';
+	private static final String ROW_CAUSE = 'Manual';
+
 	public Database.QueryLocator start(Database.BatchableContext bc) {
-		String query = 'SELECT Id, OwnerId FROM Partner__c';
-		return Database.getQueryLocator(query);
+		return Database.getQueryLocator([SELECT Id, OwnerId FROM Partner__c]);
 	}
 
 	public void execute(Database.BatchableContext bc, List<Partner__c> scope) {
-		Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-			[
-				SELECT
-					Id,
-					(
-						SELECT
-							Id,
-							Agency_Member_Role__c,
-							Employee_Record_Account__c,
-							Primary_Producer__c,
-							User__c,
-							User__r.IsActive
-						FROM Agency_Members__r
-						WHERE User__c != NULL
-					)
-				FROM Agency__c
-				WHERE
-					Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
-					AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
-			]
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps = RI_AMSharing_Utility.getSharingMaps(
+			RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
 		);
+		List<Partner__Share> partnerShares = generatePartnerShares(scope, sharingMaps);
+		insertPartnerShares(partnerShares);
+	}
 
-		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = new Map<Id, Map<Id, String>>();
-		Map<Id, Set<Id>> agencyAgencyMemberUserIdsMap = new Map<Id, Set<Id>>();
-
-		for (Agency__c agency : agencyMap.values()) {
-			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				if (agencyMember.User__r.IsActive) {
-					if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
-						Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-					} else {
-						Map<Id, String> agencyRoleMap = new Map<Id, String>();
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-					}
-					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
-						agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
-					} else {
-						agencyAgencyMemberUserIdsMap.put(agency.Id, new Set<Id>{ agencyMember.User__c });
-					}
-				}
-			}
-		}
-
-		List<Partner__Share> partnerShareList = new List<Partner__Share>();
+	public List<Partner__Share> generatePartnerShares(
+		List<Partner__c> scope,
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
+	) {
+		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
 		for (Partner__c partner : scope) {
-			Id partnerOwnerId = partner.OwnerId;
-			if (agencyMemberAgencyRoleMap.containsKey(partnerOwnerId)) {
-				Map<Id, String> partnerOwnerAgencyIdsMap = agencyMemberAgencyRoleMap.get(partnerOwnerId);
-				Set<Id> partnerOwnerAgencyIds = partnerOwnerAgencyIdsMap.keySet();
-				for (Id partnerOwnerAgencyId : partnerOwnerAgencyIds) {
-					Set<Id> siblingUserIds = agencyAgencyMemberUserIdsMap.get(partnerOwnerAgencyId);
-					for (Id siblingUserId : siblingUserIds) {
-						if (siblingUserId != partner.OwnerId) {
-							if (
-								agencyMemberAgencyRoleMap.containsKey(siblingUserId) &&
-								agencyMemberAgencyRoleMap.get(siblingUserId).get(partnerOwnerAgencyId) !=
-								RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
-							) {
-								partnerShareList.add(
-									new Partner__Share(
-										ParentId = partner.Id,
-										UserOrGroupId = siblingUserId,
-										AccessLevel = 'Edit',
-										RowCause = 'Manual'
-									)
-								);
-							}
-						}
-					}
+			Set<Id> siblingUserIds = getSiblingsUserIds(partner, sharingMaps);
+			for (Id siblingUserId : siblingUserIds) {
+				if (shouldAddPartnerShare(siblingUserId, partner.OwnerId, sharingMaps)) {
+					partnerShares.add(getIBLFShare(partner, siblingUserId));
 				}
 			}
 		}
 
-		if (!partnerShareList.isEmpty()) {
-			List<Database.SaveResult> result = Database.insert(partnerShareList, false);
-			String logInfo = String.format('{0} Partner__Share Objects Inserted!!', new List<Object>{ result.size() });
-			Logger.info(logInfo);
+		return partnerShares;
+	}
+
+	private Set<Id> getSiblingsUserIds(Partner__c partner, RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps) {
+		Id partnerOwnerId = partner.OwnerId;
+		Map<Id, String> partnerOwnerAgencyIdsMap = sharingMaps.agencyMemberAgencyRoleMap.get(partnerOwnerId);
+		Set<Id> siblingUserIds = new Set<Id>();
+
+		if (partnerOwnerAgencyIdsMap != null) {
+			for (Id partnerOwnerAgencyId : partnerOwnerAgencyIdsMap.keySet()) {
+				siblingUserIds.addAll(
+					sharingMaps.agencyAgencyMemberUserIdsMap.containsKey(partnerOwnerAgencyId)
+						? sharingMaps.agencyAgencyMemberUserIdsMap.get(partnerOwnerAgencyId)
+						: new Set<Id>()
+				);
+			}
+		}
+
+		siblingUserIds.remove(partnerOwnerId);
+		return siblingUserIds;
+	}
+
+	private Boolean shouldAddPartnerShare(
+		Id siblingUserId,
+		Id partnerOwnerId,
+		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
+	) {
+		Map<Id, Map<Id, String>> agencyMemberAgencyRoleMap = sharingMaps.agencyMemberAgencyRoleMap;
+		Map<Id, String> userAgencyRoles = agencyMemberAgencyRoleMap.get(siblingUserId);
+
+		return userAgencyRoles != null &&
+			userAgencyRoles.get(partnerOwnerId) != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER;
+	}
+
+	private Partner__Share getIBLFShare(Partner__c partner, Id userOrGroupId) {
+		return new Partner__Share(
+			ParentId = partner.Id,
+			UserOrGroupId = userOrGroupId,
+			AccessLevel = ACCESS_LEVEL,
+			RowCause = ROW_CAUSE
+		);
+	}
+
+	private void insertPartnerShares(List<Partner__Share> partnerShares) {
+		if (!partnerShares.isEmpty()) {
+			List<Database.SaveResult> results = Database.insert(partnerShares, false);
+			Logger.info(results.size() + ' Partner__Share objects inserted.');
+			Logger.info(JSON.serialize(results));
+			Logger.saveLog();
 		}
 	}
 
