@@ -1,6 +1,6 @@
 @SuppressWarnings('PMD.NcssMethodCount')
 @isTest
-public class RI_Partner_AgencySharingHive_TEST {
+public class RI_Partner_AMSharing_Hive_TEST {
 	@isTest
 	public static void givenAgencyWithAgencyMembersWhenBatchScriptIsRunThenShareThePartnersRecordsWithAgencyMembers() {
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
@@ -213,7 +213,7 @@ public class RI_Partner_AgencySharingHive_TEST {
 		}
 
 		Test.startTest();
-		Database.executeBatch(new RI_Partner_AgencySharingHive());
+		Database.executeBatch(new RI_Partner_AMSharing_Hive());
 		Test.stopTest();
 
 		System.runAs(userA) {
