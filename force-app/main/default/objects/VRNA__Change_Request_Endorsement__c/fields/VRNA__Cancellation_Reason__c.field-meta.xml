@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Cancellation_Reason__c</fullName>
     <deprecated>false</deprecated>
@@ -38,10 +38,19 @@
                 <label>AOR</label>
             </value>
             <value>
-                <fullName>Agent not providing docs</fullName>
+                <fullName>Other</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
-                <label>Agent not providing docs</label>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Rewritten</fullName>
+                <default>false</default>
+                <label>Rewritten</label>
+            </value>
+            <value>
+                <fullName>Not Taken</fullName>
+                <default>false</default>
+                <label>Not Taken</label>
             </value>
             <value>
                 <fullName>Agent Errors</fullName>
@@ -54,6 +63,12 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Agent No Longer Represents the Carrier</label>
+            </value>
+            <value>
+                <fullName>Agent not providing docs</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Agent not providing docs</label>
             </value>
             <value>
                 <fullName>Agent/Company Termination (Non-Renewal Only)</fullName>
@@ -188,12 +203,6 @@
                 <label>Not SFHA</label>
             </value>
             <value>
-                <fullName>Not Taken</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Not Taken</label>
-            </value>
-            <value>
                 <fullName>One Shot / Special Event</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -246,12 +255,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Proof of Garaging address</label>
-            </value>
-            <value>
-                <fullName>Rewritten</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Rewritten</label>
             </value>
             <value>
                 <fullName>Risk Not Eligible for Coverage</fullName>
