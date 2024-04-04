@@ -234,11 +234,6 @@
             <field>Required_Premium__c</field>
             <table>Agency__c.Agency_Members__r.Goals__r</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>userMap__c</field>
-            <table>Agency__c.Agency_Members__r.Goals__r</table>
-        </columns>
         <masterLabel>Goals</masterLabel>
     </sections>
 </ReportType>
