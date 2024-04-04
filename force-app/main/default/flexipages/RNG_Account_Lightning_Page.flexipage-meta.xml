@@ -4150,6 +4150,16 @@
                 <identifier>RecordPartner_cField4</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Download_Enabled__c</fieldItem>
+                <identifier>RecordDownload_Enabled__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</name>
         <type>Facet</type>
     </flexiPageRegions>
