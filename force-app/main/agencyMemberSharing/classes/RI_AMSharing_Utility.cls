@@ -73,7 +73,7 @@ public with sharing class RI_AMSharing_Utility {
 					WHERE User__r.IsActive = TRUE
 				)
 			FROM Agency__c
-			WHERE Agency_Type__c = :agencyType AND Agency_Status__c = :AGENCY_MEMBER_STATUS_ACTIVE
+			WHERE Agency_Type__c = :agencyType AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
 		];
 		return agencyList;
 	}
