@@ -2,11 +2,45 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
+        <description>assign 3 working days for due date</description>
+        <name>Assign_due_date_with_3_working_days</name>
+        <label>Assign due date with 3 working days</label>
+        <locationX>852</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>DueDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>ThreeWorkingDays</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Process_Instance</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>If we have completed task then assign due date from that task</description>
+        <name>Assign_Previous_Task_Due_Date</name>
+        <label>Assign Previous Task Due Date</label>
+        <locationX>588</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>DueDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_any_one_complete_task.ActivityDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Process_Instance</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Assign the Rejection comment from the AM</description>
         <name>Assign_Rejection_Comment</name>
         <label>Assign Rejection Comment</label>
         <locationX>434</locationX>
-        <locationY>1187</locationY>
+        <locationY>1595</locationY>
         <assignmentItems>
             <assignToReference>RejectionComment</assignToReference>
             <operator>Assign</operator>
@@ -19,10 +53,36 @@
         </connector>
     </assignments>
     <decisions>
+        <description>Checks if completed task is available, based on this DueDate variable is assigned</description>
+        <name>Completed_task_available</name>
+        <label>Completed task available</label>
+        <locationX>720</locationX>
+        <locationY>863</locationY>
+        <defaultConnector>
+            <targetReference>Assign_due_date_with_3_working_days</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>has_completed_task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_any_one_complete_task</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Previous_Task_Due_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Do_we_have_Process_Instance</name>
         <label>Do we have Process Instance?</label>
         <locationX>720</locationX>
-        <locationY>863</locationY>
+        <locationY>1271</locationY>
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
             <name>Yup</name>
@@ -45,7 +105,7 @@
         <name>Do_we_have_Process_Instance_Step</name>
         <label>Do we have Process Instance Step?</label>
         <locationX>566</locationX>
-        <locationY>1079</locationY>
+        <locationY>1487</locationY>
         <defaultConnector>
             <targetReference>Get_Default_Record_Type</targetReference>
         </defaultConnector>
@@ -67,20 +127,20 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Checks if NB Info task is already completed once.</description>
-        <name>Task_already_completed_once</name>
-        <label>Task already completed once</label>
-        <locationX>445</locationX>
-        <locationY>647</locationY>
+        <description>determines if there NB Info Request task with inprogress status</description>
+        <name>Opened_task_is_available</name>
+        <label>Opened task is available</label>
+        <locationX>176</locationX>
+        <locationY>431</locationY>
         <defaultConnector>
-            <targetReference>Get_Process_Instance</targetReference>
+            <targetReference>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>already_completed</name>
+            <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_completed_task_with_title_NB_Info_Request</leftValueReference>
+                <leftValueReference>Get_opened_task_with_title_NB_Info_Request</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -90,20 +150,20 @@
         </rules>
     </decisions>
     <decisions>
-        <description>determines if there NB Info Request task already existing</description>
-        <name>Task_already_exists</name>
-        <label>Task already exists?</label>
-        <locationX>176</locationX>
-        <locationY>431</locationY>
+        <description>Checks if NB Info Request task is completed and has past due date</description>
+        <name>Task_has_past_due_date_and_is_completed</name>
+        <label>Task has past due date and is completed</label>
+        <locationX>445</locationX>
+        <locationY>647</locationY>
         <defaultConnector>
-            <targetReference>Get_completed_task_with_title_NB_Info_Request</targetReference>
+            <targetReference>Get_any_one_complete_task</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes</name>
+            <name>already_completed_and_due_date_exceeded</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_opened_task_with_title_NB_Info_Request</leftValueReference>
+                <leftValueReference>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -158,11 +218,11 @@
         <name>Create_new_NB_Info_Request_Task</name>
         <label>Create new NB Info Request Task</label>
         <locationX>566</locationX>
-        <locationY>1487</locationY>
+        <locationY>1895</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
-                <elementReference>ThreeWorkingDays</elementReference>
+                <elementReference>DueDate</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -205,19 +265,19 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description>Fetch any one task with title &quot;NB Info Request&quot; which has completed status.</description>
-        <name>Get_completed_task_with_title_NB_Info_Request</name>
-        <label>Get completed task with title NB Info Request</label>
-        <locationX>445</locationX>
-        <locationY>539</locationY>
+        <description>Fetch any one completed task, this is fetched to get the due date of the 1st NB Info Task</description>
+        <name>Get_any_one_complete_task</name>
+        <label>Get any one complete task</label>
+        <locationX>720</locationX>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Task_already_completed_once</targetReference>
+            <targetReference>Completed_task_available</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Subject</field>
-            <operator>Contains</operator>
+            <operator>EqualTo</operator>
             <value>
                 <stringValue>NB Info Request</stringValue>
             </value>
@@ -241,11 +301,54 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Fetch any one task with title &quot;NB Info Request&quot; which has completed status and whose due date is past.</description>
+        <name>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</name>
+        <label>Get completed and past due date task with title NB Info Request</label>
+        <locationX>445</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Task_has_past_due_date_and_is_completed</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>NB Info Request</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>ActivityDate</field>
+            <operator>LessThan</operator>
+            <value>
+                <elementReference>Today</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Fetches the Default Record Type for the Task Object</description>
         <name>Get_Default_Record_Type</name>
         <label>Get Default Record Type</label>
         <locationX>566</locationX>
-        <locationY>1379</locationY>
+        <locationY>1787</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_new_NB_Info_Request_Task</targetReference>
@@ -277,7 +380,7 @@
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Task_already_exists</targetReference>
+            <targetReference>Opened_task_is_available</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -317,7 +420,7 @@
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
         <locationX>720</locationX>
-        <locationY>755</locationY>
+        <locationY>1163</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Do_we_have_Process_Instance</targetReference>
@@ -340,7 +443,7 @@ This is later added to the Task description</description>
         <name>Get_Process_Instance_Step</name>
         <label>Get Process Instance Step</label>
         <locationX>566</locationX>
-        <locationY>971</locationY>
+        <locationY>1379</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Do_we_have_Process_Instance_Step</targetReference>
@@ -392,6 +495,17 @@ This is later added to the Task description</description>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <description>Holds the Due date for the NB Info Task</description>
+        <name>DueDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <elementReference>ThreeWorkingDays</elementReference>
+        </value>
+    </variables>
     <variables>
         <description>Holds the NB Info Request titled tasks which are already existing</description>
         <name>ExistingTasks</name>
