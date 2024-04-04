@@ -35,7 +35,7 @@
                 <field>Customer_Status__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Required</behavior>
                 <field>VRNA__Referral_Source__c</field>
             </layoutItems>
             <layoutItems>
