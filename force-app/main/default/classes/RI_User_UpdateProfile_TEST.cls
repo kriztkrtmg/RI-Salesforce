@@ -2,7 +2,7 @@
 public class RI_User_UpdateProfile_TEST {
 	@isTest
 	static void testBatch() {
-		User csrUser = RI_TestUtility.createAdminUser();
+		User adminUser = RI_TestUtility.createAdminUser();
 
 		Id verunaLiteUserId = [SELECT Id FROM Profile WHERE Name = 'Veruna Lite User'].Id;
 		Id rngProducerId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
@@ -17,7 +17,7 @@ public class RI_User_UpdateProfile_TEST {
 		insert testUser1;
 		insert testUser2;
 
-		System.runAs(csrUser) {
+		System.runAs(adminUser) {
 			// Start the test
 			Test.startTest();
 
