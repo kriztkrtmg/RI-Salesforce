@@ -1,5 +1,5 @@
 @isTest
-public class RI_User_UpdateProfile_Test {
+public class RI_User_UpdateProfile_TEST {
 	@isTest
 	static void testBatch() {
 		User csrUser = RI_TestUtility.createAdminUser();
