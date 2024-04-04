@@ -12,8 +12,8 @@ public class RI_User_UpdateProfile implements Database.Batchable<sObject> {
 	}
 
 	public void execute(Database.BatchableContext batchableContext, List<User> users) {
+		List<User> usersToUpdate = new List<User>();
 		if (initialProfileId != null) {
-			List<User> usersToUpdate = new List<User>();
 			for (User user : users) {
 				if (initialProfileId != finalProfileId) {
 					user.ProfileId = finalProfileId;
