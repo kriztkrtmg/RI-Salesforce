@@ -817,10 +817,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Radio Ad</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Website</fullName>
             <default>false</default>
         </values>
