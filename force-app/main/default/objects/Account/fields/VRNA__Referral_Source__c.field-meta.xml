@@ -66,9 +66,9 @@
                 <label>Google My Business (GMB)</label>
             </value>
             <value>
-                <fullName>None/Others</fullName>
+                <fullName>Others</fullName>
                 <default>false</default>
-                <label>None/Others</label>
+                <label>Others</label>
             </value>
         </valueSetDefinition>
     </valueSet>
