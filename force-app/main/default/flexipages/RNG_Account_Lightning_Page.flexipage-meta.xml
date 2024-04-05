@@ -531,6 +531,16 @@
                 <identifier>RecordOwnerIdField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Bookroll_Account__c</fieldItem>
+                <identifier>RecordBookroll_Account_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-c9badae5-99d2-44a3-80bb-9e2472f3f4c0</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3230,6 +3240,16 @@
                 <identifier>RecordRecordTypeIdField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Bookroll_Account__c</fieldItem>
+                <identifier>RecordBookroll_Account_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-9fd5b3ad-2031-4900-aea3-21fa03731211</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -4128,6 +4148,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Partner__c</fieldItem>
                 <identifier>RecordPartner_cField4</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Download_Enabled__c</fieldItem>
+                <identifier>RecordDownload_Enabled__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</name>

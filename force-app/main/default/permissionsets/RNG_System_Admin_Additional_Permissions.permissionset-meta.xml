@@ -16,8 +16,7 @@
         <enabled>true</enabled>
         <name>View_Admin_Debug_Fields</name>
     </customPermissions>
-    <description
-	>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
+    <description>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.AccountNumber</field>
@@ -214,6 +213,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Bookroll_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Branch__c</field>
         <readable>true</readable>
@@ -286,6 +290,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Industry</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Download_Enabled__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2875,12 +2884,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Migration_Source__c</field>
+        <field>VRNA__Policy__c.Lost_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Lost_Reason__c</field>
+        <field>VRNA__Policy__c.Migration_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -6,7 +6,8 @@
     <errorConditionFormula>AND(
      RecordType.DeveloperName = &quot;Policy_Submission_Task&quot;,
      $User.VRNA__Producer__c,
-     ISCHANGED(ActivityDate)
+     ISCHANGED(ActivityDate),
+     NOT($UserRole.Name = &quot;Agency Staff&quot;)
 )</errorConditionFormula>
     <errorDisplayField>ActivityDate</errorDisplayField>
     <errorMessage>You do not have the required permission to update the due date for this Task Type.</errorMessage>

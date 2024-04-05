@@ -1,142 +1,144 @@
 @IsTest
 public class RI_OutreachFormService_TEST {
-    static final String OUTREACH_POST_RESPONSE = '{"status":200,"httpStatus":"OK","data":{"type":"PERSONAL","source":"Hello","link":"https://q.rngd.io/euW1e","agent":{"email":"binod.mishra@renegadeinsurance.com","phoneNumber":"3417233933","firstName":"Binod","lastName":"Mishra","avatar":"https://scontent.fktm9-2.fna.fbcdn.net/v/t39.30808-6/318560053_5993621343989561_325792878018004703_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=8Tc-TZPeo90AX_r7kJn&_nc_ht=scontent.fktm9-2.fna&oh=00_AfAtR2ekRdyrPD1brLKgNFQj-PVRb5Z2oFHLJ-0vssqavw&oe=64147424"},"contact":{"firstName":"Binod","lastName":"Hamal","gender":"MALE","phoneNumber":"9747076461","email":"binod.mishra.np@gmail.com","maritalStatus":"MARRIED","address":{"line1":"W Century Blvd","line2":"5855","city":"Los Angeles","stateCode":"CA","zipCode":"90045"}},"parentId":"00Q3C000006P9CbUAK","parentType":"LEAD","outreachRequestId":"089987698998909","templates":["AUTO","HOME"]}}';
+	static final String OUTREACH_POST_RESPONSE = '{"status":200,"httpStatus":"OK","data":{"type":"PERSONAL","source":"Hello","link":"https://q.rngd.io/euW1e","agent":{"email":"binod.mishra@renegadeinsurance.com","phoneNumber":"3417233933","firstName":"Binod","lastName":"Mishra","avatar":"https://scontent.fktm9-2.fna.fbcdn.net/v/t39.30808-6/318560053_5993621343989561_325792878018004703_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=8Tc-TZPeo90AX_r7kJn&_nc_ht=scontent.fktm9-2.fna&oh=00_AfAtR2ekRdyrPD1brLKgNFQj-PVRb5Z2oFHLJ-0vssqavw&oe=64147424"},"contact":{"firstName":"Binod","lastName":"Hamal","gender":"MALE","phoneNumber":"9747076461","email":"binod.mishra.np@gmail.com","maritalStatus":"MARRIED","address":{"line1":"W Century Blvd","line2":"5855","city":"Los Angeles","stateCode":"CA","zipCode":"90045"}},"parentId":"00Q3C000006P9CbUAK","parentType":"LEAD","outreachRequestId":"089987698998909","templates":["AUTO","HOME"]}}';
 
-    @IsTest
-    private static void testMakeOutreachPostCallout() {
-         List<Profile> adminProfiles = [
-            SELECT Id
-            FROM Profile
-            WHERE Name = 'System Administrator'
-        ];
+	@IsTest
+	private static void testMakeOutreachPostCallout() {
+		List<Profile> adminProfiles = [
+			SELECT Id
+			FROM Profile
+			WHERE Name = 'System Administrator'
+		];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
-        insert role;
+		UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
+		insert role;
 
-        User adminUser = new User(
-            Username = 'admin@renegadeinsurance.com',
-            Email = 'admin@renegadeinsurance.com',
-            LastName = 'Admin',
-            Alias = 'admin',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            ProfileId = adminProfiles[0].Id,
-            UserRoleId = role.Id,
-            MobilePhone = '3035555555'
-        );
-        insert adminUser;
-        
-        Account account = RI_TestUtility.createAccount('Test');
-        account.Id = null;
-        
-        Contact contact = RI_TestUtility.createContact();
-        contact.OwnerId = adminUser.Id;
-            
-        System.runAs(adminUser) {
-            insert account;
-            contact.AccountId = account.Id;
-            contact.Email = 'test@test.com';
-            insert contact;
-        }
+		User adminUser = new User(
+			Username = 'admin@renegadeinsurance.com',
+			Email = 'admin@renegadeinsurance.com',
+			LastName = 'Admin',
+			Alias = 'admin',
+			TimeZoneSidKey = 'America/Los_Angeles',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'en_US',
+			LocaleSidKey = 'en_US',
+			ProfileId = adminProfiles[0].Id,
+			UserRoleId = role.Id,
+			MobilePhone = '3035555555'
+		);
+		insert adminUser;
 
-        Outreach__C outreach = RI_TestUtility.createOutreach();
-        outreach.OwnerId = adminUser.Id;
-        outreach.Account__c = account.Id;
-        outreach.Contact__c = contact.Id;
-        outreach.Id = null;
-        System.runAs(adminUser) {
-            insert outreach;
-        }
+		Account account = RI_TestUtility.createAccount('Test');
+		account.Id = null;
 
-		RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(adminUser, account, contact, outreach);
-        HttpResponse httpResponse = new HttpResponse();
-        httpResponse.setStatusCode(200);
-        httpResponse.setBody(OUTREACH_POST_RESPONSE);
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
-        mock.addResponse(httpResponse);
+		Contact contact = RI_TestUtility.createContact();
+		contact.OwnerId = adminUser.Id;
 
-        RI_OutreachPostResponse postResponse;
-        Test.setMock(HttpCalloutMock.class, mock);
-        Test.startTest();
-        postResponse = RI_OutreachFormService.makeOutreachPostCallout(postRequest);
-        Test.stopTest();
+		System.runAs(adminUser) {
+			insert account;
+			contact.AccountId = account.Id;
+			contact.Email = 'test@test.com';
+			insert contact;
+		}
 
-        System.assert(String.isNotBlank(postResponse.link), 'link was not populated.');
-        System.assert(String.isNotBlank(postResponse.parentId), 'Parent ID was not populated.');
+		Outreach__C outreach = RI_TestUtility.createOutreach();
+		outreach.OwnerId = adminUser.Id;
+		outreach.Account__c = account.Id;
+		outreach.Contact__c = contact.Id;
+		outreach.Id = null;
+		System.runAs(adminUser) {
+			insert outreach;
+		}
 
-    }
-    
-    @IsTest
-    private static void testUpdateOutreachStatus() {
-         List<Profile> adminProfiles = [
-            SELECT Id
-            FROM Profile
-            WHERE Name = 'System Administrator'
-        ];
+		RI_OutreachPostRequest postRequest = RI_OutreachPostRequest.mapOutreachToPostRequest(
+			adminUser,
+			account,
+			contact,
+			outreach
+		);
+		HttpResponse httpResponse = new HttpResponse();
+		httpResponse.setStatusCode(200);
+		httpResponse.setBody(OUTREACH_POST_RESPONSE);
+		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
+		);
+		mock.addResponse(httpResponse);
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
-        insert role;
+		RI_OutreachPostResponse postResponse;
+		Test.setMock(HttpCalloutMock.class, mock);
+		Test.startTest();
+		postResponse = RI_OutreachFormService.makeOutreachPostCallout(postRequest);
+		Test.stopTest();
 
-        User adminUser = new User(
-            Username = 'admin@renegadeinsurance.com',
-            Email = 'admin@renegadeinsurance.com',
-            LastName = 'Admin',
-            Alias = 'admin',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            ProfileId = adminProfiles[0].Id,
-            UserRoleId = role.Id,
-            MobilePhone = '3035555555'
-        );
-        insert adminUser;
-        
-        Account account = RI_TestUtility.createAccount('Test');
-        account.Id = null;
-        
-        Contact contact = RI_TestUtility.createContact();
-        contact.OwnerId = adminUser.Id;
-        System.runAs(adminUser) {
-            insert account;
-            contact.AccountId = account.Id;
-            contact.Email = 'test@test.com';
-            insert contact;
-        }
-        
-        Outreach__C outreach = RI_TestUtility.createOutreach();
-        outreach.OwnerId = adminUser.Id;
-        outreach.Account__c = account.Id;
-        outreach.Contact__c = contact.Id;
-        outreach.Id = null;
-        outreach.Status__c = 'CREATED';
-        System.runAs(adminUser) {
-            insert outreach;
-        }
-        
-        HttpResponse httpResponse = new HttpResponse();
-        httpResponse.setStatusCode(200);
-        httpResponse.setBody(OUTREACH_POST_RESPONSE);
-        RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock());
-        mock.addResponse(httpResponse);
+		System.assert(String.isNotBlank(postResponse.link), 'link was not populated.');
+		System.assert(String.isNotBlank(postResponse.parentId), 'Parent ID was not populated.');
+	}
 
-        Test.setMock(HttpCalloutMock.class, mock);
-        Test.startTest();
-        System.runAs(adminUser) {
-          RI_OutreachFormService.updateOutreachStatus('COMPLETED', outreach.Id);
-        }
-        
-        Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
+	@IsTest
+	private static void testUpdateOutreachStatus() {
+		List<Profile> adminProfiles = [
+			SELECT Id
+			FROM Profile
+			WHERE Name = 'System Administrator'
+		];
+
+		UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
+		insert role;
+
+		User adminUser = new User(
+			Username = 'admin@renegadeinsurance.com',
+			Email = 'admin@renegadeinsurance.com',
+			LastName = 'Admin',
+			Alias = 'admin',
+			TimeZoneSidKey = 'America/Los_Angeles',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'en_US',
+			LocaleSidKey = 'en_US',
+			ProfileId = adminProfiles[0].Id,
+			UserRoleId = role.Id,
+			MobilePhone = '3035555555'
+		);
+		insert adminUser;
+
+		Account account = RI_TestUtility.createAccount('Test');
+		account.Id = null;
+
+		Contact contact = RI_TestUtility.createContact();
+		contact.OwnerId = adminUser.Id;
+		System.runAs(adminUser) {
+			insert account;
+			contact.AccountId = account.Id;
+			contact.Email = 'test@test.com';
+			insert contact;
+		}
+
+		Outreach__C outreach = RI_TestUtility.createOutreach();
+		outreach.OwnerId = adminUser.Id;
+		outreach.Account__c = account.Id;
+		outreach.Contact__c = contact.Id;
+		outreach.Id = null;
+		outreach.Status__c = 'CREATED';
+		System.runAs(adminUser) {
+			insert outreach;
+		}
+
+		HttpResponse httpResponse = new HttpResponse();
+		httpResponse.setStatusCode(200);
+		httpResponse.setBody(OUTREACH_POST_RESPONSE);
+		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(OUTREACH_POST_RESPONSE)
+		);
+		mock.addResponse(httpResponse);
+
+		Test.setMock(HttpCalloutMock.class, mock);
+		Test.startTest();
+		System.runAs(adminUser) {
+			RI_OutreachFormService.updateOutreachStatus('COMPLETED', outreach.Id);
+		}
+
+		Outreach__c outreachToTest = [SELECT Id, Status__c FROM Outreach__c WHERE Id = :outreach.Id];
 
 		System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
-        Test.stopTest();
-    }
+		Test.stopTest();
+	}
 }
