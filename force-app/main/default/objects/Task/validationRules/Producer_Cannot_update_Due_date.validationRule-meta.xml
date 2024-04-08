@@ -8,7 +8,11 @@
     NOT(ISNEW()),
     CONTAINS(Subject, &apos;NB Info Request&apos;),
     $User.VRNA__Producer__c,
-    ISCHANGED(ActivityDate)
+    ISCHANGED(ActivityDate),
+    NOT($UserRole.Name = &apos;Corporate Operations&apos;),
+    NOT($Profile.Name = &apos;RNG Service User&apos;),
+    NOT($Profile.Name = &apos;Veruna Standard User&apos;),
+    NOT($Profile.Name = &apos;Veruna Power User&apos;)
 )</errorConditionFormula>
     <errorDisplayField>ActivityDate</errorDisplayField>
     <errorMessage>Due Date cannot be updated due to insufficient permission</errorMessage>
