@@ -864,19 +864,35 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Purchased List</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Website</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Customer Referral</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Walk-in</fullName>
+            <fullName>Events</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Google My Business %28GMB%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inbound Call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inbound Lead Form</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Organic Search</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Others</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchased List</fullName>
             <default>false</default>
         </values>
         <values>
@@ -888,19 +904,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Events</fullName>
+            <fullName>Walk-in</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Inbound Call</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Google My Business (GMB)</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Others</fullName>
+            <fullName>Website</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -67,7 +67,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField2</identifier>
@@ -2944,7 +2944,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField</identifier>
@@ -4158,6 +4158,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Download_Enabled__c</fieldItem>
                 <identifier>RecordDownload_Enabled__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Bypass_Pending_Payment_on_Downloads__c</fieldItem>
+                <identifier>RecordBypass_Pending_Payment_on_Downloads_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</name>
