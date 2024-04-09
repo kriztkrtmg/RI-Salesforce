@@ -67,7 +67,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField2</identifier>
@@ -2944,7 +2944,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField</identifier>
