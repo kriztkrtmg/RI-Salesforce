@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bypass_Pending_Payment_on_Downloads__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>An identifier which identifies what carriers send download after completion of payment or what carriers send download prior payment is made.</description>
+    <externalId>false</externalId>
+    <label>Bypass Pending Payment on Downloads</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

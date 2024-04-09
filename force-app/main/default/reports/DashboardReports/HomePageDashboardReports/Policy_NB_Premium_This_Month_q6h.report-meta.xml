@@ -33,9 +33,16 @@
         <criteriaItems>
             <column>VRNA__Policy__c.VRNA__Status__c</column>
             <columnToColumn>false</columnToColumn>
-            <isUnlocked>true</isUnlocked>
+            <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
             <value>New</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>CUST_RECORDTYPE</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>VRNA__Policy__c.VRNA__Written_Benefits,VRNA__Policy__c.VRNA__Written_P_and_C,VRNA__Policy__c.VRNA__Written_PL</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
