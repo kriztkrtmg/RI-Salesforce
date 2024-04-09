@@ -922,6 +922,11 @@
             <fullName>Inbound Call</fullName>
             <default>false</default>
         </values>
+        <value>
+            <fullName>Organic Search</fullName>
+            <default>false</default>
+            <label>Organic Search</label>
+        </value>
         <values>
             <fullName>Google My Business (GMB)</fullName>
             <default>false</default>

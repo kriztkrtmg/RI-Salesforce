@@ -888,6 +888,11 @@
             <fullName>Google My Business (GMB)</fullName>
             <default>false</default>
         </values>
+        <value>
+            <fullName>Organic Search</fullName>
+            <default>false</default>
+            <label>Organic Search</label>
+        </value>
         <values>
             <fullName>Others</fullName>
             <default>false</default>

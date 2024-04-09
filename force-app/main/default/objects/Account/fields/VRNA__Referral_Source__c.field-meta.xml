@@ -66,6 +66,11 @@
                 <label>Google My Business (GMB)</label>
             </value>
             <value>
+                <fullName>Organic Search</fullName>
+                <default>false</default>
+                <label>Organic Search</label>
+            </value>
+            <value>
                 <fullName>Others</fullName>
                 <default>false</default>
                 <label>Others</label>
