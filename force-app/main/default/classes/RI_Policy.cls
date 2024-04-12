@@ -6,10 +6,12 @@ public with sharing class RI_Policy {
 
     List<VRNA__Policy__c> newPolicyList;
     Map<Id, VRNA__Policy__c> oldPolicyMap;
+    RI_Policy_downloadedPolicyHandler downloadedPolicyHandler;
     
     public RI_Policy(List<VRNA__Policy__c> newPolicyList, Map<Id, VRNA__Policy__c> oldPolicyMap){
         this.newPolicyList = newPolicyList;
         this.oldPolicyMap = oldPolicyMap;
+        this.downloadedPolicyHandler = new RI_Policy_downloadedPolicyHandler(newPolicyList,oldPolicyMap);
     }
     
     public void execute(){
@@ -17,6 +19,14 @@ public with sharing class RI_Policy {
             if(Trigger.isInsert){
                 sharePolicyWithAgencyMembers();
                 sharePolicyRecordWithAccountOwner();
+                //downloadedPolicyHandler.processDownloadedRenewal();
+            }
+            // else if(Trigger.isUpdate){
+            //     downloadedPolicyHandler.processDownloadedRenewal();
+            // }
+        }else if(Trigger.isBefore){
+            if(Trigger.isInsert || Trigger.isUpdate){
+                downloadedPolicyHandler.processDownloadedRenewal();
             }
         }
     }
