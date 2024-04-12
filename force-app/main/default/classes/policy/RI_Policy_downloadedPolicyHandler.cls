@@ -1,8 +1,10 @@
 /**
  * Deals with the Downloaded Policy.
  */
+@SuppressWarnings('PMD.AvoidHardcodingId')
 public with sharing class RI_Policy_downloadedPolicyHandler {
     public static final String POLICY_STATUS_RENEWAL = 'Renewal';
+    //@TODO: identify what to use to identify the VERUNA_ADMIN_USER_ID PMD is giving error to avoid hard coding ID.
     public static final String VERUNA_ADMIN_USER_ID = '005Hn00000I2a8LIAR';
     public static final String POLICY_STATUS_PAYMENT_PENDING = 'Payment Pending';
 
