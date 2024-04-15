@@ -4,6 +4,7 @@
     <description>Numeric representation of total targetted premium for reporting purpose</description>
     <externalId>false</externalId>
     <formula>CASE (Target_Premium__c,
+&quot;40000&quot;, 40000,
 &quot;50000&quot;, 50000,
 &quot;60000&quot; , 60000,
 &quot;70000&quot; , 70000,
