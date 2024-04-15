@@ -3,16 +3,21 @@
     <fullName>Restrict_Policy_Number_Changes</fullName>
     <active>true</active>
     <description>Only policy owner, account manager, system admin and agency staff can change policy number.</description>
-    <errorConditionFormula>NOT(AND(
+    <errorConditionFormula>AND(
     NOT(ISNEW()), 
     ISCHANGED(VRNA__Policy_Number__c),
-    OR(
+    NOT(OR(
         $User.Id = OwnerId, 
         $User.Id = VRNA__Account_Manager__c,
         $User.Id = VRNA__Primary_Producer__c,
         $Profile.Name = &apos;System Administrator&apos;,
         $Permission.RNG_Service_User_Permission_Set
+    )),
+    OR(
+        RecordType.DeveloperName = &apos;Written_PL&apos;,
+        RecordType.DeveloperName = &apos;Written_CL&apos;,
+        RecordType.DeveloperName = &apos;Written_Benefits&apos;
     )
-))</errorConditionFormula>
+)</errorConditionFormula>
     <errorMessage>You are not authorized to change the policy number.</errorMessage>
 </ValidationRule>
