@@ -10,7 +10,7 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
         
         Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>([
             SELECT Id,
-            (SELECT Id, Agency_Member_Role__c, Employee_Record_Account__c, Primary_Producer__c, User__c, User__r.IsActive FROM Agency_Members__r WHERE User__c != null)
+            (SELECT Id, Agency_Member_Role__c, Employee_Record_Account__c, Primary_Producer__c, User__c FROM Agency_Members__r WHERE User__c != null)
             FROM Agency__c
             WHERE Agency_Type__c = 'Retail'
             AND Agency_Status__c = 'Active'

@@ -17,8 +17,7 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 							Agency_Member_Role__c,
 							Employee_Record_Account__c,
 							Primary_Producer__c,
-							User__c,
-							User__r.IsActive
+							User__c
 						FROM Agency_Members__r
 						WHERE User__c != NULL
 					)
@@ -32,21 +31,19 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 
 		for (Agency__c agency : agencyMap.values()) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				if (agencyMember.User__r.IsActive) {
-					if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
-						Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-            		} else {
-						Map<Id, String> agencyRoleMap = new Map<Id, String>();
-						agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-						agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
-            		}				
-					if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
-						agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
-					} else {
-						agencyAgencyMemberUserIdsMap.put(agency.Id, new Set<Id>{ agencyMember.User__c });
-					}
+				if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
+					Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
+					agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
+					agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
+				} else {
+					Map<Id, String> agencyRoleMap = new Map<Id, String>();
+					agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
+					agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
+				}				
+				if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
+					agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
+				} else {
+					agencyAgencyMemberUserIdsMap.put(agency.Id, new Set<Id>{ agencyMember.User__c });
 				}
 			}
 		}
