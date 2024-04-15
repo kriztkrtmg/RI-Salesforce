@@ -1,36 +1,40 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
-public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Database.Batchable<SObject>{
+public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Database.Batchable<SObject> {
+	public Database.QueryLocator start(Database.BatchableContext bc) {
+		String query = 'SELECT Id, OwnerId FROM Account';
+		return Database.getQueryLocator(query);
+	}
 
-    public Database.QueryLocator start(Database.BatchableContext bc){
-        String query = 'SELECT Id, OwnerId FROM Account';
-        return Database.getQueryLocator(query);
-  	}
-    
-    public void execute(Database.BatchableContext bc, List<Account> scope){
-        Map<Id, Id> subProducerProducerIdMap = new Map<Id, Id>();
-        Map<Id, Set<Id>> agencyPlatformManagersMap = new Map<Id, Set<Id>>();
-        Map<Id, Id> agencyMembersAgencyMap = new Map<Id, Id>();
+	public void execute(Database.BatchableContext bc, List<Account> scope) {
+		Map<Id, Id> subProducerProducerIdMap = new Map<Id, Id>();
+		Map<Id, Set<Id>> agencyPlatformManagersMap = new Map<Id, Set<Id>>();
+		Map<Id, Id> agencyMembersAgencyMap = new Map<Id, Id>();
 
-        List<Agency__c> agencyList = [SELECT Id, 
-                                      (SELECT Id, 
-                                       Agency_Member_Role__c,
-                                       Employee_Record_Account__c,
-                                       Primary_Producer__c,
-                                       User__c,
-                                       User__r.IsActive,
-                                       Agency__c
-                                       FROM Agency_Members__r
-                                       WHERE User__r.IsActive = TRUE ) 
-                                      FROM Agency__c WHERE Agency_Type__c =: RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM AND Agency_Status__c =: RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE];
-        
-        for (Agency__c agency : agencyList) {
+		List<Agency__c> agencyList = [
+			SELECT
+				Id,
+				(
+					SELECT
+						Id,
+						Agency_Member_Role__c,
+						Employee_Record_Account__c,
+						Primary_Producer__c,
+						User__c,
+						Agency__c
+					FROM Agency_Members__r
+				)
+			FROM Agency__c
+			WHERE
+				Agency_Type__c = :RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
+				AND Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
+		];
+
+		for (Agency__c agency : agencyList) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
 				if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
 					subProducerProducerIdMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
 				}
-				if (
-						RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)
-					) {
+				if (RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)) {
 					if (agencyPlatformManagersMap.containsKey(agencyMember.Agency__c)) {
 						agencyPlatformManagersMap.get(agencyMember.Agency__c).add(agencyMember.User__c);
 					} else {
@@ -40,10 +44,10 @@ public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Da
 				agencyMembersAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
 			}
 		}
-        
-        List<AccountShare> accountShareList = new List<AccountShare>();
-        
-        for (Account account : scope) {
+
+		List<AccountShare> accountShareList = new List<AccountShare>();
+
+		for (Account account : scope) {
 			Id accountOwnerId = account.OwnerId;
 			Id producerId = subProducerProducerIdMap.get(accountOwnerId);
 
@@ -81,17 +85,17 @@ public with sharing class RI_Account_AgencyMembersSharing_PF_Batch implements Da
 				}
 			}
 		}
-        
-        if(accountShareList.size() > 0){
+
+		if (accountShareList.size() > 0) {
 			List<Database.SaveResult> result = Database.insert(accountShareList, false);
 			Logger.info('RI_Account_AgencyMembersSharing_PF_Batch');
-            Logger.info(JSON.serialize(result));
-            Logger.saveLog();
-        }
-    }
-    
-    public void finish(Database.BatchableContext bc){
-        Logger.info('RI_Account_AgencyMembersSharing_PF_Batch Completed');
-        Logger.saveLog();
-  	}
+			Logger.info(JSON.serialize(result));
+			Logger.saveLog();
+		}
+	}
+
+	public void finish(Database.BatchableContext bc) {
+		Logger.info('RI_Account_AgencyMembersSharing_PF_Batch Completed');
+		Logger.saveLog();
+	}
 }
