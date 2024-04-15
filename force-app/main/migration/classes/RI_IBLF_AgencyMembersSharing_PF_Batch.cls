@@ -19,7 +19,7 @@ public with sharing class RI_IBLF_AgencyMembersSharing_PF_Batch implements Datab
 						Agency_Member_Role__c,
 						Employee_Record_Account__c,
 						Primary_Producer__c,
-						User__c
+						User__c,
 						Agency__c
 					FROM Agency_Members__r
 				)
