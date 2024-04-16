@@ -5,7 +5,8 @@
     <description>This rule prevents the insertion of invalid policy number.</description>
     <errorConditionFormula>REGEX(
     VRNA__Policy_Number__c,
-    &apos;(?i).*(PROTECTIVE|LIFE|POLY PLUMBING|ERROR|ENTERED|ECU|DUPLICATE|QUOTE|TBD|TBA|QUOTE|CCV|PLUMBING|POLY|RENEWAL|REMARKET).*&apos;
+    &apos;(?i).*(PROTECTIVE LIFE|POLY PLUMBING|ERROR|DUPLICATE|QUOTE).*|CCV|TBA|TBD|ECU|(?i)[X]{3,}$&apos;
 )</errorConditionFormula>
+    <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
     <errorMessage>Please enter a valid policy number.</errorMessage>
 </ValidationRule>
