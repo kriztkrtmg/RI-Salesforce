@@ -171,13 +171,6 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>Get_Policy.VRNA__Primary_Producer__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>$Record.OwnerId</elementReference>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Assign_Approver_Ids</targetReference>
             </connector>
