@@ -2,6 +2,7 @@ import { LightningElement, wire, track, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getAllAgencyMembersForUser from '@salesforce/apex/RI_GoalSettingHelper.getAllAgencyMembersForUser';
 import USER_ID from '@salesforce/user/Id';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const columns = [
     { label: 'Agency', fieldName: 'agencyName', sortable: true },
@@ -29,7 +30,7 @@ export default class GoalSettingPage extends NavigationMixin(LightningElement) {
                 };
             });
         } else if (error) {
-            this.showToast('error', 'error', error.body.message, 'dismissible');
+            this.showToast('error', error.body.message, 'error');
         }
     }
 
@@ -48,5 +49,13 @@ export default class GoalSettingPage extends NavigationMixin(LightningElement) {
                 },
             });
         }
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({
+            title,
+            message,
+            variant
+        }));
     }
 }
