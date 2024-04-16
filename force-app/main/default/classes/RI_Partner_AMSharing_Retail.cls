@@ -32,14 +32,20 @@ public with sharing class RI_Partner_AMSharing_Retail implements Database.Batcha
 
 		for (Agency__c agency : agencyMap.values()) {
 			for (Agency_Member__c agencyMember : agency.Agency_Members__r) {
-				Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c) ? 
-					new Map<Id, String>(agencyMemberAgencyRoleMap.get(agencyMember.User__c)) : new Map<Id, String>();
-					
-				agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
-				agencyMemberAgencyRoleMap.putAll(new Map<Id, Map<Id, String>>{ agencyMember.User__c => agencyRoleMap });
-
-				agencyAgencyMemberUserIdsMap.putAll( agency.Id, agencyAgencyMemberUserIdsMap.containsKey(agency.Id) ? 
-					agencyAgencyMemberUserIdsMap.get(agency.Id).clone().add(agencyMember.User__c) : new Set<Id>{ agencyMember.User__c } );
+				if (agencyMemberAgencyRoleMap.containsKey(agencyMember.User__c)) {
+					Map<Id, String> agencyRoleMap = agencyMemberAgencyRoleMap.get(agencyMember.User__c);
+					agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
+					agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
+				} else {
+					Map<Id, String> agencyRoleMap = new Map<Id, String>();
+					agencyRoleMap.put(agency.Id, agencyMember.Agency_Member_Role__c);
+					agencyMemberAgencyRoleMap.put(agencyMember.User__c, agencyRoleMap);
+				}				
+				if (agencyAgencyMemberUserIdsMap.containsKey(agency.Id)) {
+					agencyAgencyMemberUserIdsMap.get(agency.Id).add(agencyMember.User__c);
+				} else {
+					agencyAgencyMemberUserIdsMap.put(agency.Id, new Set<Id>{ agencyMember.User__c });
+				}
 			}
 		}
 
