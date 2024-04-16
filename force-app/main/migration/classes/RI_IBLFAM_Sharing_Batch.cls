@@ -64,7 +64,9 @@ public with sharing class RI_IBLFAM_Sharing_Batch implements Database.Batchable<
         }
         
         if(iblfShareList.size() > 0){
-            insert iblfShareList;
+            List<Database.SaveResult> result = Database.insert(iblfShareList, false);
+			String logInfo = String.format('{0} Inbound_Lead_Form__Share Objects Inserted!!', new List<Object>{ result.size() });
+			Logger.info(logInfo);
         }
     }
     

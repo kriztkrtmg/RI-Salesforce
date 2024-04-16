@@ -64,7 +64,9 @@ public with sharing class RI_PolicyAM_Sharing_Batch implements Database.Batchabl
         }
         
         if(policyShareList.size() > 0){
-            insert policyShareList;
+            List<Database.SaveResult> result = Database.insert(policyShareList, false);
+			String logInfo = String.format('{0} VRNA__Policy__Share Objects Inserted!!', new List<Object>{ result.size() });
+			Logger.info(logInfo);
         }
     }
     

@@ -77,7 +77,9 @@ public with sharing class RI_AccountAM_Sharing_Batch implements Database.Batchab
 		}
 
 		if (accountShareList.size() > 0) {
-			insert accountShareList;
+			List<Database.SaveResult> result = Database.insert(accountShareList, false);
+			String logInfo = String.format('{0} AccountShare Objects Inserted!!', new List<Object>{ result.size() });
+			Logger.info(logInfo);
 		}
 	}
 
