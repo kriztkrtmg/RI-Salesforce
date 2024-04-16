@@ -1,28 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
-    <assignments>
-        <name>Update_to_Pending_Payment</name>
-        <label>Update to Pending Payment</label>
-        <locationX>50</locationX>
-        <locationY>395</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.RecordTypeId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>012Hn0000017TVqIAM</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>$Record.VRNA__Status__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Payment Pending</stringValue>
-            </value>
-        </assignmentItems>
-    </assignments>
     <decisions>
-        <description>The Policy is by upserted by Veruna Admin and the Issuing carrier of the policy doesn&apos;t have Bypass_Pending_Payment_on_Downloads__c cehcked.</description>
+        <description>Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn&apos;t have Bypass_Pending_Payment_on_Downloads__c checked.</description>
         <name>Upsert_By_Veruna_Admin_and_Issuing_Carrier_cannot_Bypass</name>
         <label>Upsert By Veruna Admin and Issuing Carrier cannot Bypass</label>
         <locationX>182</locationX>
@@ -30,14 +10,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.LastModifiedBy.Name</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Veruna Admin</stringValue>
-                </rightValue>
-            </conditions>
+            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -52,14 +25,41 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$User.FirstName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Veruna</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.LastModifiedBy.FirstName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Veruna</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
-                <targetReference>Update_to_Pending_Payment</targetReference>
+                <targetReference>Get_Remarket_record_type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of the Issuing carrier Status of same Policy is Determined. If Bypass is checked then go to Renewal otherwise status will be Pending Payment.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>Finds appropriate record type from written to remarket.</description>
+        <name>RecordType</name>
+        <dataType>String</dataType>
+        <expression>CASE({!$Record.RecordType.DeveloperName}, 
+    &apos;Written_Benefits&apos;, &apos;Remarket_Basic_Benefits&apos;,
+    &apos;Written_P_and_C&apos;, &apos;Remarket_P_C&apos;,
+    &apos;Written_CL_PL_LOB&apos;, &apos;Remarket_P_C_LOB&apos;,
+    &apos;Written_PL&apos;, &apos;Remarket_PL&apos;,
+    &apos;Written_PL_LOB&apos;, &apos;Remarket_PL_LOB&apos;,
+    {!$Record.RecordType.DeveloperName}
+)</expression>
+    </formulas>
     <interviewLabel>Policy - Update Status to Payment Pending {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Update Status to Pending Payment</label>
     <processMetadataValues>
@@ -81,6 +81,61 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Gets the Remarket Record type from the Written Record type</description>
+        <name>Get_Remarket_record_type</name>
+        <label>Get Remarket record type</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Update_Policy_Status_and_Record_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>VRNA__Policy__c</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>RecordType</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Policy_Status_and_Record_Type</name>
+        <label>Update Policy Status and Record Type</label>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Remarket_record_type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>Payment Pending</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
@@ -107,4 +162,5 @@
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
+    <triggerOrder>30</triggerOrder>
 </Flow>
