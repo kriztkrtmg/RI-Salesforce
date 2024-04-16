@@ -2,11 +2,6 @@
 <Queue xmlns="http://soap.sforce.com/2006/04/metadata">
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>New Business Audit Queue</name>
-    <queueMembers>
-        <users>
-            <user>dl_product_qa@renegadeinsurance.com</user>
-        </users>
-    </queueMembers>
     <queueSobject>
         <sobjectType>Request__c</sobjectType>
     </queueSobject>
@@ -15,8 +10,5 @@
     </queueSobject>
     <queueSobject>
         <sobjectType>VRNA__Policy__c</sobjectType>
-    </queueSobject>
-    <queueSobject>
-        <sobjectType>VRNA__Submission__c</sobjectType>
     </queueSobject>
 </Queue>
