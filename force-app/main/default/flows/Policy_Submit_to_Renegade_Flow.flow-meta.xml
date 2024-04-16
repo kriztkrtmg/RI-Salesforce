@@ -4,8 +4,8 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>1370</locationX>
-        <locationY>2813</locationY>
+        <locationX>3495</locationX>
+        <locationY>1717</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -37,12 +37,64 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
         <versionSegment>1</versionSegment>
     </actionCalls>
+    <actionCalls>
+        <name>Policy_Submission_Approval_Process_Platform</name>
+        <label>Policy Submission Approval Process Platform</label>
+        <locationX>2770</locationX>
+        <locationY>1665</locationY>
+        <actionName>submit</actionName>
+        <actionType>submit</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>objectId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>submitterId</name>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>processDefinitionNameOrId</name>
+            <value>
+                <stringValue>Policy_Submission_Approval_Platform</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>skipEntryCriteria</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>submit</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>58.0</apiVersion>
+    <assignments>
+        <name>Assign_AM</name>
+        <label>Assign AM</label>
+        <locationX>809</locationX>
+        <locationY>1257</locationY>
+        <assignmentItems>
+            <assignToReference>taskowner</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
+        </connector>
+    </assignments>
     <assignments>
         <name>Assign_Compliance_record_type_id</name>
         <label>Assign Compliance record type id</label>
-        <locationX>732</locationX>
-        <locationY>1919</locationY>
+        <locationX>292</locationX>
+        <locationY>2291</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_Id</assignToReference>
             <operator>Assign</operator>
@@ -57,8 +109,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
-        <locationX>490</locationX>
-        <locationY>1403</locationY>
+        <locationX>50</locationX>
+        <locationY>1775</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -73,8 +125,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Commercial</name>
         <label>Assign compliance task record type Commercial</label>
-        <locationX>1282</locationX>
-        <locationY>1403</locationY>
+        <locationX>842</locationX>
+        <locationY>1775</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -89,8 +141,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Home</name>
         <label>Assign compliance task record type Home</label>
-        <locationX>1018</locationX>
-        <locationY>1403</locationY>
+        <locationX>578</locationX>
+        <locationY>1775</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -105,8 +157,8 @@
     <assignments>
         <name>Assign_compliance_task_record_type_Trucking</name>
         <label>Assign compliance task record type Trucking</label>
-        <locationX>754</locationX>
-        <locationY>1403</locationY>
+        <locationX>314</locationX>
+        <locationY>1775</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -118,11 +170,27 @@
             <targetReference>Check_compliance_task_developer_name</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Assign_NB_Audit_Queue</name>
+        <label>Assign NB Audit Queue</label>
+        <locationX>595</locationX>
+        <locationY>1388</locationY>
+        <assignmentItems>
+            <assignToReference>taskowner</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Find_NB_Audit_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Check_compliance_task_developer_name</name>
         <label>Check compliance task developer name</label>
-        <locationX>1018</locationX>
-        <locationY>1595</locationY>
+        <locationX>578</locationX>
+        <locationY>1967</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -146,8 +214,8 @@
     <decisions>
         <name>Check_if_record_type_present</name>
         <label>Check if record type present</label>
-        <locationX>864</locationX>
-        <locationY>1811</locationY>
+        <locationX>424</locationX>
+        <locationY>2183</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -171,11 +239,10 @@
     <decisions>
         <name>Check_policy_type</name>
         <label>Check policy type</label>
-        <locationX>1018</locationX>
-        <locationY>1295</locationY>
+        <locationX>625</locationX>
+        <locationY>1655</locationY>
         <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -271,8 +338,8 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1370</locationX>
-        <locationY>323</locationY>
+        <locationX>2478</locationX>
+        <locationY>371</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
@@ -342,7 +409,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Policy_Submission_Approval_Process</targetReference>
+                <targetReference>Is_this_the_Platform_Policy</targetReference>
             </connector>
             <label>Returning From Rejected</label>
         </rules>
@@ -428,7 +495,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
             </connector>
             <label>Changed Carrier Policy</label>
@@ -438,10 +504,10 @@
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
-        <locationX>1414</locationX>
-        <locationY>1187</locationY>
+        <locationX>974</locationX>
+        <locationY>1559</locationY>
         <defaultConnector>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
         <rules>
@@ -463,8 +529,8 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>1931</locationX>
-        <locationY>539</locationY>
+        <locationX>2558</locationX>
+        <locationY>587</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
         </defaultConnector>
@@ -486,13 +552,38 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Did_we_found_NB_Audit_Queue</name>
+        <label>Did we find NB Audit Queue</label>
+        <locationX>604</locationX>
+        <locationY>1121</locationY>
+        <defaultConnector>
+            <targetReference>Assign_AM</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
+        <rules>
+            <name>NB_Audit_Queue_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Find_NB_Audit_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_NB_Audit_Queue</targetReference>
+            </connector>
+            <label>NB Audit Queue Found</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
-        <locationX>1700</locationX>
-        <locationY>971</locationY>
+        <locationX>1725</locationX>
+        <locationY>1344</locationY>
         <defaultConnector>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
@@ -509,6 +600,72 @@
                 <targetReference>Find_Compliance_Team_Queue</targetReference>
             </connector>
             <label>No</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This checks if the branch of Policy is Platform or not.</description>
+        <name>Is_Platform_Policy</name>
+        <label>Is Platform Policy?</label>
+        <locationX>889</locationX>
+        <locationY>1099</locationY>
+        <defaultConnector>
+            <targetReference>Assign_AM</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Find_NB_Audit_Queue</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This decision node checks if the branch of Policy is Platform and the house field is checked or not.</description>
+        <name>Is_this_the_Platform_Policy</name>
+        <label>Is this the Platform Policy?</label>
+        <locationX>2843</locationX>
+        <locationY>1236</locationY>
+        <defaultConnector>
+            <targetReference>Policy_Submission_Approval_Process</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not A Platform Policy</defaultConnectorLabel>
+        <rules>
+            <name>Platform_Policy</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Policy_Submission_Approval_Process_Platform</targetReference>
+            </connector>
+            <label>Platform Policy</label>
         </rules>
     </decisions>
     <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
@@ -551,7 +708,7 @@
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processMetadataValues>
@@ -565,10 +722,9 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationX>993</locationX>
+        <locationY>896</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <inputAssignments>
@@ -644,10 +800,10 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
-        <locationX>1018</locationX>
-        <locationY>2369</locationY>
+        <locationX>578</locationX>
+        <locationY>2741</locationY>
         <connector>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -710,11 +866,10 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task_with_record_type</name>
         <label>Compliance Audit Task with record type</label>
-        <locationX>732</locationX>
-        <locationY>2027</locationY>
+        <locationX>292</locationX>
+        <locationY>2399</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Policy_Submission_Approval_Process</targetReference>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -783,8 +938,8 @@
         <description>This is used to create the task for &quot;Verify Document Upload to Carrier&quot;</description>
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
-        <locationX>1700</locationX>
-        <locationY>863</locationY>
+        <locationX>1243</locationX>
+        <locationY>1282</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -803,7 +958,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+                <elementReference>taskowner</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -855,8 +1010,8 @@
         <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
-        <locationX>1414</locationX>
-        <locationY>1079</locationY>
+        <locationX>974</locationX>
+        <locationY>1451</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
@@ -883,10 +1038,40 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Find_NB_Audit_Queue</name>
+        <label>Find NB Audit Queue</label>
+        <locationX>679</locationX>
+        <locationY>952</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_found_NB_Audit_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New_Business_Audit_Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Compliance_Audit_Record_Type</name>
         <label>Get Compliance Audit Record Type</label>
-        <locationX>864</locationX>
-        <locationY>1703</locationY>
+        <locationX>424</locationX>
+        <locationY>2075</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_record_type_present</targetReference>
@@ -907,11 +1092,11 @@
         <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
-        <locationX>1700</locationX>
-        <locationY>755</locationY>
+        <locationX>1388</locationX>
+        <locationY>1134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Submission_Approval_Task</targetReference>
+            <targetReference>Is_Platform_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -938,8 +1123,8 @@
         <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>50</locationX>
-        <locationY>431</locationY>
+        <locationX>1146</locationX>
+        <locationY>412</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>AM_Welcome_Email_Call_Task</targetReference>
@@ -968,8 +1153,8 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>1931</locationX>
-        <locationY>431</locationY>
+        <locationX>2558</locationX>
+        <locationY>479</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
         </connector>
@@ -990,10 +1175,9 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>2162</locationX>
-        <locationY>647</locationY>
+        <locationX>2690</locationX>
+        <locationY>695</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <inputAssignments>
@@ -1007,8 +1191,8 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>1700</locationX>
-        <locationY>647</locationY>
+        <locationX>2426</locationX>
+        <locationY>695</locationY>
         <connector>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
@@ -1021,8 +1205,8 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1244</locationX>
-        <locationY>0</locationY>
+        <locationX>2352</locationX>
+        <locationY>48</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
         </connector>
@@ -1055,6 +1239,14 @@
     </variables>
     <variables>
         <name>Compliance_recordtype_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>This variable holds the task owner based on the policy&apos;s branch(Platform or not)</description>
+        <name>taskowner</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
