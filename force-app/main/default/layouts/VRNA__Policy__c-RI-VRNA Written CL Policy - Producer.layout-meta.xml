@@ -133,7 +133,7 @@
                 <field>VRNA__Carrier_Business_Type__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Required</behavior>
                 <field>VRNA__Policy_Number__c</field>
             </layoutItems>
             <layoutItems>
