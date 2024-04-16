@@ -19,5 +19,6 @@
         RecordType.DeveloperName = &apos;Written_Benefits&apos;
     )
 )</errorConditionFormula>
+    <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
     <errorMessage>You are not authorized to change the policy number.</errorMessage>
 </ValidationRule>
