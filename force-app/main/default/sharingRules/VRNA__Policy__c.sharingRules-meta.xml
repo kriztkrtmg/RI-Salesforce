@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <sharingCriteriaRules>
+        <fullName>Policies_Owned_By_The_User_Unclaimed_Account</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Sharing for Policies owned by the user (Unclaimed Account)</description>
+        <label>Policies Owned By The User Unclaimed Account</label>
+        <sharedTo>
+            <allInternalUsers />
+        </sharedTo>
+        <criteriaItems>
+            <field>OwnerId</field>
+            <operation>equals</operation>
+            <value>005Hn00000IFXOKIA5</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
         <fullName>Share_Ren_Admin</fullName>
         <accessLevel>Edit</accessLevel>
         <description>Share Renegade Admin Policies</description>
