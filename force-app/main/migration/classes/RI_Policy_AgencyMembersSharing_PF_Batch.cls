@@ -17,10 +17,8 @@ public with sharing class RI_Policy_AgencyMembersSharing_PF_Batch implements Dat
                                        Employee_Record_Account__c,
                                        Primary_Producer__c,
                                        User__c,
-                                       User__r.IsActive,
                                        Agency__c
-                                       FROM Agency_Members__r
-                                       WHERE User__r.IsActive = TRUE ) 
+                                       FROM Agency_Members__r) 
                                       FROM Agency__c WHERE Agency_Type__c =: RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM AND Agency_Status__c =: RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE];
         
         for (Agency__c agency : agencyList) {
