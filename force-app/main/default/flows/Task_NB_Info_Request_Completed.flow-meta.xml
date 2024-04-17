@@ -99,7 +99,7 @@
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Approvers Ids that contains the singleton list of the Account Manager</description>
         <name>ApproverIds</name>
