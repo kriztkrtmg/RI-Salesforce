@@ -20,10 +20,8 @@ public with sharing class RI_Partner_AgencySharingHive implements Database.Batch
 						Agency_Member_Role__c,
 						Employee_Record_Account__c,
 						Primary_Producer__c,
-						User__c,
-						User__r.IsActive
+						User__c
 					FROM Agency_Members__r
-					WHERE User__r.IsActive = TRUE
 				)
 			FROM Agency__c
 			WHERE

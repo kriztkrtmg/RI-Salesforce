@@ -13,10 +13,19 @@
                             <value>Edit</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>FeedItem.ContentPost</value>
+                            <value>Delete</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Delete</value>
+                            <value>Inbound_Lead_Form__c.Copy_Link</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.Link__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>FeedItem.ContentPost</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Clone</value>

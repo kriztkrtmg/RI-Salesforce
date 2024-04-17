@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>Policies_Owned_By_The_User_Unclaimed_Account</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Sharing for Policies owned by the user (Unclaimed Account)</description>
+        <label>Policies Owned By The User Unclaimed Account</label>
+        <sharedTo>
+            <allInternalUsers />
+        </sharedTo>
+        <criteriaItems>
+            <field>OwnerId</field>
+            <operation>equals</operation>
+            <value>005Hn00000IFXOKIA5</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Share_Ren_Admin</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Share Renegade Admin Policies</description>
+        <label>Share Ren Admin</label>
+        <sharedTo>
+            <group>View_Ren_Admin_Accounts</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>OwnerId</field>
+            <operation>equals</operation>
+            <value>005Hn00000IOlrJIAT</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingOwnerRules>
+        <fullName>Ahsan_Ali_Policy_Sharing</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description
+		>This public group is created to share Policy records between Ahsan Ali, Junaid Momin and Shahtahir Momin.</description>
+        <label>Ahsan Ali Policy Sharing</label>
+        <sharedTo>
+            <group>Ahsan_Ali_Public_Group</group>
+        </sharedTo>
+        <sharedFrom>
+            <group>Ahsan_Ali_Public_Group</group>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>
