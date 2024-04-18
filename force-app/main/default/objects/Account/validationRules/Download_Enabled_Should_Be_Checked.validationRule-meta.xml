@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Download_Enabled_Should_Be_Checked</fullName>
+    <active>true</active>
+    <description>Account&apos;s Bypass Pending Payment on Downloads cannot be checked until Download Enabled is also checked.</description>
+    <errorConditionFormula>AND(
+    RecordType.DeveloperName = &apos;Carrier_Broker_Billing_Company&apos;,
+    OR(
+        Download_Enabled__c = null,
+        NOT(Download_Enabled__c)
+    ),
+    Bypass_Pending_Payment_on_Downloads__c = true
+)</errorConditionFormula>
+    <errorDisplayField>Download_Enabled__c</errorDisplayField>
+    <errorMessage>Please check Download Enabled to check Bypass Pending Payment on Downloads field.</errorMessage>
+</ValidationRule>
