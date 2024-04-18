@@ -16,6 +16,10 @@
         <apexClass>VRAS__ManualEntryDirectBill</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Service_User_Permission_Set</name>
+    </customPermissions>
     <description>This permission set is used for the RNG Service User</description>
     <fieldPermissions>
         <editable>true</editable>
@@ -30,6 +34,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Branch__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+<fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Bypass_Pending_Payment_on_Downloads__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -57,7 +66,7 @@
         <field>Account.Incumbent_Carrier__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+<fieldPermissions>
         <editable>false</editable>
         <field>Account.Download_Enabled__c</field>
         <readable>true</readable>
@@ -1125,6 +1134,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Superseded_By_Deep_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.VRNA__Policy_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
