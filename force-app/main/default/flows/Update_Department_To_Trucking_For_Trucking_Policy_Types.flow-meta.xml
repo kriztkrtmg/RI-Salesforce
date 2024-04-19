@@ -25,8 +25,8 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordUpdates>
-        <name>Update_Records_1</name>
-        <label>Update Records 1</label>
+        <name>Update_Department_to_Trucking</name>
+        <label>Update Department to Trucking</label>
         <locationX>176</locationX>
         <locationY>287</locationY>
         <inputAssignments>
@@ -41,7 +41,7 @@
         <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_Records_1</targetReference>
+            <targetReference>Update_Department_to_Trucking</targetReference>
         </connector>
         <filterLogic>or</filterLogic>
         <filters>
@@ -73,7 +73,7 @@
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
