@@ -37,9 +37,9 @@
                 <label>Remarketing</label>
             </value>
             <value>
-                <fullName>Information Gathering</fullName>
+                <fullName>Quoting</fullName>
                 <default>false</default>
-                <label>Information Gathering</label>
+                <label>Quoting</label>
             </value>
             <value>
                 <fullName>Submission to Carrier(s)</fullName>
@@ -57,11 +57,6 @@
                 <label>Renewal Quote</label>
             </value>
             <value>
-                <fullName>Not Written (Not Sold)</fullName>
-                <default>false</default>
-                <label>Not Written (Not Sold)</label>
-            </value>
-            <value>
                 <fullName>Payment Pending</fullName>
                 <default>false</default>
                 <label>Payment Pending</label>
@@ -70,6 +65,11 @@
                 <fullName>Written (Sold)</fullName>
                 <default>false</default>
                 <label>Written (Sold)</label>
+            </value>
+            <value>
+                <fullName>Not Written (Not Sold)</fullName>
+                <default>false</default>
+                <label>Not Written (Not Sold)</label>
             </value>
             <value>
                 <fullName>New</fullName>
@@ -105,6 +105,16 @@
                 <fullName>Rewritten</fullName>
                 <default>false</default>
                 <label>Rewritten</label>
+            </value>
+            <value>
+                <fullName>Flat Cancelled</fullName>
+                <default>false</default>
+                <label>Flat Cancelled</label>
+            </value>
+            <value>
+                <fullName>Risk Review</fullName>
+                <default>false</default>
+                <label>Risk Review</label>
             </value>
         </valueSetDefinition>
     </valueSet>
