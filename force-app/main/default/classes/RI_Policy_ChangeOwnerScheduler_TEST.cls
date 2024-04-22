@@ -36,9 +36,11 @@ private class RI_Policy_ChangeOwnerScheduler_TEST {
 			.getRecordTypeId();
 
         System.runAs(producerUser) {
-            testAccountOne = RI_TestUtility.createAccount('Test One');
-            testAccountOne.VRNA__Email__c = 'test.one@example.com';
-            testAccountOne.Phone = '5553331111';
+            testAccountOne = RI_TestUtility.createAccount('TestPolicy One');
+			testAccountOne.VRNA__First_Name__c = 'TestPolicy';
+			testAccountOne.VRNA__Last_Name__c = 'One';
+            testAccountOne.VRNA__Email__c = 'testpolicy.one@example.com';
+            testAccountOne.Phone = '7776665555';
             testAccountOne.RecordTypeId = accountSuspect;
             insert testAccountOne;
 
@@ -46,10 +48,11 @@ private class RI_Policy_ChangeOwnerScheduler_TEST {
             testPolicyOne.VRNA__Effective_Date__c = System.today().addDays(-15);
             insert testPolicyOne;
 
-            testAccountTwo = RI_TestUtility.createAccount('Test Two');
-            testAccountTwo.VRNA__Email__c = 'test.two@example.com';
-            testAccountTwo.Phone = '5553332222';
-            testAccountTwo.RecordTypeId = accountSuspect;
+            testAccountTwo = RI_TestUtility.createAccount('TestPolicy Two');
+			testAccountTwo.VRNA__First_Name__c = 'TestPolicy';
+			testAccountTwo.VRNA__Last_Name__c = 'Two';
+            testAccountTwo.VRNA__Email__c = 'testpolicy.two@example.com';
+            testAccountTwo.Phone = '8887776666';
             insert testAccountTwo;
 
             testPolicyTwo = RI_TestUtility.createPolicy(testAccountTwo.Id, null, false);

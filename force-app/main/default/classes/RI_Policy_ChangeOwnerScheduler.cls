@@ -1,10 +1,13 @@
 public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObject>, Schedulable {
-    Id verunaAdminUserId = [SELECT Id FROM User WHERE Name = 'Veruna Admin'].Id;
-    Id unclaimedAccountUserId = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'].Id;
+    User verunaAdminUser = [SELECT Id FROM User WHERE Name = 'Veruna Admin'];
+    User unclaimedAccountUser = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'];
+    Id unclaimedAccountUserId;
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         Date effectiveDateThreshold = System.today().addDays(-10);
-
+        if (verunaAdminUser != null && unclaimedAccountUser != null){
+            unclaimedAccountUserId = unclaimedAccountUser.Id;
+        }
         String query =
             'SELECT Id, OwnerId, VRNA__Effective_Date__c FROM VRNA__Policy__c ' +
             'WHERE VRNA__Effective_Date__c < :effectiveDateThreshold ' +
@@ -14,9 +17,9 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
 
     public void execute(Database.BatchableContext batchableContext, List <VRNA__Policy__c> policies) {
         List <VRNA__Policy__c> policiesToUpdate = new List <VRNA__Policy__c> ();
-        if (verunaAdminUserId != null && unclaimedAccountUserId != null) {
+        if (verunaAdminUser.Id != null && unclaimedAccountUser.Id != null) {
             for (VRNA__Policy__c policy: policies) {
-                policy.OwnerId = verunaAdminUserId;
+                policy.OwnerId = verunaAdminUser.Id;
                 policiesToUpdate.add(policy);
             }
         }
