@@ -1,8 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <MatchingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <matchingRules>
         <fullName>Same_Policy_Name_Number_and_Issuing_Carrier</fullName>
         <booleanFilter>1 AND 2 AND 3</booleanFilter>
+        <description
+		>This matching rule is designed to identify potential duplicate policies based on similar policy number, policy name and issuing carrier.</description>
         <label>Same Policy Name Number and Issuing Carrier</label>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
