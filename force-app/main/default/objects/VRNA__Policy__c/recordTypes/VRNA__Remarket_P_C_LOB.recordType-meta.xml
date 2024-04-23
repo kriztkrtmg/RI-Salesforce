@@ -1487,7 +1487,7 @@
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
         <values>
-            <fullName>Information Gathering</fullName>
+            <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1495,11 +1495,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Pending Cancellation</fullName>
+            <fullName>Payment Pending</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Pre-Renewal Meeting</fullName>
+            <fullName>Pre-Renewal</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1507,7 +1507,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Renewal Quote</fullName>
+            <fullName>Risk Review</fullName>
             <default>false</default>
         </values>
         <values>
