@@ -77,8 +77,12 @@
                 <field>Type</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Required</behavior>
                 <field>Phone</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Required</behavior>
+                <field>VRNA__Email__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
