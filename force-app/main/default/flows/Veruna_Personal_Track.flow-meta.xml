@@ -316,6 +316,14 @@
     </decisions>
     <description>removed agency and branch from the form</description>
     <dynamicChoiceSets>
+        <name>QF_Pick_Referral_Source</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
+        <picklistField>VRNA__Referral_Source__c</picklistField>
+        <picklistObject>Account</picklistObject>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
         <name>QFAccountManagerPick</name>
         <dataType>String</dataType>
         <displayField>Name</displayField>
@@ -516,6 +524,12 @@
             <field>VRNA__Last_Name__c</field>
             <value>
                 <elementReference>QF_Last_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Referral_Source__c</field>
+            <value>
+                <elementReference>QF_Referral_Source</elementReference>
             </value>
         </inputAssignments>
         <object>Account</object>
@@ -1396,6 +1410,14 @@
             <dataType>String</dataType>
             <fieldText>Insured Name</fieldText>
             <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>QF_Referral_Source</name>
+            <choiceReferences>QF_Pick_Referral_Source</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Referral Source</fieldText>
+            <fieldType>DropdownBox</fieldType>
             <isRequired>true</isRequired>
         </fields>
         <fields>

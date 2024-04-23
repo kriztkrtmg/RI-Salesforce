@@ -30,7 +30,7 @@
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue>Audit Request Task is not closed within 5 days by producer, and the policy commission is marked as exempt.</stringValue>
+                <stringValue>Audit Request Task is not closed within 7 days by producer, and the policy commission is marked as exempt.</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -132,7 +132,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>If Audit Request Task is not closed within 5 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
+    <description>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>Today_Date</name>
