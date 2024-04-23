@@ -12,5 +12,5 @@
     Bypass_Pending_Payment_on_Downloads__c = true
 )</errorConditionFormula>
     <errorDisplayField>Download_Enabled__c</errorDisplayField>
-    <errorMessage>Please check Download Enabled to check Bypass Pending Payment on Downloads field.</errorMessage>
+    <errorMessage>Please check &apos;Download Enabled&apos; in order to enable &apos;Bypass Pending Payment on Downloads&apos;.</errorMessage>
 </ValidationRule>
