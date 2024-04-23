@@ -1554,7 +1554,7 @@
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
         <values>
-            <fullName>Information Gathering</fullName>
+            <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>
