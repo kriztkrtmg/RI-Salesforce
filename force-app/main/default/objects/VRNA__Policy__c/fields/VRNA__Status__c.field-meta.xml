@@ -116,6 +116,11 @@
                 <default>false</default>
                 <label>Flat Cancelled</label>
             </value>
+            <value>
+                <fullName>Information Gathering</fullName>
+                <default>false</default>
+                <label>Information Gathering</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
