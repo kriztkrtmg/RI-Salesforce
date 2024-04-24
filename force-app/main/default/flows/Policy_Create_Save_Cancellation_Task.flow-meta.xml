@@ -112,8 +112,7 @@
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
                 ),
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 30
+                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1
             )
         ),
         OR(
