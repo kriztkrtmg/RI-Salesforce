@@ -67,11 +67,6 @@
                 <label>Bound / Pending</label>
             </value>
             <value>
-                <fullName>Payment Pending</fullName>
-                <default>false</default>
-                <label>Payment Pending</label>
-            </value>
-            <value>
                 <fullName>Written (Sold)</fullName>
                 <default>false</default>
                 <label>Written (Sold)</label>
