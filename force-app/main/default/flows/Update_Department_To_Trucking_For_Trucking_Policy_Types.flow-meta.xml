@@ -43,7 +43,7 @@
         <connector>
             <targetReference>Update_Department_to_Trucking</targetReference>
         </connector>
-        <filterLogic>or</filterLogic>
+        <filterLogic>(1 OR 6) AND (2 OR 3 OR 4 OR 5)</filterLogic>
         <filters>
             <field>VRNA__Policy_Type__c</field>
             <operator>IsChanged</operator>
@@ -79,9 +79,16 @@
                 <stringValue>Business Automobile</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Id</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
