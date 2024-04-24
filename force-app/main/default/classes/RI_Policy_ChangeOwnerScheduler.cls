@@ -1,10 +1,11 @@
 public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObject>, Schedulable {
     User verunaAdminUser = [SELECT Id FROM User WHERE Name = 'Veruna Admin'];
     User unclaimedAccountUser = [SELECT Id FROM User WHERE Name = 'Unclaimed Account'];
-    Id unclaimedAccountUserId;
 
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
+        Id unclaimedAccountUserId;
         Date effectiveDateThreshold = System.today().addDays(-10);
+
         if (verunaAdminUser != null && unclaimedAccountUser != null){
             unclaimedAccountUserId = unclaimedAccountUser.Id;
         }
@@ -22,13 +23,12 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
                 policy.OwnerId = verunaAdminUser.Id;
                 policiesToUpdate.add(policy);
             }
-        }
-
-        if (!policiesToUpdate.isEmpty()) {
-            List <Database.SaveResult> updateResults = Database.update(policiesToUpdate, false);
-            Logger.info('RI_Policy_ChangeOwner Batch');
-            Logger.info(JSON.serialize(updateResults));
-            Logger.saveLog();
+            if (!policiesToUpdate.isEmpty()) {
+                List <Database.SaveResult> updateResults = Database.update(policiesToUpdate, false);
+                Logger.info('RI_Policy_ChangeOwner Batch');
+                Logger.info(JSON.serialize(updateResults));
+                Logger.saveLog();
+            }
         }
     }
 
