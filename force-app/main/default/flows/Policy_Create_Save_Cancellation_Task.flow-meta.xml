@@ -18,7 +18,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>CancellationTaskOwner</leftValueReference>
+                <leftValueReference>SaveCancellationTaskOwner</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -95,10 +95,16 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Once the policy is cancelled within certain days of effective date or prior effective date, There needs to be a task creation to AM or Producer based on the availability in respective policy.</description>
+    <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
-        <name>CancellationTaskOwner</name>
+        <name>DifferencesCancellationAndEffectiveDate</name>
+        <dataType>Number</dataType>
+        <expression>{!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>SaveCancellationTaskOwner</name>
         <dataType>String</dataType>
         <expression>IF(
     AND(
@@ -127,12 +133,6 @@
     ),
     {!$Record.VRNA__Account_Manager__c}
 )</expression>
-    </formulas>
-    <formulas>
-        <name>DifferencesCancellationAndEffectiveDate</name>
-        <dataType>Number</dataType>
-        <expression>{!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}</expression>
-        <scale>2</scale>
     </formulas>
     <formulas>
         <name>TaskDueDate</name>
@@ -187,7 +187,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>CancellationTaskOwner</elementReference>
+                <elementReference>SaveCancellationTaskOwner</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
