@@ -30,7 +30,7 @@
     </fieldOverrides>
     <fieldOverrides>
         <field>VRNA__Policy_Issuing_State_picklist__c</field>
-        <formula>TEXT( Account.BillingStateCode )</formula>
+        <formula>TEXT(Account.ShippingStateCode)</formula>
     </fieldOverrides>
     <fieldOverrides>
         <field>VRNA__Primary_Producer__c</field>
