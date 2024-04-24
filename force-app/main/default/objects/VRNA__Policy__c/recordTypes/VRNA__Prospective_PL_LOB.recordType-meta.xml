@@ -1256,6 +1256,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Small Farm/Ranch</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Social Media</fullName>
             <default>false</default>
         </values>
