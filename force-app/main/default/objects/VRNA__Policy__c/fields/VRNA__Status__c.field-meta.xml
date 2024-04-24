@@ -37,6 +37,11 @@
                 <label>Remarketing</label>
             </value>
             <value>
+                <fullName>Risk Review</fullName>
+                <default>false</default>
+                <label>Risk Review</label>
+            </value>
+            <value>
                 <fullName>Quoting</fullName>
                 <default>false</default>
                 <label>Quoting</label>
@@ -55,6 +60,11 @@
                 <fullName>Renewal Quote</fullName>
                 <default>false</default>
                 <label>Renewal Quote</label>
+            </value>
+            <value>
+                <fullName>Bound / Pending</fullName>
+                <default>false</default>
+                <label>Bound / Pending</label>
             </value>
             <value>
                 <fullName>Payment Pending</fullName>
@@ -110,11 +120,6 @@
                 <fullName>Flat Cancelled</fullName>
                 <default>false</default>
                 <label>Flat Cancelled</label>
-            </value>
-            <value>
-                <fullName>Risk Review</fullName>
-                <default>false</default>
-                <label>Risk Review</label>
             </value>
         </valueSetDefinition>
     </valueSet>
