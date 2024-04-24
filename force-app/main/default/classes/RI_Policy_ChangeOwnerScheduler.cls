@@ -10,7 +10,7 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
             unclaimedAccountUserId = unclaimedAccountUser.Id;
         }
         String query =
-            'SELECT Id, OwnerId, VRNA__Effective_Date__c FROM VRNA__Policy__c ' +
+            'SELECT Id, OwnerId FROM VRNA__Policy__c ' +
             'WHERE VRNA__Effective_Date__c < :effectiveDateThreshold ' +
             'AND OwnerId = :unclaimedAccountUserId';
         return Database.getQueryLocator(query);
@@ -18,7 +18,7 @@ public class RI_Policy_ChangeOwnerScheduler implements Database.Batchable<sObjec
 
     public void execute(Database.BatchableContext batchableContext, List <VRNA__Policy__c> policies) {
         List <VRNA__Policy__c> policiesToUpdate = new List <VRNA__Policy__c> ();
-        if (verunaAdminUser.Id != null && unclaimedAccountUser.Id != null) {
+        if (verunaAdminUser.Id != null && unclaimedAccountUser.Id != null && !policies.isEmpty()) {
             for (VRNA__Policy__c policy: policies) {
                 policy.OwnerId = verunaAdminUser.Id;
                 policiesToUpdate.add(policy);
