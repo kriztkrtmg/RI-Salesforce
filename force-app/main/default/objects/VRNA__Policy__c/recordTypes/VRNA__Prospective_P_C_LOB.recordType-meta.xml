@@ -457,6 +457,10 @@
             <fullName>Personal</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Trucking</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__First_Named_Insured_Marital_Status__c</picklist>
@@ -1196,6 +1200,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Flood</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Garage And Dealers</fullName>
             <default>false</default>
         </values>
@@ -1357,6 +1365,10 @@
         </values>
         <values>
             <fullName>Valuable Papers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wind Policies</fullName>
             <default>false</default>
         </values>
         <values>

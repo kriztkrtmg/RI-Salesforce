@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <description>Update Department To Trucking For Trucking Policy Types</description>
+    <environments>Default</environments>
+    <interviewLabel>Update Department To Trucking For Trucking Policy Types {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Update Department To Trucking For Trucking Policy Types</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Department_to_Trucking</name>
+        <label>Update Department to Trucking</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <inputAssignments>
+            <field>VRNA__Department__c</field>
+            <value>
+                <stringValue>Trucking</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Department_to_Trucking</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3 OR 4 OR 5)</filterLogic>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Physical Damage</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Motor Truck Cargo</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Non-Trucking Liability</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Business Automobile</stringValue>
+            </value>
+        </filters>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
