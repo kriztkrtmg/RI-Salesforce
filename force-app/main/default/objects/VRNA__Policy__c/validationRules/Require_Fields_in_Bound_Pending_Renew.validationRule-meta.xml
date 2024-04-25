@@ -2,7 +2,7 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Bound_Pending_Renew</fullName>
     <active>true</active>
-    <description>This validation rule requires fields on the Prospective/Remarket policy in bound pending status.</description>
+    <description>This validation rule requires fields on the Remarket policy in bound pending status.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
     OR(
