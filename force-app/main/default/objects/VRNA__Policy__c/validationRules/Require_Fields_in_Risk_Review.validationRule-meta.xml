@@ -2,7 +2,7 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Risk_Review</fullName>
     <active>true</active>
-    <description>This validation rule requires fields on the Prospective/Remarket policy for risk review.</description>
+    <description>This validation rule requires fields on the Remarket policy for risk review.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(VRNA__Status__c, &quot;Risk Review&quot;),
     OR(
