@@ -286,4 +286,9 @@
         <default>false</default>
         <label>Required Follow-Up</label>
     </standardValue>
+    <standardValue>
+        <fullName>Save Cancellation</fullName>
+        <default>false</default>
+        <label>Save Cancellation</label>
+    </standardValue>
 </StandardValueSet>
