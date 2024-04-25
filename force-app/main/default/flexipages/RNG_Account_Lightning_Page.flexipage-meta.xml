@@ -4220,16 +4220,6 @@
                 <identifier>flexipage_column34</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column35</identifier>
-            </componentInstance>
-        </itemInstances>
         <name>Facet-e42ee661-1a24-43f1-b89b-9a21a2ef89e8</name>
         <type>Facet</type>
     </flexiPageRegions>
