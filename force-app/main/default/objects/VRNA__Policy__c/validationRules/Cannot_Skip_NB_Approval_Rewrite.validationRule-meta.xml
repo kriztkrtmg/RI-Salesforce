@@ -16,6 +16,5 @@
     NOT(ISPICKVAL(Approval_Status__c, &apos;Rejected&apos;)),
     Is_Rewrite_Policy__c
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Status__c</errorDisplayField>
-    <errorMessage>You must use the button Submit this Policy to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
+    <errorMessage>You must use the &apos;Submit this Policy&apos; button on the policy page to initiate the approval process for promoting this policy as &apos;Written (Sold).&apos;</errorMessage>
 </ValidationRule>
