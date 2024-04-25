@@ -11,7 +11,6 @@
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
-        ISBLANK(VRNA__Primary_Producer__c),
         ISBLANK(VRNA__Effective_Date__c),
         ISBLANK(VRNA__Expiration_Date__c),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),

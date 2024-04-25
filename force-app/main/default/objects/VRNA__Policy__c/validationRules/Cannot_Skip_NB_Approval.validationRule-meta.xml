@@ -18,11 +18,10 @@ ISCHANGED( VRNA__Status__c)
 ),
 OR(
 ISPICKVAL( VRNA__Status__c ,&apos;Written (Sold)&apos;),
-ISPICKVAL( VRNA__Status__c,&apos;New&apos;),
-ISPICKVAL( VRNA__Status__c,&apos;Renewal&apos;)
+ISPICKVAL( VRNA__Status__c,&apos;New&apos;)
 ),
 NOT(ISPICKVAL(Approval_Status__c,&apos;Submitted&apos;)),
 NOT(ISPICKVAL(Approval_Status__c,&apos;Rejected&apos;))
 )</errorConditionFormula>
-    <errorMessage>You must use the button Submit this Policy to initiate the approval process. You cannot go directly to Written (Sold).</errorMessage>
+    <errorMessage>You must use the &apos;Submit this Policy&apos; button on the policy page to initiate the approval process for promoting this policy as &apos;Written (Sold).&apos;</errorMessage>
 </ValidationRule>

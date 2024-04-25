@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Producer_in_Quoting_Proposal</fullName>
+    <active>true</active>
+    <description>This validation rule requires primary producer on the Prospective/Remarket policy for quoting and proposal status.</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;)
+    ),
+    ISBLANK(VRNA__Primary_Producer__c),
+    OR(
+    VRNA__House__c = null,
+    VRNA__House__c = false
+    ),
+
+    OR(
+        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
+        CONTAINS(RecordType.Name, &quot;Remarket&quot;)
+    ),
+    NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Primary_Producer__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Primary Producer.</errorMessage>
+</ValidationRule>
