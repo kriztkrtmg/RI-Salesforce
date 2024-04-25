@@ -12,6 +12,10 @@ public class RI_TestUtility {
 		.get('Individual_Account_Suspect_Prospect')
 		.getRecordTypeId();
 	@TestVisible
+	static final Id ACCOUNT_BILLING_COMPANY = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Carrier_Broker_Billing_Company')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id CERTIFICATE_LIABILITY_INSURANCE = Schema.SObjectType.VRNA__Certificates_Evidence__c.getRecordTypeInfosByDeveloperName()
 		.get('Certificate')
 		.getRecordTypeId();
@@ -23,6 +27,7 @@ public class RI_TestUtility {
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();
+
 	/**
 	 * JSON Payloads
 	 */

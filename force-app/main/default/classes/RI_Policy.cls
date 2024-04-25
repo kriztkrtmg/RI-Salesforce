@@ -19,6 +19,11 @@ public with sharing class RI_Policy {
                 sharePolicyRecordWithAccountOwner();
             }
         }
+        if(Trigger.isBefore) {
+            if(Trigger.isUpdate){
+                updatePolicyStatus();
+            }
+        }
     }
     
     /**
@@ -275,7 +280,24 @@ public with sharing class RI_Policy {
         }
         return policyShareList;
     }
-    
+
+    /**
+     * Method to update the Policy status comparing the effective date and expiration date
+     */
+    private void updatePolicyStatus(){
+        for(VRNA__Policy__c policy: newPolicyList) {
+            VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
+            
+            if((policy.VRNA__Cancellation_Date__c != oldPolicy.VRNA__Cancellation_Date__c
+                || policy.VRNA__Effective_Date__c != oldPolicy.VRNA__Effective_Date__c)
+                && policy.VRNA__Cancellation_Date__c != null
+                && policy.VRNA__Effective_Date__c != null
+                && policy.VRNA__Cancellation_Date__c <= policy.VRNA__Effective_Date__c) {
+                    policy.VRNA__Status__c = 'Flat Cancelled';
+                }
+        }
+    }
+
      /**
      * Without Sharing is used because we are trying to give access
      * of records to the User who doesn't have the access
