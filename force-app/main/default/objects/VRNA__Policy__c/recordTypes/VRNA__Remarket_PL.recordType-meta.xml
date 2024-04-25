@@ -1502,15 +1502,15 @@
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
         <values>
+            <fullName>Bound %2F Pending</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Not Written %28Not Sold%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Payment Pending</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1522,11 +1522,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Remarket Needed</fullName>
+            <fullName>Quoting</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Remarketing</fullName>
+            <fullName>Risk Review</fullName>
             <default>false</default>
         </values>
         <values>
