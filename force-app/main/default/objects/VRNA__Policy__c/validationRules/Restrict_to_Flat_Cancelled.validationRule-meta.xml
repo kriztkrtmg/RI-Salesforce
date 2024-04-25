@@ -3,9 +3,13 @@
     <fullName>Restrict_to_Flat_Cancelled</fullName>
     <active>true</active>
     <description>This validation rule requires differences between cancellation and effective date must be 0 or less to move the policy to flat canceled status.</description>
-    <errorConditionFormula>AND(  
+    <errorConditionFormula>AND(
     ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;),
-    NOT(VRNA__Cancellation_Date__c -  VRNA__Effective_Date__c &lt;= 0)
+    OR(
+        ISBLANK(VRNA__Cancellation_Date__c),
+        ISBLANK(VRNA__Effective_Date__c),
+        VRNA__Cancellation_Date__c - VRNA__Effective_Date__c &gt; 0
+    )
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Status__c</errorDisplayField>
     <errorMessage>To set a policy status as &apos;Flat Cancelled,&apos; the time difference between the cancellation and effective dates must not exceed zero days.</errorMessage>
