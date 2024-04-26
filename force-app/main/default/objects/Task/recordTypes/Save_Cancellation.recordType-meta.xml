@@ -588,6 +588,185 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Save_Cancelation_Task_Closure_Reason__c</picklist>
+        <values>
+            <fullName>Agent Errors</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent No Longer Represents the Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent not providing docs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent%2FCompany Termination %28Non-Renewal%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agents applying unqualified discounts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Broker of Record Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Builders Risk - Construction Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contents Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Couldn%27t afford %28going without insurance%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Duplicate NFIP Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Establish Common Expiration Date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Failed Inspection</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Improper UW</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured passed away</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Runs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Misrating</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Modifications not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgage Paid Off</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Insurable Interest</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - FEMA Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - Physical Map Revision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - Removed from SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No longer needed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Taken</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>One Shot %2F Special Event</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Out of Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Photo proofs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Written to Wrong Facility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Previous claims history not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Price</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proof of Garaging address</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Risk Not Eligible for Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed app not shared</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Reasons</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Renegade %2F Service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Due to Credit Card Error</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Prior to Effective Date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Work Completed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Signed_Application__c</picklist>
         <values>
             <fullName>No</fullName>
