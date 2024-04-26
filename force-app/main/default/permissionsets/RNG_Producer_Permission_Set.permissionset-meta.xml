@@ -4435,6 +4435,7 @@
         <field>Task.Save_Cancelation_Task_Closure_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
