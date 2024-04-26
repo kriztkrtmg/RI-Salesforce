@@ -4,6 +4,7 @@
     <active>true</active>
     <description>This validation rule requires fields on the Prospective/Remarket policy for quoting status.</description>
     <errorConditionFormula>AND(
+    $Permission.Bypass_Object_Validation_Rules = FALSE,
     ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
