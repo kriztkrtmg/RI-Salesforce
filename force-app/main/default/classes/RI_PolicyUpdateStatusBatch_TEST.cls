@@ -16,7 +16,7 @@ public class RI_PolicyUpdateStatusBatch_TEST {
             VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             testPolicy1.VRNA__Status__c = 'Cancelled';
             VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-            testPolicy2.VRNA__Status__c = 'Proposal';
+            testPolicy2.VRNA__Status__c = '';
             VRNA__Policy__c testPolicy3 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             testPolicy3.VRNA__Status__c = 'Cancelled';
             
@@ -34,7 +34,7 @@ public class RI_PolicyUpdateStatusBatch_TEST {
             List<VRNA__Policy__c> updatedPolicies = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c];
             System.assertEquals('Pending Cancellation', updatedPolicies[0].VRNA__Status__c, 'The policy status should be updated to Pending Cancellation.');
             System.assertEquals('Pending Cancellation', updatedPolicies[2].VRNA__Status__c, 'The policy status should be updated to Pending Cancellation.');
-            System.assertEquals('Proposal', updatedPolicies[1].VRNA__Status__c, 'The policy status should not be updated to Pending Cancellation.');
+            System.assertEquals(null, updatedPolicies[1].VRNA__Status__c, 'The policy status should not be updated to Pending Cancellation.');
     
         }
     }

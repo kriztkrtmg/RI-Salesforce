@@ -3,6 +3,7 @@
     <fullName>Require_Fields_for_Pre_Qualification</fullName>
     <active>true</active>
     <errorConditionFormula>AND(
+    $Permission.Bypass_Object_Validation_Rules = FALSE,
     ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
