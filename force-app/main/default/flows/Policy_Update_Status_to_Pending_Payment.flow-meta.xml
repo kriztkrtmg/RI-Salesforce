@@ -106,7 +106,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of the Billing Company, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise status will be Pending Payment.</description>
+    <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of the Billing Company, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise status will be Bound / Pending.</description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>
@@ -122,7 +122,7 @@
 )</expression>
     </formulas>
     <interviewLabel>Policy - Update Status to Payment Pending {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Policy - Update Status to Pending Payment</label>
+    <label>Policy - Update Status to Bound / Pending</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -192,7 +192,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Payment Pending</stringValue>
+                <stringValue>Bound / Pending</stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>

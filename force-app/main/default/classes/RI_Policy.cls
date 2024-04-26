@@ -18,7 +18,9 @@ public with sharing class RI_Policy {
                 sharePolicyWithAgencyMembers();
                 sharePolicyRecordWithAccountOwner();
             }
-            else if(Trigger.isUpdate){
+        }
+        if(Trigger.isBefore) {
+            if(Trigger.isUpdate){
                 updatePolicyStatus();
             }
         }

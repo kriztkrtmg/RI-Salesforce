@@ -19,7 +19,7 @@ private class RI_InboundDocumentUploadAPI_TEST {
             String encImage = EncodingUtil.base64Encode(image.Body);
             Account account = RI_TestUtility.createAccount('Personal Test');
             insert account;
-            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, '', false);
             insert policy;
             Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
             docRequestRecord.Type__c = 'Personal';
@@ -79,7 +79,7 @@ private class RI_InboundDocumentUploadAPI_TEST {
             Account account = RI_TestUtility.createAccount('Personal Test');
             insert account;
             
-            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, '', false);
             insert policy;
 
             Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);

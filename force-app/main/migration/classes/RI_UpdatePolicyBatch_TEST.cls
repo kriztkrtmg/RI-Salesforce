@@ -20,7 +20,7 @@ private class RI_UpdatePolicyBatch_TEST {
         User adminUser = RI_TestUtility.createUser('test','test',adminProfiles[0].Id,false);
         insert adminUser;
         
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(null,'Pre-Qualification',false);
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(null,'',false);
         testPolicy.OwnerId = adminUser.Id;
         testPolicy.VRNA__Agency__c = adminUser.VRNA__Agency__c;
         testPolicy.VRNA__Branch__c = adminUser.VRNA__Branch__c;

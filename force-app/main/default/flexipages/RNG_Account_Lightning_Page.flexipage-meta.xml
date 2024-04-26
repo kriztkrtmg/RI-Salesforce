@@ -121,7 +121,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Phone</fieldItem>
                 <identifier>RecordPhoneField2</identifier>
@@ -131,7 +131,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Email__c</fieldItem>
                 <identifier>RecordVRNA_Email_cField2</identifier>
@@ -189,7 +189,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__First_Name__c</fieldItem>
                 <identifier>RecordVRNA_First_Name_cField2</identifier>
@@ -199,7 +199,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Last_Name__c</fieldItem>
                 <identifier>RecordVRNA_Last_Name_cField2</identifier>
@@ -2914,7 +2914,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Phone</fieldItem>
                 <identifier>RecordPhoneField</identifier>
@@ -2924,7 +2924,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Email__c</fieldItem>
                 <identifier>RecordVRNA_Email_cField</identifier>
@@ -3008,7 +3008,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__First_Name__c</fieldItem>
                 <identifier>RecordVRNA_First_Name_cField</identifier>
@@ -4096,10 +4096,6 @@
                 <identifier>RecordBranch_cField4</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -4170,7 +4166,47 @@
                 <identifier>RecordBypass_Pending_Payment_on_Downloads_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</name>
+         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordVRNA_Issuing_Carrier_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__NAIC__c</fieldItem>
+                <identifier>RecordVRNA_NAIC_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Company_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__MGA_Broker_Checkbox__c</fieldItem>
+                <identifier>RecordVRNA_MGA_Broker_Checkbox_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -4182,16 +4218,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column34</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-b03beadb-d0c7-4478-978c-d5762ee2224b</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column35</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-e42ee661-1a24-43f1-b89b-9a21a2ef89e8</name>
@@ -5370,6 +5396,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__ICE_Contact_Phone__c</fieldItem>
                 <identifier>RecordVRNA_ICE_Contact_Phone_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Notes__c</fieldItem>
+                <identifier>RecordVRNA_Notes_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
