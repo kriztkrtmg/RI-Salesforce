@@ -12,6 +12,5 @@
         VRNA__Cancellation_Date__c - VRNA__Effective_Date__c &gt; 0
     )
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Status__c</errorDisplayField>
     <errorMessage>To set a policy status as &apos;Flat Cancelled,&apos; the time difference between the cancellation and effective dates must not exceed zero days.</errorMessage>
 </ValidationRule>

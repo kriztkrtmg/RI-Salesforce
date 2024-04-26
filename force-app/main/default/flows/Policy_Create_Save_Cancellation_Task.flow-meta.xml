@@ -137,7 +137,14 @@
     <formulas>
         <name>TaskDueDate</name>
         <dataType>Date</dataType>
-        <expression>today() + 1</expression>
+        <expression>
+            CASE(
+                WEEKDAY(TODAY()),
+                6,TODAY()+3,
+                7,TODAY()+2,
+                TODAY()+1
+                )
+        </expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>
