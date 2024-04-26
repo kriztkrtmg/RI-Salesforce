@@ -724,4 +724,15 @@ public class RI_TestUtility {
 			Insurance_Type__c = 'PERSONAL'
 		);
 	}
+
+	@TestVisible
+	static Carrier_Library__c createCarrierLibrary() {
+		return new Carrier_Library__c(
+			Carrier__c = 'Test' + String.valueOf(Math.random()),
+			LOB__c = 'AUTO', 
+			Rater_Availability__c = 'Yes', 
+			Renegade_Appointment__c = 'Yes', 
+			State__c = 'GA'
+		);
+	}
 }
