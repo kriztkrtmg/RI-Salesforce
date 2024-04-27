@@ -38,7 +38,7 @@ private class RI_GoalSettingHelper_TEST {
 		Account account = RI_TestUtility.createAccount('Test Account');
 		insert account;
 		// Create VRNA Policy
-		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, '', false);
 		insert policy;
 
 		List<Goal__c> goalsToInsert = new List<Goal__c>();

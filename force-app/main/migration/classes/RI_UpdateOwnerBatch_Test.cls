@@ -65,7 +65,8 @@ public class RI_UpdateOwnerBatch_Test {
                             ProfileId = adminProfiles[0].Id,
                             IsActive = false,
                             Username = 'testuser' + timestamp + objectName + '@example.com',
-                            Email = 'testuser' + timestamp + '@example.com'
+                            Email = 'testuser' + timestamp + '@example.com',
+                            VRNA__Account_Manager__c = true
                             //VRNA__Agency__c = 'Platform',
                             //VRNA__Branch__c = 'Platform'
                         );
@@ -106,8 +107,8 @@ public class RI_UpdateOwnerBatch_Test {
                         } else if (objectName.equalsIgnoreCase('VRNA__Policy__c')) {
                             Account account = RI_TestUtility.createAccount('test account');
                             insert account;
-                            testObject_1 = new VRNA__Policy__c(Name = 'Test Policy1' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood', RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId());
-                            testObject_2 = new VRNA__Policy__c(Name = 'Test Policy2' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood', RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId());
+                            testObject_1 = new VRNA__Policy__c(Name = 'Test Policy1' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood', RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId(), VRNA__Status__c = '', VRNA__Account_Manager__c = newUser.Id);
+                            testObject_2 = new VRNA__Policy__c(Name = 'Test Policy2' + timestamp, Legacy_OwnerId__c = newUser.Id, VRNA__Agency__c = newUser.VRNA__Agency__c, VRNA__Branch__c = newUser.VRNA__Branch__c, VRNA__Account__c = account.Id, VRNA__Policy_Type__c = 'Flood', RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName().get('Prospective_PL').getRecordTypeId(), VRNA__Status__c = '', VRNA__Account_Manager__c = newUser.Id);
                         }
 
                         // Add similar blocks for other objects
