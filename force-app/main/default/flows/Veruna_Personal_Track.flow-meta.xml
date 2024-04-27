@@ -804,7 +804,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>
@@ -878,7 +878,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>
@@ -958,7 +958,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>
@@ -1038,7 +1038,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>
