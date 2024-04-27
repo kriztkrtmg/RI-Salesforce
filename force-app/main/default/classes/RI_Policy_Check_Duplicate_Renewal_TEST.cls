@@ -30,9 +30,7 @@ private class RI_Policy_Check_Duplicate_Renewal_TEST {
 		Account testAccount = RI_TestUtility.createAccount('test account');
 		insert testAccount;
         
-        VRNA__Policy__c policy = new VRNA__Policy__c();
-        policy.VRNA__Account__c = testAccount.Id;
-        policy.VRNA__Policy_Type__c = 'Homeowners';
+        VRNA__Policy__c policy =  RI_TestUtility.createPolicy(testAccount.Id, null, false);
 		insert policy;
 
 		// Execute the method under test
