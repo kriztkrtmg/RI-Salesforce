@@ -730,6 +730,12 @@ x-date</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -800,6 +806,12 @@ x-date</description>
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -889,6 +901,12 @@ x-date</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -969,6 +987,12 @@ x-date</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -1040,6 +1064,12 @@ x-date</description>
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1120,6 +1150,12 @@ x-date</description>
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Expiration_Date__c</field>
+            <value>
+                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1452,6 +1488,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>Commercial Line of Business</fieldText>
             <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <fields>
@@ -1459,6 +1496,7 @@ x-date</description>
             <dataType>Currency</dataType>
             <fieldText>Target Premium</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
         </fields>
@@ -1474,6 +1512,7 @@ x-date</description>
             <defaultSelectedChoiceReference>No</defaultSelectedChoiceReference>
             <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <showFooter>true</showFooter>
@@ -1538,6 +1577,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>Company Name</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <fields>
@@ -1546,6 +1586,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>Referral Source</fieldText>
             <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <fields>
@@ -1559,6 +1600,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>Current Carrier</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <fields>
@@ -1566,6 +1608,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>FEIN/SS</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <validationRule>
                 <errorMessage>This must be 15 characters or less. Please enter again.</errorMessage>
@@ -1577,6 +1620,7 @@ x-date</description>
             <dataType>Date</dataType>
             <fieldText>Date Business Started</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <fields>
@@ -1589,13 +1633,15 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>First Name</fieldText>
             <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>QF_Last_Name</name>
             <dataType>String</dataType>
             <fieldText>Last Name</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <fields>
@@ -1603,6 +1649,7 @@ x-date</description>
             <dataType>String</dataType>
             <fieldText>Business Phone</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <validationRule>
                 <errorMessage>&lt;p&gt;Please enter a valid ten-digit phone number.&lt;/p&gt;</errorMessage>
@@ -1617,6 +1664,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Business_Phone}, &quot;(&
             <dataType>String</dataType>
             <fieldText>Mobile Phone</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <validationRule>
                 <errorMessage>&lt;p&gt;Please enter a valid ten-digit phone number. &lt;/p&gt;</errorMessage>
@@ -1631,6 +1679,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <dataType>String</dataType>
             <fieldText>Email</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
         </fields>
         <fields>
@@ -1674,20 +1723,31 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <dataType>String</dataType>
             <fieldText>Policy Type</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <isRequired>false</isRequired>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>QF_Effective_Date</name>
             <dataType>Date</dataType>
-            <fieldText>Current Policy X-Date</fieldText>
+            <fieldText>Effective Date</fieldText>
             <fieldType>InputField</fieldType>
-            <isRequired>false</isRequired>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>QF_Expiration_Date</name>
+            <dataType>Date</dataType>
+            <fieldText>Expiration Date</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>QF_Current_Premium_If_Monoline</name>
             <dataType>Currency</dataType>
             <fieldText>Current Premium (Leave Blank if Package)</fieldText>
             <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
         </fields>
@@ -1702,7 +1762,8 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <dataType>String</dataType>
             <fieldText>Agency</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <isRequired>false</isRequired>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>QF_Branch</name>
@@ -1710,7 +1771,8 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <dataType>String</dataType>
             <fieldText>Branch</fieldText>
             <fieldType>DropdownBox</fieldType>
-            <isRequired>false</isRequired>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
