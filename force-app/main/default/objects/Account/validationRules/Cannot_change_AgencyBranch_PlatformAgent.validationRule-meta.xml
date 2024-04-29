@@ -4,8 +4,10 @@
     <active>true</active>
     <description>Agency and Branch field read only access for Platform Agent</description>
     <errorConditionFormula>AND(
-    ISCHANGED(Agency__c),
-    ISCHANGED(Branch__c),
+    OR(
+        ISCHANGED(Agency__c),
+        ISCHANGED(Branch__c)
+    ),
     $UserRole.Name = &quot;Platform Agent&quot;
 )</errorConditionFormula>
     <errorMessage>You do not have the required permissions to update this field.</errorMessage>
