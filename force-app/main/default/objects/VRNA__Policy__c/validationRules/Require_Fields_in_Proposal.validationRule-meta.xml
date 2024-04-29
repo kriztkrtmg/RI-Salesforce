@@ -6,6 +6,7 @@
     <errorConditionFormula>AND(
     $Permission.Bypass_Object_Validation_Rules = FALSE,
     ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Account__c),        
@@ -15,6 +16,8 @@
         ISBLANK(VRNA__Account_Manager__c),
         ISBLANK(VRNA__Effective_Date__c),
         ISBLANK(VRNA__Expiration_Date__c),
+        ISBLANK(VRNA__Issuing_Carrier__c),
+        ISBLANK(VRNA__Initial_Premium_Amount__c),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         ISBLANK(VRNA__Address_1__c),
@@ -30,5 +33,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Account_Manager__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Account Manager.</errorMessage>
+    <errorMessage>These required fields must be completed: Account Manager, Issuing Carrier, and Initial Premium Amount.</errorMessage>
 </ValidationRule>

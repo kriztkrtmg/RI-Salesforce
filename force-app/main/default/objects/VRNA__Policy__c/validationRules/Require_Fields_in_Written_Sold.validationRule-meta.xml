@@ -10,7 +10,9 @@
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
+        ISPICKVAL(Agent_of_Record__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
+        ISPICKVAL(Approval_Status__c, &quot;&quot;),
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
         ISBLANK(VRNA__Account_Manager__c),
         ISBLANK(VRNA__Effective_Date__c),
@@ -41,6 +43,6 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Date_First_Written__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date First Written, Date Bound, Agency Business Type, and Carrier Business Type.</errorMessage>
+    <errorDisplayField>Approval_Status__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Approval Status, Date First Written, Date Bound, Agent of Record, Agency Business Type, and Carrier Business Type.</errorMessage>
 </ValidationRule>

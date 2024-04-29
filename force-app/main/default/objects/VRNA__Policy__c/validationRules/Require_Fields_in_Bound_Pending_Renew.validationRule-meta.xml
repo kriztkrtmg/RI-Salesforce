@@ -5,7 +5,11 @@
     <description>This validation rule requires fields on the Remarket policy in bound pending status.</description>
     <errorConditionFormula>AND(
     $Permission.Bypass_Object_Validation_Rules = FALSE,
-    ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Payment Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+    ),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Account__c),        
@@ -20,6 +24,7 @@
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         ISBLANK(VRNA__Policy_Number__c),
         ISBLANK(Date_Bound__c),
+        ISPICKVAL(Payment_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Initial_Premium_Amount__c),
         ISBLANK(VRNA__Agency_Percent__c),
         ISBLANK(VRNA__Billing_Company__c),
@@ -35,5 +40,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Policy Number, Date Bound, Agency Code, Initial Premium Amount, Agency Commission %, Billing Company, Billing Type and Issuing Carrier.</errorMessage>
+    <errorMessage>These required fields must be completed: Policy Number, Date Bound, Agency Code, Initial Premium Amount, Agency Commission %, Billing Company, Billing Type, Payment Type and Issuing Carrier.</errorMessage>
 </ValidationRule>

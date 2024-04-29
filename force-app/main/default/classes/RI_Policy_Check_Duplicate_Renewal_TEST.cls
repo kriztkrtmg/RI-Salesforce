@@ -27,7 +27,10 @@ private class RI_Policy_Check_Duplicate_Renewal_TEST {
 	@isTest
 	static void testWithoutSupersededPolicy() {
 		// Setup test data
-		VRNA__Policy__c policy = new VRNA__Policy__c();
+		Account testAccount = RI_TestUtility.createAccount('test account');
+		insert testAccount;
+        
+        VRNA__Policy__c policy =  RI_TestUtility.createPolicy(testAccount.Id, null, false);
 		insert policy;
 
 		// Execute the method under test

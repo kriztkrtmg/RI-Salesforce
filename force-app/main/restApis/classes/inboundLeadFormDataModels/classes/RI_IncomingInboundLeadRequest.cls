@@ -24,6 +24,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
         INSURANCE_TYPE_TRUCKING => POLICY_RT_DEVNAME_TO_RTI.get(POLICY_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
     };
         
+    private static final Map<String, String> POLICY_INSURANCE_TYPE_TO_DEPARTMENT = new Map<String, String>{
+        INSURANCE_TYPE_PERSONAL => 'Personal',
+        INSURANCE_TYPE_COMMERCIAL => 'Commercial',
+        INSURANCE_TYPE_TRUCKING => 'Commercial'
+    };
+        
     private static final Map<String, Id> ACCOUNT_INSURANCE_TYPE_TO_RTID = new Map<String, Id>{
         INSURANCE_TYPE_PERSONAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_PERSONAL).getRecordTypeId(),
         INSURANCE_TYPE_COMMERCIAL => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId(),
@@ -69,8 +75,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
         
         account.Type = 'Suspect';
         
+        User agentUser;
+        
         if (String.isNotBlank(agentEmail)) {
-            User agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
+            agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
             if (agentUser != null) {
                 account.OwnerId = agentUser.Id;
             }
@@ -86,7 +94,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
 		        
         if (null != contact){
-            mapAccount(account);
+            mapAccount(account, agentUser);
         }
         
         if (null != opportunities && opportunities.size() != 0) {
@@ -127,9 +135,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
             vrnaContact = new Contact();
         }
         */
-                
+        
+        User agentUser;
+        
         if (String.isNotBlank(agentEmail)) {
-            User agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
+            agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
             if (agentUser != null) {
                 account.OwnerId = agentUser.Id;
             }
@@ -145,7 +155,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
         }
 		        
         if (null != contact){
-            mapAccount(account);
+            mapAccount(account, agentUser);
         }
         
         mapAssets(account);
@@ -162,7 +172,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     }
     
-    private void mapAccount(Account account){
+    private void mapAccount(Account account, User agentUser){
         account.VRNA__Gender__c  = contact.gender;
         account.VRNA__Email__c  = contact.email;
         account.VRNA__Cell_Phone__c = contact.phoneNumber;
@@ -186,6 +196,17 @@ public without sharing class RI_IncomingInboundLeadRequest {
         
         if (String.isNotBlank(leadDetailsLink)) {
             account.Summary_Download_Link__c = leadDetailsLink;
+        }
+        
+        if(!String.isBlank(agentUser.VRNA__Agency__c)){
+            account.Agency__c = agentUser.VRNA__Agency__c;
+        } else{
+            account.Agency__c = 'Renegade Insurance LLC';
+        }
+        if(!String.isBlank(agentUser.VRNA__Branch__c)){
+            account.Branch__c = agentUser.VRNA__Branch__c;
+        } else{
+            account.Branch__c = 'Platform';
         }
 
     }
@@ -459,7 +480,30 @@ public without sharing class RI_IncomingInboundLeadRequest {
              if (!String.isBlank(opportunityDetail.effectiveDate)){
                 policy.VRNA__Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
                 account.Effective_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate);
+                policy.VRNA__Expiration_Date__c = RI_Utils.convertEpochStringToDateWithTimeReset(opportunityDetail.effectiveDate).addDays(365);
+             } else {
+                 policy.VRNA__Effective_Date__c = Date.today();
+                 policy.VRNA__Expiration_Date__c = Date.today().addDays(365);
              }
+             
+             if(!String.isBlank(account.Agency__c)){
+                 policy.VRNA__Agency__c = account.Agency__c;
+             } else{
+                 policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+             }
+             
+             if(!String.isBlank(account.Agency__c)){
+                 policy.VRNA__Branch__c = account.Branch__c;
+             } else{
+                 policy.VRNA__Branch__c = 'Platform';
+             }
+             
+             policy.VRNA__Address_1__c = account.ShippingStreet;
+             policy.VRNA__City__c =  account.ShippingCity;
+             policy.VRNA__State_txt__c =  account.ShippingStateCode;
+             policy.VRNA__Postal_Code__c = account.ShippingPostalCode;
+             policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+             policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
              policy.VRNA__Status__c = 'Pre-Qualification';
              policy.VRNA__Primary_Producer__c = account.OwnerId;
              policy.VRNA__Account__c = account.Id;

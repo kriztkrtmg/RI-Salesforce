@@ -4,7 +4,11 @@
     <active>true</active>
     <description>This validation rule requires fields on the Prospective policy in bound pending status.</description>
     <errorConditionFormula>AND(
-    ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Payment Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+    ),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Account__c),        
@@ -26,6 +30,7 @@
         ISPICKVAL(VRNA__Billing_Type__c, &quot;&quot;),
         ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;&quot;),
         ISPICKVAL(VRNA__Carrier_Business_Type__c, &quot;&quot;),
+        ISPICKVAL(Payment_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Address_1__c),
         ISBLANK(VRNA__City__c),
         ISBLANK(VRNA__Postal_Code__c),
@@ -38,5 +43,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Policy Number, Date Bound, Agency Business Type, Carrier Business Type, Agency Code, Initial Premium Amount, Agency Commission %, Billing Company, Billing Type, and Issuing Carrier.</errorMessage>
+    <errorMessage>These required fields must be completed: Policy Number, Date Bound, Agency Business Type, Carrier Business Type, Agency Code, Initial Premium Amount, Agency Commission %, Billing Company, Billing Type, Payment Type, and Issuing Carrier.</errorMessage>
 </ValidationRule>

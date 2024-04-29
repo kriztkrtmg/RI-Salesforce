@@ -11,6 +11,7 @@
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
+        ISBLANK(VRNA__Account_Manager__c),     
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
         ISBLANK(VRNA__Effective_Date__c),
         ISBLANK(VRNA__Expiration_Date__c),
@@ -29,5 +30,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Primary_Producer__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Primary Producer.</errorMessage>
+    <errorMessage>These required fields must be completed: Primary Producer and Account Manager</errorMessage>
 </ValidationRule>

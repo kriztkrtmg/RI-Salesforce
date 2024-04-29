@@ -11,7 +11,9 @@ public with sharing class RI_AccountSelector {
             'Inbound_Lead_Form__c',
             'Phone',
             'OwnerId',
-            'RecordTypeId'
+            'RecordTypeId',
+            'Agency__c',
+            'Branch__c'
     };
 
     public static List<Account> getAccountsByInboundLeadFormIds(List<Id> inboundLeadFormIds) {
