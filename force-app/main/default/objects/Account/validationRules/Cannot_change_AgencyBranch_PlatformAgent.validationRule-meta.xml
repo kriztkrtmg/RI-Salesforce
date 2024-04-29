@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_change_AgencyBranch_PlatformAgent</fullName>
+    <active>true</active>
+    <description>Agency and Branch field read only access for Platform Agent</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Agency__c),
+    ISCHANGED(Branch__c),
+    $UserRole.Name = &quot;Platform Agent&quot;
+)</errorConditionFormula>
+    <errorMessage>You do not have the required permissions to update this field.</errorMessage>
+</ValidationRule>
