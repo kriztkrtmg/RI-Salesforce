@@ -7,7 +7,8 @@
     $Permission.Bypass_Object_Validation_Rules = FALSE,
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Bound / Pending&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Payment Pending&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;Payment Pending&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),

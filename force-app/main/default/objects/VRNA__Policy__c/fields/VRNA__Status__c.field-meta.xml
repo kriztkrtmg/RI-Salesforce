@@ -62,9 +62,9 @@
                 <label>Renewal Quote</label>
             </value>
             <value>
-                <fullName>Bound / Pending</fullName>
+                <fullName>Pending</fullName>
                 <default>false</default>
-                <label>Bound / Pending</label>
+                <label>Pending</label>
             </value>
             <value>
                 <fullName>Written (Sold)</fullName>
