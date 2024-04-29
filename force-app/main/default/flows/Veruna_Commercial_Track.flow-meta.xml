@@ -448,8 +448,7 @@
             <label>HasProducer</label>
         </rules>
     </decisions>
-    <description>formulas fixed
-x-date</description>
+    <description>require policy type and firstname</description>
     <dynamicChoiceSets>
         <name>QF_Pick_Referral_Source</name>
         <dataType>Picklist</dataType>
@@ -879,13 +878,13 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>QF_Agency</elementReference>
+                <elementReference>$User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>QF_Branch</elementReference>
+                <elementReference>$User.VRNA__Branch__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -965,13 +964,13 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>QF_Agency</elementReference>
+                <elementReference>$User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>QF_Branch</elementReference>
+                <elementReference>$User.VRNA__Branch__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1045,13 +1044,13 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>QF_Agency</elementReference>
+                <elementReference>$User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>QF_Branch</elementReference>
+                <elementReference>$User.VRNA__Branch__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1131,13 +1130,13 @@ x-date</description>
         <inputAssignments>
             <field>VRNA__Agency__c</field>
             <value>
-                <elementReference>QF_Agency</elementReference>
+                <elementReference>$User.VRNA__Agency__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Branch__c</field>
             <value>
-                <elementReference>QF_Branch</elementReference>
+                <elementReference>$User.VRNA__Branch__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1750,29 +1749,6 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
-        </fields>
-        <fields>
-            <name>PolicyInfoSection</name>
-            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Internal&lt;/B&gt; &lt;B&gt;Required Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-        </fields>
-        <fields>
-            <name>QF_Agency</name>
-            <choiceReferences>QFAgencyPick</choiceReferences>
-            <dataType>String</dataType>
-            <fieldText>Agency</fieldText>
-            <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-        </fields>
-        <fields>
-            <name>QF_Branch</name>
-            <choiceReferences>QFBranchPick</choiceReferences>
-            <dataType>String</dataType>
-            <fieldText>Branch</fieldText>
-            <fieldType>DropdownBox</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
