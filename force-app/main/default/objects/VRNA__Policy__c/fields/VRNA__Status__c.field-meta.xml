@@ -57,6 +57,11 @@
                 <label>Proposal</label>
             </value>
             <value>
+                <fullName>Document Collection</fullName>
+                <default>false</default>
+                <label>Document Collection</label>
+            </value>
+            <value>
                 <fullName>Renewal Quote</fullName>
                 <default>false</default>
                 <label>Renewal Quote</label>

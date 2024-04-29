@@ -1495,6 +1495,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Document Collection</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Flat Cancelled</fullName>
             <default>false</default>
         </values>
