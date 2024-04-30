@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>PIP_rejected__c</fullName>
     <externalId>false</externalId>
+    <inlineHelpText>If Yes add: PIP Rejection</inlineHelpText>
     <label>PIP rejected?</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
