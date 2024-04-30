@@ -148,42 +148,6 @@
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Submit_This_Policy</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3 AND 4 AND (NOT 5) AND 6</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.Approval_Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Approved</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.Approval_Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Submitted</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Written_PL</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Written_P_and_C</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>LOB</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Submit_This_Policy_Button_Visibility}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
                             <value>FeedItem.ContentNote</value>
                         </valueListItems>
                         <valueListItems>
@@ -3616,7 +3580,7 @@
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>

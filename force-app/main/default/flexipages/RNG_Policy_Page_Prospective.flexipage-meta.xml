@@ -2777,7 +2777,7 @@
                 <fieldItem>Record.VRNA__Target_Premium__c</fieldItem>
                 <identifier>RecordVRNA_Target_Premium_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2792,6 +2792,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pre-Qualification</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2805,7 +2810,7 @@
                 <fieldItem>Record.VRNA__Target_Commission__c</fieldItem>
                 <identifier>RecordVRNA_Target_Commission_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2821,6 +2826,11 @@
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
                     </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
+                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -2833,7 +2843,7 @@
                 <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
                 <identifier>RecordVRNA_Issuing_Carrier_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2858,6 +2868,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2898,7 +2913,7 @@
                 <fieldItem>Record.VRNA__Binding_Instructions__c</fieldItem>
                 <identifier>RecordVRNA_Binding_Instructions_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2928,6 +2943,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3073,7 +3093,7 @@
                 <fieldItem>Record.VRNA__Initial_Premium_Amount__c</fieldItem>
                 <identifier>RecordVRNA_Initial_Premium_Amount_cField10</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3098,6 +3118,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3410,7 +3435,7 @@
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
