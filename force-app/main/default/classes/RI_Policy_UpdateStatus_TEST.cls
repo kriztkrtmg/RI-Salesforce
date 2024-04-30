@@ -34,6 +34,7 @@ public class RI_Policy_UpdateStatus_TEST {
     policy.VRNA__Billing_Company__c = issuingCompany.Id;
     policy.Approval_Status__c = 'Submitted';
     policy.Date_Bound__c = System.today();
+    policy.VRNA__Status__c = 'Non-Renewed';
 
   	System.runAs(adminUser) {
       insert policy;
