@@ -4,10 +4,9 @@
     <active>true</active>
     <description>This validation rule requires fields on the Prospective/Remarket policy for proposal status.</description>
     <errorConditionFormula>AND(
-    $Permission.Bypass_Object_Validation_Rules = FALSE,
     OR(
-        ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;)
+       ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+       ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;)
     ),
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
