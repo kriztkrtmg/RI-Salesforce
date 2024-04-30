@@ -1323,8 +1323,8 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.UM_limits_less_than_Bodily_Injury_or_UM__c</fieldItem>
-                <identifier>RecordUM_limits_less_than_Bodily_Injury_or_UM_cField</identifier>
+                <fieldItem>Record.UM_UIM_is_rejected_lower_limit_than_BI__c</fieldItem>
+                <identifier>RecordUM_UIM_is_rejected_lower_limit_than_BI__cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
@@ -1697,8 +1697,8 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Different_carriers_for_underlying_polici__c</fieldItem>
-                <identifier>RecordDifferent_carriers_for_underlying_polici_cField</identifier>
+                <fieldItem>Record.Different_carriers_for_base_policies__c</fieldItem>
+                <identifier>RecordDifferent_carriers_for_base_policies__cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
