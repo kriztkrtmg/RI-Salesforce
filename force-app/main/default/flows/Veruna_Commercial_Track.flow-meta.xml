@@ -448,7 +448,7 @@
             <label>HasProducer</label>
         </rules>
     </decisions>
-    <description>require policy type and firstname</description>
+    <description>Removed the field Expiration date from the Screen flow and Mapping of it on the policy object, Effective date is made optional.</description>
     <dynamicChoiceSets>
         <name>QF_Pick_Referral_Source</name>
         <dataType>Picklist</dataType>
@@ -729,12 +729,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -805,12 +799,6 @@
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -900,12 +888,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -986,12 +968,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>VRNA__House__c</field>
             <value>
                 <booleanValue>true</booleanValue>
@@ -1063,12 +1039,6 @@
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1149,12 +1119,6 @@
             <field>VRNA__Effective_Date__c</field>
             <value>
                 <elementReference>QF_Effective_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-            <value>
-                <elementReference>QF_Expiration_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1731,15 +1695,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <fieldText>Effective Date</fieldText>
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-        </fields>
-        <fields>
-            <name>QF_Expiration_Date</name>
-            <dataType>Date</dataType>
-            <fieldText>Expiration Date</fieldText>
-            <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
+            <isRequired>false</isRequired>
         </fields>
         <fields>
             <name>QF_Current_Premium_If_Monoline</name>
