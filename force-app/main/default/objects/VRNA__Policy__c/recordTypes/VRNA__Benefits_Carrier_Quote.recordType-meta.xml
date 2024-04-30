@@ -120,7 +120,7 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Different_carriers_for_underlying_polici__c</picklist>
+        <picklist>Different_carriers_for_base_policies__c</picklist>
         <values>
             <fullName>No</fullName>
             <default>false</default>
@@ -502,7 +502,7 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>UM_limits_less_than_Bodily_Injury_or_UM__c</picklist>
+        <picklist>UM_UIM_is_rejected_lower_limit_than_BI__c</picklist>
         <values>
             <fullName>No</fullName>
             <default>false</default>
