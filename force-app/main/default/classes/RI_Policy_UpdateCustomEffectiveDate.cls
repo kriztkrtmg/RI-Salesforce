@@ -13,6 +13,7 @@ public class RI_Policy_UpdateCustomEffectiveDate {
 				policy.Custom_Effective_Date__c = String.valueOf(policy.VRNA__Effective_Date__c);
 			}
 			// Additional condition to check if Custom Effective Date field is null
+			// Value is null for policies which is added in db before Custom Effective Date field addition.
 			else if (Trigger.isUpdate && policy.Custom_Effective_Date__c == null) {
 				// Update the Custom Effective Date field with the same value as Effective Date
 				policy.Custom_Effective_Date__c = String.valueOf(policy.VRNA__Effective_Date__c);
