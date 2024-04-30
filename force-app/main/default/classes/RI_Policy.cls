@@ -24,7 +24,7 @@ public with sharing class RI_Policy {
                 updatePolicyStatus();
             }
             if(Trigger.isUpdate || Trigger.isInsert){
-                RI_Policy_UpdateCustomEffectiveDate.handleCustomEffectiveDate(newPolicyList, oldPoliciesMap);
+                RI_Policy_UpdateCustomEffectiveDate.handleCustomEffectiveDate(newPolicyList, oldPolicyMap);
             }
         }
     }
