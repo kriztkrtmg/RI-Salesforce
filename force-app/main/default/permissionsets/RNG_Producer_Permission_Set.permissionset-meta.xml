@@ -5492,6 +5492,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Rate_Increase_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.VRAS__Custom_Fee_4__c</field>
         <readable>true</readable>
     </fieldPermissions>
