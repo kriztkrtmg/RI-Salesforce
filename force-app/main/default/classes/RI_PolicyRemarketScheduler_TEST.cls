@@ -31,7 +31,7 @@ public class RI_PolicyRemarketScheduler_TEST {
 			writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
 			writtenPCPolicy.VRNA__Account_Manager__c = user.Id;
 			writtenPCPolicy.Approval_Status__c = 'Submitted';
-			writtenPCPolicy.VRNA__Status__c = 'New';
+			writtenPCPolicy.VRNA__Status__c = 'Pending Cancellation';
 			writtenPCPolicy.Policy_Term__c = '3';
 
 			VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(
