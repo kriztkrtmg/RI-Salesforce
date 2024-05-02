@@ -47,6 +47,7 @@
         RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
         RecordTypeDeveloperName__c = &apos;Written_P_and_C&apos;
     ),
+    NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>

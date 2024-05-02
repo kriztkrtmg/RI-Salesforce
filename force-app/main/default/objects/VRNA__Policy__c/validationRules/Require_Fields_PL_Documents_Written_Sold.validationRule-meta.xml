@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Fields_PL_Documents_Written_Sold</fullName>
+    <active>true</active>
+    <description>To move to the &apos;Written (Sold)&apos; stage, the signed application document must be submitted to the carrier portal and in the system.</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+    ),
+    OR(
+        ISNEW(),
+        ISCHANGED( VRNA__Status__c)
+    ),
+    OR(
+        ISPICKVAL(Signed_Application_provided__c, &quot;&quot;),
+        ISPICKVAL(Signed_Application_provided__c, &quot;No&quot;)
+    ),
+    OR(
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Auto&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Flood&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Condo&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Condominium&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Homeowners&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Whole Life&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Dwelling Fire&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Term Life&quot;),
+        ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Umbrella&quot;)
+    ),
+    CONTAINS(RecordType.Name, &quot;Written PL&quot;),
+    NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
+)</errorConditionFormula>
+    <errorMessage>Please add the Signed Application Document and Mark the Signed Application Provided as &quot;Yes&quot;.</errorMessage>
+</ValidationRule>
