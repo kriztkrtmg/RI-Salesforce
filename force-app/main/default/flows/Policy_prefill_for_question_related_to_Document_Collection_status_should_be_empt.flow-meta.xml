@@ -52,7 +52,7 @@
             <field>Defensive_Driving_Discount_applied__c</field>
         </inputAssignments>
         <inputAssignments>
-            <field>Different_carriers_for_underlying_polici__c</field>
+            <field>Different_carriers_for_base_policies__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>Diligent_effort_forms_submitted__c</field>
@@ -118,7 +118,7 @@
             <field>UM_UIM_is_rejected__c</field>
         </inputAssignments>
         <inputAssignments>
-            <field>UM_limits_less_than_Bodily_Injury_or_UM__c</field>
+            <field>UM_UIM_is_rejected_lower_limit_than_BI__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>Wind_Mitigation_discount__c</field>
