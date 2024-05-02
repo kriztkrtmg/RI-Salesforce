@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <MatchingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <matchingRules>
-        <fullName>Same_Policy_Name_Number_and_Issuing_Carrier</fullName>
-        <booleanFilter>1 AND 2 AND 3</booleanFilter>
+        <fullName>Policy_Matching_Rule</fullName>
         <description
-		>This matching rule is designed to identify potential duplicate policies based on similar policy number, policy name and issuing carrier.</description>
-        <label>Same Policy Name Number and Issuing Carrier</label>
-        <matchingRuleItems>
-            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
-            <fieldName>VRNA__Policy_Number__c</fieldName>
-            <matchingMethod>Exact</matchingMethod>
-        </matchingRuleItems>
+		>This matching rule is designed to identify potential duplicate policies based on similar policy number, effective date and issuing carrier.</description>
+        <label>Policy Matching Rule</label>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
             <fieldName>VRNA__Issuing_Carrier__c</fieldName>
@@ -18,7 +12,12 @@
         </matchingRuleItems>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
-            <fieldName>Name</fieldName>
+            <fieldName>VRNA__Policy_Number__c</fieldName>
+            <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>Custom_Effective_Date__c</fieldName>
             <matchingMethod>Exact</matchingMethod>
         </matchingRuleItems>
         <ruleStatus>Inactive</ruleStatus>

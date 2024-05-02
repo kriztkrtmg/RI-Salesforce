@@ -6,8 +6,8 @@
  * BEFORE:
  *      UPDATE:
  *          a. [updatePolicyStatus] - Method to update Status of Policy based on Effective Date and Cancellation Date
- * 
+ *
  */
-trigger RI_PolicyTrigger on VRNA__Policy__c (after insert, before update) {
-    new RI_Policy(Trigger.New, Trigger.oldMap).execute();
+trigger RI_PolicyTrigger on VRNA__Policy__c(after insert, before insert, before update) {
+	new RI_Policy(Trigger.New, Trigger.oldMap).execute();
 }
