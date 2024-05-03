@@ -327,7 +327,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField</identifier>
@@ -2447,7 +2447,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField3</identifier>
