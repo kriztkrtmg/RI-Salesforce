@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <formula>IF(
   NOT(ISBLANK(Link__c)),
-  IMAGE(&quot;https://chart.googleapis.com/chart?chs=200x200&amp;cht=qr&amp;chl=&quot; &amp; Link__c, &quot;QR Code&quot;),
+  IMAGE(&quot;https://public-api.qr-code-generator.com/v1/create/free?image_format=PNG&amp;image_width=200&amp;qr_code_text=&quot; &amp; Link__c, &quot;QR Code&quot;, 200, 200),
   &apos;Inbound lead form link is not available.&apos;
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
