@@ -30,6 +30,6 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Primary_Producer__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Primary Producer and Account Manager</errorMessage>
+    <errorDisplayField>VRNA__Account_Manager__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Account Manager</errorMessage>
 </ValidationRule>
