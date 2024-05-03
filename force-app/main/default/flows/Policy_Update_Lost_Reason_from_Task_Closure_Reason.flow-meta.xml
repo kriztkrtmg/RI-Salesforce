@@ -126,7 +126,7 @@
             <field>Lost_Reason__c</field>
             <operator>IsNull</operator>
             <value>
-                <booleanValue>false</booleanValue>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <inputAssignments>

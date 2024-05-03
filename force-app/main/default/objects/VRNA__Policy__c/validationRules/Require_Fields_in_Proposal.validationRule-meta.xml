@@ -34,6 +34,6 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Account_Manager__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Account Manager, Issuing Carrier, and Initial Premium Amount.</errorMessage>
+    <errorDisplayField>VRNA__Issuing_Carrier__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Issuing Carrier and Initial Premium Amount.</errorMessage>
 </ValidationRule>

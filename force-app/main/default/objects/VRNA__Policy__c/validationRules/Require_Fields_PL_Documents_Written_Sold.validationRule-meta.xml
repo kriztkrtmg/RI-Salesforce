@@ -6,8 +6,7 @@
     <errorConditionFormula>AND(
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
     ),
     OR(
         ISNEW(),
