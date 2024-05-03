@@ -23,11 +23,13 @@ private class RI_PolicyRemarketBatch_TEST{
         writtenPCPolicy.VRNA__Policy_Type__c = 'Accident';
         writtenPCPolicy.VRNA__Account_Manager__c = user.Id;
         writtenPCPolicy.Approval_Status__c = 'Submitted';
+        writtenPCPolicy.VRNA__Status__c = 'Non-Renewed';
         writtenPCPolicy.Signed_Application_provided__c = 'Yes';
 
         VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
         writtenPLPolicy.VRNA__Account_Manager__c = user.Id;
         writtenPLPolicy.Approval_Status__c = 'Submitted';
+        writtenPLPolicy.VRNA__Status__c = 'Non-Renewed';
         writtenPLPolicy.Signed_Application_provided__c = 'Yes';
 
         insert new List<VRNA__Policy__c>{ writtenPCPolicy, writtenPLPolicy };
