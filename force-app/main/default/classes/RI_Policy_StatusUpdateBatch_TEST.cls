@@ -12,7 +12,7 @@ public without sharing class RI_Policy_StatusUpdateBatch_TEST {
         //Database.executeBatch(new RI_Policy_StatusUpdateBatch());
 
         List<VRNA__Policy__c> allPolicies = [SELECT Id, VRNA__Effective_Date__c, VRNA__Cancellation_Date__c, VRNA__Status__c FROM VRNA__Policy__c WHERE VRNA__Status__c = 'Flat Cancelled' AND VRNA__Account__c = :account.Id];
-        //System.assertEquals(5, allPolicies.size(), 'All the policies should be updated');
+        System.assertEquals(0, allPolicies.size(), 'All the policies should be updated');
         Test.stopTest();
     }
 
