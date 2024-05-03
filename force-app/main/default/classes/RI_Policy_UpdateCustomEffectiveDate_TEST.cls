@@ -2,9 +2,11 @@
 public class RI_Policy_UpdateCustomEffectiveDate_TEST {
     @isTest
     public static void testCustomEffectiveDateUpdate() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
         // Create test data
-        VRNA__Policy__c policy = new VRNA__Policy__c();
-        policy.VRNA__Effective_Date__c = Date.today();
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
 
         // Insert the test record
         insert policy;
