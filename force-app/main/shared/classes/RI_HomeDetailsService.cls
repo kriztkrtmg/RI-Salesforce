@@ -21,7 +21,7 @@ public with sharing class RI_HomeDetailsService {
 				RI_HomeDetailsInfo.class
 			);
             
-			return returnEmptyResponseAndLogRawResponseIfTheDeseralizedLookupResponseIsInvalid(responseWrapper,response);
+			return handleInvalidLookupResponse(responseWrapper,response);
 		} catch (Exception e) {
 			System.debug(
 				'Exception Occured While making REST call to ' +
@@ -33,7 +33,7 @@ public with sharing class RI_HomeDetailsService {
 		}
 	}
     
-    static RI_HomeDetailsInfo returnEmptyResponseAndLogRawResponseIfTheDeseralizedLookupResponseIsInvalid(RI_HomeDetailsInfo desearilizedResponse, String rawResponse){
+    static RI_HomeDetailsInfo handleInvalidLookupResponse(RI_HomeDetailsInfo desearilizedResponse, String rawResponse){
         if(null == desearilizedResponse || null == desearilizedResponse.RatingInfo){
             System.debug('Failed to parse the lookup response into RI_HomeDetailsInfo '+ rawResponse);
             return new RI_HomeDetailsInfo();
