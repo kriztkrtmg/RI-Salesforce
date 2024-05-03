@@ -20,8 +20,8 @@ public with sharing class RI_HomeDetailsService {
 				response,
 				RI_HomeDetailsInfo.class
 			);
-
-			return responseWrapper;
+            
+			return returnEmptyResponseAndLogRawResponseIfTheDeseralizedLookupResponseIsInvalid(responseWrapper,response);
 		} catch (Exception e) {
 			System.debug(
 				'Exception Occured While making REST call to ' +
@@ -32,6 +32,15 @@ public with sharing class RI_HomeDetailsService {
 			return new RI_HomeDetailsInfo();
 		}
 	}
+    
+    static RI_HomeDetailsInfo returnEmptyResponseAndLogRawResponseIfTheDeseralizedLookupResponseIsInvalid(RI_HomeDetailsInfo desearilizedResponse, String rawResponse){
+        if(null == desearilizedResponse || null == desearilizedResponse.RatingInfo){
+            System.debug('Failed to parse the lookup response into RI_HomeDetailsInfo '+ rawResponse);
+            return new RI_HomeDetailsInfo();
+        }else{
+            return desearilizedResponse;
+        }
+    }
 
 	static String getToken() {
 		return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
