@@ -1909,10 +1909,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Document Collection</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Not Written %28Not Sold%29</fullName>
             <default>false</default>
         </values>

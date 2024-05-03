@@ -96,9 +96,9 @@
                 <label>Modifications not disclosed</label>
             </value>
             <value>
-                <fullName>Couldn&apos;t afford (going without insurance)</fullName>
+                <fullName>Counld not afford (going without insurance)</fullName>
                 <default>false</default>
-                <label>Couldn&apos;t afford (going without insurance)</label>
+                <label>Counld not afford (going without insurance)</label>
             </value>
             <value>
                 <fullName>Insured&apos;s Request</fullName>
