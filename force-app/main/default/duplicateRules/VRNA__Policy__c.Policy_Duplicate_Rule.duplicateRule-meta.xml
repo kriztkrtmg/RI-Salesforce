@@ -1,14 +1,32 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <actionOnInsert>Block</actionOnInsert>
     <actionOnUpdate>Block</actionOnUpdate>
-    <alertText>This policy already exists in the system. If the policy number is currently unknown, leave it blank. If you feel this message was received in error, please contact the system administrator.</alertText>
-    <description>This duplicate rule is designed to identify potential duplicate policies based on similar policy number, effective date and issuing carrier.</description>
-    <duplicateRuleFilter xsi:nil="true"/>
+    <alertText
+	>This policy already exists in the system. If the policy number is currently unknown, use &apos;TBD&apos;. If you feel this message was received in error, please contact the system administrator.</alertText>
+    <description
+	>This duplicate rule is designed to identify potential duplicate policies based on similar policy number, effective date and issuing carrier.</description>
+    <duplicateRuleFilter>
+        <booleanFilter xsi:nil="true" />
+        <duplicateRuleFilterItems>
+            <field>VRNA__Policy_Number__c</field>
+            <operation>notEqual</operation>
+            <value>TBA</value>
+            <sortOrder>1</sortOrder>
+            <table>VRNA__Policy__c</table>
+        </duplicateRuleFilterItems>
+        <duplicateRuleFilterItems>
+            <field>VRNA__Policy_Number__c</field>
+            <operation>notEqual</operation>
+            <value>TBD</value>
+            <sortOrder>2</sortOrder>
+            <table>VRNA__Policy__c</table>
+        </duplicateRuleFilterItems>
+    </duplicateRuleFilter>
     <duplicateRuleMatchRules>
         <matchRuleSObjectType>VRNA__Policy__c</matchRuleSObjectType>
         <matchingRule>Policy_Matching_Rule</matchingRule>
-        <objectMapping xsi:nil="true"/>
+        <objectMapping xsi:nil="true" />
     </duplicateRuleMatchRules>
     <isActive>false</isActive>
     <masterLabel>Policy Duplicate Rule</masterLabel>
