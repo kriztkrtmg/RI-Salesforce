@@ -21,7 +21,7 @@
         <matchingRule>Individual_Account_Matching_Rule</matchingRule>
         <objectMapping xsi:nil="true" />
     </duplicateRuleMatchRules>
-    <isActive>true</isActive>
+    <isActive>false</isActive>
     <masterLabel>Individual Account Duplicate Rule</masterLabel>
     <securityOption>BypassSharingRules</securityOption>
     <sortOrder>2</sortOrder>
