@@ -1,11 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <DuplicateRule xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <actionOnInsert>Block</actionOnInsert>
     <actionOnUpdate>Block</actionOnUpdate>
-    <alertText>This account appears to already exist. Please use the existing account instead of creating a new one. If you feel this message is in error, please modify your entry or contact the administrator for assistance.</alertText>
-    <description>This duplicate rule is designed to identify potential duplicate individual accounts based on similar first name, last name, email and phone fields.</description>
+    <alertText
+	>This account appears to already exist. Please use the existing account instead of creating a new one. If you feel this message is in error, please modify your entry or contact the administrator for assistance.</alertText>
+    <description
+	>This duplicate rule is designed to identify potential duplicate individual accounts based on similar first name, last name, email and phone fields.</description>
     <duplicateRuleFilter>
-        <booleanFilter xsi:nil="true"/>
+        <booleanFilter xsi:nil="true" />
         <duplicateRuleFilterItems>
             <field>RecordType</field>
             <operation>equals</operation>
@@ -17,9 +19,9 @@
     <duplicateRuleMatchRules>
         <matchRuleSObjectType>Account</matchRuleSObjectType>
         <matchingRule>Individual_Account_Matching_Rule</matchingRule>
-        <objectMapping xsi:nil="true"/>
+        <objectMapping xsi:nil="true" />
     </duplicateRuleMatchRules>
-    <isActive>false</isActive>
+    <isActive>true</isActive>
     <masterLabel>Individual Account Duplicate Rule</masterLabel>
     <securityOption>BypassSharingRules</securityOption>
     <sortOrder>2</sortOrder>
