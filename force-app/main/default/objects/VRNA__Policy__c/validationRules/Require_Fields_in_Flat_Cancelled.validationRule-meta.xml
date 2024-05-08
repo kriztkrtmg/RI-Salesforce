@@ -24,10 +24,7 @@
         ISBLANK(VRNA__Postal_Code__c),
         ISBLANK(VRNA__State_txt__c)    
     ),
-    OR(
-        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
-        CONTAINS(RecordType.Name, &quot;Remarket&quot;)
-    ),
+    CONTAINS(RecordType.Name, &quot;Remarket&quot;),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))

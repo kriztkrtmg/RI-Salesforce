@@ -10,5 +10,5 @@
     ),
     $UserRole.Name = &quot;Platform Agent&quot;
 )</errorConditionFormula>
-    <errorMessage>You do not have the required permissions to update this field.</errorMessage>
+    <errorMessage>You do not have the required permissions to update Agency/Branch field.</errorMessage>
 </ValidationRule>
