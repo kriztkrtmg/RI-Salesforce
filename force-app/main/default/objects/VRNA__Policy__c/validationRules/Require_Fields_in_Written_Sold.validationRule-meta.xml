@@ -19,7 +19,6 @@
         ISPICKVAL(VRNA__Policy_Type__c, &quot;&quot;),
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
-        ISPICKVAL(Agent_of_Record__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
         ISPICKVAL(Approval_Status__c, &quot;&quot;),
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
@@ -50,5 +49,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>Date_Bound__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date Bound, and Agent of Record.</errorMessage>
+    <errorMessage>These required fields must be completed: Date Bound.</errorMessage>
 </ValidationRule>
