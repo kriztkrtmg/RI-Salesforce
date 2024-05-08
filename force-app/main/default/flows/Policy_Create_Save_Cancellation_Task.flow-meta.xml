@@ -118,7 +118,10 @@
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
                 ),
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1
+                AND (
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                )
             )
         ),
         OR(
@@ -143,8 +146,7 @@
                 6,TODAY()+3,
                 7,TODAY()+2,
                 TODAY()+1
-                )
-        </expression>
+                )</expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>
