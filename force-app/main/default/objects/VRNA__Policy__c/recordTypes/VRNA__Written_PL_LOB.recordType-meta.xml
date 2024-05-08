@@ -17,6 +17,57 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Rate_Increase_Reason__c</picklist>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Claim</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Company Rate Increase</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Endorsement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Defensive Driving Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Multi-Policy Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Pay in Full or EFT Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pay History</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Protection Class</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tickets%2FAccident</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Weather</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Youthful Driver</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Agent_of_Record__c</picklist>
         <values>
             <fullName>Mid-Term AOR</fullName>
@@ -218,6 +269,14 @@
     <picklistValues>
         <picklist>Lost_Reason__c</picklist>
         <values>
+            <fullName>Account No Longer Meets Eligibility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Affordability concerns</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agent Errors</fullName>
             <default>false</default>
         </values>
@@ -230,11 +289,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Agent or broker change</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agent%2FCompany Termination %28Non-Renewal%29</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Agents applying unqualified discounts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Better-priced quote found</fullName>
             <default>false</default>
         </values>
         <values>
@@ -250,11 +317,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Changed life circumstances</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Contents Sold</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Could not afford %28going without insurance%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Disagreement with adjustments %2F exclusions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dissatisfaction with agent</fullName>
             <default>false</default>
         </values>
         <values>
@@ -274,11 +353,35 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insufficient coverage options</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Insured passed away</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured went out of business</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lack of communication on Renewals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lack of personalized service by agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Licensing issues</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Location or asset change</fullName>
             <default>false</default>
         </values>
         <values>
@@ -346,6 +449,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Policy or process complexity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Poor customer service</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Previous claims history not disclosed</fullName>
             <default>false</default>
         </values>
@@ -366,7 +477,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Unable to contact insured</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Underwriting Reasons</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting guidelines not met</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unfavorable policy changes</fullName>
             <default>false</default>
         </values>
         <values>
@@ -551,53 +674,6 @@
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Rate_Increase_Reason__c</picklist>
-        <values>
-            <fullName>Claim</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Company Rate Increase</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Endorsement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Defensive Driving Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Multi-Policy Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lost Pay in Full or EFT Discount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Pay History</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Protection Class</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Tickets%2FAccident</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Weather</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Youthful Driver</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1738,6 +1814,10 @@
         </values>
         <values>
             <fullName>Signs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Small Farm/Ranch</fullName>
             <default>false</default>
         </values>
         <values>
