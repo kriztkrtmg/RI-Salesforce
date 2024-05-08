@@ -9,7 +9,8 @@
         ISBLANK(VRNA__Cancellation_Date__c),
         ISBLANK(VRNA__Effective_Date__c),
         VRNA__Cancellation_Date__c - VRNA__Effective_Date__c &gt; 0
-    )
+    ),
+    NOT(CONTAINS( RecordType.Name , "LOB"))
 )</errorConditionFormula>
     <errorMessage>To set a policy status as &apos;Flat Cancelled,&apos; the time difference between the cancellation and effective dates must not exceed zero days.</errorMessage>
 </ValidationRule>
