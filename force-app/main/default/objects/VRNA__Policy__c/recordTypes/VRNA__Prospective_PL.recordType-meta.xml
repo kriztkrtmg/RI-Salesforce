@@ -17,6 +17,57 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Rate_Increase_Reason__c</picklist>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Claim</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Company Rate Increase</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Endorsement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Defensive Driving Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Multi-Policy Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lost Pay in Full or EFT Discount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pay History</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Protection Class</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tickets%2FAccident</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Weather</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Youthful Driver</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Agent_of_Record__c</picklist>
         <values>
             <fullName>Mid-Term AOR</fullName>
