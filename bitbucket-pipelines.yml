@@ -24,7 +24,7 @@ pipelines:
                       - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
                         # Validate changes in Val org
                       - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
-                    after-script:
+                  after-script:
                      - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
                        # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
