@@ -16,26 +16,27 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                        # JWT Authentication to Val org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                        # Run Unit test Val org
-                      - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
-                        # Validate changes in Val org
-                      - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+                    # Extract server key
+                    - base64 -d <<< $SERVER_KEY > server.key
+                    # JWT Authentication to Val org
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    # Run Unit test Val org
+                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
+                    # Validate changes in Val org
+                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
                   after-script:
-                     - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
-                       # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                        # JWT Authentication to Val org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR2
-                        # Run Unit test Val org
-                      - sf apex run test -c -l RunLocalTests --target-org PR2 -r human -w 60 -y
-                        # Validate changes in Val org
-                      - sfdx force:source:deploy --target-org PR2 -p "force-app/main" -c -w 30
-                      #@TODO: how do you differentiate if the exit code is from org being busy or genuine validation fail?
-                      # think if there is a case for infinite loop,
+                    - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
+                    # Extract server key
+                    - base64 -d <<< $SERVER_KEY > server.key
+                    # JWT Authentication to Val org
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR2
+                    # Run Unit test Val org
+                    - sf apex run test -c -l RunLocalTests --target-org PR2 -r human -w 60 -y
+                    # Validate changes in Val org
+                    - sfdx force:source:deploy --target-org PR2 -p "force-app/main" -c -w 30
+                    #@TODO: how do you differentiate if the exit code is from org being busy or genuine validation fail?
+                    # think if there is a case for infinite loop,
+
 
     branches:
         develop:
