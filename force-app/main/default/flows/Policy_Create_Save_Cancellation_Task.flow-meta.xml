@@ -1,10 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Send Save Cancelation Task notification to AM</description>
+        <name>Send_task_notification_to_AM</name>
+        <label>Send task notification to AM</label>
+        <locationX>50</locationX>
+        <locationY>1511</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_Custom_Notification_Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>GetAMDetails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <stringValue>A Save Cancellation Task has been assigned</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <elementReference>NotificationBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <description>Assign the AM as the recipient</description>
+        <name>Assign_Recipients</name>
+        <label>Assign Recipients</label>
+        <locationX>50</locationX>
+        <locationY>1187</locationY>
+        <assignmentItems>
+            <assignToReference>GetAMDetails</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_the_Producer</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Set the producer name</description>
+        <name>Set_the_producer_name</name>
+        <label>Set the producer name</label>
+        <locationX>50</locationX>
+        <locationY>1403</locationY>
+        <assignmentItems>
+            <assignToReference>ProducerName</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Get_the_Producer.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_task_notification_to_AM</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</name>
         <label>Did we Find the Existing Save Cancellation Task and Cancellation Task Owner?</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>755</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
@@ -33,7 +109,7 @@
     <decisions>
         <name>Did_we_Find_the_Save_Cancellation_Task_RecordType</name>
         <label>Did we Find the Save Cancellation Task RecordType?</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -55,7 +131,7 @@
     <decisions>
         <name>Is_the_Policy_New_or_Renewal</name>
         <label>Is the Policy New or Renewal?</label>
-        <locationX>611</locationX>
+        <locationX>858</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -95,6 +171,29 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <description>Checking if the owner is the primary producer</description>
+        <name>Is_the_Task_assigned_to_primary_producer</name>
+        <label>Is the Task assigned to primary producer</label>
+        <locationX>182</locationX>
+        <locationY>971</locationY>
+        <defaultConnectorLabel>Do Nothing</defaultConnectorLabel>
+        <rules>
+            <name>Send_Notification_to_AM</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsPrimaryProducerTaskOwner</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Custom_Notification_Record</targetReference>
+            </connector>
+            <label>Send Notification to AM</label>
+        </rules>
+    </decisions>
     <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
@@ -104,10 +203,12 @@
         <scale>2</scale>
     </formulas>
     <formulas>
-        <name>SaveCancellationTaskOwner</name>
-        <dataType>String</dataType>
+        <description>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
+        <name>IsPrimaryProducerTaskOwner</name>
+        <dataType>Boolean</dataType>
         <expression>IF(
     AND(
+        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
         OR(
             AND(
                 ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
@@ -118,7 +219,57 @@
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
                     ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
                 ),
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1
+                AND (
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                )
+            )
+        ),
+        OR(
+            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
+            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
+        )
+    ),
+    IF(
+        NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})), 
+        True, 
+        False
+    ),
+    False
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Notification body for the AM</description>
+        <name>NotificationBody</name>
+        <dataType>String</dataType>
+        <expression>{!ProducerName}+&quot; has been assigned a Save Cancellation Task for the policy: &quot; + {!$Record.Name}+ &quot;.&quot;</expression>
+    </formulas>
+    <formulas>
+        <description>Associated Primary Producer</description>
+        <name>PrimaryProducer</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.VRNA__Primary_Producer__c}</expression>
+    </formulas>
+    <formulas>
+        <name>SaveCancellationTaskOwner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
+        OR(
+            AND(
+                ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
+                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
+            ),
+            AND(
+                OR(
+                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
+                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
+                ),
+                AND (
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                )
             )
         ),
         OR(
@@ -143,8 +294,7 @@
                 6,TODAY()+3,
                 7,TODAY()+2,
                 TODAY()+1
-                )
-        </expression>
+                )</expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>
@@ -183,8 +333,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordCreates>
         <name>Create_Save_Cancellation_Task</name>
         <label>Create Save Cancellation Task</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>863</locationY>
+        <connector>
+            <targetReference>Is_the_Task_assigned_to_primary_producer</targetReference>
+        </connector>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -231,9 +384,33 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <description>Get the record for SaveCancellationTask</description>
+        <name>Get_Custom_Notification_Record</name>
+        <label>Get Custom Notification Record</label>
+        <locationX>50</locationX>
+        <locationY>1079</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Recipients</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SaveCancellationTask</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <sortField>DeveloperName</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -275,7 +452,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Save_Cancellation_Record_Type</name>
         <label>Get Save Cancellation Record Type</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -300,8 +477,32 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>RecordType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <description>Get the Producer&apos;s record</description>
+        <name>Get_the_Producer</name>
+        <label>Get the Producer</label>
+        <locationX>50</locationX>
+        <locationY>1295</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_the_producer_name</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>PrimaryProducer</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
-        <locationX>485</locationX>
+        <locationX>732</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_the_Policy_New_or_Renewal</targetReference>
@@ -354,4 +555,20 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <description>Get the AMs details for recipient</description>
+        <name>GetAMDetails</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Name of the producer</description>
+        <name>ProducerName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

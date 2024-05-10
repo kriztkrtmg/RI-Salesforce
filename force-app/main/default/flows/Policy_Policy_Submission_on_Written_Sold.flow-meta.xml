@@ -9,12 +9,19 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_the_policy_is_prospective</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>StartsWith</operator>
                 <rightValue>
                     <stringValue>Prospective</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
                 </rightValue>
             </conditions>
             <connector>
