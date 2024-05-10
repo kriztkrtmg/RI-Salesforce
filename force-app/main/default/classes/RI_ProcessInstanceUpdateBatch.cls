@@ -19,7 +19,8 @@ public class RI_ProcessInstanceUpdateBatch implements Database.Batchable<SObject
 			'SELECT Id, ProcessInstanceId ' +
 			'FROM ProcessInstanceWorkitem ' +
 			'WHERE ProcessInstance.Status = \'Pending\' AND ' +
-			'ProcessInstanceId IN :processInstanceIds';
+			'ProcessInstanceId IN :processInstanceIds ' +
+			'LIMIT 500';
 
 		return Database.getQueryLocator(query);
 	}
