@@ -208,10 +208,10 @@
         <dataType>Boolean</dataType>
         <expression>IF(
     AND(
+        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
         OR(
             AND(
                 ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
-                NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
                 ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
             ),
             AND(
@@ -255,10 +255,10 @@
         <dataType>String</dataType>
         <expression>IF(
     AND(
+        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
         OR(
             AND(
                 ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
-                NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
                 ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
             ),
             AND(
