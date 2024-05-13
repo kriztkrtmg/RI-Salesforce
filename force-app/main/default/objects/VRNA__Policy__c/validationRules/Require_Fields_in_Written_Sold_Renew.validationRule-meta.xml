@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Fields_in_Written_Sold_Renew</fullName>
+    <active>true</active>
+    <description>This validation rule requires fields on the Remarket policy for written sold status.</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+    ),
+    OR(
+        ISNEW(),
+        AND(
+             ISCHANGED( RecordTypeDeveloperName__c),
+             ISCHANGED( VRNA__Status__c)
+            )
+    ),
+    OR(
+        ISBLANK(VRNA__Billing_Company__c),
+        ISBLANK(VRNA__Issuing_Carrier__c)
+    ),
+    OR(
+        RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
+        RecordTypeDeveloperName__c = &apos;Written_P_and_C&apos;
+    ),
+    NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Issuing_Carrier__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Billing Company, and Issuing Carrier.</errorMessage>
+</ValidationRule>
