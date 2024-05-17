@@ -22,16 +22,17 @@ pipelines:
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Run Unit test Val org
                     #- sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
+                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee output.txt
                     
                     # Run the command and capture the output, including stderr
-                    - output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1)
-                    - echo "$output"
+                    #- output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1)
+                    #- echo "$output"
 
                     # Check if the output contains the error message
                     #- if grep -q "Error (1): This test is already in the execution queue." <<< "$output"; then
-                     #   echo "Test is already in the execution queue."
-                     #   scripts/validatePullRequest.sh $CONSUMERKEY_VAL2 server.key $USERNAME_VAL2
-                   # - else 
+                    #   echo "Test is already in the execution queue."
+                    #   scripts/validatePullRequest.sh $CONSUMERKEY_VAL2 server.key $USERNAME_VAL2
+                    # - else 
                     #  sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
                   after-script:
