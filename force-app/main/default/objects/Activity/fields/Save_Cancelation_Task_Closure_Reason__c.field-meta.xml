@@ -3,7 +3,7 @@
     <fullName>Save_Cancelation_Task_Closure_Reason__c</fullName>
     <description>Reasons for closing the Save Cancellation task.</description>
     <externalId>false</externalId>
-    <label>Save Cancelation Task Closure Reason</label>
+    <label>Closure Reason</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>

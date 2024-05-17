@@ -4,13 +4,17 @@
     <active>true</active>
     <description>To move to the &apos;Written (Sold)&apos; stage, the signed application document must be submitted to the carrier portal and in the system.</description>
     <errorConditionFormula>AND(
+    VRNA__House__c = false,
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
     ),
     OR(
         ISNEW(),
-        ISCHANGED( VRNA__Status__c)
+            AND(
+             ISCHANGED( RecordTypeDeveloperName__c),
+             ISCHANGED( VRNA__Status__c)
+            )
     ),
     OR(
         ISPICKVAL(Signed_Application_provided__c, &quot;&quot;),

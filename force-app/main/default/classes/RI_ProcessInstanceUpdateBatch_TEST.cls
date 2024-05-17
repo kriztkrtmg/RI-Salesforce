@@ -1,11 +1,9 @@
 @isTest
 private class RI_ProcessInstanceUpdateBatch_TEST {
 	@isTest
-	static void testProcessInstanceStepRejection() {
+	static void testProcessInstanceUpdate() {
 		// Setup test data
 		User adminUser = RI_TestUtility.createAdminUser();
-		adminUser.FirstName = 'Renegade';
-		adminUser.LastName = 'System';
 		adminUser.VRNA__Account_Manager__c = true;
 		adminUser.VRNA__Producer__c = true;
 		update adminUser;
@@ -25,58 +23,35 @@ private class RI_ProcessInstanceUpdateBatch_TEST {
 			submitRequest.setSubmitterId(adminUser.Id);
 			Approval.ProcessResult submitResult = Approval.process(submitRequest);
 
-			VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-			testPolicy1.VRNA__Account_Manager__c = adminUser.Id;
-			testPolicy1.OwnerId = adminUser.Id;
-			testPolicy1.Id = null;
-			insert testPolicy1;
-
-			Approval.ProcessSubmitRequest submitRequest1 = new Approval.ProcessSubmitRequest();
-			submitRequest1.setObjectId(testPolicy1.Id);
-			submitRequest1.setProcessDefinitionNameOrId('Policy_Submission_Approval');
-			submitRequest1.setSubmitterId(adminUser.Id);
-			Approval.ProcessResult submitResult1 = Approval.process(submitRequest1);
-
 			System.assert(submitResult.isSuccess(), 'The record should be submitted successfully.');
-
-			System.assert(submitResult1.isSuccess(), 'The record should be submitted successfully.');
-
-			List<ProcessInstance> processInstances1 = [
+            
+			ProcessInstance processInstance = [
 				SELECT Id, Status
 				FROM ProcessInstance
-				WHERE TargetObjectId = :testPolicy1.Id
+				WHERE TargetObjectId = :testPolicy.Id
 			];
-
+            
 			// Execute the batch job
 			Test.startTest();
 			RI_ProcessInstanceUpdateBatch batchProcess = new RI_ProcessInstanceUpdateBatch(
-				Date.today(),
-				'Removed',
-				'Removed by Renegade System.',
-				new List<String>{ processInstances1[0].Id }
+				'Approve',
+				'Approved by Renegade System.',
+				new List<Id>{ processInstance.Id }
 			);
 			Database.executeBatch(batchProcess);
-
 			Test.stopTest();
-
-			List<ProcessInstance> processInstances2 = [
+            
+            ProcessInstance processInstanceAfterExecution = [
 				SELECT Status
 				FROM ProcessInstance
 				WHERE TargetObjectId = :testPolicy.Id
 			];
-			System.assert(
-				!processInstances2.isEmpty(),
-				'There should be at least one ProcessInstance related to the testPolicy record.'
+            
+            System.assertEquals(
+                'Approved',
+				processInstanceAfterExecution.Status,
+				'Status should be Approved'
 			);
-			Boolean isRemoved = false;
-
-			for (ProcessInstance pi : processInstances2) {
-				if ('Removed'.equals(pi.Status)) {
-					isRemoved = true;
-					break;
-				}
-			}
-			//System.assert(isRemoved, 'The approval request should be removed.');
 		}
 	}
 }

@@ -2,19 +2,40 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
     <decisions>
-        <name>Is_the_policy_a_prospective</name>
-        <label>Is the policy a prospective?</label>
+        <name>Submit_approval_request</name>
+        <label>Submit approval request?</label>
         <locationX>182</locationX>
         <locationY>287</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_the_policy_is_prospective</name>
-            <conditionLogic>and</conditionLogic>
+            <name>Yes</name>
+            <conditionLogic>1 OR (2 AND 3) OR (2 AND 4)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>StartsWith</operator>
                 <rightValue>
                     <stringValue>Prospective</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Draft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Is_Rewrite_Policy__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -57,13 +78,19 @@
                 <stringValue>Submitted</stringValue>
             </value>
         </inputAssignments>
+        <inputAssignments>
+            <field>Is_Rewrite_Policy__c</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_the_policy_a_prospective</targetReference>
+            <targetReference>Submit_approval_request</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
