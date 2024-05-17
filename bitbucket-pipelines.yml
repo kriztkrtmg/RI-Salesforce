@@ -28,11 +28,11 @@ pipelines:
                     - echo output
 
                     # Check if the output contains the error message
-                    - if grep -q "Error (1): This test is already in the execution queue." <<< "$output"; then
-                        echo "Test is already in the execution queue."
-                        scripts/validatePullRequest.sh $CONSUMERKEY_VAL2 server.key $USERNAME_VAL2
-                    - else 
-                      sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+                    #- if grep -q "Error (1): This test is already in the execution queue." <<< "$output"; then
+                     #   echo "Test is already in the execution queue."
+                     #   scripts/validatePullRequest.sh $CONSUMERKEY_VAL2 server.key $USERNAME_VAL2
+                   # - else 
+                    #  sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
                   after-script:
                     - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
