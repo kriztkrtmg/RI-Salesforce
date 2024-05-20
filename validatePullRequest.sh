@@ -7,6 +7,8 @@ CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
+TEST_OUTPUT1=""
+
 
 
 
@@ -52,28 +54,29 @@ else
   USERNAME_VAL2=$3
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
+  FIRST_ORG_BUSY=$6
 
   echo "I am here"
 fi
 
 
 # Initialize the counter variable
-counter=1
+counter=2
 
 # Infinite loop to simulate do-while loop behavior
 while true; do
   echo "counter value before increment $counter"
-  head -n 1 test_output$counter.txt
 
   # Check if the output file contains the specific string and counter is within limit
-  if [[ $counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt) ]]; then
+  if [[ $FIRST_ORG_BUSY -eq 0 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
-    
+  
+    # Call the function to authenticate and run tests with the current counter
+    authenticate_and_run_tests "$counter"
+
     # Increment the counter
     ((counter++))
     echo "counter value after increment $counter"
-    # Call the function to authenticate and run tests with the current counter
-    authenticate_and_run_tests "$counter"
   else
     # Exit the loop if the condition is not met
     break
