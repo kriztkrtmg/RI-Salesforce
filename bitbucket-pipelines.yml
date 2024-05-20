@@ -4,7 +4,7 @@ image:
 pipelines:
     pull-requests:
         "**":
-            # removed the pmd step add laterdsdfsf
+            # removed the pmd step add laterdsdfsf gghh
             - step:
                   name: Validate Pull Request
                   script:
