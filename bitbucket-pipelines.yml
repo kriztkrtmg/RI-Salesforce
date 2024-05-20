@@ -21,7 +21,7 @@ pipelines:
                     - AUTH_EXIT_CODE=$?
 
                     - if [[ $AUTH_EXIT_CODE -ne 0 ]]; then
-                        echo "Authentication Failed"
+                        echo "Authentication Failed la la la"
                         return
                     - fi
                     
