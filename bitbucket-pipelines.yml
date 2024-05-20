@@ -1,20 +1,20 @@
 image:
     name: salesforce/cli:latest-full
 
-
 pipelines:
     pull-requests:
         "**":
             # removed the pnd step
             - step:
                   name: Validate Pull Request
+                  image: ubuntu:latest
                   script:
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
                     #- sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                    
-                    - /bin/bash test.sh -a1 $CONSUMERKEY_VAL2 -a2 $USERNAME_VAL2 -a3 "Argument3"
+                    - chmod +x test.sh  # Ensure the script is executable
+                    - ./test.sh $CONSUMERKEY_VAL2 $USERNAME_VAL2 "Argument3"
 
 
                     # Run Unit test Val org
