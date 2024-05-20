@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>This will submit the Policy for Approval</description>
@@ -335,7 +335,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
+        <description
+		>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
         <locationX>2478</locationX>
@@ -501,7 +502,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
+        <description
+		>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>974</locationX>
@@ -539,7 +541,8 @@
             <name>Yes_we_found_prior_policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <leftValueReference
+				>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -636,7 +639,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This decision node checks if the branch of Policy is Platform and the house field is checked or not.</description>
+        <description
+		>This decision node checks if the branch of Policy is Platform and the house field is checked or not.</description>
         <name>Is_this_the_Platform_Policy</name>
         <label>Is this the Platform Policy?</label>
         <locationX>2843</locationX>
@@ -668,12 +672,14 @@
             <label>Platform Policy</label>
         </rules>
     </decisions>
-    <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
+    <description
+	>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
     <formulas>
         <name>ComplianceAuditTaskSubject</name>
         <dataType>String</dataType>
-        <expression>&apos;Compliance Audit Task - &apos; &amp; {!TEXT($Record.VRNA__Branch__c)} &amp; &apos; - &apos; &amp; {!$Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos;&amp; {!TEXT($Record.VRNA__Policy_Type__c)}</expression>
+        <expression
+		>&apos;Compliance Audit Task - &apos; &amp; {!TEXT($Record.VRNA__Branch__c)} &amp; &apos; - &apos; &amp; {!$Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos;&amp; {!TEXT($Record.VRNA__Policy_Type__c)}</expression>
     </formulas>
     <formulas>
         <description>Today + 1</description>
@@ -1007,7 +1013,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <description
+		>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>974</locationX>
@@ -1089,7 +1096,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
+        <description
+		>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
         <locationX>1388</locationX>
@@ -1120,7 +1128,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
+        <description
+		>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
         <locationX>1146</locationX>
@@ -1210,7 +1219,7 @@
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND (NOT(3 AND 4))</filterLogic>
         <filters>
             <field>VRNA__Account_Manager__c</field>
             <operator>IsNull</operator>
@@ -1221,6 +1230,20 @@
         <filters>
             <field>Approval_Status__c</field>
             <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Branch__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Platform</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__House__c</field>
+            <operator>EqualTo</operator>
             <value>
                 <booleanValue>true</booleanValue>
             </value>
