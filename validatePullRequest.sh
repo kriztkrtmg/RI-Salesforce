@@ -29,9 +29,9 @@ authenticate_and_run_tests() {
     local test_output="test_output"$counter.txt
 
     # Decode the server key
-    #base64 -d <<< $SERVER_KEY > server.key
+    base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
-    sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file $SERVER_KEY --username $username --alias $targetAliasOrg
+    sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee $test_output
     # Validate changes in Val org
@@ -71,7 +71,7 @@ while true; do
   # Check if the output file contains the specific string and counter is within limit
   if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL($counter-1)"
-    
+
     FIRST_ORG_BUSY=0
     # Call the function to authenticate and run tests with the current counter
     authenticate_and_run_tests "$counter"
