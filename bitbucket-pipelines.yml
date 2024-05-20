@@ -16,7 +16,7 @@ pipelines:
                     
                     # Run Unit test Val org
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
-                    - grep -i "This test is already in the execution queue." test_output1.txt >/dev/null 2>&1
+                    - grep -i "This test is already in the execution queue." "test_output1.txt" >/dev/null 2>&1
                     - Busy=$?
                     #TODO: add the consumer val org 3 and 4 like wise.
                     - ./validatePullRequest.sh server.key $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL2 $USERNAME_VAL2 $Busy
