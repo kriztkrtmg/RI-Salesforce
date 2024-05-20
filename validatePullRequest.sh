@@ -31,7 +31,6 @@ authenticate_and_run_tests() {
      username=$USERNAME_VAL3
    fi
 
-    
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter.txt
 
