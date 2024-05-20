@@ -74,6 +74,9 @@ while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
 
+  file = test_output$counter.txt
+  tail -n 5 "$file" 
+
   # Check if the output file contains the specific string and counter is within limit
   if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL($counter-1)"
