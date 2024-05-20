@@ -20,7 +20,7 @@ pipelines:
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
 
                     #TODO: add the consumer val org 3 and 4 like wise.
-                    - if grep -iq "This test is already in the execution queue." test_output1.txt; then ./validatePullRequest.sh server.key $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL2 $USERNAME_VAL2; fi
+                    - ./validatePullRequest.sh server.key $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL2 $USERNAME_VAL2
                     
                     # Validate changes in Val org
                     - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30

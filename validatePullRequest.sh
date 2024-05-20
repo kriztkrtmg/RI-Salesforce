@@ -52,17 +52,29 @@ else
   USERNAME_VAL2=$3
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
+
+  echo "I am here"
 fi
 
 
-#change with do while
-# Run the loop until BITBUCKET_EXIT_CODE is zero or the counter reaches 2
+# Initialize the counter variable
 counter=1
+
+# Infinite loop to simulate do-while loop behavior
 while true; do
-  if[[ grep -iq "This test is already in the execution queue." output$counter.txt && $counter -le 3 ]]; then
-     ((counter++))
-      echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
-      authenticate_and_run_tests "$counter"
+  # Check if the output file contains the specific string and counter is within limit
+  if [[ $counter -le 3 && $(grep -iq "This test is already in the execution queue." output"$counter".txt) ]]; then
+    echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
+    
+    # Increment the counter
+    ((counter++))
+    
+    # Call the function to authenticate and run tests with the current counter
+    authenticate_and_run_tests "$counter"
+  else
+    # Exit the loop if the condition is not met
+    break
+  fi
 done
 
 echo "All operations completed successfully."
