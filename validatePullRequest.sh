@@ -33,7 +33,6 @@ authenticate_and_run_tests() {
     echo "targetAliasOrg $targetAliasOrg"
 
 
-
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
