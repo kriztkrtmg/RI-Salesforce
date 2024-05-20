@@ -74,6 +74,7 @@ while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
 
+
   file = test_output$counter.txt
   tail -n 5 "$file" 
 
