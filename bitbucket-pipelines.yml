@@ -11,6 +11,7 @@ pipelines:
                     - chmod +x validatePullRequest.sh  # Ensure the script is executable
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
+                    
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     
