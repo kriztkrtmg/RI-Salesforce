@@ -30,7 +30,7 @@ while getopts ":s:c1:u1:c2:u2" opt; do
   esac
 done
 
-echo "Hello" + $USERNAME_VAL2
+echo "Hello"  $USERNAME_VAL2
 
 echo "All operations completed successfully."
 exit 0
