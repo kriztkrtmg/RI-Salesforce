@@ -75,12 +75,12 @@ while true; do
   echo "Busy value is $FIRST_ORG_BUSY"
 
 
-  file = test_output$counter.txt
+  file="test_output$((counter - 1)).txt"
   tail -n 5 "$file" 
 
   # Check if the output file contains the specific string and counter is within limit
-  if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
-    echo "Validation Failed in Org with userName $USERNAME_VAL($counter-1)"
+  if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$((counter-1))".txt)) ]]; then
+    echo "Validation Failed in Org with userName $USERNAME_VAL$((counter - 1))"
 
     FIRST_ORG_BUSY=0
     # Call the function to authenticate and run tests with the current counter
