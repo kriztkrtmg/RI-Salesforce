@@ -48,14 +48,14 @@ authenticate_and_run_tests() {
     
     content=$(cat test_output2.txt)
     echo "Self printed: $content"
-    
+
     # Validate changes in Val org, TODO: do not deploy if test fails
     echo "Start Deploying in $targetAliasOrg"
     sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
 }
 
 if [ $# -lt 5 ]; then
-  echo "Insufficient arguments provided. Please pass at least 5 arguments."
+  echo "Insufficient arguments provided. Please pass at least 6 arguments."
 else
   SERVER_KEY=$1
   CONSUMERKEY_VAL2=$2
