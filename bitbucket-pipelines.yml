@@ -13,6 +13,9 @@ pipelines:
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    
+                    -//script/test.sh -s server.key -c1  $CONSUMERKEY_VAL2 -u1 $USERNAME_VAL2
+                    
                     # Run Unit test Val org
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee output.txt
                     
