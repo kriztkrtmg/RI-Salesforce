@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# Default values
+BITBUCKET_EXIT_CODE=1
+SERVER_KEY=""
+CONSUMERKEY_VAL2=""
+USERNAME_VAL2=""
+CONSUMERKEY_VAL3=""
+USERNAME_VAL3=""
+
+
+
+#constants
+CONSUMERKEY_VAL="CONSUMERKEY_VAL"
+USERNAME_VAL="USERNAME_VAL"
+FORCE_APP_PATH="/force-app/main"
+#contants
+
+
+# Function to decode the server key and authenticate
+authenticate_and_run_tests() {
+    local counter="$1"
+
+    local consumerkey=$CONSUMERKEY_VAL$counter
+    local username=$USERNAME_VAL$counter
+    local targetAliasOrg="VAL"$counter
+    local test_output="test_output"$counter.txt
+
+    # Decode the server key
+    base64 -d <<< $SERVER_KEY > server.key
+    # JWT Authentication to Val org
+    sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
+    # Run Unit tests in Val org
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee $test_output
+    # Validate changes in Val org
+    sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
+}
+
+if [ $# -lt 5 ]; then
+  echo "Insufficient arguments provided. Please pass at least 5 arguments."
+else
+#  SERVER_KEY=$1
+#  BITBUCKET_EXIT_CODE=$2
+#  CONSUMERKEY_VAL2=$3
+#   USERNAME_VAL2=$4
+#   CONSUMERKEY_VAL3=$5
+#   USERNAME_VAL3=$6
+
+
+  SERVER_KEY=$1
+  CONSUMERKEY_VAL2=$2
+  USERNAME_VAL2=$3
+  CONSUMERKEY_VAL3=$4
+  USERNAME_VAL3=$5
+fi
+
+
+#change with do while
+# Run the loop until BITBUCKET_EXIT_CODE is zero or the counter reaches 2
+counter=1
+while true; do
+  if[[ grep -iq "This test is already in the execution queue." output$counter.txt && $counter -le 3 ]]; then
+     ((counter++))
+      echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
+      authenticate_and_run_tests "$counter"
+done
+
+echo "All operations completed successfully."

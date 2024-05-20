@@ -4,40 +4,40 @@ image:
 pipelines:
     pull-requests:
         "**":
-            # removed the pnd step
+            # removed the pmd step
             - step:
                   name: Validate Pull Request
                   script:
+                    - chmod +x validatePullRequest.sh  # Ensure the script is executable
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                    - chmod +x test.sh  # Ensure the script is executable
-                    - ./test.sh $CONSUMERKEY_VAL2 $USERNAME_VAL2 "Argument3" "Test3"
-
+                    
+                    #- ./test.sh $CONSUMERKEY_VAL2 $USERNAME_VAL2 "Argument3" "Test3"
 
                     # Run Unit test Val org
-                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee output.txt
-                    - AUTH_EXIT_CODE=$?
+                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
 
-                    - if [[ $AUTH_EXIT_CODE -ne 0 ]]; then echo "Authentication Failed la la la"; fi
+                    #TODO: add the consumer val org 3 and 4 like wise.
+                    - if grep -iq "This test is already in the execution queue." test_output1.txt; then ./validatePullRequest.sh server.key $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL2 $USERNAME_VAL2; fi
                     
-                    #- if ! grep -iq "This test is already in the execution queue." output.txt; then sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30; else exit 10; fi
-                    
-
-                  after-script:
-                    - echo $BITBUCKET_EXIT_CODE
-                    - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
-                    # Extract server key
-                    - base64 -d <<< $SERVER_KEY > server.key
-                    # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR2
-                    # Run Unit test Val org
-                    - sf apex run test -c -l RunLocalTests --target-org PR2 -r human -w 60 -y
                     # Validate changes in Val org
-                    - sfdx force:source:deploy --target-org PR2 -p "force-app/main" -c -w 30
-                    #@TODO: how do you differentiate if the exit code is from org being busy or genuine validation fail?
-                    # think if there is a case for infinite loop,
+                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+
+                #   after-script:
+                #     - echo $BITBUCKET_EXIT_CODE
+                #     - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
+                #     # Extract server key
+                #     - base64 -d <<< $SERVER_KEY > server.key
+                #     # JWT Authentication to Val org
+                #     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR2
+                #     # Run Unit test Val org
+                #     - sf apex run test -c -l RunLocalTests --target-org PR2 -r human -w 60 -y
+                #     # Validate changes in Val org
+                #     - sfdx force:source:deploy --target-org PR2 -p "force-app/main" -c -w 30
+                #     #@TODO: how do you differentiate if the exit code is from org being busy or genuine validation fail?
+                #     # think if there is a case for infinite loop,
 
 
     branches:
