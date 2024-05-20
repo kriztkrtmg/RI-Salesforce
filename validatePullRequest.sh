@@ -67,9 +67,9 @@ counter=2
 while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
-  
+
   # Check if the output file contains the specific string and counter is within limit
-  if [[ $FIRST_ORG_BUSY -eq 0 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
+  if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt)) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
   
     # Call the function to authenticate and run tests with the current counter
