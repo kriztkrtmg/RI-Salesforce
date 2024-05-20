@@ -1,11 +1,9 @@
 #!/bin/bash
 
-# Check if arguments are provided
-if [ $# -eq 0 ]; then
-  echo "No arguments provided. Please pass one or more arguments."
+if [ $# -lt 3 ]; then
+  echo "Insufficient arguments provided. Please pass at least three arguments."
 else
-  echo "Arguments provided:"
-  for arg in "$@"; do
-    echo "- $arg"
-  done
+  echo "Argument 1: $1"
+  echo "Argument 2: $2"
+  echo "Argument 3: $3"
 fi

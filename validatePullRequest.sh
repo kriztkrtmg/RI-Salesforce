@@ -63,7 +63,7 @@ counter=1
 # Infinite loop to simulate do-while loop behavior
 while true; do
   # Check if the output file contains the specific string and counter is within limit
-  if [[ $counter -le 3 && $(grep -iq "This test is already in the execution queue." output"$counter".txt) ]]; then
+  if [[ $counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
     
     # Increment the counter
