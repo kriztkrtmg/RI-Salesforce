@@ -61,8 +61,6 @@ else
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
   FIRST_ORG_BUSY=$6
-
-  echo "I am here"
 fi
 
 
