@@ -20,10 +20,7 @@ pipelines:
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee output.txt
                     - AUTH_EXIT_CODE=$?
 
-                    - if [[ $AUTH_EXIT_CODE -ne 0 ]]; then
-                        echo "Authentication Failed la la la"
-                        return
-                    - fi
+                    - if [[ $AUTH_EXIT_CODE -ne 0 ]]; then echo "Authentication Failed la la la"; fi
                     
                     #- if ! grep -iq "This test is already in the execution queue." output.txt; then sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30; else exit 10; fi
                     
