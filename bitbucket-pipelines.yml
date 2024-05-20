@@ -8,7 +8,8 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
-                    - chmod +x validatePullRequest.sh  # Ensure the script is executable
+                    # Ensure the script is executable
+                    - chmod +x validatePullRequest.sh
                     
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
