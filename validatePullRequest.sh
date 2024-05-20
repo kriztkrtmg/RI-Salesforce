@@ -34,9 +34,7 @@ authenticate_and_run_tests() {
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter.txt
 
-    echo "consumerkey $consumerkey"
-    echo "username $username"
-    echo "targetAliasOrg $targetAliasOrg"
+    echo "test_output $test_output"
 
 
     # Decode the server key
@@ -48,6 +46,7 @@ authenticate_and_run_tests() {
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee $test_output
     echo "Completed Testing in $targetAliasOrg"
     # Validate changes in Val org
+    #TODO: do not deploy if test fails
     echo "Start Deploying in $targetAliasOrg"
     sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
 }
