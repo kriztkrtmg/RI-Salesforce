@@ -26,7 +26,6 @@ pipelines:
                     # Validate changes in Val org
                     - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
-
     branches:
         develop:
             - step:
