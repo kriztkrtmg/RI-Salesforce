@@ -71,12 +71,10 @@ while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
 
-
-  file="test_output$((counter - 1)).txt"
-  tail -n 5 "$file" 
+  grep -i  "This test is already in" test_output$((counter - 1)).txt
 
   # Check if the output file contains the specific string and counter is within limit
-  if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue." test_output"$((counter-1))".txt)) ]]; then
+  if [[ $FIRST_ORG_BUSY -eq 1 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue." "test_output$((counter-1))".txt)) ]]; then
     #reset the first org busy
     FIRST_ORG_BUSY=0
     # Call the function to authenticate and run tests with the current counter
