@@ -3,34 +3,50 @@
 # Default values
 BITBUCKET_EXIT_CODE=1
 SERVER_KEY=""
-
 CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
 
-#./your_script.sh -s "YOUR_BASE64_ENCODED_SERVER_KEY" -c "YOUR_CONSUMER_KEY" -u "YOUR_USERNAME"
-
-
 # Parse command-line arguments
-while getopts ":s:c1:u1:c2:u2" opt; do
-  case $opt in
-    s) SERVER_KEY="$OPTARG"
+while [[ $# -gt 0 ]]; do
+  key="$1"
+
+  case $key in
+    -s)
+    SERVER_KEY="$2"
+    shift # past argument
+    shift # past value
     ;;
-    c1) CONSUMERKEY_VAL2="$OPTARG"
+    -c1)
+    CONSUMERKEY_VAL2="$2"
+    shift # past argument
+    shift # past value
     ;;
-    u1) USERNAME_VAL2="$OPTARG"
+    -u1)
+    USERNAME_VAL2="$2"
+    shift # past argument
+    shift # past value
     ;;
-    c2) CONSUMERKEY_VAL3="$OPTARG"
+    -c2)
+    CONSUMERKEY_VAL3="$2"
+    shift # past argument
+    shift # past value
     ;;
-    u2) USERNAME_VAL3="$OPTARG"
+    -u2)
+    USERNAME_VAL3="$2"
+    shift # past argument
+    shift # past value
     ;;
-    \?) echo "Invalid option -$OPTARG" >&2
+    *)
+    echo "Unknown option $1"
+    exit 1
     ;;
   esac
 done
 
-echo "Hello"  $USERNAME_VAL2
-
-echo "All operations completed successfully."
-exit 0
+echo "SERVER_KEY: $SERVER_KEY"
+echo "CONSUMERKEY_VAL2: $CONSUMERKEY_VAL2"
+echo "USERNAME_VAL2: $USERNAME_VAL2"
+echo "CONSUMERKEY_VAL3: $CONSUMERKEY_VAL3"
+echo "USERNAME_VAL3: $USERNAME_VAL3"
