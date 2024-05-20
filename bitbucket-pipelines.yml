@@ -9,6 +9,7 @@ pipelines:
                   name: Validate Pull Request
                   script:
                     - chmod +x validatePullRequest.sh  # Ensure the script is executable
+                    
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
                     
