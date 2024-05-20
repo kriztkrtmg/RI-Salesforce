@@ -16,8 +16,7 @@ pipelines:
                     
                     # Run Unit test Val org
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
-                    #- grep -i "This test is already in the execution queue." "test_output1.txt" >/dev/null 2>&1
-                    #- Busy=$?
+
 
 
                     # Check if the test output file contains the specified string
