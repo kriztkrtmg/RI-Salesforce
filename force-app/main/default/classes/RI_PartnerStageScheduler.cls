@@ -10,7 +10,6 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
     }
 
     public void execute(Database.BatchableContext batchableContext, List<Partner__c> partners) {
-        List<Partner__c> partnersToUpdate = new List<Partner__c>();
         Date sixtyDaysAgo = Date.today().addDays(-60);
         Date thirtyDaysAgo = Date.today().addDays(-30);
 
