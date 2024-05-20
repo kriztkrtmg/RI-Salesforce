@@ -13,7 +13,7 @@ TEST_OUTPUT1=""
 
 
 #constants
-FORCE_APP_PATH="/force-app/main"
+FORCE_APP_PATH="force-app/main"
 #contants
 
 
@@ -32,9 +32,9 @@ authenticate_and_run_tests() {
    fi
 
     local targetAliasOrg="VAL"$counter
-    local test_output="test_output"$counter.txt
+    local test_output="test_output"$counter
 
-    echo "test_output $test_output"
+    echo "test_output $test_output.txt"
 
 
     # Decode the server key
@@ -43,10 +43,11 @@ authenticate_and_run_tests() {
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee $test_output
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee $test_output.txt
     echo "Completed Testing in $targetAliasOrg"
-    # Validate changes in Val org
-    #TODO: do not deploy if test fails
+    content=$(cat test_output2.txt)
+    echo "Self printed: $content"
+    # Validate changes in Val org, TODO: do not deploy if test fails
     echo "Start Deploying in $targetAliasOrg"
     sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
 }
