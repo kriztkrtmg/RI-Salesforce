@@ -43,11 +43,11 @@ authenticate_and_run_tests() {
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee test_output$counter.txt
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee test_output2.txt
     echo "Completed Testing in $targetAliasOrg"
   
-    content=$(cat test_output2.txt)
-    echo "Self printed: $content"
+    echo "Self Printed"
+    head -n 5 test_output2.txt 
 
     # Validate changes in Val org, TODO: do not deploy if test fails
     echo "Start Deploying in $targetAliasOrg"
