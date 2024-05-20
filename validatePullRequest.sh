@@ -95,4 +95,4 @@ while true; do
   fi
 done
 
-echo "All operations completed successfully. ha ha ha"
+echo "All operations completed successfully."
