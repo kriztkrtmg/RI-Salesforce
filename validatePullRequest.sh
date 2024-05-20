@@ -41,14 +41,6 @@ authenticate_and_run_tests() {
 if [ $# -lt 5 ]; then
   echo "Insufficient arguments provided. Please pass at least 5 arguments."
 else
-#  SERVER_KEY=$1
-#  BITBUCKET_EXIT_CODE=$2
-#  CONSUMERKEY_VAL2=$3
-#   USERNAME_VAL2=$4
-#   CONSUMERKEY_VAL3=$5
-#   USERNAME_VAL3=$6
-
-
   SERVER_KEY=$1
   CONSUMERKEY_VAL2=$2
   USERNAME_VAL2=$3
