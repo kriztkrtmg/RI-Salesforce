@@ -14,7 +14,7 @@ pipelines:
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     - chmod +x test.sh  # Ensure the script is executable
-                    - ./test.sh $CONSUMERKEY_VAL2 $USERNAME_VAL2 "Argument3"
+                    - ./test.sh $CONSUMERKEY_VAL2 $USERNAME_VAL2 "Argument3" "Test3"
 
 
                     # Run Unit test Val org
