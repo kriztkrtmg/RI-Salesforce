@@ -62,13 +62,16 @@ counter=1
 
 # Infinite loop to simulate do-while loop behavior
 while true; do
+  echo "counter value before increment $counter"
+  head -n 1 test_output$counter.txt
+
   # Check if the output file contains the specific string and counter is within limit
   if [[ $counter -le 3 && $(grep -iq "This test is already in the execution queue. "test_output"$counter".txt) ]]; then
     echo "Validation Failed in Org with userName $USERNAME_VAL$counter"
     
     # Increment the counter
     ((counter++))
-    
+    echo "counter value after increment $counter"
     # Call the function to authenticate and run tests with the current counter
     authenticate_and_run_tests "$counter"
   else
