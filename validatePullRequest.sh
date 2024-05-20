@@ -28,6 +28,12 @@ authenticate_and_run_tests() {
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter.txt
 
+    echo "consumerkey $consumerkey"
+    echo "username $username"
+    echo "targetAliasOrg $targetAliasOrg"
+
+
+
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
