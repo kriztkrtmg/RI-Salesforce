@@ -7,7 +7,6 @@ pipelines:
             # removed the pnd step
             - step:
                   name: Validate Pull Request
-                  image: ubuntu:latest
                   script:
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
