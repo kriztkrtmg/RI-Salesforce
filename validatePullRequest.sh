@@ -13,18 +13,25 @@ TEST_OUTPUT1=""
 
 
 #constants
-CONSUMERKEY_VAL="CONSUMERKEY_VAL"
-USERNAME_VAL="USERNAME_VAL"
 FORCE_APP_PATH="/force-app/main"
 #contants
 
 
 # Function to decode the server key and authenticate
 authenticate_and_run_tests() {
-    local counter="$1"
+   local counter="$1"
+   local consumerkey=""
+   local username=""
+   
+   if [[ $counter -eq 2 ]]; then
+     consumerkey=$CONSUMERKEY_VAL2
+     username=$USERNAME_VAL2
+   elif [[ $counter -eq 3 ]]; then
+     consumerkey=$CONSUMERKEY_VAL3
+     username=$USERNAME_VAL3
+   fi
 
-    local consumerkey=$CONSUMERKEY_VAL$counter
-    local username=$USERNAME_VAL$counter
+    
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter.txt
 
