@@ -1,6 +1,7 @@
 image:
     name: salesforce/cli:latest-full
 
+
 pipelines:
     pull-requests:
         "**":
@@ -23,18 +24,8 @@ pipelines:
                     # Run Unit test Val org
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee output.txt
                     
-                    - if !grep -iq "This test is already in the execution queue." output.txt; then echo "Match found."
+                    - if ! grep -iq "This test is already in the execution queue." output.txt; thensfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30; else ; fi
                     
-                    # Run the command and capture the output, including stderr
-                    #- output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1)
-                    #- echo "$output"
-
-                    # Check if the output contains the error message
-                    #- if grep -q "Error (1): This test is already in the execution queue." <<< "$output"; then
-                    #   echo "Test is already in the execution queue."
-                    #   scripts/validatePullRequest.sh $CONSUMERKEY_VAL2 server.key $USERNAME_VAL2
-                    # - else 
-                    #  sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
                   after-script:
                     - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
