@@ -5,7 +5,7 @@
     <alertText
 	>This policy already exists in the system. If the policy number is currently unknown, use &apos;TBD&apos;. If you feel this message was received in error, please contact the system administrator.</alertText>
     <description
-	>This duplicate rule is designed to identify potential duplicate policies based on similar policy number, effective date and issuing carrier.</description>
+	>This duplicate rule is designed to identify potential duplicate policies based on similar policy number, effective date, policy type and issuing carrier.</description>
     <duplicateRuleFilter>
         <booleanFilter xsi:nil="true" />
         <duplicateRuleFilterItems>
