@@ -25,6 +25,14 @@ public class RI_Policy_UpdateStatusScheduler_TEST {
 
 			insert writtenPLPolicy;
 
+			VRNA__Policy__c newWrittenPLPolicy = RI_TestUtility.createPolicyWithRecordType(testAccount.Id, RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL), Date.today(), Date.today().addDays(35));
+            newWrittenPLPolicy.VRNA__Account_Manager__c = adminUser.Id;
+            newWrittenPLPolicy.Approval_Status__c = 'Submitted';
+            newWrittenPLPolicy.VRNA__Status__c = statusAfter;
+            newWrittenPLPolicy.Signed_Application_provided__c = 'Yes';
+
+			insert newWrittenPLPolicy;
+
 			Test.startTest();
 			RI_Policy_UpdateStatusScheduler batchInstance = new RI_Policy_UpdateStatusScheduler(
 				statusBefore,
