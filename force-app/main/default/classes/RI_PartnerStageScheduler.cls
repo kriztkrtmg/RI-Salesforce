@@ -4,7 +4,10 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
     public void execute(SchedulableContext sc) {
         Database.executeBatch(this);
     }
-
+    
+	List<AggregateResult> results = [ SELECT Partner__c, COUNT(Id) leadCount FROM Account WHERE CreatedDate >= LAST_N_DAYS:30 AND Partner__c != null GROUP BY Partner__c ];
+    
+    
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         return Database.getQueryLocator('SELECT Id, Name, CreatedDate FROM Partner__c');
     }
@@ -13,16 +16,16 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
         
         // Map to store lead count within the last 30 days for each partner
         Map<Id, Integer> partnerLeadCountMap = new Map<Id, Integer>();
+        
+        List<AggregateResult> results = [ SELECT Partner__c, COUNT(Id) leadCount 
+                                         FROM Account 
+                                         WHERE CreatedDate >= LAST_N_DAYS:30 
+                                         AND Partner__c != null 
+                                         GROUP BY Partner__c ];
 
         // Count leads for each partner
-        for (Account account : [SELECT Partner__c, CreatedDate
-                                FROM Account
-                                WHERE CreatedDate >= LAST_N_DAYS:30 AND Partner__c != null]) {
-            if (partnerLeadCountMap.containsKey(account.Partner__c)) {
-                partnerLeadCountMap.put(account.Partner__c, partnerLeadCountMap.get(account.Partner__c) + 1);
-            } else {
-                partnerLeadCountMap.put(account.Partner__c, 1);
-            }
+        for (AggregateResult result : results) {
+            partnerLeadCountMap.put((Id)result.get('Partner__c'), (Integer)result.get('leadCount'));
         }
 
         // Update partner stages
