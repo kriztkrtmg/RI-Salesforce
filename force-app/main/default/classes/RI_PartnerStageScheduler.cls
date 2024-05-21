@@ -10,16 +10,14 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
     }
 
     public void execute(Database.BatchableContext batchableContext, List<Partner__c> partners) {
-        Date sixtyDaysAgo = Date.today().addDays(-60);
-        Date thirtyDaysAgo = Date.today().addDays(-30);
-
+        
         // Map to store lead count within the last 30 days for each partner
         Map<Id, Integer> partnerLeadCountMap = new Map<Id, Integer>();
 
         // Count leads for each partner
         for (Account account : [SELECT Partner__c, CreatedDate
                                 FROM Account
-                                WHERE CreatedDate >= :thirtyDaysAgo AND Partner__c != null]) {
+                                WHERE CreatedDate >= LAST_N_DAYS:30 AND Partner__c != null]) {
             if (partnerLeadCountMap.containsKey(account.Partner__c)) {
                 partnerLeadCountMap.put(account.Partner__c, partnerLeadCountMap.get(account.Partner__c) + 1);
             } else {
@@ -28,10 +26,12 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
         }
 
         // Update partner stages
-        updatePartnerStages(partners, partnerLeadCountMap, sixtyDaysAgo);
+        updatePartnerStages(partners, partnerLeadCountMap);
     }
 
-    private void updatePartnerStages(List<Partner__c> partners, Map<Id, Integer> leadCountMap, Date sixtyDaysAgo) {
+    private void updatePartnerStages(List<Partner__c> partners, Map<Id, Integer> leadCountMap) {
+       	Date sixtyDaysAgo = Date.today().addDays(-60);
+
         List<Partner__c> partnersToUpdate = new List<Partner__c>();
 
         for (Partner__c partner : partners) {
