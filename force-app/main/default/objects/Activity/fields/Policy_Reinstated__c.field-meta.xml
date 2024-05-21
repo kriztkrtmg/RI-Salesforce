@@ -12,13 +12,18 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Yes</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Yes</label>
             </value>
             <value>
                 <fullName>No</fullName>
                 <default>false</default>
                 <label>No</label>
+            </value>
+            <value>
+                <fullName>N/A</fullName>
+                <default>false</default>
+                <label>N/A</label>
             </value>
         </valueSetDefinition>
     </valueSet>
