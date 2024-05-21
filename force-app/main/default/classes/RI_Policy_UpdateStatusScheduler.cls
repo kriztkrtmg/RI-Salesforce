@@ -14,7 +14,19 @@ public class RI_Policy_UpdateStatusScheduler implements Database.Batchable<sObje
 
 	public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> policies) {
 		List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-		if (!policies.isEmpty()) {
+		List<String> statusList = new List<String>();
+
+		List<AggregateResult> aggregatedResults = [
+			SELECT VRNA__Status__c, COUNT(Id)
+			FROM VRNA__Policy__c
+			GROUP BY VRNA__Status__c
+		];
+
+		for (AggregateResult aggResult : aggregatedResults) {
+			statusList.add((String)aggResult.get('VRNA__Status__c'));
+		}
+
+		if (!policies.isEmpty() && statusList.contains(statusAfter)) {
 			for (VRNA__Policy__c policy : policies) {
 				policy.VRNA__Status__c = statusAfter;
 				policiesToUpdate.add(policy);
