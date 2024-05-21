@@ -51,7 +51,7 @@ authenticate_and_run_tests() {
     echo "Self Printed"
     head -n 5 test_output2.txt 
 
-    if [-f test_output2.txt]; then
+    if [ -f test_output2.txt ]; then
       echo "Output successfully saved to test_output2.txt"
       echo "Contents of test_output2.txt"
       cat test_output2.txt
