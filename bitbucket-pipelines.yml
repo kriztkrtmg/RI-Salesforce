@@ -24,9 +24,10 @@ pipelines:
                     #- if grep -iq "This test is already in the execution queue." "test_output1.txt"; then Busy=0; else Busy=1; fi
                     
                     - Busy=0
+                    - echo "This test is already in the execution queue." >> test_output1.txt
+
                     #TODO: add the consumer val org 4 and more more.
                     - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
-                    
                     # Validate changes in Val org
                     #- sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
