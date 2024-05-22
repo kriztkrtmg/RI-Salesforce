@@ -90,7 +90,7 @@ while true; do
   # Check if the output file contains the specific string and counter is within limit
   if [[ $FIRST_ORG_BUSY -eq 0 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue." "test_output$((counter-1))".txt)) ]]; then
     #reset the first org busy
-    FIRST_ORG_BUSY=0
+    FIRST_ORG_BUSY=1
     # Call the function to authenticate and run tests with the current counter
     authenticate_and_run_tests "$counter"
 
