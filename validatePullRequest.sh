@@ -44,17 +44,17 @@ authenticate_and_run_tests() {
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
 
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee test_output2.txt
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee /tem/test_output2.txt
     echo "Completed Testing in $targetAliasOrg"
   
   #@Start from here some how this is not being saved.
     echo "Self Printed"
-    head -n 5 test_output2.txt 
+    head -n 5 /tmp/test_output2.txt 
 
     if [ -f test_output2.txt ]; then
       echo "Output successfully saved to test_output2.txt"
       echo "Contents of test_output2.txt"
-      cat test_output2.txt
+      cat /tmp/test_output2.txt
     else
       echo "Failed to create $output_file"
     fi    

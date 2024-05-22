@@ -15,19 +15,20 @@ pipelines:
                     - base64 -d <<< $SERVER_KEY > server.key
                     
                     # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    #- sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     
                     # Run Unit test Val org
-                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
+                    #- sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
 
                     # Check if the test output file contains the specified string
-                    - if grep -iq "This test is already in the execution queue." "test_output1.txt"; then Busy=0; else Busy=1; fi
+                    #- if grep -iq "This test is already in the execution queue." "test_output1.txt"; then Busy=0; else Busy=1; fi
                     
+                    - Busy=0
                     #TODO: add the consumer val org 4 and more more.
                     - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
                     
                     # Validate changes in Val org
-                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+                    #- sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
 
     branches:
         develop:
