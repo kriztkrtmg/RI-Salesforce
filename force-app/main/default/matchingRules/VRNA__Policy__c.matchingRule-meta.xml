@@ -20,6 +20,11 @@
             <fieldName>Custom_Effective_Date__c</fieldName>
             <matchingMethod>Exact</matchingMethod>
         </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>VRNA__Policy_Type__c</fieldName>
+            <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
         <ruleStatus>Inactive</ruleStatus>
     </matchingRules>
 </MatchingRules>
