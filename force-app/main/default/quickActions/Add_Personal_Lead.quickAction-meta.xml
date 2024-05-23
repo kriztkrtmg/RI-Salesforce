@@ -3,7 +3,7 @@
     <description>quick create button for the Veruna personal track screen flow</description>
     <height>600</height>
     <icon>RI_Contact_Icon</icon>
-    <label>Add Personal Lead</label>
+    <label>Quick Create PL</label>
     <lightningComponent>ri_QuickPersonalProspect</lightningComponent>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningComponent</type>

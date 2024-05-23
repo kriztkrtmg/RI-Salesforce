@@ -3,7 +3,7 @@
     <description>quick create button for the Veruna commercial track screen flow</description>
     <height>600</height>
     <icon>RI_Account_Icon</icon>
-    <label>Add Commercial Lead</label>
+    <label>Quick Create CL</label>
     <lightningComponent>ri_QuickCommercialProspect</lightningComponent>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningComponent</type>
