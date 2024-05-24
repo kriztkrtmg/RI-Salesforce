@@ -1098,6 +1098,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Claim_In_Progress__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Commission_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1144,6 +1149,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Is_Claimable__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
