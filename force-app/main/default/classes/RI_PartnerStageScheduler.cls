@@ -5,8 +5,6 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
         Database.executeBatch(this);
     }
     
-	List<AggregateResult> results = [ SELECT Partner__c, COUNT(Id) leadCount FROM Account WHERE CreatedDate >= LAST_N_DAYS:30 AND Partner__c != null GROUP BY Partner__c ];
-    
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         return Database.getQueryLocator('SELECT Id, Name, CreatedDate FROM Partner__c');
     }
