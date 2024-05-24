@@ -23,6 +23,27 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Claim_this_Policy</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.RecordTypeDeveloperName__c}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Is_Claimable__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Claim_In_Progress__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>false</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND (NOT 2) AND 3 AND 4 AND 5</booleanFilter>
@@ -219,16 +240,6 @@
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Written</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.Lock_Unlock_This_Policy</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
