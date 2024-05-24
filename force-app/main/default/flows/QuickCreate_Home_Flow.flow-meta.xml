@@ -45,8 +45,8 @@
     </decisions>
     <description>This flow is used to launch a Fast Track based on the LOB the user needs to create.</description>
     <environments>Default</environments>
-    <interviewLabel>QuickCreate Home Flow {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>QuickCreate Home Flow</label>
+    <interviewLabel>Quick Create Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Quick Create Flow</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -105,7 +105,7 @@
     <status>Active</status>
     <subflows>
         <name>Launch_Veruna_Commercial_Track</name>
-        <label>Launch Veruna Commercial Track</label>
+        <label>LaunchCommercial Track</label>
         <locationX>314</locationX>
         <locationY>350</locationY>
         <flowName>Veruna_Commercial_Track</flowName>
@@ -113,7 +113,7 @@
     </subflows>
     <subflows>
         <name>Launch_Veruna_Personal_Track</name>
-        <label>Launch Veruna Personal Track</label>
+        <label>Launch Personal Track</label>
         <locationX>50</locationX>
         <locationY>350</locationY>
         <flowName>Veruna_Personal_Track</flowName>

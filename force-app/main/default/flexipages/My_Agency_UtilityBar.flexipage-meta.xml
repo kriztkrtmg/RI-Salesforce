@@ -73,7 +73,7 @@
                 <componentInstanceProperties>
                     <name>width</name>
                     <type>decorator</type>
-                    <value>340</value>
+                    <value>500</value>
                 </componentInstanceProperties>
                 <componentName>ri_QuickCreateProspect</componentName>
                 <identifier>ri_QuickCreateProspect</identifier>
