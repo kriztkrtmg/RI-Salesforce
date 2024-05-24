@@ -910,7 +910,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <subflows>
         <name>Create_Compliance_Audit_Task_Flow</name>
         <label>Create Compliance Audit Task Flow</label>
