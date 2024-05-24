@@ -3002,6 +3002,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Is_Policy_Claimed__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Claimed_By__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Cloned_for_remarketing__c</field>
         <readable>false</readable>
     </fieldPermissions>
