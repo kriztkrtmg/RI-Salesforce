@@ -63,7 +63,6 @@ authenticate_and_run_tests() {
     # echo "Completed ## Using the ls to check permission..."
     # # Check the current user
     # current_user=$(whoami)
-    # # Print the current user
     # echo "You are running this script as: $current_user"
   
     # echo "Self Printed"
