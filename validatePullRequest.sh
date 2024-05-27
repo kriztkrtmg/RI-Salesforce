@@ -1,12 +1,13 @@
 #!/bin/bash
 
-# Default values
+# region Default values
 SERVER_KEY=""
 CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
 FIRST_ORG_BUSY=""
+#end region Default values
 
 
 
