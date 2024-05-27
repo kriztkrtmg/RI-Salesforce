@@ -151,6 +151,7 @@
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Pre-Renewal&quot;),
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;New&quot;),
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Written (Sold)&quot;),
+        ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Renewal&quot;),
         NOT(ISPICKVAL($Record.Save_Cancelation_Task_Closure_Reason__c, &quot;&quot;)),
         NOT(ISBLANK(TEXT({!Get_related_policy.Lost_Reason__c})))
     )
@@ -167,6 +168,7 @@
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;New&quot;),
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Cancelled&quot;),
         ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
+        ISPICKVAL(Get_related_policy.VRNA__Status__c, &quot;Renewal&quot;),
         NOT(ISPICKVAL($Record.Save_Cancelation_Task_Closure_Reason__c, &quot;&quot;)),
         NOT(ISBLANK(TEXT({!Get_related_policy.Lost_Reason__c})))
         )
