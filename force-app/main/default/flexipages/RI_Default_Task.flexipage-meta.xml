@@ -45,7 +45,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>height</name>
-                    <value>300</value>
+                    <value>500</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
