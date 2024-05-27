@@ -52,7 +52,7 @@ pipelines:
             
             after-script:
                 - |
-                  echo "Exit code $BITBUCKET_EXIT_CODE and printing test output is"
+                  echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
                   cat test_output2.txt
 
                   if [[ $BITBUCKET_EXIT_CODE -eq 1 ]]; then
