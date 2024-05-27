@@ -3002,6 +3002,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Claim_In_Progress__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Cloned_for_remarketing__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -3034,6 +3039,11 @@
         <editable>false</editable>
         <field>VRNA__Policy__c.Is_Account_And_Policy_Owner_Equal__c</field>
         <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Is_Claimable__c</field>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
@@ -4461,6 +4471,10 @@
     </layoutAssignments>
     <layoutAssignments>
         <layout>Quote_Field_Definition__mdt-Quote Field Definition Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Collect Document Task Layout</layout>
+        <recordType>Task.Collect_Document</recordType>
     </layoutAssignments>
     <layoutAssignments>
         <layout>Task-Compliance Audit Task Commercial Layout</layout>
