@@ -22,7 +22,7 @@ private class RI_GoalSettingHelper_TEST {
 		insert agencyMember1;
 		insert agencyMember2;
 		// Create Partner
-		Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Date.today());
+		Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Datetime.now().addMinutes(-1));
 		insert partner;
 		Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
 			.get('In_Person_Meeting')
