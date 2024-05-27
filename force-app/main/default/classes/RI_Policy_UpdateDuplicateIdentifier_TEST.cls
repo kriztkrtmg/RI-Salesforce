@@ -79,6 +79,17 @@ public class RI_Policy_UpdateDuplicateIdentifier_TEST {
 			FROM VRNA__Policy__c
 			WHERE Id = :policy.Id
 		];
-		System.assertEquals(null, policy.Duplicate_Identifier__c, 'Duplicate_Identifier__c should be null if Policy Number is TBD');        
+		System.assertEquals(null, policy.Duplicate_Identifier__c, 'Duplicate_Identifier__c should be null if Policy Number is TBD');
+        
+        //6: Verify that Duplicate_Identifier__c is null if Policy Number is TBA
+        policy.VRNA__Policy_Number__c = 'TBA';
+        update Policy;
+        
+        policy = [
+			SELECT Id, Duplicate_Identifier__c, VRNA__Policy_Number__c, VRNA__Effective_Date__c
+			FROM VRNA__Policy__c
+			WHERE Id = :policy.Id
+		];
+		System.assertEquals(null, policy.Duplicate_Identifier__c, 'Duplicate_Identifier__c should be null if Policy Number is TBA'); 
 	}
 }
