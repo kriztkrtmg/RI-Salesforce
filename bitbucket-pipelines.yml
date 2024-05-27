@@ -29,6 +29,7 @@ pipelines:
                   cat test_output2.txt
                 fi
 
+
               - Busy=1 # Org is Free
               # Check if the current Validation orgs is busy executing a test.
               - if grep -iq "This test is already in the execution queue." test_output2.txt; then Busy=0; fi
