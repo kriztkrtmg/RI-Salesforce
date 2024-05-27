@@ -45,7 +45,7 @@ authenticate_and_run_tests() {
     echo "Start Testing in $targetAliasOrg"
     pwd
     file_path = "/opt/atlassian/pipelines/agent/build/test_output2.txt"
-    touch $file_path
+    touch "$file_path"
     chmod 666 /opt/atlassian/pipelines/agent/build/test_output2.txt
     # Check file permissions
     echo "Checking file permissions for $file_path:"
