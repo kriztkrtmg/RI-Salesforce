@@ -83,7 +83,6 @@ counter=2
 while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
-  #grep -i  "This test is already in" test_output$((counter - 1)).txt
   # Check if the output file contains the specific string and counter is within the limit
   if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
