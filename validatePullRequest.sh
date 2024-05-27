@@ -32,9 +32,9 @@ authenticate_and_run_tests() {
    fi
 
     local targetAliasOrg="VAL"$counter
-    local test_output="test_output"$counter
+    local test_output="test_output"$counter".txt"
 
-    echo "test_output $test_output.txt"
+    echo "preserving the test output from $targetAliasOrg into -> $test_output"
 
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
