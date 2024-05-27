@@ -65,13 +65,13 @@ authenticate_and_run_tests() {
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > test_output2.txt 2>&1
 
-    # Check if the command succeeded
+    # Check if the command succeeded  
     if [ $? -eq 0 ]; then
       echo "Command executed successfully, output written to test_output2.txt"
     else
       echo "Error: Command failed, check test_output2.txt for details"
     fi
-    
+
     echo "Completed Testing in $targetAliasOrg"
 
     echo "Using the ls to check permission..."
