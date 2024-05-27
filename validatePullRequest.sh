@@ -43,40 +43,38 @@ authenticate_and_run_tests() {
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
-    pwd
-    # file_path = "/opt/atlassian/pipelines/agent/build/test_output2.txt"
-    touch test_output2.txt
-    chmod 666 test_output2.txt
+    touch "$test_output"
+    chmod 666 "$test_output"
 
     # Check file permissions
-    echo "Checking file permissions for test_output2.txt:"
-    if [ -r test_output2.txt ]; then
-      echo "- The file is readable."
-    else
-      echo "- The file is not readable."
-    fi
+    # echo "Checking file permissions for test_output2.txt:"
+    # if [ -r test_output2.txt ]; then
+    #   echo "- The file is readable."
+    # else
+    #   echo "- The file is not readable."
+    # fi
 
-    if [ -w test_output2.txt ]; then
-      echo "- The file is writable."
-    else
-      echo "- The file is not writable."
-    fi
+    # if [ -w test_output2.txt ]; then
+    #   echo "- The file is writable."
+    # else
+    #   echo "- The file is not writable."
+    # fi
 
     # Run the Salesforce command and capture output
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > test_output2.txt 2>&1
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
 
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
-      echo "Command executed successfully, output written to test_output2.txt"
+      echo "Command executed successfully, output written to $test_output"
     else
-      echo "Error: Command failed, check test_output2.txt for details"
+      echo "Error: Command failed, check $test_output for details"
     fi
 
     echo "Completed Testing in $targetAliasOrg"
 
     echo "Using the ls to check permission..."
     ls -ld /opt/atlassian/pipelines/agent/build/
-    ls test_output2.txt 
+    ls "$test_output" 
     echo "Completed ## Using the ls to check permission..."
     # Check the current user
     current_user=$(whoami)
@@ -85,7 +83,7 @@ authenticate_and_run_tests() {
   
     #@Start from here some how this is not being saved.
     echo "Self Printed"
-    head -n 5 test_output2.txt 
+    head -n 5 "$test_output" 
 
     if [ -f test_output2.txt ]; then
       echo "Output successfully saved to test_output2.txt"
