@@ -38,9 +38,6 @@ public class RI_Policy_RemoveLostReason_TEST {
 			);
 			insert testPolicyChange;
 
-			testPolicy.VRNA__Cancellation_Date__c = null;
-			update testPolicy;
-
 			// Test Execution
 			Test.startTest();
 			RI_Policy_RemoveLostReason batchInstance = new RI_Policy_RemoveLostReason();
