@@ -20,7 +20,14 @@ pipelines:
 
               # Run Unit test Val org
               - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y > test_output2.txt 2>&1
-              
+              # Check if the command succeeded  
+              - |
+                if [ $? -eq 0 ]; then
+                  echo "Command executed successfully, output written to test_output2.txt"
+                else
+                  echo "Error: Test failed in PR due to"
+                  cat test_output2.txt
+                fi
 
               - Busy=1 # Org is Free
               # Check if the current Validation orgs is busy executing a test.
