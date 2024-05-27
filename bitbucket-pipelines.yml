@@ -31,10 +31,13 @@ pipelines:
 
 
               - Busy=1 # Org is Free
-              # Check if the current Validation orgs is busy executing a test.
-              - if grep -iq "This test is already in the execution queue." test_output2.txt; then Busy=0; fi
-              - echo "The current org is $Busy"
-
+              # Check if the current Validation org is busy executing a test.
+              - |
+                if grep -iq "This test is already in the execution queue." test_output2.txt; then
+                  Busy=0
+                fi
+                echo "The current org is $Busy"
+            
               # Deploy source if tests failed or test queue is busy
               - |
                 if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
