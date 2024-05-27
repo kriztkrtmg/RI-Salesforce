@@ -42,7 +42,6 @@ pipelines:
             #     echo "The current org is $Busy"
             
               # Deploy source if tests failed or test queue is busy
-              #@TODO: refactor this to run only when the 
             #   - |
             #     if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
             #       sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
@@ -55,7 +54,7 @@ pipelines:
                 - |
                   echo "Exit code $BITBUCKET_EXIT_CODE and printing test output is"
                   cat test_output2.txt
-                  
+
                   if [[ $BITBUCKET_EXIT_CODE -eq 1 ]]; then
                     if grep -iq "This test is already in the execution queue." test_output2.txt; then
                       echo "Validation Failed in Org with userName $USERNAME_VAL"
