@@ -1,14 +1,12 @@
 #!/bin/bash
 
 # Default values
-BITBUCKET_EXIT_CODE=1
 SERVER_KEY=""
 CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
-TEST_OUTPUT1=""
-
+FIRST_ORG_BUSY=""
 
 
 
@@ -51,7 +49,7 @@ authenticate_and_run_tests() {
     if [ $? -eq 0 ]; then
       echo "Command executed successfully, output written to $test_output"
     else
-      echo "Error: Command failed due to"
+      echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
 
