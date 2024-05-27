@@ -58,6 +58,7 @@ authenticate_and_run_tests() {
     # else
     #   echo "- The file is not writable."
     # fi
+    
 
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
