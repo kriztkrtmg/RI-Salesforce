@@ -36,7 +36,6 @@ authenticate_and_run_tests() {
 
     echo "test_output $test_output.txt"
 
-
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
@@ -131,7 +130,7 @@ while true; do
     # Increment the counter
     ((counter++))
   else
-    # Exit the loop if the condition is not met
+    # Exit the loop if the condition is not met 
     break
   fi
 done
