@@ -94,7 +94,7 @@ fi
 
 
 # Initialize the counter variable
-counter=2
+counter=3
 
 # Infinite loop to simulate do-while loop behavior
 while true; do
