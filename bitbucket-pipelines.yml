@@ -12,6 +12,7 @@ pipelines:
               - touch test_output2.txt
               - chmod 666 test_output2.txt
 
+
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
 
