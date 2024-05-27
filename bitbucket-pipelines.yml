@@ -19,12 +19,12 @@ pipelines:
               - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR
 
               # Run Unit test Val org
-              - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output1.txt
+              - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output2.txt
 
 
               # Check if the current Validation orgs is busy executing a test.
               - |
-                if grep -iq "This test is already in the execution queue." test_output1.txt; then
+                if grep -iq "This test is already in the execution queue." test_output2.txt; then
                   Busy=0
                   echo "PR org is Busy"
                 else
@@ -34,7 +34,7 @@ pipelines:
 
               # Deploy source if tests failed or test queue is busy
               - |
-                if grep -iq "Outcome              Failed" test_output1.txt || grep -iq "This test is already in the execution queue." test_output1.txt; then
+                if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
                   sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
                 fi
 
