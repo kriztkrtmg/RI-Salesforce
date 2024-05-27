@@ -48,13 +48,14 @@ authenticate_and_run_tests() {
 
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
-      echo "Command executed successfully, output written to $test_output"
+      echo "Test executed successfully"
+      #Deploy only when successful
+      echo "Start Deploying in $targetAliasOrg"
+      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
-
-    echo "Completed Testing in $targetAliasOrg"
 
     # echo "Using the ls to check permission..."
     # ls -ld /opt/atlassian/pipelines/agent/build/
@@ -74,11 +75,7 @@ authenticate_and_run_tests() {
     #   cat test_output2.txt
     # else
     #   echo "Failed to create test_output2.txt"
-    # fi    
-
-    # Validate changes in Val org, @@TODO: do not deploy if test fails
-    echo "Start Deploying in $targetAliasOrg"
-    sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
+    # fi        
 }
 
 if [ $# -lt 5 ]; then
