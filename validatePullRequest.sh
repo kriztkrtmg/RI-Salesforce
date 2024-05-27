@@ -84,17 +84,18 @@ while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
   #grep -i  "This test is already in" test_output$((counter - 1)).txt
-  # Check if the output file contains the specific string and counter is within limit
-  if [[ $FIRST_ORG_BUSY -eq 0 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue." "test_output$((counter-1))".txt)) ]]; then
-    #reset the first org busy
-    FIRST_ORG_BUSY=1
-    # Call the function to authenticate and run tests with the current counter
-    authenticate_and_run_tests "$counter"
-    # Increment the counter
-    ((counter++))
+  # Check if the output file contains the specific string and counter is within the limit
+  if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
+    if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
+      # Reset the first org busy
+      FIRST_ORG_BUSY=1
+      # Call the function to authenticate and run tests with the current counter
+      authenticate_and_run_tests "$counter"
+      # Increment the counter
+      ((counter++))
+    fi
   else
-    echo "No Free Org to Validate"
-    # Exit the loop if the condition is not met 
+    # Exit the loop if the condition is not met
     break
   fi
 done
