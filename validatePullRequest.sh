@@ -62,8 +62,13 @@ authenticate_and_run_tests() {
       echo "- The file is not writable."
     fi
 
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y >> test_output2.txt
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > test_output2.txt
     echo "Completed Testing in $targetAliasOrg"
+
+    echo "Using the ls to check permission..."
+    ls -ld /opt/atlassian/pipelines/agent/build/
+    ls test_output2.txt 
+    echo "Completed ## Using the ls to check permission..."
   
   #@Start from here some how this is not being saved.
     echo "Self Printed"
