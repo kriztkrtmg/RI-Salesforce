@@ -49,23 +49,6 @@ authenticate_and_run_tests() {
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
-    # echo "Using the ls to check permission"
-    # ls -ld /opt/atlassian/pipelines/agent/build/
-    # ls "$test_output" 
-    # echo "Completed ## Using the ls to check permission..."
-    # # Check the current user
-    # current_user=$(whoami)
-    # echo "You are running this script as: $current_user"
-  
-    # echo "Self Printed"
-    # head -n 5 "$test_output" 
-    # if [ -f test_output2.txt ]; then
-    #   echo "Output successfully saved to test_output2.txt"
-    #   echo "Contents of test_output2.txt"
-    #   cat test_output2.txt
-    # else
-    #   echo "Failed to create test_output2.txt"
-    # fi    
 }
 if [ $# -lt 5 ]; then
   echo "Insufficient arguments provided. Please pass at least 6 arguments."
@@ -80,6 +63,7 @@ fi
 
 # Initialize the counter variable
 counter=2
+
 # Infinite loop to simulate do-while loop behavior
 while true; do
   echo "counter value before increment $counter"
