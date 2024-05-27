@@ -10,7 +10,7 @@ pipelines:
               # Ensure the script is executable 
               - chmod +x validatePullRequest.sh
               - touch test_output1.txt
-              - chomod 666 test_output1.txt
+              - chmod 666 test_output1.txt
 
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
