@@ -44,18 +44,19 @@ authenticate_and_run_tests() {
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
     pwd
-    file_path = "/opt/atlassian/pipelines/agent/build/test_output2.txt"
-    touch "$file_path"
-    chmod 666 /opt/atlassian/pipelines/agent/build/test_output2.txt
+    # file_path = "/opt/atlassian/pipelines/agent/build/test_output2.txt"
+    touch test_output2.txt
+    chmod 666 test_output2.txt
+
     # Check file permissions
-    echo "Checking file permissions for $file_path:"
-    if [ -r "$file_path" ]; then
+    echo "Checking file permissions for test_output2.txt:"
+    if [ -r test_output2.txt ]; then
       echo "- The file is readable."
     else
       echo "- The file is not readable."
     fi
 
-    if [ -w "$file_path" ]; then
+    if [ -w test_output2.txt ]; then
       echo "- The file is writable."
     else
       echo "- The file is not writable."
@@ -66,14 +67,14 @@ authenticate_and_run_tests() {
   
   #@Start from here some how this is not being saved.
     echo "Self Printed"
-    head -n 5 /opt/atlassian/pipelines/agent/build/test_output2.txt 
+    head -n 5 test_output2.txt 
 
     if [ -f test_output2.txt ]; then
       echo "Output successfully saved to test_output2.txt"
       echo "Contents of test_output2.txt"
-      cat $file_path
+      cat test_output2.txt
     else
-      echo "Failed to create $output_file"
+      echo "Failed to create test_output2.txt"
     fi    
 
     # Validate changes in Val org, @@TODO: do not deploy if test fails
