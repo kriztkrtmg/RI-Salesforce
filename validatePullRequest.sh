@@ -33,6 +33,8 @@ authenticate_and_run_tests() {
 
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter".txt"
+    touch "$test_output"
+    chmod 666 "$test_output"
 
     echo "preserving the test output from $targetAliasOrg into -> $test_output"
 
@@ -42,24 +44,6 @@ authenticate_and_run_tests() {
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
-    touch "$test_output"
-    chmod 666 "$test_output"
-
-    # Check file permissions
-    # echo "Checking file permissions for test_output2.txt:"
-    # if [ -r test_output2.txt ]; then
-    #   echo "- The file is readable."
-    # else
-    #   echo "- The file is not readable."
-    # fi
-
-    # if [ -w test_output2.txt ]; then
-    #   echo "- The file is writable."
-    # else
-    #   echo "- The file is not writable."
-    # fi
-    
-
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
 
@@ -67,31 +51,31 @@ authenticate_and_run_tests() {
     if [ $? -eq 0 ]; then
       echo "Command executed successfully, output written to $test_output"
     else
-      echo "Error: Command failed, check $test_output for details"
+      echo "Error: Command failed due to"
+      cat $test_output
     fi
 
     echo "Completed Testing in $targetAliasOrg"
 
-    echo "Using the ls to check permission..."
-    ls -ld /opt/atlassian/pipelines/agent/build/
-    ls "$test_output" 
-    echo "Completed ## Using the ls to check permission..."
-    # Check the current user
-    current_user=$(whoami)
-    # Print the current user
-    echo "You are running this script as: $current_user"
+    # echo "Using the ls to check permission..."
+    # ls -ld /opt/atlassian/pipelines/agent/build/
+    # ls "$test_output" 
+    # echo "Completed ## Using the ls to check permission..."
+    # # Check the current user
+    # current_user=$(whoami)
+    # # Print the current user
+    # echo "You are running this script as: $current_user"
   
-    #@Start from here some how this is not being saved.
-    echo "Self Printed"
-    head -n 5 "$test_output" 
+    # echo "Self Printed"
+    # head -n 5 "$test_output" 
 
-    if [ -f test_output2.txt ]; then
-      echo "Output successfully saved to test_output2.txt"
-      echo "Contents of test_output2.txt"
-      cat test_output2.txt
-    else
-      echo "Failed to create test_output2.txt"
-    fi    
+    # if [ -f test_output2.txt ]; then
+    #   echo "Output successfully saved to test_output2.txt"
+    #   echo "Contents of test_output2.txt"
+    #   cat test_output2.txt
+    # else
+    #   echo "Failed to create test_output2.txt"
+    # fi    
 
     # Validate changes in Val org, @@TODO: do not deploy if test fails
     echo "Start Deploying in $targetAliasOrg"
@@ -118,7 +102,7 @@ while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
 
-  grep -i  "This test is already in" test_output$((counter - 1)).txt
+  #grep -i  "This test is already in" test_output$((counter - 1)).txt
 
 
   # Check if the output file contains the specific string and counter is within limit
@@ -135,5 +119,5 @@ while true; do
     break
   fi
 done
-
+#@TODO: create a custom pipeline to delete the output files.
 echo "All operations completed successfully."
