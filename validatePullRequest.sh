@@ -45,6 +45,7 @@ authenticate_and_run_tests() {
     echo "Start Testing in $targetAliasOrg"
     pwd
     file_path = "/opt/atlassian/pipelines/agent/build/test_output2.txt"
+    touch $file_path
     chmod 666 /opt/atlassian/pipelines/agent/build/test_output2.txt
     # Check file permissions
     echo "Checking file permissions for $file_path:"
@@ -60,7 +61,7 @@ authenticate_and_run_tests() {
       echo "- The file is not writable."
     fi
 
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y | tee test_output2.txt
+    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y >> test_output2.txt
     echo "Completed Testing in $targetAliasOrg"
   
   #@Start from here some how this is not being saved.
@@ -70,7 +71,7 @@ authenticate_and_run_tests() {
     if [ -f test_output2.txt ]; then
       echo "Output successfully saved to test_output2.txt"
       echo "Contents of test_output2.txt"
-      cat /tmp/test_output2.txt
+      cat $file_path
     else
       echo "Failed to create $output_file"
     fi    
