@@ -28,6 +28,11 @@
                 <default>false</default>
                 <label>Hive</label>
             </value>
+            <value>
+                <fullName>Franchise</fullName>
+                <default>false</default>
+                <label>Franchise</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
