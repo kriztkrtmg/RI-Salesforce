@@ -29,7 +29,6 @@ pipelines:
                   cat test_output2.txt
                 fi
 
-
               - Busy=1 # Org is Free
               # Check if the current Validation org is busy executing a test.
               - |
