@@ -44,7 +44,7 @@
         <nameSegment>emailSimple</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
-    <apiVersion>61.0</apiVersion>
+    <apiVersion>60.0</apiVersion>
     <assignments>
         <name>Set_the_Target_Date</name>
         <label>Set the Target Date</label>
