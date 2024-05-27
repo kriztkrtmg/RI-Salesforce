@@ -34,6 +34,8 @@ pipelines:
                     - |
                       echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
                       cat test_output1.txt
+                      
+                    - |
                       if [[ $BITBUCKET_EXIT_CODE -eq 1 ]]; then
                         if grep -iq "This test is already in the execution queue." test_output1.txt; then
                           echo "Validation Failed in Org with userName $USERNAME_VAL"
