@@ -52,9 +52,10 @@ pipelines:
             #   - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
             
             after-script:
-                - echo "Exit code $BITBUCKET_EXIT_CODE and printing test output is"
-                - cat test_output2.txt
                 - |
+                  echo "Exit code $BITBUCKET_EXIT_CODE and printing test output is"
+                  cat test_output2.txt
+                  
                   if [[ $BITBUCKET_EXIT_CODE -eq 1 ]]; then
                     if grep -iq "This test is already in the execution queue." test_output2.txt; then
                       echo "Validation Failed in Org with userName $USERNAME_VAL"
