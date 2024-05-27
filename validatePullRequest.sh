@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # region Default values
 SERVER_KEY=""
 CONSUMERKEY_VAL2=""
@@ -7,9 +8,11 @@ CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
 FIRST_ORG_BUSY=""
 #end region Default values
+
 #constants
 FORCE_APP_PATH="force-app/main"
 #contants
+
 # Function to decode the server key and authenticate
 authenticate_and_run_tests() {
    local counter="$1"
@@ -38,19 +41,20 @@ authenticate_and_run_tests() {
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
-      echo "Command executed successfully, output written to $test_output"
+      echo "Test executed successfully"
+      #Deploy only when successful
+      echo "Start Deploying in $targetAliasOrg"
+      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
-    echo "Completed Testing in $targetAliasOrg"
-    # echo "Using the ls to check permission..."
+    # echo "Using the ls to check permission"
     # ls -ld /opt/atlassian/pipelines/agent/build/
     # ls "$test_output" 
     # echo "Completed ## Using the ls to check permission..."
     # # Check the current user
     # current_user=$(whoami)
-    # # Print the current user
     # echo "You are running this script as: $current_user"
   
     # echo "Self Printed"
@@ -62,9 +66,6 @@ authenticate_and_run_tests() {
     # else
     #   echo "Failed to create test_output2.txt"
     # fi    
-    # Validate changes in Val org, @@TODO: do not deploy if test fails
-    echo "Start Deploying in $targetAliasOrg"
-    sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
 }
 if [ $# -lt 5 ]; then
   echo "Insufficient arguments provided. Please pass at least 6 arguments."
@@ -92,6 +93,7 @@ while true; do
     # Increment the counter
     ((counter++))
   else
+    echo "No Free Org to Validate"
     # Exit the loop if the condition is not met 
     break
   fi
