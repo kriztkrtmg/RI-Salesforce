@@ -57,7 +57,7 @@ authenticate_and_run_tests() {
       cat $test_output
     fi
 
-    # echo "Using the ls to check permission..."
+    # echo "Using the ls to check permission"
     # ls -ld /opt/atlassian/pipelines/agent/build/
     # ls "$test_output" 
     # echo "Completed ## Using the ls to check permission..."
@@ -111,6 +111,7 @@ while true; do
     # Increment the counter
     ((counter++))
   else
+    echo "No Free Org to Validate"
     # Exit the loop if the condition is not met 
     break
   fi
