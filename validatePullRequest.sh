@@ -77,6 +77,7 @@ else
   USERNAME_VAL3=$5
   FIRST_ORG_BUSY=$6
 fi
+
 # Initialize the counter variable
 counter=2
 # Infinite loop to simulate do-while loop behavior
