@@ -5,6 +5,11 @@
     <description>This template is used to notify agents about the client are interested on other cross selling products.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Agent Notification on Interested Product</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>774</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>Subject: Congratulations! Your lead is looking to buy more coverage.</subject>
     <type>visualforce</type>

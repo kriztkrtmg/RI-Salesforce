@@ -36,7 +36,7 @@ pipelines:
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
                       - sfdx force:source:deploy --target-org DEVORG -p "force-app/main" -w 30
-        "{release/*,hotfix/*}":
+        qa:
             - step:
                   name: Code Quality - PMD Check
                   deployment: Validation
@@ -59,6 +59,30 @@ pipelines:
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
                       - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
+        uat:
+            - step:
+                  name: Code Quality - PMD Check
+                  deployment: Validation
+                  script:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step:
+                  name: Deploy to UAT
+                  deployment: UAT
+                  trigger: manual
+                  script:
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to QA Environment
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      # Run Unit test UAT org
+                      - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
+                      # Deploy changes in QA org
+                      - sfdx force:source:deploy --target-org UAT -p "force-app/main" -w 30
+                      
         master:
             - step:
                   name: Code Quality - PMD Check
