@@ -21,16 +21,10 @@ pipelines:
               # Run Unit test Val org
               - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output2.txt
 
-
+              - Busy=1 # Free
               # Check if the current Validation orgs is busy executing a test.
-              - |
-                if grep -iq "This test is already in the execution queue." test_output2.txt; then
-                  Busy=0
-                  echo "PR org is Busy"
-                else
-                  Busy=1
-                  echo "PR org is Free"
-                fi
+              - if grep -iq "This test is already in the execution queue." test_output2.txt; then Busy=0; fi
+              - echo "The current org is $Busy"
 
               # Deploy source if tests failed or test queue is busy
               - |
