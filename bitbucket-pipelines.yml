@@ -52,6 +52,7 @@ pipelines:
               - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
             
             after-script:
+            
                 - echo "Printing with Cat command"
                 - cat test_output2.txt
                 - if [[BITBUCKET_EXIT_CODE -eq 0]]; then exit 0; else echo "Validation Failed in Org with userName $USERNAME_VAL"; fi
