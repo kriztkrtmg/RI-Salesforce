@@ -21,6 +21,9 @@ pipelines:
               # Run Unit test Val org
               - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y | tee test_output2.txt 2>&1
               # Check if the command succeeded  
+              - echo "Printing with Cat command"
+              - cat test_output2.txt
+
               - |
                 if [ $? -eq 0 ]; then
                   echo "Command executed successfully, output written to test_output2.txt"
@@ -38,6 +41,7 @@ pipelines:
                 echo "The current org is $Busy"
             
               # Deploy source if tests failed or test queue is busy
+              #@TODO: refactor this to run only when the 
               - |
                 if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
                   sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
