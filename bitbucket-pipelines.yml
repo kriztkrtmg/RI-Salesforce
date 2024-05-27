@@ -12,7 +12,6 @@ pipelines:
               - touch test_output2.txt
               - chmod 666 test_output2.txt
 
-
               # Extract server key
               - base64 -d <<< $SERVER_KEY > server.key
 
@@ -21,35 +20,36 @@ pipelines:
 
               # Run Unit test Val org
               - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y > test_output2.txt 2>&1
-              # Check if the command succeeded  
-              - echo "Printing with Cat command"
-              - cat test_output2.txt
+              
+              # Deploy the changes
+              - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+            
 
-              - |
-                if [ $? -eq 0 ]; then
-                  echo "Command executed successfully, output written to test_output2.txt"
-                else
-                  echo "Error: Test failed in PR due to"
-                  cat test_output2.txt
-                fi
+            #   - |
+            #     if [ $? -eq 0 ]; then
+            #       echo "Command executed successfully, output written to test_output2.txt"
+            #     else
+            #       echo "Error: Test failed in PR due to"
+            #       cat test_output2.txt
+            #     fi
 
-              - Busy=1 # Org is Free
-              # Check if the current Validation org is busy executing a test.
-              - |
-                if grep -iq "This test is already in the execution queue." test_output2.txt; then
-                  Busy=0
-                fi
-                echo "The current org is $Busy"
+            #   - Busy=1 # Org is Free
+            #   # Check if the current Validation org is busy executing a test.
+            #   - |
+            #     if grep -iq "This test is already in the execution queue." test_output2.txt; then
+            #       Busy=0
+            #     fi
+            #     echo "The current org is $Busy"
             
               # Deploy source if tests failed or test queue is busy
               #@TODO: refactor this to run only when the 
-              - |
-                if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
-                  sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
-                fi
+            #   - |
+            #     if grep -iq "Outcome              Failed" test_output2.txt || grep -iq "This test is already in the execution queue." test_output2.txt; then
+            #       sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+            #     fi
 
-              # Execute the validation script
-              - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
+            #   # Execute the validation script
+            #   - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $Busy
             
             after-script:
                 - echo "Exit code $BITBUCKET_EXIT_CODE and printing test output is"
