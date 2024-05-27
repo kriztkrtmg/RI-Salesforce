@@ -70,7 +70,7 @@ authenticate_and_run_tests() {
     ls test_output2.txt 
     echo "Completed ## Using the ls to check permission..."
   
-  #@Start from here some how this is not being saved.
+    #@Start from here some how this is not being saved.
     echo "Self Printed"
     head -n 5 test_output2.txt 
 
