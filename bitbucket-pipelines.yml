@@ -58,6 +58,7 @@ pipelines:
                     ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 0
                   fi
 
+
     branches:
         develop:
             - step:
