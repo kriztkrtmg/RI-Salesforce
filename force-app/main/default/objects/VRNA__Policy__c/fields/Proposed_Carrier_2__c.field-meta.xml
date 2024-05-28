@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Proposed_Carrier_2__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Proposed Carrier fields should be Picklist typeahead which shows the list of issuing carriers. Similar to issuing carrier dropdown.</description>
+    <externalId>false</externalId>
+    <label>Proposed Carrier 2</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Account.VRNA__Record_Type_Name__c</field>
+            <operation>equals</operation>
+            <value>Carrier/Broker/Billing Company</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__Issuing_Carrier__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Policies (Proposed Carrier 2)</relationshipLabel>
+    <relationshipName>Proposed_Carrier_2</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
