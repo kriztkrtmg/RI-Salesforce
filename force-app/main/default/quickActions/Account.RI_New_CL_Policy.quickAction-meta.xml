@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <fieldOverrides>
+        <field>Customer_Service_Representative__c</field>
+        <formula>Account.Customer_Service_Rep__c</formula>
+    </fieldOverrides>
+    <fieldOverrides>
         <field>Name</field>
         <formula>&quot;Do not enter&quot;</formula>
     </fieldOverrides>
