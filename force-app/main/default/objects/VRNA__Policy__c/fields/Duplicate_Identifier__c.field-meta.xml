@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Custom_Effective_Date__c</fullName>
-    <description>This field is string replica of Effective Date and is used in policy duplicate rules.</description>
+    <fullName>Duplicate_Identifier__c</fullName>
+    <description
+	>This field is used in policy duplicate matching criteria and the value is calculated logically based on multiple field values through trigger.</description>
     <externalId>false</externalId>
-    <label>Custom Effective Date</label>
-    <length>10</length>
+    <label>Duplicate Identifier</label>
+    <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
