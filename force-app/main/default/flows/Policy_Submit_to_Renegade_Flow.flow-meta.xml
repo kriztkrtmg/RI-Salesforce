@@ -925,9 +925,7 @@
         <locationX>2250</locationX>
         <locationY>755</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
-            <isGoTo>true</isGoTo>
-            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+            <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -1431,6 +1429,32 @@
         <locationX>1760</locationX>
         <locationY>1295</locationY>
         <connector>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Is_Existing_Customer__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update Is_Existing_Customer on Account to be true</description>
+        <name>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</name>
+        <label>Update Is_Existing_Customer on Account to be true</label>
+        <locationX>2250</locationX>
+        <locationY>863</locationY>
+        <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
