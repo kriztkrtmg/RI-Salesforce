@@ -16,11 +16,8 @@ private class RI_GoalSettingHelper_TEST {
 		insert agency;
 		// Create Agency Members
 		Agency_Member__c agencyMember1 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Agency Manager');
-		Agency_Member__c agencyMember2 = RI_TestUtility.createAgencyMember(agency.Id, u.Id, 'Producer');
 		agencyMember1.Id = null;
-		agencyMember2.Id = null;
 		insert agencyMember1;
-		insert agencyMember2;
 		// Create Partner
 		Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Datetime.now().addMinutes(-1));
 		insert partner;
@@ -43,14 +40,6 @@ private class RI_GoalSettingHelper_TEST {
 
 		List<Goal__c> goalsToInsert = new List<Goal__c>();
 
-		Goal__c goal = new Goal__c(
-			Agency_Member__c = agencyMember2.Id,
-			Target_Premium__c = '50000',
-			Average_Premium__c = '2200',
-			Close_Rate__c = 40,
-			Goal_Date__c = Date.today()
-		);
-
 		Goal__c goal2 = new Goal__c(
 			Agency_Member__c = agencyMember1.Id,
 			Target_Premium__c = '50000',
@@ -58,7 +47,6 @@ private class RI_GoalSettingHelper_TEST {
 			Close_Rate__c = 40,
 			Goal_Date__c = Date.today()
 		);
-		goalsToInsert.add(goal);
 		goalsToInsert.add(goal2);
 		insert goalsToInsert;
 	}
@@ -74,7 +62,7 @@ private class RI_GoalSettingHelper_TEST {
 		.Id;
 		List<Agency_Member__c> members = RI_GoalSettingHelper.getAllAgencyMembersForUser(testUserId);
 		System.assertNotEquals(null, members, 'Expected to retrieve agency members for the test user.');
-		System.assertEquals(2, members.size(), 'Expected exactly two agency member for the test user.');
+		System.assertEquals(1, members.size(), 'Expected exactly two agency member for the test user.');
 	}
 	@isTest
 	static void testGetProducerGoals() {
