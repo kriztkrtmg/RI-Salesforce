@@ -4,8 +4,8 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>3395</locationX>
-        <locationY>3689</locationY>
+        <locationX>3132</locationX>
+        <locationY>4421</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -40,8 +40,8 @@
     <actionCalls>
         <name>Policy_Submission_Approval_Process_Platform</name>
         <label>Policy Submission Approval Process Platform</label>
-        <locationX>3131</locationX>
-        <locationY>3689</locationY>
+        <locationX>2868</locationX>
+        <locationY>4421</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -76,17 +76,14 @@
     <actionCalls>
         <name>Send_Welcome_Email_for_New_Customers</name>
         <label>Send Welcome Email for New Customers</label>
-        <locationX>2250</locationX>
-        <locationY>863</locationY>
+        <locationX>1760</locationX>
+        <locationY>1187</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>emailAddresses</name>
-        </inputParameters>
         <inputParameters>
             <name>senderType</name>
             <value>
@@ -96,7 +93,7 @@
         <inputParameters>
             <name>senderAddress</name>
             <value>
-                <elementReference>SenderEmail</elementReference>
+                <elementReference>Get_Sender_Email.Address</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -108,7 +105,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.Primary_Contact__r.Id</elementReference>
+                <elementReference>Get_Contact_from_Parent_Account.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -125,7 +122,7 @@
         <name>Assign_AM</name>
         <label>Assign AM</label>
         <locationX>1722</locationX>
-        <locationY>1187</locationY>
+        <locationY>2003</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -143,7 +140,7 @@
         <name>Assign_Compliance_record_type_id</name>
         <label>Assign Compliance record type id</label>
         <locationX>292</locationX>
-        <locationY>2351</locationY>
+        <locationY>3167</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_Id</assignToReference>
             <operator>Assign</operator>
@@ -159,7 +156,7 @@
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
         <locationX>50</locationX>
-        <locationY>1835</locationY>
+        <locationY>2651</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -175,7 +172,7 @@
         <name>Assign_compliance_task_record_type_Commercial</name>
         <label>Assign compliance task record type Commercial</label>
         <locationX>842</locationX>
-        <locationY>1835</locationY>
+        <locationY>2651</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -191,7 +188,7 @@
         <name>Assign_compliance_task_record_type_Home</name>
         <label>Assign compliance task record type Home</label>
         <locationX>578</locationX>
-        <locationY>1835</locationY>
+        <locationY>2651</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -207,7 +204,7 @@
         <name>Assign_compliance_task_record_type_Trucking</name>
         <label>Assign compliance task record type Trucking</label>
         <locationX>314</locationX>
-        <locationY>1835</locationY>
+        <locationY>2651</locationY>
         <assignmentItems>
             <assignToReference>Compliance_recordtype_developer_name</assignToReference>
             <operator>Assign</operator>
@@ -223,7 +220,7 @@
         <name>Assign_NB_Audit_Queue</name>
         <label>Assign NB Audit Queue</label>
         <locationX>1260</locationX>
-        <locationY>1187</locationY>
+        <locationY>2003</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -239,7 +236,7 @@
         <name>Check_compliance_task_developer_name</name>
         <label>Check compliance task developer name</label>
         <locationX>578</locationX>
-        <locationY>2027</locationY>
+        <locationY>2843</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -264,7 +261,7 @@
         <name>Check_if_record_type_present</name>
         <label>Check if record type present</label>
         <locationX>424</locationX>
-        <locationY>2243</locationY>
+        <locationY>3059</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -289,7 +286,7 @@
         <name>Check_policy_type</name>
         <label>Check policy type</label>
         <locationX>578</locationX>
-        <locationY>1727</locationY>
+        <locationY>2543</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
@@ -388,7 +385,7 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>3263</locationX>
+        <locationX>3000</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -556,7 +553,7 @@
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>974</locationX>
-        <locationY>1619</locationY>
+        <locationY>2435</locationY>
         <defaultConnector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
@@ -580,7 +577,7 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>3350</locationX>
+        <locationX>3086</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -606,7 +603,7 @@
         <name>Did_we_found_NB_Audit_Queue</name>
         <label>Did we find NB Audit Queue</label>
         <locationX>1491</locationX>
-        <locationY>1079</locationY>
+        <locationY>1895</locationY>
         <defaultConnector>
             <targetReference>Assign_AM</targetReference>
         </defaultConnector>
@@ -628,11 +625,50 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Do_we_have_the_prerequisites_to_send_the_email</name>
+        <label>Do we have the prerequisites to send the email?</label>
+        <locationX>1892</locationX>
+        <locationY>1079</locationY>
+        <defaultConnector>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_for_Email</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Welcome_Email_Template.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Sender_Email.Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Contact_from_Parent_Account.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
         <locationX>1260</locationX>
-        <locationY>1403</locationY>
+        <locationY>2219</locationY>
         <defaultConnector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
@@ -656,7 +692,7 @@
     <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
-        <locationX>2254</locationX>
+        <locationX>1994</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Task_Record_Type</targetReference>
@@ -682,7 +718,7 @@
         <description>Checking if the policy is owned by Unclaimed Account and is a House Policy</description>
         <name>Is_it_a_Unclaimed_House_Policy</name>
         <label>Is it a Unclaimed House Policy?</label>
-        <locationX>1994</locationX>
+        <locationX>1738</locationX>
         <locationY>647</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Email_Template</targetReference>
@@ -728,7 +764,7 @@
     <decisions>
         <name>Is_it_an_Existing_Customer</name>
         <label>Is it an Existing Customer?</label>
-        <locationX>2516</locationX>
+        <locationX>2254</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -756,7 +792,7 @@
         <name>Is_Platform_Policy</name>
         <label>Is Platform Policy?</label>
         <locationX>1738</locationX>
-        <locationY>863</locationY>
+        <locationY>1679</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <isGoTo>true</isGoTo>
@@ -790,8 +826,8 @@
         <description>This decision node checks if the branch of Policy is Platform and the house field is checked or not.</description>
         <name>Is_this_the_Platform_Policy</name>
         <label>Is this the Platform Policy?</label>
-        <locationX>3263</locationX>
-        <locationY>3581</locationY>
+        <locationX>3000</locationX>
+        <locationY>4313</locationY>
         <defaultConnector>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </defaultConnector>
@@ -832,10 +868,10 @@
         <dataType>String</dataType>
         <expression>IF (
     BEGINS(TEXT({!$Record.VRNA__Department__c}), &apos;Personal&apos;), 
-    &apos;plchanges@renegadeinsurance.com&apos;,
+    &apos;PL Mailbox&apos;,
     IF(BEGINS(TEXT({!$Record.VRNA__Department__c}), &apos;Commercial&apos;), 
-    &apos;clchanges@renegadeinsurance.com&apos;,
-    &apos;noreply@renegadeinsurance.com&apos;
+    &apos;CL Mailbox&apos;,
+    &apos;Renegade Insurance&apos;
     )
 )</expression>
     </formulas>
@@ -886,7 +922,7 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>2514</locationX>
+        <locationX>2250</locationX>
         <locationY>755</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -967,7 +1003,7 @@
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
         <locationX>578</locationX>
-        <locationY>2801</locationY>
+        <locationY>3617</locationY>
         <connector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </connector>
@@ -1033,7 +1069,7 @@
         <name>Compliance_Audit_Task_with_record_type</name>
         <label>Compliance Audit Task with record type</label>
         <locationX>292</locationX>
-        <locationY>2459</locationY>
+        <locationY>3275</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
@@ -1106,7 +1142,7 @@
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
         <locationX>1260</locationX>
-        <locationY>1295</locationY>
+        <locationY>2111</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -1178,7 +1214,7 @@
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>974</locationX>
-        <locationY>1511</locationY>
+        <locationY>2327</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Compliance_Team_Queue</targetReference>
@@ -1208,7 +1244,7 @@
         <name>Find_NB_Audit_Queue</name>
         <label>Find NB Audit Queue</label>
         <locationX>1491</locationX>
-        <locationY>971</locationY>
+        <locationY>1787</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_found_NB_Audit_Queue</targetReference>
@@ -1238,7 +1274,7 @@
         <name>Get_Compliance_Audit_Record_Type</name>
         <label>Get Compliance Audit Record Type</label>
         <locationX>424</locationX>
-        <locationY>2135</locationY>
+        <locationY>2951</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_record_type_present</targetReference>
@@ -1256,11 +1292,35 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Getting the ID for the associated Contact for the policy</description>
+        <name>Get_Contact_from_Parent_Account</name>
+        <label>Get Contact from Parent Account</label>
+        <locationX>1892</locationX>
+        <locationY>971</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_the_prerequisites_to_send_the_email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
         <locationX>1738</locationX>
-        <locationY>755</locationY>
+        <locationY>1571</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_Platform_Policy</targetReference>
@@ -1287,14 +1347,37 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Sender_Email</name>
+        <label>Get Sender Email</label>
+        <locationX>1892</locationX>
+        <locationY>863</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Contact_from_Parent_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>SenderEmail</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Get the id of the welcome email template</description>
         <name>Get_Welcome_Email_Template</name>
         <label>Get Welcome Email Template</label>
-        <locationX>2250</locationX>
+        <locationX>1892</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+            <targetReference>Get_Sender_Email</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -1314,7 +1397,7 @@
         <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>2514</locationX>
+        <locationX>2250</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1345,10 +1428,9 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>2250</locationX>
-        <locationY>971</locationY>
+        <locationX>1760</locationX>
+        <locationY>1295</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
@@ -1370,7 +1452,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>3350</locationX>
+        <locationX>3086</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -1392,7 +1474,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>3482</locationX>
+        <locationX>3218</locationX>
         <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -1410,7 +1492,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>3218</locationX>
+        <locationX>2954</locationX>
         <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -1425,7 +1507,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>3137</locationX>
+        <locationX>2874</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -1473,6 +1555,14 @@
     </variables>
     <variables>
         <name>Compliance_recordtype_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Email ID of the Account</description>
+        <name>RecipientEmail</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
