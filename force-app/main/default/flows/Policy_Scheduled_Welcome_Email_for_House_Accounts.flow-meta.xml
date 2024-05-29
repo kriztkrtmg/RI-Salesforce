@@ -3,14 +3,17 @@
     <actionCalls>
         <name>Send_Welcome_Email</name>
         <label>Send Welcome Email</label>
-        <locationX>314</locationX>
-        <locationY>876</locationY>
+        <locationX>50</locationX>
+        <locationY>900</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+        </inputParameters>
         <inputParameters>
             <name>senderType</name>
             <value>
@@ -32,7 +35,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.Primary_Contact__r.Email</elementReference>
+                <elementReference>$Record.VRNA__Account__r.VRNA__Email__c</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -48,7 +51,7 @@
     <assignments>
         <name>Set_the_Target_Date</name>
         <label>Set the Target Date</label>
-        <locationX>578</locationX>
+        <locationX>336</locationX>
         <locationY>252</locationY>
         <assignmentItems>
             <assignToReference>TargetDate</assignToReference>
@@ -62,9 +65,45 @@
         </connector>
     </assignments>
     <decisions>
+        <name>Do_we_have_the_prerequisites_to_send_the_email</name>
+        <label>Do we have the prerequisites to send the email?</label>
+        <locationX>182</locationX>
+        <locationY>792</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_for_Email</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Email_Template.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_the_Sender_Email.Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_the_Associated_Contact.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Welcome_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_the_account_owned_by_unclaimed_account</name>
         <label>Does it meet the House Policy Welcome Email criteria?</label>
-        <locationX>578</locationX>
+        <locationX>336</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -106,49 +145,9 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_this_PL_Policy</targetReference>
+                <targetReference>Get_the_Sender_Email</targetReference>
             </connector>
             <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_this_PL_Policy</name>
-        <label>What is the department of the Policy?</label>
-        <locationX>314</locationX>
-        <locationY>468</locationY>
-        <defaultConnector>
-            <targetReference>Get_Default_Mailbox</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
-        <rules>
-            <name>PL_Policy</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Department__c</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Personal</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_PL_Mailbox</targetReference>
-            </connector>
-            <label>PL Policy</label>
-        </rules>
-        <rules>
-            <name>CL_Policy</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Department__c</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Commercial</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_CL_Mailbox</targetReference>
-            </connector>
-            <label>CL Policy</label>
         </rules>
     </decisions>
     <description>Scheduled trigger to send emails for House Account emails if the policy is not claimed after 15 days from effective date.</description>
@@ -165,10 +164,10 @@
         <dataType>String</dataType>
         <expression>IF (
     BEGINS(TEXT({!$Record.VRNA__Department__c}), &apos;Personal&apos;), 
-    {!Get_PL_Mailbox.Address},
+    &apos;PL Mailbox&apos;,
     IF(BEGINS(TEXT({!$Record.VRNA__Department__c}), &apos;Commercial&apos;), 
-    {!Get_CL_Mailbox.Address}, 
-    {!Get_Default_Mailbox.Address}
+    &apos;CL Mailbox&apos;,
+    &apos;Renegade Insurance&apos;
     )
 )</expression>
     </formulas>
@@ -194,62 +193,14 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <description>Get the OrgWideEmail for CL.</description>
-        <name>Get_CL_Mailbox</name>
-        <label>Get CL Mailbox</label>
-        <locationX>314</locationX>
-        <locationY>576</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Email_Template</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DisplayName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>CL Mailbox</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>OrgWideEmailAddress</object>
-        <sortField>Id</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get the default mailbox</description>
-        <name>Get_Default_Mailbox</name>
-        <label>Get Default Mailbox</label>
-        <locationX>578</locationX>
-        <locationY>576</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Email_Template</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Address</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>donotreply@renegadeinsurance.com</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>OrgWideEmailAddress</object>
-        <sortField>Id</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <description>Get the template for the welcome email</description>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>314</locationX>
-        <locationY>768</locationY>
+        <locationX>182</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Welcome_Email</targetReference>
+            <targetReference>Get_the_Associated_Contact</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -266,11 +217,35 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>Get the OrgWideEmail for PL.</description>
-        <name>Get_PL_Mailbox</name>
-        <label>Get PL Mailbox</label>
-        <locationX>50</locationX>
-        <locationY>576</locationY>
+        <description>Getting the ID for the associated Contact for the policy</description>
+        <name>Get_the_Associated_Contact</name>
+        <label>Get Contact from Parent Account</label>
+        <locationX>182</locationX>
+        <locationY>684</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Do_we_have_the_prerequisites_to_send_the_email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Get the email from the Org Wide Settings</description>
+        <name>Get_the_Sender_Email</name>
+        <label>Get the Sender Email</label>
+        <locationX>182</locationX>
+        <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Template</targetReference>
@@ -280,7 +255,7 @@
             <field>DisplayName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>PL Mailbox</stringValue>
+                <elementReference>SenderEmail</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -292,8 +267,8 @@
     <recordUpdates>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>314</locationX>
-        <locationY>984</locationY>
+        <locationX>50</locationX>
+        <locationY>1008</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -311,7 +286,7 @@
         <object>Account</object>
     </recordUpdates>
     <start>
-        <locationX>452</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Set_the_Target_Date</targetReference>
@@ -339,7 +314,7 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Target Date to calculate 10 days less than TODAY</description>
         <name>TargetDate</name>
