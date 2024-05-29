@@ -4,6 +4,11 @@
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
     <name>Welcome Email - House Account</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>774</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>A Warm Renegade Welcome: Ready to Serve You</subject>
     <type>visualforce</type>
