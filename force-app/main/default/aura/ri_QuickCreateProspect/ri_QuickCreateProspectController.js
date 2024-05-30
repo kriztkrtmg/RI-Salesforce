@@ -1,8 +1,19 @@
 ({
     init: function (component) {
-        // Find the component whose aura:id is "flowData"
         var flow = component.find("quickQuote");
-        // In that component, start your flow. Reference the flow’s Unique Name.
         flow.startFlow("QuickCreate_Home_Flow");
     },
+    statusChange: function (cmp, event) {
+        if (event.getParam('status') === "FINISHED") {
+            var toastEvent = $A.get("e.force:showToast");
+            toastEvent.setParams({
+                "title": "Success!",
+                "variant": "success",
+                "message": "The Account has been saved successfully."
+            });
+            toastEvent.fire();
+            var utilityBar = cmp.find("ub");
+            utilityBar.minimizeUtility();
+        }
+    }
 })
