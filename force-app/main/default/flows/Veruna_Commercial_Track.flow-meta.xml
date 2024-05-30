@@ -1722,7 +1722,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <targetReference>Look_Up_Account_Record_Type</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <textTemplates>
         <name>AccountNameTemplate</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
