@@ -3,7 +3,7 @@
     <matchingRules>
         <fullName>Policy_Matching_Rule</fullName>
         <description
-		>This matching rule is designed to identify potential duplicate policies based on similar policy number, effective date and issuing carrier.</description>
+		>This matching rule is designed to identify potential duplicate policies based on similar policy number, effective date, policy type and issuing carrier.</description>
         <label>Policy Matching Rule</label>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
@@ -17,7 +17,12 @@
         </matchingRuleItems>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
-            <fieldName>Custom_Effective_Date__c</fieldName>
+            <fieldName>VRNA__Policy_Type__c</fieldName>
+            <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>Duplicate_Identifier__c</fieldName>
             <matchingMethod>Exact</matchingMethod>
         </matchingRuleItems>
         <ruleStatus>Inactive</ruleStatus>

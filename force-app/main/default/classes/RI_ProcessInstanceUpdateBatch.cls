@@ -1,33 +1,26 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public class RI_ProcessInstanceUpdateBatch implements Database.Batchable<SObject> {
-	private DateTime createdDate;
 	private String action;
 	private String comment;
-	private List<String> ignoreProcessInstanceIds;
+	private List<Id> processInstanceIds;
 
 	public RI_ProcessInstanceUpdateBatch(
-		DateTime createdDate,
 		String action,
 		String comment,
-		List<String> ignoreProcessInstanceIds
+		List<Id> processInstanceIds
 	) {
-		this.createdDate = createdDate;
 		this.action = action;
 		this.comment = comment;
-		this.ignoreProcessInstanceIds = ignoreProcessInstanceIds;
+		this.processInstanceIds = processInstanceIds;
 	}
 
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		DateTime endDate = createdDate.addDays(1);
-
 		String query =
 			'SELECT Id, ProcessInstanceId ' +
 			'FROM ProcessInstanceWorkitem ' +
-			'WHERE ProcessInstance.CreatedBy.Name LIKE \'%Renegade System%\' AND ' +
-			'ProcessInstance.Status = \'Pending\' AND ' +
-			'ProcessInstance.CreatedDate >= :createdDate AND ' +
-			'ProcessInstance.CreatedDate < :endDate AND ' +
-			'ProcessInstance.Id NOT IN :ignoreProcessInstanceIds';
+			'WHERE ProcessInstance.Status = \'Pending\' AND ' +
+			'ProcessInstanceId IN :processInstanceIds ' +
+			'LIMIT 500';
 
 		return Database.getQueryLocator(query);
 	}

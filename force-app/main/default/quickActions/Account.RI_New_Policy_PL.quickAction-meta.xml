@@ -5,6 +5,10 @@
         <literalValue>Draft</literalValue>
     </fieldOverrides>
     <fieldOverrides>
+        <field>Customer_Service_Representative__c</field>
+        <formula>Account.Customer_Service_Rep__c</formula>
+    </fieldOverrides>
+    <fieldOverrides>
         <field>Name</field>
         <formula>&quot;Do Not Enter&quot;</formula>
     </fieldOverrides>
@@ -67,7 +71,7 @@
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>VRNA__Primary_Producer__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Edit</uiBehavior>
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>

@@ -126,6 +126,9 @@
         <locationY>755</locationY>
         <inputAssignments>
             <field>Approval_Status__c</field>
+            <value>
+                <stringValue>Draft</stringValue>
+            </value>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Agency_Business_Type__c</field>
