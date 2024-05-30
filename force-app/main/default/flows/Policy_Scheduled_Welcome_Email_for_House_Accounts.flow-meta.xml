@@ -23,7 +23,7 @@
         <inputParameters>
             <name>senderAddress</name>
             <value>
-                <elementReference>SenderEmail</elementReference>
+                <elementReference>Get_the_Sender_Email.Address</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -35,7 +35,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.VRNA__Account__r.VRNA__Email__c</elementReference>
+                <elementReference>Get_the_Associated_Contact.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -51,7 +51,7 @@
     <assignments>
         <name>Set_the_Target_Date</name>
         <label>Set the Target Date</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>252</locationY>
         <assignmentItems>
             <assignToReference>TargetDate</assignToReference>
@@ -103,7 +103,7 @@
     <decisions>
         <name>Is_the_account_owned_by_unclaimed_account</name>
         <label>Does it meet the House Policy Welcome Email criteria?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -286,7 +286,7 @@
         <object>Account</object>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Set_the_Target_Date</targetReference>
