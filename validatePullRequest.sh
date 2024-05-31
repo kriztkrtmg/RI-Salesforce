@@ -45,6 +45,7 @@ authenticate_and_run_tests() {
       #Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
+      exit 0
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
