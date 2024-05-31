@@ -132,7 +132,6 @@
         </assignmentItems>
         <connector>
             <isGoTo>true</isGoTo>
-            <isGoTo>true</isGoTo>
             <targetReference>Create_Submission_Approval_Task</targetReference>
         </connector>
     </assignments>
@@ -794,7 +793,6 @@
         <locationX>1738</locationX>
         <locationY>1679</locationY>
         <defaultConnector>
-            <isGoTo>true</isGoTo>
             <isGoTo>true</isGoTo>
             <targetReference>Assign_AM</targetReference>
         </defaultConnector>
@@ -1501,7 +1499,6 @@
         <locationX>3218</locationX>
         <locationY>647</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
