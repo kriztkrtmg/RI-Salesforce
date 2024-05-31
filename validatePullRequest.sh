@@ -78,6 +78,7 @@ while true; do
       # Increment the counter
       ((counter++))
     fi
+    break
   else
     # Exit the loop if the condition is not met
     break
