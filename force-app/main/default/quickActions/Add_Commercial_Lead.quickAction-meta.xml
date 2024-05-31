@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>quick create button for the Veruna commercial track screen flow</description>
+    <height>200</height>
+    <icon>RI_Account_Icon</icon>
+    <label>Quick Create CL</label>
+    <lightningComponent>ri_QuickCommercialWrapper</lightningComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningComponent</type>
+    <width>-100</width>
+</QuickAction>

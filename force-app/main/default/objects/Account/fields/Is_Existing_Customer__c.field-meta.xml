@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Existing_Customer__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>A checkbox at the account level that is meant to be used for deciding actions to be taken for new vs existing customers.</description>
+    <externalId>false</externalId>
+    <label>Is Existing Customer</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

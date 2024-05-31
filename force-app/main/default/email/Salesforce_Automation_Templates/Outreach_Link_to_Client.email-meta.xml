@@ -5,6 +5,11 @@
     <description>This is to provide outreach link to client</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Outreach Link to Client</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>774</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>Let&apos;s find the best quote for you, {!relatedTo.Account.Name}</subject>
     <type>visualforce</type>
