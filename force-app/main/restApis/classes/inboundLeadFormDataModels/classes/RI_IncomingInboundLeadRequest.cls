@@ -162,6 +162,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
         account.Has_Inbound_Lead_Submitted__c = true;
         
+        if(String.isNotBlank(outreachRequestId)) {
+        	account.Outreach__c = outreachRequestId;
+        }
+        
         update account; 
         
         if(String.isNotBlank(outreachRequestId)) {
@@ -269,7 +273,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 }
             }
             if(accountId != null){
-                return RI_AccountHelper.getAccountByAccountId(accountId);
+                account = RI_AccountHelper.getAccountByAccountId(accountId);
+                account.Has_Inbound_Lead_Submitted__c = false;
+                update account;
+                return account;
             }
         }
         Logger.error(errors.toString());
