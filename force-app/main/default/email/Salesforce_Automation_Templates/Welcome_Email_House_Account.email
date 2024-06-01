@@ -206,7 +206,7 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">For inquiries or assistance,<apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Personal'}"> please contact our support team at <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com </a>, visit our <a href="https://renegadeinsurance.com/support/personal-lines/">Support Form</a>, or</apex:outputpanel><apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Commercial'}"> please contact our support team at <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com </a>, visit our <a href="https://renegadeinsurance.com/support/commercial-lines/">Support Form</a>, or</apex:outputpanel> call (770) 723-3933.
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">For inquiries or assistance,<apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Personal'}"> please contact our support team at <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>, visit our <a href="https://renegadeinsurance.com/support/personal-lines/">Support Form</a>, or</apex:outputpanel><apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Commercial'}"> please contact our support team at <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com</a>, visit our <a href="https://renegadeinsurance.com/support/commercial-lines/">Support Form</a>, or</apex:outputpanel> call (770) 723-3933.
                         </div>
                         
                       </td>
@@ -264,7 +264,7 @@
                   <tbody>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance, LLC</div>
+                        <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC</div>
                       </td>
                     </tr>
                   </tbody>
