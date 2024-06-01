@@ -197,10 +197,6 @@
                 <field>VRNA__Annualized_Premium__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Annualized_Commission__c</field>
-            </layoutItems>
-            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
