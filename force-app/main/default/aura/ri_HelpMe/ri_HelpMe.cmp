@@ -1,0 +1,18 @@
+<aura:component implements="force:appHostable, flexipage:availableForAllPageTypes, force:hasRecordId" access="global">
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="objectApiName" type="String" default="HelpMe__c" />
+    <div class="slds-p-around_medium">
+        <lightning:recordEditForm objectApiName="{!v.objectApiName}" onsubmit="{!c.handleSubmit}"
+            onsuccess="{!c.handleSuccess}" onerror="{!c.handleError}">
+            <lightning:messages />
+            <lightning:inputField fieldName="Area__c" required="true" />
+            <lightning:inputField fieldName="Priority__c" required="true" />
+            <lightning:inputField fieldName="Subject__c" required="true" />
+            <lightning:inputField fieldName="Ticket_Details__c" required="true" />
+            <div class="slds-float_right slds-m-top_medium">
+                <lightning:button type="submit" label="Save" class="slds-button slds-button_brand" />
+            </div>
+        </lightning:recordEditForm>
+    </div>
+    <lightning:utilityBarAPI aura:id="ub" />
+</aura:component>
