@@ -4,16 +4,33 @@
 
     handleSuccess: function (component, event, helper) {
 
+        var recordId = event.getParams().response.id;
         var recordName = event.getParams().response.fields.Name.value;
-        var toastMessage = "Your request has been saved successfully with the ticket " + recordName;
+        var toastMessage = "Your request has been saved successfully with the ticket ";
 
         var toastEvent = $A.get("e.force:showToast");
         toastEvent.setParams({
             "title": "Success!",
             "variant": "success",
-            "mode": "sticky",
+            'duration': '8000',
             "message": toastMessage,
-            "type": "success"
+            "type": "success",
+            "messageTemplate": "{0} {1}",
+            "messageTemplateData": [
+                toastMessage,
+                {
+                    "url": "",
+                    "label": recordName,
+                    "executionComponent" : {
+                        "descriptor": "markup://force:navigateToSObject",
+                        "attributes": { recordId: recordId, slideDevName: "detail" },
+                        "isEvent": true,
+                        "isClientSideCreatable": true,
+                        "componentName": 'navigateToSObject'
+
+                    }
+                }
+            ]
         });
         toastEvent.fire();
 
