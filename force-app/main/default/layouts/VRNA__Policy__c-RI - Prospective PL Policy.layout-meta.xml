@@ -65,7 +65,7 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Sub_Producer__c</field>
             </layoutItems>
-                        <layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
@@ -76,7 +76,7 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
             </layoutItems>
-                        <layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
         </layoutColumns>
@@ -89,10 +89,10 @@
                 <behavior>Edit</behavior>
                 <field>Lost_Reason__c</field>
             </layoutItems>
-                        <layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
-                        <layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Effective_Date__c</field>
             </layoutItems>
@@ -103,7 +103,7 @@
             <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
-                        <layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Target_Premium__c</field>
             </layoutItems>
@@ -111,14 +111,14 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Target_Commission__c</field>
             </layoutItems>
-<layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Incumbent_Carrier__c</field>
             </layoutItems>
-<layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
