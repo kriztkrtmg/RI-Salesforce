@@ -32,6 +32,7 @@ pipelines:
                   after-script:
                   #@TODO: add other orgs too.
                     - |
+                      echo "Build pipeline uuid $BITBUCKET_PIPELINE_UUID"
                       echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
                       cat test_output1.txt
                       
