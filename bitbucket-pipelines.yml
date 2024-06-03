@@ -16,14 +16,33 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                        # JWT Authentication to Val org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                        # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y
-                        # Validate changes in Val org
-                      - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+                    # Ensure the script is executable
+                    - chmod +x validatePullRequest.sh
+                    # Creating text file to preserve the test output
+                    - touch test_output1.txt
+                    - chmod 666 test_output1.txt
+                    # Extract server key
+                    - base64 -d <<< $SERVER_KEY > server.key
+                    # JWT Authentication to Val org
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    # Run Unit test Val org
+                    - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y > test_output1.txt 2>&1
+                    # Validate changes in Val org
+                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30                 
+                  after-script:
+                  #@TODO: add other orgs too.
+                    - |
+                      echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
+                      cat test_output1.txt
+                      
+                    - |
+                      if [[ $BITBUCKET_EXIT_CODE -eq 1 ]]; then
+                        if grep -iq "This test is already in the execution queue." test_output1.txt; then
+                          echo "Validation Failed in Org with userName $USERNAME_VAL"
+                          ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 "0"
+                        fi
+                      fi
+                      #--------------------------------------------------------------------------------------------------------------------
     branches:
         develop:
             - step:
@@ -55,6 +74,7 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to QA Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Disable 
                       # Run Unit test QA org
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
