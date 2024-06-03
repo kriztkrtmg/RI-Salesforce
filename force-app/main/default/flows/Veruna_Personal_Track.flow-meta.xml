@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <apiVersion>58.0</apiVersion>
+    <assignments>
+        <name>Update_Account_Manager_Variable</name>
+        <label>Update Account Manager Variable</label>
+        <locationX>257</locationX>
+        <locationY>1177</locationY>
+        <assignmentItems>
+            <assignToReference>varAcctMgrID</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Employee_Record.VRNA__Account_Manager__r.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
+        </connector>
+    </assignments>
     <choices>
         <name>No</name>
         <choiceText>No</choiceText>
@@ -140,9 +156,68 @@
         </value>
     </choices>
     <decisions>
+        <description>Check if account manager is empty.</description>
+        <name>Account_Manager_is_empty</name>
+        <label>Account Manager is empty?</label>
+        <locationX>492</locationX>
+        <locationY>835</locationY>
+        <defaultConnector>
+            <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Update_account_manager</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>varAcctMgrID</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varAcctMgrID</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Employee_Record</targetReference>
+            </connector>
+            <label>Update account manager</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Find the empoyee record for logged in user.</description>
+        <name>Employee_record_found</name>
+        <label>Employee record found?</label>
+        <locationX>247</locationX>
+        <locationY>973</locationY>
+        <defaultConnector>
+            <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Employee_Record_Found_0</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Employee_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Account_Manager_Variable</targetReference>
+            </connector>
+            <label>Employee Record Found</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_User_Account_Manager</name>
         <label>Is User Account Manager</label>
-        <locationX>800</locationX>
+        <locationX>1018</locationX>
         <locationY>938</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create</targetReference>
@@ -165,34 +240,9 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_User_Account_Manager_0</name>
-        <label>Is User Account Manager</label>
-        <locationX>272</locationX>
-        <locationY>938</locationY>
-        <defaultConnector>
-            <targetReference>QF_Policy_Create_Producer</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>User is Not Account Manager</defaultConnectorLabel>
-        <rules>
-            <name>UserIsAccountManager_0</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>formUserIsAM</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
-            </connector>
-            <label>UserIsAccountManager</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>QF_AnotherLOB</name>
         <label>AnotherLOB</label>
-        <locationX>338</locationX>
+        <locationX>556</locationX>
         <locationY>2054</locationY>
         <defaultConnector>
             <targetReference>QF_House_Account_Producer</targetReference>
@@ -217,7 +267,7 @@
     <decisions>
         <name>QF_House_Account_Check</name>
         <label>House Account</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>830</locationY>
         <defaultConnector>
             <targetReference>Is_User_Account_Manager</targetReference>
@@ -234,7 +284,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_User_Account_Manager_0</targetReference>
+                <targetReference>Account_Manager_is_empty</targetReference>
             </connector>
             <label>UserIsProducer</label>
         </rules>
@@ -242,7 +292,7 @@
     <decisions>
         <name>QF_House_Account_Check_LOB</name>
         <label>House Account LOB</label>
-        <locationX>338</locationX>
+        <locationX>556</locationX>
         <locationY>1754</locationY>
         <defaultConnector>
             <targetReference>QF_CreateLOB_Producer</targetReference>
@@ -267,7 +317,7 @@
     <decisions>
         <name>QF_House_Account_Producer</name>
         <label>ProducerForAccount</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>2396</locationY>
         <defaultConnector>
             <targetReference>QF_Final_Screen</targetReference>
@@ -292,7 +342,7 @@
     <decisions>
         <name>QF_Need_LOB</name>
         <label>Need LOB</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>1430</locationY>
         <defaultConnector>
             <targetReference>QF_Update_Premium</targetReference>
@@ -410,7 +460,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_Create_Account</name>
         <label>Create Account</label>
-        <locationX>535</locationX>
+        <locationX>753</locationX>
         <locationY>506</locationY>
         <assignRecordIdToReference>varAccountID</assignRecordIdToReference>
         <connector>
@@ -453,6 +503,12 @@ Effective date is made optional</description>
             <field>Branch__c</field>
             <value>
                 <elementReference>$User.VRNA__Branch__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <stringValue>QuickCreate</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -538,7 +594,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_Create_Contact</name>
         <label>Create Contact</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>722</locationY>
         <connector>
             <targetReference>QF_House_Account_Check</targetReference>
@@ -593,7 +649,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_CreateLOB_House</name>
         <label>CreateLOB HOUSE</label>
-        <locationX>206</locationX>
+        <locationX>424</locationX>
         <locationY>1862</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
@@ -666,7 +722,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_CreateLOB_Producer</name>
         <label>CreateLOB PRODUCER</label>
-        <locationX>470</locationX>
+        <locationX>688</locationX>
         <locationY>1862</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
@@ -739,7 +795,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
-        <locationX>932</locationX>
+        <locationX>1150</locationX>
         <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
@@ -811,84 +867,10 @@ Effective date is made optional</description>
         <object>VRNA__Policy__c</object>
     </recordCreates>
     <recordCreates>
-        <name>QF_Policy_Create_Producer</name>
-        <label>Policy Create PRODUCER</label>
-        <locationX>404</locationX>
-        <locationY>1046</locationY>
-        <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
-        <connector>
-            <targetReference>QF_Check_For_Package</targetReference>
-        </connector>
-        <faultConnector>
-            <targetReference>Error_Screen</targetReference>
-        </faultConnector>
-        <inputAssignments>
-            <field>RecordTypeId</field>
-            <value>
-                <elementReference>varProsPLRecordTypeID</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Account__c</field>
-            <value>
-                <elementReference>varAccountID</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Agency__c</field>
-            <value>
-                <elementReference>$User.VRNA__Agency__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Branch__c</field>
-            <value>
-                <elementReference>$User.VRNA__Branch__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Department__c</field>
-            <value>
-                <stringValue>Personal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Effective_Date__c</field>
-            <value>
-                <elementReference>QF_Effective_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Policy_Issuing_State_picklist__c</field>
-            <value>
-                <elementReference>accountRecord.ShippingStateCode</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Policy_Type__c</field>
-            <value>
-                <elementReference>QF_Policy_Type</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Primary_Producer__c</field>
-            <value>
-                <elementReference>GetUser</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Pre-Qualification</stringValue>
-            </value>
-        </inputAssignments>
-        <object>VRNA__Policy__c</object>
-    </recordCreates>
-    <recordCreates>
         <name>QF_Policy_Create_Producer_with_AM</name>
         <label>Policy Create PRODUCER with AM</label>
-        <locationX>140</locationX>
-        <locationY>1046</locationY>
+        <locationX>503</locationX>
+        <locationY>1040</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -905,7 +887,7 @@ Effective date is made optional</description>
         <inputAssignments>
             <field>VRNA__Account_Manager__c</field>
             <value>
-                <elementReference>GetUser</elementReference>
+                <elementReference>varAcctMgrID</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -967,7 +949,7 @@ Effective date is made optional</description>
     <recordCreates>
         <name>QF_Policy_Create_with_AM</name>
         <label>Policy Create HOUSE with AM</label>
-        <locationX>668</locationX>
+        <locationX>886</locationX>
         <locationY>1046</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
@@ -1045,9 +1027,43 @@ Effective date is made optional</description>
         <object>VRNA__Policy__c</object>
     </recordCreates>
     <recordLookups>
+        <description>Get the employee record for logged in user</description>
+        <name>Get_Employee_Record</name>
+        <label>Get Employee Record</label>
+        <locationX>243</locationX>
+        <locationY>829</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Employee_record_found</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Error_Screen</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Producers_User_Record__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$User.X18_Digit_ID__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Account_Manager__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Look_Up_Account_Record_Type</name>
         <label>Look Up Account Record Type</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>182</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1085,7 +1101,7 @@ Effective date is made optional</description>
         <description>This will pull the Contact record type so that we can set it to an Individual.</description>
         <name>Look_Up_Contact_Record_Type</name>
         <label>Look Up Contact Record Type</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>614</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1125,7 +1141,7 @@ Effective date is made optional</description>
     <recordLookups>
         <name>Look_Up_Prospective_PL_Record_Type</name>
         <label>Look Up Prospective PL Record Type</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>290</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1162,7 +1178,7 @@ Effective date is made optional</description>
     <recordLookups>
         <name>QF_Check_For_Package</name>
         <label>Check For Package</label>
-        <locationX>517</locationX>
+        <locationX>735</locationX>
         <locationY>1338</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1195,7 +1211,7 @@ Effective date is made optional</description>
     <recordLookups>
         <name>QF_Look_Up_PL_LOB_Record_Type</name>
         <label>Look Up PL LOB Record Type</label>
-        <locationX>338</locationX>
+        <locationX>556</locationX>
         <locationY>1538</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1235,7 +1251,7 @@ Effective date is made optional</description>
     <recordUpdates>
         <name>Add_Producer_to_Account</name>
         <label>Add Producer to Account</label>
-        <locationX>404</locationX>
+        <locationX>622</locationX>
         <locationY>2504</locationY>
         <connector>
             <targetReference>QF_Final_Screen</targetReference>
@@ -1262,7 +1278,7 @@ Effective date is made optional</description>
     <recordUpdates>
         <name>QF_Update_Premium</name>
         <label>Update Premium</label>
-        <locationX>734</locationX>
+        <locationX>952</locationX>
         <locationY>1538</locationY>
         <connector>
             <targetReference>QF_House_Account_Producer</targetReference>
@@ -1295,7 +1311,7 @@ Effective date is made optional</description>
     <screens>
         <name>Add_LOB</name>
         <label>Add LOB</label>
-        <locationX>338</locationX>
+        <locationX>556</locationX>
         <locationY>1646</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
@@ -1359,7 +1375,7 @@ Effective date is made optional</description>
         <description>Displays Error occured in the Flow</description>
         <name>Error_Screen</name>
         <label>Error Screen</label>
-        <locationX>2001</locationX>
+        <locationX>2219</locationX>
         <locationY>1666</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
@@ -1375,7 +1391,7 @@ Effective date is made optional</description>
     <screens>
         <name>QF_Final_Screen</name>
         <label>Final Screen</label>
-        <locationX>535</locationX>
+        <locationX>753</locationX>
         <locationY>2697</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
@@ -1391,7 +1407,7 @@ Effective date is made optional</description>
     <screens>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
-        <locationX>536</locationX>
+        <locationX>754</locationX>
         <locationY>398</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
@@ -1548,7 +1564,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <showHeader>true</showHeader>
     </screens>
     <start>
-        <locationX>410</locationX>
+        <locationX>628</locationX>
         <locationY>48</locationY>
         <connector>
             <targetReference>Look_Up_Account_Record_Type</targetReference>
