@@ -9,12 +9,9 @@ USERNAME_VAL3=""
 FIRST_ORG_BUSY=""
 #end region Default values
 
-
-
 #constants
 FORCE_APP_PATH="force-app/main"
 #contants
-
 
 # Function to decode the server key and authenticate
 authenticate_and_run_tests() {
@@ -29,14 +26,11 @@ authenticate_and_run_tests() {
      consumerkey=$CONSUMERKEY_VAL3
      username=$USERNAME_VAL3
    fi
-
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter".txt"
     touch "$test_output"
     chmod 666 "$test_output"
-
     echo "preserving the test output from $targetAliasOrg into -> $test_output"
-
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
@@ -45,38 +39,18 @@ authenticate_and_run_tests() {
     echo "Start Testing in $targetAliasOrg"
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
-
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
       echo "Test executed successfully"
       #Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
+      exit 0
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
-
-    # echo "Using the ls to check permission"
-    # ls -ld /opt/atlassian/pipelines/agent/build/
-    # ls "$test_output" 
-    # echo "Completed ## Using the ls to check permission..."
-    # # Check the current user
-    # current_user=$(whoami)
-    # echo "You are running this script as: $current_user"
-  
-    # echo "Self Printed"
-    # head -n 5 "$test_output" 
-
-    # if [ -f test_output2.txt ]; then
-    #   echo "Output successfully saved to test_output2.txt"
-    #   echo "Contents of test_output2.txt"
-    #   cat test_output2.txt
-    # else
-    #   echo "Failed to create test_output2.txt"
-    # fi        
 }
-
 if [ $# -lt 5 ]; then
   echo "Insufficient arguments provided. Please pass at least 6 arguments."
 else
@@ -88,30 +62,26 @@ else
   FIRST_ORG_BUSY=$6
 fi
 
-
 # Initialize the counter variable
-counter=3
+counter=2
 
 # Infinite loop to simulate do-while loop behavior
 while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
-
-  #grep -i  "This test is already in" test_output$((counter - 1)).txt
-
-
-  # Check if the output file contains the specific string and counter is within limit
-  if [[ $FIRST_ORG_BUSY -eq 0 || ($counter -le 3 && $(grep -iq "This test is already in the execution queue." "test_output$((counter-1))".txt)) ]]; then
-    #reset the first org busy
-    FIRST_ORG_BUSY=1
-    # Call the function to authenticate and run tests with the current counter
-    authenticate_and_run_tests "$counter"
-
-    # Increment the counter
-    ((counter++))
+  # Check if the output file contains the specific string and counter is within the limit
+  if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
+    if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
+      # Reset the first org busy
+      FIRST_ORG_BUSY=1
+      # Call the function to authenticate and run tests with the current counter
+      authenticate_and_run_tests "$counter"
+      # Increment the counter
+      ((counter++))
+    fi
+    break
   else
-    echo "No Free Org to Validate"
-    # Exit the loop if the condition is not met 
+    # Exit the loop if the condition is not met
     break
   fi
 done

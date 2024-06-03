@@ -2,36 +2,63 @@
 public class RI_Policy_UpdateCancellationDate_TEST {
 	@isTest
 	static void testBatch() {
-		User csrUser = RI_TestUtility.createAdminUser();
-		System.runAs(csrUser) {
-			// Create some certificates with the required conditions
-			Account testAccount = RI_TestUtility.createAccount('testAccount');
+		Date endorsementEffectiveDate;
+		User adminUser = RI_TestUtility.createAdminUser();
+		adminUser.VRNA__Account_Manager__c = true;
+		adminUser.VRNA__Producer__c = true;
+		update adminUser;
+		
+		System.runAs(adminUser) {
+			// Test Data Preparation
+			Account testAccount = RI_TestUtility.createAccount('Test Account');
+			testAccount.Agency__c = null;
+			testAccount.Branch__c = null;
 			insert testAccount;
 
-			VRNA__Policy__c testPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
-			testPolicy.VRNA__Status__c = 'Cancelled';
-			testPolicy.VRNA__Agency__c = null;
-			testPolicy.VRNA__Branch__c = null;
+			VRNA__Policy__c testPolicy = RI_TestUtility.createPolicyWithRecordType(
+				testAccount.Id,
+				RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL),
+				Date.today(),
+				Date.today().addDays(90)
+			);
+			testPolicy.VRNA__Account_Manager__c = adminUser.Id;
+			testPolicy.VRNA__Primary_Producer__c = adminUser.Id;
+			testPolicy.VRNA__Status__c = 'Pending Cancellation';
+            testPolicy.Approval_Status__c = 'Submitted';
+            testPolicy.Signed_Application_provided__c = 'Yes';
 			insert testPolicy;
 
-			Test.startTest();
-			// Execute the batch
-			RI_Policy_UpdateCancellationDate batchInstance = new RI_Policy_UpdateCancellationDate(
-				new List<Id>{ testPolicy.Id }
+			endorsementEffectiveDate = Date.today().addDays(3);
+
+			VRNA__Change_Request_Endorsement__c testPolicyChange = new VRNA__Change_Request_Endorsement__c(
+				VRNA__Policy__c = testPolicy.Id,
+				VRNA__Type__c = 'Cancellation',
+				VRNA__Endorsement_Effective_Date__c = endorsementEffectiveDate,
+				VRNA__Status__c = 'Finished',
+				VRNA__Description__c = 'Test PCH',
+				VRNA__Is_Pushed__c = true
 			);
+			insert testPolicyChange;
+
+			testPolicy.VRNA__Cancellation_Date__c = null;
+			update testPolicy;
+
+			// Test Execution
+			Test.startTest();
+			RI_Policy_UpdateCancellationDate batchInstance = new RI_Policy_UpdateCancellationDate();
 			Database.executeBatch(batchInstance);
 			Test.stopTest();
 
-			// Verify that the cancellation date was updated correctly
+			// Assertion for case 1
 			VRNA__Policy__c updatedPolicy = [
-				SELECT Id, VRNA__Cancellation_Date__c, VRNA__Expiration_Date__c
+				SELECT Id, VRNA__Cancellation_Date__c
 				FROM VRNA__Policy__c
 				WHERE Id = :testPolicy.Id
 			];
 			System.assertEquals(
 				updatedPolicy.VRNA__Cancellation_Date__c,
-				updatedPolicy.VRNA__Expiration_Date__c,
-				'Success Updating Cancellation Date'
+				endorsementEffectiveDate,
+				'Cancellation Should Be Endorsement Effective Date Of The Recent PCH Created In Past 24 Hours.'
 			);
 		}
 	}

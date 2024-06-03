@@ -4,7 +4,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 	}
 
 	static Type[] vTable = new List<Type>{
-		DoNothing.class, // Before Insert
+		BeforeInsert.class, // Before Insert
 		AfterInsert.class, // After Insert
 		DoNothing.class, // Before Update
 		DoNothing.class, // After Update
@@ -27,6 +27,14 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 	public with sharing class DoNothing implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			// Placeholder class that does nothing
+		}
+	}
+
+	public with sharing class BeforeInsert implements HandleTrigger {
+		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
+			for (Agency_Member__c agencyMember : current) {
+				agencyMember.UserAgencyHash__c = (String) agencyMember.User__c + (String) agencyMember.Agency__c;
+			}
 		}
 	}
 
