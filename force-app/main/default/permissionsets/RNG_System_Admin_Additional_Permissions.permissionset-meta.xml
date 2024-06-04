@@ -35,6 +35,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>HelpMe__c.URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Account_18_Digit_SF_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>

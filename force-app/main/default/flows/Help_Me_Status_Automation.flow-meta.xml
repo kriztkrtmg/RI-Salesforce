@@ -1,6 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Send_Acknowledgement_Email</name>
+        <label>Send Acknowledgement Email</label>
+        <locationX>347</locationX>
+        <locationY>3095</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_No_Reply_Sender_Email.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>Get_Related_Employee_Record.VRNA__Email__c</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateId</name>
+            <value>
+                <elementReference>Get_Acknowledgement_Email_Template.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <name>Send_Closed_Email</name>
         <label>Send Closed Email</label>
         <locationX>666</locationX>
@@ -254,6 +295,42 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Email_prerequisites_met</name>
+        <label>Email prerequisites met?</label>
+        <locationX>479</locationX>
+        <locationY>2987</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Ack_Email_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Employee_Record.VRNA__Email__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Acknowledgement_Email_Template.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_No_Reply_Sender_Email.Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Acknowledgement_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>This will check to see if the Employee record is populated, so that we can tie this request to the record.</description>
         <name>Is_the_Employee_Record_Populated</name>
         <label>Is the Employee Record Populated?</label>
@@ -382,6 +459,53 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Get the record for the acknowledgement email template.</description>
+        <name>Get_Acknowledgement_Email_Template</name>
+        <label>Get Acknowledgement Email Template</label>
+        <locationX>479</locationX>
+        <locationY>2771</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_No_Reply_Sender_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Alert_Agent_on_Help_Ticket_creation</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_No_Reply_Sender_Email</name>
+        <label>Get No-Reply Sender Email</label>
+        <locationX>479</locationX>
+        <locationY>2879</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Email_prerequisites_met</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renegade Insurance</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <description>Gets the list of queue members so that we can send an email notification</description>
         <name>Get_Queue_Member_s</name>
@@ -518,8 +642,11 @@
     <recordUpdates>
         <name>Update_Related_Employee_Record</name>
         <label>Update Related Employee Record</label>
-        <locationX>501</locationX>
+        <locationX>479</locationX>
         <locationY>2663</locationY>
+        <connector>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
+        </connector>
         <inputAssignments>
             <field>Employee_Record__c</field>
             <value>
