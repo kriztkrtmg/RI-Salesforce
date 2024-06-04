@@ -51,7 +51,7 @@ authenticate_and_run_tests() {
       #Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
-      if grep -iq "Successfully validated the deployment." deploy_output$(counter).txt; then
+      if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
         EXIT_CODE = 0
       else
         EXIT_CODE = 1
@@ -86,7 +86,7 @@ while true; do
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
       # Reset the first org busy 
       # @TODO: later remove this
-      
+
       FIRST_ORG_BUSY=1
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
