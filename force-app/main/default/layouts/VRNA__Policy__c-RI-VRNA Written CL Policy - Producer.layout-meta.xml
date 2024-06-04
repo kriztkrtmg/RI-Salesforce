@@ -312,10 +312,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>RecordTypeId</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
                 <field>VRNA__Package_Type__c</field>
             </layoutItems>
             <layoutItems>
