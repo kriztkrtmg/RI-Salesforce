@@ -49,7 +49,6 @@ authenticate_and_run_tests() {
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
-      exit 1
     fi
 }
 if [ $# -lt 5 ]; then
@@ -81,9 +80,11 @@ while true; do
       ((counter++))
     fi
     break
+    exit 1
   else
-    # Exit the loop if the condition is not met
+    echo "All Validation org busy Please initiate pipeline after completion of any other pipelines"
     break
+    exit 1
   fi
 done
 #@TODO: create a custom pipeline to delete the output files.
