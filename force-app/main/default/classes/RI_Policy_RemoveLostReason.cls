@@ -2,7 +2,7 @@ public class RI_Policy_RemoveLostReason implements Database.Batchable<sObject>, 
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
 		String query =
 			'SELECT Id, Lost_Reason__c, ' +
-			'(SELECT VRNA__Type__c FROM VRNA__Change_Requests_Endorsements__r WHERE CreatedDate > YESTERDAY ORDER BY CreatedDate DESC LIMIT 1) ' +
+			'(SELECT VRNA__Type__c FROM VRNA__Change_Requests_Endorsements__r WHERE CreatedDate >= YESTERDAY ORDER BY CreatedDate DESC LIMIT 1) ' +
 			'FROM VRNA__Policy__c ' +
 			'WHERE Lost_Reason__c != null ' +
 			'AND VRNA__Status__c NOT IN (\'Not Written (Not Sold)\', \'Pending Cancellation\', \'Cancelled\', \'Flat Cancelled\')';
