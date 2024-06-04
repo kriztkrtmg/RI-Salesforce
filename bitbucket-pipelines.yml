@@ -38,7 +38,7 @@ pipelines:
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 "0"
                       fi
                     # Validate changes in Val org
-                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30                 
+                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
                   # after-script:
                   # #@TODO: add other orgs too.
                   #   - |
