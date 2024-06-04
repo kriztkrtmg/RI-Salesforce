@@ -78,9 +78,10 @@ while true; do
       authenticate_and_run_tests "$counter"
       # Increment the counter
       ((counter++))
+    else
+      break
+      exit 1
     fi
-    break
-    exit 1
   else
     echo "All Validation org busy Please initiate pipeline after completion of any other pipelines"
     break
