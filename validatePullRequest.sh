@@ -48,7 +48,8 @@ authenticate_and_run_tests() {
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
       echo "Test executed successfully"
-      #Deploy only when successful
+      
+      #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
       if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
@@ -58,6 +59,7 @@ authenticate_and_run_tests() {
       fi
       cat $deploy_output
       exit $EXIT_CODE
+      #end region Deploy only when successful
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
