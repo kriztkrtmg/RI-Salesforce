@@ -82,7 +82,7 @@ counter=2
 # Script starts here
 while true; do
   echo "______________________________________________________________________________________________"
-  echo "counter value before increment $counter"
+  echo "counter -> $counter"
   # Check if the output file contains the specific string and counter is within the limit
   if [[ $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
