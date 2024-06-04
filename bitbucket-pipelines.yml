@@ -23,6 +23,7 @@ pipelines:
                       if grep -iq "This test is already in the execution queue." test_output1.txt; then
                         echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
                         cat test_output1.txt
+                        #@TODO: pass other val org here. 
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3
                       fi
                     - cat test_output1.txt
