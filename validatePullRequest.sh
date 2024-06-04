@@ -52,10 +52,9 @@ authenticate_and_run_tests() {
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
+      local EXIT_CODE = 1
       if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
         EXIT_CODE = 0
-      else
-        EXIT_CODE = 1
       fi
       cat $deploy_output
       exit $EXIT_CODE
