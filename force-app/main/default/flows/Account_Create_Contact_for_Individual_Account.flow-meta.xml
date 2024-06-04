@@ -2,12 +2,27 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <description>Check if the Creation Source is ILF</description>
+        <description>Check Account Creation Source</description>
         <name>Check_Creation_Source</name>
         <label>Check Creation Source</label>
-        <locationX>578</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnector>
+            <targetReference>Is_Individual_Suspect_Prospect_Account</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>If any other Creation Source</defaultConnectorLabel>
+        <rules>
+            <name>If_Quick_Create</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Creation_Source__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>QuickCreate</stringValue>
+                </rightValue>
+            </conditions>
+            <label>If Quick Create</label>
+        </rules>
         <rules>
             <name>If_ILF_Creation_Source</name>
             <conditionLogic>and</conditionLogic>
@@ -19,7 +34,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Account_Record_Type</targetReference>
+                <targetReference>Check_Record_Type</targetReference>
             </connector>
             <label>If ILF Creation Source</label>
         </rules>
@@ -28,16 +43,16 @@
         <name>Check_Record_Type</name>
         <label>Check Record Type</label>
         <locationX>314</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <defaultConnectorLabel>Else</defaultConnectorLabel>
         <rules>
             <name>If_Individual_Account</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Account_Record_Type.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
                 <rightValue>
-                    <stringValue>Individual_Account_Suspect_Prospect</stringValue>
+                    <stringValue>Individual</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -49,16 +64,39 @@
             <name>If_Commercial_Account</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Account_Record_Type.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
                 <rightValue>
-                    <stringValue>Business_Account_Suspect_Prospect</stringValue>
+                    <stringValue>Business</stringValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_Business_Contact_Record_Type</targetReference>
             </connector>
             <label>If Commercial Account</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Individual_Suspect_Prospect_Account</name>
+        <label>Is Individual Account?</label>
+        <locationX>974</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Individual</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Get_Individual_Contact_Record_Type</targetReference>
+            </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -72,7 +110,7 @@
 )</expression>
     </formulas>
     <interviewLabel>Account - Create Contact for Individual Account {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Create Contact for Account created from ILF</label>
+    <label>Account - Create Contact record for Account</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -95,8 +133,8 @@
     <recordCreates>
         <name>Create_Contact_Record</name>
         <label>Create Contact Record</label>
-        <locationX>314</locationX>
-        <locationY>839</locationY>
+        <locationX>50</locationX>
+        <locationY>647</locationY>
         <inputAssignments>
             <field>AccountId</field>
             <value>
@@ -134,6 +172,42 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>MailingCity</field>
+            <value>
+                <elementReference>$Record.BillingCity</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingCountry</field>
+            <value>
+                <elementReference>$Record.BillingCountry</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingPostalCode</field>
+            <value>
+                <elementReference>$Record.BillingPostalCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingState</field>
+            <value>
+                <elementReference>$Record.BillingState</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingStateCode</field>
+            <value>
+                <elementReference>$Record.BillingStateCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MailingStreet</field>
+            <value>
+                <elementReference>$Record.BillingStreet</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>MobilePhone</field>
             <value>
                 <elementReference>$Record.Phone</elementReference>
@@ -155,33 +229,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <name>Get_Account_Record_Type</name>
-        <label>Get Account Record Type</label>
-        <locationX>314</locationX>
-        <locationY>431</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Check_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.RecordTypeId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_Business_Contact_Record_Type</name>
         <label>Get Business Contact Record Type</label>
         <locationX>314</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Create_Contact_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
@@ -189,7 +243,14 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Individual</stringValue>
+                <stringValue>Business</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Contact</stringValue>
             </value>
         </filters>
         <object>RecordType</object>
@@ -202,7 +263,7 @@
         <name>Get_Individual_Contact_Record_Type</name>
         <label>Get Individual Contact Record Type</label>
         <locationX>50</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_Contact_Record</targetReference>
@@ -215,6 +276,13 @@
                 <stringValue>Individual</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Contact</stringValue>
+            </value>
+        </filters>
         <object>RecordType</object>
         <outputAssignments>
             <assignToReference>ContactRecordType</assignToReference>
@@ -222,7 +290,7 @@
         </outputAssignments>
     </recordLookups>
     <start>
-        <locationX>452</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Check_Creation_Source</targetReference>
