@@ -6,7 +6,6 @@ CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
-FIRST_ORG_BUSY=""
 #end region Default values
 
 #constants
@@ -56,6 +55,7 @@ authenticate_and_run_tests() {
       EXIT_CODE=1
       if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
         # success exit code
+        echo "Deployment failed due to below reason:"
         EXIT_CODE=0
       fi
       cat $deploy_output
@@ -67,14 +67,13 @@ authenticate_and_run_tests() {
     fi
 }
 if [ $# -lt 5 ]; then
-  echo "Insufficient arguments provided. Please pass at least 6 arguments."
+  echo "Insufficient arguments provided. Please pass at least 5 arguments."
 else
   SERVER_KEY=$1
   CONSUMERKEY_VAL2=$2
   USERNAME_VAL2=$3
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
-  FIRST_ORG_BUSY=$6
 fi
 
 # Initialize the counter variable
@@ -84,13 +83,9 @@ counter=2
 while true; do
   echo "______________________________________________________________________________________________"
   echo "counter value before increment $counter"
-  echo "Busy value is $FIRST_ORG_BUSY"
   # Check if the output file contains the specific string and counter is within the limit
-  if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
+  if [[ $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
-      # Reset the first org busy 
-      # @TODO: later remove this 
-      FIRST_ORG_BUSY=1
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
       # Increment the counter
