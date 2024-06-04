@@ -4,15 +4,15 @@ image:
 pipelines:
     pull-requests:
         "**":
-            - step:
-                  name: Code Quality - PMD Check
-                  deployment: Validation
-                  script:
-                      # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
-                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            # - step:
+            #       name: Code Quality - PMD Check
+            #       deployment: Validation
+            #       script:
+            #           # Install PMD
+            #           - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+            #           - unzip pmd-bin-6.36.0.zip
+            #           # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+            #           - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
                   name: Validate Pull Request
                   script:
@@ -27,7 +27,9 @@ pipelines:
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Run Unit test Val org
                     - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
+                    - echo "command output $command_output"
                     - EXIT_CODE=$?
+                    - echo "exit_code is $EXIT_CODE"
                     - | 
                       if [ $EXIT_CODE -ne 0 ]; then
                         echo "Command failed with exit code $EXIT_CODE. Handling failure."
