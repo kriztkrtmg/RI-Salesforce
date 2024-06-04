@@ -95,13 +95,11 @@ while true; do
       # Increment the counter
       ((counter++))
     else
-      break
       exit 1
     fi
   else
     echo "All Validation org busy Please initiate pipeline after completion of any other pipelines"
-    break
-    exit 1
+    exit 1    
   fi
 done
 echo "All operations completed successfully."
