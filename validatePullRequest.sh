@@ -89,7 +89,7 @@ while true; do
   if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
       # Reset the first org busy 
-      # @TODO: later remove this
+      # @TODO: later remove this 
       FIRST_ORG_BUSY=1
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
