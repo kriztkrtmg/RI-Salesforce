@@ -31,6 +31,12 @@ authenticate_and_run_tests() {
     touch "$test_output"
     chmod 666 "$test_output"
     echo "preserving the test output from $targetAliasOrg into -> $test_output"
+
+    local deploy_output="deploy_output"$counter".txt"
+    touch "$deploy_output"
+    chmod 666 "$deploy_output"
+    echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
+
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
@@ -44,8 +50,14 @@ authenticate_and_run_tests() {
       echo "Test executed successfully"
       #Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
-      exit 0
+      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
+      if grep -iq "Successfully validated the deployment." deploy_output$(counter).txt; then
+        EXIT_CODE = 0
+      else
+        EXIT_CODE = 1
+      fi
+      cat $deploy_output
+      exit $EXIT_CODE
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
@@ -72,7 +84,8 @@ while true; do
   # Check if the output file contains the specific string and counter is within the limit
   if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
-      # Reset the first org busy
+      # Reset the first org busy 
+      # @TODO: later remove this
       FIRST_ORG_BUSY=1
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
