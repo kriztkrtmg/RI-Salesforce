@@ -88,5 +88,4 @@ while true; do
     exit 1
   fi
 done
-#@TODO: create a custom pipeline to delete the output files.
 echo "All operations completed successfully."
