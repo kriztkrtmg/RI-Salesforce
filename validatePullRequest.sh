@@ -79,7 +79,7 @@ fi
 # Initialize the counter variable
 counter=2
 
-# Infinite loop to simulate do-while loop behavior
+# Script starts here
 while true; do
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
