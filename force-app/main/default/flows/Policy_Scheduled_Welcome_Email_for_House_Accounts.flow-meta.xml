@@ -39,6 +39,12 @@
             </value>
         </inputParameters>
         <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
             <name>emailTemplateId</name>
             <value>
                 <elementReference>Get_Email_Template.Id</elementReference>
