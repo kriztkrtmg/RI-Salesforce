@@ -309,10 +309,6 @@
                 <field>VRNA__Superseded_By__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
-                <field>RecordTypeId</field>
-            </layoutItems>
-            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>VRNA__Prior_Expired_Policy__c</field>
             </layoutItems>
