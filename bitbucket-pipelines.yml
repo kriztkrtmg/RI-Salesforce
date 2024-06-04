@@ -34,23 +34,24 @@ pipelines:
                       if grep -iq "This test is already in the execution queue." test_output1.txt; then
                         # Perform any failure handling or logging here
                         # Optionally set a different exit code to avoid failing the pipeline
-                        exit 0
-                      fi
-                    # Validate changes in Val org
-                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30                 
-                  after-script:
-                  #@TODO: add other orgs too.
-                    - |
-                      echo "Build pipeline uuid $BITBUCKET_PIPELINE_UUID"
-                      echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
-                      cat test_output1.txt
-                      
-                    - |
-                      if grep -iq "This test is already in the execution queue." test_output1.txt; then
                         echo "Validation Failed in Org with userName $USERNAME_VAL"
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 "0"
                       fi
-                    - exit 1
+                    # Validate changes in Val org
+                    - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30                 
+                  # after-script:
+                  # #@TODO: add other orgs too.
+                  #   - |
+                  #     echo "Build pipeline uuid $BITBUCKET_PIPELINE_UUID"
+                  #     echo "Exit code is $BITBUCKET_EXIT_CODE and The Test output is"
+                  #     cat test_output1.txt
+                      
+                  #   - |
+                  #     if grep -iq "This test is already in the execution queue." test_output1.txt; then
+                  #       echo "Validation Failed in Org with userName $USERNAME_VAL"
+                  #       ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 "0"
+                  #     fi
+                  #   - exit 1
                       #--------------------------------------------------------------------------------------------------------------------
     branches:
         develop:
