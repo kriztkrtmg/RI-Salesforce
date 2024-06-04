@@ -49,6 +49,7 @@ authenticate_and_run_tests() {
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
+      exit 1
     fi
 }
 if [ $# -lt 5 ]; then
