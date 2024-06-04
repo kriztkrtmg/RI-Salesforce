@@ -98,7 +98,7 @@ while true; do
       exit 1
     fi
   else
-    echo "All Validation org busy Please initiate pipeline after completion of any other pipelines"
+    echo "Error: All Validation org busy Please initiate pipeline after completion of any other pipelines"
     exit 1    
   fi
 done
