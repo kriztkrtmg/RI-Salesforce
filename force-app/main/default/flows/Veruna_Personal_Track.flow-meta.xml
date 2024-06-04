@@ -456,6 +456,12 @@ Effective date is made optional</description>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <stringValue>QuickCreate</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Name</field>
             <value>
                 <elementReference>QF_Insured_Name</elementReference>
