@@ -54,7 +54,7 @@ authenticate_and_run_tests() {
       sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
       # fail by default
       EXIT_CODE=1
-      if grep -iq "Successfully validated the deployment." "$(deploy_output$counter.txt)"; then
+      if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
         # success exit code
         EXIT_CODE=0
       fi
@@ -82,6 +82,7 @@ counter=2
 
 # Script starts here
 while true; do
+  echo "______________________________________________________________________________________________"
   echo "counter value before increment $counter"
   echo "Busy value is $FIRST_ORG_BUSY"
   # Check if the output file contains the specific string and counter is within the limit
