@@ -28,12 +28,13 @@ pipelines:
                     # Run Unit test Val org
                     - sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y > test_output1.txt 2>&1
                     - EXIT_CODE=$?
-                    - if [ $EXIT_CODE -ne 0 ]; then
-                        echo "Command failed with exit code $EXIT_CODE. Handling failure.";
+                    - | 
+                      if [ $EXIT_CODE -ne 0 ]; then
+                        echo "Command failed with exit code $EXIT_CODE. Handling failure."
                         cat test_output1.txt
                         # Perform any failure handling or logging here
                         # Optionally set a different exit code to avoid failing the pipeline
-                        EXIT_CODE=2;
+                        EXIT_CODE=2
                       fi
                     - exit $EXIT_CODE
                     # Validate changes in Val org
