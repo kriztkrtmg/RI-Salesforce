@@ -24,7 +24,7 @@ pipelines:
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL2 --jwt-key-file server.key --username $USERNAME_VAL2 --alias PR
                     # Run Unit test Val org
                     - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
                     - echo "$command_output" > test_output1.txt
@@ -36,7 +36,6 @@ pipelines:
                         # Optionally set a different exit code to avoid failing the pipeline
                         exit 0
                       fi
-                    #- exit $EXIT_CODE
                     # Validate changes in Val org
                     - sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30                 
                   after-script:
@@ -51,6 +50,7 @@ pipelines:
                         echo "Validation Failed in Org with userName $USERNAME_VAL"
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 "0"
                       fi
+                    - exit 1
                       #--------------------------------------------------------------------------------------------------------------------
     branches:
         develop:
