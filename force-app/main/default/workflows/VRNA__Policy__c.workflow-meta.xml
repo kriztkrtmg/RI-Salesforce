@@ -885,7 +885,7 @@ DATE(YEAR ( TODAY()) + 1,MONTH ( VRNA__Next_X_Date__c ),DAY ( VRNA__Next_X_Date_
         <criteriaItems>
             <field>VRNA__Policy__c.VRNA__Status__c</field>
             <operation>notEqual</operation>
-            <value>Cancelled,Non-Renewed,Expired</value>
+            <value>Cancelled,Non-Renewed,Expired,Flat Cancelled</value>
         </criteriaItems>
         <description>Sets policy status to Expired when the Expiration Date is in the past</description>
         <triggerType>onCreateOrTriggeringUpdate</triggerType>
