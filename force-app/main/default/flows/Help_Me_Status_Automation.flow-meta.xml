@@ -3,10 +3,13 @@
     <actionCalls>
         <name>Send_Acknowledgement_Email</name>
         <label>Send Acknowledgement Email</label>
-        <locationX>347</locationX>
-        <locationY>3095</locationY>
+        <locationX>501</locationX>
+        <locationY>2471</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>senderType</name>
@@ -29,7 +32,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Related_Employee_Record.VRNA__Email__c</elementReference>
+                <elementReference>$Record.Requestor__c</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -49,7 +52,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -94,7 +97,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -204,7 +207,7 @@
         <locationX>336</locationX>
         <locationY>863</locationY>
         <defaultConnector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Skip Notifications</defaultConnectorLabel>
         <rules>
@@ -275,7 +278,7 @@
         <locationX>182</locationX>
         <locationY>1379</locationY>
         <defaultConnector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -297,14 +300,17 @@
     <decisions>
         <name>Email_prerequisites_met</name>
         <label>Email prerequisites met?</label>
-        <locationX>479</locationX>
-        <locationY>2987</locationY>
+        <locationX>633</locationX>
+        <locationY>2363</locationY>
+        <defaultConnector>
+            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Ack_Email_Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Related_Employee_Record.VRNA__Email__c</leftValueReference>
+                <leftValueReference>$Record.Requestor__r.Email</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -335,7 +341,7 @@
         <name>Is_the_Employee_Record_Populated</name>
         <label>Is the Employee Record Populated?</label>
         <locationX>633</locationX>
-        <locationY>2147</locationY>
+        <locationY>2663</locationY>
         <defaultConnectorLabel>No Updated Needed</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_NULL</name>
@@ -380,7 +386,7 @@
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
         <locationX>633</locationX>
-        <locationY>2555</locationY>
+        <locationY>3071</locationY>
         <defaultConnectorLabel>No Employee Record Found</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_Found</name>
@@ -463,8 +469,8 @@
         <description>Get the record for the acknowledgement email template.</description>
         <name>Get_Acknowledgement_Email_Template</name>
         <label>Get Acknowledgement Email Template</label>
-        <locationX>479</locationX>
-        <locationY>2771</locationY>
+        <locationX>633</locationX>
+        <locationY>2147</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_No_Reply_Sender_Email</targetReference>
@@ -486,8 +492,8 @@
     <recordLookups>
         <name>Get_No_Reply_Sender_Email</name>
         <label>Get No-Reply Sender Email</label>
-        <locationX>479</locationX>
-        <locationY>2879</locationY>
+        <locationX>633</locationX>
+        <locationY>2255</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Email_prerequisites_met</targetReference>
@@ -534,7 +540,7 @@
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
         <locationX>633</locationX>
-        <locationY>2447</locationY>
+        <locationY>2963</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Related_Employee_Record_Found</targetReference>
@@ -642,11 +648,8 @@
     <recordUpdates>
         <name>Update_Related_Employee_Record</name>
         <label>Update Related Employee Record</label>
-        <locationX>479</locationX>
-        <locationY>2663</locationY>
-        <connector>
-            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
-        </connector>
+        <locationX>501</locationX>
+        <locationY>3179</locationY>
         <inputAssignments>
             <field>Employee_Record__c</field>
             <value>
