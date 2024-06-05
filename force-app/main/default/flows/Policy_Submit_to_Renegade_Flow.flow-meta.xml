@@ -109,6 +109,12 @@
             </value>
         </inputParameters>
         <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
             <name>emailTemplateId</name>
             <value>
                 <elementReference>Get_Welcome_Email_Template.Id</elementReference>
@@ -350,13 +356,6 @@
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Condominium</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Condo</stringValue>
                 </rightValue>
             </conditions>
             <connector>
