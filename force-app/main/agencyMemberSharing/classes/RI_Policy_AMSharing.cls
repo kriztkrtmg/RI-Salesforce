@@ -42,10 +42,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 			agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
 		) {
 			List<VRNA__Policy__Share> policyShares = generatePolicySharesForPlatformOrHive(scope);
-			insertPolicyShares(policyShares);
+			upsertPolicyShares(policyShares);
 		} else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
 			List<VRNA__Policy__Share> policyShares = generatePolicySharesForRetail(scope);
-			insertPolicyShares(policyShares);
+			upsertPolicyShares(policyShares);
 		} else {
 			System.debug('Invalid Agency Type');
 		}
@@ -104,9 +104,9 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 		);
 	}
 
-	private void insertPolicyShares(List<VRNA__Policy__Share> policyShares) {
+	private void upsertPolicyShares(List<VRNA__Policy__Share> policyShares) {
 		if (!policyShares.isEmpty()) {
-			List<Database.SaveResult> results = Database.insert(policyShares, false);
+			List<Database.UpsertResult> results = Database.upsert(policyShares, false);
 			Logger.info(JSON.serialize(results));
 			Logger.saveLog();
 		}
