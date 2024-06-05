@@ -103,6 +103,46 @@
                 <identifier>RecordLanguage_Preference_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Biller_Account__c</fieldItem>
+                <identifier>RecordBiller_Account__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Commission_Percentage__c</fieldItem>
+                <identifier>RecordCommission_Percentage__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Appointment_Status__c</fieldItem>
+                <identifier>RecordAppointment_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Carrier_Quoting_Portal__c</fieldItem>
+                <identifier>RecordVRNA__Carrier_Quoting_Portal__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b47bfbd7-5a5b-42e2-ad21-13696e618dcb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -7069,7 +7109,8 @@
         <name>flexipage:recordHomeSingleColTemplateDesktop</name>
         <properties>
             <name>saveOptions</name>
-            <value>[{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
+            <value>
+                [{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
         </properties>
     </template>
     <type>RecordPage</type>
