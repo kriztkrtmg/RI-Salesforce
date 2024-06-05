@@ -6,7 +6,6 @@ CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
-FIRST_ORG_BUSY=""
 #end region Default values
 
 #constants
@@ -31,6 +30,12 @@ authenticate_and_run_tests() {
     touch "$test_output"
     chmod 666 "$test_output"
     echo "preserving the test output from $targetAliasOrg into -> $test_output"
+
+    local deploy_output="deploy_output"$counter".txt"
+    touch "$deploy_output"
+    chmod 666 "$deploy_output"
+    echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
+
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
@@ -42,48 +47,55 @@ authenticate_and_run_tests() {
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
       echo "Test executed successfully"
-      #Deploy only when successful
+      
+      #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30
-      exit 0
+      sfdx force:source:deploy --target-org $targetAliasOrg -p "$FORCE_APP_PATH" -c -w 30 > $deploy_output 2>&1
+      # fail by default
+      EXIT_CODE=1
+      if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then
+        # success exit code
+        echo "Deployment failed due to below reason:"
+        EXIT_CODE=0
+      fi
+      cat $deploy_output
+      exit $EXIT_CODE
+      #end region Deploy only when successful
     else
       echo "Error: Test failed in $targetAliasOrg due to"
       cat $test_output
     fi
 }
 if [ $# -lt 5 ]; then
-  echo "Insufficient arguments provided. Please pass at least 6 arguments."
+  echo "Insufficient arguments provided. Please pass at least 5 arguments."
 else
   SERVER_KEY=$1
   CONSUMERKEY_VAL2=$2
   USERNAME_VAL2=$3
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
-  FIRST_ORG_BUSY=$6
 fi
 
 # Initialize the counter variable
 counter=2
 
-# Infinite loop to simulate do-while loop behavior
+# Script starts here
 while true; do
-  echo "counter value before increment $counter"
-  echo "Busy value is $FIRST_ORG_BUSY"
+  echo "______________________________________________________________________________________________"
+  echo "counter -> $counter"
   # Check if the output file contains the specific string and counter is within the limit
-  if [[ $FIRST_ORG_BUSY -eq 0 || $counter -le 3 ]]; then
+  if [[ $counter -le 3 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
-      # Reset the first org busy
-      FIRST_ORG_BUSY=1
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
       # Increment the counter
       ((counter++))
+    else
+      exit 1
     fi
-    break
   else
-    # Exit the loop if the condition is not met
-    break
+    echo "Error: All Validation org are busy. Please initiate pipeline after completion of any In Progress pipelines"
+    exit 1
   fi
 done
-#@TODO: create a custom pipeline to delete the output files.
 echo "All operations completed successfully."
