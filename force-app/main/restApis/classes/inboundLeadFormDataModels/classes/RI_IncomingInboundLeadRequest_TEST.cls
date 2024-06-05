@@ -125,7 +125,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
             insert inboundLeadForm;
 
             account = createAccount(adminUser);
-            
+            account.RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Individual_Account_Suspect_Prospect').getRecordTypeId();
             insert account;
         }
 
@@ -245,6 +245,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
     private static Account createAccount(User user) {
         Account account = new Account();
         account.Name = 'Company ' + String.valueOf(Math.random());
+        account.VRNA__Last_Name__c = 'Test' + String.valueOf(Math.random());
         account.OwnerId = user.Id;
         account.BillingStreet = '1516 Graystone Lakes';
         account.BillingCity = 'Atlanta';
