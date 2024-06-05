@@ -36,7 +36,6 @@
         <valueSettings>
             <controllingFieldValue>Accident</controllingFieldValue>
             <controllingFieldValue>Animal Liability</controllingFieldValue>
-            <controllingFieldValue>Condo</controllingFieldValue>
             <controllingFieldValue>Condominium</controllingFieldValue>
             <controllingFieldValue>Dwelling Fire</controllingFieldValue>
             <controllingFieldValue>Earthquake</controllingFieldValue>
@@ -55,11 +54,9 @@
             <controllingFieldValue>Personal Auto</controllingFieldValue>
             <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
             <controllingFieldValue>Personal Liability</controllingFieldValue>
-            <controllingFieldValue>Personal Multi-Line</controllingFieldValue>
             <controllingFieldValue>Personal Package</controllingFieldValue>
             <controllingFieldValue>Personal Umbrella</controllingFieldValue>
             <controllingFieldValue>Pet Insurance</controllingFieldValue>
-            <controllingFieldValue>Pet</controllingFieldValue>
             <controllingFieldValue>Recreational Vehicles</controllingFieldValue>
             <controllingFieldValue>Renters</controllingFieldValue>
             <controllingFieldValue>Scheduled Property</controllingFieldValue>
@@ -82,7 +79,6 @@
             <controllingFieldValue>Architects Professional</controllingFieldValue>
             <controllingFieldValue>Artisans</controllingFieldValue>
             <controllingFieldValue>Aviation</controllingFieldValue>
-            <controllingFieldValue>Boiler And Machinery Small Business Policy</controllingFieldValue>
             <controllingFieldValue>Boiler And Machinery</controllingFieldValue>
             <controllingFieldValue>BOP Liability</controllingFieldValue>
             <controllingFieldValue>BOP Property</controllingFieldValue>
@@ -91,7 +87,6 @@
             <controllingFieldValue>Commercial Cyber And Privacy Liability</controllingFieldValue>
             <controllingFieldValue>Commercial Fire</controllingFieldValue>
             <controllingFieldValue>Commercial Inland Marine</controllingFieldValue>
-            <controllingFieldValue>Commercial Multi-Line</controllingFieldValue>
             <controllingFieldValue>Commercial Output Program</controllingFieldValue>
             <controllingFieldValue>Commercial Package</controllingFieldValue>
             <controllingFieldValue>Commercial Property</controllingFieldValue>
@@ -101,8 +96,6 @@
             <controllingFieldValue>Contractor&apos;s Equipment Floater</controllingFieldValue>
             <controllingFieldValue>Contractors Special Liability</controllingFieldValue>
             <controllingFieldValue>Crime</controllingFieldValue>
-            <controllingFieldValue>Crop Revenue</controllingFieldValue>
-            <controllingFieldValue>Crop-Hail</controllingFieldValue>
             <controllingFieldValue>Crop</controllingFieldValue>
             <controllingFieldValue>Directors And Officers</controllingFieldValue>
             <controllingFieldValue>Earthquake</controllingFieldValue>
@@ -110,13 +103,10 @@
             <controllingFieldValue>Employers Liability</controllingFieldValue>
             <controllingFieldValue>Employment Practices Liability</controllingFieldValue>
             <controllingFieldValue>Equine Liability</controllingFieldValue>
-            <controllingFieldValue>ERISA Bond</controllingFieldValue>
-            <controllingFieldValue>ERISA</controllingFieldValue>
             <controllingFieldValue>Errors And Omissions</controllingFieldValue>
             <controllingFieldValue>Excess Flood</controllingFieldValue>
             <controllingFieldValue>Excess Liability</controllingFieldValue>
             <controllingFieldValue>Fiduciary</controllingFieldValue>
-            <controllingFieldValue>Financial Institution Bond</controllingFieldValue>
             <controllingFieldValue>Flood</controllingFieldValue>
             <controllingFieldValue>Garage And Dealers</controllingFieldValue>
             <controllingFieldValue>Garage Keepers Legal Liability</controllingFieldValue>
@@ -130,26 +120,20 @@
             <controllingFieldValue>Internet Liability</controllingFieldValue>
             <controllingFieldValue>Joint Apprentice Training Committee</controllingFieldValue>
             <controllingFieldValue>Kidnap and Ransom</controllingFieldValue>
-            <controllingFieldValue>Labor Organization Bond</controllingFieldValue>
             <controllingFieldValue>Lawyers Professional</controllingFieldValue>
             <controllingFieldValue>Liquor Liability</controllingFieldValue>
             <controllingFieldValue>Livestock Mortality</controllingFieldValue>
             <controllingFieldValue>Media Professional</controllingFieldValue>
-            <controllingFieldValue>Medical Indemnity</controllingFieldValue>
-            <controllingFieldValue>Medical Malpractice</controllingFieldValue>
             <controllingFieldValue>Medical Professional Liability</controllingFieldValue>
             <controllingFieldValue>Miscellaneous Professional Liability</controllingFieldValue>
-            <controllingFieldValue>MPCI</controllingFieldValue>
             <controllingFieldValue>Municipal Fiduciary Liability</controllingFieldValue>
             <controllingFieldValue>Non Profit Directors &amp; Officers</controllingFieldValue>
             <controllingFieldValue>Occupational Accident</controllingFieldValue>
-            <controllingFieldValue>Ocean Marine - Commercial</controllingFieldValue>
             <controllingFieldValue>Ocean Marine</controllingFieldValue>
             <controllingFieldValue>Open Cargo</controllingFieldValue>
             <controllingFieldValue>Owners &amp; Contractors</controllingFieldValue>
             <controllingFieldValue>Physicians And Surgeons</controllingFieldValue>
             <controllingFieldValue>Pollution Liability</controllingFieldValue>
-            <controllingFieldValue>Professional Liability</controllingFieldValue>
             <controllingFieldValue>Railroad Protective Liability</controllingFieldValue>
             <controllingFieldValue>Signs</controllingFieldValue>
             <controllingFieldValue>Social Media</controllingFieldValue>
@@ -163,14 +147,12 @@
             <controllingFieldValue>Valuable Papers</controllingFieldValue>
             <controllingFieldValue>Wind Policies</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
-            <controllingFieldValue>Workers Compensation</controllingFieldValue>
             <controllingFieldValue>Workplace Violence</controllingFieldValue>
             <valueName>Commercial</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Accident</controllingFieldValue>
             <controllingFieldValue>Accidental Death &amp; Dismemberment</controllingFieldValue>
-            <controllingFieldValue>AD&amp;D</controllingFieldValue>
             <controllingFieldValue>Annuity</controllingFieldValue>
             <controllingFieldValue>Cancer Policy</controllingFieldValue>
             <controllingFieldValue>COBRA</controllingFieldValue>

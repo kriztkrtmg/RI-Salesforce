@@ -358,13 +358,6 @@
                     <stringValue>Condominium</stringValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Condo</stringValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Assign_compliance_task_record_type_Home</targetReference>
             </connector>
