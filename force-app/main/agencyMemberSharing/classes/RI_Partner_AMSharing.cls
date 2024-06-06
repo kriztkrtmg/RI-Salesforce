@@ -30,10 +30,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 			agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
 		) {
 			List<Partner__Share> partnerShares = generatePartnerSharesForPlatformOrHive(scope);
-			upsertPartnerShares(partnerShares);
+			insertPartnerShares(partnerShares);
 		} else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
 			List<Partner__Share> partnerShares = generatePartnerSharesForRetail(scope);
-			upsertPartnerShares(partnerShares);
+			insertPartnerShares(partnerShares);
 		} else {
 			System.debug('Invalid Agency Type');
 		}
@@ -92,9 +92,9 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 		);
 	}
 
-	private void upsertPartnerShares(List<Partner__Share> partnerShares) {
+	private void insertPartnerShares(List<Partner__Share> partnerShares) {
 		if (!partnerShares.isEmpty()) {
-			List<Database.UpsertResult> results = Database.upsert(partnerShares, false);
+			List<Database.SaveResult> results = Database.insert(partnerShares, false);
 			Logger.info(JSON.serialize(results));
 			Logger.saveLog();
 		}

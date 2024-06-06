@@ -30,10 +30,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 			agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
 		) {
 			List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForPlatformOrHive(scope);
-			upsertIBLFShares(iblfShares);
+			insertIBLFShares(iblfShares);
 		} else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
 			List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForRetail(scope);
-			upsertIBLFShares(iblfShares);
+			insertIBLFShares(iblfShares);
 		} else {
 			System.debug('Invalid Agency Type');
 		}
@@ -92,9 +92,9 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 		);
 	}
 
-	private void upsertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
+	private void insertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
 		if (!iblfShares.isEmpty()) {
-			List<Database.UpsertResult> results = Database.upsert(iblfShares, false);
+			List<Database.SaveResult> results = Database.insert(iblfShares, false);
 			Logger.info(JSON.serialize(results));
 			Logger.saveLog();
 		}

@@ -49,7 +49,7 @@ public with sharing class RI_AMSharing_Utility {
 
 	public static List<Agency_Member__c> getAgencyMembersOfAgency(Id agencyId) {
 		List<Agency_Member__c> agencyMembersList = [
-			SELECT Id, Agency_Member_Role__c, Primary_Producer__c, User__c
+			SELECT Agency_Member_Role__c, Primary_Producer__c, User__c
 			FROM Agency_Member__c
 			WHERE Agency__c = :agencyId AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
 		];
