@@ -113,12 +113,40 @@
         </rules>
         <rules>
             <name>If_Commercial_Auto</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Business Automobile</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Truckers</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Physical Damage</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Motor Truck Cargo</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Non-Trucking Liability</stringValue>
                 </rightValue>
             </conditions>
             <connector>
