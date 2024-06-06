@@ -137,7 +137,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
         Account patchedAccount = request.patchAccount();
         Test.stopTest();
 
-        System.assertEquals(patchedAccount.VRNA__Target_LOBs__c, 'Homeowners', 'Target LOBs should match with interested products.');
+        System.assertEquals(';Homeowners', patchedAccount.VRNA__Target_LOBs__c, 'Target LOBs should match with interested products.');
     }
 
     @TestVisible
