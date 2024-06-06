@@ -892,5 +892,5 @@
     <tabs>standard-Dashboard</tabs>
     <tabs>standard-report</tabs>
     <uiType>Lightning</uiType>
-    <utilityBar>My_Agency_clone_UtilityBar</utilityBar>
+    <utilityBar>Renegade_Service_UtilityBar</utilityBar>
 </CustomApplication>

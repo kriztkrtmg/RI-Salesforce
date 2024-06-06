@@ -317,10 +317,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Acknowledgement_Email_Template.Id</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Get_Acknowledgement_Email_Template.IsActive</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
