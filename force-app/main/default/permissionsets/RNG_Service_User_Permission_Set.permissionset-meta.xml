@@ -83,11 +83,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Commission_Percentage__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Creation_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -479,6 +474,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>HelpMe__c.Ticket_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>HelpMe__c.URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
