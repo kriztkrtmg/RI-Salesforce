@@ -4212,8 +4212,48 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Biller_Account__c</fieldItem>
+                <identifier>RecordBiller_Account_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Appointment_Status__c</fieldItem>
+                <identifier>RecordAppointment_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__MGA_Broker_Checkbox__c</fieldItem>
                 <identifier>RecordVRNA_MGA_Broker_Checkbox_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Portal_URL__c</fieldItem>
+                <identifier>RecordCarrier_Portal_URL__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Commission_Percentage__c</fieldItem>
+                <identifier>RecordCommission_Percentage_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
@@ -5450,6 +5490,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Resident_State__c</fieldItem>
+                <identifier>RecordResident_State_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-e57ea9fe-62cc-440f-aa7f-93b131eff791</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -5520,6 +5570,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Designation_s__c</fieldItem>
                 <identifier>RecordVRNA_Designation_s_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Allowed_LOBs__c</fieldItem>
+                <identifier>RecordAllowed_LOBs_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d71f4fe8-4a6d-4553-803d-48e757cb83f1</name>
@@ -6396,19 +6456,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab20</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!$User.UserRole.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Corporate Operations</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Notes_tab_Visibility}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>Facet-2653b88d-9244-4d85-a5c3-5540f0a9dace</name>
@@ -7069,7 +7116,8 @@
         <name>flexipage:recordHomeSingleColTemplateDesktop</name>
         <properties>
             <name>saveOptions</name>
-            <value>[{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
+            <value>
+                [{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
         </properties>
     </template>
     <type>RecordPage</type>

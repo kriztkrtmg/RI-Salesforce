@@ -311,9 +311,9 @@
             </conditions>
             <conditions>
                 <leftValueReference>varAcctMgrID</leftValueReference>
-                <operator>IsBlank</operator>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <stringValue></stringValue>
                 </rightValue>
             </conditions>
             <connector>
