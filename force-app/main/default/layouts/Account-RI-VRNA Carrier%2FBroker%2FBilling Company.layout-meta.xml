@@ -139,7 +139,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Carrier_Quoting_Portal__c</field>
+                <field>Carrier_Portal_URL__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

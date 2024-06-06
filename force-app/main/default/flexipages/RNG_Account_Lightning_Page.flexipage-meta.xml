@@ -4242,8 +4242,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Carrier_Quoting_Portal__c</fieldItem>
-                <identifier>RecordVRNA_Carrier_Quoting_Portal_cField</identifier>
+                <fieldItem>Record.Carrier_Portal_URL__c</fieldItem>
+                <identifier>RecordCarrier_Portal_URL__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
