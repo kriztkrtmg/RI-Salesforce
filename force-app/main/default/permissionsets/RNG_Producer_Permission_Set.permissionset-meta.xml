@@ -1052,7 +1052,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.VRNA__Carrier_Quoting_Portal__c</field>
+        <field>Account.Carrier_Portal_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
