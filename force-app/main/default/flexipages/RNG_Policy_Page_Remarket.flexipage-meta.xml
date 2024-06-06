@@ -8,6 +8,13 @@
                     <valueList>
                         <valueListItems>
                             <value>ChangeRecordType</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Change_Record_Type}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Edit</value>
@@ -508,39 +515,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Bound / Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Annualized_Commission__c</fieldItem>
-                <identifier>RecordVRNA_Annualized_Commission_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -1210,44 +1184,6 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Binding_Instructions__c</fieldItem>
-                <identifier>RecordVRNA_Binding_Instructions_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Remarket Needed</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Proposal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Quoting</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Submission to Carrier(s)</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Billing_Type__c</fieldItem>
@@ -1346,7 +1282,7 @@
                 <fieldItem>Record.Signed_Application_provided__c</fieldItem>
                 <identifier>RecordSigned_Application_provided_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9) AND 10</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8) AND 9</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1376,11 +1312,6 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Whole Life</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -1409,7 +1340,7 @@
                 <fieldItem>Record.Signed_Application_provided__c</fieldItem>
                 <identifier>RecordSigned_Application_provided_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9) AND 10</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8) AND 9</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1439,11 +1370,6 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Whole Life</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -1656,7 +1582,7 @@
                 <fieldItem>Record.Central_Alarm_discount_applied__c</fieldItem>
                 <identifier>RecordCentral_Alarm_discount_applied_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3) AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1671,11 +1597,6 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Condominium</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -1694,7 +1615,7 @@
                 <fieldItem>Record.Wind_Mitigation_discount__c</fieldItem>
                 <identifier>RecordWind_Mitigation_discount_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3) AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1704,11 +1625,6 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Dwelling Fire</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -1732,16 +1648,11 @@
                 <fieldItem>Record.Have_4_point_inspections_done__c</fieldItem>
                 <identifier>RecordHave_4_point_inspections_done_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3) AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Homeowners</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -1770,7 +1681,7 @@
                 <fieldItem>Record.Flood_policy_rejection_acceptance_form__c</fieldItem>
                 <identifier>RecordFlood_policy_rejection_acceptance_form_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3) AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1780,11 +1691,6 @@
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Dwelling Fire</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -1808,16 +1714,11 @@
                 <fieldItem>Record.Proof_of_Prior_New_Purchase_provided__c</fieldItem>
                 <identifier>RecordProof_of_Prior_New_Purchase_provided_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4) AND 5</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3) AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Homeowners</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condo</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
@@ -2744,39 +2645,6 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Annualized_Commission__c</fieldItem>
-                <identifier>RecordVRNA_Annualized_Commission_cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-3gu6ot19mmy</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3338,44 +3206,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Binding_Instructions__c</fieldItem>
-                <identifier>RecordVRNA_Binding_Instructions_cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Remarket Needed</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Proposal</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Quoting</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Submission to Carrier(s)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

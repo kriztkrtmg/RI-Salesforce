@@ -1137,7 +1137,15 @@
     <picklistValues>
         <picklist>VRNA__Target_LOBs__c</picklist>
         <values>
+            <fullName>Accident</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Accountants Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agricultural Output Program</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1153,11 +1161,23 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
+            <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Architects Professional</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Artisans</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aviation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Boiler And Machinery</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1166,14 +1186,6 @@
         </values>
         <values>
             <fullName>BOP Property</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Boiler And Machinery</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Boiler And Machinery Small Business Policy</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1197,6 +1209,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Commercial Inland Marine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commercial Output Program</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Commercial Package</fullName>
             <default>false</default>
         </values>
@@ -1213,7 +1233,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contractor%27s Equipment Floater</fullName>
+            <fullName>Consulting Agreement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contractor&apos;s Equipment Floater</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contractors Special Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1221,15 +1249,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Crop</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Directors And Officers</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Dwelling Fire</fullName>
+            <fullName>Earthquake</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Earthquake</fullName>
+            <fullName>Electronic Data Processing</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1249,11 +1281,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Fiduciary</fullName>
+            <fullName>Excess Flood</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Fine Arts</fullName>
+            <fullName>Excess Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fiduciary</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1265,6 +1301,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Garage Keepers Legal Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>General Liability</fullName>
             <default>false</default>
         </values>
@@ -1273,43 +1313,19 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Group Dental</fullName>
+            <fullName>Hospital Indemnity</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Group Life</fullName>
+            <fullName>HR Consulting</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Group Medical</fullName>
+            <fullName>Inland Marine</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Group Vision</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Dental</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Life</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Medical</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Individual Vision</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Installation %2F Builders Risk</fullName>
+            <fullName>Installation / Builders Risk</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1321,11 +1337,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Lawyers Professional</fullName>
+            <fullName>Joint Apprentice Training Committee</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Life</fullName>
+            <fullName>Kidnap and Ransom</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawyers Professional</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1337,15 +1357,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Long-Term Disability</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Media Professional</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Medical Malpractice</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1357,15 +1369,27 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Mobile Homeowners</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Motor Carrier</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Motor Truck Cargo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Municipal Fiduciary Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non Profit Directors &amp; Officers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Trucking Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Occupational Accident</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1377,11 +1401,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal Package</fullName>
+            <fullName>Owners &amp; Contractors</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal Umbrella</fullName>
+            <fullName>Physical Damage</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1393,27 +1417,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Professional Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Railroad Protective Liability</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Recreational Vehicles</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Renters</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Scheduled Property</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Short-Term Disability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1421,7 +1425,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Small Farm%2FRanch</fullName>
+            <fullName>Social Media</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1430,6 +1434,10 @@
         </values>
         <values>
             <fullName>Special Multi-Peril</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Stop-Loss</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1445,11 +1453,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Valuable Papers</fullName>
+            <fullName>Trustee Fiduciary Liability</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Watercraft</fullName>
+            <fullName>Union Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Valuable Papers</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1457,15 +1469,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Worker%27s Compensation</fullName>
+            <fullName>Worker&apos;s Compensation</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Workplace Violence</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yacht</fullName>
             <default>false</default>
         </values>
     </picklistValues>

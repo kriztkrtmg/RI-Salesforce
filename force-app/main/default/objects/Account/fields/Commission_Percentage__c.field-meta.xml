@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commission_Percentage__c</fullName>
+    <description>Commission percentage details</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Details of Commission Percentage</inlineHelpText>
+    <label>Commission %</label>
+    <length>5000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

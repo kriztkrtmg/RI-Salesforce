@@ -23,7 +23,6 @@
     OR(
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Auto&quot;),
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Flood&quot;),
-        ISPICKVAL(VRNA__Policy_Type__c, &quot;Condo&quot;),
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Condominium&quot;),
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Homeowners&quot;),
         ISPICKVAL(VRNA__Policy_Type__c, &quot;Whole Life&quot;),
