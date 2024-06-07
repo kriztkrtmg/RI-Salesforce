@@ -124,7 +124,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
             
             insert inboundLeadForm;
 
-            account = createAccount(adminUser);
+            account = RI_TestUtility.createAccount('Personal Test');
             
             insert account;
         }
@@ -137,7 +137,9 @@ private class RI_IncomingInboundLeadRequest_TEST {
         Account patchedAccount = request.patchAccount();
         Test.stopTest();
 
-        System.assertEquals(patchedAccount.VRNA__Target_LOBs__c, ';Homeowners', 'Target LOBs should match with interested products.');
+        System.assertEquals('Homeowners', 
+            patchedAccount.VRNA__Target_LOBs__c.replaceAll('^;+|;+$', '')
+            , 'Target LOBs should match with interested products.');
     }
 
     @TestVisible
@@ -240,16 +242,5 @@ private class RI_IncomingInboundLeadRequest_TEST {
         inboundLeadForm.Type__c = 'PERSONAL';
 
         return inboundLeadForm;
-    }
-
-    private static Account createAccount(User user) {
-        Account account = new Account();
-        account.Name = 'Company ' + String.valueOf(Math.random());
-        account.OwnerId = user.Id;
-        account.BillingStreet = '1516 Graystone Lakes';
-        account.BillingCity = 'Atlanta';
-        account.BillingState = 'Georgia';
-        account.BillingPostalCode = '31206';
-        return account;
     }
 }

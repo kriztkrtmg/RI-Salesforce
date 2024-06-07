@@ -4,7 +4,7 @@
         <name>Send_custom_notification</name>
         <label>Send custom notification</label>
         <locationX>182</locationX>
-        <locationY>1079</locationY>
+        <locationY>971</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
@@ -48,7 +48,7 @@
         <name>Send_email_to_agent_on_lead_submission</name>
         <label>Send email to agent on lead submission</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>647</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -92,7 +92,7 @@
         <name>Send_email_to_client_on_lead_submission</name>
         <label>Send email to client on lead submission</label>
         <locationX>50</locationX>
-        <locationY>1511</locationY>
+        <locationY>1403</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -140,7 +140,7 @@
         <name>Assign_notification_recipient_Ids</name>
         <label>Assign notification recipient Ids</label>
         <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationY>863</locationY>
         <assignmentItems>
             <assignToReference>Notification_recipient_Ids</assignToReference>
             <operator>Add</operator>
@@ -156,7 +156,7 @@
         <name>Check_if_account_has_a_contact</name>
         <label>Check if account has a contact</label>
         <locationX>182</locationX>
-        <locationY>1295</locationY>
+        <locationY>1187</locationY>
         <defaultConnectorLabel>If contact is null</defaultConnectorLabel>
         <rules>
             <name>Check_for_contact</name>
@@ -197,8 +197,15 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outreach__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
-                <targetReference>Update_lead_submitted_flag</targetReference>
+                <targetReference>Get_org_wide_email_address</targetReference>
             </connector>
             <label>Check old and new account record</label>
         </rules>
@@ -242,7 +249,7 @@
         <name>Get_agent_email_template_ID</name>
         <label>Get agent email template ID</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_email_to_agent_on_lead_submission</targetReference>
@@ -263,7 +270,7 @@
         <name>Get_client_email_template_ID</name>
         <label>Get client email template ID</label>
         <locationX>50</locationX>
-        <locationY>1403</locationY>
+        <locationY>1295</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_email_to_client_on_lead_submission</targetReference>
@@ -284,7 +291,7 @@
         <name>Get_contact_ID</name>
         <label>Get contact ID</label>
         <locationX>182</locationX>
-        <locationY>1187</locationY>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Check_if_account_has_a_contact</targetReference>
@@ -305,7 +312,7 @@
         <name>Get_custom_notification</name>
         <label>Get custom notification</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_notification_recipient_Ids</targetReference>
@@ -326,7 +333,7 @@
         <name>Get_org_wide_email_address</name>
         <label>Get org wide email address</label>
         <locationX>182</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_agent_email_template_ID</targetReference>
@@ -343,22 +350,6 @@
         <object>OrgWideEmailAddress</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordUpdates>
-        <name>Update_lead_submitted_flag</name>
-        <label>Update lead submitted flag</label>
-        <locationX>182</locationX>
-        <locationY>431</locationY>
-        <connector>
-            <targetReference>Get_org_wide_email_address</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>Has_Inbound_Lead_Submitted__c</field>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>

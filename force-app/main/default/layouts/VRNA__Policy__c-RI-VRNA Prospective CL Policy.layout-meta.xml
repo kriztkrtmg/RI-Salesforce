@@ -105,11 +105,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Minimum_Earned_Premium__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>MEP_Percentage__c</field>
+                <field>Agent_of_Record__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -145,6 +141,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>VRNA__Initial_Premium_Amount__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Target_Premium__c</field>
             </layoutItems>
             <layoutItems>
@@ -177,10 +177,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Agent_of_Record__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>
             <layoutItems>
@@ -190,6 +186,21 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Billing_Frequency__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Billing_Company_Fee_Commissionable__c</field>
+            </layoutItems>
+            <layoutItems>
+                <emptySpace>true</emptySpace>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Annualized_Premium__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Annualized_Commission__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>

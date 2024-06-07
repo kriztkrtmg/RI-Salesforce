@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>MEP_Percentage__c</fullName>
+    <fullName>URL__c</fullName>
     <externalId>false</externalId>
-    <formula>Minimum_Earned_Premium__c /  VRNA__Initial_Premium_Amount__c</formula>
+    <formula>LEFT($Api.Partner_Server_URL_260, FIND(&quot;/services&quot;, $Api.Partner_Server_URL_260)) &amp; Id</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>MEP Percentage</label>
-    <precision>18</precision>
+    <label>URL</label>
     <required>false</required>
-    <scale>2</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Percent</type>
+    <type>Text</type>
+    <unique>false</unique>
 </CustomField>

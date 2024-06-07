@@ -2,7 +2,7 @@ public class RI_Policy_UpdateCancellationDate implements Database.Batchable<sObj
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
 		String query =
 			'SELECT Id, VRNA__Cancellation_Date__c, ' +
-			'(SELECT VRNA__Type__c, VRNA__Endorsement_Effective_Date__c FROM VRNA__Change_Requests_Endorsements__r WHERE CreatedDate > YESTERDAY ORDER BY CreatedDate DESC LIMIT 1) ' +
+			'(SELECT VRNA__Type__c, VRNA__Endorsement_Effective_Date__c FROM VRNA__Change_Requests_Endorsements__r WHERE CreatedDate >= YESTERDAY ORDER BY CreatedDate DESC LIMIT 1) ' +
 			'FROM VRNA__Policy__c ' +
 			'WHERE VRNA__Cancellation_Date__c = null ' +
 			'AND VRNA__Status__c IN (\'Cancelled\', \'Pending Cancellation\')';
