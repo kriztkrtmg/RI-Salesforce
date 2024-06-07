@@ -19,19 +19,19 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agent%2FCompany Termination %28Non-Renewal Only%29</fullName>
+            <fullName>Agent%2FCompany Termination %28Non-Renewal%29</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Agents applying discounts the insureds don%27t qualify for</fullName>
+            <fullName>Agents applying unqualified discounts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Broker of Record Change</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Builders Risk - Construction Completed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Business %2F Contents Sold</fullName>
             <default>false</default>
         </values>
         <values>
@@ -43,7 +43,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Couldn%27t afford %28going without insurance%29</fullName>
+            <fullName>Could not afford %28going without insurance%29</fullName>
             <default>false</default>
         </values>
         <values>
@@ -51,7 +51,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Establish Common Expiration Date with Other Policies</fullName>
+            <fullName>Establish Common Expiration Date</fullName>
             <default>false</default>
         </values>
         <values>
@@ -91,11 +91,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>No Longer Required - Removed from SFHA</fullName>
+            <fullName>No Longer Required - Physical Map Revision</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>No Longer Required by Mortgagee - Physical Map Revision</fullName>
+            <fullName>No Longer Required - Removed from SFHA</fullName>
             <default>false</default>
         </values>
         <values>
@@ -115,15 +115,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Other</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Out of Business</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Payment Received</fullName>
             <default>false</default>
         </values>
         <values>
@@ -151,15 +143,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Rewritten</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Risk Not Eligible for Coverage</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Signed app not shared</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Reasons</fullName>
             <default>false</default>
         </values>
         <values>
