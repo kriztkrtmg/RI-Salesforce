@@ -57,6 +57,66 @@
                 <default>false</default>
                 <label>Monthly</label>
             </value>
+            <value>
+                <fullName>Full Payment</fullName>
+                <default>false</default>
+                <label>Full Payment</label>
+            </value>
+            <value>
+                <fullName>2 Pay</fullName>
+                <default>false</default>
+                <label>2 Pay</label>
+            </value>
+            <value>
+                <fullName>3 Pay</fullName>
+                <default>false</default>
+                <label>3 Pay</label>
+            </value>
+            <value>
+                <fullName>4 Pay</fullName>
+                <default>false</default>
+                <label>4 Pay</label>
+            </value>
+            <value>
+                <fullName>5 Pay</fullName>
+                <default>false</default>
+                <label>5 Pay</label>
+            </value>
+            <value>
+                <fullName>6 Pay</fullName>
+                <default>false</default>
+                <label>6 Pay</label>
+            </value>
+            <value>
+                <fullName>7 Pay</fullName>
+                <default>false</default>
+                <label>7 Pay</label>
+            </value>
+            <value>
+                <fullName>8 Pay</fullName>
+                <default>false</default>
+                <label>8 Pay</label>
+            </value>
+            <value>
+                <fullName>9 Pay</fullName>
+                <default>false</default>
+                <label>9 Pay</label>
+            </value>
+            <value>
+                <fullName>10 Pay</fullName>
+                <default>false</default>
+                <label>10 Pay</label>
+            </value>
+            <value>
+                <fullName>11 Pay</fullName>
+                <default>false</default>
+                <label>11 Pay</label>
+            </value>
+            <value>
+                <fullName>Monthly Pay</fullName>
+                <default>false</default>
+                <label>Monthly Pay</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Agency</controllingFieldValue>
