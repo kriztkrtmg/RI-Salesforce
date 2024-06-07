@@ -16,9 +16,9 @@
         <label>Accountants Professional</label>
     </customValue>
     <customValue>
-        <fullName>AD&amp;D</fullName>
+        <fullName>Agricultural Output Program</fullName>
         <default>false</default>
-        <label>AD&amp;D</label>
+        <label>Agricultural Output Program</label>
     </customValue>
     <customValue>
         <fullName>Agriculture Liability</fullName>
@@ -41,6 +41,11 @@
         <label>Agriculture Scheduled &amp; Unscheduled Personal Property</label>
     </customValue>
     <customValue>
+        <fullName>Animal Liability</fullName>
+        <default>false</default>
+        <label>Animal Liability</label>
+    </customValue>
+    <customValue>
         <fullName>Annuity</fullName>
         <default>false</default>
         <label>Annuity</label>
@@ -51,6 +56,11 @@
         <label>Architects Professional</label>
     </customValue>
     <customValue>
+        <fullName>Artisans</fullName>
+        <default>false</default>
+        <label>Artisans</label>
+    </customValue>
+    <customValue>
         <fullName>Aviation</fullName>
         <default>false</default>
         <label>Aviation</label>
@@ -59,11 +69,6 @@
         <fullName>Boiler And Machinery</fullName>
         <default>false</default>
         <label>Boiler And Machinery</label>
-    </customValue>
-    <customValue>
-        <fullName>Boiler And Machinery Small Business Policy</fullName>
-        <default>false</default>
-        <label>Boiler And Machinery Small Business Policy</label>
     </customValue>
     <customValue>
         <fullName>BOP Liability</fullName>
@@ -116,9 +121,9 @@
         <label>Commercial Inland Marine</label>
     </customValue>
     <customValue>
-        <fullName>Commercial Multi-Line</fullName>
+        <fullName>Commercial Output Program</fullName>
         <default>false</default>
-        <label>Commercial Multi-Line</label>
+        <label>Commercial Output Program</label>
     </customValue>
     <customValue>
         <fullName>Commercial Package</fullName>
@@ -141,6 +146,11 @@
         <label>Computers</label>
     </customValue>
     <customValue>
+        <fullName>Condominium</fullName>
+        <default>false</default>
+        <label>Condominium</label>
+    </customValue>
+    <customValue>
         <fullName>Consulting Agreement</fullName>
         <default>false</default>
         <label>Consulting Agreement</label>
@@ -149,6 +159,11 @@
         <fullName>Contractor&apos;s Equipment Floater</fullName>
         <default>false</default>
         <label>Contractor&apos;s Equipment Floater</label>
+    </customValue>
+    <customValue>
+        <fullName>Contractors Special Liability</fullName>
+        <default>false</default>
+        <label>Contractors Special Liability</label>
     </customValue>
     <customValue>
         <fullName>Crime</fullName>
@@ -166,14 +181,9 @@
         <label>Crop</label>
     </customValue>
     <customValue>
-        <fullName>Crop-Hail</fullName>
+        <fullName>Dental (for use with accounting download only - Std. 703)</fullName>
         <default>false</default>
-        <label>Crop-Hail</label>
-    </customValue>
-    <customValue>
-        <fullName>Crop Revenue</fullName>
-        <default>false</default>
-        <label>Crop Revenue</label>
+        <label>Dental (for use with accounting download only - Std. 703)</label>
     </customValue>
     <customValue>
         <fullName>Directors And Officers</fullName>
@@ -211,16 +221,6 @@
         <label>Equine Liability</label>
     </customValue>
     <customValue>
-        <fullName>ERISA</fullName>
-        <default>false</default>
-        <label>ERISA</label>
-    </customValue>
-    <customValue>
-        <fullName>ERISA Bond</fullName>
-        <default>false</default>
-        <label>ERISA Bond</label>
-    </customValue>
-    <customValue>
         <fullName>Errors And Omissions</fullName>
         <default>false</default>
         <label>Errors And Omissions</label>
@@ -239,11 +239,6 @@
         <fullName>Fiduciary</fullName>
         <default>false</default>
         <label>Fiduciary</label>
-    </customValue>
-    <customValue>
-        <fullName>Financial Institution Bond</fullName>
-        <default>false</default>
-        <label>Financial Institution Bond</label>
     </customValue>
     <customValue>
         <fullName>Fine Arts</fullName>
@@ -266,6 +261,11 @@
         <label>Garage And Dealers</label>
     </customValue>
     <customValue>
+        <fullName>Garage Keepers Legal Liability</fullName>
+        <default>false</default>
+        <label>Garage Keepers Legal Liability</label>
+    </customValue>
+    <customValue>
         <fullName>General Liability</fullName>
         <default>false</default>
         <label>General Liability</label>
@@ -274,6 +274,11 @@
         <fullName>Glass</fullName>
         <default>false</default>
         <label>Glass</label>
+    </customValue>
+    <customValue>
+        <fullName>Golf Cart</fullName>
+        <default>false</default>
+        <label>Golf Cart</label>
     </customValue>
     <customValue>
         <fullName>Group Dental</fullName>
@@ -294,6 +299,11 @@
         <fullName>Group Vision</fullName>
         <default>false</default>
         <label>Group Vision</label>
+    </customValue>
+    <customValue>
+        <fullName>Health</fullName>
+        <default>false</default>
+        <label>Health</label>
     </customValue>
     <customValue>
         <fullName>Homeowners</fullName>
@@ -356,6 +366,11 @@
         <label>Individual Vision</label>
     </customValue>
     <customValue>
+        <fullName>Inland Marine</fullName>
+        <default>false</default>
+        <label>Inland Marine</label>
+    </customValue>
+    <customValue>
         <fullName>Installation / Builders Risk</fullName>
         <default>false</default>
         <label>Installation / Builders Risk</label>
@@ -379,11 +394,6 @@
         <fullName>Kidnap and Ransom</fullName>
         <default>false</default>
         <label>Kidnap &amp; Ransom</label>
-    </customValue>
-    <customValue>
-        <fullName>Labor Organization Bond</fullName>
-        <default>false</default>
-        <label>Labor Organization Bond</label>
     </customValue>
     <customValue>
         <fullName>Lawyers Professional</fullName>
@@ -429,16 +439,6 @@
         <fullName>Media Professional</fullName>
         <default>false</default>
         <label>Media Professional</label>
-    </customValue>
-    <customValue>
-        <fullName>Medical Indemnity</fullName>
-        <default>false</default>
-        <label>Medical Indemnity</label>
-    </customValue>
-    <customValue>
-        <fullName>Medical Malpractice</fullName>
-        <default>false</default>
-        <label>Medical Malpractice</label>
     </customValue>
     <customValue>
         <fullName>Medical Professional Liability</fullName>
@@ -491,11 +491,6 @@
         <label>Motor Truck Cargo</label>
     </customValue>
     <customValue>
-        <fullName>MPCI</fullName>
-        <default>false</default>
-        <label>MPCI</label>
-    </customValue>
-    <customValue>
         <fullName>Municipal Fiduciary Liability</fullName>
         <default>false</default>
         <label>Municipal Fiduciary Liability</label>
@@ -509,6 +504,16 @@
         <fullName>Non Profit Directors &amp; Officers</fullName>
         <default>false</default>
         <label>Non Profit Directors &amp; Officers</label>
+    </customValue>
+    <customValue>
+        <fullName>Non-Trucking Liability</fullName>
+        <default>false</default>
+        <label>Non-Trucking Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Occupational Accident</fullName>
+        <default>false</default>
+        <label>Occupational Accident</label>
     </customValue>
     <customValue>
         <fullName>Ocean Marine</fullName>
@@ -526,6 +531,16 @@
         <label>Organ Transplant</label>
     </customValue>
     <customValue>
+        <fullName>Owners &amp; Contractors</fullName>
+        <default>false</default>
+        <label>Owners &amp; Contractors</label>
+    </customValue>
+    <customValue>
+        <fullName>Personal &amp; Premises Liability</fullName>
+        <default>false</default>
+        <label>Personal &amp; Premises Liability</label>
+    </customValue>
+    <customValue>
         <fullName>Personal Auto</fullName>
         <default>false</default>
         <label>Personal Auto</label>
@@ -541,11 +556,6 @@
         <label>Personal Liability</label>
     </customValue>
     <customValue>
-        <fullName>Personal Multi-Line</fullName>
-        <default>false</default>
-        <label>Personal Multi-Line</label>
-    </customValue>
-    <customValue>
         <fullName>Personal Package</fullName>
         <default>false</default>
         <label>Personal Package</label>
@@ -554,6 +564,16 @@
         <fullName>Personal Umbrella</fullName>
         <default>false</default>
         <label>Personal Umbrella</label>
+    </customValue>
+    <customValue>
+        <fullName>Pet Insurance</fullName>
+        <default>false</default>
+        <label>Pet Insurance</label>
+    </customValue>
+    <customValue>
+        <fullName>Physical Damage</fullName>
+        <default>false</default>
+        <label>Physical Damage</label>
     </customValue>
     <customValue>
         <fullName>Physicians And Surgeons</fullName>
@@ -566,11 +586,6 @@
         <label>Pollution Liability</label>
     </customValue>
     <customValue>
-        <fullName>Professional Liability</fullName>
-        <default>false</default>
-        <label>Professional Liability</label>
-    </customValue>
-    <customValue>
         <fullName>Railroad Protective Liability</fullName>
         <default>false</default>
         <label>Railroad Protective Liability</label>
@@ -579,6 +594,11 @@
         <fullName>Recreational Vehicles</fullName>
         <default>false</default>
         <label>Recreational Vehicles</label>
+    </customValue>
+    <customValue>
+        <fullName>Renters</fullName>
+        <default>false</default>
+        <label>Renters</label>
     </customValue>
     <customValue>
         <fullName>Retirement Plan</fullName>
@@ -636,6 +656,16 @@
         <label>Surety</label>
     </customValue>
     <customValue>
+        <fullName>Tail Coverage</fullName>
+        <default>false</default>
+        <label>Tail Coverage</label>
+    </customValue>
+    <customValue>
+        <fullName>Term Life</fullName>
+        <default>false</default>
+        <label>Term Life</label>
+    </customValue>
+    <customValue>
         <fullName>Transportation</fullName>
         <default>false</default>
         <label>Transportation</label>
@@ -671,14 +701,19 @@
         <label>Watercraft</label>
     </customValue>
     <customValue>
+        <fullName>Whole Life</fullName>
+        <default>false</default>
+        <label>Whole Life</label>
+    </customValue>
+    <customValue>
         <fullName>Wind Policies</fullName>
         <default>false</default>
         <label>Wind Policies</label>
     </customValue>
     <customValue>
-        <fullName>Workers Compensation</fullName>
+        <fullName>Worker&apos;s Compensation</fullName>
         <default>false</default>
-        <label>Workers Compensation</label>
+        <label>Worker&apos;s Compensation</label>
     </customValue>
     <customValue>
         <fullName>Workplace Violence</fullName>
@@ -691,135 +726,70 @@
         <label>Yacht</label>
     </customValue>
     <customValue>
-        <fullName>Worker&apos;s Compensation</fullName>
+        <fullName>Financial Institution Bond</fullName>
         <default>false</default>
-        <label>Worker&apos;s Compensation</label>
+        <isActive>false</isActive>
+        <label>Financial Institution Bond</label>
     </customValue>
     <customValue>
-        <fullName>Artisans</fullName>
+        <fullName>ERISA Bond</fullName>
         <default>false</default>
-        <label>Artisans</label>
+        <isActive>false</isActive>
+        <label>ERISA Bond</label>
     </customValue>
     <customValue>
-        <fullName>Agricultural Output Program</fullName>
+        <fullName>MPCI</fullName>
         <default>false</default>
-        <label>Agricultural Output Program</label>
+        <isActive>false</isActive>
+        <label>MPCI</label>
     </customValue>
     <customValue>
-        <fullName>Dental (for use with accounting download only - Std. 703)</fullName>
+        <fullName>Crop Revenue</fullName>
         <default>false</default>
-        <label>Dental (for use with accounting download only - Std. 703)</label>
-    </customValue>
-    <customValue>
-        <fullName>Commercial Output Program</fullName>
-        <default>false</default>
-        <label>Commercial Output Program</label>
-    </customValue>
-    <customValue>
-        <fullName>Personal &amp; Premises Liability</fullName>
-        <default>false</default>
-        <label>Personal &amp; Premises Liability</label>
+        <isActive>false</isActive>
+        <label>Crop Revenue</label>
     </customValue>
     <customValue>
         <fullName>Ocean Marine - Commercial</fullName>
         <default>false</default>
+        <isActive>false</isActive>
         <label>Ocean Marine - Commercial</label>
     </customValue>
     <customValue>
-        <fullName>Inland Marine</fullName>
+        <fullName>Personal Multi-Line</fullName>
         <default>false</default>
-        <label>Inland Marine</label>
-    </customValue>
-    <customValue>
-        <fullName>Health</fullName>
-        <default>false</default>
-        <label>Health</label>
-    </customValue>
-    <customValue>
-        <fullName>Tail Coverage</fullName>
-        <default>false</default>
-        <label>Tail Coverage</label>
-    </customValue>
-    <customValue>
-        <fullName>Renters</fullName>
-        <default>false</default>
-        <label>Renters</label>
-    </customValue>
-    <customValue>
-        <fullName>Condo</fullName>
-        <default>false</default>
-        <label>Condo</label>
+        <isActive>false</isActive>
+        <label>Personal Multi-Line</label>
     </customValue>
     <customValue>
         <fullName>Pet</fullName>
         <default>false</default>
+        <isActive>false</isActive>
         <label>Pet</label>
     </customValue>
     <customValue>
-        <fullName>Whole Life</fullName>
-        <default>false</default>
-        <label>Whole Life</label>
-    </customValue>
-    <customValue>
-        <fullName>Term Life</fullName>
-        <default>false</default>
-        <label>Term Life</label>
-    </customValue>
-    <customValue>
-        <fullName>Animal Liability</fullName>
-        <default>false</default>
-        <label>Animal Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Condominium</fullName>
-        <default>false</default>
-        <label>Condominium</label>
-    </customValue>
-    <customValue>
-        <fullName>Contractors Special Liability</fullName>
-        <default>false</default>
-        <label>Contractors Special Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Garage Keepers Legal Liability</fullName>
-        <default>false</default>
-        <label>Garage Keepers Legal Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Non-Trucking Liability</fullName>
-        <default>false</default>
-        <label>Non-Trucking Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Occupational Accident</fullName>
-        <default>false</default>
-        <label>Occupational Accident</label>
-    </customValue>
-    <customValue>
-        <fullName>Owners &amp; Contractors</fullName>
-        <default>false</default>
-        <label>Owners &amp; Contractors</label>
-    </customValue>
-    <customValue>
-        <fullName>Pet Insurance</fullName>
-        <default>false</default>
-        <label>Pet Insurance</label>
-    </customValue>
-    <customValue>
-        <fullName>Physical Damage</fullName>
-        <default>false</default>
-        <label>Physical Damage</label>
-    </customValue>
-    <customValue>
-        <fullName>Golf Cart</fullName>
-        <default>false</default>
-        <label>Golf Cart</label>
-    </customValue>
-    <customValue>
-        <fullName>Snow Mobile</fullName>
+        <fullName>Crop-Hail</fullName>
         <default>false</default>
         <isActive>false</isActive>
-        <label>Snow Mobile</label>
+        <label>Crop-Hail</label>
+    </customValue>
+    <customValue>
+        <fullName>Professional Liability</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Professional Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Medical Malpractice</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Medical Malpractice</label>
+    </customValue>
+    <customValue>
+        <fullName>Boiler And Machinery Small Business Policy</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Boiler And Machinery Small Business Policy</label>
     </customValue>
     <customValue>
         <fullName>Foreign Liability</fullName>
@@ -832,6 +802,54 @@
         <default>false</default>
         <isActive>false</isActive>
         <label>Trailer Interchange</label>
+    </customValue>
+    <customValue>
+        <fullName>Snow Mobile</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Snow Mobile</label>
+    </customValue>
+    <customValue>
+        <fullName>Condo</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Condo</label>
+    </customValue>
+    <customValue>
+        <fullName>Commercial Multi-Line</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Commercial Multi-Line</label>
+    </customValue>
+    <customValue>
+        <fullName>Medical Indemnity</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Medical Indemnity</label>
+    </customValue>
+    <customValue>
+        <fullName>ERISA</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>ERISA</label>
+    </customValue>
+    <customValue>
+        <fullName>Workers Compensation</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Workers Compensation</label>
+    </customValue>
+    <customValue>
+        <fullName>AD&amp;D</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>AD&amp;D</label>
+    </customValue>
+    <customValue>
+        <fullName>Labor Organization Bond</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Labor Organization Bond</label>
     </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>

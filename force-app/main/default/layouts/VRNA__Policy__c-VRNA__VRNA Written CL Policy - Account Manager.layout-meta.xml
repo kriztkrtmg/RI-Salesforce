@@ -384,10 +384,6 @@
                 <field>At_Risk__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
-                <field>RecordTypeId</field>
-            </layoutItems>
-            <layoutItems>
                 <behavior>Required</behavior>
                 <field>VRNA__Package_Type__c</field>
             </layoutItems>

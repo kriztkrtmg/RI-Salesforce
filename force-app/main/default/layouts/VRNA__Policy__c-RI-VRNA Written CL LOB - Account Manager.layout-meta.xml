@@ -189,10 +189,6 @@
                 <field>VRNA__Annualized_Premium__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Annualized_Commission__c</field>
-            </layoutItems>
-            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
@@ -430,10 +426,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Bookroll_Policy__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>RecordTypeId</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>

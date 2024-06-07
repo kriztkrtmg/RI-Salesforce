@@ -97,7 +97,7 @@ private class RI_LeadRestApi_TEST {
             Inbound_Lead_Form__c inboundLeadForm1 = createInboundLeadForm(adminUser);
             testInboundLeadForms.add(inboundLeadForm1);
             insert testInboundLeadForms;
-            account = new Account(Name = 'Personal Test');
+            account = RI_TestUtility.createAccount('Personal Test');
             insert account;
         }
 
@@ -160,7 +160,7 @@ private class RI_LeadRestApi_TEST {
             Inbound_Lead_Form__c inboundLeadForm1 = createInboundLeadForm(adminUser);
             testInboundLeadForms.add(inboundLeadForm1);
             insert testInboundLeadForms;
-            account = new Account(Name = 'Personal Test');
+            account = RI_TestUtility.createAccount('Personal Test');
             insert account;
         }
 
