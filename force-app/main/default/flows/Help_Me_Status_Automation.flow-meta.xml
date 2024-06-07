@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Send_Acknowledgement_Email</name>
+        <label>Send Acknowledgement Email</label>
+        <locationX>501</locationX>
+        <locationY>2471</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_No_Reply_Sender_Email.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>$Record.Requestor__c</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateId</name>
+            <value>
+                <elementReference>Get_Acknowledgement_Email_Template.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <name>Send_Closed_Email</name>
         <label>Send Closed Email</label>
         <locationX>666</locationX>
@@ -8,7 +52,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -53,7 +97,7 @@
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -163,7 +207,7 @@
         <locationX>336</locationX>
         <locationY>863</locationY>
         <defaultConnector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Skip Notifications</defaultConnectorLabel>
         <rules>
@@ -234,7 +278,7 @@
         <locationX>182</locationX>
         <locationY>1379</locationY>
         <defaultConnector>
-            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -254,11 +298,50 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Email_prerequisites_met</name>
+        <label>Email prerequisites met?</label>
+        <locationX>633</locationX>
+        <locationY>2363</locationY>
+        <defaultConnector>
+            <targetReference>Is_the_Employee_Record_Populated</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Ack_Email_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Requestor__r.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Acknowledgement_Email_Template.IsActive</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_No_Reply_Sender_Email.Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Acknowledgement_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>This will check to see if the Employee record is populated, so that we can tie this request to the record.</description>
         <name>Is_the_Employee_Record_Populated</name>
         <label>Is the Employee Record Populated?</label>
         <locationX>633</locationX>
-        <locationY>2147</locationY>
+        <locationY>2663</locationY>
         <defaultConnectorLabel>No Updated Needed</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_NULL</name>
@@ -303,7 +386,7 @@
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
         <locationX>633</locationX>
-        <locationY>2555</locationY>
+        <locationY>3071</locationY>
         <defaultConnectorLabel>No Employee Record Found</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_Found</name>
@@ -383,6 +466,53 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <description>Get the record for the acknowledgement email template.</description>
+        <name>Get_Acknowledgement_Email_Template</name>
+        <label>Get Acknowledgement Email Template</label>
+        <locationX>633</locationX>
+        <locationY>2147</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_No_Reply_Sender_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Alert_Agent_on_Help_Ticket_creation</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_No_Reply_Sender_Email</name>
+        <label>Get No-Reply Sender Email</label>
+        <locationX>633</locationX>
+        <locationY>2255</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Email_prerequisites_met</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renegade Insurance</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Gets the list of queue members so that we can send an email notification</description>
         <name>Get_Queue_Member_s</name>
         <label>Get Queue Member(s)</label>
@@ -410,7 +540,7 @@
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
         <locationX>633</locationX>
-        <locationY>2447</locationY>
+        <locationY>2963</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Related_Employee_Record_Found</targetReference>
@@ -519,7 +649,7 @@
         <name>Update_Related_Employee_Record</name>
         <label>Update Related Employee Record</label>
         <locationX>501</locationX>
-        <locationY>2663</locationY>
+        <locationY>3179</locationY>
         <inputAssignments>
             <field>Employee_Record__c</field>
             <value>
