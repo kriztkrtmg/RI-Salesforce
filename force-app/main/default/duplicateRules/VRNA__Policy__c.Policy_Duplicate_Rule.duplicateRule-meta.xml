@@ -12,7 +12,7 @@
         <matchingRule>Policy_Matching_Rule</matchingRule>
         <objectMapping xsi:nil="true" />
     </duplicateRuleMatchRules>
-    <isActive>true</isActive>
+    <isActive>false</isActive>
     <masterLabel>Policy Duplicate Rule</masterLabel>
     <securityOption>BypassSharingRules</securityOption>
     <sortOrder>1</sortOrder>
