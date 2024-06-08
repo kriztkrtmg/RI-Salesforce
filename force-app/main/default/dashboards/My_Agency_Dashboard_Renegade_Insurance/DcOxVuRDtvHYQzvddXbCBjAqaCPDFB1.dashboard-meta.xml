@@ -727,8 +727,6 @@
     </dashboardGridLayout>
     <dashboardType>LoggedInUser</dashboardType>
     <isGridLayout>true</isGridLayout>
-    <owner>prashant.dhakal@vrna.renegadeinsurance.com</owner>
-    <runningUser>prashant.dhakal@vrna.renegadeinsurance.com</runningUser>
     <textColor>#000000</textColor>
     <title>My Agency Dashboard - Renegade Insurance</title>
     <titleColor>#000000</titleColor>
