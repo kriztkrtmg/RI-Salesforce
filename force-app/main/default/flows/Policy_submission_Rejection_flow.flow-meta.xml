@@ -5,8 +5,8 @@
         <description>assign 3 working days for due date</description>
         <name>Assign_due_date_with_3_working_days</name>
         <label>Assign due date with 3 working days</label>
-        <locationX>1119</locationX>
-        <locationY>1187</locationY>
+        <locationX>993</locationX>
+        <locationY>1295</locationY>
         <assignmentItems>
             <assignToReference>DueDate</assignToReference>
             <operator>Assign</operator>
@@ -22,8 +22,8 @@
         <description>If we have completed task then assign due date from that task</description>
         <name>Assign_Previous_Task_Due_Date</name>
         <label>Assign Previous Task Due Date</label>
-        <locationX>855</locationX>
-        <locationY>1187</locationY>
+        <locationX>729</locationX>
+        <locationY>1295</locationY>
         <assignmentItems>
             <assignToReference>DueDate</assignToReference>
             <operator>Assign</operator>
@@ -39,8 +39,8 @@
         <description>Assign the Rejection comment from the AM</description>
         <name>Assign_Rejection_Comment</name>
         <label>Assign Rejection Comment</label>
-        <locationX>701</locationX>
-        <locationY>1811</locationY>
+        <locationX>575</locationX>
+        <locationY>1919</locationY>
         <assignmentItems>
             <assignToReference>RejectionComment</assignToReference>
             <operator>Assign</operator>
@@ -56,8 +56,8 @@
         <description>Checks if completed task is available, based on this DueDate variable is assigned</description>
         <name>Completed_task_available</name>
         <label>Completed task available</label>
-        <locationX>987</locationX>
-        <locationY>1079</locationY>
+        <locationX>861</locationX>
+        <locationY>1187</locationY>
         <defaultConnector>
             <targetReference>Assign_due_date_with_3_working_days</targetReference>
         </defaultConnector>
@@ -81,8 +81,8 @@
     <decisions>
         <name>Do_we_have_Process_Instance</name>
         <label>Do we have Process Instance?</label>
-        <locationX>987</locationX>
-        <locationY>1487</locationY>
+        <locationX>861</locationX>
+        <locationY>1595</locationY>
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
             <name>Yup</name>
@@ -104,8 +104,8 @@
         <description>Determines whether we have Instanec step or not</description>
         <name>Do_we_have_Process_Instance_Step</name>
         <label>Do we have Process Instance Step?</label>
-        <locationX>833</locationX>
-        <locationY>1703</locationY>
+        <locationX>707</locationX>
+        <locationY>1811</locationY>
         <defaultConnector>
             <targetReference>Get_Default_Record_Type</targetReference>
         </defaultConnector>
@@ -127,11 +127,36 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Does_the_policy_have_Primary_Producer</name>
+        <label>Does the policy have Primary Producer?</label>
+        <locationX>730</locationX>
+        <locationY>323</locationY>
+        <defaultConnector>
+            <targetReference>Is_Policy_owned_by_Unclaimed_Account_user</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Primary Producer is absent</defaultConnectorLabel>
+        <rules>
+            <name>Primary_Producer_is_present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_opened_task_with_title_NB_Info_Request</targetReference>
+            </connector>
+            <label>Primary Producer is present</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Check if there are Task with title NB Info Request task that are opened with past due date</description>
         <name>Has_opened_task_with_past_due_date</name>
         <label>Has opened task with past due date</label>
-        <locationX>712</locationX>
-        <locationY>863</locationY>
+        <locationX>586</locationX>
+        <locationY>971</locationY>
         <defaultConnector>
             <targetReference>Get_any_one_complete_task</targetReference>
         </defaultConnector>
@@ -150,11 +175,40 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Policy_owned_by_Unclaimed_Account_user</name>
+        <label>Is Policy owned by Unclaimed Account user?</label>
+        <locationX>1411</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>Not owned by Unclaimed Account user</defaultConnectorLabel>
+        <rules>
+            <name>Owned_by_Unclaimed_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Is_Claimable__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Is_Policy_Claimed__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Policy_Claim_status</targetReference>
+            </connector>
+            <label>Owned by Unclaimed Account</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>determines if there NB Info Request task with inprogress status</description>
         <name>Opened_task_is_available</name>
         <label>Opened task is available</label>
-        <locationX>176</locationX>
-        <locationY>431</locationY>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</targetReference>
         </defaultConnector>
@@ -176,8 +230,8 @@
         <description>Checks if NB Info Request task is completed and has past due date</description>
         <name>Task_has_past_due_date_and_is_completed</name>
         <label>Task has past due date and is completed</label>
-        <locationX>442</locationX>
-        <locationY>647</locationY>
+        <locationX>316</locationX>
+        <locationY>755</locationY>
         <defaultConnector>
             <targetReference>Get_opened_task_with_past_due_date</targetReference>
         </defaultConnector>
@@ -240,8 +294,8 @@
         <description>creates a new Task titled NB Info Request Task</description>
         <name>Create_new_NB_Info_Request_Task</name>
         <label>Create new NB Info Request Task</label>
-        <locationX>833</locationX>
-        <locationY>2111</locationY>
+        <locationX>707</locationX>
+        <locationY>2219</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -291,8 +345,8 @@
         <description>Fetch any one completed task, this is fetched to get the due date of the 1st NB Info Task</description>
         <name>Get_any_one_complete_task</name>
         <label>Get any one complete task</label>
-        <locationX>987</locationX>
-        <locationY>971</locationY>
+        <locationX>861</locationX>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Completed_task_available</targetReference>
@@ -320,8 +374,8 @@
         <description>Fetch any one task with title &quot;NB Info Request&quot; which has completed status and whose due date is past.</description>
         <name>Get_completed_and_past_due_date_task_with_title_NB_Info_Request</name>
         <label>Get completed and past due date task with title NB Info Request</label>
-        <locationX>442</locationX>
-        <locationY>539</locationY>
+        <locationX>316</locationX>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Task_has_past_due_date_and_is_completed</targetReference>
@@ -363,8 +417,8 @@
         <description>Fetches the Default Record Type for the Task Object</description>
         <name>Get_Default_Record_Type</name>
         <label>Get Default Record Type</label>
-        <locationX>833</locationX>
-        <locationY>2003</locationY>
+        <locationX>707</locationX>
+        <locationY>2111</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_new_NB_Info_Request_Task</targetReference>
@@ -392,8 +446,8 @@
         <description>get opened task with past due date</description>
         <name>Get_opened_task_with_past_due_date</name>
         <label>Get opened task with past due date</label>
-        <locationX>712</locationX>
-        <locationY>755</locationY>
+        <locationX>586</locationX>
+        <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Has_opened_task_with_past_due_date</targetReference>
@@ -435,8 +489,8 @@
         <description>Extract any one task with the title NB Info Request, whose status is not completed and whose due date is not past</description>
         <name>Get_opened_task_with_title_NB_Info_Request</name>
         <label>Get opened task with title NB Info Request</label>
-        <locationX>176</locationX>
-        <locationY>323</locationY>
+        <locationX>50</locationX>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Opened_task_is_available</targetReference>
@@ -478,8 +532,8 @@
         <description>Get&apos;s the approval process instance</description>
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
-        <locationX>987</locationX>
-        <locationY>1379</locationY>
+        <locationX>861</locationX>
+        <locationY>1487</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Do_we_have_Process_Instance</targetReference>
@@ -501,8 +555,8 @@
 This is later added to the Task description</description>
         <name>Get_Process_Instance_Step</name>
         <label>Get Process Instance Step</label>
-        <locationX>833</locationX>
-        <locationY>1595</locationY>
+        <locationX>707</locationX>
+        <locationY>1703</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Do_we_have_Process_Instance_Step</targetReference>
@@ -521,11 +575,25 @@ This is later added to the Task description</description>
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <description>Reset claim progress</description>
+        <name>Update_Policy_Claim_status</name>
+        <label>Update Policy Claim status</label>
+        <locationX>1279</locationX>
+        <locationY>539</locationY>
+        <inputAssignments>
+            <field>Claimed_By__c</field>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>604</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_opened_task_with_title_NB_Info_Request</targetReference>
+            <targetReference>Does_the_policy_have_Primary_Producer</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -540,13 +608,6 @@ This is later added to the Task description</description>
             <operator>IsChanged</operator>
             <value>
                 <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Primary_Producer__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>

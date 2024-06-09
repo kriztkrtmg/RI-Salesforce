@@ -33,10 +33,10 @@
             <name>Collect_Document_Task</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.Subject</leftValueReference>
-                <operator>Contains</operator>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Document Collection Task</stringValue>
+                    <stringValue>Collect_Document</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -100,7 +100,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_related_policy.Claim_In_Progress__c</leftValueReference>
+                <leftValueReference>Get_related_policy.Is_Policy_Claimed__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
