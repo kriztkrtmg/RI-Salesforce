@@ -1451,7 +1451,6 @@
         <locationX>2250</locationX>
         <locationY>863</locationY>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
@@ -1566,6 +1565,23 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Create_Compliance_Audit_Task_Flow</name>
+        <label>Create Compliance Audit Task Flow</label>
+        <locationX>1018</locationX>
+        <locationY>1187</locationY>
+        <connector>
+            <targetReference>Is_this_the_Platform_Policy</targetReference>
+        </connector>
+        <flowName>Create_Compliance_Audit_Task</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
     <variables>
         <name>Compliance_recordtype_developer_name</name>
         <dataType>String</dataType>
