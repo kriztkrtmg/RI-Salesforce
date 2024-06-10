@@ -9,8 +9,8 @@
     <targetConfigs>
         <targetConfig targets="lightning__FlowScreen">
             <property name="title" type="String" label="Enter Title"/>
-            <property name="mode" type="String" label="Enter Mode" default="dismissible"/>
-            <property name="variant" type="String" label="Enter Variant"/>
+            <property name="mode" type="String" label="Enter Mode" default="dismissible" description="Determines how persistent the toast is. Valid values are dismissible, pester, sticky"/>
+            <property name="variant" type="String" label="Enter Variant" description="Type of toast you want to display. Valid values are info, success, warning, error"/>
             <property name="message" type="String" label="Enter Toast Message"/>
         </targetConfig>
         <targetConfig targets="lightning__RecordAction">

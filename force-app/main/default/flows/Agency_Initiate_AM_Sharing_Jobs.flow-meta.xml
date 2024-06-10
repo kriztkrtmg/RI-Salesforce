@@ -118,7 +118,7 @@
         </connector>
         <fields>
             <name>user_consent</name>
-            <fieldText>&lt;p&gt;Are you sure you want to start the sharing jobs for {!Get_Agency.Name}?&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Are you sure you want to share the records for {!Get_Agency.Name}?&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Yes</nextOrFinishButtonLabel>

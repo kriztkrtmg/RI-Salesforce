@@ -1,9 +1,8 @@
 public with sharing class RI_Router_AMSharing {
 
     @InvocableMethod(label='Execute Sharing Batches')
-    public static void invokeSharingBatch(List<InputVariables> inputVariables){
-            String recordIdString = inputVariables[0].recordId;
-            System.Debug(recordIdString);
+    public static void invokeSharingBatch(List<RecordIdList> recordIdList){
+            String recordIdString = recordIdList[0].recordId;
             Id recordId = (Id) recordIdString;
             // Invoke the batch classes
             invokeAccountBatch(recordId);
@@ -33,7 +32,7 @@ public with sharing class RI_Router_AMSharing {
         Database.executeBatch(batchInstance);
     }
     
-    public class InputVariables {
+    public class RecordIdList {
         @InvocableVariable
         public String recordId;
     }
