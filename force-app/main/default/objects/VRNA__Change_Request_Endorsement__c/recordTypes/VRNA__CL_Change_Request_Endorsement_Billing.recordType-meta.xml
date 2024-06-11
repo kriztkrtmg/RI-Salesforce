@@ -67,6 +67,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Loss Runs not provided</fullName>
             <default>false</default>
         </values>
