@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Run_Sharing_Visibility</name>
+    </customPermissions>
+    <description>This permission set allow the user to execute a sharing batch within a agency.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Run Sharing Permission Set</label>
+</PermissionSet>
