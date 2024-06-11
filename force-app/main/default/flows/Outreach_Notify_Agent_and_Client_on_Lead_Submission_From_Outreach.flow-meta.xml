@@ -196,7 +196,7 @@
             <label>Check old record</label>
         </rules>
     </decisions>
-    <description>This flow is triggered when the lead is submitted from IBLF to notify agent.</description>
+    <description>This flow is triggered when the lead is submitted from Outreach to notify agent.</description>
     <environments>Default</environments>
     <formulas>
         <name>Notificationbody</name>
@@ -211,7 +211,7 @@
 &amp; &quot; Received on: &quot; &amp; TEXT(NOW())</expression>
     </formulas>
     <interviewLabel>Account - Trigger {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Account - Notify Agent and Client on Lead Submission From IBLF</label>
+    <label>Outreach - Notify Agent and Client on Lead Submission From Outreach</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>

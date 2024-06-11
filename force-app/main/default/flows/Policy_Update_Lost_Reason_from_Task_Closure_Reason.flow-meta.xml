@@ -122,13 +122,6 @@
                 <elementReference>Get_related_policy.Id</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>Lost_Reason__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <inputAssignments>
             <field>Lost_Reason__c</field>
             <value>

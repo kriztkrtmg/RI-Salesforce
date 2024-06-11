@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Owned_By_Admin__c</fullName>
+    <externalId>false</externalId>
+    <formula>AND( Owner:User.FirstName = &apos;Veruna&apos;, Owner:User.LastName = &apos;Admin&apos;)</formula>
+    <label>Is Owned By Admin</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
