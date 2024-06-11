@@ -54,6 +54,13 @@ It will help in reporting and get the latest reason of lost or cancellation of t
                 <stringValue>Cancellation</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Cancellation_Type__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
