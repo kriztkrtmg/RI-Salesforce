@@ -5,7 +5,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 
 	static Type[] vTable = new List<Type>{
 		BeforeInsert.class, // Before Insert
-		AfterInsert.class, // After Insert
+		DoNothing.class, // After Insert
 		DoNothing.class, // Before Update
 		DoNothing.class, // After Update
 		DoNothing.class, // Before Delete
@@ -38,6 +38,7 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		}
 	}
 
+	/*
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			if (Schema.sObjectType.Agency__c.isQueryable()) {
@@ -115,7 +116,6 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		}
 	}
 
-	/*
 	public with sharing class AfterDelete implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			RI_AgencySharingDeleteBatch deleteAgencySharingBatch = new RI_AgencySharingDeleteBatch(history);
