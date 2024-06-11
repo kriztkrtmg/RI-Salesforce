@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cancellation_Type__c</fullName>
     <description>This field is used to store Policy Type values.</description>
@@ -13,16 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Rewritten</fullName>
-                <default>false</default>
-                <label>Rewritten</label>
-            </value>
-            <value>
-                <fullName>Agent/Company Termination (Non-Renewal Only)</fullName>
-                <default>false</default>
-                <label>Agent/Company Termination (Non-Renewal Only)</label>
-            </value>
-            <value>
                 <fullName>Agent No Longer Represents the Carrier</fullName>
                 <default>false</default>
                 <label>Agent No Longer Represents the Carrier</label>
@@ -36,11 +26,6 @@
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
-            </value>
-            <value>
-                <fullName>Establish Common Expiration Date with Other Policies</fullName>
-                <default>false</default>
-                <label>Establish Common Expiration Date with Other Policies</label>
             </value>
             <value>
                 <fullName>No Longer Required - FEMA Review</fullName>
@@ -81,21 +66,6 @@
                 <fullName>Out of Business</fullName>
                 <default>false</default>
                 <label>Out of Business</label>
-            </value>
-            <value>
-                <fullName>Other</fullName>
-                <default>false</default>
-                <label>Other</label>
-            </value>
-            <value>
-                <fullName>No Longer Required by Mortgagee - Physical Map Revision</fullName>
-                <default>false</default>
-                <label>No Longer Required by Mortgagee - Physical Map Revision</label>
-            </value>
-            <value>
-                <fullName>Payment Received</fullName>
-                <default>false</default>
-                <label>Payment Received</label>
             </value>
             <value>
                 <fullName>No Longer Required - Removed from SFHA</fullName>
@@ -163,11 +133,6 @@
                 <label>Builders Risk - Construction Completed</label>
             </value>
             <value>
-                <fullName>Business / Contents Sold</fullName>
-                <default>false</default>
-                <label>Business / Contents Sold</label>
-            </value>
-            <value>
                 <fullName>Unhappy with Renegade / Service</fullName>
                 <default>false</default>
                 <label>Unhappy with Renegade / Service</label>
@@ -186,11 +151,6 @@
                 <fullName>Agent not providing docs</fullName>
                 <default>false</default>
                 <label>Agent not providing docs</label>
-            </value>
-            <value>
-                <fullName>Agents applying discounts the insureds don&apos;t qualify for</fullName>
-                <default>false</default>
-                <label>Agents applying discounts the insureds don&apos;t qualify for</label>
             </value>
             <value>
                 <fullName>Improper UW</fullName>
@@ -228,14 +188,49 @@
                 <label>Loss Runs not provided</label>
             </value>
             <value>
-                <fullName>Couldn&apos;t afford (going without insurance)</fullName>
-                <default>false</default>
-                <label>Couldn&apos;t afford (going without insurance)</label>
-            </value>
-            <value>
                 <fullName>Policy Rewritten</fullName>
                 <default>false</default>
                 <label>Policy Rewritten</label>
+            </value>
+            <value>
+                <fullName>Insured&apos;s Request</fullName>
+                <default>false</default>
+                <label>Insured&apos;s Request</label>
+            </value>
+            <value>
+                <fullName>Agent/Company Termination (Non-Renewal)</fullName>
+                <default>false</default>
+                <label>Agent/Company Termination (Non-Renewal)</label>
+            </value>
+            <value>
+                <fullName>Agents applying unqualified discounts</fullName>
+                <default>false</default>
+                <label>Agents applying unqualified discounts</label>
+            </value>
+            <value>
+                <fullName>Broker of Record Change</fullName>
+                <default>false</default>
+                <label>Broker of Record Change</label>
+            </value>
+            <value>
+                <fullName>Could not afford (going without insurance)</fullName>
+                <default>false</default>
+                <label>Could not afford (going without insurance)</label>
+            </value>
+            <value>
+                <fullName>Establish Common Expiration Date</fullName>
+                <default>false</default>
+                <label>Establish Common Expiration Date</label>
+            </value>
+            <value>
+                <fullName>No Longer Required - Physical Map Revision</fullName>
+                <default>false</default>
+                <label>No Longer Required - Physical Map Revision</label>
+            </value>
+            <value>
+                <fullName>Underwriting Reasons</fullName>
+                <default>false</default>
+                <label>Underwriting Reasons</label>
             </value>
             <value>
                 <fullName>AOR/BOR</fullName>
@@ -244,16 +239,64 @@
                 <label>AOR/BOR</label>
             </value>
             <value>
-                <fullName>Insured&apos;s Request</fullName>
+                <fullName>Agent/Company Termination (Non-Renewal Only)</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Insured&apos;s Request</label>
+                <label>Agent/Company Termination (Non-Renewal Only)</label>
+            </value>
+            <value>
+                <fullName>Agents applying discounts the insureds don&apos;t qualify for</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Agents applying discounts the insureds don&apos;t qualify for</label>
+            </value>
+            <value>
+                <fullName>Business / Contents Sold</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Business / Contents Sold</label>
+            </value>
+            <value>
+                <fullName>Couldn&apos;t afford (going without insurance)</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Couldn&apos;t afford (going without insurance)</label>
+            </value>
+            <value>
+                <fullName>Establish Common Expiration Date with Other Policies</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Establish Common Expiration Date with Other Policies</label>
+            </value>
+            <value>
+                <fullName>No Longer Required by Mortgagee - Physical Map Revision</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>No Longer Required by Mortgagee - Physical Map Revision</label>
             </value>
             <value>
                 <fullName>Non-Payment</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Non-Payment</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Payment Received</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Payment Received</label>
+            </value>
+            <value>
+                <fullName>Rewritten</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Rewritten</label>
             </value>
             <value>
                 <fullName>Underwriting</fullName>
