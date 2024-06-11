@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>61.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_compliance_task_record_type_Auto</name>
         <label>Assign compliance task record type Auto</label>
@@ -113,12 +113,40 @@
         </rules>
         <rules>
             <name>If_Commercial_Auto</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Business Automobile</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Truckers</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Physical Damage</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Motor Truck Cargo</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Non-Trucking Liability</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -171,12 +199,54 @@
         </rules>
         <rules>
             <name>If_General_Liability</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>General Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial Package</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Errors And Omissions</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Business Owners</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial Property</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>BOP Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Worker&apos;s Compensation</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -419,10 +489,18 @@
                 <elementReference>Compliance_Task_RT_DeveloperName</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>RecordType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
         <locationX>848</locationX>
         <locationY>0</locationY>

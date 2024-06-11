@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <customErrors>
+        <name>Show_Collect_Document_Task_error</name>
+        <label>Show Collect Document Task error</label>
+        <locationX>182</locationX>
+        <locationY>827</locationY>
+        <customErrorMessages>
+            <errorMessage>Complete required tasks: Provide E-Signed Documents in the associated policy.</errorMessage>
+            <fieldSelection>Status</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Show_Compliance_Audit_Task_error</name>
+        <label>Show Compliance Audit Task error</label>
+        <locationX>710</locationX>
+        <locationY>827</locationY>
+        <customErrorMessages>
+            <errorMessage>Complete required tasks: Provide E-Signed Documents in the associated policy.</errorMessage>
+            <fieldSelection>Status</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Check_Task_Type</name>
+        <label>Check Task Type</label>
+        <locationX>512</locationX>
+        <locationY>611</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Collect_Document_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Collect_Document</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Passes_required_checks_for_Collect_Document_Task</targetReference>
+            </connector>
+            <label>Collect Document Task</label>
+        </rules>
+        <rules>
+            <name>Compliance_Audit_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Subject</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>Compliance Audit Task</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Passes_required_checks_for_Compliance_Audit_Task</targetReference>
+            </connector>
+            <label>Compliance Audit Task</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Check if the WhatId corresponds to a Policy</description>
+        <name>Is_Policy_found</name>
+        <label>Is Policy found?</label>
+        <locationX>1188</locationX>
+        <locationY>395</locationY>
+        <defaultConnectorLabel>Policy not found</defaultConnectorLabel>
+        <rules>
+            <name>Policy_found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_related_policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_Policy_owned_by_Unclaimed_Account</targetReference>
+            </connector>
+            <label>Policy found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Policy_owned_by_Unclaimed_Account</name>
+        <label>Is Policy owned by Unclaimed Account?</label>
+        <locationX>875</locationX>
+        <locationY>503</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Owned_by_Unclaimed_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_related_policy.Is_Claimable__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_related_policy.Is_Policy_Claimed__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Task_Type</targetReference>
+            </connector>
+            <label>Owned by Unclaimed Account</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Passes_required_checks_for_Collect_Document_Task</name>
+        <label>Passes required checks for Collect Document Task?</label>
+        <locationX>50</locationX>
+        <locationY>719</locationY>
+        <defaultConnector>
+            <targetReference>Show_Collect_Document_Task_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Missing documents</defaultConnectorLabel>
+        <rules>
+            <name>Has_collected_all_the_documents_for_Collect_Document_task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Signed_Application__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <label>Has collected all the documents</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Passes_required_checks_for_Compliance_Audit_Task</name>
+        <label>Passes required checks for Compliance Audit Task?</label>
+        <locationX>578</locationX>
+        <locationY>719</locationY>
+        <defaultConnector>
+            <targetReference>Show_Compliance_Audit_Task_error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Missing documents</defaultConnectorLabel>
+        <rules>
+            <name>Has_collected_all_the_documents_Compliance_Audit_task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Signed_Application__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <label>Has collected all the documents</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Task - Validate Tasks when moved to Completion {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Validate Tasks when moved to Completed</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_related_policy</name>
+        <label>Get related policy</label>
+        <locationX>1188</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Policy_found</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>1062</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_related_policy</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Task</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
