@@ -157,6 +157,78 @@
             <valueName>Monthly</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>Full Payment</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>2 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>3 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>4 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>5 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>6 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>7 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>8 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>9 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>10 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>11 Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Agency</controllingFieldValue>
+            <controllingFieldValue>Broker</controllingFieldValue>
+            <controllingFieldValue>Direct</controllingFieldValue>
+            <valueName>Monthly Pay</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>Direct</controllingFieldValue>
             <valueName>Transaction</valueName>
         </valueSettings>
