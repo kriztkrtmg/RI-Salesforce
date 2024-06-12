@@ -548,7 +548,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(3 OR 4) AND (2 OR 1)</booleanFilter>
+                    <booleanFilter>1 AND 2 AND (3 OR 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>
@@ -2710,7 +2710,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4)</booleanFilter>
+                    <booleanFilter>1 AND 2 AND (3 OR 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>

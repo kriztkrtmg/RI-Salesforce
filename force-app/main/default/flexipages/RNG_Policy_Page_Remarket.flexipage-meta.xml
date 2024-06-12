@@ -561,7 +561,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected__cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 4) AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2832,7 +2832,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 4) AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>

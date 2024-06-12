@@ -52,9 +52,9 @@
                 <label>Agency Sweep</label>
             </value>
             <value>
-                <fullName>Check</fullName>
+                <fullName>Cheque</fullName>
                 <default>false</default>
-                <label>Check</label>
+                <label>Cheque</label>
             </value>
             <value>
                 <fullName>Cash</fullName>
