@@ -35,7 +35,7 @@
             <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
             <controllingFieldValue>Online Check</controllingFieldValue>
             <controllingFieldValue>Agency Sweep</controllingFieldValue>
-            <controllingFieldValue>Check</controllingFieldValue>
+            <controllingFieldValue>Cheque</controllingFieldValue>
             <controllingFieldValue>Cash</controllingFieldValue>
             <valueName>Manual</valueName>
         </valueSettings>
