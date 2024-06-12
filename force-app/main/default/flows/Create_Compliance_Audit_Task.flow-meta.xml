@@ -281,7 +281,7 @@
     <description>Dedicated subflow for creating Compliance Audit Task</description>
     <environments>Default</environments>
     <formulas>
-        <name>Task_Subject</name>
+        <name>Task_Subject_Default</name>
         <dataType>String</dataType>
         <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
     </formulas>
@@ -320,7 +320,7 @@
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
-                <elementReference>Today_Plus_15</elementReference>
+                <elementReference>Task_Due_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -344,7 +344,7 @@
         <inputAssignments>
             <field>Priority</field>
             <value>
-                <stringValue>Normal</stringValue>
+                <elementReference>Task_Priority</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -383,7 +383,7 @@
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
-                <elementReference>Today_Plus_15</elementReference>
+                <elementReference>Task_Due_Date</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -407,7 +407,7 @@
         <inputAssignments>
             <field>Priority</field>
             <value>
-                <stringValue>Normal</stringValue>
+                <elementReference>Task_Priority</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -525,5 +525,35 @@
         <isInput>true</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <name>Task_Due_Date</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>Today_Plus_15</elementReference>
+        </value>
+    </variables>
+    <variables>
+        <name>Task_Priority</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <stringValue>Normal</stringValue>
+        </value>
+    </variables>
+    <variables>
+        <name>Task_Subject</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>Task_Subject_Default</elementReference>
+        </value>
     </variables>
 </Flow>
