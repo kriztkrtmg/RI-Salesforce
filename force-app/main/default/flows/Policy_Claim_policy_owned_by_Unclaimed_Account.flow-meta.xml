@@ -229,10 +229,18 @@
         <expression>TODAY() + 1</expression>
     </formulas>
     <formulas>
-        <description>Today + 3 days</description>
+        <description>Today + 3 working days</description>
         <name>Today_Plus_3</name>
         <dataType>Date</dataType>
-        <expression>TODAY() + 3</expression>
+        <expression>CASE(
+    WEEKDAY(TODAY()),
+    1, TODAY() + 4,
+    4, TODAY() + 5,
+    5, TODAY() + 5,
+    6, TODAY() + 5,
+    7, TODAY() + 5,
+    TODAY() + 3
+)</expression>
     </formulas>
     <interviewLabel>Policy - Claim policy owned by Unclaimed Account {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Claim policy owned by Unclaimed Account</label>
