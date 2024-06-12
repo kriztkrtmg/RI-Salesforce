@@ -302,6 +302,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Signed_Application__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>Status</field>
             <value>
                 <stringValue>Not Started</stringValue>
@@ -311,6 +314,12 @@
             <field>Subject</field>
             <value>
                 <elementReference>Document_Collection_Task_Title</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Policy</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
