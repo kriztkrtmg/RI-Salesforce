@@ -594,7 +594,7 @@
                 <fieldItem>Record.Downpayment_Collected__c</fieldItem>
                 <identifier>RecordDownpayment_Collected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -602,13 +602,8 @@
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Mortgagee Pay</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Premium Financed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -627,16 +622,11 @@
                 <fieldItem>Record.Installment_Amount__c</fieldItem>
                 <identifier>RecordInstallment_Amount__cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Mortgagee Pay</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
@@ -660,16 +650,11 @@
                 <fieldItem>Record.Installment_Date__c</fieldItem>
                 <identifier>RecordInstallment_Date_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Mortgagee Pay</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
@@ -2865,16 +2850,11 @@
                 <fieldItem>Record.Downpayment_Collected__c</fieldItem>
                 <identifier>RecordDownpayment_Collected_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Mortgagee Pay</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
@@ -2898,16 +2878,11 @@
                 <fieldItem>Record.Installment_Amount__c</fieldItem>
                 <identifier>RecordInstallment_Amount_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Mortgagee Pay</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
@@ -2931,16 +2906,11 @@
                 <fieldItem>Record.Installment_Date__c</fieldItem>
                 <identifier>RecordInstallment_Date_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 4) AND (2 OR 3)</booleanFilter>
+                    <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Mortgagee Pay</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
