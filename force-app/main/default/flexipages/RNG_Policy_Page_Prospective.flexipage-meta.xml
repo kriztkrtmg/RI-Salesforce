@@ -186,10 +186,26 @@
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
                             <visibilityRule>
+                                <booleanFilter>(1 OR 3) AND 2 AND 4</booleanFilter>
                                 <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Written</rightValue>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Pending</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Agency</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Written (Sold)</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Insert_Billing_Permission}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
