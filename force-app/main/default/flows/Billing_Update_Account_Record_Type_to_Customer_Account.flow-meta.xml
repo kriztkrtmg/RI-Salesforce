@@ -4,51 +4,30 @@
     <decisions>
         <name>Type_of_account</name>
         <label>Type of account?</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>323</locationY>
-        <defaultConnector>
-            <targetReference>Update_account_to_customer</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Prospect/Suspect</defaultConnectorLabel>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
-            <name>Other</name>
+            <name>Prospect_Suspect</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.Name</leftValueReference>
-                <operator>Contains</operator>
+                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Customer</stringValue>
+                    <stringValue>Business_Account_Suspect_Prospect</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Carrier_Broker_Billing_Company</stringValue>
+                    <stringValue>Individual_Account_Suspect_Prospect</stringValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Employee</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Referral_Partner</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRAS__Policy__r.VRNA__Account__r.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Vendor</stringValue>
-                </rightValue>
-            </conditions>
-            <label>Other</label>
+            <connector>
+                <targetReference>Update_account_to_customer</targetReference>
+            </connector>
+            <label>Prospect/Suspect</label>
         </rules>
     </decisions>
     <description>If the related account to the Billing object is not Customer, then convert that account to customer account.</description>
@@ -77,7 +56,7 @@
     <recordUpdates>
         <name>Update_account_to_customer</name>
         <label>Update account to customer</label>
-        <locationX>308</locationX>
+        <locationX>50</locationX>
         <locationY>431</locationY>
         <filterLogic>and</filterLogic>
         <filters>
@@ -96,7 +75,7 @@
         <inputReference>$Record.VRAS__Policy__r.VRNA__Account__r</inputReference>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Type_of_account</targetReference>
