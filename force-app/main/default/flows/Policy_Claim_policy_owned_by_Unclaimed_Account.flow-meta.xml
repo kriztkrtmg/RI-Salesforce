@@ -77,7 +77,7 @@
         <name>Assign_AM</name>
         <label>Assign AM</label>
         <locationX>314</locationX>
-        <locationY>1082</locationY>
+        <locationY>866</locationY>
         <assignmentItems>
             <assignToReference>Submission_Approval_Task_Owner</assignToReference>
             <operator>Assign</operator>
@@ -86,14 +86,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Submission_Approval_Task</targetReference>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_NB_Audit_Queue</name>
         <label>Assign NB Audit Queue</label>
         <locationX>50</locationX>
-        <locationY>1082</locationY>
+        <locationY>974</locationY>
         <assignmentItems>
             <assignToReference>Submission_Approval_Task_Owner</assignToReference>
             <operator>Assign</operator>
@@ -102,32 +102,32 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Submission_Approval_Task</targetReference>
+            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
     </assignments>
     <decisions>
-        <name>Did_we_find_NB_Audit_Queue</name>
-        <label>Did we find NB Audit Queue?</label>
+        <name>Check_Branch</name>
+        <label>Check Branch</label>
         <locationX>182</locationX>
-        <locationY>974</locationY>
+        <locationY>758</locationY>
         <defaultConnector>
             <targetReference>Assign_AM</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>No Queue Found</defaultConnectorLabel>
+        <defaultConnectorLabel>Retail</defaultConnectorLabel>
         <rules>
-            <name>NB_Audit_Queue_Found</name>
+            <name>Platform</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Find_NB_Audit_Queue</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Get_Policy_Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <stringValue>Platform</stringValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_NB_Audit_Queue</targetReference>
+                <targetReference>Find_NB_Audit_Queue</targetReference>
             </connector>
-            <label>NB Audit Queue Found</label>
+            <label>Platform</label>
         </rules>
     </decisions>
     <decisions>
@@ -136,7 +136,7 @@
         <locationX>182</locationX>
         <locationY>458</locationY>
         <defaultConnector>
-            <targetReference>Policy_Create_Compliance_Audit_Task_Flow</targetReference>
+            <targetReference>Check_Branch</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>House is not checked</defaultConnectorLabel>
         <rules>
@@ -150,7 +150,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+                <targetReference>Policy_Create_Compliance_Audit_Task_Flow</targetReference>
             </connector>
             <label>House is checked</label>
         </rules>
@@ -207,7 +207,7 @@
                 <leftValueReference>Get_Policy_Record.VRNA__House__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -217,6 +217,11 @@
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>Compliance_Audit_Task_Subject</name>
+        <dataType>String</dataType>
+        <expression>&apos;Compliance Audit Task - Unclaimed - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!Get_Policy_Record.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!Get_Policy_Record.VRNA__Policy_Type__c})</expression>
+    </formulas>
     <formulas>
         <name>Document_Collection_Task_Title</name>
         <dataType>String</dataType>
@@ -229,10 +234,17 @@
         <expression>TODAY() + 1</expression>
     </formulas>
     <formulas>
-        <description>Today + 3 days</description>
+        <description>Today + 3 working days</description>
         <name>Today_Plus_3</name>
         <dataType>Date</dataType>
-        <expression>TODAY() + 3</expression>
+        <expression>CASE(
+    WEEKDAY(TODAY()),
+    1, TODAY() + 3,
+    5, TODAY() + 4,
+    6, TODAY() + 4,
+    7, TODAY() + 4,
+    TODAY() + 2
+)</expression>
     </formulas>
     <interviewLabel>Policy - Claim policy owned by Unclaimed Account {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Claim policy owned by Unclaimed Account</label>
@@ -294,6 +306,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Signed_Application__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>Status</field>
             <value>
                 <stringValue>Not Started</stringValue>
@@ -303,6 +318,12 @@
             <field>Subject</field>
             <value>
                 <elementReference>Document_Collection_Task_Title</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Policy</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -388,11 +409,11 @@
     <recordLookups>
         <name>Find_NB_Audit_Queue</name>
         <label>Find NB Audit Queue</label>
-        <locationX>182</locationX>
+        <locationX>50</locationX>
         <locationY>866</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_we_find_NB_Audit_Queue</targetReference>
+            <targetReference>Assign_NB_Audit_Queue</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -466,10 +487,10 @@
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
         <locationX>182</locationX>
-        <locationY>758</locationY>
+        <locationY>1166</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Find_NB_Audit_Queue</targetReference>
+            <targetReference>Create_Submission_Approval_Task</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -547,16 +568,34 @@
     <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>270</locationX>
+        <locationX>50</locationX>
         <locationY>566</locationY>
         <connector>
-            <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
+            <targetReference>Check_Branch</targetReference>
         </connector>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>
             <value>
                 <elementReference>Get_Policy_Record</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>Task_Due_Date</name>
+            <value>
+                <elementReference>Today_Plus_3</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>Task_Priority</name>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>Task_Subject</name>
+            <value>
+                <elementReference>Compliance_Audit_Task_Subject</elementReference>
             </value>
         </inputAssignments>
     </subflows>
