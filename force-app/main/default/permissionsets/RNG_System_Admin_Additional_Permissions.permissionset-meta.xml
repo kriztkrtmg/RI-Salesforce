@@ -14,6 +14,10 @@
     </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
+        <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>RNG_Notes_tab_Visibility</name>
     </customPermissions>
     <customPermissions>

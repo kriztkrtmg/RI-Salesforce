@@ -884,6 +884,10 @@
         <apexClass>VRNA__PolicyUtilities_Test</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
     <description>Permission set for Renegade Agent</description>
     <fieldPermissions>
         <editable>true</editable>

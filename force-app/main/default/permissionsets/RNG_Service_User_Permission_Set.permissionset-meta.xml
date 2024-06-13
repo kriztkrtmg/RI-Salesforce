@@ -18,6 +18,10 @@
     </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
+        <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>RNG_Service_User_Permission_Set</name>
     </customPermissions>
     <description>This permission set is used for the RNG Service User</description>

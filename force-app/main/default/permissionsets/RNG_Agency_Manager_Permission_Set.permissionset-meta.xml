@@ -6,6 +6,10 @@
     </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
+        <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>View_Agency_Stats</name>
     </customPermissions>
     <description>Permission set for agency manager</description>

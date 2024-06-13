@@ -186,7 +186,7 @@
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
                             <visibilityRule>
-                                <booleanFilter>(1 OR 2) AND 3</booleanFilter>
+                                <booleanFilter>(1 OR 2) AND 3 AND 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -201,6 +201,11 @@
                                     <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Agency</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Insert_Billing_Permission}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
