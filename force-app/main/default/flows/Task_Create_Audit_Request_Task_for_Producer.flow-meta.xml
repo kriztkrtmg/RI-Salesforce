@@ -158,10 +158,12 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <dataType>String</dataType>
         <expression>IF(
     AND(
-        ISPICKVAL({!Get_Policy_for_Task.VRNA__Branch__c}, &quot;Platform&quot;),
         {!Get_Policy_for_Task.VRNA__House__c} = True,
         NOT(ISBLANK({!Get_Policy_for_Task.VRNA__Account_Manager__c})),
-        {!Get_Policy_for_Task.Is_Owned_By_Admin__c} = True,
+        OR(
+            {!Get_Policy_for_Task.Is_Owned_By_Admin__c} = True,
+            {!Get_Policy_for_Task.Is_Claimable__c} = True
+        ),
         ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
     ),
     {!Get_Policy_for_Task.VRNA__Account_Manager__c},
