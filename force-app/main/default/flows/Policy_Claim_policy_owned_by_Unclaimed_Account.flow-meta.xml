@@ -273,7 +273,7 @@
         <locationX>182</locationX>
         <locationY>1490</locationY>
         <connector>
-            <targetReference>Update_Policy_claim_status</targetReference>
+            <targetReference>Update_Policy_status</targetReference>
         </connector>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -513,8 +513,8 @@
     </recordLookups>
     <recordUpdates>
         <description>Update Claim status to Pending</description>
-        <name>Update_Policy_claim_status</name>
-        <label>Update Policy claim status</label>
+        <name>Update_Policy_status</name>
+        <label>Update Policy status</label>
         <locationX>182</locationX>
         <locationY>1598</locationY>
         <connector>
@@ -528,6 +528,12 @@
                 <elementReference>recordId</elementReference>
             </value>
         </filters>
+        <inputAssignments>
+            <field>Approval_Status__c</field>
+            <value>
+                <stringValue>Submitted</stringValue>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>Claimed_By__c</field>
             <value>
