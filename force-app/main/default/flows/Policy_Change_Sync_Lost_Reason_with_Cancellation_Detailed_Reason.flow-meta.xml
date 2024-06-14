@@ -65,5 +65,5 @@ It will help in reporting and get the latest reason of lost or cancellation of t
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
