@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pay_Mode__c</fullName>
+    <externalId>false</externalId>
+    <label>Pay Mode</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Payment_Type__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Autopay</fullName>
+                <default>false</default>
+                <label>Autopay</label>
+            </value>
+            <value>
+                <fullName>Manual</fullName>
+                <default>false</default>
+                <label>Manual</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Money Order</controllingFieldValue>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <controllingFieldValue>Cheque</controllingFieldValue>
+            <controllingFieldValue>Cash</controllingFieldValue>
+            <valueName>Manual</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <valueName>Autopay</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

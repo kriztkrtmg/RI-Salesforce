@@ -113,9 +113,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Cancellation_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
             <field>VRNA__Effective_Date__c</field>
         </inputAssignments>
         <inputAssignments>
@@ -134,9 +131,18 @@
         </connector>
         <inputAssignments>
             <field>Commission_Status__c</field>
+            <value>
+                <stringValue>Eligible</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Date_Bound__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>Lost_Reason__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Cancellation_Date__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Status__c</field>

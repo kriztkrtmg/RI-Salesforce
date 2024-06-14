@@ -2,73 +2,66 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
-        <name>Assign_Producer_Task</name>
-        <label>Assign Producer Task</label>
+        <name>Assign_Task</name>
+        <label>Assign Task</label>
         <locationX>182</locationX>
         <locationY>971</locationY>
         <assignmentItems>
-            <assignToReference>Producer_Task.Subject</assignToReference>
+            <assignToReference>Record_Variable_Task.Subject</assignToReference>
             <operator>Assign</operator>
             <value>
                 <stringValue>Audit Request Task</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.ActivityDate</assignToReference>
+            <assignToReference>Record_Variable_Task.ActivityDate</assignToReference>
             <operator>Assign</operator>
             <value>
                 <elementReference>Task_Due_Date</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.Description</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Please review the Policy for anything related to a Compliance Audit.</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>Producer_Task.WhatId</assignToReference>
+            <assignToReference>Record_Variable_Task.WhatId</assignToReference>
             <operator>Assign</operator>
             <value>
                 <elementReference>$Record.WhatId</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.OwnerId</assignToReference>
+            <assignToReference>Record_Variable_Task.OwnerId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Get_Policy_for_Task.VRNA__Primary_Producer__c</elementReference>
+                <elementReference>TaskOwnerId</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.Type</assignToReference>
+            <assignToReference>Record_Variable_Task.Type</assignToReference>
             <operator>Assign</operator>
             <value>
                 <stringValue>Audit</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.Compliance_Audit__c</assignToReference>
+            <assignToReference>Record_Variable_Task.Compliance_Audit__c</assignToReference>
             <operator>Assign</operator>
             <value>
                 <elementReference>Create_Compliance_Audit_Record</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>Producer_Task.Description</assignToReference>
+            <assignToReference>Record_Variable_Task.Description</assignToReference>
             <operator>Assign</operator>
             <value>
                 <elementReference>$Record.Description</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Task_to_Producer</targetReference>
+            <targetReference>Create_Task</targetReference>
         </connector>
     </assignments>
     <decisions>
-        <name>Does_Audit_Request_Task_for_Producer_exists</name>
-        <label>Does Audit Request Task for Producer exists?</label>
+        <name>Does_Audit_Request_Task_exists</name>
+        <label>Does Audit Request Task exists?</label>
         <locationX>50</locationX>
         <locationY>755</locationY>
         <defaultConnector>
@@ -76,10 +69,10 @@
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_Audit_Request_Task_for_Producer_exists</name>
+            <name>Yes_Audit_Request_Task_exists</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Task_for_Producer</leftValueReference>
+                <leftValueReference>Get_Task</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -117,7 +110,7 @@
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_Policy</name>
+            <name>Yes_there_is_policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Policy_for_Task</leftValueReference>
@@ -126,8 +119,15 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>TaskOwnerId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
-                <targetReference>Get_Task_for_Producer</targetReference>
+                <targetReference>Get_Task</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -151,6 +151,23 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     6, TODAY() + 10,
     7, TODAY() + 10,
     TODAY() + 8
+)</expression>
+    </formulas>
+    <formulas>
+        <name>TaskOwnerId</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        {!Get_Policy_for_Task.VRNA__House__c} = True,
+        NOT(ISBLANK({!Get_Policy_for_Task.VRNA__Account_Manager__c})),
+        OR(
+            {!Get_Policy_for_Task.Is_Owned_By_Admin__c} = True,
+            {!Get_Policy_for_Task.Is_Claimable__c} = True
+        ),
+        ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
+    ),
+    {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+    {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
 )</expression>
     </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
@@ -180,7 +197,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <locationX>182</locationX>
         <locationY>863</locationY>
         <connector>
-            <targetReference>Assign_Producer_Task</targetReference>
+            <targetReference>Assign_Task</targetReference>
         </connector>
         <inputAssignments>
             <field>Name</field>
@@ -191,7 +208,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Get_Policy_for_Task.VRNA__Primary_Producer__c</elementReference>
+                <elementReference>TaskOwnerId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -204,11 +221,11 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordCreates>
-        <name>Create_Task_to_Producer</name>
-        <label>Create Task to Producer</label>
+        <name>Create_Task</name>
+        <label>Create Task</label>
         <locationX>182</locationX>
         <locationY>1079</locationY>
-        <inputReference>Producer_Task</inputReference>
+        <inputReference>Record_Variable_Task</inputReference>
     </recordCreates>
     <recordLookups>
         <name>Get_Policy_for_Task</name>
@@ -227,25 +244,18 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                 <elementReference>$Record.WhatId</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>VRNA__Primary_Producer__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Task_for_Producer</name>
-        <label>Get Task for Producer</label>
+        <name>Get_Task</name>
+        <label>Get Task</label>
         <locationX>50</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Does_Audit_Request_Task_for_Producer_exists</targetReference>
+            <targetReference>Does_Audit_Request_Task_exists</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -266,7 +276,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             <field>OwnerId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Policy_for_Task.VRNA__Primary_Producer__c</elementReference>
+                <elementReference>TaskOwnerId</elementReference>
             </value>
         </filters>
         <filters>
@@ -307,7 +317,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     </start>
     <status>Active</status>
     <variables>
-        <name>Producer_Task</name>
+        <name>Record_Variable_Task</name>
         <dataType>SObject</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>

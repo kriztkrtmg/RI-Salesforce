@@ -5,6 +5,10 @@
         <literalValue>Draft</literalValue>
     </fieldOverrides>
     <fieldOverrides>
+        <field>Customer_Service_Representative__c</field>
+        <formula>Account.Customer_Service_Rep__c</formula>
+    </fieldOverrides>
+    <fieldOverrides>
         <field>Name</field>
         <formula>&quot;Do Not Enter&quot;</formula>
     </fieldOverrides>
