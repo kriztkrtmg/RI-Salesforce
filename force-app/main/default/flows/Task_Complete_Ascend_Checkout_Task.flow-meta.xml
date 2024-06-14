@@ -68,7 +68,7 @@
         <name>TaskOwnerId</name>
         <dataType>String</dataType>
         <expression>IF(
-    CONTAINS({!Get_Related_Policy.RecordType.Name}, &quot;Prospective&quot;) &amp;&amp; {!Get_Related_Policy.VRNA__Primary_Producer__c} != null, 
+    (CONTAINS({!Get_Related_Policy.RecordType.Name}, &quot;Prospective&quot;) || CONTAINS({!Get_Related_Policy.RecordType.Name}, &quot;Remarket&quot;)) &amp;&amp; {!Get_Related_Policy.VRNA__Primary_Producer__c} != null, 
     {!Get_Related_Policy.VRNA__Primary_Producer__c}, 
     {!Get_Related_Policy.VRNA__Account_Manager__c}
 )</expression>
