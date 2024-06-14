@@ -11,7 +11,7 @@
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;)),
-    ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
     IF(
         Initial_Amount_Collected__c = VRNA__Initial_Premium_Amount__c,
         NOT(ISPICKVAL(VRNA__Billing_Frequency__c, &quot;Full Payment&quot;)),
