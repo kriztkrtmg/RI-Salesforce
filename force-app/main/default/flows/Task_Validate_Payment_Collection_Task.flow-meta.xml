@@ -7,7 +7,7 @@
         <locationX>138</locationX>
         <locationY>935</locationY>
         <customErrorMessages>
-            <errorMessage>Error: You can only close the task after the policy status is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
+            <errorMessage>Error: You can only complete the task after the related policy status is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
