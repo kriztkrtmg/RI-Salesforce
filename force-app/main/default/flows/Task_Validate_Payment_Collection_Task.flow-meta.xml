@@ -2,8 +2,8 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <customErrors>
-        <name>Show_Ascend_Checkout_task_error_message</name>
-        <label>Show Ascend Checkout task error message</label>
+        <name>Show_Payment_Collection_Task_error_message</name>
+        <label>Show Payment Collection Task error message</label>
         <locationX>138</locationX>
         <locationY>935</locationY>
         <customErrorMessages>
@@ -35,8 +35,8 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Did_we_find_the_related_policy_and_Ascend_Checkout_Task_record_type</name>
-        <label>Did we find the related policy and Ascend Checkout Task record type?</label>
+        <name>Did_we_find_the_related_policy_and_Payment_Collection_Task_record_type</name>
+        <label>Did we find the related policy and Payment Collection Task record type?</label>
         <locationX>226</locationX>
         <locationY>719</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
@@ -51,7 +51,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Ascend_Checkout_Task_record_type</leftValueReference>
+                <leftValueReference>Get_Payment_Collection_Task_record_type</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -61,7 +61,7 @@
                 <leftValueReference>$Record.RecordTypeId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_Ascend_Checkout_Task_record_type.Id</elementReference>
+                    <elementReference>Get_Payment_Collection_Task_record_type.Id</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -76,14 +76,14 @@
         <locationX>50</locationX>
         <locationY>827</locationY>
         <defaultConnector>
-            <targetReference>Show_Ascend_Checkout_task_error_message</targetReference>
+            <targetReference>Show_Payment_Collection_Task_error_message</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Invalid</defaultConnectorLabel>
         <rules>
             <name>Valid</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>ValidateAscendCheckoutTask</leftValueReference>
+                <leftValueReference>ValidatePaymentCollectionTask</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -92,19 +92,19 @@
             <label>Valid</label>
         </rules>
     </decisions>
-    <description>User should be allowed to close the Ascend Checkout Task, only after policy is moved to Written Sold or Not Written, Not Sold.</description>
+    <description>User should be allowed to close the Payment Collection Task, only after policy is moved to Written Sold or Not Written, Not Sold.</description>
     <environments>Default</environments>
     <formulas>
-        <name>ValidateAscendCheckoutTask</name>
+        <name>ValidatePaymentCollectionTask</name>
         <dataType>Boolean</dataType>
         <expression>OR(
     ISPICKVAL({!Get_related_policy.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
-    CONTAINS({!Get_related_policy.RecordType.DeveloperName}, &quot;Written (Sold)&quot;)
-    ISPICKVAL({!Get_related_policy.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
+    ISPICKVAL({!Get_related_policy.VRNA__Status__c}, &quot;Written (Sold)&quot;),
+    CONTAINS({!Get_related_policy.RecordType.DeveloperName}, &quot;Written&quot;)
 )</expression>
     </formulas>
-    <interviewLabel>Task - Validate Ascend Checkout Task {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Task - Validate Ascend Checkout Task</label>
+    <interviewLabel>Task - Validate Payment Collection Task {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Validate Payment Collection Task</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -124,34 +124,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_Ascend_Checkout_Task_record_type</name>
-        <label>Get Ascend Checkout Task record type</label>
-        <locationX>226</locationX>
-        <locationY>611</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_we_find_the_related_policy_and_Ascend_Checkout_Task_record_type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Ascend_Checkout_Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordLookups>
         <name>Get_Billing_Record</name>
         <label>Get Billing Record</label>
@@ -174,13 +146,41 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Payment_Collection_Task_record_type</name>
+        <label>Get Payment Collection Task record type</label>
+        <locationX>226</locationX>
+        <locationY>611</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_the_related_policy_and_Payment_Collection_Task_record_type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Default</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_related_policy</name>
         <label>Get related policy</label>
         <locationX>226</locationX>
         <locationY>503</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Ascend_Checkout_Task_record_type</targetReference>
+            <targetReference>Get_Payment_Collection_Task_record_type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -200,7 +200,7 @@
         <connector>
             <targetReference>Get_Billing_Record</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (3 OR 4 OR 5) AND 6</filterLogic>
+        <filterLogic>and</filterLogic>
         <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
@@ -219,7 +219,7 @@
             <field>Subject</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>Ascend Checkout -</stringValue>
+                <stringValue>Payment Collection</stringValue>
             </value>
         </filters>
         <filters>
@@ -229,16 +229,9 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
-        <filters>
-            <field>Has_Checkout_Completed__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
-    <status>InvalidDraft</status>
+    <status>Active</status>
 </Flow>

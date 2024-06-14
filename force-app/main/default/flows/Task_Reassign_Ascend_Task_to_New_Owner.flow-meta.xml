@@ -153,7 +153,7 @@
             <field>Subject</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>Ascend Checkout -</stringValue>
+                <stringValue>Ascend Checkout</stringValue>
             </value>
         </filters>
         <filters>
