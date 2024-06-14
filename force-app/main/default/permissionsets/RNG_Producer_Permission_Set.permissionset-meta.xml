@@ -4371,6 +4371,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Has_Checkout_Completed__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Insured_Co_Insured_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>

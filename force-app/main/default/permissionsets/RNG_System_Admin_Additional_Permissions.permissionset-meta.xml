@@ -14,10 +14,6 @@
     </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
-        <name>RNG_Insert_Billing_Permission</name>
-    </customPermissions>
-    <customPermissions>
-        <enabled>true</enabled>
         <name>RNG_Notes_tab_Visibility</name>
     </customPermissions>
     <customPermissions>
@@ -2708,6 +2704,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.GL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Has_Checkout_Completed__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
