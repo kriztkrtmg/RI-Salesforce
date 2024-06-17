@@ -4,7 +4,7 @@
     <decisions>
         <name>Did_We_Find_Billing_and_Default_Record_Type</name>
         <label>Did We Find Billing and Default Record Type?</label>
-        <locationX>336</locationX>
+        <locationX>182</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -19,28 +19,6 @@
             </conditions>
             <conditions>
                 <leftValueReference>Get_Task_Record_Type</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Related_Policy</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Did_We_Find_the_Policy</name>
-        <label>Did We Find the Policy?</label>
-        <locationX>182</locationX>
-        <locationY>755</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes_We_Found_Policy</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Related_Policy</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -68,15 +46,15 @@
         <name>TaskOwnerId</name>
         <dataType>String</dataType>
         <expression>IF(
-    (CONTAINS({!Get_Related_Policy.RecordType.Name}, &quot;Prospective&quot;) || CONTAINS({!Get_Related_Policy.RecordType.Name}, &quot;Remarket&quot;)) &amp;&amp; {!Get_Related_Policy.VRNA__Primary_Producer__c} != null, 
-    {!Get_Related_Policy.VRNA__Primary_Producer__c}, 
-    {!Get_Related_Policy.VRNA__Account_Manager__c}
+    (CONTAINS({!Get_Billing_Record.VRAS__Policy__r.RecordType.Name}, &quot;Prospective&quot;) || CONTAINS({!Get_Billing_Record.VRAS__Policy__r.RecordType.Name}, &quot;Remarket&quot;)) &amp;&amp; {!Get_Billing_Record.VRAS__Policy__r.VRNA__Primary_Producer__c} != null, 
+   {!Get_Billing_Record.VRAS__Policy__r.VRNA__Primary_Producer__c} , 
+   {!Get_Billing_Record.VRAS__Policy__r.VRNA__Account_Manager__c} 
 )</expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>
         <dataType>String</dataType>
-        <expression>&quot;Payment Collection - &quot; &amp; {!Get_Related_Policy.Name}</expression>
+        <expression>&quot;Payment Collection Pending - &quot; &amp; {!Get_Billing_Record.VRAS__Policy__r.Name}</expression>
     </formulas>
     <interviewLabel>Task - Complete Ascend Checkout Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Complete Ascend Checkout Task</label>
@@ -103,7 +81,7 @@
         <name>Create_Payment_Collection_Task</name>
         <label>Create Payment Collection Task</label>
         <locationX>50</locationX>
-        <locationY>863</locationY>
+        <locationY>647</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -131,7 +109,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Billing Inquiry</stringValue>
+                <stringValue>Payment Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -146,7 +124,7 @@
     <recordLookups>
         <name>Get_Billing_Record</name>
         <label>Get Billing Record</label>
-        <locationX>336</locationX>
+        <locationX>182</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -165,30 +143,9 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Related_Policy</name>
-        <label>Get Related Policy</label>
-        <locationX>182</locationX>
-        <locationY>647</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_We_Find_the_Policy</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Billing_Record.VRAS__Policy__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_Task_Record_Type</name>
         <label>Get Task Record Type</label>
-        <locationX>336</locationX>
+        <locationX>182</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -214,7 +171,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>210</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Task_Record_Type</targetReference>
@@ -225,7 +182,7 @@
             <field>Subject</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>Ascend Checkout - </stringValue>
+                <stringValue>Ascend Checkout</stringValue>
             </value>
         </filters>
         <filters>

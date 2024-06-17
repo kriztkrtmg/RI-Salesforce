@@ -4,10 +4,10 @@
     <customErrors>
         <name>Show_Payment_Collection_Task_error_message</name>
         <label>Show Payment Collection Task error message</label>
-        <locationX>138</locationX>
-        <locationY>935</locationY>
+        <locationX>182</locationX>
+        <locationY>827</locationY>
         <customErrorMessages>
-            <errorMessage>Error: You can only complete the task after the related policy status is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
+            <errorMessage>Error: You can only complete the task after the policy &apos;{!Get_Billing_Record.VRAS__Policy__c.Name}&apos; is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -15,7 +15,7 @@
     <decisions>
         <name>Did_we_find_the_Billing_Record</name>
         <label>Did we find the Billing Record?</label>
-        <locationX>402</locationX>
+        <locationX>479</locationX>
         <locationY>395</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -29,27 +29,20 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_related_policy</targetReference>
+                <targetReference>Get_Payment_Collection_Task_record_type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Did_we_find_the_related_policy_and_Payment_Collection_Task_record_type</name>
-        <label>Did we find the related policy and Payment Collection Task record type?</label>
-        <locationX>226</locationX>
-        <locationY>719</locationY>
+        <name>Did_we_find_the_Payment_Collection_Task_record_type</name>
+        <label>Did we find the Payment Collection Task record type?</label>
+        <locationX>248</locationX>
+        <locationY>611</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_found_them</name>
             <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_related_policy</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
             <conditions>
                 <leftValueReference>Get_Payment_Collection_Task_record_type</leftValueReference>
                 <operator>IsNull</operator>
@@ -74,7 +67,7 @@
         <name>Is_task_completion_conditions_valid</name>
         <label>Is task completion conditions valid?</label>
         <locationX>50</locationX>
-        <locationY>827</locationY>
+        <locationY>719</locationY>
         <defaultConnector>
             <targetReference>Show_Payment_Collection_Task_error_message</targetReference>
         </defaultConnector>
@@ -98,9 +91,9 @@
         <name>ValidatePaymentCollectionTask</name>
         <dataType>Boolean</dataType>
         <expression>OR(
-    ISPICKVAL({!Get_related_policy.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
-    ISPICKVAL({!Get_related_policy.VRNA__Status__c}, &quot;Written (Sold)&quot;),
-    CONTAINS({!Get_related_policy.RecordType.DeveloperName}, &quot;Written&quot;)
+    ISPICKVAL({!Get_Billing_Record.VRAS__Policy__r.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
+    ISPICKVAL({!Get_Billing_Record.VRAS__Policy__r.VRNA__Status__c}, &quot;Written (Sold)&quot;),
+    CONTAINS({!Get_Billing_Record.VRAS__Policy__r.RecordType.Name}, &quot;Written&quot;)
 )</expression>
     </formulas>
     <interviewLabel>Task - Validate Payment Collection Task {!$Flow.CurrentDateTime}</interviewLabel>
@@ -127,7 +120,7 @@
     <recordLookups>
         <name>Get_Billing_Record</name>
         <label>Get Billing Record</label>
-        <locationX>402</locationX>
+        <locationX>479</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -148,11 +141,11 @@
     <recordLookups>
         <name>Get_Payment_Collection_Task_record_type</name>
         <label>Get Payment Collection Task record type</label>
-        <locationX>226</locationX>
-        <locationY>611</locationY>
+        <locationX>248</locationX>
+        <locationY>503</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_we_find_the_related_policy_and_Payment_Collection_Task_record_type</targetReference>
+            <targetReference>Did_we_find_the_Payment_Collection_Task_record_type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -173,29 +166,8 @@
         <object>RecordType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <name>Get_related_policy</name>
-        <label>Get related policy</label>
-        <locationX>226</locationX>
-        <locationY>503</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Payment_Collection_Task_record_type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Billing_Record.VRAS__Policy__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
-        <locationX>276</locationX>
+        <locationX>353</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Billing_Record</targetReference>
@@ -219,7 +191,7 @@
             <field>Subject</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>Payment Collection</stringValue>
+                <stringValue>Payment Collection Pending</stringValue>
             </value>
         </filters>
         <filters>

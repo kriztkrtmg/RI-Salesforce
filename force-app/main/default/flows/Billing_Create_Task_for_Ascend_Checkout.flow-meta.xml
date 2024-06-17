@@ -106,7 +106,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Billing Inquiry</stringValue>
+                <stringValue>Payment Verification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>

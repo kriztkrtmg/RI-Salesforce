@@ -163,13 +163,6 @@
                 <stringValue>Completed</stringValue>
             </value>
         </filters>
-        <filters>
-            <field>Has_Checkout_Completed__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
         <object>Task</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
