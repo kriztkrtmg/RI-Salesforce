@@ -641,6 +641,11 @@
         <field>AcctSeed__Billing__c.VRAS__Unique_Billing_DBCD__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Has_Checkout_Completed__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Accounting Permission Set</label>
     <objectPermissions>
