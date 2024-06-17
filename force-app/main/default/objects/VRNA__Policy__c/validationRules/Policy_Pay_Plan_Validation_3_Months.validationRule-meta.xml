@@ -11,7 +11,7 @@
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;)),
-    ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
     IF(
         MONTH(VRNA__Expiration_Date__c + 1) - MONTH(VRNA__Effective_Date__c) + 
         12 * (YEAR(VRNA__Expiration_Date__c) - YEAR(VRNA__Effective_Date__c)) = 3,
