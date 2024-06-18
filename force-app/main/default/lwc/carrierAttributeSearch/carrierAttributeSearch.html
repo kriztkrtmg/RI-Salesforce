@@ -1,0 +1,49 @@
+<template>
+    <!-- <lightning-card title="Carrier Attribute Search" icon-name="custom:custom63"> -->
+    <lightning-card>
+        <div class="slds-grid slds-wrap slds-m-around_medium">
+            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+                <lightning-combobox label="State" placeholder="Select State"
+                    options={stateOptions} onchange={handleInputChange} data-id="state"
+                    value={selectedState}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+                <lightning-combobox label="Line of Business" placeholder="Select LOB" options={lobOptions} onchange={handleInputChange}
+                    data-id="lob" value={selectedLob}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+                <lightning-input label="Additional Qualifier" placeholder="Enter keywords" value={additionalQualifier}
+                    onchange={handleInputChange} data-id="additionalQualifier"></lightning-input>
+            </div>
+            <!-- TODO Restrict it by role/ permission -->
+            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+                <lightning-combobox label="Renegade Appointment Status" placeholder="Select preferred status" options={appointmentStatuses}
+                    onchange={handleInputChange} data-id="appointmentStatus" value={selectedAppointmentStatus}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+                <lightning-combobox label="Rater Available" placeholder="Select availability"
+                    options={raterAvailableOptions} onchange={handleInputChange} data-id="raterAvailable"
+                    value={selectedRaterAvailable}>
+                </lightning-combobox>
+            </div>
+        </div>
+        <div class="slds-grid">
+            <div class="slds-col slds-size_9-of-12 slds-p-around_x-small">
+                <lightning-datatable data={data} columns={columns} key-field="id" hide-checkbox-column="true">
+                </lightning-datatable>
+            </div>
+            <div class="slds-col slds-size_3-of-12 slds-p-around_x-small">
+                <div class="slds-grid slds-grid_vertical">
+                    <div class="slds-col"> 
+                        <lightning-dual-listbox label="Discounts Applicable" source-label="Allowed Options" selected-label="Selected Options"
+                            options={discountOptions} onchange={handleInputChange} data-id="discount" value={selectedDiscounts} multiple>
+                        </lightning-dual-listbox>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>
