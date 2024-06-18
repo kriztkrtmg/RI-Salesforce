@@ -15,7 +15,8 @@
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
     IF(
         MONTH(VRNA__Expiration_Date__c + 1) - MONTH(VRNA__Effective_Date__c) + 
