@@ -452,10 +452,6 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Agency Sweep</fullName>
             <default>false</default>
         </values>
@@ -468,15 +464,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Credit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Credit Card%2FDebit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Manual-Pay</fullName>
             <default>false</default>
         </values>
         <values>
@@ -484,15 +472,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Mortgagee Pay</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Online Check</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Paid in Full</fullName>
             <default>false</default>
         </values>
         <values>
@@ -743,31 +723,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Annual</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Full Payment</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Monthly</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Monthly Pay</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Premium Financed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Quarterly</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Semi-Annual</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1695,7 +1655,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
+            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1771,7 +1731,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contractor&apos;s Equipment Floater</fullName>
+            <fullName>Contractor%27s Equipment Floater</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1859,7 +1819,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Installation / Builders Risk</fullName>
+            <fullName>Installation %2F Builders Risk</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1915,7 +1875,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non Profit Directors &amp; Officers</fullName>
+            <fullName>Non Profit Directors %26 Officers</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1935,7 +1895,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Owners &amp; Contractors</fullName>
+            <fullName>Owners %26 Contractors</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2003,7 +1963,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Worker&apos;s Compensation</fullName>
+            <fullName>Worker%27s Compensation</fullName>
             <default>false</default>
         </values>
         <values>
