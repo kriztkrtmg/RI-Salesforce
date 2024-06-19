@@ -2520,11 +2520,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>VRNA__Quote__c</field>
-            <table>Account.VRNA__Policies1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>VRNA__Test_1__c</field>
             <table>Account.VRNA__Policies1__r</table>
         </columns>
