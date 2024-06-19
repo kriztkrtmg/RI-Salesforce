@@ -7,6 +7,6 @@
     <label>Commission %</label>
     <length>5000</length>
     <trackHistory>false</trackHistory>
-    <type>LongTextArea</type>
-    <visibleLines>4</visibleLines>
+    <type>Html</type>
+    <visibleLines>15</visibleLines>
 </CustomField>

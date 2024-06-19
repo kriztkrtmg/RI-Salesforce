@@ -39,12 +39,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>runtime_sales_todo_list:unifiedToDoListAuraWrapper</componentName>
-                <identifier>runtime_sales_todo_list_unifiedToDoListAuraWrapper</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>eager</name>
                     <type>decorator</type>
@@ -77,6 +71,12 @@
                 </componentInstanceProperties>
                 <componentName>ri_QuickCreateProspect</componentName>
                 <identifier>ri_QuickCreateProspect</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>runtime_sales_todo_list:unifiedToDoListAuraWrapper</componentName>
+                <identifier>runtime_sales_todo_list_unifiedToDoListAuraWrapper</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
