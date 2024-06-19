@@ -16,7 +16,8 @@
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
     IF(
         Initial_Amount_Collected__c = VRNA__Initial_Premium_Amount__c,
