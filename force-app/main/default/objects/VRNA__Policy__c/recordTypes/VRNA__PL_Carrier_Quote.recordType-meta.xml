@@ -484,7 +484,7 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
+            <fullName>ACH / EFT</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1565,7 +1565,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal &amp; Premises Liability</fullName>
+            <fullName>Personal %26 Premises Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1605,7 +1605,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Small Farm/Ranch</fullName>
+            <fullName>Small Farm%2FRanch</fullName>
             <default>false</default>
         </values>
         <values>

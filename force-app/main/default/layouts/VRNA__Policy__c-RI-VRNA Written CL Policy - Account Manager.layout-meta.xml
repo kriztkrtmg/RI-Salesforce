@@ -102,6 +102,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Pay_Mode__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
         </layoutColumns>
@@ -259,6 +263,22 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Initial_Premium_Amount__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Initial_Amount_Collected__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Downpayment_Collected__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Installment_Amount__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Installment_Date__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

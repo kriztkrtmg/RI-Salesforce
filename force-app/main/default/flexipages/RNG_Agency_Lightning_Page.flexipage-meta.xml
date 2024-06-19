@@ -61,9 +61,6 @@
                         <valueListItems>
                             <value>RecordShareHierarchy</value>
                         </valueListItems>
-                        <valueListItems>
-                            <value>AssignRecordLabel</value>
-                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
