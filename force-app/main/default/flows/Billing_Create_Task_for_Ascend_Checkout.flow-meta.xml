@@ -78,13 +78,6 @@
         <expression>&quot;Ascend Checkout - &quot; &amp; {!$Record.VRAS__Policy__r.Name}</expression>
     </formulas>
     <formulas>
-        <description>Body of the Email Alert for Ascend Checkout Task</description>
-        <name>EmailBody</name>
-        <dataType>String</dataType>
-        <expression>{!AscendCheckoutTaskSubject} &amp; &quot; is created with Due date of &quot; &amp; TEXT({!AscendCheckoutDueDate}) &amp; &quot;. Task Link: &quot; &amp;
-LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_260})) &amp; {!Create_Ascend_Checkout_Task}</expression>
-    </formulas>
-    <formulas>
         <name>EmailRecepiants</name>
         <dataType>String</dataType>
         <expression>{!Get_Queue_members_Email.queueMemberEmails}</expression>
@@ -92,7 +85,12 @@ LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_
     <formulas>
         <name>EmailSubject</name>
         <dataType>String</dataType>
-        <expression>{!AscendCheckoutTaskSubject} &amp; &quot;is Created.&quot;</expression>
+        <expression>{!AscendCheckoutTaskSubject} &amp; &quot; is Created.&quot;</expression>
+    </formulas>
+    <formulas>
+        <name>TaskLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_260})) &amp; {!Create_Ascend_Checkout_Task}</expression>
     </formulas>
     <interviewLabel>Billing - Update Account Record Type to Customer Account {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Billing - Create Task for Ascend Checkout</label>
@@ -253,6 +251,19 @@ LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
+    <textTemplates>
+        <description>Ascend Checkout Task is Created Email Body</description>
+        <name>EmailBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi Finance Team,
+
+Please go through the task: {!AscendCheckoutTaskSubject}. The due date is {!AscendCheckoutDueDate}.
+
+Click the link to the task: {!TaskLink}
+
+Thank you,
+Salesforce Automation</text>
+    </textTemplates>
     <variables>
         <description>Comma Separated Email Recipients</description>
         <name>CommaSeparatedEmailRecipients</name>
