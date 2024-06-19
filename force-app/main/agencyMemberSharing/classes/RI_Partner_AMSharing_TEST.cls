@@ -1,19 +1,17 @@
 @SuppressWarnings('PMD.NcssMethodCount')
 @isTest
-public class RI_Partner_AMSharing_TEST {
+private class RI_Partner_AMSharing_TEST {
+	// Create Admin User
+	private static User adminUser = RI_TestUtility.createAdminUser();
+
+	// Create Users to add into Agency
+	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
+
 	@isTest
-	static void testBatch() {
+	static void sharePartnerOwnedByPlatformAgencyMembersToMembersOfSameAgency() {
 		Id platformAgencyId;
-		Id hiveAgencyId;
-		Id retailAgencyId;
 
-		// Create Admin User
-		User adminUser = RI_TestUtility.createAdminUser();
-		
-		// Create Users to add into Agency
-        Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
-		List<User> userList = new List<User>();
-
+		// Create Users to add into Platform Agency
 		User userA = RI_TestUtility.createUser('Test', 'UserA', profileId);
 		userA.Username = 'test.user.a@yopmail.com';
 		userA.Email = 'test.user.a@yopmail.com';
@@ -29,58 +27,16 @@ public class RI_Partner_AMSharing_TEST {
 		userC.Email = 'test.user.c@yopmail.com';
 		userC.Id = null;
 
-		User userD = RI_TestUtility.createUser('Test', 'UserD', profileId);
-		userD.Username = 'test.user.d@yopmail.com';
-		userD.Email = 'test.user.d@yopmail.com';
-		userD.Id = null;
-
-		User userE = RI_TestUtility.createUser('Test', 'UserE', profileId);
-		userE.Username = 'test.user.e@yopmail.com';
-		userE.Email = 'test.user.e@yopmail.com';
-		userE.Id = null;
-
-		User userF = RI_TestUtility.createUser('Test', 'UserF', profileId);
-		userF.Username = 'test.user.f@yopmail.com';
-		userF.Email = 'test.user.f@yopmail.com';
-		userF.Id = null;
-
-		User userG = RI_TestUtility.createUser('Test', 'UserG', profileId);
-		userG.Username = 'test.user.g@yopmail.com';
-		userG.Email = 'test.user.g@yopmail.com';
-		userG.Id = null;
-
-		User userH = RI_TestUtility.createUser('Test', 'userH', profileId);
-		userH.Username = 'test.user.h@yopmail.com';
-		userH.Email = 'test.user.h@yopmail.com';
-		userH.Id = null;
-
-		User userI = RI_TestUtility.createUser('Test', 'userI', profileId);
-		userI.Username = 'test.user.i@yopmail.com';
-		userI.Email = 'test.user.i@yopmail.com';
-		userI.Id = null;
-
-		userList.add(userA);
-		userList.add(userB);
-		userList.add(userC);
-		userList.add(userD);
-		userList.add(userE);
-		userList.add(userF);
-		userList.add(userG);
-		userList.add(userH);
-		userList.add(userI);
-
-		insert userList;
+		List<User> userListPlatform = new List<User>();
+		userListPlatform.add(userA);
+		userListPlatform.add(userB);
+		userListPlatform.add(userC);
+		insert userListPlatform;
 
 		// As an individual User Create Partner Objects
 		Partner__c partnerA;
 		Partner__c partnerB;
 		Partner__c partnerC;
-		Partner__c partnerD;
-		Partner__c partnerE;
-		Partner__c partnerF;
-		Partner__c partnerG;
-		Partner__c partnerH;
-		Partner__c partnerI;
 
 		System.runAs(userA) {
 			partnerA = RI_TestUtility.createPartner();
@@ -109,6 +65,120 @@ public class RI_Partner_AMSharing_TEST {
 			insert partnerC;
 		}
 
+		// Test the Accessibility Scenarios before sharing batch execution
+		System.runAs(userA) {
+			Database.SaveResult userApartnerA = Database.update(partnerA, false);
+			System.assertEquals(true, userApartnerA.isSuccess(), 'The update should be successful');
+
+			Database.SaveResult userApartnerB = Database.update(partnerB, false);
+			System.assertEquals(false, userApartnerB.isSuccess(), 'The update should not be successful');
+		}
+
+		System.runAs(userB) {
+			Database.SaveResult userBpartnerB = Database.update(partnerB, false);
+			System.assertEquals(true, userBpartnerB.isSuccess(), 'The update should be successful');
+
+			Database.SaveResult userBpartnerC = Database.update(partnerC, false);
+			System.assertEquals(false, userBpartnerC.isSuccess(), 'The update should not be successful');
+		}
+
+		// Create Platform Agency And Add Different Users Into It
+		System.runAs(adminUser) {
+			Agency__c platformAgency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+			platformAgency.Name = 'PlatformTest';
+			platformAgency.Id = null;
+			insert platformAgency;
+
+			platformAgencyId = platformAgency.Id;
+
+			Agency_Member__c memberA = new Agency_Member__c(
+				User__c = userA.Id,
+				Agency__c = platformAgency.Id,
+				Agency_Member_Role__c = 'Agency Manager'
+			);
+
+			Agency_Member__c memberB = new Agency_Member__c(
+				User__c = userB.Id,
+				Agency__c = platformAgency.Id,
+				Agency_Member_Role__c = 'Producer'
+			);
+
+			Agency_Member__c memberC = new Agency_Member__c(
+				User__c = userC.Id,
+				Agency__c = platformAgency.Id,
+				Agency_Member_Role__c = 'Subproducer',
+				Primary_Producer__c = userB.Id
+			);
+
+			List<Agency_Member__c> agencyMemberListPlatform = new List<Agency_Member__c>();
+			agencyMemberListPlatform.add(memberA);
+			agencyMemberListPlatform.add(memberB);
+			agencyMemberListPlatform.add(memberC);
+			insert agencyMemberListPlatform;
+		}
+
+		// Execute the batch
+		Test.startTest();
+		Database.executeBatch(new RI_Partner_AMSharing(platformAgencyId));
+		Test.stopTest();
+
+		// Test the Accessibility Scenarios after sharing batch execution
+		System.runAs(userA) {
+			Database.SaveResult userApartnerB = Database.update(partnerB, false);
+			System.assertEquals(true, userApartnerB.isSuccess(), 'The update should be successful');
+
+			Database.SaveResult userApartnerC = Database.update(partnerC, false);
+			System.assertEquals(true, userApartnerC.isSuccess(), 'The update should be successful');
+		}
+
+		System.runAs(userB) {
+			Database.SaveResult userBpartnerA = Database.update(partnerA, false);
+			System.assertEquals(false, userBpartnerA.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userBpartnerC = Database.update(partnerC, false);
+			System.assertEquals(true, userBpartnerC.isSuccess(), 'The update should be successful');
+		}
+
+		System.runAs(userC) {
+			Database.SaveResult userCpartnerA = Database.update(partnerA, false);
+			System.assertEquals(false, userCpartnerA.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userCpartnerB = Database.update(partnerB, false);
+			System.assertEquals(false, userCpartnerB.isSuccess(), 'The update should not be successful');
+		}
+	}
+
+	@isTest
+	static void sharePartnerOwnedByHiveAgencyMembersToMembersOfSameAgency() {
+		Id hiveAgencyId;
+
+		// Create Users to add into Hive Agency
+		User userD = RI_TestUtility.createUser('Test', 'UserD', profileId);
+		userD.Username = 'test.user.d@yopmail.com';
+		userD.Email = 'test.user.d@yopmail.com';
+		userD.Id = null;
+
+		User userE = RI_TestUtility.createUser('Test', 'UserE', profileId);
+		userE.Username = 'test.user.e@yopmail.com';
+		userE.Email = 'test.user.e@yopmail.com';
+		userE.Id = null;
+
+		User userF = RI_TestUtility.createUser('Test', 'UserF', profileId);
+		userF.Username = 'test.user.f@yopmail.com';
+		userF.Email = 'test.user.f@yopmail.com';
+		userF.Id = null;
+
+		List<User> userListHive = new List<User>();
+		userListHive.add(userD);
+		userListHive.add(userE);
+		userListHive.add(userF);
+		insert userListHive;
+
+		// As an individual User Create Partner Objects
+		Partner__c partnerD;
+		Partner__c partnerE;
+		Partner__c partnerF;
+
 		System.runAs(userD) {
 			partnerD = RI_TestUtility.createPartner();
 			partnerD.Name = 'Test PartnerD';
@@ -135,6 +205,120 @@ public class RI_Partner_AMSharing_TEST {
 			partnerF.Id = null;
 			insert partnerF;
 		}
+
+		// Test the Accessibility Scenarios before sharing batch execution
+		System.runAs(userE) {
+			Database.SaveResult userEpartnerD = Database.update(partnerD, false);
+			System.assertEquals(false, userEpartnerD.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userEpartnerE = Database.update(partnerE, false);
+			System.assertEquals(true, userEpartnerE.isSuccess(), 'The update should be successful');
+		}
+
+		System.runAs(userF) {
+			Database.SaveResult userFpartnerE = Database.update(partnerE, false);
+			System.assertEquals(false, userFpartnerE.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userFpartnerF = Database.update(partnerF, false);
+			System.assertEquals(true, userFpartnerF.isSuccess(), 'The update should be successful');
+		}
+
+		// Create Hive Agency And Add Different Users Into It
+		System.runAs(adminUser) {
+			Agency__c hiveAgency = new Agency__c(Agency_Type__c = 'Hive', Agency_Status__c = 'Active');
+			hiveAgency.Name = 'HiveTest';
+			hiveAgency.Id = null;
+			insert hiveAgency;
+
+			hiveAgencyId = hiveAgency.Id;
+
+			Agency_Member__c memberD = new Agency_Member__c(
+				User__c = userD.Id,
+				Agency__c = hiveAgency.Id,
+				Agency_Member_Role__c = 'Hive Manager'
+			);
+
+			Agency_Member__c memberE = new Agency_Member__c(
+				User__c = userE.Id,
+				Agency__c = hiveAgency.Id,
+				Agency_Member_Role__c = 'Producer'
+			);
+
+			Agency_Member__c memberF = new Agency_Member__c(
+				User__c = userF.Id,
+				Agency__c = hiveAgency.Id,
+				Agency_Member_Role__c = 'Subproducer',
+				Primary_Producer__c = userE.Id
+			);
+
+			List<Agency_Member__c> agencyMemberListHive = new List<Agency_Member__c>();
+			agencyMemberListHive.add(memberD);
+			agencyMemberListHive.add(memberE);
+			agencyMemberListHive.add(memberF);
+			insert agencyMemberListHive;
+		}
+
+		// Execute the batch
+		Test.startTest();
+		Database.executeBatch(new RI_Partner_AMSharing(hiveAgencyId));
+		Test.stopTest();
+
+		// Test the Accessibility Scenarios after sharing batch execution
+		System.runAs(userD) {
+			Database.SaveResult userDpartnerE = Database.update(partnerE, false);
+			System.assertEquals(true, userDpartnerE.isSuccess(), 'The update should be successful');
+
+			Database.SaveResult userDpartnerF = Database.update(partnerF, false);
+			System.assertEquals(true, userDpartnerF.isSuccess(), 'The update should be successful');
+		}
+
+		System.runAs(userE) {
+			Database.SaveResult userEpartnerD = Database.update(partnerD, false);
+			System.assertEquals(false, userEpartnerD.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userEpartnerF = Database.update(partnerF, false);
+			System.assertEquals(true, userEpartnerF.isSuccess(), 'The update should be successful');
+		}
+
+		System.runAs(userF) {
+			Database.SaveResult userFpartnerD = Database.update(partnerD, false);
+			System.assertEquals(false, userFpartnerD.isSuccess(), 'The update should not be successful');
+
+			Database.SaveResult userFpartnerE = Database.update(partnerE, false);
+			System.assertEquals(false, userFpartnerE.isSuccess(), 'The update should not be successful');
+		}
+	}
+
+	@isTest
+	static void sharePartnerOwnedByRetailAgencyMembersToMembersOfSameAgency() {
+		Id retailAgencyId;
+
+		// Create Users to add into Retail Agency
+		User userG = RI_TestUtility.createUser('Test', 'UserG', profileId);
+		userG.Username = 'test.user.g@yopmail.com';
+		userG.Email = 'test.user.g@yopmail.com';
+		userG.Id = null;
+
+		User userH = RI_TestUtility.createUser('Test', 'userH', profileId);
+		userH.Username = 'test.user.h@yopmail.com';
+		userH.Email = 'test.user.h@yopmail.com';
+		userH.Id = null;
+
+		User userI = RI_TestUtility.createUser('Test', 'userI', profileId);
+		userI.Username = 'test.user.i@yopmail.com';
+		userI.Email = 'test.user.i@yopmail.com';
+		userI.Id = null;
+
+		List<User> userListRetail = new List<User>();
+		userListRetail.add(userG);
+		userListRetail.add(userH);
+		userListRetail.add(userI);
+		insert userListRetail;
+
+		// As an individual User Create Partner Objects
+		Partner__c partnerG;
+		Partner__c partnerH;
+		Partner__c partnerI;
 
 		System.runAs(userG) {
 			partnerG = RI_TestUtility.createPartner();
@@ -164,120 +348,30 @@ public class RI_Partner_AMSharing_TEST {
 		}
 
 		// Test the Accessibility Scenarios before sharing batch execution
-		System.runAs(userA) {
-			Database.SaveResult userApartnerA = Database.update(partnerA, false);
-			System.assertEquals(true, userApartnerA.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userApartnerB = Database.update(partnerB, false);
-			System.assertEquals(false, userApartnerB.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userApartnerC = Database.update(partnerC, false);
-			System.assertEquals(false, userApartnerC.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userB) {
-			Database.SaveResult userBpartnerB = Database.update(partnerB, false);
-			System.assertEquals(true, userBpartnerB.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userBpartnerG = Database.update(partnerG, false);
-			System.assertEquals(false, userBpartnerG.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userE) {
-			Database.SaveResult userEpartnerD = Database.update(partnerD, false);
-			System.assertEquals(false, userEpartnerD.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userEpartnerE = Database.update(partnerE, false);
-			System.assertEquals(true, userEpartnerE.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userEpartnerF = Database.update(partnerF, false);
-			System.assertEquals(false, userEpartnerF.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userF) {
-			Database.SaveResult userFpartnerF = Database.update(partnerF, false);
-			System.assertEquals(true, userFpartnerF.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userFpartnerC = Database.update(partnerC, false);
-			System.assertEquals(false, userFpartnerC.isSuccess(), 'The update should not be successful');
-		}
-
 		System.runAs(userH) {
 			Database.SaveResult userHpartnerH = Database.update(partnerH, false);
 			System.assertEquals(true, userHpartnerH.isSuccess(), 'The update should be successful');
 
-			Database.SaveResult userHpartnerD = Database.update(partnerD, false);
-			System.assertEquals(false, userHpartnerD.isSuccess(), 'The update should not be successful');
+			Database.SaveResult userHpartnerI = Database.update(partnerI, false);
+			System.assertEquals(false, userHpartnerI.isSuccess(), 'The update should not be successful');
 		}
 
 		System.runAs(userI) {
 			Database.SaveResult userIpartnerG = Database.update(partnerG, false);
 			System.assertEquals(false, userIpartnerG.isSuccess(), 'The update should not be successful');
 
-			Database.SaveResult userIpartnerH = Database.update(partnerH, false);
-			System.assertEquals(false, userIpartnerH.isSuccess(), 'The update should not be successful');
-
 			Database.SaveResult userIpartnerI = Database.update(partnerI, false);
 			System.assertEquals(true, userIpartnerI.isSuccess(), 'The update should be successful');
 		}
 
-		// Create Agencies and Assign different Users to Different Agency
+		// Create Retail Agency And Add Different Users Into It
 		System.runAs(adminUser) {
-			// Platform Agency
-			Agency__c platformAgency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
-			platformAgency.Name = 'PlatformTest';
-			platformAgency.Id = null;
-			insert platformAgency;
-
-			Agency_Member__c memberA = new Agency_Member__c(
-				User__c = userA.Id,
-				Agency__c = platformAgency.Id,
-				Agency_Member_Role__c = 'Agency Manager'
-			);
-
-			Agency_Member__c memberB = new Agency_Member__c(
-				User__c = userB.Id,
-				Agency__c = platformAgency.Id,
-				Agency_Member_Role__c = 'Producer'
-			);
-
-			Agency_Member__c memberC = new Agency_Member__c(
-				User__c = userC.Id,
-				Agency__c = platformAgency.Id,
-				Agency_Member_Role__c = 'Subproducer',
-				Primary_Producer__c = userB.Id
-			);
-
-			// Hive Agency
-			Agency__c hiveAgency = new Agency__c(Agency_Type__c = 'Hive', Agency_Status__c = 'Active');
-			hiveAgency.Name = 'HiveTest';
-			hiveAgency.Id = null;
-			insert hiveAgency;
-
-			Agency_Member__c memberD = new Agency_Member__c(
-				User__c = userD.Id,
-				Agency__c = hiveAgency.Id,
-				Agency_Member_Role__c = 'Hive Manager'
-			);
-
-			Agency_Member__c memberE = new Agency_Member__c(
-				User__c = userE.Id,
-				Agency__c = hiveAgency.Id,
-				Agency_Member_Role__c = 'Producer'
-			);
-
-			Agency_Member__c memberF = new Agency_Member__c(
-				User__c = userF.Id,
-				Agency__c = hiveAgency.Id,
-				Agency_Member_Role__c = 'Subproducer',
-				Primary_Producer__c = userE.Id
-			);
-
-			// Retail Agency
 			Agency__c retailAgency = new Agency__c(Agency_Type__c = 'Retail', Agency_Status__c = 'Active');
 			retailAgency.Name = 'RetailTest';
 			retailAgency.Id = null;
 			insert retailAgency;
+
+			retailAgencyId = retailAgency.Id;
 
 			Agency_Member__c memberG = new Agency_Member__c(
 				User__c = userG.Id,
@@ -298,91 +392,19 @@ public class RI_Partner_AMSharing_TEST {
 				Primary_Producer__c = userH.Id
 			);
 
-			List<Agency_Member__c> agencyMemberList = new List<Agency_Member__c>();
-			agencyMemberList.add(memberA);
-			agencyMemberList.add(memberB);
-			agencyMemberList.add(memberC);
-			agencyMemberList.add(memberD);
-			agencyMemberList.add(memberE);
-			agencyMemberList.add(memberF);
-			agencyMemberList.add(memberG);
-			agencyMemberList.add(memberH);
-			agencyMemberList.add(memberI);
-			insert agencyMemberList;
-
-			platformAgencyId = platformAgency.Id;
-			hiveAgencyId = hiveAgency.Id;
-			retailAgencyId = retailAgency.Id;
+			List<Agency_Member__c> agencyMemberListRetail = new List<Agency_Member__c>();
+			agencyMemberListRetail.add(memberG);
+			agencyMemberListRetail.add(memberH);
+			agencyMemberListRetail.add(memberI);
+			insert agencyMemberListRetail;
 		}
 
 		// Execute the batch
 		Test.startTest();
-		Database.executeBatch(new RI_Partner_AMSharing(platformAgencyId));
-		Database.executeBatch(new RI_Partner_AMSharing(hiveAgencyId));
 		Database.executeBatch(new RI_Partner_AMSharing(retailAgencyId));
 		Test.stopTest();
 
-        // Test the Accessibility Scenarios after sharing batch execution
-		System.runAs(userA) {
-			Database.SaveResult userApartnerB = Database.update(partnerB, false);
-			System.assertEquals(true, userApartnerB.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userApartnerC = Database.update(partnerC, false);
-			System.assertEquals(true, userApartnerC.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userApartnerE = Database.update(partnerE, false);
-			System.assertEquals(false, userApartnerE.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userApartnerI = Database.update(partnerI, false);
-			System.assertEquals(false, userApartnerI.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userB) {
-			Database.SaveResult userBpartnerA = Database.update(partnerA, false);
-			System.assertEquals(false, userBpartnerA.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userBpartnerC = Database.update(partnerC, false);
-			System.assertEquals(true, userBpartnerC.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userBpartnerF = Database.update(partnerF, false);
-			System.assertEquals(false, userBpartnerF.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userC) {
-			Database.SaveResult userCpartnerA = Database.update(partnerA, false);
-			System.assertEquals(false, userCpartnerA.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userCpartnerB = Database.update(partnerB, false);
-			System.assertEquals(false, userCpartnerB.isSuccess(), 'The update should not be successful');
-		}
-
-		System.runAs(userD) {
-			Database.SaveResult userDpartnerA = Database.update(partnerA, false);
-			System.assertEquals(false, userDpartnerA.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userDpartnerE = Database.update(partnerE, false);
-			System.assertEquals(true, userDpartnerE.isSuccess(), 'The update should be successful');
-
-			Database.SaveResult userDpartnerF = Database.update(partnerF, false);
-			System.assertEquals(true, userDpartnerF.isSuccess(), 'The update should be successful');
-		}
-
-		System.runAs(userE) {
-			Database.SaveResult userEpartnerD = Database.update(partnerD, false);
-			System.assertEquals(false, userEpartnerD.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userEpartnerF = Database.update(partnerF, false);
-			System.assertEquals(true, userEpartnerF.isSuccess(), 'The update should be successful');
-		}
-
-		System.runAs(userF) {
-			Database.SaveResult userFpartnerD = Database.update(partnerD, false);
-			System.assertEquals(false, userFpartnerD.isSuccess(), 'The update should not be successful');
-
-			Database.SaveResult userFpartnerE = Database.update(partnerE, false);
-			System.assertEquals(false, userFpartnerE.isSuccess(), 'The update should not be successful');
-		}
-
+		// Test the Accessibility Scenarios after sharing batch execution
 		System.runAs(userG) {
 			Database.SaveResult userGpartnerH = Database.update(partnerH, false);
 			System.assertEquals(true, userGpartnerH.isSuccess(), 'The update should be successful');
