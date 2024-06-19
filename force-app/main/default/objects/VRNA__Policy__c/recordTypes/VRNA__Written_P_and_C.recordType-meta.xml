@@ -734,6 +734,10 @@
     <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
         <values>
+            <fullName>Annual</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>10 Pay</fullName>
             <default>false</default>
         </values>
