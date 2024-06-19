@@ -452,10 +452,6 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Agency Sweep</fullName>
             <default>false</default>
         </values>
@@ -468,15 +464,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Credit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Credit Card%2FDebit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Manual-Pay</fullName>
             <default>false</default>
         </values>
         <values>
@@ -484,15 +472,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Mortgagee Pay</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Online Check</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Paid in Full</fullName>
             <default>false</default>
         </values>
         <values>
@@ -754,6 +734,10 @@
     <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
         <values>
+            <fullName>Annual</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>10 Pay</fullName>
             <default>false</default>
         </values>
@@ -794,47 +778,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Advance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Advance and Transactions</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Annual</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Full Payment</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Installments</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Monthly</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Monthly Pay</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Premium Financed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Quarterly</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Semi-Annual</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Transaction</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1759,7 +1707,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal &amp; Premises Liability</fullName>
+            <fullName>Personal %26 Premises Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1799,7 +1747,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Small Farm/Ranch</fullName>
+            <fullName>Small Farm%2FRanch</fullName>
             <default>false</default>
         </values>
         <values>
