@@ -433,7 +433,7 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
+            <fullName>ACH / EFT</fullName>
             <default>false</default>
         </values>
         <values>

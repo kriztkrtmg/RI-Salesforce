@@ -503,6 +503,14 @@
     <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
+            <fullName>ACH / EFT</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgagee Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agency Sweep</fullName>
             <default>false</default>
         </values>
