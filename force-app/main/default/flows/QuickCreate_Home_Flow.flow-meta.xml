@@ -87,8 +87,10 @@
             <choiceReferences>Personal</choiceReferences>
             <choiceReferences>Commercial</choiceReferences>
             <dataType>String</dataType>
+            <defaultSelectedChoiceReference>Commercial</defaultSelectedChoiceReference>
             <fieldText>Select QuickCreate LoB Path</fieldText>
             <fieldType>RadioButtons</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
         </fields>
         <nextOrFinishButtonLabel>Launch</nextOrFinishButtonLabel>
