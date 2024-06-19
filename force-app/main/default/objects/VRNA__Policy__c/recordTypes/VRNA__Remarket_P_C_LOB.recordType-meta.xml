@@ -431,17 +431,20 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Pay_Mode__c</picklist>
+        <values>
+            <fullName>Autopay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Credit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Manual-Pay</fullName>
+            <fullName>ACH / EFT</fullName>
             <default>false</default>
         </values>
         <values>
@@ -449,7 +452,35 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Paid in Full</fullName>
+            <fullName>Agency Sweep</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cash</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cheque</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Credit Card%2FDebit Card</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Money Order</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Online Check</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wire Transfer</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -652,27 +683,55 @@
     <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
         <values>
-            <fullName>Advance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Advance and Transactions</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Annual</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Installments</fullName>
+            <fullName>10 Pay</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Premium Financed</fullName>
+            <fullName>11 Pay</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Transaction</fullName>
+            <fullName>2 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>7 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>8 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>9 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Full Payment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Monthly Pay</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1486,7 +1545,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
+            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1562,7 +1621,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contractor&apos;s Equipment Floater</fullName>
+            <fullName>Contractor%27s Equipment Floater</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1650,7 +1709,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Installation / Builders Risk</fullName>
+            <fullName>Installation %2F Builders Risk</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1706,7 +1765,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non Profit Directors &amp; Officers</fullName>
+            <fullName>Non Profit Directors %26 Officers</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1726,7 +1785,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Owners &amp; Contractors</fullName>
+            <fullName>Owners %26 Contractors</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1794,11 +1853,34 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Worker&apos;s Compensation</fullName>
+            <fullName>Worker%27s Compensation</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Workplace Violence</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Producer_Commission_Type__c</picklist>
+        <values>
+            <fullName>Global</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Individual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Multi-Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Split - Individual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Split - Shared</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -80,7 +80,7 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>VRNA__Policy__c.VRNA__Prospective,VRNA__Policy__c.VRNA__Prospective_Basic_Benefits,VRNA__Policy__c.VRNA__Prospective_P_C,VRNA__Policy__c.VRNA__Prospective_PL</value>
+            <value>VRNA__Policy__c.VRNA__Prospective_Basic_Benefits,VRNA__Policy__c.VRNA__Prospective_P_C,VRNA__Policy__c.VRNA__Prospective_P_C_LOB,VRNA__Policy__c.VRNA__Prospective_PL,VRNA__Policy__c.VRNA__Prospective_PL_LOB</value>
         </criteriaItems>
         <criteriaItems>
             <column>VRNA__Policy__c.VRNA__Status__c</column>
