@@ -55,8 +55,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userB) {
 			accountB = RI_TestUtility.createAccount('TestB Account');
-			accountB.VRNA__Email__c = 'account.b@yopmail.com';
-			accountB.Phone = '9998882222';
+			accountB.VRNA__Email__c = 'account.bb@yopmail.com';
+			accountB.Phone = '9996582222';
 			accountB.Id = null;
 			insert accountB;
 
@@ -66,8 +66,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userC) {
 			accountC = RI_TestUtility.createAccount('TestC Account');
-			accountC.VRNA__Email__c = 'account.c@example.com';
-			accountC.Phone = '9998883333';
+			accountC.VRNA__Email__c = 'account.cc@example.com';
+			accountC.Phone = '0018883333';
 			accountC.Id = null;
 			insert accountC;
 
@@ -206,8 +206,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userE) {
 			accountE = RI_TestUtility.createAccount('TestE Account');
-			accountE.VRNA__Email__c = 'account.e@example.com';
-			accountE.Phone = '9998885555';
+			accountE.VRNA__Email__c = 'account.ee@example.com';
+			accountE.Phone = '9999655555';
 			accountE.Id = null;
 			insert accountE;
 
@@ -217,8 +217,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userF) {
 			accountF = RI_TestUtility.createAccount('TestF Account');
-			accountF.VRNA__Email__c = 'account.f@example.com';
-			accountF.Phone = '9998886666';
+			accountF.VRNA__Email__c = 'account.ff@example.com';
+			accountF.Phone = '9999216666';
 			accountF.Id = null;
 			insert accountF;
 
@@ -386,8 +386,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userH) {
 			accountH = RI_TestUtility.createAccount('TestH Account');
-			accountH.VRNA__Email__c = 'account.h@example.com';
-			accountH.Phone = '9998888888';
+			accountH.VRNA__Email__c = 'account.hh@example.com';
+			accountH.Phone = '9998647888';
 			accountH.Agency__c = 'Renegade Insurance';
 			accountH.Branch__c = 'HIG Insurance';
 			accountH.Id = null;
@@ -401,8 +401,8 @@ private class RI_Policy_AMSharing_TEST {
 
 		System.runAs(userI) {
 			accountI = RI_TestUtility.createAccount('TestI Account');
-			accountI.VRNA__Email__c = 'account.i@example.com';
-			accountI.Phone = '9998889999';
+			accountI.VRNA__Email__c = 'account.ii@example.com';
+			accountI.Phone = '9998841999';
 			accountI.Agency__c = 'Renegade Insurance';
 			accountI.Branch__c = 'HIG Insurance';
 			accountI.Id = null;
