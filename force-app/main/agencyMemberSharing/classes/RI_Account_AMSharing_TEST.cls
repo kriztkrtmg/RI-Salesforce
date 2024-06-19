@@ -40,7 +40,7 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userA) {
 			accountA = RI_TestUtility.createAccount('TestA Account');
-			accountA.VRNA__Email__c = 'account.a@yopmail.com';
+			accountA.VRNA__Email__c = 'account.aa@yopmail.com';
 			accountA.Phone = '9998881111';
 			accountA.Id = null;
 			insert accountA;
@@ -48,16 +48,16 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userB) {
 			accountB = RI_TestUtility.createAccount('TestB Account');
-			accountB.VRNA__Email__c = 'account.b@yopmail.com';
-			accountB.Phone = '9998882222';
+			accountB.VRNA__Email__c = 'account.bb@yopmail.com';
+			accountB.Phone = '9999082222';
 			accountB.Id = null;
 			insert accountB;
 		}
 
 		System.runAs(userC) {
 			accountC = RI_TestUtility.createAccount('TestC Account');
-			accountC.VRNA__Email__c = 'account.c@example.com';
-			accountC.Phone = '9998883333';
+			accountC.VRNA__Email__c = 'account.cc@example.com';
+			accountC.Phone = '9908883333';
 			accountC.Id = null;
 			insert accountC;
 		}
@@ -178,7 +178,7 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userD) {
 			accountD = RI_TestUtility.createAccount('TestD Account');
-			accountD.VRNA__Email__c = 'account.d@example.com';
+			accountD.VRNA__Email__c = 'account.dd@example.com';
 			accountD.Phone = '9998884444';
 			accountD.Id = null;
 			insert accountD;
@@ -186,16 +186,16 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userE) {
 			accountE = RI_TestUtility.createAccount('TestE Account');
-			accountE.VRNA__Email__c = 'account.e@example.com';
-			accountE.Phone = '9998885555';
+			accountE.VRNA__Email__c = 'account.ee@example.com';
+			accountE.Phone = '9998865555';
 			accountE.Id = null;
 			insert accountE;
 		}
 
 		System.runAs(userF) {
 			accountF = RI_TestUtility.createAccount('TestF Account');
-			accountF.VRNA__Email__c = 'account.f@example.com';
-			accountF.Phone = '9998886666';
+			accountF.VRNA__Email__c = 'account.ff@example.com';
+			accountF.Phone = '9498886666';
 			accountF.Id = null;
 			insert accountF;
 		}
@@ -316,8 +316,8 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userG) {
 			accountG = RI_TestUtility.createAccount('TestG Account');
-			accountG.VRNA__Email__c = 'account.g@example.com';
-			accountG.Phone = '9998887777';
+			accountG.VRNA__Email__c = 'account.gg@example.com';
+			accountG.Phone = '9008887777';
 			accountG.Agency__c = 'Renegade Insurance';
 			accountG.Branch__c = 'HIG Insurance';
 			accountG.Id = null;
@@ -326,8 +326,8 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userH) {
 			accountH = RI_TestUtility.createAccount('TestH Account');
-			accountH.VRNA__Email__c = 'account.h@example.com';
-			accountH.Phone = '9998888888';
+			accountH.VRNA__Email__c = 'account.hh@example.com';
+			accountH.Phone = '9991888888';
 			accountH.Agency__c = 'Renegade Insurance';
 			accountH.Branch__c = 'HIG Insurance';
 			accountH.Id = null;
@@ -336,8 +336,8 @@ private class RI_Account_AMSharing_TEST {
 
 		System.runAs(userI) {
 			accountI = RI_TestUtility.createAccount('TestI Account');
-			accountI.VRNA__Email__c = 'account.i@example.com';
-			accountI.Phone = '9998889999';
+			accountI.VRNA__Email__c = 'account.ii@example.com';
+			accountI.Phone = '9998817999';
 			accountI.Agency__c = 'Renegade Insurance';
 			accountI.Branch__c = 'HIG Insurance';
 			accountI.Id = null;
