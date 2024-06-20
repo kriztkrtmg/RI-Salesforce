@@ -38,9 +38,9 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Finance Team Queue.</description>
-        <name>Did_We_Find_Finance_Team_Queue</name>
-        <label>Did We Find Finance Team Queue?</label>
+        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Finance Team Queue and record type.</description>
+        <name>Did_We_Find_Finance_Team_Queue_and_Record_Type</name>
+        <label>Did We Find Finance Team Queue and Record Type?</label>
         <locationX>182</locationX>
         <locationY>350</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
@@ -208,7 +208,7 @@
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_We_Find_Finance_Team_Queue</targetReference>
+            <targetReference>Did_We_Find_Finance_Team_Queue_and_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
