@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Has_Checkout_Completed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>This field is to indicate if Ascend Checkout is completed for the policy.</description>
+    <externalId>false</externalId>
+    <label>Has Checkout Completed?</label>
+    <type>Checkbox</type>
+</CustomField>

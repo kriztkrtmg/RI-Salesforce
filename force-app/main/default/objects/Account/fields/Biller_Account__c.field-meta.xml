@@ -8,7 +8,7 @@
     <label>Billing Account</label>
     <lookupFilter>
         <active>true</active>
-        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <booleanFilter>1 AND (2 OR 3 OR 4)</booleanFilter>
         <filterItems>
             <field>$Source.RecordTypeId</field>
             <operation>equals</operation>
@@ -23,6 +23,11 @@
             <field>Account.Id</field>
             <operation>equals</operation>
             <valueField>$Source.ParentId</valueField>
+        </filterItems>
+        <filterItems>
+            <field>Account.Id</field>
+            <operation>equals</operation>
+            <valueField>$Source.Id</valueField>
         </filterItems>
         <isOptional>true</isOptional>
     </lookupFilter>

@@ -113,13 +113,19 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>VRNA__Cancellation_Date__c</field>
+            <field>VRNA__Billing_Company__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Effective_Date__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Expiration_Date__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Issuing_Carrier__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Policy_Number__c</field>
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
@@ -134,9 +140,18 @@
         </connector>
         <inputAssignments>
             <field>Commission_Status__c</field>
+            <value>
+                <stringValue>Eligible</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Date_Bound__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>Lost_Reason__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Cancellation_Date__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Status__c</field>

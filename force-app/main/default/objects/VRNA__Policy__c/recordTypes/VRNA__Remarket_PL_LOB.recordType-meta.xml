@@ -439,17 +439,20 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Pay_Mode__c</picklist>
+        <values>
+            <fullName>Autopay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
-            <fullName>ACH %2F EFT</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Credit Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Manual-Pay</fullName>
+            <fullName>ACH / EFT</fullName>
             <default>false</default>
         </values>
         <values>
@@ -457,7 +460,35 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Paid in Full</fullName>
+            <fullName>Agency Sweep</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cash</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cheque</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Credit Card%2FDebit Card</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Money Order</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Online Check</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Financed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wire Transfer</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -660,27 +691,55 @@
     <picklistValues>
         <picklist>VRNA__Billing_Frequency__c</picklist>
         <values>
-            <fullName>Advance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Advance and Transactions</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Annual</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Installments</fullName>
+            <fullName>10 Pay</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Premium Financed</fullName>
+            <fullName>11 Pay</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Transaction</fullName>
+            <fullName>2 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>7 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>8 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>9 Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Full Payment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Monthly Pay</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -1530,7 +1589,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal &amp; Premises Liability</fullName>
+            <fullName>Personal %26 Premises Liability</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1570,7 +1629,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Small Farm/Ranch</fullName>
+            <fullName>Small Farm%2FRanch</fullName>
             <default>false</default>
         </values>
         <values>

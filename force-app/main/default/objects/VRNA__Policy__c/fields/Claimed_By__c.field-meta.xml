@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Claimed_By__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Producer that has claimed the unclaimed policy</description>
+    <externalId>false</externalId>
+    <label>Claimed By</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Claimer</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
