@@ -6,12 +6,18 @@
     <errorConditionFormula>AND(
     OR(
        CONTAINS(RecordType.Name, &quot;Remarket&quot;),
-       CONTAINS(RecordType.Name, &quot;Prospective&quot;)
+       CONTAINS(RecordType.Name, &quot;Prospective&quot;),
+       CONTAINS(RecordType.Name, &quot;Written&quot;)
     ),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;)),
-    ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+    ),
     IF(
         MONTH(VRNA__Expiration_Date__c + 1) - MONTH(VRNA__Effective_Date__c) + 
         12 * (YEAR(VRNA__Expiration_Date__c) - YEAR(VRNA__Effective_Date__c)) = 6,

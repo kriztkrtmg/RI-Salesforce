@@ -1292,7 +1292,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>VRNA__Carrier_Quoting_Portal__c</field>
+            <field>Carrier_Portal_URL__c</field>
             <table>Account</table>
         </columns>
         <columns>
@@ -2516,21 +2516,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>lob__c</field>
-            <table>Account.VRNA__Policies1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>VRNA__QuoteRequest__c</field>
-            <table>Account.VRNA__Policies1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>VRNA__Quote__c</field>
-            <table>Account.VRNA__Policies1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>VRNA__Test_1__c</field>
             <table>Account.VRNA__Policies1__r</table>
         </columns>
         <masterLabel>Policies</masterLabel>

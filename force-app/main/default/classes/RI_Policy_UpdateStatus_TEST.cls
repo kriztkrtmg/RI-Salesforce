@@ -26,7 +26,6 @@ public class RI_Policy_UpdateStatus_TEST {
     policy.VRNA__Account_Manager__c = adminUser.Id;
     policy.VRNA__Primary_Producer__c = adminUser.Id;
   	policy.VRNA__Policy_Number__c = '12345678';
-    policy.Payment_Type__c = 'Credit Card';
     policy.Agent_of_Record__c = 'Mid-Term AOR';
     policy.VRNA__Billing_Type__c = 'Agency';
     policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
