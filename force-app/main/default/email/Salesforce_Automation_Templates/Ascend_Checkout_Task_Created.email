@@ -1,0 +1,39 @@
+<messaging:emailTemplate subject="{!relatedTo.Subject} is Created" recipientType="User" relatedToType="Task">
+    <messaging:htmlEmailBody >
+        <html>
+            <body>
+                Hello,<br/>
+                A new Task is created<br/><br/>
+
+                <b>Task: </b>
+                <apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.Id}">
+                    {!relatedto.Subject}
+                </apex:outputlink>
+                <br/>
+
+                <b>Billing Seed:</b> <apex:outputlink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)+relatedTo.WhatId}">
+                    {!relatedto.what.Name}
+                </apex:outputlink>
+                <br/>
+
+                <b>Assigned To:</b> {!relatedto.Owner.Name}
+                <br/>
+
+                <b>Due Date:</b>
+                <apex:outputText value="{0,date,EEEE MM'/'dd'/'yyyy}">
+                    <apex:param value="{!relatedto.ActivityDate}" />
+                </apex:outputText>
+                <br/>
+
+                <b>Priority:</b> {!relatedto.Priority}
+                <br/>
+                <br/>
+
+                
+                Thanks!<br/>
+                Renegade Automation
+                <br/>
+            </body>
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
