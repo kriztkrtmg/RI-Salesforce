@@ -1,0 +1,5 @@
+<p>Hello,</p>
+    <p>The following Policy is pending your approval. Please review the details below:</p>
+    <p><strong>Policy Link:</strong> <a href="">{!Finance_Audit__c.Policy__c.Link}</a></p>
+    <p>Thank You,<br>
+Salesforce Automation</p>

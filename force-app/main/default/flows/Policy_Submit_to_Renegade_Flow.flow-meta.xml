@@ -5,7 +5,7 @@
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
         <locationX>1867</locationX>
-        <locationY>2147</locationY>
+        <locationY>2255</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -41,7 +41,7 @@
         <name>Policy_Submission_Approval_Process_Platform</name>
         <label>Policy Submission Approval Process Platform</label>
         <locationX>1603</locationX>
-        <locationY>2147</locationY>
+        <locationY>2255</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -128,7 +128,7 @@
         <name>Assign_AM</name>
         <label>Assign AM</label>
         <locationX>1788</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -145,7 +145,7 @@
         <name>Assign_NB_Audit_Queue</name>
         <label>Assign NB Audit Queue</label>
         <locationX>1480</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -353,7 +353,7 @@
         <name>Did_we_found_NB_Audit_Queue</name>
         <label>Did we find NB Audit Queue</label>
         <locationX>1634</locationX>
-        <locationY>1079</locationY>
+        <locationY>1187</locationY>
         <defaultConnector>
             <targetReference>Assign_AM</targetReference>
         </defaultConnector>
@@ -419,7 +419,7 @@
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
         <locationX>1480</locationX>
-        <locationY>1403</locationY>
+        <locationY>1511</locationY>
         <defaultConnector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
@@ -544,7 +544,7 @@
         <name>Is_Platform_Policy</name>
         <label>Is Platform Policy?</label>
         <locationX>1843</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Assign_AM</targetReference>
@@ -578,7 +578,7 @@
         <name>Is_this_the_Platform_Policy</name>
         <label>Is this the Platform Policy?</label>
         <locationX>1735</locationX>
-        <locationY>2039</locationY>
+        <locationY>2147</locationY>
         <defaultConnector>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </defaultConnector>
@@ -731,7 +731,7 @@
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
         <locationX>1480</locationX>
-        <locationY>1295</locationY>
+        <locationY>1403</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -802,7 +802,7 @@
         <name>Find_NB_Audit_Queue</name>
         <label>Find NB Audit Queue</label>
         <locationX>1634</locationX>
-        <locationY>971</locationY>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_found_NB_Audit_Queue</targetReference>
@@ -860,7 +860,7 @@
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Platform_Policy</targetReference>
+            <targetReference>Create_Finance_Audit_Task_and_Approval_Request</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -1109,10 +1109,27 @@
     </start>
     <status>Active</status>
     <subflows>
+        <description>Once the payment is made by agents, finance teams checks finance related document  [Proof of Payment, Signed Finance Agreement]attached within the policy. This flow will create a finance audit task and approval for each written policy.</description>
+        <name>Create_Finance_Audit_Task_and_Approval_Request</name>
+        <label>Create Finance Audit Task and Approval Request</label>
+        <locationX>1843</locationX>
+        <locationY>863</locationY>
+        <connector>
+            <targetReference>Is_Platform_Policy</targetReference>
+        </connector>
+        <flowName>Policy_Create_Finance_Audit_Task_and_Approval_Request</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
         <locationX>1348</locationX>
-        <locationY>1511</locationY>
+        <locationY>1619</locationY>
         <connector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </connector>

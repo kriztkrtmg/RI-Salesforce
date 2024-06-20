@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesSendEmailToMembers>true</doesSendEmailToMembers>
+    <name>Finance Queue</name>
+    <queueMembers>
+        <users>
+            <user>pooja.kansara@vrna.renegadeinsurance.com</user>
+            <user>sonali.gaur@vrna.renegadeinsurance.com</user>
+            <user>binod.mishra@vrna.renegadeinsurance.com</user>
+        </users>
+    </queueMembers>
+    <queueSobject>
+        <sobjectType>AcctSeed__Account_Payable__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>AcctSeed__Billing__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Finance_Audit__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Task</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>VRNA__Policy__c</sobjectType>
+    </queueSobject>
+</Queue>
