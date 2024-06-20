@@ -211,7 +211,7 @@
                     {!relatedto.what.Name}
                 </apex:outputlink><br />
                                 <b>Priority: </b>{!relatedTo.Priority}<br />
-                                <b>Due Date: </b><apex:outputText value="{0, date,d MMMM yyyy HH:mm a}"><apex:param value="{!relatedTo.ActivityDate}" /></apex:outputText><br />
+                                <b>Due Date: </b><apex:outputText value="{0, date,d MMMM yyyy}"><apex:param value="{!relatedTo.ActivityDate}" /></apex:outputText><br />
                                 </div>
                         </td>
                      </tr>
