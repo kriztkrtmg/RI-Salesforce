@@ -17,7 +17,7 @@
     <decisions>
         <name>Did_we_find_Process_Instance</name>
         <label>Did we find Process Instance?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>242</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -84,7 +84,7 @@
     <recordLookups>
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -124,13 +124,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Process_Instance</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>Comment</name>
         <dataType>String</dataType>
