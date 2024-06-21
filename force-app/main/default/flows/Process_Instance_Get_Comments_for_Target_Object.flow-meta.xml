@@ -1,23 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
-    <assignments>
-        <name>Assign_Comment</name>
-        <label>Assign Comment</label>
-        <locationX>50</locationX>
-        <locationY>566</locationY>
-        <assignmentItems>
-            <assignToReference>Comment</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Process_Instance_Step.Comments</elementReference>
-            </value>
-        </assignmentItems>
-    </assignments>
     <decisions>
         <name>Did_we_find_Process_Instance</name>
         <label>Did we find Process Instance?</label>
-        <locationX>380</locationX>
+        <locationX>182</locationX>
         <locationY>242</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -32,28 +19,6 @@
             </conditions>
             <connector>
                 <targetReference>Get_Process_Instance_Step</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Did_we_Find_Process_Instance_Step</name>
-        <label>Did we Find Process Instance Step?</label>
-        <locationX>182</locationX>
-        <locationY>458</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>YesWeFoundProcessInstanceStep</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Process_Instance_Step</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_Comment</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -84,7 +49,7 @@
     <recordLookups>
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
-        <locationX>380</locationX>
+        <locationX>182</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -105,12 +70,9 @@
     <recordLookups>
         <name>Get_Process_Instance_Step</name>
         <label>Get Process Instance Step</label>
-        <locationX>182</locationX>
+        <locationX>50</locationX>
         <locationY>350</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_we_Find_Process_Instance_Step</targetReference>
-        </connector>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <filterLogic>and</filterLogic>
         <filters>
             <field>ProcessInstanceId</field>
@@ -119,12 +81,16 @@
                 <elementReference>Get_Process_Instance.Id</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ProcessInstanceStep</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <outputAssignments>
+            <assignToReference>Comment</assignToReference>
+            <field>Comments</field>
+        </outputAssignments>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
     </recordLookups>
     <start>
-        <locationX>254</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Process_Instance</targetReference>
