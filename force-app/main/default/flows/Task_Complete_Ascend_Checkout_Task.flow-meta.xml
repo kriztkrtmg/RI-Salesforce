@@ -115,7 +115,7 @@
         <inputAssignments>
             <field>WhatId</field>
             <value>
-                <elementReference>$Record.WhatId</elementReference>
+                <elementReference>Get_Billing_Record.VRAS__Policy__c</elementReference>
             </value>
         </inputAssignments>
         <object>Task</object>
