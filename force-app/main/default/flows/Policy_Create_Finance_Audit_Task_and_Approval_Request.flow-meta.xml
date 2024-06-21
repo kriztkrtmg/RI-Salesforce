@@ -4,7 +4,7 @@
         <name>Submit_Finance_Audit_Approval_Request</name>
         <label>Submit Finance Audit Approval Request</label>
         <locationX>182</locationX>
-        <locationY>674</locationY>
+        <locationY>971</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <connector>
@@ -44,7 +44,7 @@
         <name>Did_We_Find_Approval_Request</name>
         <label>Did We Find Approval Request</label>
         <locationX>182</locationX>
-        <locationY>890</locationY>
+        <locationY>1187</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_found_Approval_Request</name>
@@ -66,8 +66,8 @@
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Finance Team Queue and record type.</description>
         <name>Did_We_Find_Finance_Team_Queue_and_Record_Type</name>
         <label>Did We Find Finance Team Queue and Record Type?</label>
-        <locationX>336</locationX>
-        <locationY>350</locationY>
+        <locationX>380</locationX>
+        <locationY>647</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Finance_Team_Queue_Found</name>
@@ -92,7 +92,43 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Finance Audit Task and Approval Request to be created whenever any policy is changed to Written Sold Status for both NB, renewal and rewrite.</description>
+    <decisions>
+        <name>Is_the_Policy_Written</name>
+        <label>Is the Policy Written?</label>
+        <locationX>611</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>YesWrittenPolicy</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.Name</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.RecordType.Name</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Prospective</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.RecordType.Name</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Find_Finance_Team_Queue</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>Finance Audit Task should be created whenever any policy is changed to Written Sold Status for all NB, renewal and rewrite.</description>
     <environments>Default</environments>
     <formulas>
         <name>ApprovalProcessLink</name>
@@ -107,9 +143,9 @@
     <formulas>
         <name>TaskSubject</name>
         <dataType>String</dataType>
-        <expression>&apos;Finance Audit Task - &apos; &amp; {!PolicyRecord.Name}</expression>
+        <expression>&apos;Finance Audit Task - &apos; &amp; {!$Record.Name}</expression>
     </formulas>
-    <interviewLabel>Policy - Create Finance_Audit_Task {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel>Policy - Create Finance Audit Task and Approval Request {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Create Finance Audit Task and Approval Request</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -134,7 +170,7 @@
         <name>Create_Finance_Audit_Record</name>
         <label>Create Finance Audit Record</label>
         <locationX>182</locationX>
-        <locationY>566</locationY>
+        <locationY>863</locationY>
         <connector>
             <targetReference>Submit_Finance_Audit_Approval_Request</targetReference>
         </connector>
@@ -147,19 +183,19 @@
         <inputAssignments>
             <field>Name</field>
             <value>
-                <elementReference>PolicyRecord.Name</elementReference>
+                <elementReference>$Record.Name</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>PolicyRecord.OwnerId</elementReference>
+                <elementReference>$Record.OwnerId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Policy__c</field>
             <value>
-                <elementReference>PolicyRecord.Id</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <object>Finance_Audit__c</object>
@@ -170,7 +206,7 @@
         <name>Create_Finance_Audit_Task</name>
         <label>Create Finance Audit Task</label>
         <locationX>182</locationX>
-        <locationY>458</locationY>
+        <locationY>755</locationY>
         <connector>
             <targetReference>Create_Finance_Audit_Record</targetReference>
         </connector>
@@ -189,7 +225,7 @@
         <inputAssignments>
             <field>Policy__c</field>
             <value>
-                <elementReference>PolicyRecord.Id</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -225,7 +261,7 @@
         <inputAssignments>
             <field>WhatId</field>
             <value>
-                <elementReference>PolicyRecord.Id</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <object>Task</object>
@@ -234,8 +270,8 @@
     <recordLookups>
         <name>Find_Finance_Audit_Task_Record_Type</name>
         <label>Find Finance Audit Task Record Type</label>
-        <locationX>336</locationX>
-        <locationY>242</locationY>
+        <locationX>380</locationX>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Finance_Team_Queue_and_Record_Type</targetReference>
@@ -263,8 +299,8 @@
         <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Finance_Team_Queue</name>
         <label>Find Finance Team Queue</label>
-        <locationX>336</locationX>
-        <locationY>134</locationY>
+        <locationX>380</locationX>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Find_Finance_Audit_Task_Record_Type</targetReference>
@@ -292,7 +328,7 @@
         <name>Get_Approval_Request</name>
         <label>Get Approval Request</label>
         <locationX>182</locationX>
-        <locationY>782</locationY>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Approval_Request</targetReference>
@@ -315,7 +351,7 @@
         <name>Update_Finance_Audit_Task</name>
         <label>Update Finance Audit Task</label>
         <locationX>50</locationX>
-        <locationY>998</locationY>
+        <locationY>1295</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -334,11 +370,43 @@
     </recordUpdates>
     <runInMode>SystemModeWithSharing</runInMode>
     <start>
-        <locationX>210</locationX>
+        <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Find_Finance_Team_Queue</targetReference>
+            <targetReference>Is_the_Policy_Written</targetReference>
         </connector>
+        <filterLogic>(1 OR 2) AND 3 AND 4</filterLogic>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renewal</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <variables>

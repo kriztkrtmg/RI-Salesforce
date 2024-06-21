@@ -4,8 +4,8 @@
         <description>This will submit the Policy for Approval</description>
         <name>Policy_Submission_Approval_Process</name>
         <label>Policy Submission Approval Process</label>
-        <locationX>1867</locationX>
-        <locationY>2255</locationY>
+        <locationX>2404</locationX>
+        <locationY>2315</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -40,8 +40,8 @@
     <actionCalls>
         <name>Policy_Submission_Approval_Process_Platform</name>
         <label>Policy Submission Approval Process Platform</label>
-        <locationX>1603</locationX>
-        <locationY>2255</locationY>
+        <locationX>2140</locationX>
+        <locationY>2315</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -76,7 +76,7 @@
     <actionCalls>
         <name>Send_Welcome_Email_for_New_Customers</name>
         <label>Send Welcome Email for New Customers</label>
-        <locationX>116</locationX>
+        <locationX>1018</locationX>
         <locationY>1187</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
@@ -127,8 +127,8 @@
     <assignments>
         <name>Assign_AM</name>
         <label>Assign AM</label>
-        <locationX>1788</locationX>
-        <locationY>1295</locationY>
+        <locationX>490</locationX>
+        <locationY>1187</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -144,8 +144,8 @@
     <assignments>
         <name>Assign_NB_Audit_Queue</name>
         <label>Assign NB Audit Queue</label>
-        <locationX>1480</locationX>
-        <locationY>1295</locationY>
+        <locationX>182</locationX>
+        <locationY>1187</locationY>
         <assignmentItems>
             <assignToReference>taskowner</assignToReference>
             <operator>Assign</operator>
@@ -161,7 +161,7 @@
         <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1735</locationX>
+        <locationX>2272</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -327,7 +327,7 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>2079</locationX>
+        <locationX>2382</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -352,8 +352,8 @@
     <decisions>
         <name>Did_we_found_NB_Audit_Queue</name>
         <label>Did we find NB Audit Queue</label>
-        <locationX>1634</locationX>
-        <locationY>1187</locationY>
+        <locationX>336</locationX>
+        <locationY>1079</locationY>
         <defaultConnector>
             <targetReference>Assign_AM</targetReference>
         </defaultConnector>
@@ -377,7 +377,7 @@
     <decisions>
         <name>Do_we_have_the_prerequisites_to_send_the_email</name>
         <label>Do we have the prerequisites to send the email?</label>
-        <locationX>248</locationX>
+        <locationX>1150</locationX>
         <locationY>1079</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -418,8 +418,8 @@
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
-        <locationX>1480</locationX>
-        <locationY>1511</locationY>
+        <locationX>182</locationX>
+        <locationY>1403</locationY>
         <defaultConnector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </defaultConnector>
@@ -443,7 +443,7 @@
     <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
-        <locationX>347</locationX>
+        <locationX>1196</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Task_Record_Type</targetReference>
@@ -469,7 +469,7 @@
         <description>Checking if the policy is owned by Unclaimed Account and is a House Policy</description>
         <name>Is_it_a_Unclaimed_House_Policy</name>
         <label>Is it a Unclaimed House Policy?</label>
-        <locationX>50</locationX>
+        <locationX>847</locationX>
         <locationY>647</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Email_Template</targetReference>
@@ -507,7 +507,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
@@ -516,7 +515,7 @@
     <decisions>
         <name>Is_it_an_Existing_Customer</name>
         <label>Is it an Existing Customer?</label>
-        <locationX>627</locationX>
+        <locationX>1503</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -543,8 +542,8 @@
         <description>This checks if the branch of Policy is Platform or not.</description>
         <name>Is_Platform_Policy</name>
         <label>Is Platform Policy?</label>
-        <locationX>1843</locationX>
-        <locationY>971</locationY>
+        <locationX>545</locationX>
+        <locationY>863</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Assign_AM</targetReference>
@@ -577,8 +576,8 @@
         <description>This decision node checks if the branch of Policy is Platform and the house field is checked or not.</description>
         <name>Is_this_the_Platform_Policy</name>
         <label>Is this the Platform Policy?</label>
-        <locationX>1735</locationX>
-        <locationY>2147</locationY>
+        <locationX>2272</locationX>
+        <locationY>2207</locationY>
         <defaultConnector>
             <targetReference>Policy_Submission_Approval_Process</targetReference>
         </defaultConnector>
@@ -652,7 +651,7 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>644</locationX>
+        <locationX>1546</locationX>
         <locationY>755</locationY>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
@@ -730,8 +729,8 @@
         <description>This is used to create the task for &quot;Verify Document Upload to Carrier&quot;</description>
         <name>Create_Submission_Approval_Task</name>
         <label>Create Submission Approval Task</label>
-        <locationX>1480</locationX>
-        <locationY>1403</locationY>
+        <locationX>182</locationX>
+        <locationY>1295</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -801,8 +800,8 @@
     <recordLookups>
         <name>Find_NB_Audit_Queue</name>
         <label>Find NB Audit Queue</label>
-        <locationX>1634</locationX>
-        <locationY>1079</locationY>
+        <locationX>336</locationX>
+        <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_found_NB_Audit_Queue</targetReference>
@@ -832,7 +831,7 @@
         <description>Getting the ID for the associated Contact for the policy</description>
         <name>Get_Contact_from_Parent_Account</name>
         <label>Get Contact from Parent Account</label>
-        <locationX>248</locationX>
+        <locationX>1150</locationX>
         <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -856,11 +855,11 @@
         <description>This will get the Policy Submission Task Record Type so that we can assign it to everything we&apos;re creating.</description>
         <name>Get_Policy_Submission_Task_Record_Type</name>
         <label>Get Policy Submission Task Record Type</label>
-        <locationX>1843</locationX>
+        <locationX>545</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Finance_Audit_Task_and_Approval_Request</targetReference>
+            <targetReference>Is_Platform_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -886,7 +885,7 @@
     <recordLookups>
         <name>Get_Sender_Email</name>
         <label>Get Sender Email</label>
-        <locationX>248</locationX>
+        <locationX>1150</locationX>
         <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -910,7 +909,7 @@
         <description>Get the id of the welcome email template</description>
         <name>Get_Welcome_Email_Template</name>
         <label>Get Welcome Email Template</label>
-        <locationX>248</locationX>
+        <locationX>1150</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -934,7 +933,7 @@
         <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>644</locationX>
+        <locationX>1546</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -965,7 +964,7 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>116</locationX>
+        <locationX>1018</locationX>
         <locationY>1295</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -991,7 +990,7 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>644</locationX>
+        <locationX>1546</locationX>
         <locationY>863</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -1016,7 +1015,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>2079</locationX>
+        <locationX>2382</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -1038,7 +1037,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>2316</locationX>
+        <locationX>2514</locationX>
         <locationY>647</locationY>
         <connector>
             <isGoTo>true</isGoTo>
@@ -1055,9 +1054,10 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>1843</locationX>
+        <locationX>2250</locationX>
         <locationY>647</locationY>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Get_Policy_Submission_Task_Record_Type</targetReference>
         </connector>
         <inputAssignments>
@@ -1069,7 +1069,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1609</locationX>
+        <locationX>2146</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -1109,27 +1109,10 @@
     </start>
     <status>Active</status>
     <subflows>
-        <description>Once the payment is made by agents, finance teams checks finance related document  [Proof of Payment, Signed Finance Agreement]attached within the policy. This flow will create a finance audit task and approval for each written policy.</description>
-        <name>Create_Finance_Audit_Task_and_Approval_Request</name>
-        <label>Create Finance Audit Task and Approval Request</label>
-        <locationX>1843</locationX>
-        <locationY>863</locationY>
-        <connector>
-            <targetReference>Is_Platform_Policy</targetReference>
-        </connector>
-        <flowName>Policy_Create_Finance_Audit_Task_and_Approval_Request</flowName>
-        <inputAssignments>
-            <name>PolicyRecord</name>
-            <value>
-                <elementReference>$Record</elementReference>
-            </value>
-        </inputAssignments>
-    </subflows>
-    <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>1348</locationX>
-        <locationY>1619</locationY>
+        <locationX>50</locationX>
+        <locationY>1511</locationY>
         <connector>
             <targetReference>Is_this_the_Platform_Policy</targetReference>
         </connector>
