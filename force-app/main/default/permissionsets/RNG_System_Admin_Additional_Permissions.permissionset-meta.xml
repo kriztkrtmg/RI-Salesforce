@@ -1846,8 +1846,18 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Finance_Audit__c.Policy_Deep_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Finance_Audit__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Finance_Audit__c.Task_Deep_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2638,6 +2648,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Appropriate_Docs_Forms_Coverage_Waiver__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Approval_Request_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

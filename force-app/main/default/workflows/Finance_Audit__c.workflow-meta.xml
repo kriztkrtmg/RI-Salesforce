@@ -5,7 +5,11 @@
         <description>Send email finance audit approval request</description>
         <protected>false</protected>
         <recipients>
-            <recipient>binod.mishra@vrna.renegadeinsurance.com</recipient>
+            <recipient>pooja.kansara@vrna.renegadeinsurance.com</recipient>
+            <type>user</type>
+        </recipients>
+        <recipients>
+            <recipient>sonali.gaur@vrna.renegadeinsurance.com</recipient>
             <type>user</type>
         </recipients>
         <senderAddress>donotreply@renegadeinsurance.com</senderAddress>

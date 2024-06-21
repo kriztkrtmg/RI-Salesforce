@@ -3,10 +3,13 @@
     <actionCalls>
         <name>Submit_Finance_Audit_Approval_Request</name>
         <label>Submit Finance Audit Approval Request</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>674</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
+        <connector>
+            <targetReference>Get_Approval_Request</targetReference>
+        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>objectId</name>
@@ -38,10 +41,32 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
+        <name>Did_We_Find_Approval_Request</name>
+        <label>Did We Find Approval Request</label>
+        <locationX>182</locationX>
+        <locationY>890</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_Approval_Request</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Approval_Request</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Finance_Audit_Task</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Finance Team Queue and record type.</description>
         <name>Did_We_Find_Finance_Team_Queue_and_Record_Type</name>
         <label>Did We Find Finance Team Queue and Record Type?</label>
-        <locationX>182</locationX>
+        <locationX>336</locationX>
         <locationY>350</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -69,6 +94,11 @@
     </decisions>
     <description>Finance Audit Task and Approval Request to be created whenever any policy is changed to Written Sold Status for both NB, renewal and rewrite.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>ApprovalProcessLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_260})) &amp; {!Get_Approval_Request.Id}</expression>
+    </formulas>
     <formulas>
         <name>TaskDueDate</name>
         <dataType>Date</dataType>
@@ -103,7 +133,7 @@
     <recordCreates>
         <name>Create_Finance_Audit_Record</name>
         <label>Create Finance Audit Record</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>566</locationY>
         <connector>
             <targetReference>Submit_Finance_Audit_Approval_Request</targetReference>
@@ -139,7 +169,7 @@
         <description>This is used to create the &quot;Finance Audit Task&quot;</description>
         <name>Create_Finance_Audit_Task</name>
         <label>Create Finance Audit Task</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>458</locationY>
         <connector>
             <targetReference>Create_Finance_Audit_Record</targetReference>
@@ -204,7 +234,7 @@
     <recordLookups>
         <name>Find_Finance_Audit_Task_Record_Type</name>
         <label>Find Finance Audit Task Record Type</label>
-        <locationX>182</locationX>
+        <locationX>336</locationX>
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -233,7 +263,7 @@
         <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Finance_Team_Queue</name>
         <label>Find Finance Team Queue</label>
-        <locationX>182</locationX>
+        <locationX>336</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -258,9 +288,53 @@
         <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Approval_Request</name>
+        <label>Get Approval Request</label>
+        <locationX>182</locationX>
+        <locationY>782</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_We_Find_Approval_Request</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProcessInstanceId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Submit_Finance_Audit_Approval_Request.instanceId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProcessInstanceWorkitem</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Finance_Audit_Task</name>
+        <label>Update Finance Audit Task</label>
+        <locationX>50</locationX>
+        <locationY>998</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Create_Finance_Audit_Task</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Approval_Request_Link__c</field>
+            <value>
+                <elementReference>ApprovalProcessLink</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordUpdates>
     <runInMode>SystemModeWithSharing</runInMode>
     <start>
-        <locationX>56</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Find_Finance_Team_Queue</targetReference>

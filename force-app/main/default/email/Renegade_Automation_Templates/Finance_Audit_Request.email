@@ -1,5 +1,6 @@
 <p>Hello,</p>
-    <p>The following Policy is pending your finance audit approval. Please review the details below:</p>
-    <p><strong>Policy Link:</strong> <a href="">{!Finance_Audit__c.Policy__c.Link}</a></p>
-    <p>Thank You,<br>
-Salesforce Automation</p>
+<p>The following policy is pending approval from the finance audit team. Please visit the links below for more details.</p>
+<p><strong>Policy Name: </strong>{!Finance_Audit__c.Name}</p>
+<p><strong>Policy Link: </strong> <a href="{!Finance_Audit__c.Policy__c.Deep_Link__c}">Click here</a></p>
+<p><strong>Task Link: </strong> <a href="{!Finance_Audit__c.Task_Deep_Link__c}">Click here</a></p>
+<p>Thank you,<br>Salesforce Automation</p>

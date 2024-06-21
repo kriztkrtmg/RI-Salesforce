@@ -490,6 +490,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Approval_Request_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Prior_Carrier_Coverage_Lapse_Accidents__c</field>
         <readable>true</readable>
     </fieldPermissions>
