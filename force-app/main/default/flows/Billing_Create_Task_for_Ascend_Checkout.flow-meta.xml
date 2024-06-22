@@ -303,6 +303,14 @@
         <connector>
             <targetReference>Get_Ascend_Checkout_Task_Record_Type</targetReference>
         </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRAS__Billing_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Agency</stringValue>
+            </value>
+        </filters>
         <object>AcctSeed__Billing__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
