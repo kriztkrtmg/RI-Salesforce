@@ -1,131 +1,141 @@
 public with sharing class RI_CarrierAttributeController{
-    @AuraEnabled(cacheable = true)
-    public static List<String> getStatePicklistValues(){
-        Schema.DescribeFieldResult states = Carrier_Attribute__c.State__c.getDescribe();
-        List<Schema.PicklistEntry> statesValues = states.getPicklistValues();
-        
-        List<String> picklistValues = new List<String>();
-        for(Schema.PicklistEntry entry : statesValues) {
-            picklistValues.add(entry.getValue());
-        }
-        picklistValues.add(0, 'All');
-        return picklistValues;
-    }
 
-    @AuraEnabled(cacheable = true)
-    public static List<String> getLobPicklistValues(){
-        Schema.DescribeFieldResult lobs = Carrier_Attribute__c.Appointed_LOBs__c.getDescribe();
-        List<Schema.PicklistEntry> lobValues = lobs.getPicklistValues();
-        
-        List<String> picklistValues = new List<String>();
-        for(Schema.PicklistEntry entry : lobValues) {
-            picklistValues.add(entry.getValue());
-        }
-        picklistValues.add(0, 'All');
-        return picklistValues;
-    }
-
-    @AuraEnabled(cacheable = true)
-    public static List<String> getSubLobPicklistValues(String lobValue){
-        Set<String> picklistValues = new Set<String>();
-        picklistValues.add('All');
-        if (lobValue != null && lobValue != 'All') {
-            for (Carrier_Attribute__c subLob : [SELECT Sub_LOBs__c FROM Carrier_Attribute__c 
-            WHERE Appointed_LOBs__c = :lobValue ]) {
-                picklistValues.add(subLob.Sub_LOBs__c);
-            }
-        }
-        return new List<String>(picklistValues);
-    }
-
-    @AuraEnabled(cacheable = true)
-    public static List<String> getDiscountPicklistValues(){
-        Schema.DescribeFieldResult discounts = Carrier_Attribute__c.Discounts__c.getDescribe();
-        List<Schema.PicklistEntry> discountValues = discounts.getPicklistValues();
-        
-        List<String> picklistValues = new List<String>();
-        for(Schema.PicklistEntry entry : discountValues) {
-            picklistValues.add(entry.getValue());
-        }
-        return picklistValues;
-    }
-
-    @AuraEnabled(cacheable = true)
-    public static List<String> getAppointmentStatus(String carrierAttributeObjectName, String appointmentStatusPicklistField) {
-        Schema.DescribeFieldResult appointmetStatus = Carrier_Attribute__c.Renegade_Appointment__c.getDescribe();
-        List<Schema.PicklistEntry> appointmetStatusValues = appointmetStatus.getPicklistValues();
-        
-        List<String> picklistValues = new List<String>();
-        for(Schema.PicklistEntry entry : appointmetStatusValues) {
-            picklistValues.add(entry.getValue());
-        }
-        picklistValues.add(0, 'All');
-        return picklistValues;
-    }
-
-    @AuraEnabled(cacheable = true)
-    public static List<String> getRaterAvailableOptions(){
-        return new List<String>{ 'All', 'With Rater' };
-    }
-
-    @AuraEnabled
-    public static List<Carrier_Attribute__c> getCarrierAttributes(
-        String state, 
-        String lob, 
-        String subLob, 
-        List<String> discounts, 
-        String appointmentStatus, 
-        String additionalQualifier, 
-        String raterAvailable)
-    {
-
-        String query = 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' + 
+    /**
+     * @description Method to prepare the common query that can be used over multiple filter methods
+     * @return query string
+     */
+    private static String getBaseQuery() {
+        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' + 
                              ', Additional_Qualifier__c, Rater_Available__c ' +
                              ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c  ' +
                              ' FROM Carrier_Attribute__c ' + 
                              ' WHERE Carrier__c != \'\'';
+    }
 
+    /**
+     * @description Method to provide query filter for state
+     * @param state
+     * @return string
+     */
+    public static String getStateFilter(String state){
         if (state != null && state != '' && state != 'All'){
-            query = query + ' AND State__c = \'' + state + '\'';
+            return ' AND State__c = \'' + String.escapeSingleQuotes(state) + '\'';
         }
+        return '';
+    }
 
+    /**
+     * @description Method to provide query filter for LOB
+     * @param lob
+     * @return string
+     */
+    public static String getLobFilter(String lob){
         if (lob != null && lob != '' && lob != 'All'){
-            query = query + ' AND Appointed_LOBs__c = \'' + lob + '\'';
+            return ' AND Appointed_LOBs__c = \'' + String.escapeSingleQuotes(lob) + '\'';
         }
+        return '';
+    }
 
+    /**
+     * @description Method to provide query filter for sub LOB
+     * @param subLob
+     * @return string
+     */
+    public static String getSubLobFilter(String subLob){
         if (subLob != null && subLob != '' && subLob != 'All'){
-            query = query + ' AND Sub_LOBs__c = \'' + subLob + '\'';
+            return ' AND Sub_LOBs__c = \'' + String.escapeSingleQuotes(subLob) + '\'';
         }
+        return '';
+    }
 
-        if (appointmentStatus != null && appointmentStatus != '' && appointmentStatus != 'All'){
-            query = query + ' AND Renegade_Appointment__c = \'' + appointmentStatus + '\'';
-        }
-
+    /**
+     * @description Method to provide query filter for discounts
+     * @param discounts
+     * @return string
+     */
+    public static String getDiscountsFilter(List<String> discounts){
         if (discounts != null && !discounts.isEmpty()){
             String includeClause = '';
             for (String discount : discounts) {
                 includeClause += '\'' + discount + '\',';
             }
             includeClause = includeClause.substring(0, includeClause.length() - 1);
-            query = query + ' AND Discounts__c INCLUDES (' + includeClause + ')';
+            return ' AND Discounts__c INCLUDES (' + String.escapeSingleQuotes(includeClause) + ')';
         }
+        return '';
+    }
 
-        if (additionalQualifier != null && additionalQualifier != ''){
-            String[] qualifiers = additionalQualifier.split(',');
-            query = query + ' AND  ( Additional_Qualifier__c LIKE \'%' + qualifiers[0].trim() + '%\'';
-            if (qualifiers.size() > 1){
-                for (Integer index =1; index < qualifiers.size(); index++) {
-                    query = query + ' OR Additional_Qualifier__c LIKE \'%' + qualifiers[index].trim() + '%\'';
-                }
+    /**
+     * @description Method to provide query filter for tags
+     * @param tags
+     * @return string
+     */
+    public static String getTagsFilter(String tags) {
+        if (String.isNotBlank(tags)) {
+            List<String> qualifiers = tags.split(',');
+            List<String> escapedQualifiers = new List<String>();
+            for (String qualifier : qualifiers) {
+                escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
             }
-            query =  query + ')';
+            return ' AND (Additional_Qualifier__c LIKE \'%' + String.join(escapedQualifiers, '%\' OR Additional_Qualifier__c LIKE \'%') + '%\')';
         }
+        return '';
+    }
 
+    /**
+     * @description Method to provide query filter for appointment Status
+     * @param appointmentStatus
+     * @return string
+     */
+    public static String getStatusFilter(String appointmentStatus){
+        if (appointmentStatus != null && appointmentStatus != '' && appointmentStatus != 'All'){
+            return ' AND Renegade_Appointment__c = \'' + String.escapeSingleQuotes(appointmentStatus) + '\'';
+        }
+        return '';
+    }
+
+    /**
+     * @description Method to provide query filter for rater availability
+     * @param raterAvailable
+     * @return string
+     */
+    public static String getRaterFilter(String raterAvailable){
         if (raterAvailable != null && raterAvailable != '' && raterAvailable != 'All'){
-            query = query + ' AND Rater_Available__c = true';
+            return ' AND Rater_Available__c = true';
         }
+        return '';
+    }
 
-        return Database.query(query);
+    /**
+     * @description Method to provide filtered objects from Carrier_Attribute__c
+     * @param filter
+     * @return query result 
+     */
+    @AuraEnabled
+    public static List<Carrier_Attribute__c> getCarrierAttributes(RI_CarrierAttributeFilter filter)
+    {
+        if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
+            throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
+        }
+        String query = getBaseQuery() ;
+        if (filter != null) {
+            query = query +  getFilterClauses(filter);
+        }
+        List<Carrier_Attribute__c> results = Database.query(query);
+        return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
+
+    }
+
+    private static String getFilterClauses(RI_CarrierAttributeFilter filter) {
+        String filterClauses = '';
+        filterClauses += getStateFilter(filter.state);
+        filterClauses += getLobFilter(filter.lob);
+        filterClauses += getSubLobFilter(filter.subLob);
+        filterClauses += getDiscountsFilter(filter.discounts);
+        filterClauses += getTagsFilter(filter.additionalQualifier);
+        filterClauses += getStatusFilter(filter.appointmentStatus);
+        filterClauses += getRaterFilter(filter.raterAvailable);
+        return filterClauses;
     }
 
 }

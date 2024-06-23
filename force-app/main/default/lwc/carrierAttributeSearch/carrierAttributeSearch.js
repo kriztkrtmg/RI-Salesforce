@@ -1,14 +1,16 @@
-import getAppointmentStatus from '@salesforce/apex/RI_CarrierAttributeController.getAppointmentStatus';
 import getCarrierAttributes from '@salesforce/apex/RI_CarrierAttributeController.getCarrierAttributes';
-import getDiscountPicklistValues from '@salesforce/apex/RI_CarrierAttributeController.getDiscountPicklistValues';
-import getLobPicklistValues from '@salesforce/apex/RI_CarrierAttributeController.getLobPicklistValues';
-import getRaterAvailableOptions from '@salesforce/apex/RI_CarrierAttributeController.getRaterAvailableOptions';
-import getStatePicklistValues from '@salesforce/apex/RI_CarrierAttributeController.getStatePicklistValues';
-import getSubLobPicklistValues from '@salesforce/apex/RI_CarrierAttributeController.getSubLobPicklistValues';
+import getAppointmentStatus from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getAppointmentStatus';
+import getDiscountPicklistValues from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getDiscountPicklistValues';
+import getLobPicklistValues from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getLobPicklistValues';
+import getRaterAvailableOptions from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getRaterAvailableOptions';
+import getStatePicklistValues from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getStatePicklistValues';
+import getSubLobPicklistValues from '@salesforce/apex/RI_CarrierAttributePicklistHelper.getSubLobPicklistValues';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { LightningElement, track } from 'lwc';
 
 export default class CarrierAttributeSearch extends LightningElement {
+
+    
     @track carrierName = '';
     @track selectedState = 'All';
     @track selectedLob = 'All';
@@ -162,15 +164,18 @@ export default class CarrierAttributeSearch extends LightningElement {
 
     handleSearch() {
 
-        getCarrierAttributes({
-            state: this.selectedState,
-            lob: this.selectedLob,
-            subLob: this.selectedSubLob,
-            discounts: this.selectedDiscounts,
-            appointmentStatus: this.selectedAppointmentStatus,
-            additionalQualifier: this.additionalQualifier,
-            raterAvailable: this.selectedRaterAvailable
-        })
+        getCarrierAttributes(
+            { filter:
+                {
+                    state: this.selectedState,
+                    lob: this.selectedLob,
+                    subLob: this.selectedSubLob,
+                    discounts: this.selectedDiscounts,
+                    appointmentStatus: this.selectedAppointmentStatus,
+                    additionalQualifier: this.additionalQualifier,
+                    raterAvailable: this.selectedRaterAvailable
+                }
+            })
             .then(result => {
                 this.data = result;
             })

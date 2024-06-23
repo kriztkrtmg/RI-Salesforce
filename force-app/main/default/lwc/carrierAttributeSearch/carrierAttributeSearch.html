@@ -1,29 +1,30 @@
 <template>
-    <!-- <lightning-card title="Carrier Attribute Search" icon-name="custom:custom63"> -->
+    <!-- TODO if a title is needed <lightning-card title="Carrier Attribute Search" icon-name="custom:custom63"> -->
     <lightning-card>
-        <div class="slds-grid slds-wrap slds-m-around_medium">
-            <div class="slds-col slds-size_1-of-12 slds-p-around_x-small">
+        <div class="slds-grid slds-wrap slds-var-m-around_medium">
+            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
                 <lightning-combobox label="State" placeholder="Select State"
                     options={stateOptions} onchange={handleInputChange} data-id="state"
                     value={selectedState}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
                 <lightning-combobox label="Line of Business" placeholder="Select LOB" options={lobOptions} onchange={handleInputChange}
                     data-id="lob" value={selectedLob}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
                 <lightning-combobox label="Sub LOB" placeholder="Select Sub-LOB" options={subLobOptions}
                     onchange={handleInputChange} data-id="subLob" value={selectedSubLob}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_3-of-12 slds-p-around_x-small">
+            <!-- TODO should be changed to onblur from oninput if there are performance issues-->
+            <div class="slds-col slds-size_5-of-12 slds-var-p-around_x-small">
                 <lightning-input label="Additional Tags" placeholder="Enter keywords separated by comma" value={additionalQualifier}
                     onchange={handleInputChange} data-id="additionalQualifier"></lightning-input>
             </div>
             <!-- TODO Restrict it by role/ permission -->
-            <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
+            <!-- <div class="slds-col slds-size_1-of-6 slds-p-around_x-small">
                 <lightning-combobox label="Renegade Appointment Status" placeholder="Select preferred status" options={appointmentStatuses}
                     onchange={handleInputChange} data-id="appointmentStatus" value={selectedAppointmentStatus}>
                 </lightning-combobox>
@@ -33,16 +34,17 @@
                     options={raterAvailableOptions} onchange={handleInputChange} data-id="raterAvailable"
                     value={selectedRaterAvailable}>
                 </lightning-combobox>
-            </div>
+            </div> -->
+            <!-- TODO End -->
         </div>
-        <div class="slds-grid slds-p-around_medium">
-            <div class="slds-col slds-size_9-of-12 slds-p-around_medium slds-box">
+        <div class="slds-grid slds-var-p-around_medium">
+            <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box">
                 <lightning-datatable data={data} columns={columns} key-field="id" hide-checkbox-column="true">
                 </lightning-datatable>
             </div>
-            <div class="slds-col slds-size_3-of-12">
+            <div class="slds-col slds-size_3-of-12 slds-var-p-around_medium">
                 <div class="slds-grid slds-grid_vertical ">
-                    <div class="slds-col slds-p-around_medium"> 
+                    <div class="slds-col slds-var-p-around_medium"> 
                         <lightning-dual-listbox label="Discounts Applicable" source-label="Allowed Options" selected-label="Selected Options"
                             options={discountOptions} onchange={handleInputChange} data-id="discount" value={selectedDiscounts} multiple>
                         </lightning-dual-listbox>
