@@ -14,7 +14,7 @@
         </recipients>
         <senderAddress>donotreply@renegadeinsurance.com</senderAddress>
         <senderType>OrgWideEmailAddress</senderType>
-        <template>Renegade_Automation_Templates/Finance_Audit_Request</template>
+        <template>Renegade_Automation_Templates/Finance_Audit_Request_Rejected</template>
     </alerts>
     <alerts>
         <fullName>Send_email_finance_audit_approval_request</fullName>
