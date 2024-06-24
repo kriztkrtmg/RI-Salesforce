@@ -55,4 +55,8 @@
         <object>Carrier_Attribute__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
+    <tabSettings>
+        <tab>Carrier_Library_V2</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

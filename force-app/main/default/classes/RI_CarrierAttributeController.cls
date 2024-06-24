@@ -64,7 +64,7 @@
                 includeClause += '\'' + discount + '\',';
             }
             includeClause = includeClause.substring(0, includeClause.length() - 1);
-            return ' AND Discounts__c INCLUDES (' + String.escapeSingleQuotes(includeClause) + ')';
+            return ' AND Discounts__c INCLUDES (' + includeClause + ')';
         }
         return '';
     }
