@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Rejection_Email</name>
+        <label>Send Rejection Email</label>
+        <locationX>446</locationX>
+        <locationY>647</locationY>
+        <actionName>Finance_Audit__c.Send_Rejection_Email</actionName>
+        <actionType>emailAlert</actionType>
+        <connector>
+            <targetReference>Do_we_have_Account_Manager</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>SObjectRowId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>Finance_Audit__c.Send_Rejection_Email</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Do_we_have_Account_Manager</name>
         <label>Do we have Account Manager?</label>
         <locationX>446</locationX>
-        <locationY>539</locationY>
+        <locationY>755</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_have_account_manager</name>
@@ -27,9 +47,9 @@
         <name>Status_of_Approval_Request</name>
         <label>Status of Approval Request</label>
         <locationX>248</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <defaultConnector>
-            <targetReference>Do_we_have_Account_Manager</targetReference>
+            <targetReference>Send_Rejection_Email</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Rejected</defaultConnectorLabel>
         <rules>
@@ -85,7 +105,7 @@
         <name>Complete_Finance_Audit_Task</name>
         <label>Complete Finance Audit Task</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -112,7 +132,7 @@
         <name>Reassign_Finance_Audit_Task_to_AM</name>
         <label>Reassign Finance Audit Task to AM</label>
         <locationX>314</locationX>
-        <locationY>647</locationY>
+        <locationY>863</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -140,6 +160,28 @@
             </value>
         </inputAssignments>
         <object>Task</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Finance_Audit_Record</name>
+        <label>Update Finance Audit Record</label>
+        <locationX>248</locationX>
+        <locationY>431</locationY>
+        <connector>
+            <targetReference>Status_of_Approval_Request</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Approved_or_Rejected_By__c</field>
+            <value>
+                <elementReference>Get_Comments.ApprovedOrRejectedBy</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Comments__c</field>
+            <value>
+                <elementReference>Get_Comments.Comment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
         <locationX>122</locationX>
@@ -180,7 +222,7 @@
         <locationX>248</locationX>
         <locationY>323</locationY>
         <connector>
-            <targetReference>Status_of_Approval_Request</targetReference>
+            <targetReference>Update_Finance_Audit_Record</targetReference>
         </connector>
         <flowName>Process_Instance_Get_Comments_for_Target_Object</flowName>
         <inputAssignments>
