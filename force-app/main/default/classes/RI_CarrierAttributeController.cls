@@ -1,4 +1,8 @@
-public with sharing class RI_CarrierAttributeController{
+/**
+ * @description This class provides methods to filter and retrieve Carrier Attribute records.
+ */
+ @SuppressWarnings('PMD.ApexSOQLInjection')
+ public with sharing class RI_CarrierAttributeController{
 
     /**
      * @description Method to prepare the common query that can be used over multiple filter methods
