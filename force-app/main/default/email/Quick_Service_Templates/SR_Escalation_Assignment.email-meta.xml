@@ -5,11 +5,6 @@
     <description>Escalation email template for service request</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Service Request - Escalation</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>804</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Service Request Escalation</subject>
     <type>visualforce</type>

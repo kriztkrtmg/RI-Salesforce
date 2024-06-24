@@ -5,11 +5,6 @@
     <description>Completion update email template for service requests</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Service Request - Completion</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>804</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Service Request Completed</subject>
     <type>visualforce</type>
