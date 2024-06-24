@@ -4,7 +4,7 @@
     <description>Placeholder to capture additional qualifier tags</description>
     <externalId>false</externalId>
     <inlineHelpText>Tags to capture additional qualifiers</inlineHelpText>
-    <label>Additional Qualifier</label>
+    <label>Tags</label>
     <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
