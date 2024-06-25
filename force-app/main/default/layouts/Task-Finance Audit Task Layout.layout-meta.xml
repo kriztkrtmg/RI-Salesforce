@@ -99,7 +99,7 @@
         <customLabel>true</customLabel>
         <detailHeading>true</detailHeading>
         <editHeading>true</editHeading>
-        <label>Notes Log (Please use Edit button to add comments)</label>
+        <label>Notes Log</label>
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -108,20 +108,6 @@
         </layoutColumns>
         <layoutColumns/>
         <style>TwoColumnsTopToBottom</style>
-    </layoutSections>
-    <layoutSections>
-        <customLabel>false</customLabel>
-        <detailHeading>true</detailHeading>
-        <editHeading>true</editHeading>
-        <label>Recurrence</label>
-        <layoutColumns>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>IsRecurrence</field>
-            </layoutItems>
-        </layoutColumns>
-        <layoutColumns/>
-        <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
         <customLabel>false</customLabel>
@@ -180,8 +166,8 @@
     <platformActionList>
         <actionListContext>Record</actionListContext>
         <platformActionListItems>
-            <actionName>Task.Edit_Comments</actionName>
-            <actionType>QuickAction</actionType>
+            <actionName>Edit</actionName>
+            <actionType>StandardButton</actionType>
             <sortOrder>0</sortOrder>
         </platformActionListItems>
         <platformActionListItems>
@@ -207,10 +193,10 @@
     </platformActionList>
     <quickActionList>
         <quickActionListItems>
-            <quickActionName>Task.UpdatePriority_2</quickActionName>
+            <quickActionName>Task.Edit</quickActionName>
         </quickActionListItems>
         <quickActionListItems>
-            <quickActionName>Task.EditDescription_2</quickActionName>
+            <quickActionName>Task.UpdatePriority_2</quickActionName>
         </quickActionListItems>
         <quickActionListItems>
             <quickActionName>Task.Defer_2</quickActionName>
@@ -251,7 +237,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hdx0000006ooX</masterLabel>
+        <masterLabel>00hOy000005w9Ul</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
