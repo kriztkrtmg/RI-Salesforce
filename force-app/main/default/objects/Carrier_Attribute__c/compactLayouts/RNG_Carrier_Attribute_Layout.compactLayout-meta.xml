@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RNG_Carrier_Attribute_Layout</fullName>
+    <fields>Carrier__c</fields>
+    <fields>State__c</fields>
+    <fields>Appointed_LOBs__c</fields>
+    <fields>Sub_LOBs__c</fields>
+    <fields>Additional_Qualifier__c</fields>
+    <fields>Renegade_Appointment__c</fields>
+    <fields>Rater_Available__c</fields>
+    <fields>Quoting_Portal_URL__c</fields>
+    <label>RNG Carrier Attribute Layout</label>
+</CompactLayout>
