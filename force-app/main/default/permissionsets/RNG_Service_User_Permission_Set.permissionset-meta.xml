@@ -657,6 +657,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Audit_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Auto_Liability__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1167,6 +1172,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.AscendVRN_Min_Earned_Rate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.At_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1353,6 +1363,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.NFIP_policy_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Old_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

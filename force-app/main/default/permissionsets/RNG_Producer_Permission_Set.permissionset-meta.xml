@@ -4271,6 +4271,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Audit_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Auto_Liability__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4602,6 +4607,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.of_Days_Past_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>User.CSR__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5376,6 +5386,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.AscendVRN_Min_Earned_Rate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Beneficiary_and_tax_forms_submitted__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5535,6 +5550,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Old_Producer__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.PIP_rejected__c</field>
         <readable>true</readable>
@@ -5617,6 +5637,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.User_CSR__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

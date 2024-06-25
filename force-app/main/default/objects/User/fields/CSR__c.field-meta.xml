@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CSR__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Controls whether this user will appear in CSR picklists.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Controls whether this user will appear in Customer Service Representative(CSR) picklists.</inlineHelpText>
+    <label>CSR</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Checkbox</type>
+</CustomField>
