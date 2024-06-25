@@ -5,6 +5,11 @@
         <name>RNG_Delete_Button_Visibility</name>
     </customPermissions>
     <description>This permission set grants the user the ability to delete policies and accounts.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Old_Producer__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Record Deletion Permissions</label>
     <objectPermissions>
