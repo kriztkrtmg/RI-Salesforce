@@ -5,7 +5,6 @@
     <description>If the Policy tenure (Effective date – Expiration date) is 3 months and user tries to save with Pay Plan other than Full Payment,2 Pay, or Monthly Pay then show the validation.</description>
     <errorConditionFormula>AND(
     OR(
-        CONTAINS(RecordType.Name, &quot;Remarket&quot;),
         CONTAINS(RecordType.Name, &quot;Prospective&quot;),
         CONTAINS(RecordType.Name, &quot;Written&quot;)
     ),
@@ -15,7 +14,6 @@
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
     IF(
@@ -30,5 +28,5 @@
     )
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Billing_Frequency__c</errorDisplayField>
-    <errorMessage>The Policy tenure is 3 months (Differences between Expiration and Effective Date), so the Billing Frequency can only be Full Payment, 2 Pay, or Monthly Pay.</errorMessage>
+    <errorMessage>The Policy tenure is 3 months (Effective - Expiration Date), so the Billing Frequency can only be Full Payment, 2 Pay, or Monthly Pay.</errorMessage>
 </ValidationRule>
