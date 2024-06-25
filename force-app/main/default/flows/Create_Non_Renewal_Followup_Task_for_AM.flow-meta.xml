@@ -63,13 +63,6 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</leftValueReference>
-                <operator>IsBlank</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Get_Non_Renewal_Task_Related_to_Superseding_Policy</targetReference>
             </connector>
