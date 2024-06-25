@@ -358,6 +358,28 @@
         </defaultConnector>
         <defaultConnectorLabel>No Account Manager</defaultConnectorLabel>
         <rules>
+            <name>AMFromScreenFlow</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAcctMgrID</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>varAcctMgrID</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue></stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>QF_Policy_Create_with_input_AM</targetReference>
+            </connector>
+            <label>AMFromScreenFlow</label>
+        </rules>
+        <rules>
             <name>User_Is_Account_Manager</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
@@ -524,6 +546,8 @@
             <assignToReference>varAcctMgrID</assignToReference>
             <field>Id</field>
         </outputAssignments>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
         <valueField>Name</valueField>
     </dynamicChoiceSets>
     <dynamicChoiceSets>
@@ -672,6 +696,12 @@
             <field>Type</field>
             <value>
                 <stringValue>Suspect</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Account_Manager__c</field>
+            <value>
+                <elementReference>varAcctMgrID</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1119,6 +1149,86 @@
             <field>VRNA__Primary_Producer__c</field>
             <value>
                 <elementReference>GetUser</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>Pre-Qualification</stringValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordCreates>
+    <recordCreates>
+        <name>QF_Policy_Create_with_input_AM</name>
+        <label>Policy Create HOUSE with input AM</label>
+        <locationX>1110</locationX>
+        <locationY>1196</locationY>
+        <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
+        <connector>
+            <targetReference>QF_Check_For_Package</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>varProsPLRecordTypeID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Account_Manager__c</field>
+            <value>
+                <elementReference>varAcctMgrID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Account__c</field>
+            <value>
+                <elementReference>varAccountID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Agency__c</field>
+            <value>
+                <elementReference>$User.VRNA__Agency__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Branch__c</field>
+            <value>
+                <elementReference>$User.VRNA__Branch__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Department__c</field>
+            <value>
+                <stringValue>Commercial</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Effective_Date__c</field>
+            <value>
+                <elementReference>QF_Effective_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__House__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Policy_Issuing_State_picklist__c</field>
+            <value>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Policy_Type__c</field>
+            <value>
+                <elementReference>QF_Policy_Type</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1721,6 +1831,16 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <scale>0</scale>
+        </fields>
+        <fields>
+            <name>Account_Manager</name>
+            <choiceReferences>QFAccountManagerPick</choiceReferences>
+            <extensionName>flowruntime:choiceLookup</extensionName>
+            <fieldText>Account Manager</fieldText>
+            <fieldType>ComponentChoice</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
