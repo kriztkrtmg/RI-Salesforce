@@ -65,6 +65,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ProcessInstance</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
