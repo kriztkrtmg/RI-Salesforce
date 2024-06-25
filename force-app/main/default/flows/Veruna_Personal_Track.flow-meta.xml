@@ -1673,11 +1673,12 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <fields>
             <name>Account_Manager</name>
             <choiceReferences>QFAccountManagerPick</choiceReferences>
-            <dataType>String</dataType>
+            <extensionName>flowruntime:choiceLookup</extensionName>
             <fieldText>Account Manager</fieldText>
-            <fieldType>DropdownBox</fieldType>
+            <fieldType>ComponentChoice</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
