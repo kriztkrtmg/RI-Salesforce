@@ -2997,6 +2997,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.AscendVRN_Min_Earned_Rate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Beneficiary_and_tax_forms_submitted__c</field>
         <readable>true</readable>
     </fieldPermissions>
