@@ -61,14 +61,7 @@
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Account_Manager_is_Needed</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>isNEW</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Account_Manager__c</leftValueReference>
                 <operator>IsNull</operator>
