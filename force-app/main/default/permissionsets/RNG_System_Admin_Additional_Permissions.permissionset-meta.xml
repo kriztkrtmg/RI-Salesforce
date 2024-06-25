@@ -2987,6 +2987,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>User.CSR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Change_Request_Endorsement__c.Lapse_in_Coverage__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3313,6 +3318,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.User_CSR__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
