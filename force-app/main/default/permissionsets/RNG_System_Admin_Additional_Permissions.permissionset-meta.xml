@@ -3307,6 +3307,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.User_CSR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.VRAS__Agency_Commission_Rule_Mismatch2__c</field>
         <readable>true</readable>
     </fieldPermissions>
