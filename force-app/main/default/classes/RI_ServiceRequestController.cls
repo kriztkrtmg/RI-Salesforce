@@ -42,8 +42,8 @@ public with sharing class RI_ServiceRequestController {
 
             Task newTask = new Task(
                 RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get(SERVICE_REQUEST_RECORD_TYPE).getRecordTypeId(),
-                Type = serviceRequest.serviceRequestType,
-                Subject = serviceRequest.serviceRequestType + (serviceRequest.subType != 'N/A'?'/' + serviceRequest.subType:'' ) + ' : ' + policy.Name,
+                Type = 'Service Request - ' + serviceRequest.serviceRequestType,
+                Subject = 'SR - ' + serviceRequest.serviceRequestType + (serviceRequest.subType != 'N/A'?'/' + serviceRequest.subType:'' ) + ' : ' + policy.Name,
                 Service_Request_Type__c = serviceRequest.serviceRequestType,
                 Sub_Type__c = serviceRequest.subType,
                 Description = serviceRequest.details,
