@@ -2,10 +2,15 @@
     <p>The following Policy is pending your approval. Please review the details below:</p>
     <p><strong>Account:</strong> {!VRNA__Policy__c.VRNA__Account__c}</p>
     <p><strong>Policy #:</strong> {!VRNA__Policy__c.VRNA__Policy_Number__c}</p>
-    <p><strong>Producer:</strong> {!VRNA__Policy__c.VRNA__Primary_Producer__c}</p>
+
+    {!IF(AND(VRNA__Policy__c.Is_Claimable__c, VRNA__Policy__c.Is_Policy_Claimed__c),
+        '<p><strong>Claimed By:</strong> ' + VRNA__Policy__c.Claimed_By__c + '</p>',
+        '<p><strong>Producer:</strong> ' + VRNA__Policy__c.VRNA__Primary_Producer__c + '</p>'
+    )}
+
     <p><strong>Billing Company:</strong> {!VRNA__Policy__c.VRNA__Billing_Company__c}</p>
     <p><strong>Issuing Carrier:</strong> {!VRNA__Policy__c.VRNA__Issuing_Carrier__c}</p>
     <p><strong>Policy/Coverage Type:</strong> {!VRNA__Policy__c.VRNA__Policy_Type__c}</p>
     <p><strong>Policy Link:</strong> <a href="{!VRNA__Policy__c.Link}">{!VRNA__Policy__c.Link}</a></p>
-    <p>Thank You,<br>
+    <p>Thank You,<br />
     Salesforce Automation</p>
