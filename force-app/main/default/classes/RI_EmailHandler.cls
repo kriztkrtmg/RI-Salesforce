@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation, PMD.AppExchange')
 public with sharing  class RI_EmailHandler {
 
     public enum RecipientType { OWNER, EMPLOYEE, QUEUE , CONTACT}
@@ -6,7 +6,6 @@ public with sharing  class RI_EmailHandler {
     /**
     * @Describe Sends an email notification for a given task ID, template name, and recipient ID
     */
-    @SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
     public static void sendEmailNotification(Id taskId, String templateName, Id recipientId) {
         try {
             Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
