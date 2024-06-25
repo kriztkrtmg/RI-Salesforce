@@ -53,10 +53,15 @@ public with sharing class RI_ServiceRequestController {
                 OwnerId = ownerID
             );
             insert newTask;
-            //Send to submitter
-            RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_SUBMISSION_TEMPLATE,newtask.CreatedById);
+
+            Task insertedTask = [SELECT CreatedById FROM Task WHERE Id = :newTask.Id];
+            String createdById = insertedTask.CreatedById;
+
             //Send to assignee
             RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_ASSIGNMENT_TEMPLATE,ownerID);
+            //Send to submitter
+            RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_SUBMISSION_TEMPLATE,newtask.CreatedById);
+            
 
         } catch (Exception ex) {
             Logger.error(ex.getMessage(), ex);

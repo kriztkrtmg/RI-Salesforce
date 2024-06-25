@@ -10,7 +10,7 @@ public with sharing  class RI_EmailHandler {
         try {
             Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
             
-            Task task = [SELECT Id, OwnerId, Owner.Email, Subject, WhatId, What.Name, Description 
+            Task task = [SELECT Id, Policy__c, Policy__r.Id, CreatedById, OwnerId, Owner.Email, Subject, WhatId, What.Name, Description 
                          FROM Task 
                          WHERE Id = :taskId];
             
@@ -25,16 +25,16 @@ public with sharing  class RI_EmailHandler {
             }
             
             List<String> recipientEmails = getRecipientEmails(recipientId);
-            
-            mail.setTargetObjectId(task.OwnerId);
-            mail.setTreatTargetObjectAsRecipient(false);
-            mail.setWhatId(task.Policy__r.Id);
-            mail.setTemplateId(template.Id);
-            mail.setToAddresses(recipientEmails);
-            mail.setSaveAsActivity(true);
-            
-            Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });            
-            Logger.saveLog();
+            if (recipientEmails != null && task != null){
+                mail.setTargetObjectId(task.CreatedById);
+                mail.setTreatTargetObjectAsRecipient(false);
+                mail.setWhatId(task.Policy__r.Id);
+                mail.setTemplateId(template.Id);
+                mail.setToAddresses(recipientEmails);
+                mail.setSaveAsActivity(true);
+                
+                Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });  
+            }
         } catch (Exception ex) {
             // Log the error, but don't throw an exception
             Logger.error(ex.getMessage(), ex);
@@ -47,7 +47,12 @@ public with sharing  class RI_EmailHandler {
      */
     @SuppressWarnings ('PMD.CyclomaticComplexity')
     private static List<String> getRecipientEmails(Id recipientId) {
+
         RecipientType type = getRecipientType(recipientId);
+        if (type == null){
+            return null;
+        }
+
         List<String> emails = new List<String>();
 
         switch on type {
@@ -89,20 +94,24 @@ public with sharing  class RI_EmailHandler {
      * Returns the recipient type based on the recipient ID
      */
     private static RecipientType getRecipientType(Id recipientId) {
-        String prefix = recipientId.getSObjectType().getDescribe().getKeyPrefix();
-        switch on prefix {
-            when '005' {
-                return RecipientType.OWNER;
-            }
-            when '00G' {
-                return RecipientType.QUEUE;
-            }
-            when '003' {
-                return RecipientType.CONTACT;
-            }
-            when else {
-                return RecipientType.EMPLOYEE;
+        if (recipientId != null){
+            String prefix = recipientId.toString().substring(0,3);
+        //  String prefix = recipientId.getSObjectType().getDescribe().getKeyPrefix();
+            switch on prefix {
+                when '005' {
+                    return RecipientType.OWNER;
+                }
+                when '00G' {
+                    return RecipientType.QUEUE;
+                }
+                when '003' {
+                    return RecipientType.CONTACT;
+                }
+                when else {
+                    return RecipientType.EMPLOYEE;
+                }
             }
         }
+        return null;
     }
 }
