@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Audit_Status__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the audit status of the compliance audit task.</inlineHelpText>
+    <label>Audit Status</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Audited</fullName>
+                <default>false</default>
+                <label>Audited</label>
+            </value>
+            <value>
+                <fullName>Not-Audited</fullName>
+                <default>false</default>
+                <label>Not-Audited</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
