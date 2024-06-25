@@ -1,11 +1,7 @@
 import createServiceRequest from '@salesforce/apex/RI_ServiceRequestController.createServiceRequest';
-import NAME_FIELD from '@salesforce/schema/User.Name';
-import USER_ID from '@salesforce/user/Id';
-import { MessageContext } from 'lightning/messageService';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { getRecord } from 'lightning/uiRecordApi';
+import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
 import { LightningElement, track, wire } from 'lwc';
-
 export default class Ri_CreateServiceRequest extends LightningElement {
     @track serviceRequestType = '';
     @track subType = '';
@@ -14,21 +10,7 @@ export default class Ri_CreateServiceRequest extends LightningElement {
     @track policyName = '';
     @track serviceRequestTypeOptions = [];
 
-    userId = USER_ID;
-    userName;
-
-    @wire(getRecord, { recordId: '$userId', fields: [NAME_FIELD] })
-    userDetails({ error, data }) {
-        if (data) {
-            this.userName = data.fields.Name.value;
-        } else if (error) {
-            console.error('Error loading user details', error);
-        }
-    }
-    
-    get cardTitle() {
-        return `Hello ${this.userName || ''}`;
-    }
+    @wire(EnclosingUtilityId) utilityId;
 
     subTypeMap = {
         'Cancellation': [
@@ -83,6 +65,22 @@ export default class Ri_CreateServiceRequest extends LightningElement {
     }
 
     handleSubmitServiceRequest() {
+
+        if(this.serviceRequestType == ''){
+            this.showToast('Incomplete Request', 'Please select a Service Request Type', 'error');
+            return;
+        }
+
+        if (this.policyId == null || this.policyId == '' ){
+            this.showToast('Incomplete Request', 'Please select a related Policy', 'error');
+            return;
+        }
+
+        if (this.details == '' || this.details.startsWith('Enter the details of your request here')){
+            this.showToast('Incomplete Request', 'Please enter the details of your request', 'error');
+            return;        
+        }
+
         createServiceRequest({ 
             serviceRequest: {
                 serviceRequestType: this.serviceRequestType,
@@ -92,12 +90,10 @@ export default class Ri_CreateServiceRequest extends LightningElement {
             }
         })
         .then(() => {
-            alert("Submitted")
             console.log('Service Request created successfully');
             this.showToast('Success', 'Service Request submitted successfully', 'success');
             this.resetForm();
-            // this.minimizeUtilityBar();
-            alert("end of flow");
+            this.handleMinimize();
         })
         .catch(error => {
             console.error('Error creating Service Request:', error);
@@ -129,10 +125,17 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         }
     }
 
-    @wire(MessageContext)
-    messageContext;
+    @wire(EnclosingUtilityId) utilityId;
 
-    minimizeUtilityBar() {
-        publish(this.messageContext, MINIMIZEUTILITYITEM, {});
+    async handleMinimize() {
+        try {
+            if (!this.utilityId) {
+                return;
+            }
+            const isMinimized = await minimize(this.utilityId);
+        }
+        catch (error) {
+            console.error('Error minimizing the Utility:', error);
+        }
     }
 }

@@ -1,0 +1,3 @@
+.long-textarea {
+    --sds-c-textarea-sizing-min-height:160px;
+}

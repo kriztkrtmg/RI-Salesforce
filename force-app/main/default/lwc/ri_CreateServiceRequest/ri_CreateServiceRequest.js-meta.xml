@@ -4,5 +4,6 @@
     <isExposed>true</isExposed>
     <targets>
         <target>lightning__UtilityBar</target>
+        <target>lightning__RecordAction</target>
     </targets>
 </LightningComponentBundle>

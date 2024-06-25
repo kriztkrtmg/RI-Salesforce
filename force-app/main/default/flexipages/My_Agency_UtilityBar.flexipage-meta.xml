@@ -173,7 +173,7 @@
                 <componentInstanceProperties>
                     <name>height</name>
                     <type>decorator</type>
-                    <value>450</value>
+                    <value>600</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>icon</name>
