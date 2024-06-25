@@ -11,7 +11,7 @@
             <name>Yes_We_Found</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Ascend_Task_Record_Type</leftValueReference>
+                <leftValueReference>Get_Task_Record_Type</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -28,7 +28,7 @@
                 <leftValueReference>$Record.RecordTypeId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_Ascend_Task_Record_Type.Id</elementReference>
+                    <elementReference>Get_Task_Record_Type.Id</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -49,8 +49,13 @@
     TODAY() +1
 )</expression>
     </formulas>
+    <formulas>
+        <name>TaskRecordType</name>
+        <dataType>String</dataType>
+        <expression>IF(CONTAINS({!$Record.Subject}, &quot;Finance Audit Task&quot;), &quot;Finance_Audit_Task&quot;, &quot;Ascend_Checkout_Task&quot;)</expression>
+    </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Task - Reassign Ascend Task to New Owner</label>
+    <label>Task - Reassign Finance Audit or Ascend Checkout Task to New Owner</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -71,41 +76,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Ascend_Task_Record_Type</name>
-        <label>Get Ascend Task Record Type</label>
-        <locationX>374</locationX>
-        <locationY>384</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_We_Find_Task_New_Owner_and_the_Task_Record_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Ascend_Checkout_Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_Task_New_Owner</name>
         <label>Get Task New Owner</label>
         <locationX>374</locationX>
         <locationY>276</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Ascend_Task_Record_Type</targetReference>
+            <targetReference>Get_Task_Record_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -124,6 +101,34 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Task_Record_Type</name>
+        <label>Get Task Record Type</label>
+        <locationX>374</locationX>
+        <locationY>384</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_We_Find_Task_New_Owner_and_the_Task_Record_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>TaskRecordType</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -148,7 +153,7 @@
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
-        <filterLogic>and</filterLogic>
+        <filterLogic>(1 OR 3) AND 2</filterLogic>
         <filters>
             <field>Subject</field>
             <operator>StartsWith</operator>
@@ -161,6 +166,13 @@
             <operator>NotEqualTo</operator>
             <value>
                 <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>StartsWith</operator>
+            <value>
+                <stringValue>Finance Audit Task</stringValue>
             </value>
         </filters>
         <object>Task</object>

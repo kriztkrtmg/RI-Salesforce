@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quoting_Portal_URL__c</fullName>
+    <externalId>false</externalId>
+    <formula>Carrier__r.Carrier_Portal_URL__c</formula>
+    <inlineHelpText>URL for the Carrier&apos;s Quoting Portal</inlineHelpText>
+    <label>Quoting Portal URL</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
