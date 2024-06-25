@@ -3,6 +3,16 @@
     <fullName>Audit_Status_Required_Complete_CA_Task</fullName>
     <active>true</active>
     <description>Audit status should be required to complete a compliance audit task.</description>
-    <errorConditionFormula>BEGINS (Subject, &quot;Compliance Audit Task&quot;) &amp;&amp;  TEXT(Status)  = &apos;Completed&apos; &amp;&amp;  TEXT(Audit_Status__c) = null</errorConditionFormula>
+    <errorConditionFormula>AND(
+        BEGINS(Subject, &quot;Compliance Audit Task&quot;),
+        ISPICKVAL(Status, &quot;Completed&quot;),
+        NOT(
+            OR(
+                ISPICKVAL(Audit_Status__c,&quot;Audited&quot;),
+                ISPICKVAL(Audit_Status__c,&quot;Not-Audited&quot;)
+            )
+        )
+    )</errorConditionFormula>
+    <errorDisplayField>Audit_Status__c</errorDisplayField>
     <errorMessage>Please add Audit Status before marking this task as completed.</errorMessage>
 </ValidationRule>
