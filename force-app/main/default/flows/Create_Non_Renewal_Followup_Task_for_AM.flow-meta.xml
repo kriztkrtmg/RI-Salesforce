@@ -20,7 +20,7 @@
         <nameSegment>RI_RenewPolicy</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
-    <apiVersion>61.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Does_Non_Renewal_Followup_Task_Already_Exists</name>
         <label>Does Non-Renewal Followup Task Already Exists?</label>
@@ -79,7 +79,7 @@
     <description>Create a Non - Renewal Remarket Required Task when Non-Renewal PCH is created.</description>
     <environments>Default</environments>
     <interviewLabel>Create Non-Renewal Followup Task for AM {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Task - Create Non-Renewal Followup Task for AM</label>
+    <label>Policy Change Request - Create Non-Renewal Followup Task for AM</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
