@@ -5,7 +5,6 @@
     <description>Make Pay Plan default to  Full Payment  if Amount Collected  = Initial Premium Amount</description>
     <errorConditionFormula>AND(
     OR(
-       CONTAINS(RecordType.Name, &quot;Remarket&quot;),
        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
        CONTAINS(RecordType.Name, &quot;Written&quot;)
 
@@ -16,7 +15,6 @@
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
     IF(
