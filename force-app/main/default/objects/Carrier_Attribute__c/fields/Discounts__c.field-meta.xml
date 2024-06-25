@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Discounts__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Available Discounts</inlineHelpText>
+    <label>Discounts</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Anti-Theft</fullName>
+                <default>false</default>
+                <label>Anti-Theft</label>
+            </value>
+            <value>
+                <fullName>Automatic Payments Discount</fullName>
+                <default>false</default>
+                <label>Automatic Payments Discount</label>
+            </value>
+            <value>
+                <fullName>Claim Free Discount</fullName>
+                <default>false</default>
+                <label>Claim Free Discount</label>
+            </value>
+            <value>
+                <fullName>Good Driver</fullName>
+                <default>false</default>
+                <label>Good Driver</label>
+            </value>
+            <value>
+                <fullName>Good Payer</fullName>
+                <default>false</default>
+                <label>Good Payer</label>
+            </value>
+            <value>
+                <fullName>Low-mileage Discount</fullName>
+                <default>false</default>
+                <label>Low-mileage Discount</label>
+            </value>
+            <value>
+                <fullName>Loyalty Discount</fullName>
+                <default>false</default>
+                <label>Loyalty Discount</label>
+            </value>
+            <value>
+                <fullName>Military Discount</fullName>
+                <default>false</default>
+                <label>Military Discount</label>
+            </value>
+            <value>
+                <fullName>New Roof Discount</fullName>
+                <default>false</default>
+                <label>New Roof Discount</label>
+            </value>
+            <value>
+                <fullName>Package</fullName>
+                <default>false</default>
+                <label>Package</label>
+            </value>
+            <value>
+                <fullName>Paperless Discount</fullName>
+                <default>false</default>
+                <label>Paperless Discount</label>
+            </value>
+            <value>
+                <fullName>Protective Devices Discount</fullName>
+                <default>false</default>
+                <label>Protective Devices Discount</label>
+            </value>
+            <value>
+                <fullName>Safe Driver</fullName>
+                <default>false</default>
+                <label>Safe Driver</label>
+            </value>
+            <value>
+                <fullName>Smart Home Discount</fullName>
+                <default>false</default>
+                <label>Smart Home Discount</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>
