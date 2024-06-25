@@ -420,7 +420,7 @@
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Record Type Name of Compliance Audit Task</description>
         <name>Compliance_Task_RT_DeveloperName</name>

@@ -8,7 +8,7 @@
         <actionName>Finance_Audit__c.Send_Rejection_Email</actionName>
         <actionType>emailAlert</actionType>
         <connector>
-            <targetReference>Do_we_have_Account_Manager</targetReference>
+            <targetReference>Do_we_have_Producer</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -22,23 +22,23 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <name>Do_we_have_Account_Manager</name>
-        <label>Do we have Account Manager?</label>
+        <name>Do_we_have_Producer</name>
+        <label>Do we have Producer?</label>
         <locationX>446</locationX>
         <locationY>755</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_we_have_account_manager</name>
+            <name>Yes_we_have_roducer</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.Policy__r.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.Policy__r.VRNA__Primary_Producer__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Reassign_Finance_Audit_Task_to_AM</targetReference>
+                <targetReference>Get_Default_Task_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -80,6 +80,11 @@
     TODAY() +1
 )</expression>
     </formulas>
+    <formulas>
+        <name>TaskSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Finance Audit Requirement - &quot; &amp; {!$Record.Policy__r.Name}</expression>
+    </formulas>
     <interviewLabel>Finance Audit - Handle Approval Request Approved or Rejected {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Finance Audit - Handle Approval Request Approved or Rejected</label>
     <processMetadataValues>
@@ -101,6 +106,84 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Finance_Audit_Requirement_Task</name>
+        <label>Create Finance Audit Requirement Task</label>
+        <locationX>314</locationX>
+        <locationY>971</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>TaskDueDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Get_Comments.Comment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.Policy__r.VRNA__Primary_Producer__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Default_Task_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>TaskSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Policy__c</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Default_Task_Record_Type</name>
+        <label>Get Default Task Record Type</label>
+        <locationX>314</locationX>
+        <locationY>863</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Finance_Audit_Requirement_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Default</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Complete_Finance_Audit_Task</name>
         <label>Complete Finance Audit Task</label>
@@ -129,39 +212,6 @@
         <object>Task</object>
     </recordUpdates>
     <recordUpdates>
-        <name>Reassign_Finance_Audit_Task_to_AM</name>
-        <label>Reassign Finance Audit Task to AM</label>
-        <locationX>314</locationX>
-        <locationY>863</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Finance_Audit_Task_Id__c</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>TaskDueDate</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <elementReference>Get_Comments.Comment</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>$Record.Policy__r.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_Finance_Audit_Record</name>
         <label>Update Finance Audit Record</label>
         <locationX>248</locationX>
@@ -169,12 +219,6 @@
         <connector>
             <targetReference>Status_of_Approval_Request</targetReference>
         </connector>
-        <inputAssignments>
-            <field>Approved_or_Rejected_By__c</field>
-            <value>
-                <elementReference>Get_Comments.ApprovedOrRejectedBy</elementReference>
-            </value>
-        </inputAssignments>
         <inputAssignments>
             <field>Comments__c</field>
             <value>
