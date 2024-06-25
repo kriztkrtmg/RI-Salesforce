@@ -1,9 +1,12 @@
 <template>
     <div class="slds-grid slds-grid_vertical">
         <div class="slds-col slds-size_1-of-1">
-            <lightning-card title="Service Request">
+            <lightning-card>
+            <!-- </lightning-card> title={cardTitle}> -->
                 <div class="slds-p-around_medium">
                     <form class="slds-form_stacked">
+                        <b><lightning-formatted-text value ="Please fill in the details on this form to submit your service requests"></lightning-formatted-text>
+                        <br/><br/></b>
                         <lightning-combobox label="Service Request Type" value={serviceRequestType}
                             options={serviceRequestTypeOptions}
                             onchange={handleServiceRequestTypeChange}></lightning-combobox>
@@ -12,8 +15,7 @@
                         <lightning-record-picker label="Related Policy" placeholder="Search Policy..." 
                             object-api-name="VRNA__Policy__c" onchange={handlePolicyChange}>
                         </lightning-record-picker>
-                        <lightning-combobox label="Priority" value={priority} options={priorityOptions}
-                            onchange={handlePriorityChange}></lightning-combobox>
+                        
                         <lightning-textarea label="Detail" value={details}
                             onchange={handleDetailsChange}></lightning-textarea>
                         <div class="slds-align_absolute-center slds-m-top_medium">

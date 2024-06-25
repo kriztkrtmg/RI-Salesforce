@@ -1,25 +1,34 @@
 import createServiceRequest from '@salesforce/apex/RI_ServiceRequestController.createServiceRequest';
+import NAME_FIELD from '@salesforce/schema/User.Name';
+import USER_ID from '@salesforce/user/Id';
 import { MessageContext } from 'lightning/messageService';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getRecord } from 'lightning/uiRecordApi';
 import { LightningElement, track, wire } from 'lwc';
 
 export default class Ri_CreateServiceRequest extends LightningElement {
     @track serviceRequestType = '';
     @track subType = '';
-    @track priority = '';
     @track details = '';
     @track policyId = '';
     @track policyName = '';
     @track serviceRequestTypeOptions = [];
-    @track subTypeOptions = [];
-    @track priorityOptions = [
-        { label: 'High', value: 'High' },
-        { label: 'Normal', value: 'Normal' },
-        { label: 'Low', value: 'Low' }
-    ];
 
-    @wire(MessageContext)
-    messageContext;
+    userId = USER_ID;
+    userName;
+
+    @wire(getRecord, { recordId: '$userId', fields: [NAME_FIELD] })
+    userDetails({ error, data }) {
+        if (data) {
+            this.userName = data.fields.Name.value;
+        } else if (error) {
+            console.error('Error loading user details', error);
+        }
+    }
+    
+    get cardTitle() {
+        return `Hello ${this.userName || ''}`;
+    }
 
     subTypeMap = {
         'Cancellation': [
@@ -69,10 +78,6 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         this.subType = event.detail.value;
     }
 
-    handlePriorityChange(event) {
-        this.priority = event.detail.value;
-    }
-
     handleDetailsChange(event) {
         this.details = event.target.value;
     }
@@ -82,7 +87,6 @@ export default class Ri_CreateServiceRequest extends LightningElement {
             serviceRequest: {
                 serviceRequestType: this.serviceRequestType,
                 subType: this.subType,
-                priority: this.priority,
                 details: this.details,
                 policyId: this.policyId
             }
@@ -92,12 +96,12 @@ export default class Ri_CreateServiceRequest extends LightningElement {
             console.log('Service Request created successfully');
             this.showToast('Success', 'Service Request submitted successfully', 'success');
             this.resetForm();
-            this.minimizeUtilityBar();
+            // this.minimizeUtilityBar();
             alert("end of flow");
         })
         .catch(error => {
             console.error('Error creating Service Request:', error);
-            // this.showToast('Error', 'Error creating Service Request', 'error'); 
+            this.showToast('Error', 'Error creating Service Request', 'error'); 
         });
     }
 
@@ -114,20 +118,19 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         this.serviceRequestType = '';
         this.subType = '';
         this.policyId = '';
-        this.priority = '';
         this.details = '';
-
-        // Reset lightning-combobox and lightning-textarea components
         this.template.querySelectorAll('lightning-combobox, lightning-textarea').forEach(element => {
             element.value = '';
         });
 
-        // Reset lightning-record-picker
         const policyPicker = this.template.querySelector('lightning-record-picker');
         if (policyPicker) {
-            policyPicker.reset();
+            policyPicker.value = '';
         }
     }
+
+    @wire(MessageContext)
+    messageContext;
 
     minimizeUtilityBar() {
         publish(this.messageContext, MINIMIZEUTILITYITEM, {});
