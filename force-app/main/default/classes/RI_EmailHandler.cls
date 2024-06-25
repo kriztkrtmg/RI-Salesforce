@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation, PMD.AppExchange')
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing  class RI_EmailHandler {
 
     public enum RecipientType { OWNER, EMPLOYEE, QUEUE , CONTACT}
@@ -28,7 +28,7 @@ public with sharing  class RI_EmailHandler {
             
             mail.setTargetObjectId(task.OwnerId);
             mail.setTreatTargetObjectAsRecipient(false);
-            mail.setWhatId(task.Id);
+            mail.setWhatId(task.Policy__r.Id);
             mail.setTemplateId(template.Id);
             mail.setToAddresses(recipientEmails);
             mail.setSaveAsActivity(true);
