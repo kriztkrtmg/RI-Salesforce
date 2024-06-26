@@ -91,7 +91,7 @@
                 <field>Type</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Edit</behavior>
                 <field>Audit_Status__c</field>
             </layoutItems>
             <layoutItems>
