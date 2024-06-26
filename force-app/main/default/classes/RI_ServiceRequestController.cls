@@ -54,13 +54,16 @@ public with sharing class RI_ServiceRequestController {
             );
             insert newTask;
 
-            Task insertedTask = [SELECT CreatedById FROM Task WHERE Id = :newTask.Id];
-            String createdById = insertedTask.CreatedById;
+            //TODO disabling emails via Apex
+            // Task insertedTask = [SELECT CreatedById FROM Task WHERE Id = :newTask.Id];
+            // String createdById = insertedTask.CreatedById;
 
-            //Send to assignee
-            RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_ASSIGNMENT_TEMPLATE,ownerID);
-            //Send to submitter
-            RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_SUBMISSION_TEMPLATE,newtask.CreatedById);
+            // //Send to assignee
+            // System.debug('@@newTask.Id: '+ newTask.Id + '\n@@SERVICE_REQUEST_ASSIGNMENT_TEMPLATE: '+ SERVICE_REQUEST_ASSIGNMENT_TEMPLATE+ '\n@@ownerID :'+ ownerID);
+            // RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_ASSIGNMENT_TEMPLATE,ownerID);
+            // //Send to submitter
+            // System.debug('@@newTask.Id: '+ newTask.Id + '\n@@SERVICE_REQUEST_ASSIGNMENT_TEMPLATE: '+ SERVICE_REQUEST_ASSIGNMENT_TEMPLATE+ '\n@@ownerID :'+ newtask.CreatedById);
+            // RI_EmailHandler.sendEmailNotification(newTask.Id,SERVICE_REQUEST_SUBMISSION_TEMPLATE,newtask.CreatedById);
             
 
         } catch (Exception ex) {
