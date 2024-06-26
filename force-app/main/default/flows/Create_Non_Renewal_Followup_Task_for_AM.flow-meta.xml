@@ -282,6 +282,12 @@
             </value>
         </filters>
         <inputAssignments>
+            <field>Rate_Increase_Reason__c</field>
+            <value>
+                <stringValue>Not Applicable</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
                 <stringValue>Risk Review</stringValue>
@@ -306,6 +312,12 @@
                 <stringValue>Risk Review</stringValue>
             </value>
         </filters>
+        <inputAssignments>
+            <field>Rate_Increase_Reason__c</field>
+            <value>
+                <stringValue>Not Applicable</stringValue>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
