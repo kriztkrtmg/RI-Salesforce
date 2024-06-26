@@ -77,6 +77,8 @@ public class RI_TestUtility {
 			MobilePhone = '3035555555'
 		);
 		insert adminUser;
+        PermissionSet adminBypassValidationPermissionSet = [SELECT Id FROM PermissionSet WHERE Name = :'RNG_Bypass_Validations'];
+		Database.insert(new PermissionSetAssignment(PermissionSetId = adminBypassValidationPermissionSet.Id, AssigneeId = adminUser.Id), false);
 		return adminUser;
 	}
 
