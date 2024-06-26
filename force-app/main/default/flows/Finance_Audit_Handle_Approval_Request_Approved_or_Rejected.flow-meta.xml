@@ -8,7 +8,7 @@
         <actionName>Finance_Audit__c.Send_Rejection_Email</actionName>
         <actionType>emailAlert</actionType>
         <connector>
-            <targetReference>Do_we_have_Producer</targetReference>
+            <targetReference>Update_Finance_Audit</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -25,7 +25,7 @@
         <name>Do_we_have_Producer</name>
         <label>Do we have Producer?</label>
         <locationX>446</locationX>
-        <locationY>755</locationY>
+        <locationY>863</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_have_roducer</name>
@@ -46,12 +46,9 @@
     <decisions>
         <name>Status_of_Approval_Request</name>
         <label>Status of Approval Request</label>
-        <locationX>248</locationX>
+        <locationX>446</locationX>
         <locationY>539</locationY>
-        <defaultConnector>
-            <targetReference>Send_Rejection_Email</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Rejected</defaultConnectorLabel>
+        <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
             <name>Approved</name>
             <conditionLogic>and</conditionLogic>
@@ -66,6 +63,35 @@
                 <targetReference>Complete_Finance_Audit_Task</targetReference>
             </connector>
             <label>Approved</label>
+        </rules>
+        <rules>
+            <name>Rejected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Rejected</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Rejected</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Has_Rejected__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Rejection_Email</targetReference>
+            </connector>
+            <label>Rejected</label>
         </rules>
     </decisions>
     <description>If Finance Approval Request is rejected, re-assign the task to account Manager with due date 1 working day and if it is approved complete the task.</description>
@@ -110,7 +136,7 @@
         <name>Create_Finance_Audit_Requirement_Task</name>
         <label>Create Finance Audit Requirement Task</label>
         <locationX>314</locationX>
-        <locationY>971</locationY>
+        <locationY>1079</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -121,6 +147,12 @@
             <field>Description</field>
             <value>
                 <elementReference>Get_Comments.Comment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Finance_Audit__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -148,6 +180,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>WhatId</field>
             <value>
                 <elementReference>$Record.Policy__c</elementReference>
@@ -160,7 +198,7 @@
         <name>Get_Default_Task_Record_Type</name>
         <label>Get Default Task Record Type</label>
         <locationX>314</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_Finance_Audit_Requirement_Task</targetReference>
@@ -212,9 +250,25 @@
         <object>Task</object>
     </recordUpdates>
     <recordUpdates>
+        <name>Update_Finance_Audit</name>
+        <label>Update Finance Audit</label>
+        <locationX>446</locationX>
+        <locationY>755</locationY>
+        <connector>
+            <targetReference>Do_we_have_Producer</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Has_Rejected__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <name>Update_Finance_Audit_Record</name>
         <label>Update Finance Audit Record</label>
-        <locationX>248</locationX>
+        <locationX>446</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Status_of_Approval_Request</targetReference>
@@ -228,7 +282,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>122</locationX>
+        <locationX>320</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Comments</targetReference>
@@ -263,7 +317,7 @@
     <subflows>
         <name>Get_Comments</name>
         <label>Get Comments</label>
-        <locationX>248</locationX>
+        <locationX>446</locationX>
         <locationY>323</locationY>
         <connector>
             <targetReference>Update_Finance_Audit_Record</targetReference>
