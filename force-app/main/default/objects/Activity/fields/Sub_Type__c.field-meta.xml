@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sub_Type__c</fullName>
+    <description>Sub-Type added specifically for Service Request Type of Task only</description>
+    <externalId>false</externalId>
+    <label>Sub Type</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Service_Request_Type__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Insured Request</fullName>
+                <default>false</default>
+                <label>Insured Request</label>
+            </value>
+            <value>
+                <fullName>Underwriting</fullName>
+                <default>false</default>
+                <label>Underwriting</label>
+            </value>
+            <value>
+                <fullName>Non-Pay</fullName>
+                <default>false</default>
+                <label>Non-Pay</label>
+            </value>
+            <value>
+                <fullName>AOR / BOR</fullName>
+                <default>false</default>
+                <label>AOR / BOR</label>
+            </value>
+            <value>
+                <fullName>COI / POI</fullName>
+                <default>false</default>
+                <label>COI / POI</label>
+            </value>
+            <value>
+                <fullName>Auto ID Cards / Dec pages</fullName>
+                <default>false</default>
+                <label>Auto ID Cards / Dec pages</label>
+            </value>
+            <value>
+                <fullName>N/A</fullName>
+                <default>false</default>
+                <label>N/A</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>Insured Request</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>Underwriting</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>Non-Pay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>AOR / BOR</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Mortgagee Change</controllingFieldValue>
+            <controllingFieldValue>Billing Inquiry</controllingFieldValue>
+            <controllingFieldValue>Change Request</controllingFieldValue>
+            <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
+            <controllingFieldValue>Policy Related Query</controllingFieldValue>
+            <controllingFieldValue>Renewal Query</controllingFieldValue>
+            <controllingFieldValue>Remarket Request</controllingFieldValue>
+            <controllingFieldValue>Claim</controllingFieldValue>
+            <valueName>N/A</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Certificates</controllingFieldValue>
+            <valueName>COI / POI</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Certificates</controllingFieldValue>
+            <valueName>Auto ID Cards / Dec pages</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>
