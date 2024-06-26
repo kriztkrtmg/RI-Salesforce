@@ -115,10 +115,6 @@
     <finalRejectionRecordLock>false</finalRejectionRecordLock>
     <initialSubmissionActions>
         <action>
-            <name>Send_email_finance_audit_approval_request</name>
-            <type>Alert</type>
-        </action>
-        <action>
             <name>Update_Approval_Status_to_Submitted</name>
             <type>FieldUpdate</type>
         </action>
