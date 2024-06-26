@@ -121,7 +121,7 @@ export default class Ri_CreateServiceRequest extends LightningElement {
 
         const policyPicker = this.template.querySelector('lightning-record-picker');
         if (policyPicker) {
-            policyPicker.value = '';
+            policyPicker.clearSelection();
         }
     }
 
