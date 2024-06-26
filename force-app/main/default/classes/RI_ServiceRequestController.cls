@@ -50,7 +50,8 @@ public with sharing class RI_ServiceRequestController {
                 WhatId = serviceRequest.policyId,
                 Priority = assignmentMap.priority,
                 ActivityDate = Date.today().addDays(assignmentMap.slaHours / 24),
-                OwnerId = ownerID
+                OwnerId = ownerID,
+                Policy__c = serviceRequest.policyId
             );
             insert newTask;
 
