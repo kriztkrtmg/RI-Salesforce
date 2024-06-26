@@ -30,7 +30,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.CreatedBy.ContactId</elementReference>
+                <elementReference>$Record.CreatedBy.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>

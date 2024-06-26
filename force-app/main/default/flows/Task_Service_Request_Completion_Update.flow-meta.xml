@@ -30,7 +30,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.CreatedBy.ContactId</elementReference>
+                <elementReference>$Record.CreatedBy.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -82,7 +82,7 @@
     <decisions>
         <name>Is_the_Task_a_Service_Request</name>
         <label>Is the Task a Service Request</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>431</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -128,7 +128,7 @@
         <description>Get the Service Request Task Record Type details</description>
         <name>Get_Service_Request_Task_Record_Type</name>
         <label>Get Service Request Task Record Type</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -195,7 +195,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Service_Request_Task_Record_Type</targetReference>

@@ -39,8 +39,8 @@ public class RI_ServiceRequestAssignmentHelper {
             addRule('Cancellation', 'AOR / BOR', 'High', 'AM', 24);
             addRule('Mortgagee Change', null, 'Medium', 'CSR', 24);
             addRule('Billing Inquiry', null, 'High', 'CSR', 6);
-            addRule('Change Request', null, 'Medium', 'CSR ueue', 24);
-            addRule('Certificates', 'COI / POI', 'High', 'certs@renegadeinsurance.com', 6);
+            addRule('Change Request', null, 'Medium', 'CSR', 24);
+            addRule('Certificates', 'COI / POI', 'High', 'CSR', 6);
             addRule('Certificates', 'Auto ID Cards / Dec pages', 'High', 'CSR', 6);
             addRule('Carrier Underwriting Memos', null, 'High', 'CSR', 24);
             addRule('Policy Related Query', null, 'Low', 'CSR', 6);
