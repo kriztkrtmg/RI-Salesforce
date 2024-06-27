@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Send_Email_to_Assignee</name>
         <label>Send Email to Assignee</label>
-        <locationX>1183</locationX>
-        <locationY>2003</locationY>
+        <locationX>1051</locationX>
+        <locationY>2327</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -35,7 +35,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>$Record.CreatedById</elementReference>
+                <elementReference>RecipientId</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -61,14 +61,46 @@
             </value>
         </assignmentItems>
         <connector>
+            <targetReference>Add_the_AM_for_RecipientId</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_the_AM_for_RecipientId</name>
+        <label>Add the AM for RecipientId</label>
+        <locationX>1315</locationX>
+        <locationY>1403</locationY>
+        <assignmentItems>
+            <assignToReference>RecipientId</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.Owner:User.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
             <targetReference>Is_this_for_COI_POI</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_the_default_recipientID</name>
+        <label>Add the default recipientID</label>
+        <locationX>1051</locationX>
+        <locationY>1511</locationY>
+        <assignmentItems>
+            <assignToReference>RecipientId</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Get_Standard_User_for_RecipientID.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>subflow_Send_Notification_to_Queue_Flow_2</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Change_the_recipient</name>
         <label>Change the recipient for COI/POI</label>
         <locationX>1051</locationX>
-        <locationY>1703</locationY>
+        <locationY>1919</locationY>
         <assignmentItems>
             <assignToReference>RecipientEmails</assignToReference>
             <operator>RemoveAll</operator>
@@ -90,7 +122,7 @@
     <assignments>
         <name>Set_Escalation_Flag</name>
         <label>Set Escalation Flag</label>
-        <locationX>402</locationX>
+        <locationX>1194</locationX>
         <locationY>600</locationY>
         <assignmentItems>
             <assignToReference>isEscalated</assignToReference>
@@ -103,6 +135,42 @@
             <targetReference>Get_the_Escalation_Email_Template</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <name>Are_the_email_prerequisites_met</name>
+        <label>Are the email prerequisites met?</label>
+        <locationX>1183</locationX>
+        <locationY>2219</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Email_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>RecipientEmails</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Org_s_No_Reply_Email.Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>EmailTemplateForUse</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Email_to_Assignee</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Is_Owner_a_Q_or_an_AM</name>
         <label>Is Owner a Q or an AM?</label>
@@ -156,7 +224,7 @@
         <name>Is_this_for_COI_POI</name>
         <label>Is this for COI/POI?</label>
         <locationX>1183</locationX>
-        <locationY>1595</locationY>
+        <locationY>1811</locationY>
         <defaultConnector>
             <targetReference>Get_Org_s_No_Reply_Email</targetReference>
         </defaultConnector>
@@ -194,7 +262,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -286,6 +353,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -412,7 +480,7 @@
         <locationY>1295</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>subflow_Send_Notification_to_Queue_Flow_2</targetReference>
+            <targetReference>Get_Standard_User_for_RecipientID</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -439,10 +507,10 @@
         <name>Get_Org_s_No_Reply_Email</name>
         <label>Get Org&apos;s No Reply Email</label>
         <locationX>1183</locationX>
-        <locationY>1895</locationY>
+        <locationY>2111</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Email_to_Assignee</targetReference>
+            <targetReference>Are_the_email_prerequisites_met</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -459,9 +527,32 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Standard_User_for_RecipientID</name>
+        <label>Get Standard User for RecipientID</label>
+        <locationX>1051</locationX>
+        <locationY>1403</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Add_the_default_recipientID</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>StartsWith</operator>
+            <value>
+                <stringValue>renegadesystem</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_the_Escalation_Email_Template</name>
         <label>Get the Escalation Email Template</label>
-        <locationX>402</locationX>
+        <locationX>1194</locationX>
         <locationY>708</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -622,7 +713,7 @@
         <name>subflow_Send_Notification_to_Queue_Flow_2</name>
         <label>subflow - Send Notification to Queue Flow 2</label>
         <locationX>1051</locationX>
-        <locationY>1403</locationY>
+        <locationY>1619</locationY>
         <connector>
             <targetReference>Is_this_for_COI_POI</targetReference>
         </connector>
@@ -659,6 +750,13 @@
         <name>RecipientEmails</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>RecipientId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
