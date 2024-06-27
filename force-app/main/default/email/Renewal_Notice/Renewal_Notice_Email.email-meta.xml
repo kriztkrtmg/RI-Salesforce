@@ -2,7 +2,7 @@
 <EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
     <available>true</available>
-    <description>Moving forward, there is a need to establish email communication for expiring policies in the commercial line of business. The goal is to send notifications before expiration to prevent cancellations. To achieve this, an email template tailored to each policy type is necessary.</description>
+    <description>Notify Insured on Renewals.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Renewal Notice Email</name>
     <packageVersions>
