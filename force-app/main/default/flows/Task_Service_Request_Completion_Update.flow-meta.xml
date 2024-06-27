@@ -200,21 +200,11 @@
         <connector>
             <targetReference>Get_Service_Request_Task_Record_Type</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Status</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Status</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Completed</stringValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+ISCHANGED({!$Record.Status}),
+ISPICKVAL({!$Record.Status}, &apos;Completed&apos;),
+BEGINS({!$Record.RecordType.Name}, &apos;Service Type Request&apos;)
+)</filterFormula>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
