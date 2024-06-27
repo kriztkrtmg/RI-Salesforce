@@ -220,7 +220,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
             Inbound_Lead_Form__c inboundLeadForm = RI_InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
             if (inboundLeadForm != null) {
                 account.Inbound_Lead_Form__c = inboundLeadForm.Id;
-                account.VRNA__Referral_Source__c  = SOURCE_INSURED_CAMPAIGN;
+                if (inboundLeadForm.Is_Marketing__c) {
+                    account.VRNA__Referral_Source__c = SOURCE_WEBSITE;
+                } else {
+                    account.VRNA__Referral_Source__c  = SOURCE_INSURED_CAMPAIGN;
+                }
                 if (String.isNotBlank(inboundLeadForm.Partner__c)) {
                     account.Partner__c = inboundLeadForm.Partner__c;
                 }

@@ -3,7 +3,7 @@
     <fullName>VRNA__Policy_Issuing_State_picklist__c</fullName>
     <deprecated>false</deprecated>
     <externalId>false</externalId>
-    <inlineHelpText>The ACORD form state is the primary location of the risk/exposure.</inlineHelpText>
+    <inlineHelpText>The Risk State is the primary location of the risk/exposure.</inlineHelpText>
     <label>ACORD Form State</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
