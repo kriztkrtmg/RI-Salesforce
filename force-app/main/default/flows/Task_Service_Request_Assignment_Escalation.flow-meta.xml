@@ -122,7 +122,7 @@
     <assignments>
         <name>Set_Escalation_Flag</name>
         <label>Set Escalation Flag</label>
-        <locationX>1194</locationX>
+        <locationX>402</locationX>
         <locationY>600</locationY>
         <assignmentItems>
             <assignToReference>isEscalated</assignToReference>
@@ -160,6 +160,13 @@
             </conditions>
             <conditions>
                 <leftValueReference>EmailTemplateForUse</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>RecipientId</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -262,6 +269,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -281,7 +289,7 @@
                 <leftValueReference>$Record.RecordTypeId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_the_Service_Request_Task_Record.Id</elementReference>
+                    <elementReference>X24_Hour_Later_Get_the_Service_Request_Task_Record.Id</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -327,7 +335,7 @@
                 <leftValueReference>$Record.RecordTypeId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_the_Service_Request_Task_Record.Id</elementReference>
+                    <elementReference>X48_Hour_Later_Get_the_Service_Request_Task_Record.Id</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -353,7 +361,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -373,7 +380,7 @@
                 <leftValueReference>$Record.RecordTypeId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_the_Service_Request_Task_Record.Id</elementReference>
+                    <elementReference>X6_Get_the_Service_Request_Task_Record.Id</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -540,7 +547,7 @@
             <field>Email</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>renegadesystem</stringValue>
+                <stringValue>arpit.jain@</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -552,7 +559,7 @@
     <recordLookups>
         <name>Get_the_Escalation_Email_Template</name>
         <label>Get the Escalation Email Template</label>
-        <locationX>1194</locationX>
+        <locationX>402</locationX>
         <locationY>708</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -674,6 +681,7 @@
         <connector>
             <targetReference>Get_the_Service_Request_Task_Record</targetReference>
         </connector>
+        <filterFormula>BEGINS({!$Record.RecordType.Name}, &apos;Service Request Task&apos;)</filterFormula>
         <object>Task</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
