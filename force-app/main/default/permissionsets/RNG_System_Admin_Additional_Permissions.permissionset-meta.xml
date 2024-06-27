@@ -3095,7 +3095,6 @@
         <field>VRNA__Policy__c.Days_in_Rejected_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
-   
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Defensive_Driving_Discount_applied__c</field>
