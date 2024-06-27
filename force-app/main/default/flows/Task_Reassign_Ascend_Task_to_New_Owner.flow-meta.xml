@@ -169,7 +169,7 @@
             </value>
         </filters>
         <filters>
-            <field>Status</field>
+            <field>Subject</field>
             <operator>StartsWith</operator>
             <value>
                 <stringValue>Finance Audit Task</stringValue>
