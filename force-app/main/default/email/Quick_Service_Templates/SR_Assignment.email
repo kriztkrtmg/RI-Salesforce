@@ -191,12 +191,12 @@
                   <tbody>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear {!relatedTo.Owner.Name},</div>                        
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear {!IF(CONTAINS(relatedTo.Owner.Name, 'Queue'), relatedTo.Owner.Name + ' Member', relatedTo.Owner.Name) },</div>                        
                       </td>
                     </tr>
                      <tr>
                         <td align="left " style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:20px;word-break:break-word; ">
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">A new service request has been assigned to you. Below are the details:<br/>Below are the details:
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000; ">A new service request has been assigned to you.<br/>Below are the details:
                             </div>
                         </td>
                      </tr>
@@ -215,7 +215,7 @@
                      </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Kindly review the request and begin processing at your earliest convenience.<br/><a href="{!URLFOR('/lightning/r/Task/')}{!relatedTo.Id}/view">Click here</a> to access the service request.</div>
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Kindly review the request and begin processing at your earliest convenience.<br/><apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}lightning/r/Task/{!relatedTo}/view">Click here</apex:outputlink> to access the service request.</div>
                       </td>
                     </tr>
                     <tr>

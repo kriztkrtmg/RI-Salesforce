@@ -45,7 +45,7 @@ public class RI_ServiceRequestAssignmentHelper {
             addRule('Carrier Underwriting Memos', null, 'High', 'CSR', 24);
             addRule('Policy Related Query', null, 'Low', 'CSR', 6);
             addRule('Renewal Query', null, 'Medium', 'AM', 48);
-            addRule('Remarket Request', null, 'High', '', 48);
+            addRule('Remarket Request', null, 'High', 'AM', 48);
             addRule('Claim', null, 'Medium', 'CSR', 24);
         }
     }
