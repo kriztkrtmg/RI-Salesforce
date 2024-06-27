@@ -53,13 +53,6 @@
             </value>
         </filters>
         <filters>
-            <field>VRNA__Branch__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Platform</stringValue>
-            </value>
-        </filters>
-        <filters>
             <field>VRNA__Account_Manager__c</field>
             <operator>IsNull</operator>
             <value>

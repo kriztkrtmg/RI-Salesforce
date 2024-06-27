@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Service_Request_Type__c</fullName>
+    <description>Task category for service requests</description>
+    <externalId>false</externalId>
+    <label>Service Request Type</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Cancellation</fullName>
+                <default>false</default>
+                <label>Cancellation</label>
+            </value>
+            <value>
+                <fullName>Mortgagee Change</fullName>
+                <default>false</default>
+                <label>Mortgagee Change</label>
+            </value>
+            <value>
+                <fullName>Billing Inquiry</fullName>
+                <default>false</default>
+                <label>Billing Inquiry</label>
+            </value>
+            <value>
+                <fullName>Change Request</fullName>
+                <default>false</default>
+                <label>Change Request</label>
+            </value>
+            <value>
+                <fullName>Certificates</fullName>
+                <default>false</default>
+                <label>Certificates</label>
+            </value>
+            <value>
+                <fullName>Carrier Underwriting Memos</fullName>
+                <default>false</default>
+                <label>Carrier Underwriting Memos</label>
+            </value>
+            <value>
+                <fullName>Policy Related Query</fullName>
+                <default>false</default>
+                <label>Policy Related Query</label>
+            </value>
+            <value>
+                <fullName>Renewal Query</fullName>
+                <default>false</default>
+                <label>Renewal Query</label>
+            </value>
+            <value>
+                <fullName>Remarket Request</fullName>
+                <default>false</default>
+                <label>Remarket Request</label>
+            </value>
+            <value>
+                <fullName>Claim</fullName>
+                <default>false</default>
+                <label>Claim</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

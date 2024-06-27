@@ -13,7 +13,8 @@ public with sharing class RI_InboundLeadFormSelector {
             'Template__c',
             'Type__c',
             'UUID__c',
-            'Partner__c'
+            'Partner__c',
+            'Is_Marketing__c'
     };
     public static void setFieldList(List<String> newFieldList){
         fieldList = newFieldList;

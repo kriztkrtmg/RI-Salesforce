@@ -83,6 +83,10 @@
                 <field>Type</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Audit_Status__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Required</behavior>
                 <field>Appointed_With_Carrier__c</field>
             </layoutItems>

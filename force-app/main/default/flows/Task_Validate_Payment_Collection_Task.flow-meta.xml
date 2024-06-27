@@ -7,33 +7,11 @@
         <locationX>182</locationX>
         <locationY>827</locationY>
         <customErrorMessages>
-            <errorMessage>Error: You can only complete the task after the policy &apos;{!Get_Billing_Record.VRAS__Policy__c.Name}&apos; is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
+            <errorMessage>Error: You can only complete the task after the policy &apos;{!Get_Policy_Record.Name}&apos; is either &apos;Written Sold&apos; or &apos;Not Written, Not Sold&apos;.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
     </customErrors>
-    <decisions>
-        <name>Did_we_find_the_Billing_Record</name>
-        <label>Did we find the Billing Record?</label>
-        <locationX>479</locationX>
-        <locationY>395</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes_we_found_the_Billing_Record</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Billing_Record</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Payment_Collection_Task_record_type</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>Did_we_find_the_Payment_Collection_Task_record_type</name>
         <label>Did we find the Payment Collection Task record type?</label>
@@ -59,6 +37,28 @@
             </conditions>
             <connector>
                 <targetReference>Is_task_completion_conditions_valid</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_the_Policy_Record</name>
+        <label>Did we find the Policy Record?</label>
+        <locationX>479</locationX>
+        <locationY>395</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_the_Policy_Record</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Policy_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Payment_Collection_Task_record_type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -91,9 +91,9 @@
         <name>ValidatePaymentCollectionTask</name>
         <dataType>Boolean</dataType>
         <expression>OR(
-    ISPICKVAL({!Get_Billing_Record.VRAS__Policy__r.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
-    ISPICKVAL({!Get_Billing_Record.VRAS__Policy__r.VRNA__Status__c}, &quot;Written (Sold)&quot;),
-    CONTAINS({!Get_Billing_Record.VRAS__Policy__r.RecordType.Name}, &quot;Written&quot;)
+    ISPICKVAL({!Get_Policy_Record.VRNA__Status__c}, &quot;Not Written (Not Sold)&quot;),
+    ISPICKVAL({!Get_Policy_Record.VRNA__Status__c}, &quot;Written (Sold)&quot;),
+    CONTAINS({!Get_Policy_Record.RecordType.Name}, &quot;Written&quot;)
 )</expression>
     </formulas>
     <interviewLabel>Task - Validate Payment Collection Task {!$Flow.CurrentDateTime}</interviewLabel>
@@ -117,27 +117,6 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_Billing_Record</name>
-        <label>Get Billing Record</label>
-        <locationX>479</locationX>
-        <locationY>287</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Did_we_find_the_Billing_Record</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.WhatId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>AcctSeed__Billing__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordLookups>
         <name>Get_Payment_Collection_Task_record_type</name>
         <label>Get Payment Collection Task record type</label>
@@ -166,11 +145,36 @@
         <object>RecordType</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Policy_Record</name>
+        <label>Get Policy Record</label>
+        <locationX>479</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_the_Policy_Record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>VRNA__Status__c</queriedFields>
+        <queriedFields>RecordTypeId</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>353</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Billing_Record</targetReference>
+            <targetReference>Get_Policy_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
