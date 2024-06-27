@@ -122,7 +122,7 @@
     <assignments>
         <name>Set_Escalation_Flag</name>
         <label>Set Escalation Flag</label>
-        <locationX>1986</locationX>
+        <locationX>402</locationX>
         <locationY>600</locationY>
         <assignmentItems>
             <assignToReference>isEscalated</assignToReference>
@@ -315,6 +315,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -360,7 +361,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -559,7 +559,7 @@
     <recordLookups>
         <name>Get_the_Escalation_Email_Template</name>
         <label>Get the Escalation Email Template</label>
-        <locationX>1986</locationX>
+        <locationX>402</locationX>
         <locationY>708</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -681,6 +681,7 @@
         <connector>
             <targetReference>Get_the_Service_Request_Task_Record</targetReference>
         </connector>
+        <filterFormula>BEGINS({!$Record.RecordType.Name}, &apos;Service Request Task&apos;)</filterFormula>
         <object>Task</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
