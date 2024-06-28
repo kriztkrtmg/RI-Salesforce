@@ -1,7 +1,6 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', '45 Days Left Until Your Home Insurance Renews', IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','30 Days Left Until Your Auto Insurance Renews', IF(relatedTo.VRNA__Department__c == 'Commercial', '60 Days Left Until Your Insurance Renews', IF (relatedTo.VRNA__Department__c == 'Trucking','60 Days Left Until Your Trucking Insurance Renews','Renews is in the way'))))}" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, Your {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 'Home', IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','Auto', IF(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy_Type__c, IF (relatedTo.VRNA__Department__c == 'Trucking','Trucking',relatedTo.VRNA__Policy_Type__c))))}   Insurance Renews on {!relatedTo.VRNA__Expiration_Date__c}" recipientType="Contact" relatedToType="VRNA__Policy__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
 <head>
   <title>
   {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 
@@ -195,26 +194,15 @@
                      
                      <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy_Type__c == 'Homeowners'}">
+                        
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            Your {!relatedTo.VRNA__Billing_Company__r.Name}'s Home insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just 45 days.<br/>
-                          </div>
-                        </apex:outputPanel>
-                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy_Type__c == 'Personal Auto'}">
-    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-        Your {!relatedTo.VRNA__Billing_Company__r.Name}'s Auto insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just 30 days.<br/>
-    </div>
-</apex:outputPanel>
-<apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Commercial'}">
-    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-        Your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just 60 days.<br/>
-    </div>
-</apex:outputPanel>
-<apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Trucking'}">
-    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-        Your {!relatedTo.VRNA__Billing_Company__r.Name}'s Trucking insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just 60 days.<br/>
-    </div>
-</apex:outputPanel>
+                           Your {!relatedTo.VRNA__Billing_Company__r.Name}'s 
+                           
+                           {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 'Home',                 IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','Auto', IF(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy_Type__c, IF (relatedTo.VRNA__Department__c == 'Trucking','Trucking',relatedTo.VRNA__Policy_Type__c))))}
+                            insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew on &nbsp;
+                            <apex:outputText value="{0,date,EEE MMM dd yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText> .<br/> 
+</div>
+
                       </td>
                      </tr>
 
