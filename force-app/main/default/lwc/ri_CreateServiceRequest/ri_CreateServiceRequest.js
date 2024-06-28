@@ -67,17 +67,17 @@ export default class Ri_CreateServiceRequest extends LightningElement {
     handleSubmitServiceRequest() {
 
         if(this.serviceRequestType == ''){
-            this.showToast('Incomplete Request', 'Please select a Service Request Type', 'error');
+            this.showToast('Incomplete Request', 'Please select a Service Request Type', 'warning');
             return;
         }
 
         if (this.policyId == null || this.policyId == '' ){
-            this.showToast('Incomplete Request', 'Please select a related Policy', 'error');
+            this.showToast('Incomplete Request', 'Please select a related Policy', 'warning');
             return;
         }
 
         if (this.details == '' || this.details.startsWith('Enter the details of your request here')){
-            this.showToast('Incomplete Request', 'Please enter the details of your request', 'error');
+            this.showToast('Incomplete Request', 'Please enter the details of your request', 'warning');
             return;        
         }
 
