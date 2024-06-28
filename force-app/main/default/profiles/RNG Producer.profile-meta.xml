@@ -4616,7 +4616,7 @@
         <recordType>VRNA__Policy__c.VRNA__Prospective_Basic_Benefits</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Prospective CL LOB</layout>
+        <layout>VRNA__Policy__c-RI-VRNA Prospective CL LOB</layout>
         <recordType>VRNA__Policy__c.VRNA__Prospective_P_C_LOB</recordType>
     </layoutAssignments>
     <layoutAssignments>
@@ -4639,15 +4639,15 @@
         <recordType>VRNA__Policy__c.VRNA__Remarket_Basic_Benefits</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Remarket CL LOB</layout>
+        <layout>VRNA__Policy__c-RI-VRNA Remarket CL LOB</layout>
         <recordType>VRNA__Policy__c.VRNA__Remarket_P_C_LOB</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Remarket PL LOB</layout>
+        <layout>VRNA__Policy__c-RI-VRNA Remarket PL LOB</layout>
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL_LOB</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>VRNA__Policy__c-VRNA__VRNA Remarket PL Policy</layout>
+        <layout>VRNA__Policy__c-RI-VRNA Remarket PL Policy</layout>
         <recordType>VRNA__Policy__c.VRNA__Remarket_PL</recordType>
     </layoutAssignments>
     <layoutAssignments>
