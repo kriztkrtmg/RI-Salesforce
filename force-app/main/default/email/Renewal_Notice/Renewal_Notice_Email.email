@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, Your {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 'Home', IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','Auto', IF(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy_Type__c, IF (relatedTo.VRNA__Department__c == 'Trucking','Trucking',relatedTo.VRNA__Policy_Type__c))))}   Insurance Renews on {!relatedTo.VRNA__Expiration_Date__c}" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, Your {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 'Home', IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','Auto', IF(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy_Type__c, IF (relatedTo.VRNA__Department__c == 'Trucking','Trucking',relatedTo.VRNA__Policy_Type__c))))} Insurance Renews on {!relatedTo.VRNA__Expiration_Date__c}" recipientType="Contact" relatedToType="VRNA__Policy__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
