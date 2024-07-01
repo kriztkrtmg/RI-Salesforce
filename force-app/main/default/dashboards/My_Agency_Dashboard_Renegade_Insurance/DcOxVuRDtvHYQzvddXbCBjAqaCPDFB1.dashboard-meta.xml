@@ -10,11 +10,11 @@
     <dashboardFilters>
         <dashboardFilterOptions>
             <operator>equals</operator>
-            <values>1</values>
+            <values>View My Policies</values>
         </dashboardFilterOptions>
         <dashboardFilterOptions>
             <operator>equals</operator>
-            <values>0</values>
+            <values>View My Team's Policies</values>
         </dashboardFilterOptions>
         <name>View Policies</name>
     </dashboardFilters>
