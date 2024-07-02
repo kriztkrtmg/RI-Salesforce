@@ -107,6 +107,17 @@
                 <behavior>Edit</behavior>
                 <field>Agent_of_Record__c</field>
             </layoutItems>
+            <layoutItems>
+                <emptySpace>true</emptySpace>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Surplus_Lines_Stamping_Fee__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Surplus_Lines_Tax__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -152,6 +163,14 @@
                 <field>VRNA__Target_Commission__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Initial_Agency_Commission__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Agency_Fee__c</field>
+            </layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
@@ -189,7 +208,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Billing_Company_Fee_Commissionable__c</field>
+                <field>VRNA__Carrier_Fee__c</field>
             </layoutItems>
             <layoutItems>
                 <emptySpace>true</emptySpace>
