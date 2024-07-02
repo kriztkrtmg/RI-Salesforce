@@ -46,10 +46,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountA = RI_TestUtility.createAccount('TestA Account');
 			accountA.VRNA__Email__c = 'account.a@yopmail.com';
 			accountA.Phone = '9998881111';
+			accountA.Agency__c = 'Renegade Insurance LLC';
+			accountA.Branch__c = 'Platform';
 			accountA.Id = null;
 			insert accountA;
 
 			policyA = RI_TestUtility.createPolicy(accountA.Id, null, false);
+			policyA.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyA.VRNA__Branch__c = 'Platform';
 			insert policyA;
 		}
 
@@ -57,10 +61,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountB = RI_TestUtility.createAccount('TestB Account');
 			accountB.VRNA__Email__c = 'account.bb@yopmail.com';
 			accountB.Phone = '9996582222';
+			accountB.Agency__c = 'Renegade Insurance LLC';
+			accountB.Branch__c = 'Platform';
 			accountB.Id = null;
 			insert accountB;
 
 			policyB = RI_TestUtility.createPolicy(accountB.Id, null, false);
+			policyB.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyB.VRNA__Branch__c = 'Platform';
 			insert policyB;
 		}
 
@@ -68,10 +76,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountC = RI_TestUtility.createAccount('TestC Account');
 			accountC.VRNA__Email__c = 'account.cc@example.com';
 			accountC.Phone = '0018883333';
+			accountC.Agency__c = 'Renegade Insurance LLC';
+			accountC.Branch__c = 'Platform';
 			accountC.Id = null;
 			insert accountC;
 
 			policyC = RI_TestUtility.createPolicy(accountC.Id, null, false);
+			policyC.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyC.VRNA__Branch__c = 'Platform';
 			insert policyC;
 		}
 
@@ -197,10 +209,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountD = RI_TestUtility.createAccount('TestD Account');
 			accountD.VRNA__Email__c = 'account.d@example.com';
 			accountD.Phone = '9998884444';
+			accountD.Agency__c = 'Renegade Insurance LLC';
+			accountD.Branch__c = 'Platform';
 			accountD.Id = null;
 			insert accountD;
 
 			policyD = RI_TestUtility.createPolicy(accountD.Id, null, false);
+			policyD.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyD.VRNA__Branch__c = 'Platform';
 			insert policyD;
 		}
 
@@ -208,10 +224,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountE = RI_TestUtility.createAccount('TestE Account');
 			accountE.VRNA__Email__c = 'account.ee@example.com';
 			accountE.Phone = '9999655555';
+			accountE.Agency__c = 'Renegade Insurance LLC';
+			accountE.Branch__c = 'Platform';
 			accountE.Id = null;
 			insert accountE;
 
 			policyE = RI_TestUtility.createPolicy(accountE.Id, null, false);
+			policyE.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyE.VRNA__Branch__c = 'Platform';
 			insert policyE;
 		}
 
@@ -219,10 +239,14 @@ private class RI_Policy_AMSharing_TEST {
 			accountF = RI_TestUtility.createAccount('TestF Account');
 			accountF.VRNA__Email__c = 'account.ff@example.com';
 			accountF.Phone = '9999216666';
+			accountF.Agency__c = 'Renegade Insurance LLC';
+			accountF.Branch__c = 'Platform';
 			accountF.Id = null;
 			insert accountF;
 
 			policyF = RI_TestUtility.createPolicy(accountF.Id, null, false);
+			policyF.VRNA__Agency__c = 'Renegade Insurance LLC';
+			policyF.VRNA__Branch__c = 'Platform';
 			insert policyF;
 		}
 
