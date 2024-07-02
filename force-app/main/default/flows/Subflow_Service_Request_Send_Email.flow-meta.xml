@@ -2,7 +2,7 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email_to_Assignee</name>
-        <label>Send Email to Assignee</label>
+        <label>Send Email to SR Assignee</label>
         <locationX>50</locationX>
         <locationY>1274</locationY>
         <actionName>emailSimple</actionName>
@@ -220,8 +220,8 @@
         <dataType>Boolean</dataType>
         <expression>BEGINS({!OwnerID},&quot;00G&quot;)</expression>
     </formulas>
-    <interviewLabel>Subflow - Service Request Send Email {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Subflow - Service Request Send Email</label>
+    <interviewLabel>Task - Service Request Subflow Send Email {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Service Request Subflow Send Email</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>

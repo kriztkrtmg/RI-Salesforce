@@ -122,7 +122,7 @@
     <assignments>
         <name>Set_Escalation_Flag</name>
         <label>Set Escalation Flag</label>
-        <locationX>402</locationX>
+        <locationX>1458</locationX>
         <locationY>384</locationY>
         <assignmentItems>
             <assignToReference>isEscalated</assignToReference>
@@ -292,7 +292,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -315,6 +314,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Set_Escalation_Flag</targetReference>
             </connector>
             <label>Yes</label>
@@ -341,7 +341,7 @@
         <expression>OR(
     ISPICKVAL({!$Record.Sub_Type__c}, &quot;Insured Request&quot;),
     ISPICKVAL({!$Record.Sub_Type__c}, &quot;Underwriting&quot;),
-    ISPICKVAL({!$Record.Sub_Type__c}, &quot;AOR / BOR &quot;),
+    ISPICKVAL({!$Record.Sub_Type__c}, &quot;AOR / BOR&quot;),
     ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Mortgagee Change&quot;),
     ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Change Request&quot;),
     ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Carrier Underwriting Memos&quot;),
@@ -365,7 +365,7 @@
     ISPICKVAL({!$Record.Sub_Type__c}, &quot;Non-Pay&quot;),
     ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Certificates&quot;),
     ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Policy Related Query&quot;),
-    ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Billing Inquiry&apos;&quot;)
+    ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Billing Inquiry&quot;)
 )</expression>
     </formulas>
     <interviewLabel>Task - Service Request {!$Flow.CurrentDateTime}</interviewLabel>
@@ -490,7 +490,7 @@
     <recordLookups>
         <name>Get_the_Escalation_Email_Template</name>
         <label>Get the Escalation Email Template</label>
-        <locationX>402</locationX>
+        <locationX>1458</locationX>
         <locationY>492</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <environments>Default</environments>
+    <formulas>
+        <name>isCOI</name>
+        <dataType>Boolean</dataType>
+        <expression>ISPICKVAL({!$Record.Sub_Type__c}, &apos;COI / POI&apos;)</expression>
+    </formulas>
+    <interviewLabel>Task - Service Request - 6 Hour Escalation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Service Request - 6 Hour Escalation</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_the_Escalation_Email_Template</name>
+        <label>Get the Escalation Email Template</label>
+        <locationX>308</locationX>
+        <locationY>276</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Subflow_Service_Request_Send_Email_Flow</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SR_Escalation_Assignment</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <sortField>Id</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <filterFormula>AND(
+    BEGINS({!$Record.RecordType.Name}, &apos;Service Request Task&apos;),
+    OR(
+        ISPICKVAL({!$Record.Sub_Type__c}, &quot;Non-Pay&quot;),
+        ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Certificates&quot;),
+        ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Policy Related Query&quot;),
+        ISPICKVAL({!$Record.Service_Request_Type__c}, &quot;Billing Inquiry&quot;)
+    )
+)</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <scheduledPaths>
+            <name>X6_Hour_SLA_Breach</name>
+            <connector>
+                <targetReference>Get_the_Escalation_Email_Template</targetReference>
+            </connector>
+            <label>6_Hour_SLA_Breach</label>
+            <offsetNumber>6</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <name>Subflow_Service_Request_Send_Email_Flow</name>
+        <label>Subflow - Service Request Send Email Flow</label>
+        <locationX>308</locationX>
+        <locationY>384</locationY>
+        <flowName>Subflow_Service_Request_Send_Email</flowName>
+        <inputAssignments>
+            <name>EmailTemplateForUse</name>
+            <value>
+                <elementReference>Get_the_Escalation_Email_Template.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>isCOI</name>
+            <value>
+                <elementReference>isCOI</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>OwnerID</name>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>TaskId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>
