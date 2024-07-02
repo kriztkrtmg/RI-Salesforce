@@ -35,7 +35,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 			List<Inbound_Lead_Form__Share> iblfShares = generateIBLFSharesForRetail(scope);
 			insertIBLFShares(iblfShares);
 		} else {
-			System.debug('Invalid Agency Type');
+			Logger.error('Invalid Agency Type - Id : ' + agencyId);
 		}
 	}
 
@@ -48,7 +48,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 			Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
 			if (!agencyManagers.isEmpty()) {
 				for (Id agencyManager : agencyManagers) {
-					if (iblfOwnerId != agencyManager) {
+					if (iblfOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(iblfOwnerId)) {
 						iblfShares.add(getIBLFShare(iblf, agencyManager));
 						sharingCreatedForIds.add(agencyManager);
 					}
@@ -56,7 +56,11 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 			}
 
 			Id producerId = sharingMaps.subProducerProducerIdMap.get(iblfOwnerId);
-			if (producerId != null && !sharingCreatedForIds.contains(producerId)) {
+			if (
+				producerId != null &&
+				!sharingCreatedForIds.contains(producerId) &&
+				sharingMaps.isAgencyMemberActiveUser.get(producerId)
+			) {
 				iblfShares.add(getIBLFShare(iblf, producerId));
 			}
 		}
@@ -74,7 +78,8 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 			for (Id siblingUserId : siblingUserIds) {
 				if (
 					sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
-					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
+					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
+					sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
 				) {
 					iblfShares.add(getIBLFShare(iblf, siblingUserId));
 				}
@@ -95,8 +100,16 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 	private void insertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
 		if (!iblfShares.isEmpty()) {
 			List<Database.SaveResult> results = Database.insert(iblfShares, false);
-			Logger.info(JSON.serialize(results));
+			logSaveResults(results);
 			Logger.saveLog();
+		}
+	}
+
+	private void logSaveResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('Failed to save record. Errors: ' + result.getErrors());
+			}
 		}
 	}
 

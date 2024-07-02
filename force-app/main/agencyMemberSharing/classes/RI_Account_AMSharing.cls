@@ -31,7 +31,7 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 				[
 					SELECT Id, OwnerId
 					FROM Account
-					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
+					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND Branch__c = 'Platform'
 				]
 			);
 		}
@@ -48,7 +48,7 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 			List<AccountShare> accountShares = generateAccountSharesForRetail(scope);
 			insertAccountShares(accountShares);
 		} else {
-			System.debug('Invalid Agency Type');
+			Logger.error('Invalid Agency Type - Id : ' + agencyId);
 		}
 	}
 
@@ -61,7 +61,7 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 			Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
 			if (!agencyManagers.isEmpty()) {
 				for (Id agencyManager : agencyManagers) {
-					if (accountOwnerId != agencyManager) {
+					if (accountOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(accountOwnerId)) {
 						accountShares.add(getAccountShare(account, agencyManager));
 						sharingCreatedForIds.add(agencyManager);
 					}
@@ -69,7 +69,11 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 			}
 
 			Id producerId = sharingMaps.subProducerProducerIdMap.get(accountOwnerId);
-			if (producerId != null && !sharingCreatedForIds.contains(producerId)) {
+			if (
+				producerId != null &&
+				!sharingCreatedForIds.contains(producerId) &&
+				sharingMaps.isAgencyMemberActiveUser.get(producerId)
+			) {
 				accountShares.add(getAccountShare(account, producerId));
 			}
 		}
@@ -87,7 +91,8 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 			for (Id siblingUserId : siblingUserIds) {
 				if (
 					sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
-					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
+					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
+					sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
 				) {
 					accountShares.add(getAccountShare(account, siblingUserId));
 				}
@@ -109,8 +114,16 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
 	private void insertAccountShares(List<AccountShare> accountShares) {
 		if (!accountShares.isEmpty()) {
 			List<Database.SaveResult> results = Database.insert(accountShares, false);
-			Logger.info(JSON.serialize(results));
+			logSaveResults(results);
 			Logger.saveLog();
+		}
+	}
+
+	private void logSaveResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('Failed to save record. Errors: ' + result.getErrors());
+			}
 		}
 	}
 

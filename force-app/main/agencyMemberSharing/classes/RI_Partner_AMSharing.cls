@@ -35,7 +35,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 			List<Partner__Share> partnerShares = generatePartnerSharesForRetail(scope);
 			insertPartnerShares(partnerShares);
 		} else {
-			System.debug('Invalid Agency Type');
+			Logger.error('Invalid Agency Type - Id : ' + agencyId);
 		}
 	}
 
@@ -48,7 +48,7 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 			Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
 			if (!agencyManagers.isEmpty()) {
 				for (Id agencyManager : agencyManagers) {
-					if (partnerOwnerId != agencyManager) {
+					if (partnerOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(partnerOwnerId)) {
 						partnerShares.add(getPartnerShare(partner, agencyManager));
 						sharingCreatedForIds.add(agencyManager);
 					}
@@ -56,7 +56,11 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 			}
 
 			Id producerId = sharingMaps.subProducerProducerIdMap.get(partnerOwnerId);
-			if (producerId != null && !sharingCreatedForIds.contains(producerId)) {
+			if (
+				producerId != null &&
+				!sharingCreatedForIds.contains(producerId) &&
+				sharingMaps.isAgencyMemberActiveUser.get(producerId)
+			) {
 				partnerShares.add(getPartnerShare(partner, producerId));
 			}
 		}
@@ -74,7 +78,8 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 			for (Id siblingUserId : siblingUserIds) {
 				if (
 					sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
-					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
+					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
+					sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
 				) {
 					partnerShares.add(getPartnerShare(partner, siblingUserId));
 				}
@@ -95,8 +100,16 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
 	private void insertPartnerShares(List<Partner__Share> partnerShares) {
 		if (!partnerShares.isEmpty()) {
 			List<Database.SaveResult> results = Database.insert(partnerShares, false);
-			Logger.info(JSON.serialize(results));
+			logSaveResults(results);
 			Logger.saveLog();
+		}
+	}
+
+	private void logSaveResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('Failed to save record. Errors: ' + result.getErrors());
+			}
 		}
 	}
 
