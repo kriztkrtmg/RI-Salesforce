@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Send_Email_to_Assignee</name>
         <label>Send Email to Assignee</label>
-        <locationX>1051</locationX>
-        <locationY>2327</locationY>
+        <locationX>688</locationX>
+        <locationY>2027</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -51,8 +51,8 @@
     <assignments>
         <name>Add_AM_Email_as_recipient</name>
         <label>Add AM Email as recipient</label>
-        <locationX>1315</locationX>
-        <locationY>1295</locationY>
+        <locationX>952</locationX>
+        <locationY>995</locationY>
         <assignmentItems>
             <assignToReference>RecipientEmails</assignToReference>
             <operator>Add</operator>
@@ -67,8 +67,8 @@
     <assignments>
         <name>Add_the_AM_for_RecipientId</name>
         <label>Add the AM for RecipientId</label>
-        <locationX>1315</locationX>
-        <locationY>1403</locationY>
+        <locationX>952</locationX>
+        <locationY>1103</locationY>
         <assignmentItems>
             <assignToReference>RecipientId</assignToReference>
             <operator>Add</operator>
@@ -83,8 +83,8 @@
     <assignments>
         <name>Add_the_default_recipientID</name>
         <label>Add the default recipientID</label>
-        <locationX>1051</locationX>
-        <locationY>1511</locationY>
+        <locationX>688</locationX>
+        <locationY>1211</locationY>
         <assignmentItems>
             <assignToReference>RecipientId</assignToReference>
             <operator>Add</operator>
@@ -99,8 +99,8 @@
     <assignments>
         <name>Change_the_recipient</name>
         <label>Change the recipient for COI/POI</label>
-        <locationX>1051</locationX>
-        <locationY>1919</locationY>
+        <locationX>688</locationX>
+        <locationY>1619</locationY>
         <assignmentItems>
             <assignToReference>RecipientEmails</assignToReference>
             <operator>RemoveAll</operator>
@@ -123,7 +123,7 @@
         <name>Set_Escalation_Flag</name>
         <label>Set Escalation Flag</label>
         <locationX>402</locationX>
-        <locationY>600</locationY>
+        <locationY>384</locationY>
         <assignmentItems>
             <assignToReference>isEscalated</assignToReference>
             <operator>Assign</operator>
@@ -138,8 +138,8 @@
     <decisions>
         <name>Are_the_email_prerequisites_met</name>
         <label>Are the email prerequisites met?</label>
-        <locationX>1183</locationX>
-        <locationY>2219</locationY>
+        <locationX>820</locationX>
+        <locationY>1919</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Email_Yes</name>
@@ -181,8 +181,8 @@
     <decisions>
         <name>Is_Owner_a_Q_or_an_AM</name>
         <label>Is Owner a Q or an AM?</label>
-        <locationX>1183</locationX>
-        <locationY>1187</locationY>
+        <locationX>820</locationX>
+        <locationY>887</locationY>
         <defaultConnector>
             <targetReference>Add_AM_Email_as_recipient</targetReference>
         </defaultConnector>
@@ -230,8 +230,8 @@
         <description>Checking if it&apos;s a specific type so as to change the recipient.</description>
         <name>Is_this_for_COI_POI</name>
         <label>Is this for COI/POI?</label>
-        <locationX>1183</locationX>
-        <locationY>1811</locationY>
+        <locationX>820</locationX>
+        <locationY>1511</locationY>
         <defaultConnector>
             <targetReference>Get_Org_s_No_Reply_Email</targetReference>
         </defaultConnector>
@@ -255,8 +255,8 @@
     <decisions>
         <name>X24_hour</name>
         <label>24 hour SLA Category</label>
-        <locationX>1326</locationX>
-        <locationY>492</locationY>
+        <locationX>1062</locationX>
+        <locationY>276</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>X24HR_SLA_Category</name>
@@ -276,33 +276,10 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Checking if this is this a Service Request Task</description>
-        <name>X24_Hr_Is_this_a_Service_Request_Task</name>
-        <label>24 Hr Is this a Service Request Task?</label>
-        <locationX>1524</locationX>
-        <locationY>384</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>X24Hr_SR_Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordTypeId</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>X24_Hour_Later_Get_the_Service_Request_Task_Record.Id</elementReference>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>X24_hour</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>X48_hour_SLA_Category</name>
         <label>48 hour SLA Category</label>
-        <locationX>2118</locationX>
-        <locationY>492</locationY>
+        <locationX>1590</locationX>
+        <locationY>276</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>X48HR_SLA_Category</name>
@@ -322,33 +299,10 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Checking if this is a Service Request Task</description>
-        <name>X48_Hr_Is_this_a_Service_Request_Task</name>
-        <label>48 Hr Is this a Service Request Task?</label>
-        <locationX>2316</locationX>
-        <locationY>384</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>X48Hr_SR_Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordTypeId</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>X48_Hour_Later_Get_the_Service_Request_Task_Record.Id</elementReference>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>X48_hour_SLA_Category</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>X6_hour_SLA_Breached</name>
         <label>6 hour SLA Category?</label>
         <locationX>534</locationX>
-        <locationY>492</locationY>
+        <locationY>276</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>X6HR_SLA_Category</name>
@@ -362,29 +316,6 @@
             </conditions>
             <connector>
                 <targetReference>Set_Escalation_Flag</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Checking if this is this a Service Request Task</description>
-        <name>X6_Hr_Is_this_a_Service_Request_Task</name>
-        <label>6 Hr Is this a Service Request Task?</label>
-        <locationX>732</locationX>
-        <locationY>384</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>X6Hr_SR_Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordTypeId</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>X6_Get_the_Service_Request_Task_Record.Id</elementReference>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>X6_hour_SLA_Breached</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -461,8 +392,8 @@
     <recordLookups>
         <name>Get_Assignment_Email_Template</name>
         <label>Get Assignment Email Template</label>
-        <locationX>1183</locationX>
-        <locationY>1079</locationY>
+        <locationX>820</locationX>
+        <locationY>779</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_Owner_a_Q_or_an_AM</targetReference>
@@ -483,8 +414,8 @@
         <description>Get the details of the CSR Q</description>
         <name>Get_CSR_Q_Details</name>
         <label>Get CSR Q Details</label>
-        <locationX>1051</locationX>
-        <locationY>1295</locationY>
+        <locationX>688</locationX>
+        <locationY>995</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Standard_User_for_RecipientID</targetReference>
@@ -513,8 +444,8 @@
     <recordLookups>
         <name>Get_Org_s_No_Reply_Email</name>
         <label>Get Org&apos;s No Reply Email</label>
-        <locationX>1183</locationX>
-        <locationY>2111</locationY>
+        <locationX>820</locationX>
+        <locationY>1811</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Are_the_email_prerequisites_met</targetReference>
@@ -536,8 +467,8 @@
     <recordLookups>
         <name>Get_Standard_User_for_RecipientID</name>
         <label>Get Standard User for RecipientID</label>
-        <locationX>1051</locationX>
-        <locationY>1403</locationY>
+        <locationX>688</locationX>
+        <locationY>1103</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_the_default_recipientID</targetReference>
@@ -547,7 +478,7 @@
             <field>Email</field>
             <operator>StartsWith</operator>
             <value>
-                <stringValue>arpit.jain@</stringValue>
+                <stringValue>kelvin.nunez@renegadeinsurance.com</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -560,7 +491,7 @@
         <name>Get_the_Escalation_Email_Template</name>
         <label>Get the Escalation Email Template</label>
         <locationX>402</locationX>
-        <locationY>708</locationY>
+        <locationY>492</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Assignment_Email_Template</targetReference>
@@ -603,80 +534,8 @@
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <description>Get the Service Request Task Record Details</description>
-        <name>X24_Hour_Later_Get_the_Service_Request_Task_Record</name>
-        <label>24 Hour Later Get the Service Request Task Record</label>
-        <locationX>1524</locationX>
-        <locationY>276</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>X24_Hr_Is_this_a_Service_Request_Task</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Service_Request_Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <sortField>Id</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get the Service Request Task Record Details</description>
-        <name>X48_Hour_Later_Get_the_Service_Request_Task_Record</name>
-        <label>48 Hour Later Get the Service Request Task Record</label>
-        <locationX>2316</locationX>
-        <locationY>276</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>X48_Hr_Is_this_a_Service_Request_Task</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Service_Request_Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <sortField>Id</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <description>Get the Service Request Task Record Details</description>
-        <name>X6_Get_the_Service_Request_Task_Record</name>
-        <label>6 Hour Later Get the Service Request Task Record</label>
-        <locationX>732</locationX>
-        <locationY>276</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>X6_Hr_Is_this_a_Service_Request_Task</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Service_Request_Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <sortField>Id</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
-        <locationX>1057</locationX>
+        <locationX>694</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_the_Service_Request_Task_Record</targetReference>
@@ -687,7 +546,7 @@
         <scheduledPaths>
             <name>X6_Hour_SLA_Breach</name>
             <connector>
-                <targetReference>X6_Get_the_Service_Request_Task_Record</targetReference>
+                <targetReference>X6_hour_SLA_Breached</targetReference>
             </connector>
             <label>6_Hour_SLA_Breach</label>
             <offsetNumber>6</offsetNumber>
@@ -697,7 +556,7 @@
         <scheduledPaths>
             <name>X24_Hour_SLA_Breach</name>
             <connector>
-                <targetReference>X24_Hour_Later_Get_the_Service_Request_Task_Record</targetReference>
+                <targetReference>X24_hour</targetReference>
             </connector>
             <label>24_Hour_SLA_Breach</label>
             <offsetNumber>24</offsetNumber>
@@ -707,7 +566,7 @@
         <scheduledPaths>
             <name>X48_Hour_SLA_Breach</name>
             <connector>
-                <targetReference>X48_Hour_Later_Get_the_Service_Request_Task_Record</targetReference>
+                <targetReference>X48_hour_SLA_Category</targetReference>
             </connector>
             <label>48_Hour_SLA_Breach</label>
             <offsetNumber>48</offsetNumber>
@@ -720,8 +579,8 @@
     <subflows>
         <name>subflow_Send_Notification_to_Queue_Flow_2</name>
         <label>subflow - Send Notification to Queue Flow 2</label>
-        <locationX>1051</locationX>
-        <locationY>1619</locationY>
+        <locationX>688</locationX>
+        <locationY>1319</locationY>
         <connector>
             <targetReference>Is_this_for_COI_POI</targetReference>
         </connector>
