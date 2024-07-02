@@ -18,15 +18,64 @@
         </value>
     </choices>
     <decisions>
+        <name>Account_Type</name>
+        <label>Account Type?</label>
+        <locationX>94</locationX>
+        <locationY>458</locationY>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Individual</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account.RecordType.Name</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Individual</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Launch_Veruna_Personal_Track</targetReference>
+            </connector>
+            <label>Individual</label>
+        </rules>
+        <rules>
+            <name>Business</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account.RecordType.Name</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Business</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Launch_Veruna_Commercial_Track</targetReference>
+            </connector>
+            <label>Business</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>This determines what LOB was selected, so we show the right fasttrack</description>
         <name>Which_LOB_Was_Selected</name>
         <label>Which LOB Was Selected?</label>
-        <locationX>182</locationX>
+        <locationX>556</locationX>
         <locationY>242</locationY>
-        <defaultConnector>
-            <targetReference>Launch_Veruna_Commercial_Track</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Commercial</defaultConnectorLabel>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Account_Selected</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Account_Lookup.recordId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Account</targetReference>
+            </connector>
+            <label>Account</label>
+        </rules>
         <rules>
             <name>Personal_Selected</name>
             <conditionLogic>and</conditionLogic>
@@ -37,10 +86,40 @@
                     <elementReference>Personal</elementReference>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Account_Lookup.recordId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Launch_Veruna_Personal_Track</targetReference>
             </connector>
             <label>Personal</label>
+        </rules>
+        <rules>
+            <name>Commercial_Selected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Select_LOB</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Commercial</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Account_Lookup.recordId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Launch_Veruna_Commercial_Track</targetReference>
+            </connector>
+            <label>Commercial</label>
         </rules>
     </decisions>
     <description>This flow is used to launch a Fast Track based on the LOB the user needs to create.</description>
@@ -66,10 +145,31 @@
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
+    <recordLookups>
+        <name>Get_Account</name>
+        <label>Get Account</label>
+        <locationX>94</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Account_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Account_Lookup.recordId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <screens>
         <name>Choose_Policy_Type</name>
         <label>Choose Policy Type</label>
-        <locationX>182</locationX>
+        <locationX>556</locationX>
         <locationY>134</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
@@ -79,7 +179,7 @@
         </connector>
         <fields>
             <name>QuickCreate_DisplayText</name>
-            <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 16px; color: rgb(36, 42, 64);&quot;&gt;Quickly create your Prospects and Policies! Please select the type you&apos;d like to create using QuickCreate:&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Quickly create your prospects and policies! Please select the type of policy or account you&apos;d like to create using QuickCreate.&lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
@@ -90,15 +190,52 @@
             <defaultSelectedChoiceReference>Personal</defaultSelectedChoiceReference>
             <fieldText>Select QuickCreate LoB Path</fieldText>
             <fieldType>RadioButtons</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Or_Search_Account</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;Or Search Account&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Account_Lookup</name>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value>
+                    <stringValue>VRNA__Account__c</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Select Account</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value>
+                    <stringValue>VRNA__Policy__c</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>maxValues</name>
+                <value>
+                    <numberValue>1.0</numberValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
         </fields>
         <nextOrFinishButtonLabel>Launch</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>56</locationX>
+        <locationX>430</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Choose_Policy_Type</targetReference>
@@ -108,17 +245,29 @@
     <subflows>
         <name>Launch_Veruna_Commercial_Track</name>
         <label>LaunchCommercial Track</label>
-        <locationX>314</locationX>
-        <locationY>350</locationY>
+        <locationX>50</locationX>
+        <locationY>566</locationY>
         <flowName>Veruna_Commercial_Track</flowName>
+        <inputAssignments>
+            <name>varAccountRecord</name>
+            <value>
+                <elementReference>Get_Account</elementReference>
+            </value>
+        </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
     <subflows>
         <name>Launch_Veruna_Personal_Track</name>
         <label>Launch Personal Track</label>
-        <locationX>50</locationX>
-        <locationY>350</locationY>
+        <locationX>556</locationX>
+        <locationY>950</locationY>
         <flowName>Veruna_Personal_Track</flowName>
+        <inputAssignments>
+            <name>varAccountRecord</name>
+            <value>
+                <elementReference>Get_Account</elementReference>
+            </value>
+        </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
 </Flow>
