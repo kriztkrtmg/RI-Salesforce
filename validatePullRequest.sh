@@ -6,6 +6,8 @@ CONSUMERKEY_VAL2=""
 USERNAME_VAL2=""
 CONSUMERKEY_VAL3=""
 USERNAME_VAL3=""
+CONSUMERKEY_VAL4=""
+USERNAME_VAL4=""
 #end region Default values
 
 #constants
@@ -24,6 +26,9 @@ authenticate_and_run_tests() {
    elif [[ $counter -eq 3 ]]; then
      consumerkey=$CONSUMERKEY_VAL3
      username=$USERNAME_VAL3
+   elif [[ $counter -eq 4 ]]; then
+     consumerkey=$CONSUMERKEY_VAL4
+     username=$USERNAME_VAL4
    fi
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter".txt"
@@ -66,14 +71,16 @@ authenticate_and_run_tests() {
       cat $test_output
     fi
 }
-if [ $# -lt 5 ]; then
-  echo "Insufficient arguments provided. Please pass at least 5 arguments."
+if [ $# -lt 7 ]; then
+  echo "Insufficient arguments provided. Please pass at least 7 arguments."
 else
   SERVER_KEY=$1
   CONSUMERKEY_VAL2=$2
   USERNAME_VAL2=$3
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
+  CONSUMERKEY_VAL4=$6
+  USERNAME_VAL5=$7
 fi
 
 # Initialize the counter variable
@@ -84,7 +91,7 @@ while true; do
   echo "______________________________________________________________________________________________"
   echo "counter -> $counter"
   # Check if the output file contains the specific string and counter is within the limit
-  if [[ $counter -le 3 ]]; then
+  if [[ $counter -le 4 ]]; then
     if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
       # Call the function to authenticate and run tests with the current counter
       authenticate_and_run_tests "$counter"
