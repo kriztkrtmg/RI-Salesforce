@@ -23,12 +23,6 @@
                 <identifier>force_highlightsPanel</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>VRNA:RefreshView</componentName>
-                <identifier>VRNA_RefreshView</identifier>
-            </componentInstance>
-        </itemInstances>
         <name>header</name>
         <type>Region</type>
     </flexiPageRegions>
@@ -148,6 +142,16 @@
                         <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agency_Principal__c</fieldItem>
+                <identifier>RecordAgency_Principal_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-a36d6c0a-13d5-48d1-9f0d-62b6ad3e4faa</name>
@@ -469,6 +473,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Query_Category__c</fieldItem>
+                <identifier>RecordQuery_Category_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-yfw8w3svzgn</name>
         <type>Facet</type>
     </flexiPageRegions>
