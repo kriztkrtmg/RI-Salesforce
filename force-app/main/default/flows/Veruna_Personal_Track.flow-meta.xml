@@ -548,7 +548,7 @@ IF(
         <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create PL Account and Policy&quot;, &quot;Create PL Policy&quot;)</expression>
     </formulas>
     <interviewLabel>Veruna Personal Track {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Quick Create Flow</label>
+    <label>Quick Create Flow - Personal</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -674,7 +674,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Email__c</field>
             <value>
-                <elementReference>QF_Email</elementReference>
+                <elementReference>QF_Email.value</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -724,7 +724,7 @@ IF(
         <inputAssignments>
             <field>Email</field>
             <value>
-                <elementReference>QF_Email</elementReference>
+                <elementReference>QF_Email.value</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1753,7 +1753,7 @@ IF(
             <fieldText>First Name</fieldText>
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
@@ -1835,11 +1835,17 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </fields>
         <fields>
             <name>QF_Email</name>
-            <dataType>String</dataType>
-            <fieldText>Email</fieldText>
-            <fieldType>InputField</fieldType>
+            <extensionName>flowruntime:email</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>

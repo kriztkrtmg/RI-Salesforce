@@ -681,7 +681,7 @@ IF(
         <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create CL Account and Policy&quot;, &quot;Create CL Policy&quot;)</expression>
     </formulas>
     <interviewLabel>Veruna Commercial Track {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Quick Create Flow</label>
+    <label>Quick Create Flow - Commercial</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -827,7 +827,7 @@ IF(
         <inputAssignments>
             <field>Email</field>
             <value>
-                <elementReference>QF_Email</elementReference>
+                <elementReference>QF_Email.value</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -2009,11 +2009,17 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </fields>
         <fields>
             <name>QF_Email</name>
-            <dataType>String</dataType>
-            <fieldText>Email</fieldText>
-            <fieldType>InputField</fieldType>
+            <extensionName>flowruntime:email</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
@@ -2128,7 +2134,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <targetReference>QF_Info_Screen</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <textTemplates>
         <name>AccountNameTemplate</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
