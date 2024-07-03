@@ -125,6 +125,10 @@
                 <behavior>Edit</behavior>
                 <field>Pay_Mode__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>AscendVRN_Min_Earned_Rate__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

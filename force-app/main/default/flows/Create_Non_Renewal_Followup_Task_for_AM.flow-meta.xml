@@ -273,12 +273,19 @@
         <connector>
             <targetReference>Create_Follow_Up_Task</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>NOT(1 OR 2)</filterLogic>
         <filters>
             <field>VRNA__Status__c</field>
-            <operator>NotEqualTo</operator>
+            <operator>EqualTo</operator>
             <value>
                 <stringValue>Risk Review</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renewal</stringValue>
             </value>
         </filters>
         <inputAssignments>
