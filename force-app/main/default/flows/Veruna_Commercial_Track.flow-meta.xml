@@ -2128,7 +2128,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <targetReference>QF_Info_Screen</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <textTemplates>
         <name>AccountNameTemplate</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
