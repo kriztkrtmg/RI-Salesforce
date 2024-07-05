@@ -21,7 +21,7 @@
         <name>Assign_Agency_Of_Employee</name>
         <label>Assign Agency Of Employee</label>
         <locationX>50</locationX>
-        <locationY>935</locationY>
+        <locationY>827</locationY>
         <assignmentItems>
             <assignToReference>Agency</assignToReference>
             <operator>Assign</operator>
@@ -37,7 +37,7 @@
         <name>Assign_Branch_from_User</name>
         <label>Assign Branch from User</label>
         <locationX>248</locationX>
-        <locationY>1427</locationY>
+        <locationY>1319</locationY>
         <assignmentItems>
             <assignToReference>Branch</assignToReference>
             <operator>Assign</operator>
@@ -101,7 +101,7 @@
         <name>Is_Branch_Empty</name>
         <label>Is Branch Empty</label>
         <locationX>380</locationX>
-        <locationY>1319</locationY>
+        <locationY>1211</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Branch_Is_Empty</name>
@@ -174,7 +174,7 @@
         <locationY>719</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Is_Created_Field</targetReference>
+            <targetReference>Assign_Agency_Of_Employee</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -214,7 +214,7 @@
         <name>Update_Agency</name>
         <label>Update Agency</label>
         <locationX>182</locationX>
-        <locationY>1127</locationY>
+        <locationY>1019</locationY>
         <connector>
             <targetReference>Is_Branch_Empty</targetReference>
         </connector>
@@ -231,27 +231,11 @@
         <name>Update_Branch</name>
         <label>Update Branch</label>
         <locationX>248</locationX>
-        <locationY>1535</locationY>
+        <locationY>1427</locationY>
         <inputAssignments>
             <field>Branch__c</field>
             <value>
                 <elementReference>Branch</elementReference>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
-        <name>Update_Is_Created_Field</name>
-        <label>Update Is Created Field</label>
-        <locationX>50</locationX>
-        <locationY>827</locationY>
-        <connector>
-            <targetReference>Assign_Agency_Of_Employee</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>Is_Created__c</field>
-            <value>
-                <booleanValue>true</booleanValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
