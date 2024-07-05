@@ -6865,6 +6865,38 @@
         <field>Vehicle__c.Zip_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Carrier_requested__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Why_do_you_need_this_carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Type_of_target_client__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Target_LOB__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.State_Applied__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Targeting_any_specific_area__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Producer Permission Set</label>
     <objectPermissions>
