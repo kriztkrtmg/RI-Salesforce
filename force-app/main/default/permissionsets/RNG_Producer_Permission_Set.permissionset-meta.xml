@@ -6875,7 +6875,6 @@
         <field>Request__c.Why_do_you_need_this_carrier__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        </fieldPermissions>
         <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Type_of_target_client__c</field>
@@ -6891,7 +6890,6 @@
         <field>Request__c.State_Applied__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        </fieldPermissions>
         <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Targeting_any_specific_area__c</field>
