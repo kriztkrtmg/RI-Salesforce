@@ -42,6 +42,8 @@ private class RI_Account_AMSharing_TEST {
 			accountA = RI_TestUtility.createAccount('TestA Account');
 			accountA.VRNA__Email__c = 'account.aa@yopmail.com';
 			accountA.Phone = '9998881111';
+			accountA.Agency__c = 'Renegade Insurance LLC';
+			accountA.Branch__c = 'Platform';
 			accountA.Id = null;
 			insert accountA;
 		}
@@ -50,6 +52,8 @@ private class RI_Account_AMSharing_TEST {
 			accountB = RI_TestUtility.createAccount('TestB Account');
 			accountB.VRNA__Email__c = 'account.bb@yopmail.com';
 			accountB.Phone = '9999082222';
+			accountB.Agency__c = 'Renegade Insurance LLC';
+			accountB.Branch__c = 'Platform';
 			accountB.Id = null;
 			insert accountB;
 		}
@@ -58,6 +62,8 @@ private class RI_Account_AMSharing_TEST {
 			accountC = RI_TestUtility.createAccount('TestC Account');
 			accountC.VRNA__Email__c = 'account.cc@example.com';
 			accountC.Phone = '9908883333';
+			accountC.Agency__c = 'Renegade Insurance LLC';
+			accountC.Branch__c = 'Platform';
 			accountC.Id = null;
 			insert accountC;
 		}
@@ -180,6 +186,8 @@ private class RI_Account_AMSharing_TEST {
 			accountD = RI_TestUtility.createAccount('TestD Account');
 			accountD.VRNA__Email__c = 'account.dd@example.com';
 			accountD.Phone = '9998884444';
+			accountD.Agency__c = 'Renegade Insurance LLC';
+			accountD.Branch__c = 'Platform';
 			accountD.Id = null;
 			insert accountD;
 		}
@@ -188,6 +196,8 @@ private class RI_Account_AMSharing_TEST {
 			accountE = RI_TestUtility.createAccount('TestE Account');
 			accountE.VRNA__Email__c = 'account.ee@example.com';
 			accountE.Phone = '9998865555';
+			accountE.Agency__c = 'Renegade Insurance LLC';
+			accountE.Branch__c = 'Platform';
 			accountE.Id = null;
 			insert accountE;
 		}
@@ -196,6 +206,8 @@ private class RI_Account_AMSharing_TEST {
 			accountF = RI_TestUtility.createAccount('TestF Account');
 			accountF.VRNA__Email__c = 'account.ff@example.com';
 			accountF.Phone = '9498886666';
+			accountF.Agency__c = 'Renegade Insurance LLC';
+			accountF.Branch__c = 'Platform';
 			accountF.Id = null;
 			insert accountF;
 		}

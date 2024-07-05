@@ -5,6 +5,11 @@
     <description>Notify Insured on Cancellation.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Non-Payment Pending Cancellation</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>774</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>Non-Pay Pending Cancellation</subject>
     <type>visualforce</type>

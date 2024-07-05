@@ -2,10 +2,26 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <apiVersion>58.0</apiVersion>
     <assignments>
+        <name>Assign_Selected_Account_Id</name>
+        <label>Assign Selected Account Id</label>
+        <locationX>963</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>varAccountID</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varAccountRecord.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Look_Up_Prospective_CL_Record_Type</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Update_Account_Manager_Variable</name>
         <label>Update Account Manager Variable</label>
-        <locationX>58</locationX>
-        <locationY>1119</locationY>
+        <locationX>50</locationX>
+        <locationY>1454</locationY>
         <assignmentItems>
             <assignToReference>varAcctMgrID</assignToReference>
             <operator>Assign</operator>
@@ -293,8 +309,8 @@
         <description>Check if account manager is empty.</description>
         <name>Account_Manager_is_empty</name>
         <label>Account Manager is empty?</label>
-        <locationX>502</locationX>
-        <locationY>684</locationY>
+        <locationX>468</locationX>
+        <locationY>1130</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_and_AM</targetReference>
         </defaultConnector>
@@ -326,8 +342,8 @@
         <description>Find the employee record for logged in user.</description>
         <name>Employee_record_found</name>
         <label>Employee record found?</label>
-        <locationX>50</locationX>
-        <locationY>903</locationY>
+        <locationX>182</locationX>
+        <locationY>1346</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_and_AM</targetReference>
         </defaultConnector>
@@ -349,10 +365,35 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Account_Selected</name>
+        <label>Is Account Selected?</label>
+        <locationX>1095</locationX>
+        <locationY>242</locationY>
+        <defaultConnector>
+            <targetReference>Look_Up_Account_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Account_is_Selected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAccountRecord</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Selected_Account_Id</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>QF_Account_Manager_Decision</name>
         <label>Account Manager Decision</label>
-        <locationX>997</locationX>
-        <locationY>938</locationY>
+        <locationX>1722</locationX>
+        <locationY>1130</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create</targetReference>
         </defaultConnector>
@@ -398,8 +439,8 @@
     <decisions>
         <name>QF_AnotherLOB</name>
         <label>AnotherLOB</label>
-        <locationX>535</locationX>
-        <locationY>2054</locationY>
+        <locationX>567</locationX>
+        <locationY>2750</locationY>
         <defaultConnector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </defaultConnector>
@@ -415,6 +456,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Add_LOB</targetReference>
             </connector>
             <label>YesAnotherLOB</label>
@@ -423,8 +465,8 @@
     <decisions>
         <name>QF_House_Account_Check_LOB</name>
         <label>House Account LOB</label>
-        <locationX>535</locationX>
-        <locationY>1754</locationY>
+        <locationX>567</locationX>
+        <locationY>2402</locationY>
         <defaultConnector>
             <targetReference>QF_CreateLOB_Producer</targetReference>
         </defaultConnector>
@@ -448,8 +490,8 @@
     <decisions>
         <name>QF_Need_LOB</name>
         <label>Need LOB</label>
-        <locationX>733</locationX>
-        <locationY>1430</locationY>
+        <locationX>1095</locationX>
+        <locationY>2078</locationY>
         <defaultConnector>
             <targetReference>QF_Update_Premium</targetReference>
         </defaultConnector>
@@ -473,8 +515,8 @@
     <decisions>
         <name>QF_Producer_Check</name>
         <label>HasProducer</label>
-        <locationX>733</locationX>
-        <locationY>830</locationY>
+        <locationX>1095</locationX>
+        <locationY>1022</locationY>
         <defaultConnector>
             <targetReference>QF_Account_Manager_Decision</targetReference>
         </defaultConnector>
@@ -498,8 +540,8 @@
     <decisions>
         <name>QF_Producer_Check_Account</name>
         <label>HasProducerForAccount</label>
-        <locationX>733</locationX>
-        <locationY>2396</locationY>
+        <locationX>1095</locationX>
+        <locationY>3092</locationY>
         <defaultConnector>
             <targetReference>QF_Final_Screen</targetReference>
         </defaultConnector>
@@ -584,6 +626,40 @@
     </dynamicChoiceSets>
     <environments>Default</environments>
     <formulas>
+        <name>Account_Detail</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    NOT(ISBLANK({!varAccountRecord.Name})),
+    HTMLENCODE(&quot;Account Name: &quot;) &amp; {!varAccountRecord.Name} &amp; BR(),
+    &quot;&quot;
+) &amp;
+IF(
+    NOT(ISBLANK({!varAccountRecord.VRNA__Email__c})),
+    HTMLENCODE(&quot;Email: &quot;) &amp; {!varAccountRecord.VRNA__Email__c} &amp; BR(),
+    &quot;&quot;
+) &amp;
+IF(
+    NOT(ISBLANK({!varAccountRecord.Phone})),
+    HTMLENCODE(&quot;Phone: &quot;) &amp; &quot;(&quot; &amp; MID({!varAccountRecord.Phone}, 1, 3) &amp; &quot;) &quot; &amp;
+    MID({!varAccountRecord.Phone}, 4, 3) &amp; &quot;-&quot; &amp;
+    RIGHT({!varAccountRecord.Phone}, 4) &amp; BR(),
+    &quot;&quot;
+) &amp;
+IF(
+    AND(
+        NOT(ISBLANK({!varAccountRecord.BillingStreet})),
+        NOT(ISBLANK({!varAccountRecord.BillingCity})),
+        NOT(ISBLANK({!varAccountRecord.BillingPostalCode})),
+        NOT(ISPICKVAL({!varAccountRecord.BillingStateCode}, &apos;&apos;))
+    ),
+    HTMLENCODE(&quot;Address: &quot;) &amp; {!varAccountRecord.BillingStreet} &amp; &quot;, &quot; &amp; 
+    {!varAccountRecord.BillingCity} &amp; &quot;, &quot; &amp; 
+    TEXT({!varAccountRecord.BillingStateCode}) &amp; &quot; &quot; &amp; 
+    {!varAccountRecord.BillingPostalCode} &amp; BR(),
+    &quot;&quot;
+)</expression>
+    </formulas>
+    <formulas>
         <name>formUserIsAcctMgr</name>
         <dataType>Boolean</dataType>
         <expression>{!$User.VRNA__Account_Manager__c}</expression>
@@ -599,6 +675,11 @@
         <dataType>String</dataType>
         <expression>{!$User.Id}</expression>
     </formulas>
+    <formulas>
+        <name>varBranding</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create CL Account and Policy&quot;, &quot;Create CL Policy&quot;)</expression>
+    </formulas>
     <interviewLabel>Veruna Commercial Track {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quick Create Flow</label>
     <processMetadataValues>
@@ -610,20 +691,21 @@
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>FREE_FORM_CANVAS</stringValue>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
     <recordCreates>
         <name>QF_Create_Account</name>
         <label>Create Account</label>
-        <locationX>733</locationX>
-        <locationY>506</locationY>
+        <locationX>1227</locationX>
+        <locationY>458</locationY>
         <assignRecordIdToReference>varAccountID</assignRecordIdToReference>
         <connector>
             <targetReference>Look_Up_Contact_Record_Type</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -727,12 +809,13 @@
     <recordCreates>
         <name>QF_Create_Contact</name>
         <label>Create Contact</label>
-        <locationX>733</locationX>
-        <locationY>722</locationY>
+        <locationX>1227</locationX>
+        <locationY>674</locationY>
         <connector>
-            <targetReference>QF_Producer_Check</targetReference>
+            <targetReference>Look_Up_Prospective_CL_Record_Type</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -782,12 +865,13 @@
     <recordCreates>
         <name>QF_CreateLOB_House</name>
         <label>CreateLOB HOUSE</label>
-        <locationX>403</locationX>
-        <locationY>1862</locationY>
+        <locationX>303</locationX>
+        <locationY>2510</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -855,12 +939,13 @@
     <recordCreates>
         <name>QF_CreateLOB_Producer</name>
         <label>CreateLOB PRODUCER</label>
-        <locationX>667</locationX>
-        <locationY>1862</locationY>
+        <locationX>831</locationX>
+        <locationY>2510</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -928,13 +1013,14 @@
     <recordCreates>
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
-        <locationX>1253</locationX>
-        <locationY>1030</locationY>
+        <locationX>2250</locationX>
+        <locationY>1238</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -1002,13 +1088,14 @@
     <recordCreates>
         <name>QF_Policy_Create_and_AM</name>
         <label>Policy Create HOUSE and AM</label>
-        <locationX>865</locationX>
-        <locationY>1046</locationY>
+        <locationX>1722</locationX>
+        <locationY>1238</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -1082,13 +1169,14 @@
     <recordCreates>
         <name>QF_Policy_Create_Producer_and_AM</name>
         <label>Policy Create PRODUCER and AM</label>
-        <locationX>337</locationX>
-        <locationY>1046</locationY>
+        <locationX>468</locationX>
+        <locationY>1730</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -1162,13 +1250,14 @@
     <recordCreates>
         <name>QF_Policy_Create_with_input_AM</name>
         <label>Policy Create HOUSE with input AM</label>
-        <locationX>1110</locationX>
-        <locationY>1196</locationY>
+        <locationX>1194</locationX>
+        <locationY>1238</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
@@ -1243,13 +1332,14 @@
         <description>Get the employee record for logged in user.</description>
         <name>Get_Employee_Record</name>
         <label>Get Employee Record</label>
-        <locationX>60</locationX>
-        <locationY>697</locationY>
+        <locationX>182</locationX>
+        <locationY>1238</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Employee_record_found</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1276,13 +1366,14 @@
     <recordLookups>
         <name>Look_Up_Account_Record_Type</name>
         <label>Look Up Account Record Type</label>
-        <locationX>733</locationX>
-        <locationY>182</locationY>
+        <locationX>1227</locationX>
+        <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Look_Up_Prospective_CL_Record_Type</targetReference>
+            <targetReference>QF_Create_Account</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1317,13 +1408,14 @@
         <description>Looks up the Business Contact Record Type</description>
         <name>Look_Up_Contact_Record_Type</name>
         <label>Look Up Contact Record Type</label>
-        <locationX>733</locationX>
-        <locationY>614</locationY>
+        <locationX>1227</locationX>
+        <locationY>566</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Create_Contact</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1357,13 +1449,14 @@
     <recordLookups>
         <name>Look_Up_Prospective_CL_Record_Type</name>
         <label>Look Up Prospective CL Record Type</label>
-        <locationX>733</locationX>
-        <locationY>300</locationY>
+        <locationX>1095</locationX>
+        <locationY>914</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>QF_Info_Screen</targetReference>
+            <targetReference>QF_Producer_Check</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1397,13 +1490,14 @@
     <recordLookups>
         <name>QF_Check_For_Package</name>
         <label>Check For Package</label>
-        <locationX>733</locationX>
-        <locationY>1322</locationY>
+        <locationX>1095</locationX>
+        <locationY>1970</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Need_LOB</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1430,13 +1524,14 @@
     <recordLookups>
         <name>QF_Look_Up_CL_LOB_Record_Type</name>
         <label>Look Up CL LOB Record Type</label>
-        <locationX>535</locationX>
-        <locationY>1538</locationY>
+        <locationX>567</locationX>
+        <locationY>2186</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_LOB</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1470,8 +1565,8 @@
     <recordUpdates>
         <name>Add_Producer_to_Account</name>
         <label>Add Producer to Account</label>
-        <locationX>601</locationX>
-        <locationY>2504</locationY>
+        <locationX>831</locationX>
+        <locationY>3200</locationY>
         <connector>
             <targetReference>QF_Final_Screen</targetReference>
         </connector>
@@ -1497,12 +1592,13 @@
     <recordUpdates>
         <name>QF_Update_Premium</name>
         <label>Update Premium and Carrier</label>
-        <locationX>931</locationX>
-        <locationY>1538</locationY>
+        <locationX>1623</locationX>
+        <locationY>2186</locationY>
         <connector>
             <targetReference>QF_Producer_Check_Account</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -1530,8 +1626,8 @@
     <screens>
         <name>Add_LOB</name>
         <label>Add LOB</label>
-        <locationX>535</locationX>
-        <locationY>1646</locationY>
+        <locationX>567</locationX>
+        <locationY>2294</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1611,8 +1707,8 @@
         <description>Display error occurred for commercial flow</description>
         <name>Error</name>
         <label>Error Screen</label>
-        <locationX>2024</locationX>
-        <locationY>1625</locationY>
+        <locationX>1095</locationX>
+        <locationY>3308</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1627,8 +1723,8 @@
     <screens>
         <name>QF_Final_Screen</name>
         <label>Final Screen</label>
-        <locationX>733</locationX>
-        <locationY>2696</locationY>
+        <locationX>1095</locationX>
+        <locationY>3632</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1643,17 +1739,17 @@
     <screens>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
-        <locationX>733</locationX>
-        <locationY>397</locationY>
+        <locationX>1095</locationX>
+        <locationY>134</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
         <connector>
-            <targetReference>QF_Create_Account</targetReference>
+            <targetReference>Is_Account_Selected</targetReference>
         </connector>
         <fields>
             <name>Branding</name>
-            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:18px&quot; COLOR=&quot;#990099&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Create CL Account and Policy&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;color: rgb(153, 0, 153); font-size: 18px;&quot;&gt;{!varBranding}&lt;/strong&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
@@ -1662,12 +1758,37 @@
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
+            <name>Account_Information</name>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;{!Account_Detail}&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
             <name>QF_Company_Name</name>
             <dataType>String</dataType>
             <fieldText>Company Name</fieldText>
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Referral_Source</name>
@@ -1677,12 +1798,55 @@
             <fieldType>DropdownBox</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <fieldType>ObjectProvided</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+            <objectFieldReference>accountRecord.Partner__c</objectFieldReference>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+                <conditions>
+                    <leftValueReference>QF_Referral_Source</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Referral Partner</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <fieldType>ObjectProvided</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <objectFieldReference>accountRecord.ShippingAddress</objectFieldReference>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Current_Carrier</name>
@@ -1691,6 +1855,16 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_FEIN_SS</name>
@@ -1703,6 +1877,16 @@
                 <errorMessage>This must be 15 characters or less. Please enter again.</errorMessage>
                 <formulaExpression>Len({!QF_FEIN_SS}) &lt;=15</formulaExpression>
             </validationRule>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>Date_Business_Started</name>
@@ -1711,11 +1895,31 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>ContactSection</name>
             <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Contact Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_First_Name</name>
@@ -1724,6 +1928,16 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Last_Name</name>
@@ -1732,6 +1946,16 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Business_Phone</name>
@@ -1747,6 +1971,16 @@ LEN(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Business_Phone}, &quot;(&qu
 REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Business_Phone}, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;), &quot;^[0-9]+$&quot;)
 )</formulaExpression>
             </validationRule>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Mobile_Phone</name>
@@ -1762,6 +1996,16 @@ LEN(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&quot
 REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&quot;, &quot;&quot;), &quot;)&quot;, &quot;&quot;), &quot;-&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;), &quot;^[0-9]+$&quot;)
 )</formulaExpression>
             </validationRule>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>QF_Email</name>
@@ -1770,6 +2014,16 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>ProspectivePolicyInfo</name>
@@ -1854,7 +2108,13 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
                     <stringValue>Account</stringValue>
                 </value>
             </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>varAccountRecord.VRNA__Account_Manager__c</elementReference>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
         </fields>
@@ -1862,10 +2122,10 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <showHeader>true</showHeader>
     </screens>
     <start>
-        <locationX>607</locationX>
-        <locationY>48</locationY>
+        <locationX>969</locationX>
+        <locationY>0</locationY>
         <connector>
-            <targetReference>Look_Up_Account_Record_Type</targetReference>
+            <targetReference>QF_Info_Screen</targetReference>
         </connector>
     </start>
     <status>Active</status>
@@ -1903,6 +2163,14 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <value>
             <stringValue></stringValue>
         </value>
+    </variables>
+    <variables>
+        <name>varAccountRecord</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
     </variables>
     <variables>
         <name>varAcctMgrID</name>

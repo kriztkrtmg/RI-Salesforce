@@ -22,8 +22,7 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 				[
 					SELECT Id, OwnerId
 					FROM VRNA__Policy__c
-					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
-					AND VRNA__Branch__c = :agencyName
+					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND VRNA__Branch__c = :agencyName
 				]
 			);
 		} else {
@@ -31,7 +30,7 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 				[
 					SELECT Id, OwnerId
 					FROM VRNA__Policy__c
-					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency
+					WHERE OwnerId IN :sharingMaps.agencyMembersOfAgency AND VRNA__Branch__c = 'Platform'
 				]
 			);
 		}
@@ -48,7 +47,7 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 			List<VRNA__Policy__Share> policyShares = generatePolicySharesForRetail(scope);
 			insertPolicyShares(policyShares);
 		} else {
-			System.debug('Invalid Agency Type');
+			Logger.error('Invalid Agency Type - Id : ' + agencyId);
 		}
 	}
 
@@ -61,7 +60,7 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 			Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
 			if (!agencyManagers.isEmpty()) {
 				for (Id agencyManager : agencyManagers) {
-					if (policyOwnerId != agencyManager) {
+					if (policyOwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(policyOwnerId)) {
 						policyShares.add(getPolicyShare(policy, agencyManager));
 						sharingCreatedForIds.add(agencyManager);
 					}
@@ -69,7 +68,11 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 			}
 
 			Id producerId = sharingMaps.subProducerProducerIdMap.get(policyOwnerId);
-			if (producerId != null && !sharingCreatedForIds.contains(producerId)) {
+			if (
+				producerId != null &&
+				!sharingCreatedForIds.contains(producerId) &&
+				sharingMaps.isAgencyMemberActiveUser.get(producerId)
+			) {
 				policyShares.add(getPolicyShare(policy, producerId));
 			}
 		}
@@ -87,7 +90,8 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 			for (Id siblingUserId : siblingUserIds) {
 				if (
 					sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
-					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
+					RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
+					sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
 				) {
 					policyShares.add(getPolicyShare(policy, siblingUserId));
 				}
@@ -108,8 +112,16 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
 	private void insertPolicyShares(List<VRNA__Policy__Share> policyShares) {
 		if (!policyShares.isEmpty()) {
 			List<Database.SaveResult> results = Database.insert(policyShares, false);
-			Logger.info(JSON.serialize(results));
+			logSaveResults(results);
 			Logger.saveLog();
+		}
+	}
+
+	private void logSaveResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('Failed to save record. Errors: ' + result.getErrors());
+			}
 		}
 	}
 
