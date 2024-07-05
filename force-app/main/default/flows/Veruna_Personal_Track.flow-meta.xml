@@ -624,6 +624,12 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Partner__c</field>
+            <value>
+                <elementReference>accountRecord.Partner__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Phone</field>
             <value>
                 <elementReference>QF_Home_Phone</elementReference>
