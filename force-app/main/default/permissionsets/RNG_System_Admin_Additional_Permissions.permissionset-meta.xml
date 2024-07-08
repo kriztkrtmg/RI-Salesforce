@@ -3045,6 +3045,11 @@
         <field>VRNA__Policy__c.Beneficiary_forms_submitted__c</field>
         <readable>true</readable>
     </fieldPermissions>
+<fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Billed_Via_Broker__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Bookroll_Policy__c</field>
