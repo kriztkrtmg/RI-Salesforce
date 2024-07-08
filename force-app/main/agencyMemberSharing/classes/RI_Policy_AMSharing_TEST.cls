@@ -41,6 +41,31 @@ private class RI_Policy_AMSharing_TEST {
 		VRNA__Policy__c policyA;
 		VRNA__Policy__c policyB;
 		VRNA__Policy__c policyC;
+        
+        System.runAs(adminUser) {
+			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
+			billingFormat.Name = 'Format Name';
+			billingFormat.AcctSeed__Type__c = 'Billing';
+			billingFormat.AcctSeed__Default_Email_Template__c = 'Billing_Email_Template';
+			billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingProductPDF';
+			insert billingFormat;
+
+			AcctSeed__GL_Account__c bank = new AcctSeed__GL_Account__c();
+			bank.AcctSeed__Type__c = 'Balance Sheet';
+			bank.AcctSeed__Sub_Type_1__c = 'Assets';
+			bank.AcctSeed__Bank__c = true;
+			bank.AcctSeed__Active__c = true;
+			insert bank;
+
+			AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+			ledger.Name = 'Renegade Insurance LLC';
+			ledger.AcctSeed__Type__c = 'Transactional';
+			ledger.AcctSeed__Default_Bank_Account__c = bank.Id;
+			ledger.AcctSeed__Default_Billing_Format__c = billingFormat.Id;
+			ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat.Id;
+			ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat.Id;
+			insert ledger;
+		}
 
 		System.runAs(userA) {
 			accountA = RI_TestUtility.createAccount('TestA Account');
@@ -204,6 +229,31 @@ private class RI_Policy_AMSharing_TEST {
 		VRNA__Policy__c policyD;
 		VRNA__Policy__c policyE;
 		VRNA__Policy__c policyF;
+        
+        System.runAs(adminUser) {
+			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
+			billingFormat.Name = 'Format Name';
+			billingFormat.AcctSeed__Type__c = 'Billing';
+			billingFormat.AcctSeed__Default_Email_Template__c = 'Billing_Email_Template';
+			billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingProductPDF';
+			insert billingFormat;
+
+			AcctSeed__GL_Account__c bank = new AcctSeed__GL_Account__c();
+			bank.AcctSeed__Type__c = 'Balance Sheet';
+			bank.AcctSeed__Sub_Type_1__c = 'Assets';
+			bank.AcctSeed__Bank__c = true;
+			bank.AcctSeed__Active__c = true;
+			insert bank;
+
+			AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+			ledger.Name = 'Renegade Insurance LLC';
+			ledger.AcctSeed__Type__c = 'Transactional';
+			ledger.AcctSeed__Default_Bank_Account__c = bank.Id;
+			ledger.AcctSeed__Default_Billing_Format__c = billingFormat.Id;
+			ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat.Id;
+			ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat.Id;
+			insert ledger;
+		}
 
 		System.runAs(userD) {
 			accountD = RI_TestUtility.createAccount('TestD Account');
