@@ -249,6 +249,12 @@
         <locationY>350</locationY>
         <flowName>Veruna_Commercial_Track</flowName>
         <inputAssignments>
+            <name>trigger_source</name>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <name>varAccountRecord</name>
             <value>
                 <elementReference>Get_Account</elementReference>
@@ -262,6 +268,12 @@
         <locationX>512</locationX>
         <locationY>842</locationY>
         <flowName>Veruna_Personal_Track</flowName>
+        <inputAssignments>
+            <name>trigger_source</name>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <name>varAccountRecord</name>
             <value>
