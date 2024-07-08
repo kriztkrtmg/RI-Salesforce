@@ -9,7 +9,7 @@
                 {
                     name: "trigger_source",
                     type: "String",
-                    value: "global"
+                    value: "QuickCreate_global"
                 }
             ];
             flow.startFlow("Veruna_Personal_Track", inputVariables);

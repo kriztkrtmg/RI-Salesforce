@@ -9,7 +9,7 @@
                 {
                     name: "trigger_source",
                     type: "String",
-                    value: "utility"
+                    value: "QuickCreate_utility"
                 }
             ];
             flow.startFlow("QuickCreate_Home_Flow", inputVariables);
