@@ -20,7 +20,7 @@
     <decisions>
         <name>Account_Type</name>
         <label>Account Type?</label>
-        <locationX>94</locationX>
+        <locationX>50</locationX>
         <locationY>458</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -49,6 +49,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Launch_Veruna_Commercial_Track</targetReference>
             </connector>
             <label>Business</label>
@@ -58,7 +59,7 @@
         <description>This determines what LOB was selected, so we show the right fasttrack</description>
         <name>Which_LOB_Was_Selected</name>
         <label>Which LOB Was Selected?</label>
-        <locationX>556</locationX>
+        <locationX>512</locationX>
         <locationY>242</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -116,7 +117,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Launch_Veruna_Commercial_Track</targetReference>
             </connector>
             <label>Commercial</label>
@@ -148,7 +148,7 @@
     <recordLookups>
         <name>Get_Account</name>
         <label>Get Account</label>
-        <locationX>94</locationX>
+        <locationX>50</locationX>
         <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -169,7 +169,7 @@
     <screens>
         <name>Choose_Policy_Type</name>
         <label>Choose Policy Type</label>
-        <locationX>556</locationX>
+        <locationX>512</locationX>
         <locationY>134</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
@@ -235,7 +235,7 @@
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>430</locationX>
+        <locationX>386</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Choose_Policy_Type</targetReference>
@@ -245,8 +245,8 @@
     <subflows>
         <name>Launch_Veruna_Commercial_Track</name>
         <label>LaunchCommercial Track</label>
-        <locationX>50</locationX>
-        <locationY>566</locationY>
+        <locationX>710</locationX>
+        <locationY>350</locationY>
         <flowName>Veruna_Commercial_Track</flowName>
         <inputAssignments>
             <name>varAccountRecord</name>
@@ -259,8 +259,8 @@
     <subflows>
         <name>Launch_Veruna_Personal_Track</name>
         <label>Launch Personal Track</label>
-        <locationX>556</locationX>
-        <locationY>950</locationY>
+        <locationX>512</locationX>
+        <locationY>842</locationY>
         <flowName>Veruna_Personal_Track</flowName>
         <inputAssignments>
             <name>varAccountRecord</name>
@@ -270,4 +270,12 @@
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
+    <variables>
+        <description>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
+        <name>trigger_source</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
