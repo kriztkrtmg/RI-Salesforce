@@ -2,12 +2,15 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Email_for_Business_Contact</fullName>
     <active>true</active>
-    <description>This validation rule will require an Email for a business Contact record.</description>
+    <description>This validation rule will require an Email for a Contact record.</description>
     <errorConditionFormula>AND(
         $Permission.Bypass_Object_Validation_Rules = FALSE,
-        RecordType.Name = &quot;Business&quot;,
+        OR(
+            RecordType.Name = &quot;Business&quot;,
+            RecordType.Name = &quot;Individual&quot;
+        ),
         ISBLANK(Email)
 )</errorConditionFormula>
     <errorDisplayField>Email</errorDisplayField>
-    <errorMessage>You must include an Email to save this Business Contact record.</errorMessage>
+    <errorMessage>You must include an Email to save this Contact record.</errorMessage>
 </ValidationRule>
