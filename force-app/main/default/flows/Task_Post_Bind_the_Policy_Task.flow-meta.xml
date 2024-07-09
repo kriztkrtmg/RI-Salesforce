@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>61.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <decisions>
-        <name>Check_for_Policy_Status</name>
-        <label>Check for Policy Status</label>
+        <name>Does_Policy_exist</name>
+        <label>Does Policy exist?</label>
         <locationX>182</locationX>
         <locationY>431</locationY>
-        <defaultConnectorLabel>Other than Pending</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Policy_s_Status_is_Pending</name>
+            <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Related_Policy_Records.VRNA__Status__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>Get_Related_Policy_Records</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <stringValue>Pending</stringValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Update_the_Related_Policy_Records</targetReference>
             </connector>
-            <label>Policy&apos;s Status is Pending</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -52,7 +52,7 @@
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Check_for_Policy_Status</targetReference>
+            <targetReference>Does_Policy_exist</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -60,6 +60,13 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pending</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -78,9 +85,15 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.WhatId</elementReference>
+                <elementReference>Get_Related_Policy_Records.Id</elementReference>
             </value>
         </filters>
+        <inputAssignments>
+            <field>Date_Bound__c</field>
+            <value>
+                <elementReference>$Record.Date_Bound__c</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
