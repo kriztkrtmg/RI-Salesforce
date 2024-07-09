@@ -681,7 +681,7 @@ IF(
         <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create CL Account and Policy&quot;, &quot;Create CL Policy&quot;)</expression>
     </formulas>
     <interviewLabel>Veruna Commercial Track {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Quick Create Flow</label>
+    <label>Quick Create Flow - Commercial</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -735,13 +735,19 @@ IF(
         <inputAssignments>
             <field>Creation_Source__c</field>
             <value>
-                <stringValue>QuickCreate</stringValue>
+                <elementReference>trigger_source</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Name</field>
             <value>
                 <elementReference>QF_Company_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Partner__c</field>
+            <value>
+                <elementReference>accountRecord.Partner__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -827,7 +833,7 @@ IF(
         <inputAssignments>
             <field>Email</field>
             <value>
-                <elementReference>QF_Email</elementReference>
+                <elementReference>QF_Email.value</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -874,6 +880,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -948,6 +960,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1024,6 +1042,12 @@ IF(
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>varProsPLRecordTypeID</elementReference>
@@ -1098,6 +1122,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1180,6 +1210,12 @@ IF(
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>varProsPLRecordTypeID</elementReference>
@@ -1260,6 +1296,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -2009,11 +2051,17 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </fields>
         <fields>
             <name>QF_Email</name>
-            <dataType>String</dataType>
-            <fieldText>Email</fieldText>
-            <fieldType>InputField</fieldType>
+            <extensionName>flowruntime:email</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
@@ -2153,6 +2201,14 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <value>
             <elementReference>$Flow.FaultMessage</elementReference>
         </value>
+    </variables>
+    <variables>
+        <description>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
+        <name>trigger_source</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varAccountID</name>
