@@ -1,0 +1,80 @@
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
+public with sharing class RI_AMSharing_Helper {
+	public class MapsWrapperForAMSharing {
+		public Set<Id> agencyMembersOfAgency { get; set; }
+		public Map<Id, String> agencyMemberRoleMap { get; set; }
+		public Set<Id> agencyMembersWithManagersRoles { get; set; }
+		public Map<Id, Id> subProducerProducerIdMap { get; set; }
+
+		public MapsWrapperForAMSharing() {
+			agencyMembersOfAgency = new Set<Id>();
+			agencyMemberRoleMap = new Map<Id, String>();
+			agencyMembersWithManagersRoles = new Set<Id>();
+			subProducerProducerIdMap = new Map<Id, Id>();
+		}
+	}
+
+	public static Map<Id, Set<Id>> getAgencyMemberAgencyMap(Set<Id> ownerIds) {
+		Map<Id, Set<Id>> agencyMemberAgencyMap = new Map<Id, Set<Id>>();
+
+		for (AggregateResult result : [
+			SELECT User__c, Agency__c
+			FROM Agency_Member__c
+			WHERE User__c IN :ownerIds AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
+			GROUP BY User__c, Agency__c
+		]) {
+			Id userId = (Id) result.get('User__c');
+			Id agencyId = (Id) result.get('Agency__c');
+			if (!agencyMemberAgencyMap.containsKey(userId)) {
+				agencyMemberAgencyMap.put(userId, new Set<Id>());
+			}
+			agencyMemberAgencyMap.get(userId).add(agencyId);
+		}
+
+		return agencyMemberAgencyMap;
+	}
+
+	public static Set<Id> getAllAgencyIds(Map<Id, Set<Id>> agencyMemberAgencyMap) {
+		Set<Id> allAgencyIds = new Set<Id>();
+		for (Set<Id> agencyIds : agencyMemberAgencyMap.values()) {
+			allAgencyIds.addAll(agencyIds);
+		}
+		return allAgencyIds;
+	}
+
+	public static Map<Id, Agency__c> getAgencyInfoForAgencies(Set<Id> agencyIds) {
+		return new Map<Id, Agency__c>([SELECT Id, Name, Agency_Type__c FROM Agency__c WHERE Id IN :agencyIds]);
+	}
+
+	public static Map<Id, MapsWrapperForAMSharing> getAgencyWiseMapsWrapper(Set<Id> agencyIds) {
+		Map<Id, MapsWrapperForAMSharing> agencyWiseMapsWrapper = new Map<Id, MapsWrapperForAMSharing>();
+		Map<Id, List<Agency_Member__c>> agencyAgencyMembersMap = new Map<Id, List<Agency_Member__c>>();
+
+		for (Agency_Member__c member : [
+			SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, Agency__c
+			FROM Agency_Member__c
+			WHERE Agency__c IN :agencyIds
+		]) {
+			if (!agencyAgencyMembersMap.containsKey(member.Agency__c)) {
+				agencyAgencyMembersMap.put(member.Agency__c, new List<Agency_Member__c>());
+			}
+			agencyAgencyMembersMap.get(member.Agency__c).add(member);
+		}
+
+		for (Id agencyId : agencyAgencyMembersMap.keySet()) {
+			MapsWrapperForAMSharing wrapper = new MapsWrapperForAMSharing();
+			for (Agency_Member__c agencyMember : agencyAgencyMembersMap.get(agencyId)) {
+				wrapper.agencyMembersOfAgency.add(agencyMember.User__c);
+				wrapper.agencyMemberRoleMap.put(agencyMember.User__c, agencyMember.Agency_Member_Role__c);
+				if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
+					wrapper.subProducerProducerIdMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
+				}
+				if (RI_Agency_Member.MANAGER_ROLES.contains(agencyMember.Agency_Member_Role__c)) {
+					wrapper.agencyMembersWithManagersRoles.add(agencyMember.User__c);
+				}
+			}
+			agencyWiseMapsWrapper.put(agencyId, wrapper);
+		}
+		return agencyWiseMapsWrapper;
+	}
+}
