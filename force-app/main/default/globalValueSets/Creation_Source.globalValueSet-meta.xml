@@ -20,6 +20,21 @@
         <default>false</default>
         <label>Lead Conversion</label>
     </customValue>
+    <customValue>
+        <fullName>QuickCreate_utility</fullName>
+        <default>false</default>
+        <label>QuickCreate_utility</label>
+    </customValue>
+    <customValue>
+        <fullName>QuickCreate_global</fullName>
+        <default>false</default>
+        <label>QuickCreate_global</label>
+    </customValue>
+    <customValue>
+        <fullName>QuickCreate_home</fullName>
+        <default>false</default>
+        <label>QuickCreate_home</label>
+    </customValue>
     <description>How the record was created.</description>
     <masterLabel>Creation Source</masterLabel>
     <sorted>false</sorted>

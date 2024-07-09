@@ -162,6 +162,9 @@ private class RI_AccountHelper_TEST {
         account.Name = 'Company ' + String.valueOf(Math.random());
         account.Phone = '3243289472';
         account.OwnerId = user.Id;
+        account.VRNA__Email__c = 'test678@test.com';
+        account.VRNA__First_Name__c = 'Test';
+        account.VRNA__Last_Name__c = 'test';
         return account;
     }
 }

@@ -6,6 +6,7 @@
     <required>false</required>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>Payment_Method__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -24,6 +25,72 @@
                 <default>false</default>
                 <label>Agency Bill</label>
             </value>
+            <value>
+                <fullName>Manual</fullName>
+                <default>false</default>
+                <label>Manual</label>
+            </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Money Order</controllingFieldValue>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <controllingFieldValue>Cheque</controllingFieldValue>
+            <controllingFieldValue>Cash</controllingFieldValue>
+            <valueName>Autopay - Mortgage Billed</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Money Order</controllingFieldValue>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <controllingFieldValue>Cheque</controllingFieldValue>
+            <controllingFieldValue>Cash</controllingFieldValue>
+            <valueName>Agency Bill</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Money Order</controllingFieldValue>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <controllingFieldValue>Cheque</controllingFieldValue>
+            <controllingFieldValue>Cash</controllingFieldValue>
+            <valueName>Manual</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Premium Financed</controllingFieldValue>
+            <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>ACH / EFT</controllingFieldValue>
+            <controllingFieldValue>Credit Card</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
+            <controllingFieldValue>Manual-Pay</controllingFieldValue>
+            <controllingFieldValue>Paid in Full</controllingFieldValue>
+            <controllingFieldValue>Credit Card/Debit Card</controllingFieldValue>
+            <controllingFieldValue>Online Check</controllingFieldValue>
+            <controllingFieldValue>Agency Sweep</controllingFieldValue>
+            <valueName>Autopay</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>
