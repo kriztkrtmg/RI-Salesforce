@@ -4,7 +4,7 @@
         <name>Send_Email</name>
         <label>Send Renewal Notice</label>
         <locationX>50</locationX>
-        <locationY>876</locationY>
+        <locationY>684</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -31,10 +31,53 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
+        <name>Criteria_Fulfilled_to_send_Email</name>
+        <label>Criteria Fulfilled to send Email?</label>
+        <locationX>380</locationX>
+        <locationY>252</locationY>
+        <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
+        <rules>
+            <name>Fulfilled</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>PersonalAutoCriteria</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PersonalHomeCriteria</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>CommercialCriteria</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>TruckingCriteria</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Renewal_Email_template</targetReference>
+            </connector>
+            <label>Fulfilled</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Email_can_be_Sent</name>
         <label>Email can be Sent?</label>
         <locationX>182</locationX>
-        <locationY>768</locationY>
+        <locationY>576</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -57,73 +100,6 @@
                 <targetReference>Send_Email</targetReference>
             </connector>
             <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Find_Appropriate_Template</name>
-        <label>Find Appropriate Template</label>
-        <locationX>182</locationX>
-        <locationY>252</locationY>
-        <defaultConnectorLabel>None</defaultConnectorLabel>
-        <rules>
-            <name>PL_Auto_Renewal_Notice</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>PersonalAutoCriteria</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Renewal_Email_template</targetReference>
-            </connector>
-            <label>PL Auto Renewal Notice</label>
-        </rules>
-        <rules>
-            <name>PL_Home_Renewal_Notice</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>PersonalHomeCriteria</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Renewal_Email_template</targetReference>
-            </connector>
-            <label>PL Home Renewal Notice</label>
-        </rules>
-        <rules>
-            <name>Commercial_Renewal_Notice</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>CommercialCriteria</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Renewal_Email_template</targetReference>
-            </connector>
-            <label>Commercial Renewal Notice</label>
-        </rules>
-        <rules>
-            <name>Trucking_Renewal_Notice</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>TruckingCriteria</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Renewal_Email_template</targetReference>
-            </connector>
-            <label>Trucking Renewal Notice</label>
         </rules>
     </decisions>
     <description>Send automatic email for the policies which is going to be expired on the basis of expiration date and policy type</description>
@@ -193,7 +169,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Contact</name>
         <label>Get Contact</label>
         <locationX>182</locationX>
-        <locationY>660</locationY>
+        <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Email_can_be_Sent</targetReference>
@@ -214,7 +190,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Renewal_Email_template</name>
         <label>Get Renewal Email template</label>
         <locationX>182</locationX>
-        <locationY>552</locationY>
+        <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Contact</targetReference>
@@ -239,10 +215,10 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>56</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Find_Appropriate_Template</targetReference>
+            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
         </connector>
         <filterLogic>(((1 OR 2) AND 3) OR 4 OR 5 ) AND 6</filterLogic>
         <filters>
@@ -295,5 +271,5 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
