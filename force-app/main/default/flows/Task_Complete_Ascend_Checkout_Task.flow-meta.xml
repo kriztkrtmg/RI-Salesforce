@@ -156,7 +156,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Default</stringValue>
+                <stringValue>Payment_Collection_Pending</stringValue>
             </value>
         </filters>
         <filters>
