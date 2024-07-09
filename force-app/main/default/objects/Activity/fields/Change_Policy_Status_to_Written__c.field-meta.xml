@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Change_Policy_Status_to_Written__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>If this field is checked, the related Policy is changed to Written (Sold).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>If this field is checked, the related Policy is changed to Written (Sold).</inlineHelpText>
+    <label>Change Policy Status to Written?</label>
+    <type>Checkbox</type>
+</CustomField>
