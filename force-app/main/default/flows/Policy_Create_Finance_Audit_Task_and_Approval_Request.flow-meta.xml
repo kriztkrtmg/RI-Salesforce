@@ -92,8 +92,8 @@
         <dataType>String</dataType>
         <expression>&apos;Finance Audit Task - &apos; &amp; {!Get_Related_Policy_Record.Name}</expression>
     </formulas>
-    <interviewLabel>Policy - Create Finance Audit Task and Approval Request {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Policy - Create Finance Audit Task and Approval Request</label>
+    <interviewLabel>Task - Create Finance Audit Task and Approval Request {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Task - Create Finance Audit Task and Approval Request</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
