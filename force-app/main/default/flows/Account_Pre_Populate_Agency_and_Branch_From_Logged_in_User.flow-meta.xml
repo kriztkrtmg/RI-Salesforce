@@ -4,8 +4,8 @@
     <assignments>
         <name>Assign_Agency_From_User</name>
         <label>Assign Agency From User</label>
-        <locationX>50</locationX>
-        <locationY>611</locationY>
+        <locationX>314</locationX>
+        <locationY>719</locationY>
         <assignmentItems>
             <assignToReference>Agency</assignToReference>
             <operator>Assign</operator>
@@ -18,10 +18,26 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Assign_Agency_Of_Employee</name>
+        <label>Assign Agency Of Employee</label>
+        <locationX>50</locationX>
+        <locationY>827</locationY>
+        <assignmentItems>
+            <assignToReference>Agency</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Agency_Of_Employee_Account.VRNA__Agency__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agency</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Assign_Branch_from_User</name>
         <label>Assign Branch from User</label>
-        <locationX>50</locationX>
-        <locationY>1019</locationY>
+        <locationX>248</locationX>
+        <locationY>1319</locationY>
         <assignmentItems>
             <assignToReference>Branch</assignToReference>
             <operator>Assign</operator>
@@ -36,7 +52,7 @@
     <decisions>
         <name>Did_we_find_the_owner_of_the_account</name>
         <label>Did we find the owner of the account?</label>
-        <locationX>336</locationX>
+        <locationX>578</locationX>
         <locationY>395</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -59,7 +75,7 @@
         <description>Check if the Agency field is empty</description>
         <name>Is_Agency_Field_Empty</name>
         <label>Is Agency Field Empty</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>503</locationY>
         <defaultConnector>
             <targetReference>Is_Branch_Empty</targetReference>
@@ -76,7 +92,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_Agency_From_User</targetReference>
+                <targetReference>Is_This_Employee_Account</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -84,8 +100,8 @@
     <decisions>
         <name>Is_Branch_Empty</name>
         <label>Is Branch Empty</label>
-        <locationX>182</locationX>
-        <locationY>911</locationY>
+        <locationX>380</locationX>
+        <locationY>1211</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Branch_Is_Empty</name>
@@ -99,6 +115,31 @@
             </conditions>
             <connector>
                 <targetReference>Assign_Branch_from_User</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_This_Employee_Account</name>
+        <label>Is This Employee Account?</label>
+        <locationX>182</locationX>
+        <locationY>611</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Agency_From_User</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Employee_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Employee</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Agency_Of_Employee_Account</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -127,9 +168,30 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <name>Get_Agency_Of_Employee_Account</name>
+        <label>Get Agency Of Employee Account</label>
+        <locationX>50</locationX>
+        <locationY>719</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Agency_Of_Employee</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Email__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_owner_of_the_account</name>
         <label>Get owner of the account</label>
-        <locationX>336</locationX>
+        <locationX>578</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -151,8 +213,8 @@
         <description>Update the Agency from the Logged-in User</description>
         <name>Update_Agency</name>
         <label>Update Agency</label>
-        <locationX>50</locationX>
-        <locationY>719</locationY>
+        <locationX>182</locationX>
+        <locationY>1019</locationY>
         <connector>
             <targetReference>Is_Branch_Empty</targetReference>
         </connector>
@@ -168,8 +230,8 @@
         <description>Update the Branch from the Logged-in User</description>
         <name>Update_Branch</name>
         <label>Update Branch</label>
-        <locationX>50</locationX>
-        <locationY>1127</locationY>
+        <locationX>248</locationX>
+        <locationY>1427</locationY>
         <inputAssignments>
             <field>Branch__c</field>
             <value>
@@ -179,7 +241,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>452</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_owner_of_the_account</targetReference>
