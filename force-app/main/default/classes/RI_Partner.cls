@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
 public with sharing class RI_Partner {
 	interface HandleTrigger {
 		void handle(Partner__c[] history, Partner__c[] current);
@@ -8,7 +8,7 @@ public with sharing class RI_Partner {
 		DoNothing.class, // Before Insert
 		AfterInsert.class, // After Insert
 		DoNothing.class, // Before Update
-		DoNothing.class, // After Update
+		AfterUpdate.class, // After Update
 		DoNothing.class, // Before Delete
 		DoNothing.class, // After Delete
 		DoNothing.class, // Before Undelete
@@ -24,7 +24,6 @@ public with sharing class RI_Partner {
 			.handle(history, current);
 	}
 
-	@SuppressWarnings('PMD.EmptyStatementBlock')
 	public with sharing class DoNothing implements HandleTrigger {
 		public void handle(Partner__c[] history, Partner__c[] current) {
 			// Placeholder class that does nothing
@@ -35,272 +34,124 @@ public with sharing class RI_Partner {
 		public void handle(Partner__c[] history, Partner__c[] current) {
 			sharePartnersWithAgencyMembers(current);
 		}
+	}
 
-		/**
-		 * Method to share Partners records with Agency Members
-		 * when the Partners record is inserted
-		 */
-		private void sharePartnersWithAgencyMembers(Partner__c[] current) {
-			// Listing out all the partner's owner Ids
-			Set<Id> partnerOwnerIdsSet = new Set<Id>();
+	public with sharing class AfterUpdate implements HandleTrigger {
+		public void handle(Partner__c[] history, Partner__c[] current) {
+			List<Partner__c> ownerUpdatedPartners = new List<Partner__c>();
+			Map<Id, Partner__c> historyMap = new Map<Id, Partner__c>(history);
 			for (Partner__c partner : current) {
-				partnerOwnerIdsSet.add(partner.OwnerId);
+				if (partner.OwnerId != historyMap.get(partner.Id).OwnerId) {
+					ownerUpdatedPartners.add(partner);
+				}
 			}
-
-			List<Agency_Member__c> agencyMemberList = new List<Agency_Member__c>();
-
-			if (Schema.sObjectType.Agency_Member__c.isQueryable()) {
-				agencyMemberList = [
-					SELECT
-						Id,
-						User__c,
-						Agency__c,
-						Agency__r.Agency_Status__c,
-						Agency__r.Agency_Type__c,
-						Primary_Producer__c,
-						Agency_Member_Role__c
-					FROM Agency_Member__c
-					WHERE User__c IN :partnerOwnerIdsSet
-				];
+			if (ownerUpdatedPartners.size() > 0){
+				sharePartnersWithAgencyMembers(ownerUpdatedPartners);
 			}
+		}
+	}
 
-			Map<Id, Set<Id>> retailAgencyMemberAgencyMap = new Map<Id, Set<Id>>();
-			Map<Id, Id> hiveAgencyMemberAgencyMap = new Map<Id, Id>();
-			Map<Id, Id> subProducerToProducerUserMap = new Map<Id, Id>();
-			Map<Id, Id> platformAgencyMemberAgencyMap = new Map<Id, Id>();
+	/**
+	 * Method to share Partner records with Agency Members
+	 */
+	private static void sharePartnersWithAgencyMembers(Partner__c[] partnerList) {
+		// Listing out all the partner's owner Ids
+		Set<Id> partnerOwnerIdsSet = new Set<Id>();
+		for (Partner__c partner : partnerList) {
+			partnerOwnerIdsSet.add(partner.OwnerId);
+		}
 
-			List<Partner__Share> partnerShareList = new List<Partner__Share>();
+		Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Helper.getAgencyMemberAgencyMap(partnerOwnerIdsSet);
+		Set<Id> allAgencyIds = RI_AMSharing_Helper.getAllAgencyIds(agencyMemberAgencyMap);
+		Map<Id, Agency__c> agencyInfoForAgencies = RI_AMSharing_Helper.getAgencyInfoForAgencies(allAgencyIds);
+		Map<Id, RI_AMSharing_Helper.MapsWrapperForAMSharing> agencyWiseMapsWrapper = RI_AMSharing_Helper.getAgencyWiseMapsWrapper(
+			allAgencyIds
+		);
 
-			if (agencyMemberList.size() > 0) {
-				for (Agency_Member__c agencyMember : agencyMemberList) {
+		List<Partner__Share> partnerShareList = new List<Partner__Share>();
+
+		for (Partner__c partner : partnerList) {
+			if (agencyMemberAgencyMap.containsKey(partner.OwnerId)) {
+				Set<Id> partnerOwnerAgencyIds = agencyMemberAgencyMap.get(partner.OwnerId);
+				for (Id agencyId : partnerOwnerAgencyIds) {
 					if (
-						agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-						agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
+						agencyInfoForAgencies.get(agencyId).Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
 					) {
-						//Assuming that a same user can belong to two different Agencies
-						if (retailAgencyMemberAgencyMap.containsKey(agencyMember.User__c)) {
-							retailAgencyMemberAgencyMap.get(agencyMember.User__c).add(agencyMember.Agency__c);
-						} else {
-							retailAgencyMemberAgencyMap.put(
-								agencyMember.User__c,
-								new Set<Id>{ agencyMember.Agency__c }
-							);
-						}
+						partnerShareList.addAll(
+							generatePartnerSharesForRetail(partner, agencyWiseMapsWrapper.get(agencyId))
+						);
 					} else if (
-						agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-						agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
+						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
+						RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
+						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
+						RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
 					) {
-						if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
-							//Assuming a sub producer cannot have multiple primary producers
-							subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-						}
-						platformAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
-					} else if (
-						agencyMember.Agency__r.Agency_Status__c == RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE &&
-						agencyMember.Agency__r.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE
-					) {
-						if (agencyMember.Agency_Member_Role__c == RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER) {
-							subProducerToProducerUserMap.put(agencyMember.User__c, agencyMember.Primary_Producer__c);
-						}
-						//create map of agencyMember and agency
-						hiveAgencyMemberAgencyMap.put(agencyMember.User__c, agencyMember.Agency__c);
-					}
-				}
-
-				if (retailAgencyMemberAgencyMap.size() > 0) {
-					partnerShareList.addAll(getRetailPartnerShareList(current, retailAgencyMemberAgencyMap));
-				}
-
-				if (hiveAgencyMemberAgencyMap.size() > 0) {
-					partnerShareList.addAll(getHivePartnerShareList(current, hiveAgencyMemberAgencyMap));
-				}
-
-				if (subProducerToProducerUserMap.size() > 0) {
-					partnerShareList.addAll(getProducerSubProducerShareList(current, subProducerToProducerUserMap));
-				}
-
-				if (platformAgencyMemberAgencyMap.size() > 0) {
-					partnerShareList.addAll(getPlatformPartnerShareList(current, platformAgencyMemberAgencyMap));
-				}
-
-				if (partnerShareList.size() > 0) {
-					new RI_WO_Partner().insertPartnerShareObjects(partnerShareList);
-				}
-			}
-		}
-
-		/**
-		 * Method to return Partner Share Object
-		 * for Retail Agency
-		 */
-		private List<Partner__Share> getRetailPartnerShareList(
-			List<Partner__c> partnerList,
-			Map<Id, Set<Id>> retailAgencyMemberAgencyMap
-		) {
-			List<Partner__Share> partnerShareList = new List<Partner__Share>();
-			Set<Id> allAgenciesSet = new Set<Id>();
-
-			for (Set<Id> agency : retailAgencyMemberAgencyMap.values()) {
-				allAgenciesSet.addAll(agency);
-			}
-
-			Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-				[
-					SELECT Id, (SELECT Id, User__c, Agency_Member_Role__c FROM Agency_Members__r)
-					FROM Agency__c
-					WHERE Id IN :allAgenciesSet
-				]
-			);
-
-			for (Partner__c partner : partnerList) {
-				Id partnerId = partner.Id;
-				Set<Id> agencyIds = retailAgencyMemberAgencyMap.get(partner.OwnerId);
-
-				for (Id agencyId : agencyIds) {
-					if (agencyMap.containsKey(agencyId)) {
-						List<Agency_Member__c> siblingAgencyMembers = agencyMap.get(agencyId).Agency_Members__r;
-						for (Agency_Member__c agencyMember : siblingAgencyMembers) {
-							if (partner.OwnerId != agencyMember.User__c) {
-								if (
-									agencyMember.Agency_Member_Role__c !=
-									RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
-								) {
-									partnerShareList.add(
-										new Partner__Share(
-											ParentId = partner.Id,
-											AccessLevel = 'Edit',
-											RowCause = 'Manual',
-											UserOrGroupId = agencyMember.User__c
-										)
-									);
-								}
-							}
-						}
+						partnerShareList.addAll(
+							generatePartnerSharesForPlatformOrHive(partner, agencyWiseMapsWrapper.get(agencyId))
+						);
+					} else {
+						System.debug('Invalid Agency Type');
 					}
 				}
 			}
-			return partnerShareList;
 		}
 
-		/**
-		 * Method to return partner Share Object
-		 * based on Producer SubProducer hierarchy
-		 */
-		private List<Partner__Share> getProducerSubProducerShareList(
-			List<Partner__c> partnerList,
-			Map<Id, Id> subProducerToProducerUserMap
-		) {
-			List<Partner__Share> partnerShareList = new List<Partner__Share>();
+		if (partnerShareList.size() > 0) {
+			new RI_WO_Partner().insertPartnerShareObjects(partnerShareList);
+		}
+	}
 
-			for (Partner__c partner : partnerList) {
-				if (subProducerToProducerUserMap.containsKey(partner.OwnerId)) {
-					partnerShareList.add(
-						new Partner__Share(
-							ParentId = partner.Id,
-							AccessLevel = 'Edit',
-							RowCause = 'Manual',
-							UserOrGroupId = subProducerToProducerUserMap.get(partner.OwnerId)
-						)
-					);
+	private static List<Partner__Share> generatePartnerSharesForPlatformOrHive(
+		Partner__c partner,
+		RI_AMSharing_Helper.MapsWrapperForAMSharing sharingMaps
+	) {
+		List<Partner__Share> partnerShares = new List<Partner__Share>();
+		List<Id> sharingCreatedForIds = new List<Id>();
+
+		Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
+		if (!agencyManagers.isEmpty()) {
+			for (Id agencyManager : agencyManagers) {
+				if (partner.OwnerId != agencyManager) {
+					partnerShares.add(getPartnerShare(partner, agencyManager));
+					sharingCreatedForIds.add(agencyManager);
 				}
 			}
-
-			return partnerShareList;
 		}
 
-		/**
-		 * Method to return partner Share Object
-		 * for Hive Agency
-		 */
-		private List<Partner__Share> getHivePartnerShareList(
-			List<Partner__c> partnerList,
-			Map<Id, Id> hiveAgencyMemberAgencyMap
-		) {
-			List<Partner__Share> partnerShareList = new List<Partner__Share>();
+		Id producerId = sharingMaps.subProducerProducerIdMap.get(partner.OwnerId);
+		if (producerId != null && !sharingCreatedForIds.contains(producerId)) {
+			partnerShares.add(getPartnerShare(partner, producerId));
+		}
 
-			Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-				[
-					SELECT
-						Id,
-						(
-							SELECT Id, User__c
-							FROM Agency_Members__r
-							WHERE Agency_Member_Role__c IN :RI_Agency_Member.MANAGER_ROLES
-						)
-					FROM Agency__c
-					WHERE Id IN :hiveAgencyMemberAgencyMap.values()
-				]
-			);
+		return partnerShares;
+	}
 
-			for (Partner__c partner : partnerList) {
-				Id partnerId = partner.Id;
-				Id agencyId = hiveAgencyMemberAgencyMap.get(partner.OwnerId);
+	private static List<Partner__Share> generatePartnerSharesForRetail(
+		Partner__c partner,
+		RI_AMSharing_Helper.MapsWrapperForAMSharing sharingMaps
+	) {
+		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
-				if (agencyMap.containsKey(agencyId)) {
-					List<Agency_Member__c> hiverManagers = agencyMap.get(agencyId).Agency_Members__r;
-					for (Agency_Member__c agencyMember : hiverManagers) {
-						if (partner.OwnerId != agencyMember.User__c) {
-							partnerShareList.add(
-								new Partner__Share(
-									ParentId = partner.Id,
-									AccessLevel = 'Edit',
-									RowCause = 'Manual',
-									UserOrGroupId = agencyMember.User__c
-								)
-							);
-						}
-					}
-				}
+		Set<Id> siblingUserIds = sharingMaps.agencyMembersOfAgency.clone();
+		siblingUserIds.remove(partner.OwnerId);
+
+		for (Id siblingUserId : siblingUserIds) {
+			if (
+				sharingMaps.agencyMemberRoleMap.get(siblingUserId) != RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER
+			) {
+				partnerShares.add(getPartnerShare(partner, siblingUserId));
 			}
-			return partnerShareList;
 		}
+		return partnerShares;
+	}
 
-		/**
-		 * Method to return Partner Share Object
-		 * for Platform Agency
-		 */
-		private List<Partner__Share> getPlatformPartnerShareList(
-			List<Partner__c> partnerList,
-			Map<Id, Id> platformAgencyMemberAgencyMap
-		) {
-			List<Partner__Share> partnerShareList = new List<Partner__Share>();
-
-			Map<Id, Agency__c> agencyMap = new Map<Id, Agency__c>(
-				[
-					SELECT
-						Id,
-						(
-							SELECT Id, User__c
-							FROM Agency_Members__r
-							WHERE Agency_Member_Role__c IN :RI_Agency_Member.MANAGER_ROLES
-						)
-					FROM Agency__c
-					WHERE Id IN :platformAgencyMemberAgencyMap.values()
-				]
-			);
-
-			for (Partner__c partner : partnerList) {
-				Id partnerId = partner.Id;
-				Id agencyId = platformAgencyMemberAgencyMap.get(partner.OwnerId);
-
-				if (agencyMap.containsKey(agencyId)) {
-					List<Agency_Member__c> platformManagers = agencyMap.get(agencyId).Agency_Members__r;
-					for (Agency_Member__c agencyMember : platformManagers) {
-						if (partner.OwnerId != agencyMember.User__c) {
-							partnerShareList.add(
-								new Partner__Share(
-									ParentId = partner.Id,
-									AccessLevel = 'Edit',
-									RowCause = 'Manual',
-									UserOrGroupId = agencyMember.User__c
-								)
-							);
-						}
-					}
-				}
-			}
-			return partnerShareList;
-		}
+	private static Partner__Share getPartnerShare(Partner__c partner, Id userOrGroupId) {
+		return new Partner__Share(
+			ParentId = partner.Id,
+			UserOrGroupId = userOrGroupId,
+			AccessLevel = 'Edit',
+			RowCause = 'Manual'
+		);
 	}
 
 	/**
