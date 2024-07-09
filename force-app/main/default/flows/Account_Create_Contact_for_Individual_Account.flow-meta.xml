@@ -160,6 +160,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Phone</field>
+            <value>
+                <elementReference>$Record.Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>ContactRecordType</elementReference>
