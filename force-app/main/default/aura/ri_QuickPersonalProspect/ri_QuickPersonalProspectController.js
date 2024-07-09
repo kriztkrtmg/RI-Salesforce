@@ -1,7 +1,21 @@
 ({
     init: function (component) {
         var flow = component.find("quickPersonalProspect");
-        flow.startFlow("Veruna_Personal_Track");
+
+        // Check if the trigger_source variable is empty or null
+        var triggerSource = component.get("v.trigger_source");
+        if (!triggerSource) {
+            var inputVariables = [
+                {
+                    name: "trigger_source",
+                    type: "String",
+                    value: "QuickCreate_global"
+                }
+            ];
+            flow.startFlow("Veruna_Personal_Track", inputVariables);
+        } else {
+            flow.startFlow("Veruna_Personal_Track");
+        }
     },
     statusChange: function (cmp, event) {
         if (event.getParam('status') === "FINISHED") {
