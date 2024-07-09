@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Date_Bound__c</fullName>
+    <description>The date that the Policy was bound, so that we can track for reporting and compliance purposes.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The date that the Policy was bound with the Issuing Carrier.</inlineHelpText>
+    <label>Date Bound</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>
