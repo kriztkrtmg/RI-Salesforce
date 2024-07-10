@@ -200,7 +200,7 @@
                            
                            {!IF(relatedTo.VRNA__Policy_Type__c == 'Homeowners', 'Home',                 IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto','Auto', IF(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy_Type__c, IF (relatedTo.VRNA__Department__c == 'Trucking','Trucking',relatedTo.VRNA__Policy_Type__c))))}
                             insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew on &nbsp;
-                            <apex:outputText value="{0,date,EEE MMM dd yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText> .<br/> 
+                            <apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText> .<br/> 
 </div>
 
                       </td>
@@ -241,12 +241,12 @@
                             <ul>
                                 <li>
                                     <strong>Online Request:</strong>
-                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy_Type__c == 'Homeowners', relatedTo.VRNA__Policy_Type__c == 'Personal Auto')}">
-                                           <a href="#" target="_blank">Personal Lines Support</a>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                           <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Personal Lines Support</a>
                                     </apex:outputPanel> 
                         
                                     <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
-                                            <a href="#" target="_blank">Commercial Lines Support</a>
+                                            <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Commercial Lines Support</a>
                                     </apex:outputPanel>
                                     
                                 </li>
@@ -257,7 +257,7 @@
                                 </li>
                                 <li>
                                     <strong>Email:</strong> 
-                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy_Type__c == 'Homeowners', relatedTo.VRNA__Policy_Type__c == 'Personal Auto')}">
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
                                                               <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>
                                     </apex:outputPanel> 
                         
