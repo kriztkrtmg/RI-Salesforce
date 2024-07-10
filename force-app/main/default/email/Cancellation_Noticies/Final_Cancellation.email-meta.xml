@@ -4,7 +4,7 @@
     <available>true</available>
     <description>Notify Insured on Final Cancellation</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Insured Request - Final Cancellation</name>
+    <name>Final Cancellation</name>
     <packageVersions>
         <majorNumber>1</majorNumber>
         <minorNumber>774</minorNumber>
