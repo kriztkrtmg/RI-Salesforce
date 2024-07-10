@@ -200,7 +200,7 @@
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                We've received your request to cancel your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} policy with policy number  scheduled for cancellation on
+                                We've received your request to cancel your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy__r.VRNA__Policy_Number__c} scheduled for cancellation on
                                 <apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c}"/></apex:outputText> .<br/> 
                               </div>
                           </td>
