@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailFolder xmlns="http://soap.sforce.com/2006/04/metadata">
+    <accessType>Shared</accessType>
+    <name>Cancellation Notice - Producer</name>
+    <publicFolderAccess>ReadOnly</publicFolderAccess>
+    <sharedTo>
+        <role>Agency_Owner</role>
+        <role>Agency_Staff</role>
+        <role>Benefits_Producer</role>
+        <role>CL_PL_Producer</role>
+        <role>CL_Producer</role>
+        <role>Corporate_Operations</role>
+        <role>Global_Producer</role>
+        <role>Hive_Manager</role>
+        <role>PL_Producer</role>
+        <role>Platform_Agent</role>
+        <role>Retail_Agencies</role>
+    </sharedTo>
+</EmailFolder>
