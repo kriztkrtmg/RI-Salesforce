@@ -164,6 +164,23 @@
                 <identifier>RecordDescriptionField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner__c</fieldItem>
+                <identifier>RecordPartner_cField3</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Referral Partner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-3ce77227-20fc-47a0-8a50-4569c83e92f7</name>
         <type>Facet</type>
     </flexiPageRegions>

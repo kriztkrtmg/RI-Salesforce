@@ -747,7 +747,7 @@ IF(
         <inputAssignments>
             <field>Partner__c</field>
             <value>
-                <elementReference>accountRecord.Partner__c</elementReference>
+                <elementReference>QF_Partner.recordId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1852,10 +1852,36 @@ IF(
             </visibilityRule>
         </fields>
         <fields>
-            <fieldType>ObjectProvided</fieldType>
+            <name>QF_Partner</name>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value>
+                    <stringValue>Partner__c</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Partner</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value>
+                    <stringValue>Account</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
-            <objectFieldReference>accountRecord.Partner__c</objectFieldReference>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
