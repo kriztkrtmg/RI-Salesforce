@@ -1328,7 +1328,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
                 <identifier>RecordBilled_Via_Broker_cField</identifier>
@@ -3665,7 +3665,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
                 <identifier>RecordBilled_Via_Broker_cField2</identifier>
