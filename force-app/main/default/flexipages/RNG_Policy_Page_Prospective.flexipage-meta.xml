@@ -750,16 +750,6 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
-                <identifier>RecordBilled_via_Broker__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-167b9315-c786-4238-9c33-e29ca2e9c30b</name>
         <type>Facet</type>
     </flexiPageRegions>
