@@ -205,7 +205,7 @@ relatedTo.RecordType.Name == 'Remarket CL LOB')}">
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                We wanted to notify you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} has decided to raise the premium for your {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Type__c} from ${!relatedTo.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c} to ${!relatedTo.VRNA__Initial_Premium_Amount__c}.
+                                We wanted to notify you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} has decided to raise the premium for your {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} from ${!relatedTo.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c} to ${!relatedTo.VRNA__Initial_Premium_Amount__c}.
                                 <br/> 
                               </div>
                           </td>
