@@ -750,7 +750,7 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-                <name>Facet-167b9315-c786-4238-9c33-e29ca2e9c30b</name>
+        <name>Facet-167b9315-c786-4238-9c33-e29ca2e9c30b</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1314,7 +1314,30 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-                <itemInstances>
+<itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
+                <identifier>RecordBilled_Via_Broker_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3628,7 +3651,30 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-                <itemInstances>
+<itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
+                <identifier>RecordBilled_Via_Broker_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>

@@ -400,23 +400,6 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Why_do_you_need_this_carrier__c</fieldItem>
-                <identifier>RecordWhy_do_you_need_this_carrier__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Carrier Appointment</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Target_LOB__c</fieldItem>
                 <identifier>RecordTarget_LOB__cField</identifier>
                 <visibilityRule>
@@ -457,6 +440,23 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_requested__c</fieldItem>
                 <identifier>RecordCarrier_requested__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Why_do_you_need_this_carrier__c</fieldItem>
+                <identifier>RecordWhy_do_you_need_this_carrier__cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
