@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailFolder xmlns="http://soap.sforce.com/2006/04/metadata">
+    <accessType>Shared</accessType>
+    <name>Cancellation Notice - RS</name>
+    <publicFolderAccess>ReadOnly</publicFolderAccess>
+    <sharedTo>
+        <role>Agency_Staff</role>
+        <role>Corporate_Operations</role>
+        <role>Platform_Agent</role>
+        <role>Service_Operations</role>
+    </sharedTo>
+</EmailFolder>
