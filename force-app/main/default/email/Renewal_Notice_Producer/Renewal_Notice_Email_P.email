@@ -1,9 +1,9 @@
-<messaging:emailTemplate subject="Non-Pay Pending Cancellation" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews on {!relatedTo.VRNA__Expiration_Date__c}" recipientType="Contact" relatedToType="VRNA__Policy__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
 <head>
-  <title>Non-Pay Pending Cancellation</title>
+  <title> Renewal Notice - {!relatedTo.VRNA__Policy_Type__c}
+  </title>
   <!--[if !mso]><!-->
   <meta http-equiv="X-UA-Compatible" content="IE=edge"></meta>
   <!--<![endif]-->
@@ -165,21 +165,6 @@
     </div>
     <!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#ffffff" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
     <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
-    <apex:outputPanel rendered="{!AND((relatedTo.VRNA__Cancellation_Date__c - TODAY()) != 1, (relatedTo.VRNA__Cancellation_Date__c - TODAY()) != 5)}">
-        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-          <tbody>
-            <tr>
-                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">                    
-                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                    <h2>The policy chosen is not due for cancellation in the next 1 or 5 days, so this template for cancellation follow up can not be used.</h2> <br/>
-                    <br/>
-                  </div>
-                </td>
-              </tr>
-          </tbody>
-        </table>                
-      </apex:outputPanel>
-      <apex:outputPanel rendered="{!OR((relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 1, (relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 5)}">
       <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
         <tbody>
           <tr>
@@ -193,62 +178,101 @@
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear {!recipient.FirstName},</div>                        
                       </td>
                     </tr>
+                     
                      <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                         <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 5}">
-                              <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                Just a quick reminder that your {!relatedTo.VRNA__Policy_Type__c} insurance policy is at risk of cancellation in 5 days due to an outstanding payment of ${!relatedTo.VRNA__Initial_Premium_Amount__c}.<br/>
-                              </div>
-                         </apex:outputPanel>
-
-                        <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 1}">
+                        
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            This is a friendly reminder that your {!relatedTo.VRNA__Policy_Type__c} insurance policy will cancel in 24 hours due to an outstanding payment of ${!relatedTo.VRNA__Initial_Premium_Amount__c}.<br/>
+                           Your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew on &nbsp;
+                            <apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText> .
+                            <br/> 
                           </div>
-                        </apex:outputPanel>
 
                       </td>
-                      
                      </tr>
 
                      <tr>
-                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                      
-                      <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 5}">
-                      <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                        Please complete the payment online or give us a call at 770-723-3933 to complete the payment to maintain uninterrupted coverage and protection.<br/>
-                      </div>
-                     </apex:outputPanel>
-
-                     <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 1}">
-
-                      <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                        Policy cancellation may lead to higher future premiums and limitations on other carriers willing to accept you as a customer. Please complete the payment to prevent any interruption to your coverage.<br/>
-                      </div>
-                     </apex:outputPanel>
-
-                      
+                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <apex:outputPanel rendered="true">
+                          <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Please pay the carrier per your renewal notice received or contact us to renew your policy to ensure continuous coverage.
+                            <br/>
+                          </div>
+                        </apex:outputPanel>
                       </td>
-                    </tr>
+                     </tr>
+
+                     <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <apex:outputPanel rendered="true">
+                          <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Here are a few ways to reach us:<br/>
+                            <ul>
+                                <li>
+                                    <strong>Online Request:</strong>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                           <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Personal Lines Support</a>
+                                    </apex:outputPanel> 
+                        
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                            <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Commercial Lines Support</a>
+                                    </apex:outputPanel>
+                                    
+                                </li>
+                                
+                                <li>
+                                    <strong>Phone:</strong> 
+                                    770-723-3933 (8:30 am - 6:00 pm EST)
+                                </li>
+                                <li>
+                                    <strong>Email:</strong> 
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                                              <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>
+                                    </apex:outputPanel> 
+                        
+                                    <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Commercial'}">
+                                                             <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com</a>
+                                    </apex:outputPanel>
+                        
+                                    <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Trucking'}">
+                                                             <a href="mailto:truckingchanges@renegadeinsurance.com">truckingchanges@renegadeinsurance.com</a>
+                                    </apex:outputPanel> 
+                                    
+                                    
+                                </li>
+                            </ul>
+                          </div>
+                        </apex:outputPanel>
+                      </td>
+                     </tr>
+
+                     <!-- <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <apex:outputPanel rendered="true">
+                          <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            For quick answers, check out our Renewal FAQ.[hyperlink to Renegade FAQ]<br/>
+                          </div>
+                        </apex:outputPanel>
+                      </td>
+                     </tr>-->
+
+                     
+
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                          <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 5}">
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            We're here to assist you if you have any questions or need help with the payment process.<br/></div>
-                         </apex:outputPanel>
 
-                         <apex:outputPanel rendered="{!(relatedTo.VRNA__Cancellation_Date__c - TODAY()) == 1}">
+                         <apex:outputPanel rendered="true">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            If you have already made the payment, please ignore this message. Thank you for trusting Renegade Insurance.<br/></div>
+                              At Renegade, we are committed to providing excellent service and coverage to our clients. As a valued client, you are entitled to free insurance quotes (home, auto, umbrella, motorcycle, RV, boats, business, etc.) and renewal reviews for your policies, whether they are with us or another agency. We encourage you to take advantage of these benefits to save on your premiums.<br/></div>
                          </apex:outputPanel>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Name}</div>
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Primary_Producer__r.Name}</div>
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">Renegade Insurance CA License #6002454</div>
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Email}</div>
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Primary_Producer__r.Email}</div>
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"><a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a></div><br/>
                         <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.</div>                                      
                       </td>
@@ -260,8 +284,7 @@
             </td>
           </tr>
         </tbody>
-      </table>                    
-      </apex:outputPanel>
+      </table>
     </div>
     <!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#CBEBFB" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
     <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
