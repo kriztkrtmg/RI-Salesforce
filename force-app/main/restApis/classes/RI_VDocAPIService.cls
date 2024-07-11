@@ -8,14 +8,14 @@
 public with sharing class RI_VDocAPIService {
     private static final String ROOT_ENDPOINT = 'https://vrdataservice.officescope.com/api';
     private static final String FILEROOM_ENDPOINT = '/filerooms/default';
-    private static final String CABINET_ENDPOINT = '/cabinets?fileRoomId=';
+    private static final String CABINET_ENDPOINT = '/cabinets/cabinet?name=';
     private static final String GET_FOLDER_ENDPOINT = '/folders/search';
     private static final String CREATE_FOLDER_ENDPOINT = '/folders/create';
     private static final String UPLOAD_FILE_ENDPOINT = '/files/upload2?cabinetId=';
     private static final String LINK_ENDPOINT = '/documents/create2';
     private static final String SEARCH_FILE_ENDPOINT = '/documents/search';
     private static final String DOWNLOAD_FILE_ENDPOINT = ''; //TODO
-    private static final String DEFAULT_CABINET = 'POLICY';
+    private static final String DEFAULT_CABINET = 'Policy';
     private static final String DEFAULT_TYPE = 'POLICY';
     private static final String DEFAULT_ATTACH_KEY = 'A';
     private static final String DESC_ID = '00000000-0000-0000-0000-000000000000';
@@ -84,18 +84,14 @@ public with sharing class RI_VDocAPIService {
     
     public static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
         HttpResponse response = sendHttpRequest(
-                'GET', ROOT_ENDPOINT + CABINET_ENDPOINT + roomId , token, null, null);
+                'GET', ROOT_ENDPOINT + CABINET_ENDPOINT + DEFAULT_CABINET , token, null, null);
         if (response.getStatusCode() == 200) {
             try{
-                List<RI_VDocGetCabinetResponse> responseJson = (List<RI_VDocGetCabinetResponse>) 
+                RI_VDocGetCabinetResponse responseJson = (RI_VDocGetCabinetResponse) 
                         JSON.deserializeUntyped(response.getBody());             
-                if (responseJson != null) {
-                    for (RI_VDocGetCabinetResponse cabinetData : responseJson) {
-                        if (cabinetData.cabinetTitle != null && cabinetData.cabinetTitle.equals(cabinetName)) {
-                            return new RI_VDocGetCabinetResponse(cabinetData.cabinetId, cabinetData.cabinetTitle, 
-                                    cabinetData.path, cabinetData.status, cabinetData.filecabinetId, SUCCESS, 200);
-                        }
-                    }
+                if (responseJson != null && responseJson.cabinetTitle != null && responseJson.cabinetTitle.equals(cabinetName)) {
+                        return new RI_VDocGetCabinetResponse(responseJson.cabinetId, responseJson.cabinetTitle, 
+                        responseJson.path, responseJson.status, responseJson.filecabinetId, SUCCESS, 200);
                 }        
                 Logger.error('RI_VDocAPIService: Cabinet not available');               
                 return new RI_VDocGetCabinetResponse('Cabinet not available', 400);
