@@ -171,24 +171,23 @@
               <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="content-outlook" style="vertical-align:top;width:600px;" ><![endif]-->
               <div class="mj-column-per-100 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
 
-                <!-- <apex:outputPanel rendered="{!IF(relatedTo.VRNA__Cancellation_Reason__c != 'Insured\'s Request',true,false)}">
+                 <apex:outputPanel rendered="{!NOT(BEGINS(relatedTo.VRNA__Cancellation_Reason__c,'Insured') && CONTAINS(relatedTo.VRNA__Cancellation_Reason__c,'s Request'))}">
                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                     <tbody>
                       <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                    <h2>The Policy Change Cancellation reason should be Insured's Request, to use this template.</h2> 
-                                    <br/>
-                                  </div>
+                              <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                <h2>The cancellation reason on the Policy's change request should be "Insured's Request" to use this template.</h2>
+                              </div>
                           </td>
                         </tr>
                     </tbody>
                   </table>                
-                </apex:outputPanel> -->
+                </apex:outputPanel>
 
-                        <!-- <apex:outputPanel rendered="{!IF(relatedTo.VRNA__Cancellation_Reason__c == 'Insured\'s Request',true,false)}"> -->
+                <apex:outputPanel rendered="{!(BEGINS(relatedTo.VRNA__Cancellation_Reason__c,'Insured') && CONTAINS(relatedTo.VRNA__Cancellation_Reason__c,'s Request'))}">
 
-                        <apex:outputPanel rendered="true">
+                        <!-- <apex:outputPanel rendered="true">-->
                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                       <tbody>
                         <tr>
