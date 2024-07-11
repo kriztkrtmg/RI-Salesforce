@@ -1,8 +1,17 @@
-<messaging:emailTemplate subject="Important Update: Changes to Your {!relatedTo.VRNA__Policy_Type__c} Policy Premium" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Urgent Action Needed: Your Insurance Coverage is at Risk" recipientType="Contact" relatedToType="VRNA__Change_Request_Endorsement__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-  <title>Notice on Rate Increase</title>
+  <title>
+  {!IF(relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons', 
+    'UW Pending Cancellation', 
+    IF(relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c == 'Non-Payment',
+        'Non-Pay Pending Cancellation', 
+                relatedTo.VRNA__Cancellation_Reason__c
+            )
+        )
+  }
+  </title>
   <!--[if !mso]><!-->
   <meta http-equiv="X-UA-Compatible" content="IE=edge"></meta>
   <!--<![endif]-->
@@ -170,25 +179,25 @@
             <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
               <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="content-outlook" style="vertical-align:top;width:600px;" ><![endif]-->
               <div class="mj-column-per-100 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                <!-- @TODO: does below condition suffice? -->
-                 <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Status__c != 'Renewal',relatedTo.VRNA__Status__c != 'Pre-Renewal')}">
+
+                  <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Cancellation_Reason__c != 'Underwriting Reasons', relatedTo.VRNA__Cancellation_Reason__c != 'Non-Payment')}">
                   <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                     <tbody>
                       <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                              
                                   <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                    <h2>The Selected Policy should be a Renewal, to use this template.</h2> 
+                                    <h2>The Policy Change chosen should either be Cancelled due to Underwriting Reasons or Non-Payment, to use this template.</h2> 
                                     <br/>
                                   </div>
                           </td>
                         </tr>
                     </tbody>
                   </table>                
-                </apex:outputPanel> 
+                </apex:outputPanel>
 
-                <!-- @TODO: this might change -->
-                <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Status__c == 'Renewal',relatedTo.VRNA__Status__c == 'Pre-Renewal')}">
-                  <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
+                <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons', relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment')}">
+                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                       <tbody>
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
@@ -198,18 +207,30 @@
                         
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                            
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                <!-- @TODO: confirm that the  VRNA__Initial_Premium_Amount__c is the field for old and new premium amount.-->
-                                We wanted to notify you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} has decided to raise the premium for your {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Type__c} from ${!relatedTo.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c} to ${!relatedTo.VRNA__Initial_Premium_Amount__c}.
-                                <br/> 
+                              Your {!relatedTo.VRNA__Policy__r.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy__r.VRNA__Policy_Number__c} is at risk of cancellation due to
+                              <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons'}">
+                                {!relatedTo.VRNA__Description__c}.
+                              </apex:outputPanel>
+                              <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment'}">
+                                an outstanding payment of ${!relatedTo.VRNA__Policy__r.VRNA__Initial_Premium_Amount__c}.
+                              </apex:outputPanel>
+                              <br/>
                               </div>
+    
                           </td>
                         </tr>
     
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                To ensure you're receiving the appropriate coverage and all eligible discounts, we would like to offer you a complimentary policy review; as an independent agency with access to 100+ carrier, we can also assist you in switching your policy to another carrier if necessary. When would be a convenient time to contact you?
+                                <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons'}">
+                                  Please contact us to reinstate your policy to ensure continuous coverage and protection.
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment'}">
+                                  Please complete the payment to prevent any interruption to your coverage.
+                                </apex:outputPanel>
                                 <br/>
                               </div>
                           </td>
@@ -217,17 +238,23 @@
     
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                            
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                You can also reach out to us at:
+                                <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons'}">
+                                  Here are a few ways to reach us:
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment'}">
+                                  We understand that unexpected circumstances can arise, and we are here to assist you. If you have any questions or need help with your payment, please feel free to reach out to us using:
+                                </apex:outputPanel>
                                 <br/>
                                 <ul>
                                     <li>
                                         <strong>Online Request:</strong>
-                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Benefits')}">
                                               <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Personal Lines Support</a>
                                         </apex:outputPanel> 
                             
-                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Trucking')}">
                                                 <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Commercial Lines Support</a>
                                         </apex:outputPanel>
                                         
@@ -239,15 +266,15 @@
                                     </li>
                                     <li>
                                         <strong>Email:</strong> 
-                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Benefits')}">
                                                                   <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>
                                         </apex:outputPanel> 
                             
-                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Commercial'}">
+                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Commercial'}">
                                                                 <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com</a>
                                         </apex:outputPanel>
                             
-                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Trucking'}">
+                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Trucking'}">
                                                                 <a href="mailto:truckingchanges@renegadeinsurance.com">truckingchanges@renegadeinsurance.com</a>
                                         </apex:outputPanel> 
                                         
@@ -282,9 +309,9 @@
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Name}</div>
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Policy__r.VRNA__Primary_Producer__r.Name}</div>
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">Renegade Insurance CA License #6002454</div>
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Email}</div>
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Policy__r.VRNA__Primary_Producer__r.Email}</div>
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"><a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a></div><br/>
                             <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.</div>                                      
                           </td>
