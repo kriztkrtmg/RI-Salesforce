@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Select_MGA_Account_Only</fullName>
+    <active>true</active>
+    <description>Ensures MGA are only selected when the Policy is billed via Broker as Billing Company.</description>
+    <errorConditionFormula>AND(
+    $Permission.Bypass_Object_Validation_Rules = FALSE,
+    VRNA__Billing_Company__r.VRNA__Record_Type_Name__c= &apos;Carrier/Broker/Billing Company&apos;,
+    ISPICKVAL(VRNA__Status__c, &apos;Pending&apos;),
+    NOT(ISNULL(VRNA__Issuing_Carrier__c)),
+    Billed_Via_Broker__c,
+    NOT(VRNA__Billing_Company__r.VRNA__MGA_Broker_Checkbox__c)
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Billing_Company__c</errorDisplayField>
+    <errorMessage>The selected Billing company is not valid. Please select MGA or Broker as Billing Company.</errorMessage>
+</ValidationRule>
