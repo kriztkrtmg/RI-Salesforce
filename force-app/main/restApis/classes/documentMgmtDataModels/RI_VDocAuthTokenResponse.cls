@@ -2,14 +2,14 @@
  * @description       : Data Model for VDoc Token Response
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-10-2024
+ * @last modified on  : 07-12-2024
 **/
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.PropertyNamingConventions')
 public without sharing class RI_VDocAuthTokenResponse extends RI_VDocApiResponse {
-    public String accessToken { get; set; }
-    public String tokenType { get; set; }
-    public String expiresIn { get; set; }
-    public String refreshToken { get; set; }
+    public String access_token { get; set; }
+    public String token_type { get; set; }
+    public String expires_in { get; set; }
+    public String refresh_token { get; set; }
 
     public RI_VDocAuthTokenResponse ( String message, Integer statusCode) {
         super(message, statusCode);
@@ -17,9 +17,9 @@ public without sharing class RI_VDocAuthTokenResponse extends RI_VDocApiResponse
 
     public RI_VDocAuthTokenResponse(String accessToken, String tokenType, String expiresIn, String refreshToken, String message, Integer statusCode) {
         super(message, statusCode);
-        this.accessToken = accessToken;
-        this.tokenType = tokenType;
-        this.expiresIn = expiresIn;
-        this.refreshToken = refreshToken;
+        this.access_token = accessToken;
+        this.token_type = tokenType;
+        this.expires_in = expiresIn;
+        this.refresh_token = refreshToken;
     }
 }

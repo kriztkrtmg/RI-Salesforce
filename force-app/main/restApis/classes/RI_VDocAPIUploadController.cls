@@ -2,20 +2,19 @@
  * @description       : Controller class for VDoc Upload Document
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-11-2024
+ * @last modified on  : 07-12-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
-@RestResource(urlMapping='/vdocs')
+@RestResource(urlMapping='/vdocs/file')
 global with sharing class RI_VDocAPIUploadController {
     @HttpPost
-    @RestResource(urlMapping='/file')
     global static void uploadFile() {
         try {
             Logger.info('RI_VDocAPIUploadController: Upload Request: ' + RestContext.request.requestBody.toString()); 
 
             // Deserialize request body
-            RI_VDocUploadFileRequest request = (RI_VDocUploadFileRequest) JSON.deserializeUntyped(
-                RestContext.request.requestBody.toString());
+            RI_VDocUploadFileRequest request = (RI_VDocUploadFileRequest) JSON.deserialize(
+                RestContext.request.requestBody.toString(), RI_VDocUploadFileRequest.class);
             
             // Call the upload service
             RI_VDocFileResponse response = RI_VDocAPIService.uploadFile(request);
@@ -27,8 +26,11 @@ global with sharing class RI_VDocAPIUploadController {
                 setResponse(new RI_VDocFileResponse(
                                 'Unexpected error: No response received', 500
                             ),500);
+            } else if (response.getStatusCode() != 200)  {    
+                Logger.error('RI_VDocAPIUploadController: Upload response: ' + JSON.serialize(response, true)); 
+                setResponse(response, 500);
             } else {    
-                Logger.info('RI_VDocAPIUploadController: Upload response: ' + JSON.serialize(response, false)); 
+                Logger.info('RI_VDocAPIUploadController: Upload response: ' + JSON.serialize(response, true)); 
                 setResponse(response, 200);
             }
         } catch (Exception e) {
@@ -42,7 +44,7 @@ global with sharing class RI_VDocAPIUploadController {
     }
 
     public static void setResponse(Object response, Integer statusCode){
-        RestContext.response.responseBody = Blob.valueOf(JSON.serialize(response, false));
+        RestContext.response.responseBody = Blob.valueOf(JSON.serialize(response, true));
         RestContext.response.statusCode = statusCode;
     }
 
