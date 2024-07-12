@@ -69,16 +69,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
-                <identifier>RecordVRNA_Referral_Source_cField4</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Agency__c</fieldItem>
                 <identifier>RecordAgency_cField4</identifier>
             </fieldInstance>
@@ -131,16 +121,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField4</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField4</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

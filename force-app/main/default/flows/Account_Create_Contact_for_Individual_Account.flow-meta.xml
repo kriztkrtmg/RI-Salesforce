@@ -2,48 +2,11 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <description>Check Account Creation Source</description>
-        <name>Check_Creation_Source</name>
-        <label>Check Creation Source</label>
-        <locationX>380</locationX>
-        <locationY>323</locationY>
-        <defaultConnector>
-            <targetReference>Is_Individual_Suspect_Prospect_Account</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>If any other Creation Source</defaultConnectorLabel>
-        <rules>
-            <name>If_Quick_Create</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Creation_Source__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>QuickCreate</stringValue>
-                </rightValue>
-            </conditions>
-            <label>If Quick Create</label>
-        </rules>
-        <rules>
-            <name>If_ILF_Creation_Source</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Creation_Source__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>ILF</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Check_Record_Type</targetReference>
-            </connector>
-            <label>If ILF Creation Source</label>
-        </rules>
-    </decisions>
-    <decisions>
+        <description>If Creation Source is Manual, ILF or null</description>
         <name>Check_Record_Type</name>
         <label>Check Record Type</label>
         <locationX>314</locationX>
-        <locationY>431</locationY>
+        <locationY>323</locationY>
         <defaultConnectorLabel>Else</defaultConnectorLabel>
         <rules>
             <name>If_Individual_Account</name>
@@ -74,29 +37,6 @@
                 <targetReference>Get_Business_Contact_Record_Type</targetReference>
             </connector>
             <label>If Commercial Account</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_Individual_Suspect_Prospect_Account</name>
-        <label>Is Individual Account?</label>
-        <locationX>974</locationX>
-        <locationY>431</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Individual</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <isGoTo>true</isGoTo>
-                <targetReference>Get_Individual_Contact_Record_Type</targetReference>
-            </connector>
-            <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -133,8 +73,8 @@
     <recordCreates>
         <name>Create_Contact_Record</name>
         <label>Create Contact Record</label>
-        <locationX>50</locationX>
-        <locationY>647</locationY>
+        <locationX>314</locationX>
+        <locationY>623</locationY>
         <inputAssignments>
             <field>AccountId</field>
             <value>
@@ -220,6 +160,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Phone</field>
+            <value>
+                <elementReference>$Record.Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>ContactRecordType</elementReference>
@@ -232,10 +178,9 @@
         <name>Get_Business_Contact_Record_Type</name>
         <label>Get Business Contact Record Type</label>
         <locationX>314</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Create_Contact_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
@@ -263,7 +208,7 @@
         <name>Get_Individual_Contact_Record_Type</name>
         <label>Get Individual Contact Record Type</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Create_Contact_Record</targetReference>
@@ -290,11 +235,21 @@
         </outputAssignments>
     </recordLookups>
     <start>
-        <locationX>254</locationX>
+        <locationX>188</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Check_Creation_Source</targetReference>
+            <targetReference>Check_Record_Type</targetReference>
         </connector>
+        <filterFormula>AND(
+    OR(
+        ISPICKVAL({!$Record.Creation_Source__c}, &quot;&quot;),
+        NOT(CONTAINS(TEXT({!$Record.Creation_Source__c}), &quot;QuickCreate&quot;))
+    ),
+    OR(
+        CONTAINS({!$Record.RecordType.Name}, &quot;Individual&quot;),
+        CONTAINS({!$Record.RecordType.Name}, &quot;Business&quot;)
+    )
+)</filterFormula>
         <object>Account</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

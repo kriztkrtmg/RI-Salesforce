@@ -735,7 +735,7 @@ IF(
         <inputAssignments>
             <field>Creation_Source__c</field>
             <value>
-                <stringValue>QuickCreate</stringValue>
+                <elementReference>trigger_source</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -747,7 +747,7 @@ IF(
         <inputAssignments>
             <field>Partner__c</field>
             <value>
-                <elementReference>accountRecord.Partner__c</elementReference>
+                <elementReference>QF_Partner.recordId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -881,6 +881,12 @@ IF(
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>varLOBRecordType</elementReference>
@@ -954,6 +960,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1030,6 +1042,12 @@ IF(
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>varProsPLRecordTypeID</elementReference>
@@ -1104,6 +1122,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1186,6 +1210,12 @@ IF(
             <targetReference>Error</targetReference>
         </faultConnector>
         <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>varProsPLRecordTypeID</elementReference>
@@ -1266,6 +1296,12 @@ IF(
             <isGoTo>true</isGoTo>
             <targetReference>Error</targetReference>
         </faultConnector>
+        <inputAssignments>
+            <field>Creation_Source__c</field>
+            <value>
+                <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
@@ -1816,10 +1852,36 @@ IF(
             </visibilityRule>
         </fields>
         <fields>
-            <fieldType>ObjectProvided</fieldType>
+            <name>QF_Partner</name>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value>
+                    <stringValue>Partner__c</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Partner</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value>
+                    <stringValue>Account</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
-            <objectFieldReference>accountRecord.Partner__c</objectFieldReference>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
@@ -2165,6 +2227,14 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <value>
             <elementReference>$Flow.FaultMessage</elementReference>
         </value>
+    </variables>
+    <variables>
+        <description>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
+        <name>trigger_source</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varAccountID</name>

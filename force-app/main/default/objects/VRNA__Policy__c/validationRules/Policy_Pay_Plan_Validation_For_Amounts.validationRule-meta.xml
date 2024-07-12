@@ -23,6 +23,5 @@
         FALSE
     )
 )</errorConditionFormula>
-    <errorDisplayField>VRNA__Billing_Frequency__c</errorDisplayField>
     <errorMessage>When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.</errorMessage>
 </ValidationRule>
