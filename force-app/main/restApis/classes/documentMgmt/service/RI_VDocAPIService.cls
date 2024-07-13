@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-12-2024
+ * @last modified on  : 07-13-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -15,14 +15,14 @@ public with sharing class RI_VDocAPIService {
     private static final String UPLOAD_FILE_ENDPOINT = '/files/upload2?cabinetId=';
     private static final String LINK_ENDPOINT = '/documents/create2';
     private static final String SEARCH_FILE_ENDPOINT = '/documents/search';
-    private static final String DOWNLOAD_FILE_ENDPOINT = ''; //TODO
+    private static final String DELETE_FILE_ENDPOINT = '/documents/delete?docId=';
+    private static final String DOWNLOAD_FILE_ENDPOINT = '/files/download?docId='; 
     private static final String DEFAULT_CABINET = 'Policy';
     private static final String DEFAULT_TYPE = 'POLICY';
     private static final String DEFAULT_ATTACH_KEY = 'A';
     private static final String DESC_ID = '00000000-0000-0000-0000-000000000000';
     private static final String ENCODED_CONTENT_TYPE = 'application/x-www-form-urlencoded';
     private static final String JSON_CONTENT_TYPE = 'application/json';
-    // private static final String MULTIPART_CONTENT_TYPE = 'multipart/form-data';
     private static final String SUCCESS = 'Success';
     
     public static RI_VDocAuthTokenResponse getToken() {
@@ -35,14 +35,14 @@ public with sharing class RI_VDocAPIService {
                 '&client_secret=' + EncodingUtil.urlEncode(settings.client_secret__c, 'UTF-8') +
                 '&grant_type=' + EncodingUtil.urlEncode('password', 'UTF-8');
             
-            HttpResponse response = sendHttpRequest('POST',  settings.url__c
+            HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest('POST',  settings.url__c
                     , null, body, null, null, ENCODED_CONTENT_TYPE);
             
             if (response.getStatusCode() == 200) {
                 try{
                     RI_VDocAuthTokenResponse tokenResponse = (RI_VDocAuthTokenResponse)JSON.deserialize(
                         response.getBody(), RI_VDocAuthTokenResponse.class);
-                    Logger.info('RI_VDocAPIService: Set tokenResponse: '+ tokenResponse.access_token);
+                    Logger.info('RI_VDocAPIService: Received token');
                     tokenResponse.setMessage(SUCCESS);
                     tokenResponse.setStatusCode(200);
                     return tokenResponse;
@@ -64,7 +64,7 @@ public with sharing class RI_VDocAPIService {
     }
     
     public static RI_VDocGetFileRoomResponse getFileRoom(String token) {
-        HttpResponse response = sendHttpRequest(
+        HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
                 'GET', DOC_ROOT_ENDPOINT + FILEROOM_ENDPOINT, token, null, null, null, null);
         if (response.getStatusCode() == 200) {
             try{
@@ -87,7 +87,7 @@ public with sharing class RI_VDocAPIService {
     }
     
     public static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
-        HttpResponse response = sendHttpRequest(
+        HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
                 'GET', DOC_ROOT_ENDPOINT + CABINET_ENDPOINT + DEFAULT_CABINET , token, null, null, null, null);
         if (response.getStatusCode() == 200) {
             try{
@@ -114,7 +114,7 @@ public with sharing class RI_VDocAPIService {
     
     public static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
         String body = JSON.serialize(request);
-        HttpResponse response = sendHttpRequest(
+        HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
         if (response.getStatusCode() == 200) {
             try{
@@ -146,7 +146,7 @@ public with sharing class RI_VDocAPIService {
     
     public static RI_VDocFolderResponse createFolder(RI_VDocCreateFolderRequest folderRequest, String token) {
         String body = JSON.serialize(folderRequest);
-        HttpResponse httpResponse = sendHttpRequest(
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + CREATE_FOLDER_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
         if (httpResponse.getStatusCode() == 200) {
             try{
@@ -159,7 +159,7 @@ public with sharing class RI_VDocAPIService {
                     response.status, SUCCESS, 200);
                 }      
                 Logger.error('RI_VDocAPIService: Folder not created');  
-                return new RI_VDocFolderResponse('Folder not created', 500);
+                return new RI_VDocFolderResponse('Folder not created', httpResponse.getStatusCode());
             }
             catch(Exception e){
                 Logger.error('RI_VDocAPIService: Failed to deserialize response');
@@ -174,7 +174,7 @@ public with sharing class RI_VDocAPIService {
     
     public static RI_VDocCreateFileResponse createFile(RI_VDocCreateFileRequest fileRequest, String token) {
         
-        HttpResponse httpResponse = sendHttpRequest(
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', FILE_ROOT_ENDPOINT + UPLOAD_FILE_ENDPOINT + fileRequest.cabinetId
                     , token, null , fileRequest.file, fileRequest.fileName, null);
         if (httpResponse.getStatusCode() == 200) {
@@ -204,7 +204,7 @@ public with sharing class RI_VDocAPIService {
     
     public static RI_VDocFileResponse linkFile(RI_VDocLinkFileRequest linkRequest, String token) {
         String body =  JSON.serialize(linkRequest);
-        HttpResponse httpResponse = sendHttpRequest(
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + LINK_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
         if (httpResponse.getStatusCode() == 200) {
             return new RI_VDocFileResponse('Success fully uploaded file', 200);
@@ -216,9 +216,74 @@ public with sharing class RI_VDocAPIService {
         }
     }
     
-    public static List<RI_VDocFileResponse> searchLinkedDocument(RI_VDocLinkFileRequest linkRequest, String token) {
-        //TODO
-        return null;
+    public static RI_VDocFileSearchResponse searchLinkedDocument(RI_VDocSearchRequest searchRequest) {
+        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        if (tokenResponse.access_token == null){
+            return new RI_VDocFileSearchResponse('RI_VDocAPIService: Token not available', 500);
+        }
+        String body = JSON.serialize(searchRequest,true);
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
+            'POST', DOC_ROOT_ENDPOINT + SEARCH_FILE_ENDPOINT
+                    , tokenResponse.access_token, body, null, null, JSON_CONTENT_TYPE);
+
+        if (httpResponse.getStatusCode() == 200) {
+            try{
+                List<RI_VDocFileResponse> response = (List<RI_VDocFileResponse>)    
+                     JSON.deserialize(httpResponse.getBody(), List<RI_VDocFileResponse>.class);
+                if (response != null) {
+                    Logger.info('RI_VDocAPIService: Found linked documents: '+ response.size());
+                    return new RI_VDocFileSearchResponse(response, SUCCESS,200);
+
+                }
+                Logger.error('RI_VDocAPIService: No data found');
+                return new RI_VDocFileSearchResponse('No data found', 400);
+            }
+            catch(Exception e){
+                Logger.error('RI_VDocAPIService: Failed to deserialize response');
+                return new RI_VDocFileSearchResponse('Failed to deserialize response', 500);
+            }
+        }
+        else {
+            Logger.error('RI_VDocAPIService: Failed to search linked documents. Status: '
+             + httpResponse.getStatusCode() + ' ' + httpResponse.getStatus());
+            return new RI_VDocFileSearchResponse('Failed to search linked documents', httpResponse.getStatusCode());
+        }        
+    }
+
+    public static RI_VDocFileResponse deleteDocument(String docId) {
+        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        if (tokenResponse.access_token == null){
+            return new RI_VDocFileResponse('RI_VDocAPIService: Token not available', 500);
+        }
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
+            'DELETE', DOC_ROOT_ENDPOINT + DELETE_FILE_ENDPOINT + docId
+                , tokenResponse.access_token, null, null, null, null);
+        if (httpResponse.getStatusCode() == 200) {
+            return new RI_VDocFileResponse(SUCCESS, 200);
+        }
+        else {
+            Logger.error('RI_VDocAPIService: Failed to delete file. Status:' 
+                + httpResponse.getStatusCode() + ' ' + httpResponse.getStatus());
+            return new RI_VDocFileResponse('Failed to delete file', httpResponse.getStatusCode());
+        }
+    }
+
+    public static RI_VDocDownloadFileResponse downloadDocument(String docId) {
+        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        if (tokenResponse.access_token == null){
+            return new RI_VDocDownloadFileResponse('RI_VDocAPIService: Token not available', 500);
+        }
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
+            'GET', FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId
+                , tokenResponse.access_token, null, null, null, null);  
+        if (httpResponse.getStatusCode() == 200) {
+            return new RI_VDocDownloadFileResponse(httpResponse.getBody(), SUCCESS, 200);
+        }
+        else {
+            Logger.error('RI_VDocAPIService: Failed to download file. Status:' 
+                    + httpResponse.getStatusCode() + ' ' + httpResponse.getStatus());
+            return new RI_VDocDownloadFileResponse('Failed to download file', httpResponse.getStatusCode());
+        }
     }
     
     @SuppressWarnings('PMD.CognitiveComplexity')
@@ -246,15 +311,20 @@ public with sharing class RI_VDocAPIService {
 
         if(folderResponse.getStatusCode() == 200 && folderResponse.folderId != null){
             folderId = folderResponse.folderId;
-        } else if(folderResponse.getStatusCode() == 400){
+        } else if(folderResponse.getStatusCode() == 400 || folderResponse.getStatusCode() == 404){
             RI_VDocCreateFolderRequest createFolderRequest = 
                 new RI_VDocCreateFolderRequest(uploadRequest.policyName, uploadRequest.policyId
                     , null, fileRoomResponse.roomId, cabinetResponse.cabinetId);
             RI_VDocFolderResponse createFolderResponse = createFolder(createFolderRequest, tokenResponse.access_token);
-            folderId = createFolderResponse.folderId;
-        }
-        else {
-            return new RI_VDocFileResponse('RI_VDocAPIService: Folder not available', 500);
+            if(createFolderResponse.getStatusCode() == 200 && createFolderResponse.folderId != null){
+                folderId = createFolderResponse.folderId;
+            }
+            else {
+                return new RI_VDocFileResponse('RI_VDocAPIService: Folder not created'
+                        , createFolderResponse.getStatusCode());
+            }
+        } else {
+            return new RI_VDocFileResponse('RI_VDocAPIService: Folder not available', folderResponse.getStatusCode());
         }
 
         RI_VDocCreateFileRequest createFileRequest = new RI_VDocCreateFileRequest(cabinetResponse.cabinetId
@@ -269,7 +339,8 @@ public with sharing class RI_VDocAPIService {
             uploadRequest.accountId,
             uploadRequest.fileType,
             uploadRequest.fileCode, 
-            cabinetResponse.cabinetTitle + '-' + folderResponse.folderName + '-' + uploadRequest.accountName,
+            cabinetResponse.cabinetTitle + '-' + uploadRequest.fileType 
+                + '-' + folderResponse.folderName + '-' + uploadRequest.accountName,
             DESC_ID,
             uploadRequest.notes,
             '',                     //TODO data1
@@ -290,53 +361,7 @@ public with sharing class RI_VDocAPIService {
             return new RI_VDocFileResponse('Success fully uploaded file', 200);
         }
         Logger.saveLog();
-        return new RI_VDocFileResponse('Failed to link file with Id' + createFileResponse.docId , 500);
-    }
-    
-    @SuppressWarnings('PMD.ApexSuggestUsingNamedCred')
-    private static HttpResponse sendHttpRequest(
-          String method
-        , String url
-        , String token
-        , String body
-        , String fileBlob
-        , String fileName
-        , String contentType) {
-        HttpRequest httpRequest = new HttpRequest();
-        httpRequest.setEndpoint(url);
-        httpRequest.setMethod(method.toUpperCase()); // Convert to uppercase for consistency
-        
-        // Add Bearer token authorization header
-        if (token != null){
-            httpRequest.setHeader('Authorization', 'Bearer ' + token);
-        }
-        
-        // for requests with JSON body
-        if (body != null) {
-            httpRequest.setBody(body);
-            httpRequest.setHeader('Content-Type', contentType); 
-        }
-
-        // for requests with multipart data
-        if (fileBlob != null) {
-            String boundary = generateBoundary();
-            String header = '--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="' 
-                            + fileName + '"\r\nContent-Type: application/octet-stream\r\n\r\n';
-            String footer = '\r\n--' + boundary + '--';
-        
-            Blob bodyBlob = Blob.valueOf(header);
-            bodyBlob = Blob.valueOf(bodyBlob.toString() + fileBlob);
-            bodyBlob = Blob.valueOf(bodyBlob.toString() + footer);
-            
-            httpRequest.setBodyAsBlob(bodyBlob);
-            httpRequest.setHeader('Content-Type', 'multipart/form-data; boundary=' + boundary);
-        }
-        
-        Http http = new Http();
-        return http.send(httpRequest);
-    }
-
-    private static String generateBoundary() {
-        return '---------------------------' + String.valueOf(DateTime.now().getTime());
+        return new RI_VDocFileResponse('Failed to link file with Id' 
+                + createFileResponse.docId , linkResponse.getStatusCode());
     }
 }

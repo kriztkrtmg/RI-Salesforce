@@ -1,8 +1,8 @@
 /**
- * @description       : Data Model for VDoc Link File Response
+ * @description       : Data Model for VDoc File Response
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-10-2024
+ * @last modified on  : 07-12-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
