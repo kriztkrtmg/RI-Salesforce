@@ -324,9 +324,9 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2024-07-09</startDate>
-            <startTime>23:00:00.000Z</startTime>
+            <startTime>07:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
 </Flow>
