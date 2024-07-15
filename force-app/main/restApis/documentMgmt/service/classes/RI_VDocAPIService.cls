@@ -359,8 +359,12 @@ public with sharing class RI_VDocAPIService {
                 + '-' + folderResponse.folderName + '-' + uploadRequest.accountName,
             DESC_ID,
             uploadRequest.notes,
-            '',                     //TODO data1
+            uploadRequest.accountId,
             uploadRequest.policyId,
+            uploadRequest.claimId,
+            uploadRequest.contactId,
+            uploadRequest.taskId,
+            uploadRequest.docOutreachId,
             createFileResponse.docId,
             createFileResponse.docSignature,
             folderId,

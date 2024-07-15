@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc Link File Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-08-2024
+ * @last modified on  : 07-15-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_VDocLinkFileRequest {
@@ -15,6 +15,10 @@ public without sharing class RI_VDocLinkFileRequest {
     public String notes { get; set; }
     public String data1 { get; set; }
     public String data2 { get; set; }
+    public String data3 { get; set; }
+    public String data4 { get; set; }
+    public String data5 { get; set; }
+    public String data11 { get; set; }
     public String docId { get; set; }
     public String docSignature { get; set; }
     public String folderId { get; set; }
@@ -35,6 +39,10 @@ public without sharing class RI_VDocLinkFileRequest {
         String notes,
         String data1,
         String data2,
+        String data3,
+        String data4,
+        String data5,
+        String data11,
         String docId,
         String docSignature,
         String folderId,
@@ -54,6 +62,10 @@ public without sharing class RI_VDocLinkFileRequest {
         this.notes = notes;
         this.data1 = data1;
         this.data2 = data2;
+        this.data3 = data3;
+        this.data4 = data4;
+        this.data5 = data5;
+        this.data11 = data11;
         this.docId = docId;
         this.docSignature = docSignature;
         this.folderId = folderId;
