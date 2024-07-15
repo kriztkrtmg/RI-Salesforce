@@ -129,10 +129,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Required Follow-Up</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Submission Verification</fullName>
             <default>false</default>
         </values>
