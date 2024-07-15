@@ -63,16 +63,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Prefix__c</fieldItem>
-                <identifier>RecordVRNA_Prefix_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__First_Name__c</fieldItem>
                 <identifier>RecordVRNA_First_Name_cField6</identifier>
             </fieldInstance>
@@ -191,28 +181,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Personal_Email_Id__c</fieldItem>
+                <identifier>RecordPersonal_Email_Id_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Cell_Phone__c</fieldItem>
                 <identifier>RecordVRNA_Cell_Phone_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__ICE_Contact_Name__c</fieldItem>
-                <identifier>RecordVRNA_ICE_Contact_Name_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__ICE_Contact_Phone__c</fieldItem>
-                <identifier>RecordVRNA_ICE_Contact_Phone_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -223,16 +203,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Type_of_Office__c</fieldItem>
                 <identifier>RecordType_of_Office_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Onboarding_Date__c</fieldItem>
-                <identifier>RecordOnboarding_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -659,6 +629,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Wages_Pay_Period__c</fieldItem>
                 <identifier>RecordVRNA_Wages_Pay_Period_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__ICE_Contact_Name__c</fieldItem>
+                <identifier>RecordVRNA_ICE_Contact_Name_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__ICE_Contact_Phone__c</fieldItem>
+                <identifier>RecordVRNA_ICE_Contact_Phone_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-19cce17b-275c-4050-83a1-7ef3b44f5481</name>
