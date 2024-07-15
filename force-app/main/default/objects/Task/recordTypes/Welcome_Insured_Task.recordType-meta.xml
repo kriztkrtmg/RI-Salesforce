@@ -140,10 +140,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Loss Control</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>New Business</fullName>
             <default>false</default>
         </values>
