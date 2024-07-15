@@ -1,7 +1,7 @@
 @isTest
 public class RI_Policy_CCV_TEST {
     @isTest
-    public static void testPolicy_CCV() {
+    public static void testPolicyCCV() {
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
         // Create test data
