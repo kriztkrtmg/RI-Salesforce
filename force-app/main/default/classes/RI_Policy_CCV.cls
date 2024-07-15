@@ -42,25 +42,23 @@ public with sharing class RI_Policy_CCV {
         // Policies that have open tasks
         Set<Id> invalidPolicyIds = new Set<Id>();
         
-        // Policies with tasks completed or no tasks at all
-        Set<Id> validPolicyIds = new Set<Id>();
-
-        for (AggregateResult aggresult : taskCounts) {
-            if ((Integer) aggresult.get('incomplete_task_count') > 0) {
+        if (!taskCounts.isEmpty()) {
+            // Policies that have open task but trying to mark it CCV
+            for (AggregateResult aggresult : taskCounts) {
                 invalidPolicyIds.add((Id) aggresult.get('WhatId'));
-            } else {
-                validPolicyIds.add((Id) aggresult.get('WhatId'));
             }
         }
 
         /*
-         	This is needed if all the policies that comes from trigger have no tasks or completed tasks.
+         	This is needed if the policies that comes from trigger have no tasks or completed tasks.
          	Because on such case, the aggregate query will have no result.
-			As a result, validPolicyIds is also empty which should not be the case.
 		*/
+        
+        // Policies with tasks completed or no tasks at all
+        Set<Id> validPolicyIds = new Set<Id>();
 
         for (Id policyId : context.policyIdsToCheckForTrue) {
-            if (!invalidPolicyIds.contains(policyId) && !validPolicyIds.contains(policyId)) {
+            if (!invalidPolicyIds.contains(policyId)) {
                 validPolicyIds.add(policyId);
             }
         }
