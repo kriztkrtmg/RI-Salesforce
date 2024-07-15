@@ -1,9 +1,18 @@
 public with sharing class RI_Policy_CCV {
     public static void handleCCVPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
+        
+        // To avoid pmdCognitiveComplexity, created instance PolicyCheckContext.
         PolicyCheckContext context = new PolicyCheckContext(newPolicies, oldPolicyMap);
 
         categorizePolicies(context);
+        
+        // Blocking CCV to check true if any related tasks are open.
+        // Allowing CCV to check true if related tasks are complete or no task at all.
+        // Updating Policy Number with 'CCV-' prefix if policy is eligible for CCV checked to true.
         processPoliciesForTrue(context);
+        
+        // This is not necessarily needed but its good to have.
+        // Removing prefix 'CCV-' from Policy Number if policy updates CCV to unchecked.
         processPoliciesForFalse(context);
     }
 
@@ -22,6 +31,7 @@ public with sharing class RI_Policy_CCV {
             return;
         }
 
+        // Get open task count of policies
         List<AggregateResult> taskCounts = [
             SELECT WhatId, COUNT(Id) incomplete_task_count
             FROM Task
@@ -29,7 +39,10 @@ public with sharing class RI_Policy_CCV {
             GROUP BY WhatId
         ];
 
+        // Policies that have open tasks
         Set<Id> invalidPolicyIds = new Set<Id>();
+        
+        // Policies with tasks completed or no tasks at all
         Set<Id> validPolicyIds = new Set<Id>();
 
         for (AggregateResult aggresult : taskCounts) {
@@ -39,6 +52,12 @@ public with sharing class RI_Policy_CCV {
                 validPolicyIds.add((Id) aggresult.get('WhatId'));
             }
         }
+
+        /*
+         	This is needed if all the policies that comes from trigger have no tasks or completed tasks.
+         	Because on such case, the aggregate query will have no result.
+			As a result, validPolicyIds is also empty which should not be the case.
+		*/
 
         for (Id policyId : context.policyIdsToCheckForTrue) {
             if (!invalidPolicyIds.contains(policyId) && !validPolicyIds.contains(policyId)) {
