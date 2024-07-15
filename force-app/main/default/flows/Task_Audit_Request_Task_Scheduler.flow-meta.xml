@@ -1,11 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Audit_Request_task_due_date_Extended_Mail</name>
+        <label>Audit Request task due date Extended Mail</label>
+        <locationX>578</locationX>
+        <locationY>1116</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_Audit_Org_wide_Email_Address.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateId</name>
+            <value>
+                <elementReference>Get_Audit_Extension_Email_Template.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <description>AM should be notified.</description>
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
         <locationX>50</locationX>
-        <locationY>1116</locationY>
+        <locationY>1440</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -47,7 +88,7 @@
         <name>Assign_Notification_Recipients</name>
         <label>Assign Notification Recipients</label>
         <locationX>50</locationX>
-        <locationY>1008</locationY>
+        <locationY>1332</locationY>
         <assignmentItems>
             <assignToReference>Get_Notification_recipients</assignToReference>
             <operator>Add</operator>
@@ -62,7 +103,7 @@
     <decisions>
         <name>Does_Audit_Request_Task_Pass_the_Due_Date</name>
         <label>Does Audit Request Task Pass the Due Date?</label>
-        <locationX>611</locationX>
+        <locationX>858</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -85,7 +126,7 @@
         <name>Does_custom_notification_for_Policy_commission_exempt_found</name>
         <label>Does custom notification for Policy commission exempt found?</label>
         <locationX>182</locationX>
-        <locationY>900</locationY>
+        <locationY>1224</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_custom_notification_found</name>
@@ -104,9 +145,34 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Due_Date_Extended_once</name>
+        <label>Is Due Date Extended once?</label>
+        <locationX>380</locationX>
+        <locationY>792</locationY>
+        <defaultConnector>
+            <targetReference>Extend_due_date</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Extended</defaultConnectorLabel>
+        <rules>
+            <name>Extended</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Email_Message_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Pass_Task_to_Account_manager</targetReference>
+            </connector>
+            <label>Extended</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_There_Policy_for_This_Task</name>
         <label>Is There Policy for This Task?</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -127,13 +193,24 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Pass_Task_to_Account_manager</targetReference>
+                <targetReference>Get_Audit_Extension_Email_Template</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <description>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>ThreeWorkDays</name>
+        <dataType>Date</dataType>
+        <expression>CASE(WEEKDAY(TODAY()),
+            1,TODAY()+3,
+            5,TODAY()+4,
+            6,TODAY()+4,
+            7,TODAY()+5,
+            TODAY()+2
+            )</expression>
+    </formulas>
     <formulas>
         <name>Today_Date</name>
         <dataType>Date</dataType>
@@ -161,10 +238,59 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <name>Get_Audit_Extension_Email_Template</name>
+        <label>Get Audit Extension Email Template</label>
+        <locationX>380</locationX>
+        <locationY>576</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Email_Message_Record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Compliance_Audit_Extension</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Audit_Org_wide_Email_Address</name>
+        <label>Get Audit Org wide Email Address</label>
+        <locationX>578</locationX>
+        <locationY>1008</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Audit_Request_task_due_date_Extended_Mail</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audits</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Custom_Notification</name>
         <label>Get Custom Notification Record</label>
         <locationX>182</locationX>
-        <locationY>792</locationY>
+        <locationY>1116</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_custom_notification_for_Policy_commission_exempt_found</targetReference>
@@ -182,9 +308,44 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Email_Message_Record</name>
+        <label>Get Email Message Record</label>
+        <locationX>380</locationX>
+        <locationY>684</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Due_Date_Extended_once</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>EmailTemplateId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Audit_Extension_Email_Template.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>FromId__NotFound</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RelatedToId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailMessage</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Policy_Related_to_this_Task</name>
         <label>Get Policy Related to this Task</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -203,11 +364,33 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
+        <name>Extend_due_date</name>
+        <label>Extend due date</label>
+        <locationX>578</locationX>
+        <locationY>900</locationY>
+        <connector>
+            <targetReference>Get_Audit_Org_wide_Email_Address</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>ThreeWorkDays</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <description>Mark the policy commission as exempt.</description>
         <name>Mark_the_Policy_Commission_as_Exempt</name>
         <label>Mark the Policy Commission as Exempt</label>
         <locationX>182</locationX>
-        <locationY>684</locationY>
+        <locationY>1008</locationY>
         <connector>
             <targetReference>Get_Custom_Notification</targetReference>
         </connector>
@@ -231,7 +414,7 @@
         <name>Pass_Task_to_Account_manager</name>
         <label>Pass Task to Account manager</label>
         <locationX>182</locationX>
-        <locationY>576</locationY>
+        <locationY>900</locationY>
         <connector>
             <targetReference>Mark_the_Policy_Commission_as_Exempt</targetReference>
         </connector>
@@ -244,7 +427,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>485</locationX>
+        <locationX>732</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Does_Audit_Request_Task_Pass_the_Due_Date</targetReference>
