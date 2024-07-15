@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-13-2024
+ * @last modified on  : 07-15-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -207,7 +207,29 @@ public with sharing class RI_VDocAPIService {
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + LINK_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
         if (httpResponse.getStatusCode() == 200) {
-            return new RI_VDocFileResponse('Success fully uploaded file', 200);
+            RI_VDocFileResponse response = (RI_VDocFileResponse) JSON.deserialize(
+                    httpResponse.getBody(),RI_VDocFileResponse.class);
+            return new RI_VDocFileResponse(
+                linkRequest.attachKey,
+                linkRequest.attachClientId,
+                linkRequest.genCode,
+                linkRequest.custCode,
+                linkRequest.description,
+                null,
+                linkRequest.notes,
+                linkRequest.data1,
+                linkRequest.data2,
+                response.docId,
+                linkRequest.docSignature,
+                linkRequest.folderId,
+                linkRequest.addWho,
+                null,
+                linkRequest.fileName,
+                linkRequest.fileRoomId,
+                linkRequest.cabinetId,
+                linkRequest.custDesUserName,
+                'Success fully uploaded file', 
+                200);
         }
         else {
             Logger.error('RI_VDocAPIService: Failed to link File. Status: '
@@ -358,7 +380,7 @@ public with sharing class RI_VDocAPIService {
         RI_VDocFileResponse linkResponse = linkFile( linkRequest, tokenResponse.access_token);
         if (linkResponse.getStatusCode() == 200){
             Logger.saveLog();
-            return new RI_VDocFileResponse('Success fully uploaded file', 200);
+            return linkResponse; 
         }
         Logger.saveLog();
         return new RI_VDocFileResponse('Failed to link file with Id' 
