@@ -850,10 +850,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Add EE</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Audit</fullName>
             <default>false</default>
         </values>
@@ -870,18 +866,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Beneficiary Form</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Benefit Summary</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Bid Bond</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Billing Inquiry</fullName>
             <default>false</default>
         </values>
@@ -894,23 +878,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Bond Line of Authority</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>COBRA</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>CSR Verification</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Cancellation</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Census</fullName>
             <default>false</default>
         </values>
         <values>
@@ -942,19 +914,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Employee Enrollment</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Evidence of Insurance</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Ex-date</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Explanation of Benefits</fullName>
             <default>false</default>
         </values>
         <values>
@@ -966,23 +930,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Life Insurance Annual Statement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Loss Control</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Loss Notice</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Loss Runs</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Narrative</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1030,10 +978,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Reinstatement</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Remarket</fullName>
             <default>false</default>
         </values>
@@ -1042,19 +986,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Required Follow-Up</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Rewritten</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Risk Management Review</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Statement of Values</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1062,15 +994,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Termination</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Underwriting Information</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Up-sell</fullName>
             <default>false</default>
         </values>
     </picklistValues>
