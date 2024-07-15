@@ -307,8 +307,8 @@ public with sharing class RI_VDocAPIService {
             return new RI_VDocDownloadFileResponse('Failed to download file', httpResponse.getStatusCode());
         }
     }
-    
-    @SuppressWarnings('PMD.CognitiveComplexity')
+
+    @SuppressWarnings('PMD.CognitiveComplexity, PMD.OneDeclarationPerLine')
     public static RI_VDocFileResponse uploadFile(RI_VDocUploadFileRequest uploadRequest) {
         
         RI_VDocAuthTokenResponse tokenResponse = getToken();
@@ -326,8 +326,20 @@ public with sharing class RI_VDocAPIService {
             return new RI_VDocFileResponse('RI_VDocAPIService: Cabinet not available', 500);
         }
 
-        String folderId;
-        RI_VDocFolderRequest getFolderRequest = new RI_VDocFolderRequest(uploadRequest.policyId
+        String folderId, folderAlias, folderName;
+        if (uploadRequest.accountId != null) { 
+            folderAlias =  uploadRequest.accountId;
+            folderName = uploadRequest.accountName;
+        } else {
+            Logger.error('RI_VDocAPIService: Invalid request without folder details' );
+            return new RI_VDocFileResponse('RI_VDocAPIService: Invalid Request without AccountID'
+                        , 400);
+        }
+        if (uploadRequest.policyId != null) { 
+            folderAlias =  uploadRequest.policyId;
+            folderName = uploadRequest.policyName;
+        }
+        RI_VDocFolderRequest getFolderRequest = new RI_VDocFolderRequest(folderAlias
                 , fileRoomResponse.roomId, cabinetResponse.cabinetId);
         RI_VDocFolderResponse folderResponse = getFolder(getFolderRequest, tokenResponse.access_token);
 
@@ -335,8 +347,8 @@ public with sharing class RI_VDocAPIService {
             folderId = folderResponse.folderId;
         } else if(folderResponse.getStatusCode() == 400 || folderResponse.getStatusCode() == 404){
             RI_VDocCreateFolderRequest createFolderRequest = 
-                new RI_VDocCreateFolderRequest(uploadRequest.policyName, uploadRequest.policyId
-                    , null, fileRoomResponse.roomId, cabinetResponse.cabinetId);
+                new RI_VDocCreateFolderRequest(folderName, folderAlias, null, 
+                    fileRoomResponse.roomId, cabinetResponse.cabinetId);
             RI_VDocFolderResponse createFolderResponse = createFolder(createFolderRequest, tokenResponse.access_token);
             if(createFolderResponse.getStatusCode() == 200 && createFolderResponse.folderId != null){
                 folderId = createFolderResponse.folderId;
