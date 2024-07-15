@@ -209,27 +209,9 @@ public with sharing class RI_VDocAPIService {
         if (httpResponse.getStatusCode() == 200) {
             RI_VDocFileResponse response = (RI_VDocFileResponse) JSON.deserialize(
                     httpResponse.getBody(),RI_VDocFileResponse.class);
-            return new RI_VDocFileResponse(
-                linkRequest.attachKey,
-                linkRequest.attachClientId,
-                linkRequest.genCode,
-                linkRequest.custCode,
-                linkRequest.description,
-                null,
-                linkRequest.notes,
-                linkRequest.data1,
-                linkRequest.data2,
-                response.docId,
-                linkRequest.docSignature,
-                linkRequest.folderId,
-                linkRequest.addWho,
-                null,
-                linkRequest.fileName,
-                linkRequest.fileRoomId,
-                linkRequest.cabinetId,
-                linkRequest.custDesUserName,
-                'Success fully uploaded file', 
-                200);
+            response.setMessage('Success fully uploaded file');
+            response.setStatusCode(200);
+            return response;
         }
         else {
             Logger.error('RI_VDocAPIService: Failed to link File. Status: '
@@ -371,8 +353,8 @@ public with sharing class RI_VDocAPIService {
         RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
             DEFAULT_ATTACH_KEY,
             uploadRequest.accountId,
-            uploadRequest.fileType,
             uploadRequest.fileCode, 
+            uploadRequest.fileType,
             cabinetResponse.cabinetTitle + '-' + uploadRequest.fileType 
                 + '-' + folderResponse.folderName + '-' + uploadRequest.accountName,
             DESC_ID,
