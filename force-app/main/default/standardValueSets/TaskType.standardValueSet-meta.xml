@@ -12,11 +12,6 @@
         <label>AOR</label>
     </standardValue>
     <standardValue>
-        <fullName>Audit</fullName>
-        <default>false</default>
-        <label>Audit</label>
-    </standardValue>
-    <standardValue>
         <fullName>Auto ID Card</fullName>
         <default>false</default>
         <label>Auto ID Card</label>
@@ -102,11 +97,6 @@
         <label>Conversation</label>
     </standardValue>
     <standardValue>
-        <fullName>Coverage Question</fullName>
-        <default>false</default>
-        <label>Coverage Question</label>
-    </standardValue>
-    <standardValue>
         <fullName>Cross-sell</fullName>
         <default>false</default>
         <label>Cross-sell</label>
@@ -120,11 +110,6 @@
         <fullName>Evidence of Insurance</fullName>
         <default>false</default>
         <label>Evidence of Insurance</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Ex-date</fullName>
-        <default>false</default>
-        <label>Ex-date</label>
     </standardValue>
     <standardValue>
         <fullName>Explanation of Benefits</fullName>
@@ -172,11 +157,6 @@
         <label>New Business</label>
     </standardValue>
     <standardValue>
-        <fullName>Non-renewal</fullName>
-        <default>false</default>
-        <label>Non-renewal</label>
-    </standardValue>
-    <standardValue>
         <fullName>Payment Status Task</fullName>
         <default>false</default>
         <label>Payment Status Task</label>
@@ -222,11 +202,6 @@
         <label>Reinstatement</label>
     </standardValue>
     <standardValue>
-        <fullName>Remarket</fullName>
-        <default>false</default>
-        <label>Remarket</label>
-    </standardValue>
-    <standardValue>
         <fullName>Renewal</fullName>
         <default>false</default>
         <label>Renewal</label>
@@ -252,11 +227,6 @@
         <label>Termination</label>
     </standardValue>
     <standardValue>
-        <fullName>Underwriting Information</fullName>
-        <default>false</default>
-        <label>Underwriting Information</label>
-    </standardValue>
-    <standardValue>
         <fullName>Up-sell</fullName>
         <default>false</default>
         <label>Up-sell</label>
@@ -272,11 +242,6 @@
         <label>CSR Verification</label>
     </standardValue>
     <standardValue>
-        <fullName>Audit Team</fullName>
-        <default>false</default>
-        <label>Audit Team</label>
-    </standardValue>
-    <standardValue>
         <fullName>Payment Verification</fullName>
         <default>false</default>
         <label>Payment Verification</label>
@@ -290,5 +255,40 @@
         <fullName>Save Cancellation</fullName>
         <default>false</default>
         <label>Save Cancellation</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Premium Audit</fullName>
+        <default>false</default>
+        <label>Premium Audit</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Internal Audit</fullName>
+        <default>false</default>
+        <label>Internal Audit</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Policy Related Query</fullName>
+        <default>false</default>
+        <label>Policy Related Query</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Win Back</fullName>
+        <default>false</default>
+        <label>Win Back</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Non Renewal</fullName>
+        <default>false</default>
+        <label>Non Renewal</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Remarket Request</fullName>
+        <default>false</default>
+        <label>Remarket Request</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Carrier Notifications</fullName>
+        <default>false</default>
+        <label>Carrier Notifications</label>
     </standardValue>
 </StandardValueSet>

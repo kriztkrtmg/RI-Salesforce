@@ -171,6 +171,10 @@
                 <field>Agent_of_Record__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Billed_Via_Broker__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Required</behavior>
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>

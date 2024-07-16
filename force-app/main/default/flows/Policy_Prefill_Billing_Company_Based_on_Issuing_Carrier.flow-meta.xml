@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <customErrors>
+        <name>Billing_Company_is_Not_Valid</name>
+        <label>Billing Company is Not Valid</label>
+        <locationX>314</locationX>
+        <locationY>503</locationY>
+        <customErrorMessages>
+            <errorMessage>Please ensure that your Billing Company is properly associated with your Issuing Carrier.</errorMessage>
+            <fieldSelection>VRNA__Billing_Company__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description>Checks if the billing company is selected</description>
+        <name>Billing_Company_is_Null</name>
+        <label>Billing Company is Null</label>
+        <locationX>248</locationX>
+        <locationY>287</locationY>
+        <defaultConnector>
+            <targetReference>Should_throw_validation_message</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Billing_Company__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Billing_Company</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>When two condition meets:
+1. The Billing company and Issuing Carrier&apos;s Billing Account doesn&apos;t match and,
+2. The Billing company and Issuing Carrier doesn&apos;t match</description>
+        <name>Should_throw_validation_message</name>
+        <label>Should throw validation message?</label>
+        <locationX>446</locationX>
+        <locationY>395</locationY>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>Throw</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Billing_Company__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>BillingCompany</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Billed_Via_Broker__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Billing_Company_is_Not_Valid</targetReference>
+            </connector>
+            <label>Throw</label>
+        </rules>
+    </decisions>
+    <description>In the pending stage of Policy, if the issuer is already available, prefill the billing company based on the issuing carrier by looking at the Billing Account available on the Issuer Account. If the Billing account is null, the billing company would be same as the issuer on the policy.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Find the billing company based on the issuing carrier by looking at the Billing Account available on the Issuer Account. If the Billing account is null, the billing company would be same as the issuer on the policy.</description>
+        <name>BillingCompany</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    OR(
+      ISNULL({!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}),
+       TRIM({!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}) == &apos;&apos;
+    ),
+    {!$Record.VRNA__Issuing_Carrier__c},
+    {!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}
+)</expression>
+    </formulas>
+    <interviewLabel>Policy - Prefill Billing Company Based on Issuing Carrier {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Prefill Billing Company Based on Issuing Carrier</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Billing_Company</name>
+        <label>Update Billing Company</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <inputAssignments>
+            <field>VRNA__Billing_Company__c</field>
+            <value>
+                <elementReference>BillingCompany</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>122</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Billing_Company_is_Null</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Pending</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Issuing_Carrier__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

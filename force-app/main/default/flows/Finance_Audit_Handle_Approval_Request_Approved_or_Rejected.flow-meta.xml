@@ -3,7 +3,7 @@
     <actionCalls>
         <name>Send_Rejection_Email</name>
         <label>Send Rejection Email</label>
-        <locationX>446</locationX>
+        <locationX>710</locationX>
         <locationY>647</locationY>
         <actionName>Finance_Audit__c.Send_Rejection_Email</actionName>
         <actionType>emailAlert</actionType>
@@ -22,9 +22,31 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
+        <name>Did_we_found_Bind_the_Policy_Task_RT</name>
+        <label>Did we found Bind the Policy Task RT?</label>
+        <locationX>182</locationX>
+        <locationY>863</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes_the_RT_is_found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Bind_the_Policy_Task_RT</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Bind_the_Policy_Task</targetReference>
+            </connector>
+            <label>Yes, the RT is found.</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Do_we_have_Producer</name>
         <label>Do we have Producer?</label>
-        <locationX>446</locationX>
+        <locationX>710</locationX>
         <locationY>863</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -46,7 +68,7 @@
     <decisions>
         <name>Status_of_Approval_Request</name>
         <label>Status of Approval Request</label>
-        <locationX>446</locationX>
+        <locationX>644</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -97,6 +119,20 @@
     <description>If Finance Approval Request is rejected, re-assign the task to account Manager with due date 1 working day and if it is approved complete the task.</description>
     <environments>Default</environments>
     <formulas>
+        <name>BindTaskOwner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    NOT(ISBLANK({!$Record.Policy__r.VRNA__Primary_Producer__c})),
+    {!$Record.Policy__r.VRNA__Primary_Producer__c},
+    {!$Record.Policy__r.VRNA__Account_Manager__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>BindTaskSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Bind the Policy - &quot; &amp; {!$Record.Policy__r.Name}</expression>
+    </formulas>
+    <formulas>
         <name>TaskDueDate</name>
         <dataType>Date</dataType>
         <expression>CASE(
@@ -133,9 +169,59 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
+        <name>Create_Bind_the_Policy_Task</name>
+        <label>Create Bind the Policy Task</label>
+        <locationX>50</locationX>
+        <locationY>971</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>TaskDueDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Get_Comments.Comment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>BindTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Bind_the_Policy_Task_RT.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>BindTaskSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Binder</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Policy__c</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
         <name>Create_Finance_Audit_Requirement_Task</name>
         <label>Create Finance Audit Requirement Task</label>
-        <locationX>314</locationX>
+        <locationX>578</locationX>
         <locationY>1079</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
@@ -182,7 +268,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit</stringValue>
+                <stringValue>Premium Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -195,9 +281,37 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <name>Get_Bind_the_Policy_Task_RT</name>
+        <label>Get Bind the Policy Task RT</label>
+        <locationX>182</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_found_Bind_the_Policy_Task_RT</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Bind_the_Policy_Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SobjectType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Default_Task_Record_Type</name>
         <label>Get Default Task Record Type</label>
-        <locationX>314</locationX>
+        <locationX>578</locationX>
         <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -225,8 +339,11 @@
     <recordUpdates>
         <name>Complete_Finance_Audit_Task</name>
         <label>Complete Finance Audit Task</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>647</locationY>
+        <connector>
+            <targetReference>Get_Bind_the_Policy_Task_RT</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -252,7 +369,7 @@
     <recordUpdates>
         <name>Update_Finance_Audit</name>
         <label>Update Finance Audit</label>
-        <locationX>446</locationX>
+        <locationX>710</locationX>
         <locationY>755</locationY>
         <connector>
             <targetReference>Do_we_have_Producer</targetReference>
@@ -268,7 +385,7 @@
     <recordUpdates>
         <name>Update_Finance_Audit_Record</name>
         <label>Update Finance Audit Record</label>
-        <locationX>446</locationX>
+        <locationX>644</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Status_of_Approval_Request</targetReference>
@@ -282,7 +399,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>320</locationX>
+        <locationX>518</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Comments</targetReference>
@@ -317,7 +434,7 @@
     <subflows>
         <name>Get_Comments</name>
         <label>Get Comments</label>
-        <locationX>446</locationX>
+        <locationX>644</locationX>
         <locationY>323</locationY>
         <connector>
             <targetReference>Update_Finance_Audit_Record</targetReference>

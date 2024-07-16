@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>58.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <available>true</available>
-    <description>Notify Insured on Cancellation.</description>
+    <description>Notify Insured Request Cancellation</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Non-Payment Pending Cancellation</name>
+    <name>Insured Request - Cancellation</name>
     <packageVersions>
         <majorNumber>1</majorNumber>
         <minorNumber>774</minorNumber>
         <namespace>VRNA</namespace>
     </packageVersions>
     <style>none</style>
-    <subject>Non-Pay Pending Cancellation</subject>
+    <subject>Action Needed: Your Insurance Policy is Cancelling Soon</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
