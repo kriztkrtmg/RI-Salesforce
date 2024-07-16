@@ -69,16 +69,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
-                <identifier>RecordVRNA_Referral_Source_cField4</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Agency__c</fieldItem>
                 <identifier>RecordAgency_cField4</identifier>
             </fieldInstance>
@@ -131,16 +121,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField4</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField4</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -241,6 +221,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Commission_Percentage__c</fieldItem>
                 <identifier>RecordCommission_Percentage_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Username}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>renegadesystem</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
@@ -630,6 +617,16 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-bb25bc29-e827-4f4a-8b81-30506c520642</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_CarrierCommissionStructure</componentName>
+                <identifier>c_ri_CarrierCommissionStructure</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-edcd38c2-00c1-4ad3-a9bc-a5c1987d5859</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1179,6 +1176,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>detailTab4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-edcd38c2-00c1-4ad3-a9bc-a5c1987d5859</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Commission Structure</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
