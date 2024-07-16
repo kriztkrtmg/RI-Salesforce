@@ -362,7 +362,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit Team</stringValue>
+                <stringValue>Internal Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -431,7 +431,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit Team</stringValue>
+                <stringValue>Internal Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
