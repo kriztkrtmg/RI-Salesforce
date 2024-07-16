@@ -142,7 +142,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Non-renewal</stringValue>
+                <stringValue>Non Renewal</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -204,7 +204,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Non-renewal</stringValue>
+                <stringValue>Non Renewal</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -421,7 +421,9 @@
         <name>Comment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Immediate Action Required: Policy Non-Renewal Notice Received
+
 Urgent attention needed: We&apos;ve received a non-renewal notice from {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name} for {!$Record.VRNA__Policy__r.VRNA__First_Named_Insured__c}. Please reach out to the company immediately to negotiate retaining the policy. If retention isn&apos;t possible, promptly initiate re-marketing efforts to ensure we keep our client.
+
 Note: This is an automated task.</text>
     </textTemplates>
 </Flow>

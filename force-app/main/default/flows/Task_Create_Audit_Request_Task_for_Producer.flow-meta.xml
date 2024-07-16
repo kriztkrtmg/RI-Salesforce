@@ -38,7 +38,7 @@
             <assignToReference>Record_Variable_Task.Type</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Audit</stringValue>
+                <stringValue>Premium Audit</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>

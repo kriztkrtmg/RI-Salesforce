@@ -9,7 +9,8 @@
         NOT(
             OR(
                 ISPICKVAL(Audit_Status__c,&quot;Audited&quot;),
-                ISPICKVAL(Audit_Status__c,&quot;Not-Audited&quot;)
+                ISPICKVAL(Audit_Status__c,&quot;Not-Audited&quot;),
+                ISPICKVAL(Audit_Status__c,&quot;Not Required&quot;)
             )
         )
     )</errorConditionFormula>
