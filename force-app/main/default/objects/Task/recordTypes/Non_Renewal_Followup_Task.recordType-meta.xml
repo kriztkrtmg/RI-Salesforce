@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Non_Renewal_Followup_Task</fullName>
     <active>true</active>
@@ -1022,35 +1022,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Add EE</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Audit</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Audit Team</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Auto ID Card</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>BOR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Beneficiary Form</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Benefit Summary</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Bid Bond</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1066,14 +1042,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Bond Line of Authority</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>COBRA</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>CSR Verification</fullName>
             <default>false</default>
         </values>
@@ -1082,7 +1050,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Census</fullName>
+            <fullName>Carrier Notifications</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1106,27 +1074,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Coverage Question</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Cross-sell</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Employee Enrollment</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Evidence of Insurance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Ex-date</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Explanation of Benefits</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1138,15 +1090,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Life Insurance Annual Statement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Loss Control</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Loss Notice</fullName>
+            <fullName>Internal Audit</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1154,15 +1098,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Narrative</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>New Business</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Non-renewal</fullName>
+            <fullName>Non Renewal</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1175,6 +1115,14 @@
         </values>
         <values>
             <fullName>Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Related Query</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Audit</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1202,11 +1150,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Reinstatement</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Remarket</fullName>
+            <fullName>Remarket Request</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1214,15 +1158,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Required Follow-Up</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Rewritten</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Risk Management Review</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1230,23 +1166,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Statement of Values</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Submission Verification</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Termination</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Underwriting Information</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Up-sell</fullName>
+            <fullName>Win Back</fullName>
             <default>false</default>
         </values>
     </picklistValues>
