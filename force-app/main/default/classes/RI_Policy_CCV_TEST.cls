@@ -2,6 +2,7 @@
 public class RI_Policy_CCV_TEST {
     @isTest
     public static void testPolicyCCV() {
+        String valErrorMessage = RI_Policy_CCV.valErrorMessage;
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
         // Create test data
@@ -70,7 +71,7 @@ public class RI_Policy_CCV_TEST {
             update policy;
             Assert.fail();
         } catch (Exception e){
-            Assert.isTrue(e.getMessage().contains('There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.'));
+            Assert.isTrue(e.getMessage().contains(valErrorMessage));
         }
         
         policy = [

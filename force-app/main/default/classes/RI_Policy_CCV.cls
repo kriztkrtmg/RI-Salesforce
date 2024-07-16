@@ -1,4 +1,5 @@
 public with sharing class RI_Policy_CCV {
+    public static String valErrorMessage = 'There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.';
     public static void handleCCVPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
         
         // To avoid pmdCognitiveComplexity, created instance PolicyCheckContext.
@@ -70,7 +71,7 @@ public with sharing class RI_Policy_CCV {
         for (VRNA__Policy__c policy : newPolicies) {
             if (invalidPolicyIds.contains(policy.Id)) {
                 policy.CCV_Policy__c = false;
-                policy.addError('There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.');
+                policy.addError(valErrorMessage);
             } else if (validPolicyIds.contains(policy.Id)) {
                 policy.CCV_Policy__c = true;
                 if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')) {
