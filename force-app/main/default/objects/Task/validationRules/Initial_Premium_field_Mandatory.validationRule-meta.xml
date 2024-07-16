@@ -8,8 +8,7 @@
     NOT(
         OR(
             ISPICKVAL(Payment_Method__c, &apos;Premium Financed&apos;),
-            ISPICKVAL(Payment_Method__c, &apos;Mortgagee Pay&apos;),
-            ISPICKVAL(Payment_Method__c, &apos;&apos;)
+            ISPICKVAL(Payment_Method__c, &apos;Mortgagee Pay&apos;)
         )
     ),
     ISBLANK(Initial_Amount_Collected__c)
