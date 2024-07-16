@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -53,7 +53,8 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -83,7 +84,8 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -113,7 +115,8 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -143,7 +146,8 @@
                                     <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -1060,12 +1064,29 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Date_Bound__c</fieldItem>
+                <identifier>RecordDate_Bound_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Date_Bound__c</fieldItem>
                 <identifier>RecordDate_Bound_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1080,11 +1101,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1314,7 +1330,7 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
@@ -3377,12 +3393,22 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Date_Bound__c</fieldItem>
+                <identifier>RecordDate_Bound_cField4</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Date_Bound__c</fieldItem>
                 <identifier>RecordDate_Bound_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3397,11 +3423,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3651,7 +3672,7 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-<itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>

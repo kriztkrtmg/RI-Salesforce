@@ -1,5 +1,64 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Exempt_due_to_Late_Submission_Mail</name>
+        <label>Send Exempt due to Late Submission Mail</label>
+        <locationX>50</locationX>
+        <locationY>1847</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.VRNA__Primary_Producer__r.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_No_Reply_Org_wide_Email_Address.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>LateSubmissionExemptEmailSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>LateSubmissionExemptEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <description>Set the Agency and Branch on the Policy if it wasn&apos;t already set.</description>
@@ -104,7 +163,8 @@
         </connector>
     </assignments>
     <decisions>
-        <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
+        <description
+		>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
         <label>Agency and Branch Populated?</label>
         <locationX>336</locationX>
@@ -177,7 +237,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
+        <description
+		>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
         <name>Submission_Past_Due</name>
         <label>Submission Past Due?</label>
         <locationX>336</locationX>
@@ -214,6 +275,63 @@
                 <targetReference>Update_Policy_Exemption</targetReference>
             </connector>
             <label>Past Due</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Trigger_Late_Submission_Email</name>
+        <label>Trigger Late Submission Email?</label>
+        <locationX>182</locationX>
+        <locationY>1739</locationY>
+        <defaultConnectorLabel>skip</defaultConnectorLabel>
+        <rules>
+            <name>trigger</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.Name</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Agency_Business_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New Business</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.LastModifiedBy.FirstName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Unclaimed</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.LastModifiedBy.LastModifiedBy.LastName</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Account</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_No_Reply_Org_wide_Email_Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Exempt_due_to_Late_Submission_Mail</targetReference>
+            </connector>
+            <label>trigger</label>
         </rules>
     </decisions>
     <decisions>
@@ -358,12 +476,36 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_No_Reply_Org_wide_Email_Address</name>
+        <label>Get No Reply Org wide Email Address</label>
+        <locationX>182</locationX>
+        <locationY>1631</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Trigger_Late_Submission_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renegade Insurance</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <description>This is used to update the triggering record after updates are made.</description>
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
-        <locationX>204</locationX>
+        <locationX>182</locationX>
         <locationY>1523</locationY>
+        <connector>
+            <targetReference>Get_No_Reply_Org_wide_Email_Address</targetReference>
+        </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
@@ -377,6 +519,279 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <textTemplates>
+        <name>LateSubmissionExemptEmailBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        &lt;head&gt;
+          &lt;title&gt;Exempt of Commission - Late Submission - ({!$Record.VRNA__Account__r.Name} - {!$Record.VRNA__Policy_Number__c})&lt;/title&gt;
+          &lt;!--[if !mso]&gt;&lt;!--&gt;
+          &lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=edge&quot;&gt;&lt;/meta&gt;
+          &lt;!--&lt;![endif]--&gt;
+          &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;&lt;/meta&gt;
+          &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;/meta&gt;
+          &lt;style type=&quot;text/css&quot;&gt;
+            #outlook a {
+              padding: 0;
+            }
+        
+            body {
+              margin: 0;
+              padding: 0;
+              -webkit-text-size-adjust: 100%;
+              -ms-text-size-adjust: 100%;
+            }
+        
+            table,
+            td {
+              border-collapse: collapse;
+              mso-table-lspace: 0pt;
+              mso-table-rspace: 0pt;
+            }
+        
+            img {
+              border: 0;
+              height: auto;
+              line-height: 100%;
+              outline: none;
+              text-decoration: none;
+              -ms-interpolation-mode: bicubic;
+            }
+        
+            p {
+              display: block;
+              margin: 13px 0;
+            }
+          &lt;/style&gt;
+          &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt; &lt;/link&gt;
+          &lt;style type=&quot;text/css&quot;&gt;
+            @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+          &lt;/style&gt;
+          &lt;!--&lt;![endif]--&gt;
+          &lt;style type=&quot;text/css&quot;&gt;
+            @media only screen and (min-width:480px) {
+              .mj-column-per-35 {
+                width: 35% !important;
+                max-width: 35%;
+              }
+        
+              .mj-column-per-100 {
+                width: 100% !important;
+                max-width: 100%;
+              }
+        
+              .mj-column-per-20 {
+                width: 20% !important;
+                max-width: 20%;
+              }
+        
+              .mj-column-per-80 {
+                width: 80% !important;
+                max-width: 80%;
+              }
+            }
+          &lt;/style&gt;
+          &lt;style media=&quot;screen and (min-width:480px)&quot;&gt;
+            .moz-text-html .mj-column-per-35 {
+              width: 35% !important;
+              max-width: 35%;
+            }
+        
+            .moz-text-html .mj-column-per-100 {
+              width: 100% !important;
+              max-width: 100%;
+            }
+        
+            .moz-text-html .mj-column-per-20 {
+              width: 20% !important;
+              max-width: 20%;
+            }
+        
+            .moz-text-html .mj-column-per-80 {
+              width: 80% !important;
+              max-width: 80%;
+            }
+          &lt;/style&gt;
+          &lt;style type=&quot;text/css&quot;&gt;
+            @media only screen and (max-width:480px) {
+              table.mj-full-width-mobile {
+                width: 100% !important;
+              }
+        
+              td.mj-full-width-mobile {
+                width: auto !important;
+              }
+            }
+          &lt;/style&gt;
+          &lt;style type=&quot;text/css&quot;&gt;
+            @font-face {
+              font-family: &quot;NoirNo1&quot;;
+              src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
+                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
+                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+              font-weight: 400;
+              font-style: normal;
+              font-display: swap;
+            }
+        
+            .content {
+              padding: 0 0 10px 0;
+            }
+        
+            .header {
+              margin-bottom: -15px;
+            }
+        
+            @media only screen and (max-width:480px) {
+              .content {
+                padding: 0 0 10px 0;
+              }
+            }
+          &lt;/style&gt;
+        &lt;/head&gt;
+        
+        &lt;body style=&quot;word-spacing:normal;background-color:#d7dde5;&quot;&gt;
+          &lt;div style=&quot;background-color:#d7dde5;&quot;&gt;
+            &lt;!--[if mso | IE]&gt;&lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#ffffff&quot; &gt;&lt;tr&gt;&lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;&lt;![endif]--&gt;
+            &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
+              &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                  &lt;tr&gt;
+                    &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:left;&quot;&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;header-outlook&quot; style=&quot;vertical-align:top;width:210px;&quot; &gt;&lt;![endif]--&gt;
+                      &lt;div class=&quot;mj-column-per-35 mj-outlook-group-fix header&quot; style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                        &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                          &lt;tbody&gt;
+                            &lt;tr&gt;
+                              &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
+                                  &lt;tbody&gt;
+                                    &lt;tr&gt;
+                                      &lt;td style=&quot;width:160px;&quot;&gt;
+                                        &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot; src=&quot;https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png&quot; style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot; width=&quot;160&quot; /&gt;
+                                      &lt;/td&gt;
+                                    &lt;/tr&gt;
+                                  &lt;/tbody&gt;
+                                &lt;/table&gt;
+                              &lt;/td&gt;
+                            &lt;/tr&gt;
+                          &lt;/tbody&gt;
+                        &lt;/table&gt;
+                      &lt;/div&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;![endif]--&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            &lt;/div&gt;
+            &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#ffffff&quot; &gt;&lt;tr&gt;&lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;&lt;![endif]--&gt;
+            &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
+              &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                  &lt;tr&gt;
+                    &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;content-outlook&quot; style=&quot;vertical-align:top;width:600px;&quot; &gt;&lt;![endif]--&gt;
+                      &lt;div class=&quot;mj-column-per-100 mj-outlook-group-fix content&quot; style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+
+                          &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                              &lt;tbody&gt;
+                                &lt;tr&gt;
+                                  &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                    &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;&quot;&gt;Dear {!$Record.VRNA__Primary_Producer__r.FirstName},&lt;/div&gt;                        
+                                  &lt;/td&gt;
+                                &lt;/tr&gt;
+                                
+                                &lt;tr&gt;
+                                  &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                      &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                        This is to inform you that Policy {!$Record.VRNA__Policy_Number__c} is exempt from commission due to a late submission. As per our guidelines, policies must be submitted within 3 business days of the binding date to be eligible for commission.
+                                    &lt;br/&gt;  
+                                    &lt;/div&gt;
+                                  &lt;/td&gt;
+                                &lt;/tr&gt;
+            
+                                &lt;tr&gt;
+                                  &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                      &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
+                                        Please ensure timely submissions to avoid future exemptions.
+                                        &lt;br/&gt;
+                                      &lt;/div&gt;
+                                  &lt;/td&gt;
+                                &lt;/tr&gt;
+        
+                                &lt;tr&gt;
+                                  &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;&quot;&gt;
+                                    &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;Best regards,&lt;/div&gt;
+                                    &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;&quot;&gt;Renegade Insurance Service Team&lt;/div&gt;
+                                    &lt;div class=&quot;disclaimer&quot; style=&quot;font-size: 10px; color: #999; text-align: left; margin-top: 10px;&quot;&gt;Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.&lt;/div&gt;                                      
+                                  &lt;/td&gt;
+                                &lt;/tr&gt;
+                              &lt;/tbody&gt;
+                            &lt;/table&gt;
+                      &lt;/div&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;![endif]--&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            &lt;/div&gt;
+            &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; class=&quot;&quot; style=&quot;width:600px;&quot; width=&quot;600&quot; bgcolor=&quot;#CBEBFB&quot; &gt;&lt;tr&gt;&lt;td style=&quot;line-height:0px;font-size:0px;mso-line-height-rule:exactly;&quot;&gt;&lt;![endif]--&gt;
+            &lt;div style=&quot;background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;&quot;&gt;
+              &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;background:#CBEBFB;background-color:#CBEBFB;width:100%;&quot;&gt;
+                &lt;tbody&gt;
+                  &lt;tr&gt;
+                    &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;table role=&quot;presentation&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot;&gt;&lt;tr&gt;&lt;td class=&quot;&quot; style=&quot;vertical-align:top;width:120px;&quot; &gt;&lt;![endif]--&gt;
+                      &lt;div class=&quot;mj-column-per-20 mj-outlook-group-fix&quot; style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                        &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                          &lt;tbody&gt;
+                            &lt;tr&gt;
+                              &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:8px 25px 0 30px;word-break:break-word;&quot;&gt;
+                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
+                                  &lt;tbody&gt;
+                                    &lt;tr&gt;
+                                      &lt;td style=&quot;width:65px;&quot;&gt;
+                                        &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot; src=&quot;https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png&quot; style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot; width=&quot;65&quot; /&gt;
+                                      &lt;/td&gt;
+                                    &lt;/tr&gt;
+                                  &lt;/tbody&gt;
+                                &lt;/table&gt;
+                              &lt;/td&gt;
+                            &lt;/tr&gt;
+                          &lt;/tbody&gt;
+                        &lt;/table&gt;
+                      &lt;/div&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;td class=&quot;&quot; style=&quot;vertical-align:top;width:480px;&quot; &gt;&lt;![endif]--&gt;
+                      &lt;div class=&quot;mj-column-per-80 mj-outlook-group-fix&quot; style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
+                        &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot; style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
+                          &lt;tbody&gt;
+                            &lt;tr&gt;
+                              &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
+                                &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;&quot;&gt;9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 &lt;br /&gt; Renegade Insurance LLC&lt;/div&gt;
+                              &lt;/td&gt;
+                            &lt;/tr&gt;
+                          &lt;/tbody&gt;
+                        &lt;/table&gt;
+                      &lt;/div&gt;
+                      &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;![endif]--&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            &lt;/div&gt;
+            &lt;!--[if mso | IE]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;![endif]--&gt;
+          &lt;/div&gt;
+        &lt;/body&gt;
+        
+        &lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>LateSubmissionExemptEmailSubject</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Exempt of Commission - Late Submission - ({!$Record.VRNA__Account__r.Name} - {!$Record.VRNA__Policy_Number__c})</text>
+    </textTemplates>
     <variables>
         <name>updatePolicy</name>
         <dataType>Boolean</dataType>
