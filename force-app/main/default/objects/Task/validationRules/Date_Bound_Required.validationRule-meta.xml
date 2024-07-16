@@ -8,5 +8,6 @@ $Permission.Bypass_Object_Validation_Rules = FALSE,
 RecordType.DeveloperName = &apos;Bind_the_Policy_Task&apos;,
 ISBLANK(Date_Bound__c)
 )</errorConditionFormula>
+    <errorDisplayField>Date_Bound__c</errorDisplayField>
     <errorMessage>Date Bound must be filled to complete the task.</errorMessage>
 </ValidationRule>
