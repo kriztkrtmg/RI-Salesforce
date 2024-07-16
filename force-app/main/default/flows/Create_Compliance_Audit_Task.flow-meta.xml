@@ -98,12 +98,26 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>If_Personal_Auto</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Personal Auto</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Watercraft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Golf Cart</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -192,6 +206,76 @@
                     <stringValue>Condo</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Mobile Homeowners</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Flood</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Umbrella</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Inland Marine</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Scheduled Property</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Excess Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Wind Policies</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Recreational Vehicles</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal &amp; Premises Liability</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assign_compliance_task_record_type_Home</targetReference>
             </connector>
@@ -247,6 +331,34 @@
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Worker&apos;s Compensation</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Owners &amp; Contractors</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Employment Practices Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Liquor Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial Cyber And Privacy Liability</stringValue>
                 </rightValue>
             </conditions>
             <connector>
