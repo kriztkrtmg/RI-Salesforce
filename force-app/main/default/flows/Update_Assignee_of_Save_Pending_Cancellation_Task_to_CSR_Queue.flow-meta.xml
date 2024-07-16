@@ -177,6 +177,13 @@
                 <stringValue>Platform</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Department__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Personal</stringValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
         <sortField>Id</sortField>
