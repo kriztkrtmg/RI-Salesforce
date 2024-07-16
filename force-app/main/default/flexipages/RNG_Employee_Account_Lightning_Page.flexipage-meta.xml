@@ -101,7 +101,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agent_Potential__c</fieldItem>
                 <identifier>RecordAgent_Potential_cField</identifier>
@@ -111,7 +111,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agent_Tier__c</fieldItem>
                 <identifier>RecordAgent_Tier_cField</identifier>
@@ -121,7 +121,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agency__c</fieldItem>
                 <identifier>RecordAgency_cField</identifier>
@@ -138,7 +138,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agency_Principal__c</fieldItem>
                 <identifier>RecordAgency_Principal_cField</identifier>
@@ -199,7 +199,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Type_of_Office__c</fieldItem>
                 <identifier>RecordType_of_Office_cField</identifier>
@@ -219,7 +219,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Professional_Summary__c</fieldItem>
                 <identifier>RecordProfessional_Summary_cField</identifier>
@@ -391,7 +391,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Marketing_Niche__c</fieldItem>
                 <identifier>RecordMarketing_Niche_cField</identifier>
