@@ -226,6 +226,11 @@
         <dataType>String</dataType>
         <expression>&apos;Audit Requirement Task is created for policy - &apos; + {!Get_Policy.Name}</expression>
     </formulas>
+    <formulas>
+        <name>PolicyLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy.Id}</expression>
+    </formulas>
     <interviewLabel>Compliance Audit - Create {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Compliance Audit - Create Audit Requirement Task and Mark Policy as Exempt</label>
     <processMetadataValues>
@@ -448,7 +453,7 @@
     <status>Active</status>
     <textTemplates>
         <name>AuditRejectionEmailBody</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
    &lt;head&gt;
       &lt;title&gt;Exempt of Commission - Audit Rejection ({!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c})&lt;/title&gt;
@@ -650,9 +655,9 @@
                                                       &lt;tr&gt;
                                                          &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                                                             &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                                               {!Get_Policy.VRNA__First_Named_Insured__c} – {!Get_Policy.VRNA__Policy_Number__c} – {!Get_Policy.VRNA__Policy_Type__c} – {!Get_Policy.VRNA__Issuing_Carrier__r.Name}
+                                                               &lt;a href=&quot;{!PolicyLink}&quot;&gt;{!Get_Policy.VRNA__First_Named_Insured__c} – {!Get_Policy.VRNA__Policy_Number__c} – {!Get_Policy.VRNA__Policy_Type__c} – {!Get_Policy.VRNA__Issuing_Carrier__r.Name}&lt;/a&gt;
                                                                &lt;br/&gt;&lt;br/&gt;
-                                                               Reason: {!Get_Process_Instance_Step.Comments}
+                                                               Reason: {!Comment}
                                                             &lt;/div&gt;
                                                          &lt;/td&gt;
                                                       &lt;/tr&gt;
