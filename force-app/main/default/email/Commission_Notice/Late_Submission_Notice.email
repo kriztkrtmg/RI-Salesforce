@@ -171,7 +171,7 @@
                       <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="content-outlook" style="vertical-align:top;width:600px;" ><![endif]-->
                       <div class="mj-column-per-100 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
                         
-                        <apex:outputPanel rendered="{!AND(relatedTo.Days_Between_Bind_Submit__c <= 3,relatedTo.Days_Between_Bind_Submit__c > 0 )}">
+                        <apex:outputPanel rendered="{!AND(relatedTo.Days_Between_Bind_Submit__c <= 5,relatedTo.Days_Between_Bind_Submit__c > 0 )}">
                             <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                               <tbody>
                                 <tr>
@@ -186,7 +186,7 @@
                         </apex:outputPanel>
 
 
-                        <apex:outputPanel rendered="{!relatedTo.Days_Between_Bind_Submit__c > 3}">
+                        <apex:outputPanel rendered="{!relatedTo.Days_Between_Bind_Submit__c > 5}">
                           <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                               <tbody>
                                 <tr>
