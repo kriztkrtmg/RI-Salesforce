@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Create_Policy_Renewal</name>
@@ -112,7 +112,8 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
+                <elementReference
+				>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -142,7 +143,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Non-renewal</stringValue>
+                <stringValue>Non Renewal</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -174,7 +175,8 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
+                <elementReference
+				>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -204,7 +206,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Non-renewal</stringValue>
+                <stringValue>Non Renewal</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -346,7 +348,8 @@
         <inputReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__r</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description>Update the status of the policy, related to the policy change, to &quot;Non-Renewal&quot;</description>
+        <description
+		>Update the status of the policy, related to the policy change, to &quot;Non-Renewal&quot;</description>
         <name>Update_the_Policy_Status_to_Non_Renewal</name>
         <label>Update the Policy Status to Non-Renewal</label>
         <locationX>380</locationX>
@@ -421,7 +424,9 @@
         <name>Comment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Immediate Action Required: Policy Non-Renewal Notice Received
+
 Urgent attention needed: We&apos;ve received a non-renewal notice from {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name} for {!$Record.VRNA__Policy__r.VRNA__First_Named_Insured__c}. Please reach out to the company immediately to negotiate retaining the policy. If retention isn&apos;t possible, promptly initiate re-marketing efforts to ensure we keep our client.
+
 Note: This is an automated task.</text>
     </textTemplates>
 </Flow>

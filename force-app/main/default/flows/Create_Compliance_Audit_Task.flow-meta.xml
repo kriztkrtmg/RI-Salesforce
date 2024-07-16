@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -98,12 +98,26 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>If_Personal_Auto</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Personal Auto</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Watercraft</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Golf Cart</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -192,6 +206,76 @@
                     <stringValue>Condo</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Mobile Homeowners</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Flood</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Umbrella</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Inland Marine</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Scheduled Property</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Excess Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Wind Policies</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Recreational Vehicles</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal &amp; Premises Liability</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assign_compliance_task_record_type_Home</targetReference>
             </connector>
@@ -249,6 +333,34 @@
                     <stringValue>Worker&apos;s Compensation</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Owners &amp; Contractors</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Employment Practices Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Liquor Liability</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial Cyber And Privacy Liability</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assign_compliance_task_record_type_Commercial</targetReference>
             </connector>
@@ -256,7 +368,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
+        <description
+		>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
         <locationX>974</locationX>
@@ -283,7 +396,8 @@
     <formulas>
         <name>Task_Subject_Default</name>
         <dataType>String</dataType>
-        <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
+        <expression
+		>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
     </formulas>
     <formulas>
         <name>Today_Plus_15</name>
@@ -362,7 +476,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit Team</stringValue>
+                <stringValue>Internal Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -431,7 +545,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Audit Team</stringValue>
+                <stringValue>Internal Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -444,7 +558,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <description
+		>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
         <locationX>974</locationX>

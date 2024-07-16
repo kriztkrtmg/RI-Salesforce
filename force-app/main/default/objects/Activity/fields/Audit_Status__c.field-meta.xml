@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Audit_Status__c</fullName>
     <externalId>false</externalId>
@@ -19,6 +19,11 @@
                 <fullName>Not-Audited</fullName>
                 <default>false</default>
                 <label>Not-Audited</label>
+            </value>
+            <value>
+                <fullName>Not Required</fullName>
+                <default>false</default>
+                <label>Not Required</label>
             </value>
         </valueSetDefinition>
     </valueSet>
