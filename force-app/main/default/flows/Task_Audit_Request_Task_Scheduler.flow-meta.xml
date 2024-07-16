@@ -387,10 +387,10 @@
             </value>
         </filters>
         <filters>
-            <field>FromId__NotFound</field>
+            <field>ToAddress</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Id</elementReference>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Email</elementReference>
             </value>
         </filters>
         <filters>
