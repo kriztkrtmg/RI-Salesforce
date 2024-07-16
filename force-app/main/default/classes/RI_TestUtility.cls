@@ -27,10 +27,6 @@ public class RI_TestUtility {
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();
-   	@TestVisible
-    static final Id TASK_PERSONAL_COMPLIANCE_HOME_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
-		.get('Compliance_Audit_Personal_Homeowners')
-		.getRecordTypeId();
 	/**
 	 * JSON Payloads
 	 */
@@ -275,7 +271,6 @@ public class RI_TestUtility {
 	static Task createTask(Id policyId) {
 		Task task = new Task();
 		task.WhatId = policyId;
-		task.RecordTypeId = TASK_PERSONAL_COMPLIANCE_HOME_ID;
 		task.Status = 'Not Audited';
 		task.Subject = 'Test';
 		return task;
