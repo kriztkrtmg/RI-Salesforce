@@ -1,110 +1,81 @@
 public with sharing class RI_Policy_CCV {
+    
+    // Declaring validation error message
     public static String valErrorMessage = 'There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.';
     public static void handleCCVPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
         
-        // To avoid pmdCognitiveComplexity, created instance PolicyCheckContext.
-        PolicyCheckContext context = new PolicyCheckContext(newPolicies, oldPolicyMap);
-
-        categorizePolicies(context);
+        // policyIds of policies where CCV is changed to True
+        Set<Id> policyIdsToCheckForTrue = new Set<Id>();
         
-        // Blocking CCV to check true if any related tasks are open.
-        // Allowing CCV to check true if related tasks are complete or no task at all.
-        // Updating Policy Number with 'CCV-' prefix if policy is eligible for CCV checked to true.
-        processPoliciesForTrue(context);
+        // policyIds of policies where CCV is changed to False
+        Set<Id> policyIdsToCheckForFalse = new Set<Id>();
         
-        // This is not necessarily needed but its good to have.
-        // Removing prefix 'CCV-' from Policy Number if policy updates CCV to unchecked.
-        processPoliciesForFalse(context);
-    }
-
-    private static void categorizePolicies(PolicyCheckContext context) {
-        for (VRNA__Policy__c policy : context.newPolicies) {
-            if (policy.CCV_Policy__c && !context.oldPolicyMap.get(policy.Id).CCV_Policy__c) {
-                context.policyIdsToCheckForTrue.add(policy.Id);
-            } else if (!policy.CCV_Policy__c && context.oldPolicyMap.get(policy.Id).CCV_Policy__c) {
-                context.policyIdsToCheckForFalse.add(policy.Id);
+        for(VRNA__Policy__c policy : newPolicies) {
+            VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
+            if (policy.CCV_Policy__c != oldPolicy.CCV_Policy__c) {
+                if (policy.CCV_Policy__c) {
+                    policyIdsToCheckForTrue.add(policy.Id);
+                } else {
+                    policyIdsToCheckForFalse.add(policy.Id);
+                }
             }
         }
+        
+        if (!policyIdsToCheckForTrue.isEmpty()) {
+            processCCVPoliciesForTrue(newPolicies, policyIdsToCheckForTrue);
+        }
+        
+        if (!policyIdsToCheckForFalse.isEmpty()) {
+            processCCVPoliciesForFalse(newPolicies, policyIdsToCheckForFalse);
+        }
     }
 
-    private static void processPoliciesForTrue(PolicyCheckContext context) {
-        if (context.policyIdsToCheckForTrue.isEmpty()) {
-            return;
-        }
-
-        // Get open task count of policies
-        List<AggregateResult> taskCounts = [
-            SELECT WhatId, COUNT(Id) incomplete_task_count
+    /*
+		Policies that are changing CCV to TRUE, we need to confirm if such policies have related open tasks.
+		If any task is in open state, then block the update.
+		If tasks are Audited/Completed or no tasks at all, then allow it to mark CCV TRUE.
+	*/
+    private static void processCCVPoliciesForTrue(List<VRNA__Policy__c> policies, Set<Id> policyIds) {
+        
+        // Search if there is open task
+        Set<Id> policiesWithOpenTasks = new Map<Id, AggregateResult>([
+            SELECT WhatId Id
             FROM Task
-            WHERE WhatId IN :context.policyIdsToCheckForTrue AND Status NOT IN ('Audited', 'Completed')
+            WHERE WhatId IN :policyIds AND Status NOT IN ('Audited', 'Completed')
             GROUP BY WhatId
-        ];
-
-        // Policies that have open tasks
-        Set<Id> invalidPolicyIds = new Set<Id>();
+    	]).keySet();
         
-        if (!taskCounts.isEmpty()) {
-            // Policies that have open task but trying to mark it CCV
-            for (AggregateResult aggresult : taskCounts) {
-                invalidPolicyIds.add((Id) aggresult.get('WhatId'));
-            }
-        }
-
-        /*
-         	This is needed if the policies that comes from trigger have no tasks or completed tasks.
-         	Because on such case, the aggregate query will have no result.
-		*/
-        
-        // Policies with tasks completed or no tasks at all
-        Set<Id> validPolicyIds = new Set<Id>();
-
-        for (Id policyId : context.policyIdsToCheckForTrue) {
-            if (!invalidPolicyIds.contains(policyId)) {
-                validPolicyIds.add(policyId);
-            }
-        }
-
-        applyCCVChanges(context.newPolicies, invalidPolicyIds, validPolicyIds);
-    }
-
-    private static void applyCCVChanges(List<VRNA__Policy__c> newPolicies, Set<Id> invalidPolicyIds, Set<Id> validPolicyIds) {
-        for (VRNA__Policy__c policy : newPolicies) {
-            if (invalidPolicyIds.contains(policy.Id)) {
-                policy.CCV_Policy__c = false;
-                policy.addError(valErrorMessage);
-            } else if (validPolicyIds.contains(policy.Id)) {
-                policy.CCV_Policy__c = true;
-                if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')) {
-                    policy.VRNA__Policy_Number__c = 'CCV-' + policy.VRNA__Policy_Number__c;
+        for (VRNA__Policy__c policy : policies) {
+            if (policyIds.contains(policy.Id)) {
+                if (policiesWithOpenTasks.contains(policy.Id)) {
+                    // If open task found, then block the update.
+                    policy.CCV_Policy__c = false; // Optionally, just to make sure CCV is false.
+                    policy.addError(valErrorMessage);
+                } else {
+                    // All tasks are Audited/Completed or no tasks at all.
+                    policy.CCV_Policy__c = true;
+                    if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')) {
+                        policy.VRNA__Policy_Number__c = 'CCV-' + policy.VRNA__Policy_Number__c;
+                    }
                 }
             }
         }
     }
 
-    private static void processPoliciesForFalse(PolicyCheckContext context) {
-        if (context.policyIdsToCheckForFalse.isEmpty()) {
-            return;
-        }
+    /*
+		This section is not necessarily needed, but its good to have.
+		If by some request, CCV marked policy need to update into CCV FALSE,
+			then remove 'CCV-' prefix from policy number if present.
+	*/
+    private static void processCCVPoliciesForFalse(List<VRNA__Policy__c> policies, Set<Id> policyIds) {
 
-        for (VRNA__Policy__c policy : context.newPolicies) {
-            if (context.policyIdsToCheckForFalse.contains(policy.Id)) {
+        for (VRNA__Policy__c policy : policies) {
+            if (policyIds.contains(policy.Id)) {
                 policy.CCV_Policy__c = false;
                 if (policy.VRNA__Policy_Number__c.startsWith('CCV-')) {
                     policy.VRNA__Policy_Number__c = policy.VRNA__Policy_Number__c.substring(4);
                 }
-            }
-        }
-    }
-
-    private class PolicyCheckContext {
-        List<VRNA__Policy__c> newPolicies;
-        Map<Id, VRNA__Policy__c> oldPolicyMap;
-        Set<Id> policyIdsToCheckForTrue = new Set<Id>();
-        Set<Id> policyIdsToCheckForFalse = new Set<Id>();
-
-        PolicyCheckContext(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
-            this.newPolicies = newPolicies;
-            this.oldPolicyMap = oldPolicyMap;
+            } 
         }
     }
 }

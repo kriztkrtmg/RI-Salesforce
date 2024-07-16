@@ -69,9 +69,9 @@ public class RI_Policy_CCV_TEST {
         try {
             policy.CCV_Policy__c = true;
             update policy;
-            Assert.fail();
+            Assert.fail('The policy update did not throw an exception as expected.');
         } catch (Exception e){
-            Assert.isTrue(e.getMessage().contains(valErrorMessage));
+            Assert.isTrue(e.getMessage().contains(valErrorMessage), 'The exception message does not contain the expected validation error message.');
         }
         
         policy = [
