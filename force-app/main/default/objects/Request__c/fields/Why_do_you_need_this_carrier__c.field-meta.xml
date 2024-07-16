@@ -3,10 +3,8 @@
     <fullName>Why_do_you_need_this_carrier__c</fullName>
     <externalId>false</externalId>
     <label>Why do you need this carrier?</label>
-    <length>140</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Text</type>
-    <unique>false</unique>
+    <type>TextArea</type>
 </CustomField>
