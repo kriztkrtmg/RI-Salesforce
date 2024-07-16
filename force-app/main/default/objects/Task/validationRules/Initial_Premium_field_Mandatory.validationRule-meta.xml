@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Initial_Premium_field_Mandatory</fullName>
     <active>true</active>
@@ -8,10 +8,12 @@
     NOT(
         OR(
             ISPICKVAL(Payment_Method__c, &apos;Premium Financed&apos;),
-            ISPICKVAL(Payment_Method__c, &apos;Mortgagee Pay&apos;)
+            ISPICKVAL(Payment_Method__c, &apos;Mortgagee Pay&apos;),
+            ISPICKVAL(Payment_Method__c, &apos;&apos;)
         )
     ),
     ISBLANK(Initial_Amount_Collected__c)
 )</errorConditionFormula>
-    <errorMessage>If the Payment Method is other than &apos;Premium Financed&apos; / &apos;Mortgagee Pay&apos;, the Initial Amount Collected is required.</errorMessage>
+    <errorMessage
+	>If the Payment Method is other than &apos;Premium Financed&apos; / &apos;Mortgagee Pay&apos;, the Initial Amount Collected is required.</errorMessage>
 </ValidationRule>
