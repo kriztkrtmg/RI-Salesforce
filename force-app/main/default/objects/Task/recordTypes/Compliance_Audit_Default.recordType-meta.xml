@@ -115,6 +115,10 @@
             <fullName>Not-Audited</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Not Required</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Auto_Liability__c</picklist>
