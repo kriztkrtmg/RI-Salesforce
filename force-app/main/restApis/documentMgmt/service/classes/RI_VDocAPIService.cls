@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-15-2024
+ * @last modified on  : 07-16-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -16,52 +16,13 @@ public with sharing class RI_VDocAPIService {
     private static final String LINK_ENDPOINT = '/documents/create2';
     private static final String SEARCH_FILE_ENDPOINT = '/documents/search';
     private static final String DELETE_FILE_ENDPOINT = '/documents/delete?docId=';
+    private static final String GET_GENCODE_ENDPOINT = '/descriptions/template';
     private static final String DOWNLOAD_FILE_ENDPOINT = '/files/download?docId='; 
     private static final String DEFAULT_CABINET = 'Policy';
     private static final String DEFAULT_TYPE = 'POLICY';
     private static final String DEFAULT_ATTACH_KEY = 'A';
     private static final String DESC_ID = '00000000-0000-0000-0000-000000000000';
-    private static final String ENCODED_CONTENT_TYPE = 'application/x-www-form-urlencoded';
     private static final String JSON_CONTENT_TYPE = 'application/json';
-    private static final String SUCCESS = 'Success';
-    
-    public static RI_VDocAuthTokenResponse getToken() {
-
-        RI_VDocs_Creds__c settings = RI_VDocs_Creds__c.getOrgDefaults();
-        if(null != settings){
-            String body = 'username=' + EncodingUtil.urlEncode(settings.user_name__c, 'UTF-8') +
-                '&password=' + EncodingUtil.urlEncode(settings.password__c, 'UTF-8') +
-                '&client_id=' + EncodingUtil.urlEncode(settings.client_id__c, 'UTF-8') +
-                '&client_secret=' + EncodingUtil.urlEncode(settings.client_secret__c, 'UTF-8') +
-                '&grant_type=' + EncodingUtil.urlEncode('password', 'UTF-8');
-            
-            HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest('POST',  settings.url__c
-                    , null, body, null, null, ENCODED_CONTENT_TYPE);
-            
-            if (response.getStatusCode() == 200) {
-                try{
-                    RI_VDocAuthTokenResponse tokenResponse = (RI_VDocAuthTokenResponse)JSON.deserialize(
-                        response.getBody(), RI_VDocAuthTokenResponse.class);
-                    Logger.info('RI_VDocAPIService: Received token');
-                    tokenResponse.setMessage(SUCCESS);
-                    tokenResponse.setStatusCode(200);
-                    return tokenResponse;
-                }
-                catch(Exception e){
-                    Logger.error('RI_VDocAPIService: Failed to deserialize response');
-                    return new RI_VDocAuthTokenResponse('JSON deserialization error', 500);
-                }
-            } else {
-                Logger.error('RI_VDocAPIService: Failed to get token. Status: '
-                    + response.getStatusCode() + ' ' + response.getStatus());
-                return new RI_VDocAuthTokenResponse('Token not available', response.getStatusCode());
-            }
-        }
-        else{
-            Logger.error('RI_VDocAPIService: Token Credentials Unavailable');
-            return new RI_VDocAuthTokenResponse('Token Credentials Unavailable', 500);
-        }
-    }
     
     public static RI_VDocGetFileRoomResponse getFileRoom(String token) {
         HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
@@ -71,7 +32,7 @@ public with sharing class RI_VDocAPIService {
                 RI_VDocGetFileRoomResponse fileRoomResponse = (RI_VDocGetFileRoomResponse)
                     JSON.deserialize(response.getBody(), RI_VDocGetFileRoomResponse.class);
                 Logger.info('RI_VDocAPIService: Got fileRoom: '+ fileRoomResponse.roomId);
-                fileRoomResponse.setMessage(SUCCESS);
+                fileRoomResponse.setMessage(RI_VDocHTTPUtilService.SUCCESS);
                 fileRoomResponse.setStatusCode(200);
                 return fileRoomResponse;
             }
@@ -96,7 +57,7 @@ public with sharing class RI_VDocAPIService {
                 if (responseJson != null && responseJson.cabinetTitle != null && responseJson.cabinetTitle.equals(cabinetName)) {
                         Logger.info('RI_VDocAPIService: Got cabinet: '+ responseJson.cabinetId);     
                         return new RI_VDocGetCabinetResponse(responseJson.cabinetId, responseJson.cabinetTitle, 
-                        responseJson.path, responseJson.status, responseJson.filecabinetId, SUCCESS, 200);
+                        responseJson.path, responseJson.status, responseJson.filecabinetId, RI_VDocHTTPUtilService.SUCCESS, 200);
                 }        
                 Logger.error('RI_VDocAPIService: Cabinet not available');               
                 return new RI_VDocGetCabinetResponse('Cabinet not available', 400);
@@ -126,7 +87,7 @@ public with sharing class RI_VDocAPIService {
                             Logger.info('RI_VDocAPIService: Got Folder: '+ folderData.folderId);     
                             return new RI_VDocFolderResponse(folderData.folderId, folderData.folderName, folderData
                             .folderAlias, folderData.parentFolderId, folderData.fileRoomId, folderData.cabinetId,
-                            folderData.status, SUCCESS, 200);
+                            folderData.status, RI_VDocHTTPUtilService.SUCCESS, 200);
                         }
                     }
                 }      
@@ -156,7 +117,7 @@ public with sharing class RI_VDocAPIService {
                     Logger.info('RI_VDocAPIService: Got folder: '+ response.folderId);       
                     return new RI_VDocFolderResponse(response.folderId, response.folderName, response
                     .folderAlias, response.parentFolderId, response.fileRoomId, response.cabinetId,
-                    response.status, SUCCESS, 200);
+                    response.status, RI_VDocHTTPUtilService.SUCCESS, 200);
                 }      
                 Logger.error('RI_VDocAPIService: Folder not created');  
                 return new RI_VDocFolderResponse('Folder not created', httpResponse.getStatusCode());
@@ -184,7 +145,7 @@ public with sharing class RI_VDocAPIService {
                 if (response != null) {                  
                     Logger.info('RI_VDocAPIService: Created File: '+ response.docId);   
                     return new RI_VDocCreateFileResponse(response.status, response.docId, response.docPath
-                    , response.docSignature, response.encryptedFileSize,  SUCCESS, 200);
+                    , response.docSignature, response.encryptedFileSize,  RI_VDocHTTPUtilService.SUCCESS, 200);
                 }
                 Logger.error('RI_VDocAPIService: File not created');
                 return new RI_VDocCreateFileResponse('File not created', 500);
@@ -221,9 +182,9 @@ public with sharing class RI_VDocAPIService {
     }
     
     public static RI_VDocFileSearchResponse searchLinkedDocument(RI_VDocSearchRequest searchRequest) {
-        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
         if (tokenResponse.access_token == null){
-            return new RI_VDocFileSearchResponse('RI_VDocAPIService: Token not available', 500);
+            return new RI_VDocFileSearchResponse('Token not available', 500);
         }
         String body = JSON.serialize(searchRequest,true);
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
@@ -236,7 +197,7 @@ public with sharing class RI_VDocAPIService {
                      JSON.deserialize(httpResponse.getBody(), List<RI_VDocFileResponse>.class);
                 if (response != null) {
                     Logger.info('RI_VDocAPIService: Found linked documents: '+ response.size());
-                    return new RI_VDocFileSearchResponse(response, SUCCESS,200);
+                    return new RI_VDocFileSearchResponse(response, RI_VDocHTTPUtilService.SUCCESS,200);
 
                 }
                 Logger.error('RI_VDocAPIService: No data found');
@@ -255,15 +216,15 @@ public with sharing class RI_VDocAPIService {
     }
 
     public static RI_VDocFileResponse deleteDocument(String docId) {
-        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
         if (tokenResponse.access_token == null){
-            return new RI_VDocFileResponse('RI_VDocAPIService: Token not available', 500);
+            return new RI_VDocFileResponse('Token not available', 500);
         }
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'DELETE', DOC_ROOT_ENDPOINT + DELETE_FILE_ENDPOINT + docId
                 , tokenResponse.access_token, null, null, null, null);
         if (httpResponse.getStatusCode() == 200) {
-            return new RI_VDocFileResponse(SUCCESS, 200);
+            return new RI_VDocFileResponse(RI_VDocHTTPUtilService.SUCCESS, 200);
         }
         else {
             Logger.error('RI_VDocAPIService: Failed to delete file. Status:' 
@@ -273,15 +234,15 @@ public with sharing class RI_VDocAPIService {
     }
 
     public static RI_VDocDownloadFileResponse downloadDocument(String docId) {
-        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
         if (tokenResponse.access_token == null){
-            return new RI_VDocDownloadFileResponse('RI_VDocAPIService: Token not available', 500);
+            return new RI_VDocDownloadFileResponse('Token not available', 500);
         }
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'GET', FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId
                 , tokenResponse.access_token, null, null, null, null);  
         if (httpResponse.getStatusCode() == 200) {
-            return new RI_VDocDownloadFileResponse(httpResponse.getBody(), SUCCESS, 200);
+            return new RI_VDocDownloadFileResponse(httpResponse.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
         }
         else {
             Logger.error('RI_VDocAPIService: Failed to download file. Status:' 
@@ -293,19 +254,19 @@ public with sharing class RI_VDocAPIService {
     @SuppressWarnings('PMD.CognitiveComplexity, PMD.OneDeclarationPerLine')
     public static RI_VDocFileResponse uploadFile(RI_VDocUploadFileRequest uploadRequest) {
         
-        RI_VDocAuthTokenResponse tokenResponse = getToken();
+        RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
         if (tokenResponse.access_token == null){
-            return new RI_VDocFileResponse('RI_VDocAPIService: Token not available', 500);
+            return new RI_VDocFileResponse('Token not available', 500);
         }
 
         RI_VDocGetFileRoomResponse fileRoomResponse = getFileRoom(tokenResponse.access_token);
         if(fileRoomResponse.roomId == null){
-            return new RI_VDocFileResponse('RI_VDocAPIService: FileRoom not available', 500);
+            return new RI_VDocFileResponse('FileRoom not available', 500);
         }
 
         RI_VDocGetCabinetResponse cabinetResponse =  getCabinet(DEFAULT_CABINET, fileRoomResponse.roomId , tokenResponse.access_token);
         if(cabinetResponse.cabinetId ==null){
-            return new RI_VDocFileResponse('RI_VDocAPIService: Cabinet not available', 500);
+            return new RI_VDocFileResponse('Cabinet not available', 500);
         }
 
         String folderId, folderAlias, folderName;
@@ -314,7 +275,7 @@ public with sharing class RI_VDocAPIService {
             folderName = uploadRequest.accountName;
         } else {
             Logger.error('RI_VDocAPIService: Invalid request without folder details' );
-            return new RI_VDocFileResponse('RI_VDocAPIService: Invalid Request without AccountID'
+            return new RI_VDocFileResponse('Invalid Request without AccountID'
                         , 400);
         }
         if (uploadRequest.policyId != null) { 
@@ -336,18 +297,18 @@ public with sharing class RI_VDocAPIService {
                 folderId = createFolderResponse.folderId;
             }
             else {
-                return new RI_VDocFileResponse('RI_VDocAPIService: Folder not created'
+                return new RI_VDocFileResponse('Folder not created'
                         , createFolderResponse.getStatusCode());
             }
         } else {
-            return new RI_VDocFileResponse('RI_VDocAPIService: Folder not available', folderResponse.getStatusCode());
+            return new RI_VDocFileResponse('Folder not available', folderResponse.getStatusCode());
         }
 
         RI_VDocCreateFileRequest createFileRequest = new RI_VDocCreateFileRequest(cabinetResponse.cabinetId
             , uploadRequest.file, uploadRequest.fileName);
         RI_VDocCreateFileResponse createFileResponse = createFile(createFileRequest, tokenResponse.access_token);
         if(createFileResponse.getStatusCode() != 200 || createFileResponse.docId == null){
-            return new RI_VDocFileResponse('RI_VDocAPIService: File not created', 500);
+            return new RI_VDocFileResponse('File not created', 500);
         }
 
         RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
@@ -355,8 +316,8 @@ public with sharing class RI_VDocAPIService {
             uploadRequest.accountId,
             uploadRequest.fileCode, 
             uploadRequest.fileType,
-            cabinetResponse.cabinetTitle + '-' + uploadRequest.fileType 
-                + '-' + folderResponse.folderName + '-' + uploadRequest.accountName,
+            cabinetResponse.cabinetTitle + '-' + uploadRequest.fileCode 
+                + '-' + folderResponse.folderName,
             DESC_ID,
             uploadRequest.notes,
             uploadRequest.accountId,
@@ -383,5 +344,39 @@ public with sharing class RI_VDocAPIService {
         Logger.saveLog();
         return new RI_VDocFileResponse('Failed to link file with Id' 
                 + createFileResponse.docId , linkResponse.getStatusCode());
+    }
+
+    public static RI_VDocGenCodeMapResponse getGenCode() {
+        RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
+        if (tokenResponse.access_token == null){
+            return new RI_VDocGenCodeMapResponse('Token not available', 500);
+  
+        }
+
+        Map<String, String> codeDescriptionMap = new Map<String, String>();
+        HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
+            'DELETE', DOC_ROOT_ENDPOINT + GET_GENCODE_ENDPOINT 
+                , tokenResponse.access_token, null, null, null, null);
+
+        if (httpResponse.getStatusCode() == 200 && httpResponse.getBody() != null) {
+           List<RI_VDocGetGenCodeResponse> responseList = (List<RI_VDocGetGenCodeResponse>) JSON.deserialize(
+                httpResponse.getBody(),
+                List<RI_VDocGetGenCodeResponse>.class
+            );
+            if (responseList != null && !responseList.isEmpty()) {
+                for (RI_VDocGetGenCodeResponse item : responseList) {
+                    codeDescriptionMap.put(item.code, item.description);
+                }
+                return new RI_VDocGenCodeMapResponse(codeDescriptionMap, RI_VDocHTTPUtilService.SUCCESS, 200);
+            } else {
+                Logger.error('RI_VDocAPIService: No GenCodes found' 
+                + httpResponse.getStatusCode() + ' ' + httpResponse.getStatus());
+                return new RI_VDocGenCodeMapResponse('No GenCodes found', 204);
+            }  
+        } else {
+            Logger.error('RI_VDocAPIService: Failed to get gen code. Status: ' 
+                + httpResponse.getStatusCode() + ' ' + httpResponse.getStatus());
+            return new RI_VDocGenCodeMapResponse('Failed to get GenCodes', 500);
+        }
     }
 }
