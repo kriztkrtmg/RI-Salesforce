@@ -126,7 +126,7 @@
             <field>Type</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Non-renewal</stringValue>
+                <stringValue>Non Renewal</stringValue>
             </value>
         </filters>
         <filters>

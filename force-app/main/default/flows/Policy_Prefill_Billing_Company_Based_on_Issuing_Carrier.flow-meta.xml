@@ -77,7 +77,10 @@
         <name>BillingCompany</name>
         <dataType>String</dataType>
         <expression>IF(
-    ISNULL({!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}),
+    OR(
+      ISNULL({!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}),
+       TRIM({!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}) == &apos;&apos;
+    ),
     {!$Record.VRNA__Issuing_Carrier__c},
     {!$Record.VRNA__Issuing_Carrier__r.Biller_Account__c}
 )</expression>

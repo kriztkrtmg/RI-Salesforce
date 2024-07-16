@@ -79,7 +79,7 @@
             <assignToReference>$Record.Status__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Open</stringValue>
+                <stringValue>Submitted</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
