@@ -3,28 +3,10 @@
     <fullName>Social_Media_Handle__c</fullName>
     <externalId>false</externalId>
     <label>Social Media Handle</label>
+    <length>255</length>
     <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
-    <type>Picklist</type>
-    <valueSet>
-        <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>false</sorted>
-            <value>
-                <fullName>LinkedIn</fullName>
-                <default>false</default>
-                <label>LinkedIn</label>
-            </value>
-            <value>
-                <fullName>Facebook</fullName>
-                <default>false</default>
-                <label>Facebook</label>
-            </value>
-            <value>
-                <fullName>Other</fullName>
-                <default>false</default>
-                <label>Other</label>
-            </value>
-        </valueSetDefinition>
-    </valueSet>
+    <type>Text</type>
+    <unique>false</unique>
 </CustomField>
