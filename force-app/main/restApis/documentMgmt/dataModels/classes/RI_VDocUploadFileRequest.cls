@@ -2,9 +2,9 @@
  * @description       : Data Model for VDoc Upload File Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-15-2024
+ * @last modified on  : 07-17-2024
 **/
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocUploadFileRequest {
     public String accountId { get; set; }
     public String accountName { get; set; }
