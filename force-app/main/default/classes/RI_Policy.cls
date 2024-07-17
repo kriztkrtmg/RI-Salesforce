@@ -45,9 +45,10 @@ public with sharing class RI_Policy {
 
 	public with sharing class BeforeUpdate implements HandleTrigger {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+			Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
 			updatePolicyStatus(history, current);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
-			RI_Policy_CCV.handleCCVPolicy(newPolicyList, oldPolicyMap);
+			RI_Policy_CCV.handleCCVPolicy(current, historyMap);
 		}
 	}
 
