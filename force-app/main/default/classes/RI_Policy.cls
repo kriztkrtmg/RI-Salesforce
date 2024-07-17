@@ -22,6 +22,7 @@ public with sharing class RI_Policy {
         if(Trigger.isBefore) {
             if(Trigger.isUpdate){
                 updatePolicyStatus();
+                RI_Policy_CCV.handleCCVPolicy(newPolicyList, oldPolicyMap);
             }
             if(Trigger.isUpdate || Trigger.isInsert){
                 RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(newPolicyList);
