@@ -170,14 +170,6 @@
         </value>
     </choices>
     <choices>
-        <name>QF_Dwelling_Fire</name>
-        <choiceText>Dwelling Fire</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Dwelling Fire</stringValue>
-        </value>
-    </choices>
-    <choices>
         <name>QF_Earthquake</name>
         <choiceText>Earthquake</choiceText>
         <dataType>String</dataType>
@@ -1697,7 +1689,6 @@ IF(
             <choiceReferences>QF_Contractor_s_Equipment_Floater</choiceReferences>
             <choiceReferences>QF_Crime</choiceReferences>
             <choiceReferences>QF_Directors_And_Officers</choiceReferences>
-            <choiceReferences>QF_Dwelling_Fire</choiceReferences>
             <choiceReferences>QF_Earthquake</choiceReferences>
             <choiceReferences>QF_Employment_Practices_Liability</choiceReferences>
             <choiceReferences>QF_Errors_And_Omissions</choiceReferences>
@@ -2122,7 +2113,6 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <choiceReferences>QF_Contractor_s_Equipment_Floater</choiceReferences>
             <choiceReferences>QF_Crime</choiceReferences>
             <choiceReferences>QF_Directors_And_Officers</choiceReferences>
-            <choiceReferences>QF_Dwelling_Fire</choiceReferences>
             <choiceReferences>QF_Earthquake</choiceReferences>
             <choiceReferences>QF_Employment_Practices_Liability</choiceReferences>
             <choiceReferences>QF_Errors_And_Omissions</choiceReferences>
