@@ -27,7 +27,6 @@ public class RI_TestUtility {
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();
-
 	/**
 	 * JSON Payloads
 	 */
@@ -266,6 +265,15 @@ public class RI_TestUtility {
 		policy.VRNA__Annualized_Premium__c = 1200;
 		policy.VRNA__Policy_Type__c = 'Homeowners';
 		return policy;
+	}
+    
+    @TestVisible
+	static Task createTask(Id policyId) {
+		Task task = new Task();
+		task.WhatId = policyId;
+		task.Status = 'Not Audited';
+		task.Subject = 'Test';
+		return task;
 	}
 
 	@TestVisible
