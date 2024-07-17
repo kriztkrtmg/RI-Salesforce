@@ -354,7 +354,7 @@ public with sharing class RI_VDocAPIService {
 
         Map<String, String> codeDescriptionMap = new Map<String, String>();
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
-            'DELETE', DOC_ROOT_ENDPOINT + GET_GENCODE_ENDPOINT 
+            'GET', DOC_ROOT_ENDPOINT + GET_GENCODE_ENDPOINT 
                 , tokenResponse.access_token, null, null, null, null);
 
         if (httpResponse.getStatusCode() == 200 && httpResponse.getBody() != null) {
