@@ -4,9 +4,12 @@
         <name>Send_Exempt_due_to_Late_Submission_Mail</name>
         <label>Send Exempt due to Late Submission Mail</label>
         <locationX>50</locationX>
-        <locationY>1847</locationY>
+        <locationY>1955</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Add_Late_Submission_Exempt_Note</targetReference>
+        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>emailAddresses</name>
@@ -64,7 +67,7 @@
         <description>Set the Agency and Branch on the Policy if it wasn&apos;t already set.</description>
         <name>Set_Agency_and_Branch_on_Policy</name>
         <label>Set Agency and Branch on Policy</label>
-        <locationX>50</locationX>
+        <locationX>94</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Agency__c</assignToReference>
@@ -95,7 +98,7 @@
         <description>Set the expiration date based on the updated Policy Term</description>
         <name>Set_Expiration_Date_from_Policy_Term</name>
         <label>Set Expiration Date from Policy Term</label>
-        <locationX>72</locationX>
+        <locationX>116</locationX>
         <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
@@ -118,7 +121,7 @@
     <assignments>
         <name>Update_Policy_Exemption</name>
         <label>Update Policy Exemption</label>
-        <locationX>204</locationX>
+        <locationX>248</locationX>
         <locationY>1223</locationY>
         <assignmentItems>
             <assignToReference>$Record.Commission_Status__c</assignToReference>
@@ -142,7 +145,7 @@
         <description>This will update Policy Term whenever the expiration date is changed.</description>
         <name>Update_Policy_Term_on_Expiring_Change</name>
         <label>Update Policy Term on Expiring Change</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.Policy_Term__c</assignToReference>
@@ -162,12 +165,19 @@
             <targetReference>Submission_Past_Due</targetReference>
         </connector>
     </assignments>
+    <constants>
+        <name>NoteContent</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Note: This policy has been marked exempt from commission due to late submission. As per our guidelines, policies must be submitted within 3 business days of the binding date to be eligible for commission.</stringValue>
+        </value>
+    </constants>
     <decisions>
         <description
 		>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
         <label>Agency and Branch Populated?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Was_Policy_Term_Changed</targetReference>
@@ -207,7 +217,7 @@
         <description>Want to make sure we&apos;re not setting a NULL value.</description>
         <name>Does_Account_have_A_B_Populated</name>
         <label>Does Account have A/B Populated?</label>
-        <locationX>182</locationX>
+        <locationX>226</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Was_Policy_Term_Changed</targetReference>
@@ -241,7 +251,7 @@
 		>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
         <name>Submission_Past_Due</name>
         <label>Submission Past Due?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>1115</locationY>
         <defaultConnector>
             <targetReference>Update_Policy_Record</targetReference>
@@ -281,7 +291,7 @@
         <name>Trigger_Late_Submission_Email</name>
         <label>Trigger Late Submission Email?</label>
         <locationX>182</locationX>
-        <locationY>1739</locationY>
+        <locationY>1847</locationY>
         <defaultConnectorLabel>skip</defaultConnectorLabel>
         <rules>
             <name>trigger</name>
@@ -308,14 +318,14 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.LastModifiedBy.FirstName</leftValueReference>
+                <leftValueReference>$Record.Owner:User.FirstName</leftValueReference>
                 <operator>NotEqualTo</operator>
                 <rightValue>
                     <stringValue>Unclaimed</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.LastModifiedBy.LastModifiedBy.LastName</leftValueReference>
+                <leftValueReference>$Record.Owner:User.LastName</leftValueReference>
                 <operator>NotEqualTo</operator>
                 <rightValue>
                     <stringValue>Account</stringValue>
@@ -328,6 +338,20 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Email_Message_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Send_Exempt_due_to_Late_Submission_Mail</targetReference>
             </connector>
@@ -338,7 +362,7 @@
         <description>This node checks to see if we need to update the Policy record</description>
         <name>Update_Policy_Record</name>
         <label>Update Policy Record?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>1415</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
@@ -361,7 +385,7 @@
         <description>Check to see if we need to make any updates due to a change in Policy Term.</description>
         <name>Was_Policy_Term_Changed</name>
         <label>Was Policy Term Changed?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>815</locationY>
         <defaultConnector>
             <targetReference>Submission_Past_Due</targetReference>
@@ -476,6 +500,90 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Add_Late_Submission_Exempt_Note</name>
+        <label>Add Late Submission Exempt Note</label>
+        <locationX>50</locationX>
+        <locationY>2063</locationY>
+        <connector>
+            <targetReference>Link_Note_to_the_Policy</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Content</field>
+            <value>
+                <elementReference>NoteContent</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Title</field>
+            <value>
+                <stringValue>Exempt Due to Late Submission</stringValue>
+            </value>
+        </inputAssignments>
+        <object>ContentNote</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <name>Link_Note_to_the_Policy</name>
+        <label>Link Note to the Policy</label>
+        <locationX>50</locationX>
+        <locationY>2171</locationY>
+        <inputAssignments>
+            <field>ContentDocumentId</field>
+            <value>
+                <elementReference>Add_Late_Submission_Exempt_Note</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>LinkedEntityId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>ContentDocumentLink</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Email_Message_Record</name>
+        <label>Get Email Message Record</label>
+        <locationX>182</locationX>
+        <locationY>1739</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Trigger_Late_Submission_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>FromAddress</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_No_Reply_Org_wide_Email_Address.Address</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ToAddress</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Primary_Producer__r.Email</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RelatedToId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailMessage</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_No_Reply_Org_wide_Email_Address</name>
         <label>Get No Reply Org wide Email Address</label>
@@ -483,7 +591,7 @@
         <locationY>1631</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Trigger_Late_Submission_Email</targetReference>
+            <targetReference>Get_Email_Message_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -509,7 +617,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Agency_and_Branch_Populated</targetReference>
