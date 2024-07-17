@@ -4,9 +4,7 @@
     <name>Renewal Notice - RS</name>
     <publicFolderAccess>ReadOnly</publicFolderAccess>
     <sharedTo>
-        <role>Agency_Staff</role>
         <role>Corporate_Operations</role>
-        <role>Platform_Agent</role>
         <role>Service_Operations</role>
     </sharedTo>
 </EmailFolder>
