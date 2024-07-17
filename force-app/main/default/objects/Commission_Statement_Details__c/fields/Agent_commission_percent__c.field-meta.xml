@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agent_commission_percent__c</fullName>
+    <description>This field is used to store Comission percent from Producer/Sub-Producer Commission Rate.</description>
+    <externalId>false</externalId>
+    <label>Commission Percentage</label>
+    <precision>7</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

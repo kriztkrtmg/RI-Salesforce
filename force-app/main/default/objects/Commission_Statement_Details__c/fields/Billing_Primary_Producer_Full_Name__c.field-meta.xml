@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_Primary_Producer_Full_Name__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>This field display primary producer fullname.</description>
+    <externalId>false</externalId>
+    <label>Primary Producer : Full Name</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Commission_Statement_Details</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
