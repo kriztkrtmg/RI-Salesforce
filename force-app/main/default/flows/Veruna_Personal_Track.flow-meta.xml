@@ -42,12 +42,12 @@
         </value>
     </choices>
     <choices>
-        <description>Condo</description>
+        <description>Condominium</description>
         <name>PQF_Condo</name>
-        <choiceText>Condo</choiceText>
+        <choiceText>Condominium</choiceText>
         <dataType>String</dataType>
         <value>
-            <stringValue>Condo</stringValue>
+            <stringValue>Condominium</stringValue>
         </value>
     </choices>
     <choices>
