@@ -3,7 +3,8 @@
     <fullName>Require_Signed_Application</fullName>
     <active>true</active>
     <description>Signed Application must be set to Yes to complete the task.</description>
-    <errorConditionFormula>AND(
+    <errorConditionFormula>AND( 
+    ISCHANGED(Status),
     CONTAINS(RecordType.DeveloperName, &quot;Compliance_Audit&quot;),
     ISPICKVAL(Status, &quot;Completed&quot;),
     NOT(ISPICKVAL(Signed_Application__c, &quot;Yes&quot;))
