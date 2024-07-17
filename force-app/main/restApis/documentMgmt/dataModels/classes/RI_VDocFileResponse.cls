@@ -4,26 +4,26 @@
  * @group             : 
  * @last modified on  : 07-17-2024
 **/
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
-    private String attachKey { get; set; }
-    private String attachClientId { get; set; }
-    private String genCode { get; set; }
-    private String custCode { get; set; }
-    private String description { get; set; }
-    private String descripId { get; set; }
-    private String notes { get; set; }
-    private String data1 { get; set; }
-    private String data2 { get; set; }
-    private String docId { get; set; }
-    private String docSignature { get; set; }
-    private String folderId { get; set; }
-    private String addWho { get; set; }
-    private String path { get; set; }
-    private String fileName { get; set; }
-    private String fileRoomId { get; set; }
-    private String cabinetId { get; set; }
-    private String custDesUserName { get; set; }
+    public String attachKey { get; set; }
+    public String attachClientId { get; set; }
+    public String genCode { get; set; }
+    public String custCode { get; set; }
+    public String description { get; set; }
+    public String descripId { get; set; }
+    public String notes { get; set; }
+    public String data1 { get; set; }
+    public String data2 { get; set; }
+    public String docId { get; set; }
+    public String docSignature { get; set; }
+    public String folderId { get; set; }
+    public String addWho { get; set; }
+    public String path { get; set; }
+    public String fileName { get; set; }
+    public String fileRoomId { get; set; }
+    public String cabinetId { get; set; }
+    public String custDesUserName { get; set; }
 
     public RI_VDocFileResponse( String message, Integer statusCode) {
         super(message, statusCode);
