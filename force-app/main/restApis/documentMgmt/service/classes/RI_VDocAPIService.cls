@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-16-2024
+ * @last modified on  : 07-17-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -24,7 +24,7 @@ public with sharing class RI_VDocAPIService {
     private static final String DESC_ID = '00000000-0000-0000-0000-000000000000';
     private static final String JSON_CONTENT_TYPE = 'application/json';
     
-    public static RI_VDocGetFileRoomResponse getFileRoom(String token) {
+    private static RI_VDocGetFileRoomResponse getFileRoom(String token) {
         HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
                 'GET', DOC_ROOT_ENDPOINT + FILEROOM_ENDPOINT, token, null, null, null, null);
         if (response.getStatusCode() == 200) {
@@ -47,7 +47,7 @@ public with sharing class RI_VDocAPIService {
         }
     }
     
-    public static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
+    private static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
         HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
                 'GET', DOC_ROOT_ENDPOINT + CABINET_ENDPOINT + DEFAULT_CABINET , token, null, null, null, null);
         if (response.getStatusCode() == 200) {
@@ -73,7 +73,7 @@ public with sharing class RI_VDocAPIService {
         }
     }
     
-    public static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
+    private static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
         String body = JSON.serialize(request);
         HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
@@ -105,7 +105,7 @@ public with sharing class RI_VDocAPIService {
         }
     }
     
-    public static RI_VDocFolderResponse createFolder(RI_VDocCreateFolderRequest folderRequest, String token) {
+    private static RI_VDocFolderResponse createFolder(RI_VDocCreateFolderRequest folderRequest, String token) {
         String body = JSON.serialize(folderRequest);
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + CREATE_FOLDER_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);
@@ -133,7 +133,7 @@ public with sharing class RI_VDocAPIService {
         }
     }
     
-    public static RI_VDocCreateFileResponse createFile(RI_VDocCreateFileRequest fileRequest, String token) {
+    private static RI_VDocCreateFileResponse createFile(RI_VDocCreateFileRequest fileRequest, String token) {
         
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', FILE_ROOT_ENDPOINT + UPLOAD_FILE_ENDPOINT + fileRequest.cabinetId
@@ -162,8 +162,7 @@ public with sharing class RI_VDocAPIService {
         }
     }
                                 
-    
-    public static RI_VDocFileResponse linkFile(RI_VDocLinkFileRequest linkRequest, String token) {
+    private static RI_VDocFileResponse linkFile(RI_VDocLinkFileRequest linkRequest, String token) {
         String body =  JSON.serialize(linkRequest);
         HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
             'POST', DOC_ROOT_ENDPOINT + LINK_ENDPOINT, token, body, null, null, JSON_CONTENT_TYPE);

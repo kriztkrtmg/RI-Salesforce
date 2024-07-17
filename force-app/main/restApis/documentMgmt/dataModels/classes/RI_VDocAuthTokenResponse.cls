@@ -2,9 +2,9 @@
  * @description       : Data Model for VDoc Token Response
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-12-2024
+ * @last modified on  : 07-17-2024
 **/
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.PropertyNamingConventions')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.VariableNamingConventions, PMD.PropertyNamingConventions')
 public without sharing class RI_VDocAuthTokenResponse extends RI_VDocApiResponse {
     public String access_token { get; set; }
     public String token_type { get; set; }

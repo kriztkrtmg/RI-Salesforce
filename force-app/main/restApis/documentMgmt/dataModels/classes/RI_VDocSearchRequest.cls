@@ -2,9 +2,9 @@
  * @description       : Data Model for VDoc Search Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-15-2024
+ * @last modified on  : 07-17-2024
 **/
-@SuppressWarnings('PMD.PropertyNamingConventions, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
 public without sharing class RI_VDocSearchRequest {
     public String AttachClientId { get; set; }
     public String CabinetId { get; set; }
