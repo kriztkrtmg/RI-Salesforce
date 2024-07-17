@@ -555,16 +555,6 @@
                 <identifier>RecordResident_State_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.State_Applied_For__c</fieldItem>
-                <identifier>RecordState_Applied_For_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-084c7fcb-00b9-4ce9-b0bf-82a93392287f</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -848,7 +838,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Carrier Appointment Request</value>
+                    <value>Agent Details</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection6</identifier>
