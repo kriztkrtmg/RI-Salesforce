@@ -1351,7 +1351,13 @@
                             <value>Sub_LOBs__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Renegade_Appointment__c</value>
+                            <value>Accepting_Appointments__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Appointment_Fees__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Rating__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Discounts__c</value>
@@ -1361,6 +1367,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>Rater_Available__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Renegade_Appointment__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
