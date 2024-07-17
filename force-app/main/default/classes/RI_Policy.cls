@@ -47,6 +47,7 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			updatePolicyStatus(history, current);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
+			RI_Policy_CCV.handleCCVPolicy(newPolicyList, oldPolicyMap);
 		}
 	}
 

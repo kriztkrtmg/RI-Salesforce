@@ -3393,6 +3393,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Date_Bound__c</fieldItem>
                 <identifier>RecordDate_Bound_cField4</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
