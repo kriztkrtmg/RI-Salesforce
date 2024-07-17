@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AP_Disbursement_Id__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Lookup to AP Disbursement</description>
+    <externalId>false</externalId>
+    <label>AP Disbursement</label>
+    <referenceTo>AcctSeed__AP_Disbursement__c</referenceTo>
+    <relationshipLabel>Commission Statement Details</relationshipLabel>
+    <relationshipName>Commission_Statement_Details</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
