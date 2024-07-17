@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Payable_Line_Transaction_Code__c</fullName>
+    <description>This field stores the picklist values of Transaction Code from the Payable Line object.</description>
+    <externalId>false</externalId>
+    <label>Transaction Code</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Agency Fee</fullName>
+                <default>false</default>
+                <label>Agency Fee</label>
+            </value>
+            <value>
+                <fullName>Amend</fullName>
+                <default>false</default>
+                <label>Amend</label>
+            </value>
+            <value>
+                <fullName>Appraisal</fullName>
+                <default>false</default>
+                <label>Appraisal</label>
+            </value>
+            <value>
+                <fullName>Binder</fullName>
+                <default>false</default>
+                <label>Binder</label>
+            </value>
+            <value>
+                <fullName>Canc</fullName>
+                <default>false</default>
+                <label>Canc</label>
+            </value>
+            <value>
+                <fullName>Cancellation</fullName>
+                <default>false</default>
+                <label>Cancellation</label>
+            </value>
+            <value>
+                <fullName>Cancellation Confirmation</fullName>
+                <default>false</default>
+                <label>Cancellation Confirmation</label>
+            </value>
+            <value>
+                <fullName>Commission Adjustment</fullName>
+                <default>false</default>
+                <label>Commission Adjustment</label>
+            </value>
+            <value>
+                <fullName>Company Fee</fullName>
+                <default>false</default>
+                <label>Company Fee</label>
+            </value>
+            <value>
+                <fullName>Consulting Fee</fullName>
+                <default>false</default>
+                <label>Consulting Fee</label>
+            </value>
+            <value>
+                <fullName>Cost of Marketing Materials to Agents</fullName>
+                <default>false</default>
+                <label>Cost of Marketing Materials to Agents</label>
+            </value>
+            <value>
+                <fullName>Cost of Sales Materials to Agents</fullName>
+                <default>false</default>
+                <label>Cost of Sales Materials to Agents</label>
+            </value>
+            <value>
+                <fullName>Countersignature Adjustment</fullName>
+                <default>false</default>
+                <label>Countersignature Adjustment</label>
+            </value>
+            <value>
+                <fullName>Endorsement</fullName>
+                <default>false</default>
+                <label>Endorsement</label>
+            </value>
+            <value>
+                <fullName>Inspection</fullName>
+                <default>false</default>
+                <label>Inspection</label>
+            </value>
+            <value>
+                <fullName>Installment</fullName>
+                <default>false</default>
+                <label>Installment</label>
+            </value>
+            <value>
+                <fullName>Installment Charge or Service Charge</fullName>
+                <default>false</default>
+                <label>Installment Charge or Service Charge</label>
+            </value>
+            <value>
+                <fullName>Motor Veh. Rpt.</fullName>
+                <default>false</default>
+                <label>Motor Veh. Rpt.</label>
+            </value>
+            <value>
+                <fullName>New</fullName>
+                <default>false</default>
+                <label>New</label>
+            </value>
+            <value>
+                <fullName>New Business</fullName>
+                <default>false</default>
+                <label>New Business</label>
+            </value>
+            <value>
+                <fullName>Note</fullName>
+                <default>false</default>
+                <label>Note</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Override Adjustment</fullName>
+                <default>false</default>
+                <label>Override Adjustment</label>
+            </value>
+            <value>
+                <fullName>Payment Correction</fullName>
+                <default>false</default>
+                <label>Payment Correction</label>
+            </value>
+            <value>
+                <fullName>Photo</fullName>
+                <default>false</default>
+                <label>Photo</label>
+            </value>
+            <value>
+                <fullName>Premium Audit</fullName>
+                <default>false</default>
+                <label>Premium Audit</label>
+            </value>
+            <value>
+                <fullName>RE</fullName>
+                <default>false</default>
+                <label>RE</label>
+            </value>
+            <value>
+                <fullName>Reinstatement</fullName>
+                <default>false</default>
+                <label>Reinstatement</label>
+            </value>
+            <value>
+                <fullName>Renew</fullName>
+                <default>false</default>
+                <label>Renew</label>
+            </value>
+            <value>
+                <fullName>Renewal</fullName>
+                <default>false</default>
+                <label>Renewal</label>
+            </value>
+            <value>
+                <fullName>Rewrite</fullName>
+                <default>false</default>
+                <label>Rewrite</label>
+            </value>
+            <value>
+                <fullName>Service Center Fee</fullName>
+                <default>false</default>
+                <label>Service Center Fee</label>
+            </value>
+            <value>
+                <fullName>Subsidy</fullName>
+                <default>false</default>
+                <label>Subsidy</label>
+            </value>
+            <value>
+                <fullName>Surplus Lines Stamping Fee</fullName>
+                <default>false</default>
+                <label>Surplus Lines Stamping Fee</label>
+            </value>
+            <value>
+                <fullName>Surplus Lines Tax</fullName>
+                <default>false</default>
+                <label>Surplus Lines Tax</label>
+            </value>
+            <value>
+                <fullName>Taxes, Surcharges, Etc.</fullName>
+                <default>false</default>
+                <label>Taxes, Surcharges, Etc.</label>
+            </value>
+            <value>
+                <fullName>Un-honored Checks</fullName>
+                <default>false</default>
+                <label>Un-honored Checks</label>
+            </value>
+            <value>
+                <fullName>Waiver of Premium</fullName>
+                <default>false</default>
+                <label>Waiver of Premium</label>
+            </value>
+            <value>
+                <fullName>Direct Bill Download</fullName>
+                <default>false</default>
+                <label>Direct Bill Download</label>
+            </value>
+            <value>
+                <fullName>Reissue</fullName>
+                <default>false</default>
+                <label>Reissue</label>
+            </value>
+            <value>
+                <fullName>Audit</fullName>
+                <default>false</default>
+                <label>Audit</label>
+            </value>
+            <value>
+                <fullName>Premium Financing</fullName>
+                <default>false</default>
+                <label>Premium Financing</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
