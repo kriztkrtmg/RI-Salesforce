@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_InboundDocumentUploadService {
 	public static RI_VDocUploadFileRequest createUploadRequest(
 		Schema.SObjectType sObjectType,
