@@ -2,7 +2,13 @@
 public with sharing class RI_PolicySelector {
 	@TestVisible
 	static List<VRNA__Policy__c> mockedData;
-	static Set<String> fieldList = new Set<String>{ 'Id', 'VRNA__Account__c', 'Name', 'VRNA__Department__c' };
+	static Set<String> fieldList = new Set<String>{
+		'Id',
+		'VRNA__Account__c',
+		'Name',
+		'VRNA__Department__c',
+		'VRNA__Policy_Type__c'
+	};
 
 	public static List<VRNA__Policy__c> getPolicyById(Id policyId) {
 		String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__Policy__c';

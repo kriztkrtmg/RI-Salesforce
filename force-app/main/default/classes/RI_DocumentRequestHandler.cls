@@ -12,6 +12,7 @@ public with sharing class RI_DocumentRequestHandler {
 				docRequest.Type__c = policies[0].VRNA__Department__c;
 				docRequest.Product_Type__c = 'ANY';
 				docRequest.Status__c = 'New';
+				docRequest.Policy_Type__c = policies[0].VRNA__Policy_Type__c;
 
 				insert docRequest;
 				return docRequest;
