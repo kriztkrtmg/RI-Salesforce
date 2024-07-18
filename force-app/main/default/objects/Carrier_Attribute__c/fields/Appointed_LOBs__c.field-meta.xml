@@ -10,13 +10,7 @@
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
-            <sorted>true</sorted>
-            <value>
-                <fullName>Accident</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Accident</label>
-            </value>
+            <sorted>false</sorted>
             <value>
                 <fullName>AD&amp;D</fullName>
                 <default>false</default>
@@ -26,12 +20,6 @@
                 <fullName>Agriculture Liability</fullName>
                 <default>false</default>
                 <label>Agriculture Liability</label>
-            </value>
-            <value>
-                <fullName>Annuity</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Annuity</label>
             </value>
             <value>
                 <fullName>Auto</fullName>
@@ -44,38 +32,14 @@
                 <label>Boiler And Machinery</label>
             </value>
             <value>
-                <fullName>BOP Liability</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>BOP Liability</label>
-            </value>
-            <value>
-                <fullName>BOP Property</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>BOP Property</label>
-            </value>
-            <value>
                 <fullName>Business Automobile</fullName>
                 <default>false</default>
                 <label>Business Automobile</label>
             </value>
             <value>
-                <fullName>Business Owners</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Business Owners</label>
-            </value>
-            <value>
                 <fullName>Business Owners Policy</fullName>
                 <default>false</default>
                 <label>Business Owners Policy</label>
-            </value>
-            <value>
-                <fullName>Cancer Policy</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Cancer Policy</label>
             </value>
             <value>
                 <fullName>Commercial Inland Marine</fullName>
@@ -98,12 +62,6 @@
                 <label>Commercial Umbrella</label>
             </value>
             <value>
-                <fullName>Computers</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Computers</label>
-            </value>
-            <value>
                 <fullName>Condominium</fullName>
                 <default>false</default>
                 <label>Condominium</label>
@@ -117,12 +75,6 @@
                 <fullName>Crime</fullName>
                 <default>false</default>
                 <label>Crime</label>
-            </value>
-            <value>
-                <fullName>Critical Illness</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Critical Illness</label>
             </value>
             <value>
                 <fullName>Cyber Liability</fullName>
@@ -185,12 +137,6 @@
                 <label>Flood</label>
             </value>
             <value>
-                <fullName>FSA</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>FSA</label>
-            </value>
-            <value>
                 <fullName>Garage And Dealers</fullName>
                 <default>false</default>
                 <label>Garage And Dealers</label>
@@ -206,33 +152,9 @@
                 <label>General Liability</label>
             </value>
             <value>
-                <fullName>Group Life</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Group Life</label>
-            </value>
-            <value>
-                <fullName>Group Medical</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Group Medical</label>
-            </value>
-            <value>
                 <fullName>Homeowners</fullName>
                 <default>false</default>
                 <label>Homeowners</label>
-            </value>
-            <value>
-                <fullName>Hospital Indemnity</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Hospital Indemnity</label>
-            </value>
-            <value>
-                <fullName>Individual Life</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Individual Life</label>
             </value>
             <value>
                 <fullName>Installation / Builders Risk</fullName>
@@ -285,12 +207,6 @@
                 <label>Ocean Marine</label>
             </value>
             <value>
-                <fullName>Personal Auto</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Personal Auto</label>
-            </value>
-            <value>
                 <fullName>Personal Inland Marine</fullName>
                 <default>false</default>
                 <label>Personal Inland Marine</label>
@@ -324,12 +240,6 @@
                 <fullName>Pollution Liability</fullName>
                 <default>false</default>
                 <label>Pollution Liability</label>
-            </value>
-            <value>
-                <fullName>Recreational Vehicles</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Recreational Vehicles</label>
             </value>
             <value>
                 <fullName>Renters</fullName>
@@ -377,12 +287,6 @@
                 <label>Watercraft</label>
             </value>
             <value>
-                <fullName>Whole Life</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Whole Life</label>
-            </value>
-            <value>
                 <fullName>Wind</fullName>
                 <default>false</default>
                 <label>Wind</label>
@@ -391,6 +295,102 @@
                 <fullName>Worker&apos;s Compensation</fullName>
                 <default>false</default>
                 <label>Worker&apos;s Compensation</label>
+            </value>
+            <value>
+                <fullName>Accident</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Accident</label>
+            </value>
+            <value>
+                <fullName>Annuity</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Annuity</label>
+            </value>
+            <value>
+                <fullName>BOP Liability</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>BOP Liability</label>
+            </value>
+            <value>
+                <fullName>BOP Property</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>BOP Property</label>
+            </value>
+            <value>
+                <fullName>Business Owners</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Business Owners</label>
+            </value>
+            <value>
+                <fullName>Cancer Policy</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Cancer Policy</label>
+            </value>
+            <value>
+                <fullName>Computers</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Computers</label>
+            </value>
+            <value>
+                <fullName>Critical Illness</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Critical Illness</label>
+            </value>
+            <value>
+                <fullName>FSA</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>FSA</label>
+            </value>
+            <value>
+                <fullName>Group Life</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Group Life</label>
+            </value>
+            <value>
+                <fullName>Group Medical</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Group Medical</label>
+            </value>
+            <value>
+                <fullName>Hospital Indemnity</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Hospital Indemnity</label>
+            </value>
+            <value>
+                <fullName>Individual Life</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Individual Life</label>
+            </value>
+            <value>
+                <fullName>Personal Auto</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Personal Auto</label>
+            </value>
+            <value>
+                <fullName>Recreational Vehicles</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Recreational Vehicles</label>
+            </value>
+            <value>
+                <fullName>Whole Life</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Whole Life</label>
             </value>
         </valueSetDefinition>
     </valueSet>
