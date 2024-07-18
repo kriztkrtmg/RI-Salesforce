@@ -42,6 +42,9 @@ export default class CarrierAttributeSearch extends LightningElement {
         { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
         { label: 'Discount', fieldName: 'Discounts__c' },
         { label: 'Tags', fieldName: 'Additional_Qualifier__c' },
+        { label: 'Tags', fieldName: 'Appointment_Fees__c' },
+        { label: 'Tags', fieldName: 'Rating__c' },
+        { label: 'Tags', fieldName: 'Accepting_Appointments__c', type: 'boolean'},
         { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
