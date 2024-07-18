@@ -19,13 +19,4 @@ public class RI_DocumentRequestHandler_TEST {
 
 		System.assertEquals(docRequestRecord != null, true, 'Document request should be created.');
 	}
-
-	@IsTest
-	private static void getDocumentTypeOptions() {
-		Test.startTest();
-		Map<String, String> documentTypeOptions = RI_DocumentRequestHandler.getDocumentTypeOptions();
-		Test.stopTest();
-
-		System.assertEquals(documentTypeOptions.containsKey('OTH'), true, 'Document types should not be empty.');
-	}
 }

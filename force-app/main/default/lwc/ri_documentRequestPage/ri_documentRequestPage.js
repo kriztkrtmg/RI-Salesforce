@@ -1,8 +1,9 @@
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getDocumentTypeOptions from "@salesforce/apex/RI_DocumentRequestHandler.getDocumentTypeOptions";
+import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import saveDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest";
 import { CloseActionScreenEvent } from "lightning/actions";
+import { getRecord } from "lightning/uiRecordApi";
 
 export default class DocumentRequestForm extends LightningElement {
 	@api recordId; // Record ID passed from the record page
@@ -10,15 +11,27 @@ export default class DocumentRequestForm extends LightningElement {
 	@track documentTypeOptions = [];
 	@track documentType = [];
 	@track otherDocuments = "";
+	@track errorMessage = "";
+	@track policyType = "";
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
 		const { error, data } = result;
 		if (data) {
-			this.documentTypeOptions = Object.keys(data).map((key) => ({
-				label: data[key],
+			const codes = data.codes;
+			this.documentTypeOptions = Object.keys(codes).map((key) => ({
+				label: codes[key],
 				value: key
 			}));
+		} else if (error) {
+			this.showToast("Error", error.body.message, "error");
+		}
+	}
+
+	@wire(getRecord, { recordId: "$recordId", fields: "VRNA__Policy__c.VRNA__Policy_Type__c" })
+	wiredPolicy({ error, data }) {
+		if (data) {
+			this.policyType = data.fields.VRNA__Policy_Type__c.value;
 		} else if (error) {
 			this.showToast("Error", error.body.message, "error");
 		}
@@ -37,6 +50,11 @@ export default class DocumentRequestForm extends LightningElement {
 	}
 
 	handleSave() {
+		if (this.documentType.length === 0) {
+			this.errorMessage = "Document Type is required.";
+			return;
+		}
+
 		saveDocumentRequest({
 			documentTypes: this.documentType.join(";"),
 			otherDocuments: this.otherDocuments,

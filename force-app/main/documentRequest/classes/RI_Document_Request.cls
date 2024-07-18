@@ -122,11 +122,10 @@ public with sharing class RI_Document_Request {
 		} else {
 			splittedDocTypes.add(docTypes);
 		}
-		Map<String, String> documentTypeOptions = new Map<String, String>();
-		documentTypeOptions.put('AVD', 'Available Documents');
+		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
 
 		for (String docType : splittedDocTypes) {
-			if (documentTypeOptions.containsKey(docType)) {
+			if (documentTypeOptions != null && documentTypeOptions.containsKey(docType)) {
 				RI_DocumentRequestPayload.Values valuesForAnyType = new RI_DocumentRequestPayload.Values();
 				valuesForAnyType.label = documentTypeOptions.get(docType);
 				valuesForAnyType.code = docType;
@@ -475,12 +474,14 @@ public with sharing class RI_Document_Request {
 		}
 		splittedDocTypes.addAll(getOtherDocValues(docReq));
 
+		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
+
 		for (String docType : splittedDocTypes) {
 			docTypeHtml =
 				docTypeHtml +
 				String.valueOf(index++) +
 				'. ' +
-				(picklistValueVsLabel.containsKey(docType) ? picklistValueVsLabel.get(docType) : docType) +
+				(documentTypeOptions.containsKey(docType) ? documentTypeOptions.get(docType) : docType) +
 				'.\n';
 		}
 		docReq.Document_Types_for_Email_Template__c = docTypeHtml;
