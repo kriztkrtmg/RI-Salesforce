@@ -481,7 +481,9 @@ public with sharing class RI_Document_Request {
 				docTypeHtml +
 				String.valueOf(index++) +
 				'. ' +
-				(documentTypeOptions.containsKey(docType) ? documentTypeOptions.get(docType) : docType) +
+				(documentTypeOptions != null && documentTypeOptions.containsKey(docType)
+					? documentTypeOptions.get(docType)
+					: docType) +
 				'.\n';
 		}
 		docReq.Document_Types_for_Email_Template__c = docTypeHtml;
