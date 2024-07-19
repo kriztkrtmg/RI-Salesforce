@@ -5,7 +5,7 @@ public with sharing class RI_InboundDocumentUploadService {
 		Id parentId,
 		RI_IncomingDocumentUploadRequest requestBody
 	) {
-		Map<String, String> documentTypeMap = RI_DocumentRequestHandler.getDocumentTypeOptions();
+		Map<String, String> documentTypeMap = RI_VDocAPIService.getGenCode().codes;
 		String documentType;
 		if (documentTypeMap.containsKey(requestBody.documentTypeCode)) {
 			documentType = requestBody.documentTypeCode;
