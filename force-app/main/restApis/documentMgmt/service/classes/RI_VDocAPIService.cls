@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-17-2024
+ * @last modified on  : 07-22-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -55,9 +55,16 @@ public with sharing class RI_VDocAPIService {
 	}
 
 	private static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
+		String cabinet;
+		if (cabinetName != null){
+			cabinet = cabinetName;
+		}
+		else {
+			cabinet = DEFAULT_CABINET;
+		}
 		HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
 			'GET',
-			DOC_ROOT_ENDPOINT + CABINET_ENDPOINT + DEFAULT_CABINET,
+			DOC_ROOT_ENDPOINT + CABINET_ENDPOINT + cabinet,
 			token,
 			null,
 			null,
@@ -383,9 +390,8 @@ public with sharing class RI_VDocAPIService {
 		if (fileRoomResponse.roomId == null) {
 			return new RI_VDocFileResponse('FileRoom not available', 500);
 		}
-
 		RI_VDocGetCabinetResponse cabinetResponse = getCabinet(
-			DEFAULT_CABINET,
+			uploadRequest.cabinetId,
 			fileRoomResponse.roomId,
 			tokenResponse.access_token
 		);

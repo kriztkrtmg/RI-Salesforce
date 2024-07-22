@@ -1,3 +1,9 @@
+/**
+ * @description       : 
+ * @author            : Binod
+ * @group             : 
+ * @last modified on  : 07-22-2024
+**/
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_InboundDocumentUploadService {
 	public static RI_VDocUploadFileRequest createUploadRequest(
@@ -29,7 +35,8 @@ public with sharing class RI_InboundDocumentUploadService {
 					null,
 					null,
 					null,
-					'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name
+					'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name,
+					null
 				);
 			} else {
 				setErrorResponse(
@@ -59,7 +66,8 @@ public with sharing class RI_InboundDocumentUploadService {
 						null,
 						null,
 						requestBody.documentRequestId,
-						'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name
+						'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name,
+						null
 					);
 				} else {
 					setErrorResponse(

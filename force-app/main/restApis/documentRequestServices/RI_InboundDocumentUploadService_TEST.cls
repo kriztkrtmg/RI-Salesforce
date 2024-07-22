@@ -1,3 +1,9 @@
+/**
+ * @description       : 
+ * @author            : Binod
+ * @group             : 
+ * @last modified on  : 07-22-2024
+**/
 @isTest
 public class RI_InboundDocumentUploadService_TEST {
 	private static User adminUser;
@@ -87,7 +93,8 @@ public class RI_InboundDocumentUploadService_TEST {
 			null,
 			null,
 			null,
-			'Document Name: Test Document for account: Test Account'
+			'Document Name: Test Document for account: Test Account',
+			null
 		);
 
 		RestRequest req = new RestRequest();
