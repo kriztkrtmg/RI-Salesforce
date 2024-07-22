@@ -73,12 +73,10 @@ public with sharing class RI_AMSharing_Utility {
 			WHERE User__c IN :ownerIds AND Agency__r.Agency_Status__c = :RI_Agency_Member.AGENCY_MEMBER_STATUS_ACTIVE
 			GROUP BY User__c, Agency__c
 		]) {
-			Id userId = (Id) result.get('User__c');
-			Id agencyId = (Id) result.get('Agency__c');
-			if (!agencyMemberAgencyMap.containsKey(userId)) {
-				agencyMemberAgencyMap.put(userId, new Set<Id>());
+			if (!agencyMemberAgencyMap.containsKey((Id) result.get('User__c'))) {
+				agencyMemberAgencyMap.put((Id) result.get('User__c'), new Set<Id>());
 			}
-			agencyMemberAgencyMap.get(userId).add(agencyId);
+			agencyMemberAgencyMap.get((Id) result.get('User__c')).add((Id) result.get('Agency__c'));
 		}
 
 		return agencyMemberAgencyMap;
