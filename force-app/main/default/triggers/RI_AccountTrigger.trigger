@@ -1,12 +1,13 @@
 /**
  * AFTER:
  * 		INSERT:
- * 			a. [populateCountyFieldInAccountOnInsert] - Method to update County field in account by making request to Google API. 
- * 			b. [shareAccountWithAgencyMembers] - Method to share the Account record with Agency members that belong to same Agency
+ * 			a. [populateCountyFieldInAccountOnInsert] - Method to update County field in account by making request to Google API.
+ * 			b. [shareAccountWithAgencyMembers] - Method to share IBLF records with Agency Members
  * 		UPDATE:
- * 			b. [populateCountyFieldInAccountOnAddressUpdate] - Method to update County field in account by making request to Google API.
- * 
+ * 			a. [populateCountyFieldInAccountOnAddressUpdate] - Method to update County field in account by making request to Google API.
+ * 			b. [shareAccountWithAgencyMembers] - Method to share IBLF records with Agency Members (for owner updated IBLF records)
+ *
  */
-trigger RI_AccountTrigger on Account (after insert, after update) {
-	new RI_Account(Trigger.New, Trigger.oldMap).execute();
+trigger RI_AccountTrigger on Account(after insert, after update) {
+	RI_Account.execute(Trigger.old, Trigger.new);
 }
