@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc File Response
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-17-2024
+ * @last modified on  : 07-22-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
@@ -24,6 +24,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
     public String fileRoomId { get; set; }
     public String cabinetId { get; set; }
     public String custDesUserName { get; set; }
+    public String editDate { get; set;}
 
     public RI_VDocFileResponse( String message, Integer statusCode) {
         super(message, statusCode);
@@ -48,6 +49,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
         String fileRoomId,
         String cabinetId,
         String custDesUserName, 
+        String editDate,
         String message, 
         Integer statusCode) {
             super(message, statusCode);
@@ -69,5 +71,6 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
             this.fileRoomId = fileRoomId;
             this.cabinetId = cabinetId;
             this.custDesUserName = custDesUserName;
+            this.editDate = editDate;
     }
 }
