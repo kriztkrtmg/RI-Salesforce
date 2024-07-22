@@ -37,7 +37,7 @@ public with sharing class RI_Account {
 					ownerUpdatedAccounts.add(account);
 				}
 			}
-			if (!ownerUpdatedAccounts.isEmpty()> 0) {
+			if (!ownerUpdatedAccounts.isEmpty()) {
 				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(ownerUpdatedAccounts);
 			}
 		}
