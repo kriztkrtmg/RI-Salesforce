@@ -56,7 +56,7 @@ public with sharing class RI_VDocAPIService {
 
 	private static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
 		String cabinet;
-		if (cabinetName != null){
+		if (cabinetName != null || cabinetName != ''){
 			cabinet = cabinetName;
 		}
 		else {
@@ -80,7 +80,7 @@ public with sharing class RI_VDocAPIService {
 				if (
 					responseJson != null &&
 					responseJson.cabinetTitle != null &&
-					responseJson.cabinetTitle.equals(cabinetName)
+					responseJson.cabinetTitle.equals(cabinet)
 				) {
 					Logger.info('RI_VDocAPIService: Got cabinet: ' + responseJson.cabinetId);
 					return new RI_VDocGetCabinetResponse(
