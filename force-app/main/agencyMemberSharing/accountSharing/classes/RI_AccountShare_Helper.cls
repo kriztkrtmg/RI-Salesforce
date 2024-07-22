@@ -47,7 +47,7 @@ public with sharing class RI_AccountShare_Helper {
 							)
 						);
 					} else {
-						System.debug('Invalid Agency Type');
+						Logger.error('Invalid Agency Type');
 					}
 				}
 			}

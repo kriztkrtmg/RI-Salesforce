@@ -37,7 +37,7 @@ public with sharing class RI_Account {
 					ownerUpdatedAccounts.add(account);
 				}
 			}
-			if (ownerUpdatedAccounts.size() > 0) {
+			if (!ownerUpdatedAccounts.isEmpty()> 0) {
 				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(ownerUpdatedAccounts);
 			}
 		}
@@ -59,7 +59,7 @@ public with sharing class RI_Account {
 				accountIds.add(account.Id);
 			}
 		}
-		if (accountIds.size() > 0) {
+		if (!accountIds.isEmpty()) {
 			RI_AddressVerificationService.processAddressVerifications('Account', accountIds);
 		}
 	}
@@ -88,7 +88,7 @@ public with sharing class RI_Account {
 				accountIds.add(account.Id);
 			}
 		}
-		if (accountIds.size() > 0) {
+		if (!accountIds.isEmpty()) {
 			RI_AddressVerificationService.processAddressVerifications('Account', accountIds);
 		}
 	}
