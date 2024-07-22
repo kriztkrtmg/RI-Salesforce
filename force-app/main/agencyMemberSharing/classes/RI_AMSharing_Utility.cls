@@ -16,8 +16,8 @@ public with sharing class RI_AMSharing_Utility {
 		}
 	}
 
-	public static Map<Id, AMSharingMapsWrapper> getAgencyWiseMapsWrapper(Set<Id> agencyIds) {
-		Map<Id, AMSharingMapsWrapper> agencyWiseMapsWrapper = new Map<Id, AMSharingMapsWrapper>();
+	public static Map<Id, AMSharingMapsWrapper> getAgencyWiseAMSharingMapsWrapper(Set<Id> agencyIds) {
+		Map<Id, AMSharingMapsWrapper> agencyWiseAMSharingMapsWrapper = new Map<Id, AMSharingMapsWrapper>();
 		Map<Id, List<Agency_Member__c>> agencyAgencyMembersMap = new Map<Id, List<Agency_Member__c>>();
 
 		for (Agency_Member__c member : [
@@ -32,9 +32,9 @@ public with sharing class RI_AMSharing_Utility {
 		}
 
 		for (Id agencyId : agencyAgencyMembersMap.keySet()) {
-			agencyWiseMapsWrapper.put(agencyId, getSharingMaps(agencyAgencyMembersMap.get(agencyId)));
+			agencyWiseAMSharingMapsWrapper.put(agencyId, getSharingMaps(agencyAgencyMembersMap.get(agencyId)));
 		}
-		return agencyWiseMapsWrapper;
+		return agencyWiseAMSharingMapsWrapper;
 	}
 
 	public static AMSharingMapsWrapper getSharingMaps(List<Agency_Member__c> agencyMembersList) {
