@@ -28,6 +28,12 @@ public with sharing class RI_AccountSelector {
         return queryData(query);
     }
 
+    public static List<Account> getEmployeeAccountByResidentStateForWebsiteLead(String stateCode) {
+        String query = 'SELECT Id, VRNA__Producers_User_Record__c from Account';
+        query += ' WHERE RecordType.DeveloperName=\'Employee\' AND Website_Lead_Assignment__c=true AND Resident_State__c=\'' + stateCode + '\' LIMIT 1';
+        return queryData(query);
+    }
+
     static List<Account> queryData(String query){
         if(Test.isRunningTest() && mockedData != null){
             return mockedData;

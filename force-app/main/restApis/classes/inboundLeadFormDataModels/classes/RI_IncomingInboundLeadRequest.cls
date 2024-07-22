@@ -74,18 +74,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
         Account account = new Account(RecordTypeId = ACCOUNT_INSURANCE_TYPE_TO_RTID.get(insuranceType));
         
         account.Type = 'Suspect';
-        
-        User agentUser;
-        
-        if (String.isNotBlank(agentEmail)) {
-            agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
-            if (agentUser != null) {
-                account.OwnerId = agentUser.Id;
-            }
-        }
-        
-        mapInboundLeadForm(account);
-        
+
+        Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
+        User agentUser = mapAccountOwner(account, inboundLeadForm);
+
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
             account.Name = businessName;
             mapBusiness(account);
@@ -135,18 +127,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
             vrnaContact = new Contact();
         }
         */
-        
-        User agentUser;
-        
-        if (String.isNotBlank(agentEmail)) {
-            agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
-            if (agentUser != null) {
-                account.OwnerId = agentUser.Id;
-            }
-        }
-        
-        mapInboundLeadForm(account);
-        
+
+        Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
+        User agentUser = mapAccountOwner(account, inboundLeadForm);
+
         if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
             account.Name = businessName;
             mapBusiness(account);
@@ -215,7 +199,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     }
     
-    private void mapInboundLeadForm(Account account){
+    private Inbound_Lead_Form__c mapInboundLeadForm(Account account){
 		if (String.isNotBlank(insuredFormId)) {
             Inbound_Lead_Form__c inboundLeadForm = RI_InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
             if (inboundLeadForm != null) {
@@ -228,12 +212,38 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 if (String.isNotBlank(inboundLeadForm.Partner__c)) {
                     account.Partner__c = inboundLeadForm.Partner__c;
                 }
+                return inboundLeadForm;
             }
         } else {
             account.VRNA__Referral_Source__c = SOURCE_WEBSITE;
         }
+        return null;
     }
-    
+
+    @TestVisible
+    private User mapAccountOwner(Account account, Inbound_Lead_Form__c inboundLeadForm) {
+        User agentUser;
+
+        if(inboundLeadForm != null &&
+            inboundLeadForm.Is_Marketing__c && 
+            !String.isBlank(contact.address.stateCode)
+        ) {
+            String state = RI_AddressUtility.getStateNameFromCode(contact.address.stateCode);
+            List<Account> employeeAccounts = RI_AccountSelector.getEmployeeAccountByResidentStateForWebsiteLead(state);
+            if(employeeAccounts.size() > 0) {
+                agentUser = RI_UserHelper.getUserById(employeeAccounts[0].VRNA__Producers_User_Record__c);
+            } else {
+                agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
+            }
+        } else if(String.isNotBlank(agentEmail)) {
+            agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
+        }
+        if (agentUser != null) {
+            account.OwnerId = agentUser.Id;
+        }
+        return agentUser;
+    }
+
     private void updateOutreachRequest(){
         try{
             Outreach__c outreach = new Outreach__c(Id = outreachRequestId, Status__c = 'COMPLETED');
