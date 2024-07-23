@@ -8,7 +8,7 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
 
 	public RI_IBLF_AMSharing(Id agencyId) {
 		this.agencyId = agencyId;
-		this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(agencyId);
+		this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
 
 		Agency__c agency = [SELECT Name, Agency_Type__c FROM Agency__c WHERE Id = :agencyId][0];
 		this.agencyType = agency.Agency_Type__c;
