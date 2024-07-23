@@ -442,7 +442,7 @@ public with sharing class RI_VDocAPIService {
 		RI_VDocCreateFileRequest createFileRequest = new RI_VDocCreateFileRequest(
 			cabinetResponse.cabinetId,
 			uploadRequest.file,
-			uploadRequest.fileName+'.'+uploadRequest.fileType
+			uploadRequest.fileName
 		);
 		RI_VDocCreateFileResponse createFileResponse = createFile(createFileRequest, tokenResponse.access_token);
 		if (createFileResponse.getStatusCode() != 200 || createFileResponse.docId == null) {
@@ -468,7 +468,7 @@ public with sharing class RI_VDocAPIService {
 			folderId,
 			uploadRequest.userId, //TODO change to system user
 			createFileResponse.docPath,
-			uploadRequest.fileName+'.'+uploadRequest.fileType,
+			uploadRequest.fileName,
 			fileRoomResponse.roomId,
 			cabinetResponse.cabinetId,
 			uploadRequest.userId //TODO change to username
