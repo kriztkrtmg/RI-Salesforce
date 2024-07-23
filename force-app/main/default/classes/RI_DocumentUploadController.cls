@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
 	@AuraEnabled
 	public static void saveDocument(
