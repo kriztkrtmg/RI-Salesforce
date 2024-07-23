@@ -21,7 +21,7 @@ public with sharing class RI_AMSharing_Utility {
 		Map<Id, List<Agency_Member__c>> agencyAgencyMembersMap = new Map<Id, List<Agency_Member__c>>();
 
 		for (Agency_Member__c member : [
-			SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, Agency__c
+			SELECT Agency_Member_Role__c, Primary_Producer__c, User__c, User__r.IsActive, Agency__c
 			FROM Agency_Member__c
 			WHERE Agency__c IN :agencyIds
 		]) {
