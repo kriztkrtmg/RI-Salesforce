@@ -44,7 +44,8 @@ public class RI_InboundDocumentUploadService_TEST {
 		RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(
 			Account.SObjectType,
 			testAccount.Id,
-			requestBody
+			requestBody,
+			'test notes'
 		);
 		Test.stopTest();
 
@@ -70,7 +71,7 @@ public class RI_InboundDocumentUploadService_TEST {
 			VRNA__Policy__c.SObjectType,
 			testPolicy.Id,
 			requestBody,
-			null
+			'test notes'
 		);
 		Test.stopTest();
 

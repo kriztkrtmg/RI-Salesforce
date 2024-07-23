@@ -25,6 +25,11 @@
 					>
 					</lightning-input>
 				</div>
+				<div class="slds-col slds-size_1-of-2">
+					<template if:true={fileName}>
+						<p class="slds-m-top_xx-small">{fileName}</p>
+					</template>
+				</div>
 			</div>
 
 			<div class="slds-m-top_xx-small">
@@ -39,11 +44,6 @@
 			</div>
 
 			<div class="slds-m-top_xx-small slds-grid slds-grid_align-end slds-wrap">
-				<div class="slds-col slds-size_1-of-2">
-					<template if:true={fileName}>
-						<p class="slds-m-top_xx-small">{fileName}</p>
-					</template>
-				</div>
 				<div class="slds-col slds-size_1-of-2 slds-text-align_right">
 					<lightning-button
 						variant="brand"
