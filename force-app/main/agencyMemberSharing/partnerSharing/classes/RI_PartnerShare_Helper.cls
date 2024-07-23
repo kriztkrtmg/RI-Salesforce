@@ -6,7 +6,7 @@ public with sharing class RI_PartnerShare_Helper {
 	 * Method to share Partner records with Agency Members
 	 */
 	@SuppressWarnings('PMD.CognitiveComplexity')
-	private static void sharePartnersWithAgencyMembers(Partner__c[] partnerList) {
+	public static void sharePartnersWithAgencyMembers(Partner__c[] partnerList) {
 		// Listing out all the partner's owner Ids
 		Set<Id> partnerOwnerIdsSet = new Set<Id>();
 		for (Partner__c partner : partnerList) {
