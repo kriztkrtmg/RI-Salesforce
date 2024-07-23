@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Binod
- * @group             : 
+ * @group             :
  * @last modified on  : 07-22-2024
-**/
+ **/
 @isTest
 public class RI_InboundDocumentUploadService_TEST {
 	private static User adminUser;
@@ -69,7 +69,8 @@ public class RI_InboundDocumentUploadService_TEST {
 		RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(
 			VRNA__Policy__c.SObjectType,
 			testPolicy.Id,
-			requestBody
+			requestBody,
+			null
 		);
 		Test.stopTest();
 

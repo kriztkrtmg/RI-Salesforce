@@ -1,0 +1,25 @@
+<template>
+	<lightning-card title="Uploaded Documents">
+		<div class="slds-card__header slds-grid slds-grid_align-end">
+			<lightning-button-icon
+				icon-name="utility:refresh"
+				alternative-text="Refresh"
+				onclick={handleRefresh}
+				class="slds-m-left_auto"
+				size="small"
+			>
+			</lightning-button-icon>
+		</div>
+
+		<template if:true={documents.length}>
+			<lightning-datatable key-field="docId" data={documents} columns={columns} onrowaction={handleRowAction}>
+			</lightning-datatable>
+		</template>
+		<template if:true={error}>
+			<div class="slds-text-color_error slds-m-around_medium">{error.body.message}</div>
+		</template>
+		<template if:false={documents.length}>
+			<div class="slds-text-body_regular slds-m-around_medium">No documents found.</div>
+		</template>
+	</lightning-card>
+</template>

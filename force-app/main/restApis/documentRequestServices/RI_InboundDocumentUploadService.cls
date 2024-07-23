@@ -1,112 +1,133 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Binod
- * @group             : 
+ * @group             :
  * @last modified on  : 07-22-2024
-**/
+ **/
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_InboundDocumentUploadService {
+	private String notes;
+
+	/**
+	 * Creates an upload request for the document.
+	 */
 	public static RI_VDocUploadFileRequest createUploadRequest(
 		Schema.SObjectType sObjectType,
 		Id parentId,
-		RI_IncomingDocumentUploadRequest requestBody
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes
 	) {
 		Map<String, String> documentTypeMap = RI_VDocAPIService.getGenCode().codes;
-		String documentType;
-		if (documentTypeMap.containsKey(requestBody.documentTypeCode)) {
-			documentType = requestBody.documentTypeCode;
-		} else {
-			documentType = 'OTH';
-		}
+		String documentType = documentTypeMap.containsKey(requestBody.documentTypeCode)
+			? requestBody.documentTypeCode
+			: 'OTH';
+
 		if (sObjectType.equals(Account.SObjectType)) {
-			Account account = RI_AccountHelper.getAccountByAccountId(parentId);
+			return createAccountUploadRequest(parentId, requestBody, notes, documentType);
+		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
+			return createPolicyUploadRequest(parentId, requestBody, notes, documentType);
+		}
+
+		return null;
+	}
+
+	private static RI_VDocUploadFileRequest createAccountUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType
+	) {
+		Account account = RI_AccountHelper.getAccountByAccountId(parentId);
+		if (account != null) {
+			String finalNotes = String.isNotBlank(notes)
+				? notes
+				: 'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name;
+
+			return new RI_VDocUploadFileRequest(
+				parentId,
+				account.Name,
+				account.OwnerId,
+				requestBody.attachmentType,
+				documentType,
+				requestBody.attachmentLabel,
+				requestBody.attachmentBlob,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				finalNotes,
+				'Policy'
+			);
+		} else {
+			setErrorResponse('Account not found with ID: ' + parentId);
+			return null;
+		}
+	}
+
+	private static RI_VDocUploadFileRequest createPolicyUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType
+	) {
+		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(parentId);
+		if (policies != null && !policies.isEmpty()) {
+			VRNA__Policy__c policy = policies[0];
+			Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
 			if (account != null) {
+				String finalNotes = String.isNotBlank(notes)
+					? notes
+					: 'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name;
+
 				return new RI_VDocUploadFileRequest(
-					parentId,
+					account.Id,
 					account.Name,
 					account.OwnerId,
 					requestBody.attachmentType,
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,
+					policy.Id,
+					policy.Name,
 					null,
 					null,
 					null,
-					null,
-					null,
-					null,
-					'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name,
-					null
+					requestBody.documentRequestId,
+					finalNotes,
+					'Policy'
 				);
 			} else {
-				setErrorResponse(
-					'Account not found with ID: ' +
-						requestBody.parentId +
-						' while uploading document for document request: ' +
-						requestBody.documentRequestId
-				);
+				setErrorResponse('Account not found for policy with ID: ' + parentId);
+				return null;
 			}
-		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(requestBody.parentId);
-			if (policies != null && !policies.isEmpty()) {
-				VRNA__Policy__c policy = policies[0];
-				Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
-				if (account != null) {
-					return new RI_VDocUploadFileRequest(
-						account.Id,
-						account.Name,
-						account.OwnerId,
-						requestBody.attachmentType,
-						documentType,
-						requestBody.attachmentLabel,
-						requestBody.attachmentBlob,
-						policy.Id,
-						policy.Name,
-						null,
-						null,
-						null,
-						requestBody.documentRequestId,
-						'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name,
-						null
-					);
-				} else {
-					setErrorResponse(
-						'Account not found with ID: ' +
-							requestBody.parentId +
-							' while uploading document for document request: ' +
-							requestBody.documentRequestId
-					);
-				}
-			} else {
-				setErrorResponse(
-					'Policy not found with ID: ' +
-						requestBody.parentId +
-						' while uploading document for document request: ' +
-						requestBody.documentRequestId
-				);
-			}
+		} else {
+			setErrorResponse('Policy not found with ID: ' + parentId);
+			return null;
 		}
-
-		return null;
 	}
 
-	public static void processUploadRequest(RI_VDocUploadFileRequest uploadRequest, String parentId) {
+	/**
+	 * Processes the upload request.
+	 */
+	public static RI_SuccessResponse processUploadRequest(RI_VDocUploadFileRequest uploadRequest, String parentId) {
 		RI_VDocFileResponse response = RI_VDocAPIService.uploadFile(uploadRequest);
-		RI_SuccessResponse resp;
-
 		if (response != null) {
-			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
 			resp.setMessage('New File uploaded');
 			resp.setData(new Map<String, String>{ 'contentVersionId' => response.docId });
+			Logger.saveLog();
+			return resp;
 		} else {
 			setErrorResponse('Document not uploaded for ID: ' + parentId);
-			return;
+			return new RI_SuccessResponse(RI_ResponseCode.BAD_REQUEST);
 		}
-
-		Logger.saveLog();
-		RI_ApiResponseHelper.setResponse(resp);
 	}
 
+	/**
+	 * Handles file deletion.
+	 */
 	public static void handleFileDeletion(String docId) {
 		if (Test.isRunningTest()) {
 			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
@@ -117,13 +138,14 @@ public with sharing class RI_InboundDocumentUploadService {
 		}
 
 		RI_VDocFileResponse response = RI_VDocAPIService.deleteDocument(docId);
-
 		if (response == null || response.getStatusCode() != 200) {
-			String errorMessage = 'Document with ID: ' + docId + ' not found.';
-			setErrorResponse(errorMessage);
+			setErrorResponse('Document with ID: ' + docId + ' not found.');
 		}
 	}
 
+	/**
+	 * Logs the request for debugging purposes.
+	 */
 	public static void logRequest(RI_IncomingDocumentUploadRequest requestBody) {
 		String loggerInfo =
 			'{ "parentId": "' +
@@ -138,6 +160,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		Logger.info('uploadFile Request: ' + loggerInfo);
 	}
 
+	/**
+	 * Validates the request body.
+	 */
 	public static boolean isValidRequest(RI_IncomingDocumentUploadRequest requestBody) {
 		return String.isNotBlank(requestBody.attachmentLabel) &&
 			String.isNotBlank(requestBody.attachmentType) &&
@@ -145,6 +170,9 @@ public with sharing class RI_InboundDocumentUploadService {
 			String.isNotBlank(requestBody.documentTypeCode);
 	}
 
+	/**
+	 * Sets the error response.
+	 */
 	public static void setErrorResponse(String errorMessage) {
 		RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.BAD_REQUEST);
 		resp.setMessage('File upload failed');
@@ -153,6 +181,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		RI_ApiResponseHelper.setResponse(resp);
 	}
 
+	/**
+	 * Extracts the document ID from the request URI.
+	 */
 	public static String extractDocId(RestRequest request) {
 		return (String) (request.requestURI.substring(request.requestURI.lastIndexOf('/') + 1));
 	}

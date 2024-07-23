@@ -14,10 +14,13 @@ global with sharing class RI_InboundDocumentUploadAPI {
 				RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(
 					sObjectType,
 					parentId,
-					requestBody
+					requestBody,
+					null
 				);
 				if (uploadRequest != null) {
-					RI_InboundDocumentUploadService.processUploadRequest(uploadRequest, requestBody.parentId);
+					RI_ApiResponseHelper.setResponse(
+						RI_InboundDocumentUploadService.processUploadRequest(uploadRequest, requestBody.parentId)
+					);
 				}
 			}
 		} catch (Exception ex) {

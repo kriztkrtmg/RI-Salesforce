@@ -58,8 +58,7 @@ public with sharing class RI_VDocAPIService {
 		String cabinet;
 		if (cabinetName != null || cabinetName != ''){
 			cabinet = cabinetName;
-		}
-		else {
+		} else {
 			cabinet = DEFAULT_CABINET;
 		}
 		HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
@@ -325,6 +324,7 @@ public with sharing class RI_VDocAPIService {
 		}
 	}
 
+	@AuraEnabled
 	public static RI_VDocFileResponse deleteDocument(String docId) {
 		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
 		if (tokenResponse.access_token == null) {
@@ -352,6 +352,7 @@ public with sharing class RI_VDocAPIService {
 		}
 	}
 
+	@AuraEnabled
 	public static RI_VDocDownloadFileResponse downloadDocument(String docId) {
 		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
 		if (tokenResponse.access_token == null) {

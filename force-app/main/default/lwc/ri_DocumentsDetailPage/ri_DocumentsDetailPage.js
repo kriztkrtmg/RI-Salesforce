@@ -1,0 +1,110 @@
+import { LightningElement, api, track, wire } from "lwc";
+import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.getUploadedDocuments";
+import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
+import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { refreshApex } from "@salesforce/apex";
+
+export default class DocumentList extends LightningElement {
+	@api recordId;
+	@track documents = [];
+	@track error;
+	wiredDocumentResult;
+
+	columns = [
+		{ label: "File Name", fieldName: "fileName", type: "text" },
+		{ label: "File Type", fieldName: "genCode", type: "text", initialWidth: 100 },
+		{ label: "Description", fieldName: "description", type: "text" },
+		{ label: "Edit Date", fieldName: "editDate", type: "text", initialWidth: 100 },
+		{ label: "Notes", fieldName: "notes", type: "text" },
+		{
+			label: "Actions",
+			type: "action",
+			initialWidth: 100,
+			typeAttributes: {
+				rowActions: [
+					{ label: "Download", name: "download", iconName: "utility:download" },
+					{ label: "Delete", name: "delete", iconName: "utility:delete" }
+				]
+			}
+		}
+	];
+
+	@wire(getUploadedDocuments, { recordId: "$recordId" })
+	wiredDocuments(result) {
+		this.wiredDocumentResult = result;
+		const { error, data } = result;
+		if (data) {
+			this.documents = data.map((doc) => ({ ...doc }));
+			this.error = undefined;
+		} else if (error) {
+			this.error = error;
+			this.documents = [];
+		}
+	}
+
+	handleRowAction(event) {
+		const { action, row } = event.detail;
+		if (action.name === "download") {
+			this.handleDownload(row);
+		} else if (action.name === "delete") {
+			this.handleDelete(row);
+		}
+	}
+
+	handleDownload(row) {
+		downloadDocument({ docId: row.docId })
+			.then((result) => {
+				const downloadUrl = this.createDownloadLink(result.fileData);
+				this.triggerDownload(downloadUrl, row.fileName);
+				this.showToast("Success", "Document downloaded successfully", "success");
+			})
+			.catch((error) => {
+				this.error = error;
+				this.showToast("Error", "Error downloading document", "error");
+			});
+	}
+
+	handleDelete(row) {
+		deleteDocument({ docId: row.docId })
+			.then(() => {
+				return refreshApex(this.wiredDocumentResult);
+			})
+			.then(() => {
+				this.showToast("Success", "Document deleted successfully", "success");
+			})
+			.catch((error) => {
+				this.error = error;
+				this.showToast("Error", "Error deleting document", "error");
+			});
+	}
+
+	@api handleRefresh() {
+		return refreshApex(this.wiredDocumentResult);
+	}
+
+	createDownloadLink(base64Data) {
+		const byteCharacters = atob(base64Data);
+		const byteArray = new Uint8Array(byteCharacters.length).map((_, i) => byteCharacters.charCodeAt(i));
+		const blob = new Blob([byteArray], { type: "application/octet-stream" });
+		return URL.createObjectURL(blob);
+	}
+
+	triggerDownload(url, fileName) {
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = fileName;
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+	}
+
+	showToast(title, message, variant) {
+		const event = new ShowToastEvent({
+			title,
+			message,
+			variant
+		});
+		this.dispatchEvent(event);
+	}
+}
