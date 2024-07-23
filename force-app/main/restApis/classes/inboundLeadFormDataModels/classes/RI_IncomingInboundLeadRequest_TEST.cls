@@ -1,6 +1,15 @@
 @SuppressWarnings('PMD.VariableNamingConventions')
 @IsTest
 private class RI_IncomingInboundLeadRequest_TEST {
+    private static Id EMPLOYEE_ACCOUNT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Employee')
+        .getRecordTypeId();
+
+    private static List<Profile> adminProfiles = [
+        SELECT Id
+        FROM Profile
+        WHERE Name = 'System Administrator'
+    ];
 
     @IsTest
     private static void testConstructAccount() {
@@ -229,6 +238,55 @@ private class RI_IncomingInboundLeadRequest_TEST {
         //System.assertEquals(createdAccount.Id, duplicateCreatedAccount.Id, 'Duplicate account should be the original');
     }
 
+    @IsTest
+    private static void testMapAccountOwnerForAssignedEmployee() {
+        User adminUser = createAdminUser();
+        insert adminUser;
+
+        Inbound_Lead_Form__c inboundLeadForm = createMarketingIBLF();
+        insert inboundLeadForm;
+
+        RI_IncomingInboundLeadRequest request = createRequest(inboundLeadForm);
+
+        Account leadAccount = RI_TestUtility.createAccount('Lead Account');
+        leadAccount.Creation_Source__c = 'ILF';
+        leadAccount.Inbound_Lead_Form__c = inboundLeadForm.Id;
+        insert leadAccount;
+
+        Account employeeAccount = createEmployeeAccount(adminUser.Id);
+        insert employeeAccount;
+
+        User accountOwner;
+        Test.startTest();
+        accountOwner = request.mapAccountOwner(leadAccount, inboundLeadForm);
+        Test.stopTest();
+
+        System.assertEquals(adminUser.Id, accountOwner.Id, 'Lead Account should be assigned to employee with same resident state');
+    }
+
+    @IsTest
+    private static void testMapAccountOwnerForNoAssignedEmployee() {
+        User adminUser = createAdminUser();
+        insert adminUser;
+
+        Inbound_Lead_Form__c inboundLeadForm = createMarketingIBLF();
+        insert inboundLeadForm;
+
+        RI_IncomingInboundLeadRequest request = createRequest(inboundLeadForm);
+
+        Account leadAccount = RI_TestUtility.createAccount('Lead Account');
+        leadAccount.Creation_Source__c = 'ILF';
+        leadAccount.Inbound_Lead_Form__c = inboundLeadForm.Id;
+        insert leadAccount;
+
+        User accountOwner;
+        Test.startTest();
+        accountOwner = request.mapAccountOwner(leadAccount, inboundLeadForm);
+        Test.stopTest();
+
+        System.assertEquals(adminUser.Id, accountOwner.Id, 'Lead Account should be assigned to IBLF owner if employee account is not found');
+    }
+
     private static Inbound_Lead_Form__c createInboundLeadForm(User user) {
         Inbound_Lead_Form__c inboundLeadForm = new Inbound_Lead_Form__c();
         inboundLeadForm.OwnerId = user.Id;
@@ -242,5 +300,38 @@ private class RI_IncomingInboundLeadRequest_TEST {
         inboundLeadForm.Type__c = 'PERSONAL';
 
         return inboundLeadForm;
+    }
+
+    @TestVisible
+    private static Inbound_Lead_Form__c createMarketingIBLF() {
+        Inbound_Lead_Form__c inboundLeadForm = RI_TestUtility.createInboundLeadForm();
+        inboundLeadForm.Is_Marketing__c = true;
+        return inboundLeadForm;
+    }
+
+    @TestVisible
+    private static User createAdminUser() {
+        return new User(
+            Username = 'admin@renegadeinsurance.com',
+            Email = 'admin@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            MobilePhone = '3035555555'
+        );
+    }
+
+    private static Account createEmployeeAccount(Id employeeUserId) {
+        Account employeeAccount = RI_TestUtility.createAccount('Employee Account');
+        employeeAccount.RecordTypeId = EMPLOYEE_ACCOUNT;
+        employeeAccount.Resident_State__c = 'Georgia';
+        employeeAccount.VRNA__Producers_User_Record__c = employeeUserId;
+        employeeAccount.Website_Lead_Assignment__c = true;
+        employeeAccount.VRNA__Active_Employee__c = true;
+        return employeeAccount;
     }
 }
