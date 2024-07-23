@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 07-22-2024
  **/
-@SuppressWarnings('PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
 	private String notes;
 
