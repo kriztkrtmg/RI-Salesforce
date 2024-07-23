@@ -9,7 +9,7 @@ public with sharing class RI_Partner {
 		'AFTER_UPDATE' => AfterUpdate.class
 	};
 
-	public static void execute(Account[] history, Account[] current) {
+	public static void execute(Partner__c[] history, Partner__c[] current) {
 		String key =
 			(Trigger.isBefore ? 'BEFORE_' : 'AFTER_') +
 			(Trigger.isInsert ? 'INSERT' : Trigger.isUpdate ? 'UPDATE' : Trigger.isDelete ? 'DELETE' : 'UNDELETE');
