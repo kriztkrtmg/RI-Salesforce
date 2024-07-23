@@ -77,7 +77,7 @@ public with sharing class RI_PartnerShare_Helper {
 		if (
 			producerId != null &&
 			!sharingCreatedForIds.contains(producerId) &&
-			sharingMaps.isAgencyMemberActiveUser.get(partner.OwnerId)
+			sharingMaps.isAgencyMemberActiveUser.get(producerId)
 		) {
 			partnerShares.add(createPartnerShare(partner, producerId));
 		}
