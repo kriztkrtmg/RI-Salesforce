@@ -52,7 +52,7 @@ public with sharing class RI_Policy {
 					ownerUpdatedPolicies.add(policy);
 				}
 			}
-			if (ownerUpdatedPolicies.size() > 0) {
+			if (!ownerUpdatedPolicies.isEmpty()) {
 				RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
 			}
 		}
