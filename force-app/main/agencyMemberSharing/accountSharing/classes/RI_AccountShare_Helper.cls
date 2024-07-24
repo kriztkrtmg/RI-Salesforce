@@ -6,56 +6,51 @@ public with sharing class RI_AccountShare_Helper {
 	 * Method to share Account records with Agency Members
 	 */
 	@SuppressWarnings('PMD.CognitiveComplexity')
-	public static void shareAccountsWithAgencyMembers(Account[] accountList) {
+	public static void shareAccountsWithAgencyMembers(Account[] accounts) {
 		// Listing out all the account's owner Ids
 		Set<Id> accountOwnerIdsSet = new Set<Id>();
-		for (Account account : accountList) {
+		for (Account account : accounts) {
 			accountOwnerIdsSet.add(account.OwnerId);
 		}
 
 		Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(accountOwnerIdsSet);
 		Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-		Map<Id, Agency__c> agencyInfoForAgencies = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseAMSharingMapsWrapper = RI_AMSharing_Utility.getagencyWiseAMSharingMapsWrapper(
+		Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getagencyWiseAMSharingMapsWrapper(
 			allAgencyIds
 		);
 
-		List<AccountShare> accountShareList = new List<AccountShare>();
+		List<AccountShare> accountShares = new List<AccountShare>();
 
-		for (Account account : accountList) {
+		for (Account account : accounts) {
 			if (agencyMemberAgencyMap.containsKey(account.OwnerId)) {
-				Set<Id> accountOwnerAgencyIds = agencyMemberAgencyMap.get(account.OwnerId);
-				for (Id agencyId : accountOwnerAgencyIds) {
-					if (
-						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
-						RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL &&
-						agencyInfoForAgencies.get(agencyId).Name == account.Branch__c
-					) {
-						accountShareList.addAll(
-							generateAccountSharesForRetail(account, agencyWiseAMSharingMapsWrapper.get(agencyId))
-						);
-					} else if (
-						(agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
-						RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
-						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
-						RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) && account.Branch__c == 'Platform'
-					) {
-						accountShareList.addAll(
-							generateAccountSharesForPlatformOrHive(
-								account,
-								agencyWiseAMSharingMapsWrapper.get(agencyId)
-							)
-						);
+				for (Id agencyId : agencyMemberAgencyMap.get(account.OwnerId)) {
+					Agency__c agency = agencyInfoMap.get(agencyId);
+					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseAMSharingMapsWrapper.get(agencyId);
+
+					if (isRetailAgency(agency, account)) {
+						accountShares.addAll(generateAccountSharesForRetail(account, wrapper));
+					} else if (isPlatformOrHiveAgency(agency, account)) {
+						accountShares.addAll(generateAccountSharesForPlatformOrHive(account, wrapper));
 					} else {
-						Logger.error('Invalid Agency Type');
+						Logger.error('Invalid Agency Type for Agency: ' + agencyId);
 					}
 				}
 			}
 		}
 
-		if (!accountShareList.isEmpty()) {
-			new RI_Without_Sharing_Account().insertAccountShares(accountShareList);
+		if (!accountShares.isEmpty()) {
+			new RI_Without_Sharing_Account().insertAccountShares(accountShares);
 		}
+	}
+
+	private static Boolean isRetailAgency(Agency__c agency, Account account) {
+		return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL && agency.Name == account.Branch__c;
+	}
+
+	private static Boolean isPlatformOrHiveAgency(Agency__c agency, Account account) {
+		return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
+			agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) && account.Branch__c == 'Platform';
 	}
 
 	private static List<AccountShare> generateAccountSharesForPlatformOrHive(
@@ -65,13 +60,10 @@ public with sharing class RI_AccountShare_Helper {
 		List<AccountShare> accountShares = new List<AccountShare>();
 		List<Id> sharingCreatedForIds = new List<Id>();
 
-		Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
-		if (!agencyManagers.isEmpty()) {
-			for (Id agencyManager : agencyManagers) {
-				if (account.OwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(account.OwnerId)) {
-					accountShares.add(createAccountShare(account, agencyManager));
-					sharingCreatedForIds.add(agencyManager);
-				}
+		for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
+			if (account.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(account.OwnerId)) {
+				accountShares.add(createAccountShare(account, agencyManagerId));
+				sharingCreatedForIds.add(agencyManagerId);
 			}
 		}
 
@@ -123,8 +115,8 @@ public with sharing class RI_AccountShare_Helper {
 	 * of records to the User who doesn't have the access
 	 */
 	private without sharing class RI_Without_Sharing_Account {
-		private void insertAccountShares(List<AccountShare> accountShareList) {
-			List<Database.SaveResult> result = Database.insert(accountShareList, false);
+		private void insertAccountShares(List<AccountShare> accountShares) {
+			List<Database.SaveResult> result = Database.insert(accountShares, false);
 		}
 	}
 }
