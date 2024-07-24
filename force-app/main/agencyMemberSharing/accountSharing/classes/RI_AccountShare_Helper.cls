@@ -5,7 +5,6 @@ public with sharing class RI_AccountShare_Helper {
 	/**
 	 * Method to share Account records with Agency Members
 	 */
-	@SuppressWarnings('PMD.CognitiveComplexity')
 	public static void shareAccountsWithAgencyMembers(Account[] accounts) {
 		// Listing out all the account's owner Ids
 		Set<Id> accountOwnerIdsSet = new Set<Id>();
@@ -16,7 +15,7 @@ public with sharing class RI_AccountShare_Helper {
 		Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(accountOwnerIdsSet);
 		Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
 		Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getagencyWiseAMSharingMapsWrapper(
+		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
 			allAgencyIds
 		);
 
@@ -61,7 +60,7 @@ public with sharing class RI_AccountShare_Helper {
 		List<Id> sharingCreatedForIds = new List<Id>();
 
 		for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
-			if (account.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(account.OwnerId)) {
+			if (account.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
 				accountShares.add(createAccountShare(account, agencyManagerId));
 				sharingCreatedForIds.add(agencyManagerId);
 			}
