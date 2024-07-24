@@ -1630,6 +1630,10 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
+        <recordType>Account.VRNA__Employee</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <recordType>Account.VRNA__Individual_Account_Customer</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -1667,6 +1671,10 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Task.Default</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Task.Employee_Account_Task</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
