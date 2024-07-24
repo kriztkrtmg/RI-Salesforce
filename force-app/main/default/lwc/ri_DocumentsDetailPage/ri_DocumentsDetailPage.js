@@ -71,7 +71,7 @@ export default class DocumentList extends LightningElement {
 				return refreshApex(this.wiredDocumentResult);
 			})
 			.then(() => {
-				this.showToast("Success", "Document deleted successfully", "success");
+				this.showToast("Success", row.fileName + " deleted successfully", "success");
 			})
 			.catch((error) => {
 				this.error = error;
