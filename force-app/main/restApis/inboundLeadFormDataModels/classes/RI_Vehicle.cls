@@ -1,5 +1,5 @@
 // This is the wrapper class for RI_Vehicle on the Auto Opportunity object
-@SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.TooManyFields, PMD.ExcessivePublicCount, PMD.OneDeclarationPerLine')
 @isTest
 public with sharing class RI_Vehicle {
 	public String make, year, model, vehicleTypeCode, vehicleUsageCode;

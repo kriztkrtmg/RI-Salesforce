@@ -1,5 +1,6 @@
 // This is a wrapper class for the outgoing Inbound Lead Form
 // Request for Insured API PUT calls
+@SuppressWarnings('PMD.OneDeclarationPerLine')
 @isTest
 public with sharing class RI_InboundLeadFormPutRequest {
 	public String formName;

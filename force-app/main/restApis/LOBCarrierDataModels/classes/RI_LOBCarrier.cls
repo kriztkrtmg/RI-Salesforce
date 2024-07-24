@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.OneDeclarationPerLine')
 public with sharing class RI_LOBCarrier implements Comparable {
 	public String carrierCode, carrierName, carrierWebsite, carrierLogo, lineOfBusiness, broadLineBusinessCode;
 	public Boolean enabled;

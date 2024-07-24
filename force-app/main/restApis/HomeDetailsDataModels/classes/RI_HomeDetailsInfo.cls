@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.TooManyFields')
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.TooManyFields, PMD.OneDeclarationPerLine')
 public with sharing class RI_HomeDetailsInfo {
 	public String parsedAddress;
 	public RatingInfo ratingInfo;

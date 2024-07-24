@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.EmptyStatementBlock')
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.OneDeclarationPerLine')
 public with sharing class RI_HomeDetailsRequest {
 	public String typeCode, line1, line2, city, county, stateOrProvinceCode, postalCode, countryCode;
 	public Decimal latitude, longitude;

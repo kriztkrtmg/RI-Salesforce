@@ -1,6 +1,6 @@
 // This is the wrapper object for Home Opportunity on the Incoming Inbound Lead Request
 // from Insured API
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.OneDeclarationPerLine')
 @isTest
 public with sharing class RI_HomeOpportunity {
 	public String purchaseYear;
