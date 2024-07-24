@@ -1,0 +1,61 @@
+<template>
+	<lightning-card title="Upload Document" icon-name="custom:custom63" class="custom-card">
+		<div class="slds-m-around_medium">
+			<div class="slds-grid slds-gutters slds-wrap">
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-combobox
+						name="documentType"
+						label="Document Type"
+						value={documentType}
+						placeholder="Select Document Type"
+						options={documentTypeOptions}
+						onchange={handleDocumentTypeChange}
+						class="slds-m-bottom_xx-small"
+					>
+					</lightning-combobox>
+				</div>
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-input
+						type="file"
+						label="Upload File"
+						accept={fileAccept}
+						onchange={handleFileChange}
+						disabled={isFileUploadDisabled}
+						class="slds-m-bottom_xx-small"
+					>
+					</lightning-input>
+				</div>
+				<div class="slds-col slds-size_1-of-2">
+					<template if:true={fileName}>
+						<p class="slds-m-top_xx-small">{fileName}</p>
+					</template>
+				</div>
+			</div>
+
+			<div class="slds-m-top_xx-small">
+				<lightning-textarea
+					name="notes"
+					label="Notes"
+					value={notes}
+					placeholder="Enter any notes here..."
+					onchange={handleNotesChange}
+				>
+				</lightning-textarea>
+			</div>
+
+			<div class="slds-m-top_xx-small slds-grid slds-grid_align-end slds-wrap">
+				<div class="slds-col slds-size_1-of-2 slds-text-align_right">
+					<lightning-button
+						variant="brand"
+						label="Save"
+						onclick={handleSave}
+						disabled={isFileUploadedDisabled}
+						class="slds-m-right_xx-small"
+					>
+					</lightning-button>
+					<lightning-button variant="neutral" label="Cancel" onclick={clearForm}> </lightning-button>
+				</div>
+			</div>
+		</div>
+	</lightning-card>
+</template>
