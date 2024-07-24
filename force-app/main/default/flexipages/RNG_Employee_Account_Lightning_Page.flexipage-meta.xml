@@ -209,7 +209,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Social_Media_Handle__c</fieldItem>
                 <identifier>RecordSocial_Media_Handle_cField</identifier>
@@ -223,6 +223,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Professional_Summary__c</fieldItem>
                 <identifier>RecordProfessional_Summary_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Website_Lead_Assignment__c</fieldItem>
+                <identifier>RecordWebsite_Lead_Assignment_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
@@ -419,7 +429,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Number_Of_Times_Contacted__c</fieldItem>
                 <identifier>RecordNumber_Of_Times_Contacted_cField</identifier>
@@ -433,7 +443,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Query_Category__c</fieldItem>
                 <identifier>RecordQuery_Category_cField</identifier>
@@ -565,7 +575,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Employment_Type__c</fieldItem>
                 <identifier>RecordVRNA_Employment_Type_cField</identifier>
@@ -683,7 +693,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Training_Feedback_for_Bootcamp__c</fieldItem>
                 <identifier>RecordTraining_Feedback_for_Bootcamp_cField</identifier>
@@ -697,7 +707,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Graduating_Score__c</fieldItem>
                 <identifier>RecordGraduating_Score_cField</identifier>
@@ -1483,10 +1493,24 @@
         <name>main</name>
         <type>Region</type>
     </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>showLegacyActivityComposer</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>runtime_sales_activities:activityPanel</componentName>
+                <identifier>runtime_sales_activities_activityPanel</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>sidebar</name>
+        <type>Region</type>
+    </flexiPageRegions>
     <masterLabel>RNG Employee Account Lightning Page</masterLabel>
     <sobjectType>Account</sobjectType>
     <template>
-        <name>flexipage:recordHomeSingleColTemplateDesktop</name>
+        <name>flexipage:recordHomeTemplateDesktop</name>
         <properties>
             <name>saveOptions</name>
             <value>[{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>

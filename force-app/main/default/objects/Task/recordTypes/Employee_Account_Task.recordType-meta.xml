@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Employee_Account_Task</fullName>
+    <active>true</active>
+    <label>Employee Account Task</label>
+    <picklistValues>
+        <picklist>Appointed_With_Carrier__c</picklist>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Assign_Rewrite__c</picklist>
+        <values>
+            <fullName>Non-Renewal by Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium Increase %2B25%25</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Audit_Status__c</picklist>
+        <values>
+            <fullName>Audited</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not-Audited</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cancellation_Notice_Type__c</picklist>
+        <values>
+            <fullName>Final Cancellation Notice</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending Non-Payment Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending Underwriting Cancellation</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Down_payment_Collected__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Finance_Audit_Documents_Checklist__c</picklist>
+        <values>
+            <fullName>Binder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Down-payment Receipt</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Invoice</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed Premium Finance Agreement %28PFA%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Follow_Up_Type__c</picklist>
+        <values>
+            <fullName>Account Manager</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Opportunity Owner</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>New_Biz_Submission__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Pay_Mode__c</picklist>
+        <values>
+            <fullName>Agency Bill</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Autopay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Autopay - Mortgage Billed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Payment_Received__c</picklist>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Policy_Reinstated__c</picklist>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Priority</picklist>
+        <values>
+            <fullName>High</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Normal</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>RI_Task_Code__c</picklist>
+        <values>
+            <fullName>am_cancellation_task</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>csr_cancellation_task</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Save_Cancelation_Task_Closure_Reason__c</picklist>
+        <values>
+            <fullName>Agent Errors</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent No Longer Represents the Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent not providing docs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agent%2FCompany Termination %28Non-Renewal%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agents applying unqualified discounts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Broker of Record Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Builders Risk - Construction Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contents Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Duplicate NFIP Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Establish Common Expiration Date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Failed Inspection</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Improper UW</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured passed away</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss Runs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Misrating</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Modifications not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgage Paid Off</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Insurable Interest</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - FEMA Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - Physical Map Revision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Longer Required - Removed from SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No longer needed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not SFHA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Taken</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>One Shot %2F Special Event</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Out of Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Photo proofs not provided</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Written to Wrong Facility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Previous claims history not disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Price</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proof of Garaging address</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Risk Not Eligible for Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Signed app not shared</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting Reasons</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unhappy with Renegade %2F Service</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Due to Credit Card Error</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Voidance Prior to Effective Date</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Work Completed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Service_Request_Type__c</picklist>
+        <values>
+            <fullName>Billing Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancellation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Carrier Underwriting Memos</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Certificates</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Change Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Claim</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgagee Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Related Query</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Remarket Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal Query</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status</picklist>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Deferred</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Started</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Waiting on someone else</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Sub_Type__c</picklist>
+        <values>
+            <fullName>AOR %2F BOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Auto ID Cards %2F Dec pages</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>COI %2F POI</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Pay</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Underwriting</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Subject</picklist>
+        <values>
+            <fullName>Call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Agent Success</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>VRNA__Goal_Activity__c</picklist>
+        <values>
+            <fullName>Initial Meeting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pre-Qualification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Written %28Sold%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>X4_Point__c</picklist>
+        <values>
+            <fullName>N%2FA</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
