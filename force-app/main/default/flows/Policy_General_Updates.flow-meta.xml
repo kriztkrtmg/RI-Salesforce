@@ -169,7 +169,8 @@
         <name>NoteContent</name>
         <dataType>String</dataType>
         <value>
-            <stringValue>Note: This policy has been marked exempt from commission due to late submission. As per our guidelines, policies must be submitted within 3 business days of the binding date to be eligible for commission.</stringValue>
+            <stringValue
+			>Note: This policy has been marked exempt from commission due to late submission. As per our guidelines, policies must be submitted within 3 business days of the binding date to be eligible for commission.</stringValue>
         </value>
     </constants>
     <decisions>
@@ -348,6 +349,13 @@
             <conditions>
                 <leftValueReference>Get_Email_Message_Record</leftValueReference>
                 <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Submitted_Date__c</leftValueReference>
+                <operator>IsChanged</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
