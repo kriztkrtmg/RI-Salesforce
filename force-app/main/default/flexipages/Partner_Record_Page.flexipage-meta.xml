@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -101,6 +101,36 @@
                 <identifier>RecordLast_Visit_Outcome_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner_Address__c</fieldItem>
+                <identifier>RecordPartner_Address__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner_Source__c</fieldItem>
+                <identifier>RecordPartner_Source__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Sales_in_last_12_months__c</fieldItem>
+                <identifier>RecordSales_in_last_12_months__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-a747cb47-9629-42ce-bbbc-4206bfcc78ce</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -163,6 +193,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Total_Premium_Amount__c</fieldItem>
                 <identifier>RecordTotal_Premium_Amount_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Company_Website__c</fieldItem>
+                <identifier>RecordCompany_website__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner_Profile_Link__c</fieldItem>
+                <identifier>RecordPartner_Profile_Link__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8ea4d929-ee2d-466f-b17f-0fd2325c98a8</name>
