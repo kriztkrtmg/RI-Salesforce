@@ -59,6 +59,8 @@ public with sharing class RI_DocumentUploadController {
 			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, null);
 		} else if (sObjectType.equals(Account.SObjectType)) {
 			request = new RI_VDocSearchRequest(recordId, null, null, null, null, null, null, null, null);
+		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
+			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, null);
 		}
 		if (request != null) {
 			RI_VDocFileSearchResponse response = RI_VDocAPIService.searchLinkedDocument(request);
