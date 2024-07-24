@@ -291,4 +291,9 @@
         <default>false</default>
         <label>Carrier Notifications</label>
     </standardValue>
+    <standardValue>
+        <fullName>Agent Success</fullName>
+        <default>false</default>
+        <label>Agent Success</label>
+    </standardValue>
 </StandardValueSet>
