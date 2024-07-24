@@ -26,7 +26,7 @@ public with sharing class RI_AccountShare_Helper {
 			if (agencyMemberAgencyMap.containsKey(account.OwnerId)) {
 				for (Id agencyId : agencyMemberAgencyMap.get(account.OwnerId)) {
 					Agency__c agency = agencyInfoMap.get(agencyId);
-					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseAMSharingMapsWrapper.get(agencyId);
+					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
 
 					if (isRetailAgency(agency, account)) {
 						accountShares.addAll(generateAccountSharesForRetail(account, wrapper));
