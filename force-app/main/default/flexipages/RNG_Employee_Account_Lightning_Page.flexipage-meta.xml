@@ -209,7 +209,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Social_Media_Handle__c</fieldItem>
                 <identifier>RecordSocial_Media_Handle_cField</identifier>
@@ -419,7 +419,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Number_Of_Times_Contacted__c</fieldItem>
                 <identifier>RecordNumber_Of_Times_Contacted_cField</identifier>
@@ -433,7 +433,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Query_Category__c</fieldItem>
                 <identifier>RecordQuery_Category_cField</identifier>
@@ -565,7 +565,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Employment_Type__c</fieldItem>
                 <identifier>RecordVRNA_Employment_Type_cField</identifier>
@@ -683,7 +683,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Training_Feedback_for_Bootcamp__c</fieldItem>
                 <identifier>RecordTraining_Feedback_for_Bootcamp_cField</identifier>
@@ -697,7 +697,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Graduating_Score__c</fieldItem>
                 <identifier>RecordGraduating_Score_cField</identifier>
