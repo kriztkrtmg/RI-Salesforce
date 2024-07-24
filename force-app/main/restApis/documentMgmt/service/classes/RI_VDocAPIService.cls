@@ -56,7 +56,7 @@ public with sharing class RI_VDocAPIService {
 
 	private static RI_VDocGetCabinetResponse getCabinet(String cabinetName, String roomId, String token) {
 		String cabinet;
-		if (cabinetName != null || cabinetName != ''){
+		if (cabinetName != null || cabinetName != '') {
 			cabinet = cabinetName;
 		} else {
 			cabinet = DEFAULT_CABINET;
@@ -340,7 +340,9 @@ public with sharing class RI_VDocAPIService {
 			null
 		);
 		if (httpResponse.getStatusCode() == 200) {
-			return new RI_VDocFileResponse(RI_VDocHTTPUtilService.SUCCESS, 200);
+			RI_VDocFileResponse response = new RI_VDocFileResponse(RI_VDocHTTPUtilService.SUCCESS, 200);
+			response.docId = docId;
+			return response;
 		} else {
 			Logger.error(
 				'RI_VDocAPIService: Failed to delete file. Status:' +

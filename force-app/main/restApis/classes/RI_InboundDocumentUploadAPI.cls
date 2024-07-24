@@ -36,7 +36,7 @@ global with sharing class RI_InboundDocumentUploadAPI {
 			String docId = RI_InboundDocumentUploadService.extractDocId(request);
 
 			if (docId != null) {
-				RI_InboundDocumentUploadService.handleFileDeletion(docId);
+				RI_ApiResponseHelper.setResponse(RI_InboundDocumentUploadService.handleFileDeletion(docId));
 			}
 
 			Logger.saveLog();

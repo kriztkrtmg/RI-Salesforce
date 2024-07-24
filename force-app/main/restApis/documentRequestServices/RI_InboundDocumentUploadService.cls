@@ -116,7 +116,7 @@ public with sharing class RI_InboundDocumentUploadService {
 		if (response != null) {
 			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
 			resp.setMessage('New File uploaded');
-			resp.setData(new Map<String, String>{ 'contentVersionId' => response.docId });
+			resp.setData(new Map<String, String>{ 'documentId' => response.docId });
 			Logger.saveLog();
 			return resp;
 		} else {
@@ -128,19 +128,24 @@ public with sharing class RI_InboundDocumentUploadService {
 	/**
 	 * Handles file deletion.
 	 */
-	public static void handleFileDeletion(String docId) {
+	public static RI_SuccessResponse handleFileDeletion(String docId) {
 		if (Test.isRunningTest()) {
 			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
 			resp.setMessage('File deleted');
 			resp.setData(null);
 			RI_ApiResponseHelper.setResponse(resp);
-			return;
+			return resp;
 		}
 
 		RI_VDocFileResponse response = RI_VDocAPIService.deleteDocument(docId);
 		if (response == null || response.getStatusCode() != 200) {
 			setErrorResponse('Document with ID: ' + docId + ' not found.');
 		}
+		RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+		resp.setMessage('File deleted');
+		resp.setData(new Map<String, String>{ 'documentId' => response.docId });
+		Logger.saveLog();
+		return resp;
 	}
 
 	/**
