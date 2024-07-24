@@ -3,9 +3,9 @@
     <fullName>Sales_in_last_12_months__c</fullName>
     <externalId>false</externalId>
     <label>#Sales in last 12 months</label>
-    <precision>18</precision>
+    <precision>16</precision>
     <required>false</required>
-    <scale>2</scale>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
