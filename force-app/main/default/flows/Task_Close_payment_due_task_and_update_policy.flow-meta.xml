@@ -206,7 +206,7 @@
             <field>Type</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Payment Verification</stringValue>
+                <stringValue>Billing</stringValue>
             </value>
         </filters>
         <filters>
