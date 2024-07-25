@@ -4970,11 +4970,6 @@
         <field>Account.Personal_Email_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Partner__c.Partner_Address__c</field>
-        <readable>true</readable>
-	</fieldPermissions>
 	<fieldPermissions>
         <editable>true</editable>
         <field>Partner__c.Company_Website__c</field>
