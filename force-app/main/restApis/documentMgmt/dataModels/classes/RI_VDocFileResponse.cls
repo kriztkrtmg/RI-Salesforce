@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc File Response
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-25-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {

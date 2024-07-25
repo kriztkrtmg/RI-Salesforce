@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-25-2024
  **/
 @isTest
 public class RI_InboundDocumentUploadService_TEST {
@@ -85,7 +85,10 @@ public class RI_InboundDocumentUploadService_TEST {
 			'001XXXXXXXXXXXX',
 			'Test Account',
 			'005XXXXXXXXXXXX',
+			'DummyUserName',
 			'PDF',
+			'Other File Type Desc',
+			'File Desc - LOB-Type-Exp',
 			'DOC',
 			'Test Document',
 			'testBlob',

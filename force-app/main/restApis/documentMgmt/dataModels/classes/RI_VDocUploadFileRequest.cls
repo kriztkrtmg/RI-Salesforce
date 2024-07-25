@@ -2,14 +2,17 @@
  * @description       : Data Model for VDoc Upload File Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-25-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocUploadFileRequest {
     public String accountId { get; set; }
     public String accountName { get; set; }
     public String userId { get; set; }
+    public String addWho { get; set; }
     public String fileType { get; set; }
+    public String fileTypeDesc { get; set; }
+    public String fileDesc { get; set; }
     public String fileCode { get; set; }
     public String fileName { get; set; }
     public String file { get; set; }
@@ -26,7 +29,10 @@ public without sharing class RI_VDocUploadFileRequest {
         String accountId,
         String accountName,
         String userId,
+        String addWho,
         String fileType,
+        String fileTypeDesc,
+        String fileDesc,
         String fileCode,
         String fileName,
         String file,
@@ -42,7 +48,9 @@ public without sharing class RI_VDocUploadFileRequest {
             this.accountId = accountId;
             this.accountName = accountName;
             this.userId = userId;
+            this.addWho = addWho;
             this.fileType = fileType;
+            this.fileTypeDesc = fileTypeDesc;
             this.fileCode = fileCode;
             this.fileName = fileName;
             this.file = file;
