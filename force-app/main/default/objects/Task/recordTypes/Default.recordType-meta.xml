@@ -129,6 +129,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Billing</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Billing Inquiry</fullName>
             <default>false</default>
         </values>
@@ -153,6 +157,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Certificates</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Change Request</fullName>
             <default>false</default>
         </values>
@@ -173,6 +181,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Customer Touchpoint</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Document Collection</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Evidence of Insurance</fullName>
             <default>false</default>
         </values>
@@ -189,7 +205,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Mortgagee Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>New Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Task Type</fullName>
             <default>false</default>
         </values>
         <values>
@@ -272,4 +296,4 @@
             <default>false</default>
         </values>
     </picklistValues>
-</RecordType>
+    </RecordType>
