@@ -12,16 +12,6 @@
         <label>Agent Success</label>
     </standardValue>
     <standardValue>
-        <fullName>AOR</fullName>
-        <default>false</default>
-        <label>AOR</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Auto ID Card</fullName>
-        <default>false</default>
-        <label>Auto ID Card</label>
-    </standardValue>
-    <standardValue>
         <fullName>Beneficiary Form</fullName>
         <default>false</default>
         <label>Beneficiary Form</label>
@@ -42,11 +32,6 @@
         <label>Billing</label>
     </standardValue>
     <standardValue>
-        <fullName>Billing Inquiry</fullName>
-        <default>false</default>
-        <label>Billing Inquiry</label>
-    </standardValue>
-    <standardValue>
         <fullName>Binder</fullName>
         <default>false</default>
         <label>Binder</label>
@@ -62,11 +47,6 @@
         <label>Bond Line of Authority</label>
     </standardValue>
     <standardValue>
-        <fullName>BOR</fullName>
-        <default>false</default>
-        <label>BOR</label>
-    </standardValue>
-    <standardValue>
         <fullName>Cancellation</fullName>
         <default>false</default>
         <label>Cancellation</label>
@@ -80,11 +60,6 @@
         <fullName>Census</fullName>
         <default>false</default>
         <label>Census</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Certificate of Insurance</fullName>
-        <default>false</default>
-        <label>Certificate of Insurance</label>
     </standardValue>
     <standardValue>
         <fullName>Certificates</fullName>
@@ -105,11 +80,6 @@
         <fullName>COBRA</fullName>
         <default>false</default>
         <label>COBRA</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Contact</fullName>
-        <default>false</default>
-        <label>Contact</label>
     </standardValue>
     <standardValue>
         <fullName>Conversation</fullName>
@@ -142,24 +112,9 @@
         <label>Employee Enrollment</label>
     </standardValue>
     <standardValue>
-        <fullName>Evidence of Insurance</fullName>
-        <default>false</default>
-        <label>Evidence of Insurance</label>
-    </standardValue>
-    <standardValue>
         <fullName>Explanation of Benefits</fullName>
         <default>false</default>
         <label>Explanation of Benefits</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Inspection Report</fullName>
-        <default>false</default>
-        <label>Inspection Report</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Inspection Request</fullName>
-        <default>false</default>
-        <label>Inspection Request</label>
     </standardValue>
     <standardValue>
         <fullName>Internal Audit</fullName>
@@ -202,29 +157,14 @@
         <label>New Business</label>
     </standardValue>
     <standardValue>
-        <fullName>New Task Type</fullName>
-        <default>false</default>
-        <label>New Task Type</label>
-    </standardValue>
-    <standardValue>
         <fullName>Non Renewal</fullName>
         <default>false</default>
         <label>Non Renewal</label>
     </standardValue>
     <standardValue>
-        <fullName>Payment Status Task</fullName>
-        <default>false</default>
-        <label>Payment Status Task</label>
-    </standardValue>
-    <standardValue>
         <fullName>Payment Verification</fullName>
         <default>false</default>
         <label>Payment Verification</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Policy</fullName>
-        <default>false</default>
-        <label>Policy</label>
     </standardValue>
     <standardValue>
         <fullName>Policy Related Query</fullName>
@@ -235,11 +175,6 @@
         <fullName>Premium Audit</fullName>
         <default>false</default>
         <label>Premium Audit</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Premium Finance</fullName>
-        <default>false</default>
-        <label>Premium Finance</label>
     </standardValue>
     <standardValue>
         <fullName>Proposal</fullName>
@@ -285,11 +220,6 @@
         <fullName>Required Follow-Up</fullName>
         <default>false</default>
         <label>Required Follow-Up</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Rewritten</fullName>
-        <default>false</default>
-        <label>Rewritten</label>
     </standardValue>
     <standardValue>
         <fullName>Risk Management Review</fullName>
