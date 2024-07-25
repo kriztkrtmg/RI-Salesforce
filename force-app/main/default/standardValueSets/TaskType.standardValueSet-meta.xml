@@ -296,4 +296,34 @@
         <default>false</default>
         <label>Agent Success</label>
     </standardValue>
+    <standardValue>
+        <fullName>New Task Type</fullName>
+        <default>false</default>
+        <label>New Task Type</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Mortgagee Change</fullName>
+        <default>false</default>
+        <label>Mortgagee Change</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Document Collection</fullName>
+        <default>false</default>
+        <label>Document Collection</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Billing</fullName>
+        <default>false</default>
+        <label>Billing</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Certificates</fullName>
+        <default>false</default>
+        <label>Certificates</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Customer Touchpoint</fullName>
+        <default>false</default>
+        <label>Customer Touchpoint</label>
+    </standardValue>
 </StandardValueSet>
