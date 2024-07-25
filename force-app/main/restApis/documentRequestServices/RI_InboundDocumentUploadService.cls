@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-25-2024
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
@@ -47,7 +47,10 @@ public with sharing class RI_InboundDocumentUploadService {
 				parentId,
 				account.Name,
 				account.OwnerId,
+				'', //UserName
 				requestBody.attachmentType,
+				'', //TypeDesc
+				'', //Desc
 				documentType,
 				requestBody.attachmentLabel,
 				requestBody.attachmentBlob,
@@ -85,7 +88,10 @@ public with sharing class RI_InboundDocumentUploadService {
 					account.Id,
 					account.Name,
 					account.OwnerId,
+					'', //UserName
 					requestBody.attachmentType,
+					'', //TypeDesc
+					'', //Desc
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,

@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-23-2024
+ * @last modified on  : 07-25-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -453,10 +453,13 @@ public with sharing class RI_VDocAPIService {
 
 		RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
 			DEFAULT_ATTACH_KEY,
-			uploadRequest.accountId,
+			// uploadRequest.accountId,
+			uploadRequest.userId,
 			uploadRequest.fileCode,
-			uploadRequest.fileType,
-			cabinetResponse.cabinetTitle + '-' + uploadRequest.fileCode + '-' + folderResponse.folderName,
+			// uploadRequest.fileType,
+			uploadRequest.fileTypeDesc,
+			uploadRequest.fileDesc,
+			// cabinetResponse.cabinetTitle + '-' + uploadRequest.fileCode + '-' + folderResponse.folderName,
 			DESC_ID,
 			uploadRequest.notes,
 			uploadRequest.accountId,
@@ -468,12 +471,12 @@ public with sharing class RI_VDocAPIService {
 			createFileResponse.docId,
 			createFileResponse.docSignature,
 			folderId,
-			uploadRequest.userId, //TODO change to system user
+			uploadRequest.addWho,
 			createFileResponse.docPath,
 			uploadRequest.fileName,
 			fileRoomResponse.roomId,
 			cabinetResponse.cabinetId,
-			uploadRequest.userId //TODO change to username
+			uploadRequest.userId 
 		);
 		RI_VDocFileResponse linkResponse = linkFile(linkRequest, tokenResponse.access_token);
 		if (linkResponse.getStatusCode() == 200) {
