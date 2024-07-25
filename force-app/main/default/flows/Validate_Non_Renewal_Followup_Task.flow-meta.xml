@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <customErrors>
@@ -7,8 +7,7 @@
         <locationX>182</locationX>
         <locationY>719</locationY>
         <customErrorMessages>
-            <errorMessage
-			>The task can only be closed if the policy is in Written (Sold) or Not Written (Not Sold) stage.</errorMessage>
+            <errorMessage>The task can only be closed if the policy is in Written (Sold) or Not Written (Not Sold) stage.</errorMessage>
             <fieldSelection>Status</fieldSelection>
             <isFieldError>true</isFieldError>
         </customErrorMessages>
@@ -71,8 +70,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>Non-Renewal Followup Task should be completed automatically whenever the status of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
+    <description>Non-Renewal Followup Task should be completed automatically whenever the status of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
     <environments>Default</environments>
     <interviewLabel>Validate Non-Renewal Followup Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Validate Non-Renewal Followup Task</label>

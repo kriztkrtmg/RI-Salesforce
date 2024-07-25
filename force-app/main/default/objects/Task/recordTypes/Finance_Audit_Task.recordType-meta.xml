@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Finance_Audit_Task</fullName>
     <active>true</active>
-    <description
-	>Once the payment is made by agents, finance teams checks finance related document  [Proof of Payment, Signed Finance Agreement ]attached within the policy. As of now finance team does it manually without any task in our system. We want to have finance aud</description>
+    <description>Once the payment is made by agents, finance teams checks finance related document  [Proof of Payment, Signed Finance Agreement ]attached within the policy. As of now finance team does it manually without any task in our system. We want to have finance aud</description>
     <label>Finance Audit Task</label>
     <picklistValues>
         <picklist>Agency_Billed_Premium_Financed__c</picklist>

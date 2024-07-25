@@ -1,6 +1,4 @@
-@SuppressWarnings(
-	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.EmptyStatementBlock'
-)
+@SuppressWarnings('PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.EmptyStatementBlock')
 public without sharing class RI_IncomingDocumentUploadRequest {
 	public String parentId;
 	public String documentRequestId;
@@ -9,6 +7,7 @@ public without sharing class RI_IncomingDocumentUploadRequest {
 	public String attachmentBlob;
 	public String documentTypeCode;
 
-	public RI_IncomingDocumentUploadRequest() {
+	public RI_IncomingDocumentUploadRequest(){
+
 	}
 }

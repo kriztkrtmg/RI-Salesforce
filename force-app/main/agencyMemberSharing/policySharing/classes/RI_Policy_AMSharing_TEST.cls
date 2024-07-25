@@ -41,8 +41,8 @@ private class RI_Policy_AMSharing_TEST {
 		VRNA__Policy__c policyA;
 		VRNA__Policy__c policyB;
 		VRNA__Policy__c policyC;
-
-		System.runAs(adminUser) {
+        
+        System.runAs(adminUser) {
 			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
 			billingFormat.Name = 'Format Name';
 			billingFormat.AcctSeed__Type__c = 'Billing';
@@ -229,8 +229,8 @@ private class RI_Policy_AMSharing_TEST {
 		VRNA__Policy__c policyD;
 		VRNA__Policy__c policyE;
 		VRNA__Policy__c policyF;
-
-		System.runAs(adminUser) {
+        
+        System.runAs(adminUser) {
 			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
 			billingFormat.Name = 'Format Name';
 			billingFormat.AcctSeed__Type__c = 'Billing';

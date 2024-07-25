@@ -2,6 +2,6 @@
 // Incoming Inbound Lead Request from Insured API
 @isTest
 public with sharing class RI_AutoOpportunity {
-	public List<RI_Driver> drivers;
-	public List<RI_Vehicle> vehicles;
+    public List<RI_Driver> drivers;
+    public List<RI_Vehicle> vehicles;
 }
