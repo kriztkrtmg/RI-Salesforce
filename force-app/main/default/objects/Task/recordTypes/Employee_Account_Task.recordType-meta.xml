@@ -453,6 +453,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Chat</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Email</fullName>
             <default>false</default>
         </values>
