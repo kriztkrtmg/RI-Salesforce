@@ -1,0 +1,42 @@
+<template>
+	<lightning-modal-header label="Send Document Request"> </lightning-modal-header>
+	<lightning-modal-body>
+		<template if:true={policyType}>
+			<p>
+				For the selected "{policyType}" policy, please select the documents to be requested from the list below.
+			</p>
+		</template>
+		<lightning-dual-listbox
+			name="documentType"
+			label="Document Type"
+			source-label="Available"
+			selected-label="Selected"
+			options={documentTypeOptions}
+			value={documentType}
+			onchange={handleDocumentTypeChange}
+		>
+		</lightning-dual-listbox>
+		<br />
+		<lightning-textarea
+			name="otherDocuments"
+			label="Other Documents (Please separate the names with commas if there are multiple.)"
+			value={otherDocuments}
+			onchange={handleOtherDocumentsChange}
+			placeholder="Enter other documents"
+			class="bold-label"
+		>
+		</lightning-textarea>
+		<template if:true={errorMessage}>
+			<div class="slds-text-color_error slds-m-bottom_small"><p>{errorMessage}</p></div>
+		</template>
+	</lightning-modal-body>
+	<lightning-modal-footer>
+		<lightning-button variant="neutral" label="Cancel" onclick={closeModal}></lightning-button>
+		<lightning-button
+			class="slds-m-left_small"
+			variant="brand"
+			label="Save"
+			onclick={handleSave}
+		></lightning-button>
+	</lightning-modal-footer>
+</template>
