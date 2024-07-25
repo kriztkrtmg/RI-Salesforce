@@ -7,33 +7,27 @@ public with sharing class RI_PolicyShare_Helper {
 	 * was inserted with Account Owner if the
 	 * Account Owner is different that Policy Owner
 	 */
+	@SuppressWarnings('PMD.ApexCRUDViolation')
 	public static void sharePolicyRecordWithAccountOwner(VRNA__Policy__c[] policies) {
-		Set<Id> accountIds = new Set<Id>();
-		for (VRNA__Policy__c policy : policies) {
-			accountIds.add(policy.VRNA__Account__c);
+		Map<Id, Id> accountToOwnerMap = new Map<Id, Id>();
+		for (Account account : [
+			SELECT Id, OwnerId
+			FROM Account
+			WHERE Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :policies)
+		]) {
+			accountToOwnerMap.put(account.Id, account.OwnerId);
 		}
 
-		if (!accountIds.isEmpty()) {
-			Map<Id, Account> accountMap = new Map<Id, Account>(
-				[
-					SELECT Id, OwnerId
-					FROM Account
-					WHERE Id IN :accountIds
-				]
-			);
+		List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
 
-			List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
-
-			for (VRNA__Policy__c policy : policies) {
-				Account account = accountMap.get(policy.VRNA__Account__c);
-				if (account != null && account.OwnerId != policy.OwnerId) {
-					policyShares.add(createPolicyShare(policy, account.OwnerId));
-				}
+		for (VRNA__Policy__c policy : policies) {
+			if (accountToOwnerMap.get(policy.VRNA__Account__c) != policy.OwnerId) {
+				policyShares.add(createPolicyShare(policy, accountToOwnerMap.get(policy.VRNA__Account__c)));
 			}
+		}
 
-			if (!policyShares.isEmpty()) {
-				new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
-			}
+		if (!policyShares.isEmpty()) {
+			new RI_Without_Sharing_Policy().insertPolicyShares(policyShares);
 		}
 	}
 
@@ -121,11 +115,9 @@ public with sharing class RI_PolicyShare_Helper {
 	) {
 		List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
 
-		Set<Id> siblingUserIds = sharingMaps.agencyMembersOfAgency.clone();
-		siblingUserIds.remove(policy.OwnerId);
-
-		for (Id siblingUserId : siblingUserIds) {
+		for (Id siblingUserId : sharingMaps.agencyMembersOfAgency) {
 			if (
+				siblingUserId != policy.OwnerId &&
 				sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
 				RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
 				sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
