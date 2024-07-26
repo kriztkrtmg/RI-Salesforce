@@ -5,55 +5,51 @@ public with sharing class RI_PartnerShare_Helper {
 	/**
 	 * Method to share Partner records with Agency Members
 	 */
-	@SuppressWarnings('PMD.CognitiveComplexity')
-	public static void sharePartnersWithAgencyMembers(Partner__c[] partnerList) {
+	public static void sharePartnersWithAgencyMembers(Partner__c[] partners) {
 		// Listing out all the partner's owner Ids
 		Set<Id> partnerOwnerIdsSet = new Set<Id>();
-		for (Partner__c partner : partnerList) {
+		for (Partner__c partner : partners) {
 			partnerOwnerIdsSet.add(partner.OwnerId);
 		}
 
 		Map<Id, Set<Id>> agencyMemberAgencyMap = RI_AMSharing_Utility.getAgencyMemberAgencyMap(partnerOwnerIdsSet);
 		Set<Id> allAgencyIds = RI_AMSharing_Utility.getAllAgencyIds(agencyMemberAgencyMap);
-		Map<Id, Agency__c> agencyInfoForAgencies = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
-		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseAMSharingMapsWrapper = RI_AMSharing_Utility.getagencyWiseAMSharingMapsWrapper(
+		Map<Id, Agency__c> agencyInfoMap = RI_AMSharing_Utility.getAgencyInfoForAgencies(allAgencyIds);
+		Map<Id, RI_AMSharing_Utility.AMSharingMapsWrapper> agencyWiseWrapper = RI_AMSharing_Utility.getAgencyWiseAMSharingMapsWrapper(
 			allAgencyIds
 		);
 
-		List<Partner__Share> partnerShareList = new List<Partner__Share>();
+		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
-		for (Partner__c partner : partnerList) {
+		for (Partner__c partner : partners) {
 			if (agencyMemberAgencyMap.containsKey(partner.OwnerId)) {
-				Set<Id> partnerOwnerAgencyIds = agencyMemberAgencyMap.get(partner.OwnerId);
-				for (Id agencyId : partnerOwnerAgencyIds) {
-					if (
-						agencyInfoForAgencies.get(agencyId).Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL
-					) {
-						partnerShareList.addAll(
-							generatePartnerSharesForRetail(partner, agencyWiseAMSharingMapsWrapper.get(agencyId))
-						);
-					} else if (
-						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
-						RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
-						agencyInfoForAgencies.get(agencyId).Agency_Type__c ==
-						RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM
-					) {
-						partnerShareList.addAll(
-							generatePartnerSharesForPlatformOrHive(
-								partner,
-								agencyWiseAMSharingMapsWrapper.get(agencyId)
-							)
-						);
+				for (Id agencyId : agencyMemberAgencyMap.get(partner.OwnerId)) {
+					Agency__c agency = agencyInfoMap.get(agencyId);
+					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
+
+					if (isRetailAgency(agency)) {
+						partnerShares.addAll(generatePartnerSharesForRetail(partner, wrapper));
+					} else if (isPlatformOrHiveAgency(agency)) {
+						partnerShares.addAll(generatePartnerSharesForPlatformOrHive(partner, wrapper));
 					} else {
-						Logger.error('Invalid Agency Type');
+						Logger.error('Invalid Agency Type for Agency: ' + agencyId);
 					}
 				}
 			}
 		}
 
-		if (partnerShareList.size() > 0) {
-			new RI_Without_Sharing_Partner().insertPartnerShares(partnerShareList);
+		if (!partnerShares.isEmpty()) {
+			new RI_Without_Sharing_Partner().insertPartnerShares(partnerShares);
 		}
+	}
+
+	private static Boolean isRetailAgency(Agency__c agency) {
+		return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL;
+	}
+
+	private static Boolean isPlatformOrHiveAgency(Agency__c agency) {
+		return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
+		agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM);
 	}
 
 	private static List<Partner__Share> generatePartnerSharesForPlatformOrHive(
@@ -61,15 +57,12 @@ public with sharing class RI_PartnerShare_Helper {
 		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
 	) {
 		List<Partner__Share> partnerShares = new List<Partner__Share>();
-		List<Id> sharingCreatedForIds = new List<Id>();
+		Set<Id> sharingCreatedForIds = new Set<Id>();
 
-		Set<Id> agencyManagers = sharingMaps.agencyMembersWithManagersRoles;
-		if (!agencyManagers.isEmpty()) {
-			for (Id agencyManager : agencyManagers) {
-				if (partner.OwnerId != agencyManager && sharingMaps.isAgencyMemberActiveUser.get(partner.OwnerId)) {
-					partnerShares.add(createPartnerShare(partner, agencyManager));
-					sharingCreatedForIds.add(agencyManager);
-				}
+		for (Id agencyManagerId : sharingMaps.agencyMembersWithManagersRoles) {
+			if (partner.OwnerId != agencyManagerId && sharingMaps.isAgencyMemberActiveUser.get(agencyManagerId)) {
+				partnerShares.add(createPartnerShare(partner, agencyManagerId));
+				sharingCreatedForIds.add(agencyManagerId);
 			}
 		}
 
@@ -91,11 +84,9 @@ public with sharing class RI_PartnerShare_Helper {
 	) {
 		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
-		Set<Id> siblingUserIds = sharingMaps.agencyMembersOfAgency.clone();
-		siblingUserIds.remove(partner.OwnerId);
-
-		for (Id siblingUserId : siblingUserIds) {
+		for (Id siblingUserId : sharingMaps.agencyMembersOfAgency) {
 			if (
+				siblingUserId != partner.OwnerId &&
 				sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
 				RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
 				sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
@@ -120,8 +111,8 @@ public with sharing class RI_PartnerShare_Helper {
 	 * of records to the User who doesn't have the access
 	 */
 	private without sharing class RI_Without_Sharing_Partner {
-		private void insertPartnerShares(List<Partner__Share> partnerShareList) {
-			List<Database.SaveResult> result = Database.insert(partnerShareList, false);
+		private void insertPartnerShares(List<Partner__Share> partnerShares) {
+			List<Database.SaveResult> result = Database.insert(partnerShares, false);
 		}
 	}
 }
