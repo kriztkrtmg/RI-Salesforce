@@ -7,7 +7,8 @@ public with sharing class RI_DocumentUploadController {
 		String fileExtension,
 		Id recordId,
 		String documentType,
-		String notes
+		String notes,
+		String customDocumentTypeName
 	) {
 		try {
 			// Validate input parameters
@@ -28,6 +29,7 @@ public with sharing class RI_DocumentUploadController {
 			requestBody.attachmentType = fileExtension;
 			requestBody.attachmentBlob = base64Data;
 			requestBody.documentTypeCode = documentType;
+			requestBody.documentTypeLabel = customDocumentTypeName;
 
 			Schema.SObjectType sObjectType = recordId.getSObjectType();
 
@@ -58,7 +60,7 @@ public with sharing class RI_DocumentUploadController {
 		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, null);
 		} else if (sObjectType.equals(Account.SObjectType)) {
-			request = new RI_VDocSearchRequest(recordId, null, null, null, null, null, null, null, null);
+			request = new RI_VDocSearchRequest(null, null, recordId, null, null, null, null, null, null);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, null);
 		}

@@ -16,7 +16,7 @@ export default class DocumentUploadForm extends LightningElement {
 	@track isFileTypeOther = true;
 	@track customDocumentType;
 
-	fileAccept = ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg";
+	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -28,7 +28,7 @@ export default class DocumentUploadForm extends LightningElement {
 				value: key
 			}));
 		} else if (error) {
-			this.showToast("Error", error.body.message, "error");
+			console.log(error.body.message);
 		}
 	}
 
@@ -82,7 +82,8 @@ export default class DocumentUploadForm extends LightningElement {
 				fileExtension: this.fileExtension,
 				recordId: this.recordId,
 				documentType: this.documentType,
-				notes: this.notes
+				notes: this.notes,
+				customDocumentTypeName: this.customDocumentType
 			})
 				.then(() => {
 					this.showToast("Success", "Document name: " + this.fileName + " uploaded successfully", "success");

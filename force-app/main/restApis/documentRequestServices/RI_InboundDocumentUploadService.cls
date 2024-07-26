@@ -23,12 +23,11 @@ public with sharing class RI_InboundDocumentUploadService {
 			? requestBody.documentTypeCode
 			: 'OTH';
 
-		String documentTypeDesc;
+		String documentTypeDesc = requestBody.documentTypeLabel;
 		User currentUser = [SELECT Id, FirstName, LastName FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 
-		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
-		if (documentTypeOptions != null && documentTypeOptions.containsKey(documentType)) {
-			documentTypeDesc = documentTypeOptions.get(documentType);
+		if (String.isBlank(documentTypeDesc) && documentTypeMap != null && documentTypeMap.containsKey(documentType)) {
+			documentTypeDesc = documentTypeMap.get(documentType);
 		}
 
 		if (sObjectType.equals(Account.SObjectType)) {

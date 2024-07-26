@@ -14,7 +14,6 @@ export default class DocumentList extends LightningElement {
 	actionName;
 	columns = [
 		{ label: "File Name", fieldName: "fileName", type: "text" },
-		{ label: "File Type", fieldName: "genCode", type: "text", initialWidth: 50 },
 		{ label: "Description", fieldName: "description", type: "text" },
 		{ label: "Added By", fieldName: "addWho", type: "text" },
 		{ label: "Added Date", fieldName: "editDate", type: "date" },
