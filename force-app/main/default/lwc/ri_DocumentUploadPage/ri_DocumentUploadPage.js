@@ -13,6 +13,8 @@ export default class DocumentUploadForm extends LightningElement {
 	@track isFileUploadDisabled = true;
 	@track isFileUploadedDisabled = true;
 	@track notes = "";
+	@track isFileTypeOther = true;
+	@track customDocumentType;
 
 	fileAccept = ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg";
 
@@ -32,7 +34,17 @@ export default class DocumentUploadForm extends LightningElement {
 
 	handleDocumentTypeChange(event) {
 		this.documentType = event.detail.value;
-		this.isFileUploadDisabled = !this.documentType;
+		if (this.documentType === "OTH") {
+			this.isFileTypeOther = false;
+			this.isFileUploadDisabled = false;
+		} else {
+			this.isFileUploadDisabled = !this.documentType;
+		}
+	}
+
+	handleCustomDocumentTypeChange(event) {
+		this.customDocumentType = event.detail.value;
+		this.isFileUploadDisabled = !this.customDocumentType;
 	}
 
 	handleFileChange(event) {
@@ -48,6 +60,14 @@ export default class DocumentUploadForm extends LightningElement {
 	handleSave() {
 		if (!this.documentType || !this.fileData) {
 			this.showToast("Error", "Please select a document type and upload a file", "error");
+			return;
+		}
+		if (this.documentType === "OTH" && !this.customDocumentType) {
+			this.showToast(
+				"Error",
+				"Custom Document Type Name is required if document type is Other document.",
+				"error"
+			);
 			return;
 		}
 		this.isFileUploadedDisabled = true;
@@ -94,7 +114,9 @@ export default class DocumentUploadForm extends LightningElement {
 		this.fileName = "";
 		this.isFileUploadDisabled = true;
 		this.isFileUploadedDisabled = true;
+		this.isFileTypeOther = true;
 		this.notes = "";
+		this.customDocumentType = "";
 
 		const fileInput = this.template.querySelector("#fileInput");
 		if (fileInput) {

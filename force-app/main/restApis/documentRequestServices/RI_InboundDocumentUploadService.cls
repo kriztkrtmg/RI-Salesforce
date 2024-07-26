@@ -6,8 +6,6 @@
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
-	private String notes;
-
 	/**
 	 * Creates an upload request for the document.
 	 */
@@ -25,10 +23,25 @@ public with sharing class RI_InboundDocumentUploadService {
 			? requestBody.documentTypeCode
 			: 'OTH';
 
+		String documentTypeDesc;
+		User currentUser = [SELECT Id, FirstName, LastName FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+
+		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
+		if (documentTypeOptions != null && documentTypeOptions.containsKey(documentType)) {
+			documentTypeDesc = documentTypeOptions.get(documentType);
+		}
+
 		if (sObjectType.equals(Account.SObjectType)) {
-			return createAccountUploadRequest(parentId, requestBody, notes, documentType);
+			return createAccountUploadRequest(
+				parentId,
+				requestBody,
+				notes,
+				documentType,
+				currentUser,
+				documentTypeDesc
+			);
 		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			return createPolicyUploadRequest(parentId, requestBody, notes, documentType);
+			return createPolicyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
 
 		return null;
@@ -38,7 +51,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		Id parentId,
 		RI_IncomingDocumentUploadRequest requestBody,
 		String notes,
-		String documentType
+		String documentType,
+		User user,
+		String documentTypeDesc
 	) {
 		Account account = RI_AccountHelper.getAccountByAccountId(parentId);
 		if (account != null) {
@@ -49,11 +64,11 @@ public with sharing class RI_InboundDocumentUploadService {
 			return new RI_VDocUploadFileRequest(
 				parentId,
 				account.Name,
-				account.OwnerId,
-				'', //UserName
+				user.Id,
+				user.FirstName + ' ' + user.LastName,
 				requestBody.attachmentType,
-				'', //TypeDesc
-				'', //Desc
+				documentTypeDesc,
+				account.Name + '-' + documentTypeDesc,
 				documentType,
 				requestBody.attachmentLabel,
 				requestBody.attachmentBlob,
@@ -76,7 +91,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		Id parentId,
 		RI_IncomingDocumentUploadRequest requestBody,
 		String notes,
-		String documentType
+		String documentType,
+		User user,
+		String documentTypeDesc
 	) {
 		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(parentId);
 		if (policies != null && !policies.isEmpty()) {
@@ -90,11 +107,11 @@ public with sharing class RI_InboundDocumentUploadService {
 				return new RI_VDocUploadFileRequest(
 					account.Id,
 					account.Name,
-					account.OwnerId,
-					'', //UserName
+					user.Id,
+					user.FirstName + ' ' + user.LastName,
 					requestBody.attachmentType,
-					'', //TypeDesc
-					'', //Desc
+					documentTypeDesc,
+					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + '-' + policy.VRNA__Effective_Date__c,
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,

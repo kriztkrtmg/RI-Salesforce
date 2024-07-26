@@ -7,7 +7,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Account__c',
 		'Name',
 		'VRNA__Department__c',
-		'VRNA__Policy_Type__c'
+		'VRNA__Policy_Type__c',
+		'VRNA__Effective_Date__c'
 	};
 
 	public static List<VRNA__Policy__c> getPolicyById(Id policyId) {

@@ -16,6 +16,18 @@
 				</div>
 				<div class="slds-col slds-size_1-of-2">
 					<lightning-input
+						name="customDocumentType"
+						label="Custom Document Type Name"
+						value={customDocumentType}
+						placeholder="If document type is Other"
+						onchange={handleCustomDocumentTypeChange}
+						disabled={isFileTypeOther}
+						class="slds-m-bottom_xx-small"
+					>
+					</lightning-input>
+				</div>
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-input
 						type="file"
 						label="Upload File"
 						accept={fileAccept}
@@ -27,7 +39,7 @@
 				</div>
 				<div class="slds-col slds-size_1-of-2">
 					<template if:true={fileName}>
-						<p class="slds-m-top_xx-small">{fileName}</p>
+						<p class="slds-m-top_xx-small" style="margin-top: 12%">{fileName}</p>
 					</template>
 				</div>
 			</div>
@@ -39,6 +51,7 @@
 					value={notes}
 					placeholder="Enter any notes here..."
 					onchange={handleNotesChange}
+					disabled={isFileUploadDisabled}
 				>
 				</lightning-textarea>
 			</div>
