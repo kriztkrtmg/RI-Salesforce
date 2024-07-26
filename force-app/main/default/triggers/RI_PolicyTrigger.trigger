@@ -1,13 +1,16 @@
 /**
  * AFTER:
  * 		INSERT:
- * 			a. [sharePolicyWithAgencyMembers] - Method to share the Policy record with Agency members that belong to same Agency
- *          b. [sharePolicyRecordWithAccountOwner] - Method to share the Policy record with Account owner if the Policy owner is different that Account Owner
+ * 			a. [sharePolicyWithAgencyMembers] - Method to share Policy records with Agency Members
+ *          b. [sharePolicyRecordWithAccountOwner] - Method to share the Policy record with Account Owner if the Policy Owner is different that Account Owner
+ * 		UPDATE:
+ * 			a. [sharePolicyWithAgencyMembers] - Method to share Policy records with Agency Members (for owner updated Policy records)
  * BEFORE:
  *      UPDATE:
  *          a. [updatePolicyStatus] - Method to update Status of Policy based on Effective Date and Cancellation Date
  *
  */
-trigger RI_PolicyTrigger on VRNA__Policy__c(after insert, before insert, before update) {
-	new RI_Policy(Trigger.New, Trigger.oldMap).execute();
+
+trigger RI_PolicyTrigger on VRNA__Policy__c(before insert, after insert, before update, after update) {
+	RI_Policy.execute(Trigger.old, Trigger.new);
 }
