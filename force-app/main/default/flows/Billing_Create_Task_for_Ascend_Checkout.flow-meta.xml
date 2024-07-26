@@ -180,7 +180,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Payment Verification</stringValue>
+                <stringValue>Billing</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
