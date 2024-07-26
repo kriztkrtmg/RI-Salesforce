@@ -32,11 +32,6 @@
         <label>Billing</label>
     </standardValue>
     <standardValue>
-        <fullName>Binder</fullName>
-        <default>false</default>
-        <label>Binder</label>
-    </standardValue>
-    <standardValue>
         <fullName>Bond</fullName>
         <default>false</default>
         <label>Bond</label>
@@ -160,11 +155,6 @@
         <fullName>Non Renewal</fullName>
         <default>false</default>
         <label>Non Renewal</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Payment Verification</fullName>
-        <default>false</default>
-        <label>Payment Verification</label>
     </standardValue>
     <standardValue>
         <fullName>Policy Related Query</fullName>
