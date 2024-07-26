@@ -83,12 +83,10 @@ public with sharing class RI_AccountShare_Helper {
 		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
 	) {
 		List<AccountShare> accountShares = new List<AccountShare>();
-
-		Set<Id> siblingUserIds = sharingMaps.agencyMembersOfAgency.clone();
-		siblingUserIds.remove(account.OwnerId);
-
-		for (Id siblingUserId : siblingUserIds) {
+		
+		for (Id siblingUserId : sharingMaps.agencyMembersOfAgency) {
 			if (
+				siblingUserId != account.OwnerId &&
 				sharingMaps.agencyMemberRoleMap.get(siblingUserId) !=
 				RI_Agency_Member.AGENCY_MEMBER_ROLE_SUB_PRODUCER &&
 				sharingMaps.isAgencyMemberActiveUser.get(siblingUserId)
