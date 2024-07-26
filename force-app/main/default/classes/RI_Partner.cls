@@ -1,4 +1,3 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
 public with sharing class RI_Partner {
 	interface HandleTrigger {
 		void handle(Partner__c[] history, Partner__c[] current);
