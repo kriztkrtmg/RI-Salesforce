@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc Upload File Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-25-2024
+ * @last modified on  : 07-26-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocUploadFileRequest {
@@ -51,6 +51,7 @@ public without sharing class RI_VDocUploadFileRequest {
             this.addWho = addWho;
             this.fileType = fileType;
             this.fileTypeDesc = fileTypeDesc;
+            this.fileDesc = fileDesc;
             this.fileCode = fileCode;
             this.fileName = fileName;
             this.file = file;
