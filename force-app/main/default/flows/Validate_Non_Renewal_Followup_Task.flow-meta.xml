@@ -13,11 +13,23 @@
             <isFieldError>true</isFieldError>
         </customErrorMessages>
     </customErrors>
+    <customErrors>
+        <name>Show_Non_Renewal_Followup_Task_Error_Message_2</name>
+        <label>Show Non-Renewal Followup Task Error Message 2</label>
+        <locationX>710</locationX>
+        <locationY>611</locationY>
+        <customErrorMessages>
+            <errorMessage
+			>The task can only be closed if the &quot;Received Non-Renewal on Current Term&quot; is checked.</errorMessage>
+            <fieldSelection>Status</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
     <decisions>
         <name>Does_Policy_Has_Valid_Completion_Status</name>
         <label>Does Policy Has Valid Completion Status?</label>
         <locationX>50</locationX>
-        <locationY>611</locationY>
+        <locationY>503</locationY>
         <defaultConnector>
             <targetReference>Show_Non_Renewal_Followup_Task_Error_Message</targetReference>
         </defaultConnector>
@@ -26,14 +38,14 @@
             <name>Valid</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Related_Policy.VRNA__Status__c</leftValueReference>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Renewal</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Related_Policy.VRNA__Status__c</leftValueReference>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Not Written (Not Sold)</stringValue>
@@ -43,10 +55,13 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Does_Related_Policy_Exists</name>
-        <label>Does Related Policy Exists?</label>
-        <locationX>248</locationX>
-        <locationY>503</locationY>
+        <name>Does_Renewal_Policy_Exists</name>
+        <label>Does Renewal Policy Exists?</label>
+        <locationX>314</locationX>
+        <locationY>395</locationY>
+        <defaultConnector>
+            <targetReference>Does_the_Task_Has_Valid_Completion_Status</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -58,21 +73,36 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record.RecordTypeId</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>Get_Record_Type_For_Non_Renewal_Followup_Task.Id</elementReference>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Does_Policy_Has_Valid_Completion_Status</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Does_the_Task_Has_Valid_Completion_Status</name>
+        <label>Does the Task Has Valid Completion Status?</label>
+        <locationX>578</locationX>
+        <locationY>503</locationY>
+        <defaultConnector>
+            <targetReference>Show_Non_Renewal_Followup_Task_Error_Message_2</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid_Status</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Received_Non_Renewal_on_Current_Term__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Valid</label>
+        </rules>
+    </decisions>
     <description
-	>Non-Renewal Followup Task should be completed automatically whenever the status of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
+	>Non-Renewal Followup Task should be completed automatically whenever the status of the renewal shell of the related policy is changed to Written (Sold) or Not Written (Not Sold). Therefore, we should not allow user to complete the task unless the status of the related policy is otherwise.</description>
     <environments>Default</environments>
     <interviewLabel>Validate Non-Renewal Followup Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Validate Non-Renewal Followup Task</label>
@@ -96,43 +126,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Record_Type_For_Non_Renewal_Followup_Task</name>
-        <label>Get Record Type For Non-Renewal Followup Task</label>
-        <locationX>248</locationX>
-        <locationY>395</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Does_Related_Policy_Exists</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Non_Renewal_Followup_Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>SobjectType</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Task</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
-        <sortField>DeveloperName</sortField>
-        <sortOrder>Asc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_Related_Policy</name>
         <label>Get Related Policy</label>
-        <locationX>248</locationX>
+        <locationX>314</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Record_Type_For_Non_Renewal_Followup_Task</targetReference>
+            <targetReference>Does_Renewal_Policy_Exists</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -142,6 +142,13 @@
                 <elementReference>$Record.WhatId</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Prior_Expired_Policy__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
         <sortField>Id</sortField>
@@ -149,47 +156,19 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>122</locationX>
+        <locationX>188</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Related_Policy</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Status</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Completed</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Subject</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Non-Renewal Remarket Required</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Type</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Non Renewal</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>WhatId</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Status</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+ISPICKVAL({!$Record.Status}, &apos;Completed&apos;), 
+ISCHANGED({!$Record.Status}) = True, 
+{!$Record.Subject} = &apos;Non-Renewal Remarket Required&apos;, 
+ISPICKVAL({!$Record.Type}, &apos;Non Renewal&apos;),
+ISNULL({!$Record.WhatId}) = False,
+{!$Record.RecordType.DeveloperName} = &apos;Non_Renewal_Followup_Task&apos;
+)</filterFormula>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>

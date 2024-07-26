@@ -1195,7 +1195,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Initial_Agency_Commission__c</fieldItem>
                 <identifier>RecordVRNA_Initial_Agency_Commission_cField</identifier>
@@ -3518,7 +3518,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Initial_Agency_Commission__c</fieldItem>
                 <identifier>RecordVRNA_Initial_Agency_Commission_cField2</identifier>

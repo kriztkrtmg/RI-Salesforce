@@ -2727,6 +2727,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Commission_Statement_Details__c.Cash_Disbursement_Payee__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Commission_Statement_Details__c.Cash_Disbursement_Payment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3074,7 +3079,7 @@
         <editable>true</editable>
         <field>Partner__c.Partner_Source__c</field>
         <readable>true</readable>
-	</fieldPermissions>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Partner__c.Partner_Full_Address__c</field>
@@ -4803,6 +4808,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

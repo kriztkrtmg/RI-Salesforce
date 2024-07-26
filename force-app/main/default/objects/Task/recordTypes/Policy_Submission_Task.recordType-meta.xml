@@ -125,7 +125,7 @@
             <default>false</default>
         </values>
                 <values>
-            <fullName>Payment Verification</fullName>
+            <fullName>Billing</fullName>
             <default>false</default>
         </values>
         <values>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
@@ -30,7 +30,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Once Checkout Completed is checked and task is closed, Create a task, Name: Payment Collection+Policy, Assigned To: For New Business: producer For Endorsements: Account Manager, Due Date:   24hrs from created date</description>
+    <description
+	>Once Checkout Completed is checked and task is closed, Create a task, Name: Payment Collection+Policy, Assigned To: For New Business: producer For Endorsements: Account Manager, Due Date:   24hrs from created date</description>
     <environments>Default</environments>
     <formulas>
         <name>TaskDueDate</name>
@@ -54,7 +55,8 @@
     <formulas>
         <name>TaskSubject</name>
         <dataType>String</dataType>
-        <expression>&quot;Payment Collection Pending - &quot; &amp; {!Get_Billing_Record.VRAS__Policy__r.Name}</expression>
+        <expression
+		>&quot;Payment Collection Pending - &quot; &amp; {!Get_Billing_Record.VRAS__Policy__r.Name}</expression>
     </formulas>
     <interviewLabel>Task - Complete Ascend Checkout Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Complete Ascend Checkout Task</label>
@@ -109,7 +111,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Payment Verification</stringValue>
+                <stringValue>Billing</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>

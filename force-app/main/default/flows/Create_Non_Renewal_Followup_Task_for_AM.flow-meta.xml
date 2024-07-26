@@ -1,72 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <actionCalls>
-        <name>Create_Policy_Renewal</name>
-        <label>Create Policy Renewal</label>
-        <locationX>578</locationX>
-        <locationY>647</locationY>
-        <actionName>RI_RenewPolicy</actionName>
-        <actionType>apex</actionType>
-        <connector>
-            <targetReference>Update_Status_of_New_Renewal_Policy</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>recordId</name>
-            <value>
-                <elementReference>$Record.VRNA__Policy__c</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>RI_RenewPolicy</nameSegment>
-        <versionSegment>1</versionSegment>
-    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Does_Non_Renewal_Followup_Task_Already_Exists</name>
         <label>Does Non-Renewal Followup Task Already Exists?</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>647</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Non_Renewal_Task_Related_to_Superseding_Policy</leftValueReference>
+                <leftValueReference>Get_Non_Renewal_Task_Related_to_the_Policy</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Status</targetReference>
+                <targetReference>Create_Non_Renewal_Follow_Up_Task</targetReference>
             </connector>
             <label>No</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>Check if policy related to the PCH has superseding policy or not.</description>
-        <name>Does_Superseding_Policy_Exists</name>
-        <label>Does Superseding Policy Exists?</label>
-        <locationX>380</locationX>
-        <locationY>539</locationY>
-        <defaultConnector>
-            <targetReference>Create_Policy_Renewal</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Non_Renewal_Task_Related_to_Superseding_Policy</targetReference>
-            </connector>
-            <label>Yes</label>
         </rules>
     </decisions>
     <description>Create a Non - Renewal Remarket Required Task when Non-Renewal PCH is created.</description>
@@ -93,10 +47,10 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
-        <name>Create_Follow_Up_Task</name>
-        <label>Create Follow Up Task</label>
+        <name>Create_Non_Renewal_Follow_Up_Task</name>
+        <label>Create Non Renewal Follow Up Task</label>
         <locationX>50</locationX>
-        <locationY>971</locationY>
+        <locationY>755</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -112,8 +66,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference
-				>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
+                <elementReference>$Record.VRNA__Policy__r.VRNA__Account_Manager__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -149,80 +102,17 @@
         <inputAssignments>
             <field>WhatId</field>
             <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <name>Create_Follow_Up_Task_For_New_Renewal_Policy</name>
-        <label>Create Follow Up Task For New Renewal Policy</label>
-        <locationX>578</locationX>
-        <locationY>863</locationY>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>$Record.CreatedDate</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <elementReference>Comment</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference
-				>$Record.VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <stringValue>High</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RecordTypeId</field>
-            <value>
-                <elementReference>Get_Record_Type_For_Non_Renewal_Followup_Task.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <stringValue>Non-Renewal Remarket Required</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>Non Renewal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
-            <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</elementReference>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
             </value>
         </inputAssignments>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <name>Get_Non_Renewal_Task_Related_to_Superseding_Policy</name>
-        <label>Get Non Renewal Task Related to Superseding Policy</label>
+        <name>Get_Non_Renewal_Task_Related_to_the_Policy</name>
+        <label>Get Non Renewal Task Related to the Policy</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Non_Renewal_Followup_Task_Already_Exists</targetReference>
@@ -232,7 +122,7 @@
             <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Superseded_By__c</elementReference>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
             </value>
         </filters>
         <filters>
@@ -251,11 +141,11 @@
     <recordLookups>
         <name>Get_Record_Type_For_Non_Renewal_Followup_Task</name>
         <label>Get Record Type For Non-Renewal Followup Task</label>
-        <locationX>380</locationX>
+        <locationX>182</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Does_Superseding_Policy_Exists</targetReference>
+            <targetReference>Get_Non_Renewal_Task_Related_to_the_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -352,7 +242,7 @@
 		>Update the status of the policy, related to the policy change, to &quot;Non-Renewal&quot;</description>
         <name>Update_the_Policy_Status_to_Non_Renewal</name>
         <label>Update the Policy Status to Non-Renewal</label>
-        <locationX>380</locationX>
+        <locationX>182</locationX>
         <locationY>323</locationY>
         <connector>
             <targetReference>Get_Record_Type_For_Non_Renewal_Followup_Task</targetReference>
@@ -374,7 +264,7 @@
         <inputReference>$Record.VRNA__Policy__r</inputReference>
     </recordUpdates>
     <start>
-        <locationX>254</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Update_the_Policy_Status_to_Non_Renewal</targetReference>
