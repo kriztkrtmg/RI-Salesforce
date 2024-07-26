@@ -67,7 +67,7 @@ public with sharing class RI_InboundDocumentUploadService {
 				user.Id,
 				user.FirstName + ' ' + user.LastName,
 				requestBody.attachmentType,
-				documentTypeDesc,
+				null,
 				account.Name + '-' + documentTypeDesc,
 				documentType,
 				requestBody.attachmentLabel,
@@ -103,15 +103,21 @@ public with sharing class RI_InboundDocumentUploadService {
 				String finalNotes = String.isNotBlank(notes)
 					? notes
 					: 'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name;
-
+				String effectiveDate;
+				if (policy.VRNA__Effective_Date__c != null) {
+					effectiveDate = RI_Utils.convertDateAndTimeToDate(
+						(DateTime) policy.VRNA__Effective_Date__c,
+						'MMM dd yyyy'
+					);
+				}
 				return new RI_VDocUploadFileRequest(
 					account.Id,
 					account.Name,
 					user.Id,
 					user.FirstName + ' ' + user.LastName,
 					requestBody.attachmentType,
-					documentTypeDesc,
-					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + '-' + policy.VRNA__Effective_Date__c,
+					null,
+					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + '-' + effectiveDate,
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,

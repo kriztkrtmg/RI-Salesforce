@@ -22,6 +22,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 	public String docId { get; set; }
 	public String docSignature { get; set; }
 	public String folderId { get; set; }
+	@AuraEnabled
 	public String addWho { get; set; }
 	public String path { get; set; }
 	@AuraEnabled
