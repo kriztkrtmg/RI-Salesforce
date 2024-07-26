@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>My_Agency</application>
@@ -24,8 +24,7 @@
         <enabled>true</enabled>
         <name>View_Admin_Debug_Fields</name>
     </customPermissions>
-    <description
-	>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
+    <description>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.AccountNumber</field>
@@ -3213,6 +3212,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Save_Cancelation_Task_Closure_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4966,11 +4970,6 @@
         <field>Account.Personal_Email_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Partner__c.Partner_Address__c</field>
-        <readable>true</readable>
-	</fieldPermissions>
 	<fieldPermissions>
         <editable>true</editable>
         <field>Partner__c.Company_Website__c</field>
@@ -4991,6 +4990,11 @@
         <field>Partner__c.Partner_Source__c</field>
         <readable>true</readable>
 	</fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Partner_Full_Address__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG System Admin Additional Permissions</label>
     <objectPermissions>

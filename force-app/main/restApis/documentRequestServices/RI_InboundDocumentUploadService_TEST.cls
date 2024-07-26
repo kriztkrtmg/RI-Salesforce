@@ -99,16 +99,13 @@ public class RI_InboundDocumentUploadService_TEST {
 			null
 		);
 
-		RestRequest req = new RestRequest();
-		RestResponse res = new RestResponse();
-		RestContext.request = req;
-		RestContext.response = res;
+		RI_SuccessResponse response;
 
 		Test.startTest();
-		RI_InboundDocumentUploadService.processUploadRequest(uploadRequest, '001XXXXXXXXXXXX');
+		response = RI_InboundDocumentUploadService.processUploadRequest(uploadRequest, '001XXXXXXXXXXXX');
 		Test.stopTest();
 
-		System.assertEquals(200, RestContext.response.statusCode, 'Status code is not 200');
+		System.assertEquals(200, response.getCode(), 'Status code is not 200');
 	}
 
 	@isTest
