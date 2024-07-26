@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-25-2024
+ * @last modified on  : 07-26-2024
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
@@ -78,7 +78,8 @@ public with sharing class RI_InboundDocumentUploadService {
 				null,
 				null,
 				finalNotes,
-				'Policy'
+				'Policy',
+				null
 			);
 		} else {
 			setErrorResponse('Account not found with ID: ' + parentId);
@@ -102,9 +103,9 @@ public with sharing class RI_InboundDocumentUploadService {
 				String finalNotes = String.isNotBlank(notes)
 					? notes
 					: 'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name;
-				String effectiveDate;
+				String effectiveDate = '';
 				if (policy.VRNA__Effective_Date__c != null) {
-					effectiveDate = RI_Utils.convertDateAndTimeToDate(
+					effectiveDate = '-'+ RI_Utils.convertDateAndTimeToDate(
 						(DateTime) policy.VRNA__Effective_Date__c,
 						'MMM dd yyyy'
 					);
@@ -116,7 +117,7 @@ public with sharing class RI_InboundDocumentUploadService {
 					user.FirstName + ' ' + user.LastName,
 					requestBody.attachmentType,
 					null,
-					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + '-' + effectiveDate,
+					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + effectiveDate,
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,
@@ -127,7 +128,8 @@ public with sharing class RI_InboundDocumentUploadService {
 					null,
 					requestBody.documentRequestId,
 					finalNotes,
-					'Policy'
+					'Policy',
+					null
 				);
 			} else {
 				setErrorResponse('Account not found for policy with ID: ' + parentId);

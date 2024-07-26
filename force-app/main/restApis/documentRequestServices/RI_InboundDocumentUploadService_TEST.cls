@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-25-2024
+ * @last modified on  : 07-26-2024
  **/
 @isTest
 public class RI_InboundDocumentUploadService_TEST {
@@ -99,6 +99,7 @@ public class RI_InboundDocumentUploadService_TEST {
 			null,
 			null,
 			'Document Name: Test Document for account: Test Account',
+			null, 
 			null
 		);
 

@@ -2,7 +2,7 @@
  * @description       : Service class for VDoc Management
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-25-2024
+ * @last modified on  : 07-26-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_VDocAPIService {
@@ -476,7 +476,8 @@ public with sharing class RI_VDocAPIService {
 			uploadRequest.fileName,
 			fileRoomResponse.roomId,
 			cabinetResponse.cabinetId,
-			uploadRequest.userId 
+			uploadRequest.userId, 
+			uploadRequest.keywords
 		);
 		RI_VDocFileResponse linkResponse = linkFile(linkRequest, tokenResponse.access_token);
 		if (linkResponse.getStatusCode() == 200) {

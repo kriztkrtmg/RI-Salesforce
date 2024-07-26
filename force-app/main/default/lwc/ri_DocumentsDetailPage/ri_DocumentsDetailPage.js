@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from "lwc";
 import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.getUploadedDocuments";
 import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
+import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -9,6 +10,10 @@ export default class DocumentList extends LightningElement {
 	@api recordId;
 	@track documents = [];
 	@track error;
+	@track documentType = null;
+	@track searchKeyword = null;
+	@track documentTypeOptions = [];
+
 	wiredDocumentResult;
 	fileName;
 	actionName;
@@ -32,7 +37,21 @@ export default class DocumentList extends LightningElement {
 		}
 	];
 
-	@wire(getUploadedDocuments, { recordId: "$recordId" })
+	@wire(getDocumentTypeOptions)
+	wiredDocumentTypeOptions(result) {
+		const { error, data } = result;
+		if (data) {
+			const codes = data.codes;
+			this.documentTypeOptions = Object.keys(codes).map((key) => ({
+				label: codes[key],
+				value: key
+			}));
+		} else if (error) {
+			this.showToast("Error", error.body.message, "error");
+		}
+	}
+
+	@wire(getUploadedDocuments, { recordId: "$recordId", genCode: "$documentType", keyword: "$searchKeyword" })
 	wiredDocuments(result) {
 		this.wiredDocumentResult = result;
 		const { error, data } = result;
@@ -85,8 +104,27 @@ export default class DocumentList extends LightningElement {
 	}
 
 	@api handleRefresh() {
+		this.documentType = null;
+		this.searchKeyword = null;
 		return refreshApex(this.wiredDocumentResult);
 	}
+
+	handleSearch() {
+		return refreshApex(this.wiredDocumentResult);
+	}
+
+	handleDocumentTypeChange(event) {
+		this.documentType = event.detail.value;
+		return refreshApex(this.wiredDocumentResult);
+	}
+
+	handleKeywordChange(event) {
+		this.searchKeyword = event.target.value;
+		if (!event.target.value || event.target.value =='')
+			this.searchKeyword = null;
+		// return refreshApex(this.wiredDocumentResult);
+	}
+
 
 	handlePreview(row) {
 		downloadDocument({ docId: row.docId })

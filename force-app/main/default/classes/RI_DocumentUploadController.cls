@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : 
+ * @last modified on  : 07-26-2024
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+**/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
 	@AuraEnabled
@@ -54,15 +61,15 @@ public with sharing class RI_DocumentUploadController {
 		}
 	}
 	@AuraEnabled(cacheable=true)
-	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId) {
+	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
 		RI_VDocSearchRequest request;
 		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, null);
+			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Account.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, recordId, null, null, null, null, null, null);
+			request = new RI_VDocSearchRequest(null, null, recordId, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, null);
+			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, genCode, keyword);
 		}
 		if (request != null) {
 			RI_VDocFileSearchResponse response = RI_VDocAPIService.searchLinkedDocument(request);
