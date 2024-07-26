@@ -44,24 +44,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>flowArguments</name>
-                    <value>[{&quot;label&quot;:&quot;trigger_source&quot;,&quot;dataType&quot;:&quot;String&quot;,&quot;supportsRecordId&quot;:false,&quot;value&quot;:&quot;QuickCreate_home&quot;}]</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>flowLayout</name>
-                    <value>oneColumn</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>flowName</name>
-                    <value>QuickCreate_Home_Flow</value>
-                </componentInstanceProperties>
-                <componentName>flowruntime:interview</componentName>
-                <identifier>flowruntime_interview</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>myGoals</componentName>
                 <identifier>c_myGoals</identifier>
                 <visibilityRule>
