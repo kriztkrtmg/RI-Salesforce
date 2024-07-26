@@ -178,7 +178,7 @@
                             </tr>
                             <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">This is <b>{!User.FirstName}</b>  from Renegade. To process your <b>{!Document_Request__c.Product_Type__c}</b>  insurance policy, we need you to share some important documents.</div>
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">This is <b>{!User.FirstName}</b>  from Renegade. To process your <b>{!Document_Request__c.Policy_Type__c}</b>  insurance policy, we need you to share some important documents.</div>
                                 </td>
                             </tr>
                             <tr>

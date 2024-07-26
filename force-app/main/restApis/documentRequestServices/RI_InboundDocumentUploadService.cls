@@ -1,0 +1,204 @@
+/**
+ * @description       :
+ * @author            : Binod
+ * @group             :
+ * @last modified on  : 07-22-2024
+ **/
+@SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
+public with sharing class RI_InboundDocumentUploadService {
+	private String notes;
+
+	/**
+	 * Creates an upload request for the document.
+	 */
+	public static RI_VDocUploadFileRequest createUploadRequest(
+		Schema.SObjectType sObjectType,
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes
+	) {
+		Map<String, String> documentTypeMap = null;
+		if (!Test.isRunningTest()) {
+			documentTypeMap = RI_VDocAPIService.getGenCode().codes;
+		}
+		String documentType = documentTypeMap != null && documentTypeMap.containsKey(requestBody.documentTypeCode)
+			? requestBody.documentTypeCode
+			: 'OTH';
+
+		if (sObjectType.equals(Account.SObjectType)) {
+			return createAccountUploadRequest(parentId, requestBody, notes, documentType);
+		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
+			return createPolicyUploadRequest(parentId, requestBody, notes, documentType);
+		}
+
+		return null;
+	}
+
+	private static RI_VDocUploadFileRequest createAccountUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType
+	) {
+		Account account = RI_AccountHelper.getAccountByAccountId(parentId);
+		if (account != null) {
+			String finalNotes = String.isNotBlank(notes)
+				? notes
+				: 'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name;
+
+			return new RI_VDocUploadFileRequest(
+				parentId,
+				account.Name,
+				account.OwnerId,
+				requestBody.attachmentType,
+				documentType,
+				requestBody.attachmentLabel,
+				requestBody.attachmentBlob,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				finalNotes,
+				'Policy'
+			);
+		} else {
+			setErrorResponse('Account not found with ID: ' + parentId);
+			return null;
+		}
+	}
+
+	private static RI_VDocUploadFileRequest createPolicyUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType
+	) {
+		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(parentId);
+		if (policies != null && !policies.isEmpty()) {
+			VRNA__Policy__c policy = policies[0];
+			Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
+			if (account != null) {
+				String finalNotes = String.isNotBlank(notes)
+					? notes
+					: 'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name;
+
+				return new RI_VDocUploadFileRequest(
+					account.Id,
+					account.Name,
+					account.OwnerId,
+					requestBody.attachmentType,
+					documentType,
+					requestBody.attachmentLabel,
+					requestBody.attachmentBlob,
+					policy.Id,
+					policy.Name,
+					null,
+					null,
+					null,
+					requestBody.documentRequestId,
+					finalNotes,
+					'Policy'
+				);
+			} else {
+				setErrorResponse('Account not found for policy with ID: ' + parentId);
+				return null;
+			}
+		} else {
+			setErrorResponse('Policy not found with ID: ' + parentId);
+			return null;
+		}
+	}
+
+	/**
+	 * Processes the upload request.
+	 */
+	public static RI_SuccessResponse processUploadRequest(RI_VDocUploadFileRequest uploadRequest, String parentId) {
+		RI_VDocFileResponse response;
+		if (Test.isRunningTest()) {
+			response = new RI_VDocFileResponse('Success', 200);
+			response.docId = String.valueOf(Math.random());
+		} else {
+			response = RI_VDocAPIService.uploadFile(uploadRequest);
+		}
+		if (response != null) {
+			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+			resp.setMessage('New File uploaded');
+			resp.setData(new Map<String, String>{ 'documentId' => response.docId });
+			Logger.saveLog();
+			return resp;
+		} else {
+			setErrorResponse('Document not uploaded for ID: ' + parentId);
+			return new RI_SuccessResponse(RI_ResponseCode.BAD_REQUEST);
+		}
+	}
+
+	/**
+	 * Handles file deletion.
+	 */
+	public static RI_SuccessResponse handleFileDeletion(String docId) {
+		if (Test.isRunningTest()) {
+			RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+			resp.setMessage('File deleted');
+			resp.setData(null);
+			RI_ApiResponseHelper.setResponse(resp);
+			return resp;
+		}
+
+		RI_VDocFileResponse response = RI_VDocAPIService.deleteDocument(docId);
+		if (response == null || response.getStatusCode() != 200) {
+			setErrorResponse('Document with ID: ' + docId + ' not found.');
+		}
+		RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+		resp.setMessage('File deleted');
+		resp.setData(new Map<String, String>{ 'documentId' => response.docId });
+		Logger.saveLog();
+		return resp;
+	}
+
+	/**
+	 * Logs the request for debugging purposes.
+	 */
+	public static void logRequest(RI_IncomingDocumentUploadRequest requestBody) {
+		String loggerInfo =
+			'{ "parentId": "' +
+			requestBody.parentId +
+			'", "documentRequestId": "' +
+			requestBody.documentRequestId +
+			'", "attachmentLabel": "' +
+			requestBody.attachmentLabel +
+			'", "attachmentType": "' +
+			requestBody.attachmentType +
+			'"}';
+		Logger.info('uploadFile Request: ' + loggerInfo);
+	}
+
+	/**
+	 * Validates the request body.
+	 */
+	public static boolean isValidRequest(RI_IncomingDocumentUploadRequest requestBody) {
+		return String.isNotBlank(requestBody.attachmentLabel) &&
+			String.isNotBlank(requestBody.attachmentType) &&
+			String.isNotBlank(requestBody.attachmentBlob) &&
+			String.isNotBlank(requestBody.documentTypeCode);
+	}
+
+	/**
+	 * Sets the error response.
+	 */
+	public static void setErrorResponse(String errorMessage) {
+		RI_SuccessResponse resp = new RI_SuccessResponse(RI_ResponseCode.BAD_REQUEST);
+		resp.setMessage('File upload failed');
+		resp.setData(new Map<String, String>{ 'reason' => errorMessage });
+		Logger.error(errorMessage);
+		RI_ApiResponseHelper.setResponse(resp);
+	}
+
+	/**
+	 * Extracts the document ID from the request URI.
+	 */
+	public static String extractDocId(RestRequest request) {
+		return (String) (request.requestURI.substring(request.requestURI.lastIndexOf('/') + 1));
+	}
+}
