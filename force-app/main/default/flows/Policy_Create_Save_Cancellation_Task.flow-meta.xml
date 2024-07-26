@@ -5,7 +5,7 @@
         <name>Send_task_notification_to_AM</name>
         <label>Send task notification to AM</label>
         <locationX>50</locationX>
-        <locationY>1511</locationY>
+        <locationY>1619</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -48,7 +48,7 @@
         <name>Assign_Recipients</name>
         <label>Assign Recipients</label>
         <locationX>50</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <assignmentItems>
             <assignToReference>GetAMDetails</assignToReference>
             <operator>Add</operator>
@@ -65,7 +65,7 @@
         <name>Set_the_producer_name</name>
         <label>Set the producer name</label>
         <locationX>50</locationX>
-        <locationY>1403</locationY>
+        <locationY>1511</locationY>
         <assignmentItems>
             <assignToReference>ProducerName</assignToReference>
             <operator>Add</operator>
@@ -81,7 +81,7 @@
         <name>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</name>
         <label>Did we Find the Existing Save Cancellation Task and Cancellation Task Owner?</label>
         <locationX>380</locationX>
-        <locationY>755</locationY>
+        <locationY>863</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No_we_did_not_find_Save_Cancellation_Existing_Task</name>
@@ -123,7 +123,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
+                <targetReference>Get_CL_Platform_CSR</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -176,7 +176,7 @@
         <name>Is_the_Task_assigned_to_primary_producer</name>
         <label>Is the Task assigned to primary producer</label>
         <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationY>1079</locationY>
         <defaultConnectorLabel>Do Nothing</defaultConnectorLabel>
         <rules>
             <name>Send_Notification_to_AM</name>
@@ -255,34 +255,42 @@
         <dataType>String</dataType>
         <expression>IF(
     AND(
-        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
-        OR(
-            AND(
-                ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
-            ),
-            AND(
-                OR(
-                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
-                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Platform&apos;),
+        ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Commercial&apos;),
+        NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;))
+    ),
+    {!Get_CL_Platform_CSR.Id},
+    IF(
+        AND(
+            NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
+            OR(
+                AND(
+                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
+                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
                 ),
-                AND (
-                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
-                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                AND(
+                    OR(
+                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
+                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
+                    ),
+                    AND (
+                        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+                        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                    )
                 )
+            ),
+            OR(
+                CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
+                CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
             )
         ),
-        OR(
-            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
-            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
-        )
-    ),
-    IF(
-        NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})), 
-        {!$Record.VRNA__Primary_Producer__c}, 
+        IF(
+            NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})), 
+            {!$Record.VRNA__Primary_Producer__c}, 
+            {!$Record.VRNA__Account_Manager__c}
+        ),
         {!$Record.VRNA__Account_Manager__c}
-    ),
-    {!$Record.VRNA__Account_Manager__c}
+    )
 )</expression>
     </formulas>
     <formulas>
@@ -328,7 +336,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Create_Save_Cancellation_Task</name>
         <label>Create Save Cancellation Task</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <connector>
             <targetReference>Is_the_Task_assigned_to_primary_producer</targetReference>
         </connector>
@@ -378,11 +386,39 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <name>Get_CL_Platform_CSR</name>
+        <label>Get CL Platform CSR</label>
+        <locationX>380</locationX>
+        <locationY>647</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CL_Platform_CSR</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Get the record for SaveCancellationTask</description>
         <name>Get_Custom_Notification_Record</name>
         <label>Get Custom Notification Record</label>
         <locationX>50</locationX>
-        <locationY>1079</locationY>
+        <locationY>1187</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_Recipients</targetReference>
@@ -405,7 +441,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
         <locationX>380</locationX>
-        <locationY>647</locationY>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</targetReference>
@@ -476,7 +512,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_the_Producer</name>
         <label>Get the Producer</label>
         <locationX>50</locationX>
-        <locationY>1295</locationY>
+        <locationY>1403</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_the_producer_name</targetReference>

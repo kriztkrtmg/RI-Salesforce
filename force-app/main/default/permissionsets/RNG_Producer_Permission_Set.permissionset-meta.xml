@@ -3006,6 +3006,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Request__c.Policy_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Document_Request__c.Contact_Full_Name__c</field>
         <readable>true</readable>
@@ -3048,6 +3053,31 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Document_Request__c.Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+	<fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Company_Website__c</field>
+        <readable>true</readable>
+	</fieldPermissions>
+	<fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Partner_Profile_Link__c</field>
+        <readable>true</readable>
+	</fieldPermissions>
+	<fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Sales_in_last_12_months__c</field>
+        <readable>true</readable>
+	</fieldPermissions>
+	<fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Partner_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Partner_Full_Address__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4773,6 +4803,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Radius__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
