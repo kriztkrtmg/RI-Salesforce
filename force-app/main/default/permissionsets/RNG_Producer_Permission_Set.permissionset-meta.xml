@@ -801,10 +801,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_VDocFileRequest</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_VDocFileResponse</apexClass>
         <enabled>true</enabled>
     </classAccesses>
