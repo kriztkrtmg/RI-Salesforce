@@ -206,7 +206,7 @@
             <field>Type</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Payment Verification</stringValue>
+                <stringValue>Billing</stringValue>
             </value>
         </filters>
         <filters>
@@ -316,7 +316,7 @@
             <field>Type</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Rewritten</stringValue>
+                <stringValue>Remarket Request</stringValue>
             </value>
         </filters>
         <object>Task</object>
