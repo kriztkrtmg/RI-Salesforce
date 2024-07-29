@@ -28,6 +28,7 @@ export default class DocumentUploadForm extends LightningElement {
 				value: key
 			}));
 		} else if (error) {
+			this.showToast("Error", "File types not available for upload", "error");
 			console.log(error.body.message);
 		}
 	}
