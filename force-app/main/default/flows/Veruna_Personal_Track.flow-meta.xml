@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <apiVersion>58.0</apiVersion>
     <assignments>
@@ -203,7 +203,7 @@
                 <leftValueReference>varAcctMgrID</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue />
+                    <stringValue></stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -286,7 +286,7 @@
                 <leftValueReference>varAcctMgrID</leftValueReference>
                 <operator>NotEqualTo</operator>
                 <rightValue>
-                    <stringValue />
+                    <stringValue></stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -441,8 +441,8 @@ Effective date is made optional</description>
     <dynamicChoiceSets>
         <name>QF_Pick_Referral_Source</name>
         <dataType>Picklist</dataType>
-        <displayField xsi:nil="true" />
-        <object xsi:nil="true" />
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
         <picklistField>VRNA__Referral_Source__c</picklistField>
         <picklistObject>Account</picklistObject>
     </dynamicChoiceSets>
@@ -470,32 +470,32 @@ Effective date is made optional</description>
     <dynamicChoiceSets>
         <name>QFAgencyPick</name>
         <dataType>Picklist</dataType>
-        <displayField xsi:nil="true" />
-        <object xsi:nil="true" />
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
         <picklistField>VRNA__Agency__c</picklistField>
         <picklistObject>VRNA__Policy__c</picklistObject>
     </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>QFBranchPick</name>
         <dataType>Picklist</dataType>
-        <displayField xsi:nil="true" />
-        <object xsi:nil="true" />
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
         <picklistField>VRNA__Branch__c</picklistField>
         <picklistObject>VRNA__Policy__c</picklistObject>
     </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>QFPolicyTypePick</name>
         <dataType>Picklist</dataType>
-        <displayField xsi:nil="true" />
-        <object xsi:nil="true" />
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
         <picklistField>VRNA__Policy_Type__c</picklistField>
         <picklistObject>VRNA__Policy__c</picklistObject>
     </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>QFStatePick</name>
         <dataType>Picklist</dataType>
-        <displayField xsi:nil="true" />
-        <object xsi:nil="true" />
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
         <picklistField>BillingStateCode</picklistField>
         <picklistObject>Account</picklistObject>
     </dynamicChoiceSets>
@@ -553,8 +553,7 @@ IF(
     <formulas>
         <name>varBranding</name>
         <dataType>String</dataType>
-        <expression
-		>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create PL Account and Policy&quot;, &quot;Create PL Policy&quot;)</expression>
+        <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create PL Account and Policy&quot;, &quot;Create PL Policy&quot;)</expression>
     </formulas>
     <interviewLabel>Veruna Personal Track {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quick Create Flow - Personal</label>
@@ -1580,8 +1579,7 @@ IF(
         </connector>
         <fields>
             <name>AddLOB</name>
-            <fieldText
-			>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Add a line of business.&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Add a line of business.&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
@@ -1623,8 +1621,7 @@ IF(
             <choiceReferences>No</choiceReferences>
             <dataType>String</dataType>
             <defaultSelectedChoiceReference>No</defaultSelectedChoiceReference>
-            <fieldText
-			>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Do you need to add another line of business?&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DropdownBox</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
@@ -1643,8 +1640,7 @@ IF(
         <allowPause>true</allowPause>
         <fields>
             <name>flowMessageDisplayer</name>
-            <fieldText
-			>&lt;p&gt;You have an error, but we are here to help you please send this message to your support team. We&apos;ll make sure to reach out to you as soon as we can. [ {!flowErrorMessage} ]&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;You have an error, but we are here to help you please send this message to your support team. We&apos;ll make sure to reach out to you as soon as we can. [ {!flowErrorMessage} ]&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>true</showFooter>
@@ -1660,8 +1656,7 @@ IF(
         <allowPause>true</allowPause>
         <fields>
             <name>Goodbye</name>
-            <fieldText
-			>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;font-size: 12px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;You have successfully created an account for:&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;{!QF_Insured_Name}&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varAccountID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Account Page&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varPolicyID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Policy Page&lt;/a&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;font-size: 12px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;You have successfully created an account for:&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;{!QF_Insured_Name}&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varAccountID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Account Page&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varPolicyID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Policy Page&lt;/a&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>true</showFooter>
@@ -1680,20 +1675,17 @@ IF(
         </connector>
         <fields>
             <name>Branding</name>
-            <fieldText
-			>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;color: rgb(153, 0, 153); font-size: 18px;&quot;&gt;{!varBranding}&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;color: rgb(153, 0, 153); font-size: 18px;&quot;&gt;{!varBranding}&lt;/strong&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
             <name>AccountInfo</name>
-            <fieldText
-			>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Account Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Account Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
             <name>Account_Information</name>
-            <fieldText
-			>&lt;p&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;{!Account_Detail}&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;{!Account_Detail}&lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
@@ -1818,8 +1810,7 @@ IF(
         </fields>
         <fields>
             <name>ContactSection</name>
-            <fieldText
-			>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Contact Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Contact Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
@@ -1944,8 +1935,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </fields>
         <fields>
             <name>ProspectivePolicyInfo</name>
-            <fieldText
-			>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Prospective Policy Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
+            <fieldText>&lt;DIV ALIGN=&quot;LEFT&quot;&gt;&lt;FONT FACE=&quot;Arial&quot; STYLE=&quot;font-size:12px&quot; COLOR=&quot;#000000&quot; LETTERSPACING=&quot;0&quot; KERNING=&quot;0&quot;&gt;&lt;B&gt;Prospective Policy Information&lt;/B&gt;&lt;/FONT&gt;&lt;/DIV&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <fields>
@@ -2058,8 +2048,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </value>
     </variables>
     <variables>
-        <description
-		>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
+        <description>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
         <name>trigger_source</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -2073,7 +2062,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
     <variables>
@@ -2101,7 +2090,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
     <variables>
@@ -2111,7 +2100,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
     <variables>
@@ -2121,7 +2110,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
     <variables>
@@ -2131,7 +2120,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
     <variables>
@@ -2141,7 +2130,7 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <value>
-            <stringValue />
+            <stringValue></stringValue>
         </value>
     </variables>
 </Flow>

@@ -1,9 +1,8 @@
 /**
  * @description       : 
- * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @author            : Binod
  * @group             : 
- * @last modified on  : 07-26-2024
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @last modified on  : 07-29-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {

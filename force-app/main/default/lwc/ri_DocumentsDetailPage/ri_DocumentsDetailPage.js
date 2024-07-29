@@ -122,7 +122,7 @@ export default class DocumentList extends LightningElement {
 		this.searchKeyword = event.target.value;
 		if (!event.target.value || event.target.value =='')
 			this.searchKeyword = null;
-		// return refreshApex(this.wiredDocumentResult);
+		return refreshApex(this.wiredDocumentResult);
 	}
 
 
