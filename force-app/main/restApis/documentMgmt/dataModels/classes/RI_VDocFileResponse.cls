@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc File Response
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-25-2024
+ * @last modified on  : 07-29-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
@@ -18,6 +18,15 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 	public String notes { get; set; }
 	public String data1 { get; set; }
 	public String data2 { get; set; }
+	public String data3 { get; set; }
+	public String data4 { get; set; }
+	public String data5 { get; set; }
+	public String data6 { get; set; }
+	public String data7 { get; set; }
+	public String data8 { get; set; }
+	public String data9 { get; set; }
+	public String data10 { get; set; }
+	public String data11 { get; set; }
 	@AuraEnabled
 	public String docId { get; set; }
 	public String docSignature { get; set; }
@@ -47,6 +56,15 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		String notes,
 		String data1,
 		String data2,
+		String data3,
+		String data4,
+		String data5,
+		String data6,
+		String data7,
+		String data8,
+		String data9,
+		String data10,
+		String data11,
 		String docId,
 		String docSignature,
 		String folderId,
@@ -70,6 +88,15 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		this.notes = notes;
 		this.data1 = data1;
 		this.data2 = data2;
+		this.data3 = data3;
+		this.data4 = data4;
+		this.data5 = data5;
+		this.data6 = data6;
+		this.data3 = data7;
+		this.data4 = data8;
+		this.data5 = data9;
+		this.data3 = data10;
+		this.data4 = data11;
 		this.docId = docId;
 		this.docSignature = docSignature;
 		this.folderId = folderId;

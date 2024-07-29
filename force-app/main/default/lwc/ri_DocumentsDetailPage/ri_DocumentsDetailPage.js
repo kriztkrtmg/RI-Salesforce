@@ -58,9 +58,9 @@ export default class DocumentList extends LightningElement {
 		if (data) {
 			this.documents = data.map((doc) => ({ ...doc }));
 			this.error = undefined;
-		} else if (error) {
-			this.error = error;
+		} else if (error || data == null) {
 			this.documents = [];
+			this.error = error;
 		}
 	}
 
