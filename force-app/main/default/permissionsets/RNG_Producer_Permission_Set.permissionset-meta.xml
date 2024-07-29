@@ -1196,6 +1196,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Commission_Percentage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Creation_Source__c</field>
         <readable>true</readable>
@@ -5942,6 +5947,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Create_Compliance_Task__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Creation_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5958,6 +5968,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Days_Between_Bind_Submit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Days_Effective__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6088,6 +6103,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Policy_Binder_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Policy_Period__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
