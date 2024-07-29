@@ -37,6 +37,10 @@
                 <behavior>Required</behavior>
                 <field>Priority</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Received_Non_Renewal_on_Current_Term__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -145,8 +149,8 @@
     <platformActionList>
         <actionListContext>Record</actionListContext>
         <platformActionListItems>
-            <actionName>Task.Edit_Comments</actionName>
-            <actionType>QuickAction</actionType>
+            <actionName>Edit</actionName>
+            <actionType>StandardButton</actionType>
             <sortOrder>0</sortOrder>
         </platformActionListItems>
         <platformActionListItems>
@@ -175,7 +179,7 @@
             <quickActionName>Task.UpdatePriority_2</quickActionName>
         </quickActionListItems>
         <quickActionListItems>
-            <quickActionName>Task.EditDescription_2</quickActionName>
+            <quickActionName>Task.Edit</quickActionName>
         </quickActionListItems>
         <quickActionListItems>
             <quickActionName>Task.Defer_2</quickActionName>
