@@ -13,6 +13,7 @@ export default class DocumentRequestForm extends LightningElement {
 	@track otherDocuments = "";
 	@track errorMessage = "";
 	@track policyType = "";
+	@track isDcoumentSendDisabled = false;
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -50,10 +51,11 @@ export default class DocumentRequestForm extends LightningElement {
 	}
 
 	handleSave() {
-		if (this.documentType.length === 0) {
+		if (this.otherDocuments.length === 0 && this.documentType.length === 0) {
 			this.errorMessage = "Document Type is required.";
 			return;
 		}
+		this.isDcoumentSendDisabled = true;
 
 		saveDocumentRequest({
 			documentTypes: this.documentType.join(";"),
@@ -68,6 +70,7 @@ export default class DocumentRequestForm extends LightningElement {
 			.catch((error) => {
 				this.showToast("Error", error.body.message, "error");
 			});
+		this.isDcoumentSendDisabled = false;
 	}
 
 	clearForm() {

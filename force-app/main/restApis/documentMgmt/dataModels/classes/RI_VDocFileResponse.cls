@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc File Response
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-25-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
@@ -22,6 +22,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 	public String docId { get; set; }
 	public String docSignature { get; set; }
 	public String folderId { get; set; }
+	@AuraEnabled
 	public String addWho { get; set; }
 	public String path { get; set; }
 	@AuraEnabled

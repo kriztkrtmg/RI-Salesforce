@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc Link File Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-17-2024
+ * @last modified on  : 07-26-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocLinkFileRequest {
@@ -28,6 +28,7 @@ public without sharing class RI_VDocLinkFileRequest {
     public String fileRoomId { get; set; }
     public String cabinetId { get; set; }
     public String custDesUserName { get; set; }
+    public String keywords {get; set;}
 
     public RI_VDocLinkFileRequest(
         String attachKey,
@@ -51,7 +52,8 @@ public without sharing class RI_VDocLinkFileRequest {
         String fileName,
         String fileRoomId,
         String cabinetId,
-        String custDesUserName
+        String custDesUserName,
+        String keywords
     ) {
         this.attachKey = attachKey;
         this.attachClientId = attachClientId;
@@ -75,5 +77,6 @@ public without sharing class RI_VDocLinkFileRequest {
         this.fileRoomId = fileRoomId;
         this.cabinetId = cabinetId;
         this.custDesUserName = custDesUserName;
+        this.keywords = keywords;
     }
 }
