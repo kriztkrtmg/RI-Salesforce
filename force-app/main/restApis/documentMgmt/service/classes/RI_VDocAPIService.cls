@@ -303,9 +303,24 @@ public with sharing class RI_VDocAPIService {
 					httpResponse.getBody(),
 					List<RI_VDocFileResponse>.class
 				);
-				if (response != null) {
-					Logger.info('RI_VDocAPIService: Found linked documents: ' + response.size());
-					return new RI_VDocFileSearchResponse(response, RI_VDocHTTPUtilService.SUCCESS, 200);
+				if (response != null && !response.isEmpty()) {
+					List<RI_VDocFileResponse> filteredDocs = new List<RI_VDocFileResponse>();
+					for (RI_VDocFileResponse doc : response) {
+						if (
+							(searchRequest.Data1 !=null && doc.data1 == searchRequest.Data1)
+						||  (searchRequest.Data2 !=null &&  doc.data2 == searchRequest.Data2) 						
+						||  (searchRequest.Data3 !=null &&  doc.data3 == searchRequest.Data3) 
+						||  (searchRequest.Data4 !=null &&  doc.data4 == searchRequest.Data4) 
+						||  (searchRequest.Data5 !=null &&  doc.data5 == searchRequest.Data5)
+						||  (searchRequest.Data11 != null && doc.data11 == searchRequest.Data11)
+						) {
+							filteredDocs.add(doc);
+						}
+					}
+					if(filteredDocs !=null && !filteredDocs.isEmpty()){
+						Logger.info('RI_VDocAPIService: Found linked documents: ' + filteredDocs.size());
+						return new RI_VDocFileSearchResponse(filteredDocs, RI_VDocHTTPUtilService.SUCCESS, 200);
+					}
 				}
 				Logger.error('RI_VDocAPIService: No data found');
 				return new RI_VDocFileSearchResponse('No data found', 400);
