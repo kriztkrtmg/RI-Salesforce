@@ -13,7 +13,7 @@ export default class DocumentUploadForm extends LightningElement {
 	@track isFileUploadDisabled = true;
 	@track isFileUploadedDisabled = true;
 	@track notes = "";
-	@track isFileTypeOther = true;
+	@track isFileTypeNotOther = true;
 	@track customDocumentType;
 
 	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
@@ -36,7 +36,7 @@ export default class DocumentUploadForm extends LightningElement {
 	handleDocumentTypeChange(event) {
 		this.documentType = event.detail.value;
 		if (this.documentType === "OTH") {
-			this.isFileTypeOther = false;
+			this.isFileTypeNotOther = false;
 			this.isFileUploadDisabled = false;
 		} else {
 			this.isFileUploadDisabled = !this.documentType;
@@ -116,7 +116,7 @@ export default class DocumentUploadForm extends LightningElement {
 		this.fileName = "";
 		this.isFileUploadDisabled = true;
 		this.isFileUploadedDisabled = true;
-		this.isFileTypeOther = true;
+		this.isFileTypeNotOther = true;
 		this.notes = "";
 		this.customDocumentType = "";
 

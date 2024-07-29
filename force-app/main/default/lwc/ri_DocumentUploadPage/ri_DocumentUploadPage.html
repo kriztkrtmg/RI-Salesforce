@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 07-29-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
 <template>
 	<lightning-card title="Upload Document" icon-name="custom:custom63" class="custom-card">
 		<div class="slds-m-around_medium">
@@ -21,7 +28,7 @@
 						value={customDocumentType}
 						placeholder="If document type is 'Other document'"
 						onchange={handleCustomDocumentTypeChange}
-						disabled={isFileTypeOther}
+						disabled={isFileTypeNotOther}
 						class="slds-m-bottom_xx-small"
 					>
 					</lightning-input>
