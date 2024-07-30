@@ -3617,12 +3617,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-
-        <field>VRNA__Policy__c.Is_Account_And_Policy_Branch_Equal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Policy__c.Is_Account_And_Policy_Owner_Equal__c</field>
         <readable>true</readable>
     </fieldPermissions>
