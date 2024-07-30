@@ -8,6 +8,7 @@ public without sharing class RI_IncomingDocumentUploadRequest {
 	public String attachmentType;
 	public String attachmentBlob;
 	public String documentTypeCode;
+	public String documentTypeLabel;
 
 	public RI_IncomingDocumentUploadRequest() {
 	}

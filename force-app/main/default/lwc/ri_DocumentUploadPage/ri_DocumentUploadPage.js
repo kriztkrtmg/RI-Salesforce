@@ -13,8 +13,10 @@ export default class DocumentUploadForm extends LightningElement {
 	@track isFileUploadDisabled = true;
 	@track isFileUploadedDisabled = true;
 	@track notes = "";
+	@track isFileTypeNotOther = true;
+	@track customDocumentType;
 
-	fileAccept = ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg";
+	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -26,13 +28,24 @@ export default class DocumentUploadForm extends LightningElement {
 				value: key
 			}));
 		} else if (error) {
-			this.showToast("Error", error.body.message, "error");
+			this.showToast("Error", "File types not available for upload", "error");
+			console.log(error.body.message);
 		}
 	}
 
 	handleDocumentTypeChange(event) {
 		this.documentType = event.detail.value;
-		this.isFileUploadDisabled = !this.documentType;
+		if (this.documentType === "OTH") {
+			this.isFileTypeNotOther = false;
+			this.isFileUploadDisabled = false;
+		} else {
+			this.isFileUploadDisabled = !this.documentType;
+		}
+	}
+
+	handleCustomDocumentTypeChange(event) {
+		this.customDocumentType = event.detail.value;
+		this.isFileUploadDisabled = !this.customDocumentType;
 	}
 
 	handleFileChange(event) {
@@ -50,6 +63,14 @@ export default class DocumentUploadForm extends LightningElement {
 			this.showToast("Error", "Please select a document type and upload a file", "error");
 			return;
 		}
+		if (this.documentType === "OTH" && !this.customDocumentType) {
+			this.showToast(
+				"Error",
+				"Custom Document Type Name is required if document type is Other document.",
+				"error"
+			);
+			return;
+		}
 		this.isFileUploadedDisabled = true;
 		const file = this.fileData;
 		const reader = new FileReader();
@@ -62,7 +83,8 @@ export default class DocumentUploadForm extends LightningElement {
 				fileExtension: this.fileExtension,
 				recordId: this.recordId,
 				documentType: this.documentType,
-				notes: this.notes
+				notes: this.notes,
+				customDocumentTypeName: this.customDocumentType
 			})
 				.then(() => {
 					this.showToast("Success", "Document name: " + this.fileName + " uploaded successfully", "success");
@@ -94,7 +116,9 @@ export default class DocumentUploadForm extends LightningElement {
 		this.fileName = "";
 		this.isFileUploadDisabled = true;
 		this.isFileUploadedDisabled = true;
+		this.isFileTypeNotOther = true;
 		this.notes = "";
+		this.customDocumentType = "";
 
 		const fileInput = this.template.querySelector("#fileInput");
 		if (fileInput) {

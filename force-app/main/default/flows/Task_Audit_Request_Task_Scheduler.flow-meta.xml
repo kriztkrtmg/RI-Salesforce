@@ -404,6 +404,13 @@
                 <elementReference>Get_Audit_Org_wide_Email_Address.Address</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>AuditRequestExtensionEmailSubject</elementReference>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>EmailMessage</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>

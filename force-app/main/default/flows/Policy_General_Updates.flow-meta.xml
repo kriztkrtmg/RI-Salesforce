@@ -588,6 +588,13 @@
                 <elementReference>$Record.Id</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>LateSubmissionExemptEmailSubject</elementReference>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>EmailMessage</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>

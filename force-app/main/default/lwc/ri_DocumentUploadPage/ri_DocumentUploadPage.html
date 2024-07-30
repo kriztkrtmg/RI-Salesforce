@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 07-29-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
 <template>
 	<lightning-card title="Upload Document" icon-name="custom:custom63" class="custom-card">
 		<div class="slds-m-around_medium">
@@ -13,6 +20,18 @@
 						class="slds-m-bottom_xx-small"
 					>
 					</lightning-combobox>
+				</div>
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-input
+						name="customDocumentType"
+						label="Custom Document Type Name"
+						value={customDocumentType}
+						placeholder="If document type is 'Other document'"
+						onchange={handleCustomDocumentTypeChange}
+						disabled={isFileTypeNotOther}
+						class="slds-m-bottom_xx-small"
+					>
+					</lightning-input>
 				</div>
 				<div class="slds-col slds-size_1-of-2">
 					<lightning-input
@@ -39,6 +58,7 @@
 					value={notes}
 					placeholder="Enter any notes here..."
 					onchange={handleNotesChange}
+					disabled={isFileUploadDisabled}
 				>
 				</lightning-textarea>
 			</div>
