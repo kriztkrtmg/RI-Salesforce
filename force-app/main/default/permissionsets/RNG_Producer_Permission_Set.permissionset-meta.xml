@@ -1196,6 +1196,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Commission_Percentage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Creation_Source__c</field>
         <readable>true</readable>
@@ -5962,6 +5967,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Days_Effective__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Days_in_Rejected_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6088,6 +6098,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Policy_Binder_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Policy_Period__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
