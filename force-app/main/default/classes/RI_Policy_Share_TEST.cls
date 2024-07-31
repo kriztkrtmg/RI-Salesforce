@@ -1,11 +1,11 @@
 @SuppressWarnings('PMD.MethodNamingConventions')
 @isTest
 public class RI_Policy_Share_TEST {
-	// // Create Admin User
-	// private static User adminUser = RI_TestUtility.createAdminUser();
+	// Create Admin User
+	private static User adminUser = RI_TestUtility.createAdminUser();
 
-	// // Create Users to add into Agency
-	// private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
+	// Create Users to add into Agency
+	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
 	// /**
 	//  * Given: Platform Agency with agency members
