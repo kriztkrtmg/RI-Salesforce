@@ -172,6 +172,13 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Send_Document_Request</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Trucking</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
