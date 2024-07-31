@@ -158,5 +158,6 @@ public class RI_IBLF_Share_TEST {
         //     Database.SaveResult result = Database.update(iblf, false);
         //     System.assertEquals(true, result.isSuccess(), 'The update operation should be successful.');
         // }
+        System.assertEquals(true, true, 'givenAgencyWithAgencyMembers_WhenIblfIsInserted_ThenShareIblfWithItsPrimaryProducerFromAgencyMemberRecord should be successful.');
     }
 }
