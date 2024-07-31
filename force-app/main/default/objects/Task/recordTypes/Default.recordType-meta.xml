@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Default</fullName>
     <active>true</active>
@@ -117,23 +117,7 @@
     <picklistValues>
         <picklist>Type</picklist>
         <values>
-            <fullName>AOR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Auto ID Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>BOR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Billing Inquiry</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Binder</fullName>
+            <fullName>Billing</fullName>
             <default>false</default>
         </values>
         <values>
@@ -149,7 +133,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Certificate of Insurance</fullName>
+            <fullName>Certificates</fullName>
             <default>false</default>
         </values>
         <values>
@@ -161,10 +145,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contact</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Conversation</fullName>
             <default>false</default>
         </values>
@@ -173,19 +153,19 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Evidence of Insurance</fullName>
+            <fullName>Customer Touchpoint</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Inspection Report</fullName>
+            <fullName>Document Collection</fullName>
             <default>false</default>
-        </values>
-        <values>
-            <fullName>Inspection Request</fullName>
-            <default>false</default>
-        </values>
+        </values>       
         <values>
             <fullName>Loss Runs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mortgagee Change</fullName>
             <default>false</default>
         </values>
         <values>
@@ -197,23 +177,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Payment Status Task</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Policy Related Query</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Premium Audit</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Premium Finance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -242,10 +210,6 @@
         </values>
         <values>
             <fullName>Renewal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rewritten</fullName>
             <default>false</default>
         </values>
         <values>

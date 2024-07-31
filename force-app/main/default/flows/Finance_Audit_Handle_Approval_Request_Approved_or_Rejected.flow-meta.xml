@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Rejection_Email</name>
@@ -116,7 +116,8 @@
             <label>Rejected</label>
         </rules>
     </decisions>
-    <description>If Finance Approval Request is rejected, re-assign the task to account Manager with due date 1 working day and if it is approved complete the task.</description>
+    <description
+	>If Finance Approval Request is rejected, re-assign the task to account Manager with due date 1 working day and if it is approved complete the task.</description>
     <environments>Default</environments>
     <formulas>
         <name>BindTaskOwner</name>
@@ -147,7 +148,8 @@
         <dataType>String</dataType>
         <expression>&quot;Finance Audit Requirement - &quot; &amp; {!$Record.Policy__r.Name}</expression>
     </formulas>
-    <interviewLabel>Finance Audit - Handle Approval Request Approved or Rejected {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel
+	>Finance Audit - Handle Approval Request Approved or Rejected {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Finance Audit - Handle Approval Request Approved or Rejected</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -206,7 +208,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Binder</stringValue>
+                <stringValue>Certificates</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>

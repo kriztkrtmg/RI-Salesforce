@@ -1,0 +1,68 @@
+<!--
+  @description       : 
+  @author            : Binod
+  @group             : 
+  @last modified on  : 07-29-2024
+-->
+<template>
+	<lightning-card>
+		<div class="slds-grid slds-wrap">
+			<div class="slds-col slds-align-bottom slds-size_1-of-3 slds-var-p-around_x-small">
+				<lightning-combobox
+					name="documentType"
+					value={documentType}
+					placeholder="Filter by Document Type"
+					options={documentTypeOptions}
+					onchange={handleDocumentTypeChange}
+					class="slds-m-bottom_xx-small"
+      				style="margin-bottom: 0;"
+				>
+				</lightning-combobox>
+			</div>
+			<div class="slds-col slds-align-bottom slds-size_1-of-3 slds-var-p-around_x-small">
+				<lightning-input
+						name="keyword"
+						value={searchKeyword}
+						placeholder="Add keywords from the description or notes to filter"
+						onblur={handleKeywordChange}
+						class="slds-m-bottom_xx-small"
+						style="margin-bottom: 0;"
+					>
+					</lightning-input>
+			</div>
+			<div class="slds-col slds-align-bottom slds-size_1-of-3 slds-grid-align-end slds-var-p-around_x-small">
+				<div class="slds-align-end">
+					<lightning-button-icon
+						icon-name="utility:search"
+						alternative-text="Search"
+						onclick={handleSearch}
+						class="slds-m-bottom_xx-small"
+						size="medium"
+					>
+					</lightning-button-icon>
+
+					<lightning-button-icon
+						icon-name="utility:refresh"
+						alternative-text="Refresh"
+						onclick={handleRefresh}
+						class="slds-m-left_xx-small slds-m-bottom_xx-small"
+						size="medium"
+					>
+					</lightning-button-icon>
+				</div>
+			</div>
+		</div>
+		<br/>
+
+		<template if:true={documents.length}>
+			<lightning-datatable key-field="docId" data={documents} columns={columns} onrowaction={handleRowAction}>
+			</lightning-datatable>
+		</template>
+		<template if:true={error}>
+			<div class="slds-text-color_error slds-m-around_medium">{error.body.message}</div>
+		</template>
+		<template if:false={documents.length}>
+			<div class="slds-text-body_regular slds-m-around_medium">No documents found.</div>
+		</template>
+	</lightning-card>
+</template>

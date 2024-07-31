@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Non_Renewal_Followup_Task</fullName>
     <active>true</active>
@@ -1018,26 +1018,6 @@
     <picklistValues>
         <picklist>Type</picklist>
         <values>
-            <fullName>AOR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Auto ID Card</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>BOR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Billing Inquiry</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Binder</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Bond</fullName>
             <default>false</default>
         </values>
@@ -1054,10 +1034,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Certificate of Insurance</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Change Request</fullName>
             <default>false</default>
         </values>
@@ -1066,27 +1042,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contact</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Conversation</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Cross-sell</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Evidence of Insurance</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Inspection Report</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Inspection Request</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1106,27 +1066,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Payment Status Task</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Payment Verification</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policy</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Policy Related Query</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Premium Audit</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Premium Finance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1155,10 +1099,6 @@
         </values>
         <values>
             <fullName>Renewal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Rewritten</fullName>
             <default>false</default>
         </values>
         <values>

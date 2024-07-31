@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>false</sorted>
     <standardValue>
@@ -7,14 +7,9 @@
         <label>Add EE</label>
     </standardValue>
     <standardValue>
-        <fullName>AOR</fullName>
+        <fullName>Agent Success</fullName>
         <default>false</default>
-        <label>AOR</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Auto ID Card</fullName>
-        <default>false</default>
-        <label>Auto ID Card</label>
+        <label>Agent Success</label>
     </standardValue>
     <standardValue>
         <fullName>Beneficiary Form</fullName>
@@ -32,19 +27,9 @@
         <label>Bid Bond</label>
     </standardValue>
     <standardValue>
-        <fullName>Billing Inquiry</fullName>
+        <fullName>Billing</fullName>
         <default>false</default>
-        <label>Billing Inquiry</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Binder</fullName>
-        <default>false</default>
-        <label>Binder</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Bond Line of Authority</fullName>
-        <default>false</default>
-        <label>Bond Line of Authority</label>
+        <label>Billing</label>
     </standardValue>
     <standardValue>
         <fullName>Bond</fullName>
@@ -52,14 +37,9 @@
         <label>Bond</label>
     </standardValue>
     <standardValue>
-        <fullName>BOR</fullName>
+        <fullName>Bond Line of Authority</fullName>
         <default>false</default>
-        <label>BOR</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Contact</fullName>
-        <default>false</default>
-        <label>Contact</label>
+        <label>Bond Line of Authority</label>
     </standardValue>
     <standardValue>
         <fullName>Cancellation</fullName>
@@ -67,14 +47,19 @@
         <label>Cancellation</label>
     </standardValue>
     <standardValue>
+        <fullName>Carrier Notifications</fullName>
+        <default>false</default>
+        <label>Carrier Notifications</label>
+    </standardValue>
+    <standardValue>
         <fullName>Census</fullName>
         <default>false</default>
         <label>Census</label>
     </standardValue>
     <standardValue>
-        <fullName>Certificate of Insurance</fullName>
+        <fullName>Certificates</fullName>
         <default>false</default>
-        <label>Certificate of Insurance</label>
+        <label>Certificates</label>
     </standardValue>
     <standardValue>
         <fullName>Change Request</fullName>
@@ -102,14 +87,24 @@
         <label>Cross-sell</label>
     </standardValue>
     <standardValue>
+        <fullName>CSR Verification</fullName>
+        <default>false</default>
+        <label>CSR Verification</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Customer Touchpoint</fullName>
+        <default>false</default>
+        <label>Customer Touchpoint</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Document Collection</fullName>
+        <default>false</default>
+        <label>Document Collection</label>
+    </standardValue>
+    <standardValue>
         <fullName>Employee Enrollment</fullName>
         <default>false</default>
         <label>Employee Enrollment</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Evidence of Insurance</fullName>
-        <default>false</default>
-        <label>Evidence of Insurance</label>
     </standardValue>
     <standardValue>
         <fullName>Explanation of Benefits</fullName>
@@ -117,14 +112,9 @@
         <label>Explanation of Benefits</label>
     </standardValue>
     <standardValue>
-        <fullName>Inspection Report</fullName>
+        <fullName>Internal Audit</fullName>
         <default>false</default>
-        <label>Inspection Report</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Inspection Request</fullName>
-        <default>false</default>
-        <label>Inspection Request</label>
+        <label>Internal Audit</label>
     </standardValue>
     <standardValue>
         <fullName>Life Insurance Annual Statement</fullName>
@@ -132,19 +122,24 @@
         <label>Life Insurance Annual Statement</label>
     </standardValue>
     <standardValue>
-        <fullName>Loss Notice</fullName>
-        <default>false</default>
-        <label>Loss Notice</label>
-    </standardValue>
-    <standardValue>
         <fullName>Loss Control</fullName>
         <default>false</default>
         <label>Loss Control</label>
     </standardValue>
     <standardValue>
+        <fullName>Loss Notice</fullName>
+        <default>false</default>
+        <label>Loss Notice</label>
+    </standardValue>
+    <standardValue>
         <fullName>Loss Runs</fullName>
         <default>false</default>
         <label>Loss Runs</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Mortgagee Change</fullName>
+        <default>false</default>
+        <label>Mortgagee Change</label>
     </standardValue>
     <standardValue>
         <fullName>Narrative</fullName>
@@ -157,19 +152,19 @@
         <label>New Business</label>
     </standardValue>
     <standardValue>
-        <fullName>Payment Status Task</fullName>
+        <fullName>Non Renewal</fullName>
         <default>false</default>
-        <label>Payment Status Task</label>
+        <label>Non Renewal</label>
     </standardValue>
     <standardValue>
-        <fullName>Premium Finance</fullName>
+        <fullName>Policy Related Query</fullName>
         <default>false</default>
-        <label>Premium Finance</label>
+        <label>Policy Related Query</label>
     </standardValue>
     <standardValue>
-        <fullName>Policy</fullName>
+        <fullName>Premium Audit</fullName>
         <default>false</default>
-        <label>Policy</label>
+        <label>Premium Audit</label>
     </standardValue>
     <standardValue>
         <fullName>Proposal</fullName>
@@ -177,14 +172,14 @@
         <label>Proposal</label>
     </standardValue>
     <standardValue>
-        <fullName>Quote – New LOB</fullName>
-        <default>false</default>
-        <label>Quote – New LOB</label>
-    </standardValue>
-    <standardValue>
         <fullName>Quote – New Coverage</fullName>
         <default>false</default>
         <label>Quote – New Coverage</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Quote – New LOB</fullName>
+        <default>false</default>
+        <label>Quote – New LOB</label>
     </standardValue>
     <standardValue>
         <fullName>Quote – Rated internally</fullName>
@@ -202,14 +197,19 @@
         <label>Reinstatement</label>
     </standardValue>
     <standardValue>
+        <fullName>Remarket Request</fullName>
+        <default>false</default>
+        <label>Remarket Request</label>
+    </standardValue>
+    <standardValue>
         <fullName>Renewal</fullName>
         <default>false</default>
         <label>Renewal</label>
     </standardValue>
     <standardValue>
-        <fullName>Rewritten</fullName>
+        <fullName>Required Follow-Up</fullName>
         <default>false</default>
-        <label>Rewritten</label>
+        <label>Required Follow-Up</label>
     </standardValue>
     <standardValue>
         <fullName>Risk Management Review</fullName>
@@ -217,9 +217,19 @@
         <label>Risk Management Review</label>
     </standardValue>
     <standardValue>
+        <fullName>Save Cancellation</fullName>
+        <default>false</default>
+        <label>Save Cancellation</label>
+    </standardValue>
+    <standardValue>
         <fullName>Statement of Values</fullName>
         <default>false</default>
         <label>Statement of Values</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Submission Verification</fullName>
+        <default>false</default>
+        <label>Submission Verification</label>
     </standardValue>
     <standardValue>
         <fullName>Termination</fullName>
@@ -232,63 +242,8 @@
         <label>Up-sell</label>
     </standardValue>
     <standardValue>
-        <fullName>Submission Verification</fullName>
-        <default>false</default>
-        <label>Submission Verification</label>
-    </standardValue>
-    <standardValue>
-        <fullName>CSR Verification</fullName>
-        <default>false</default>
-        <label>CSR Verification</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Payment Verification</fullName>
-        <default>false</default>
-        <label>Payment Verification</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Required Follow-Up</fullName>
-        <default>false</default>
-        <label>Required Follow-Up</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Save Cancellation</fullName>
-        <default>false</default>
-        <label>Save Cancellation</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Premium Audit</fullName>
-        <default>false</default>
-        <label>Premium Audit</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Internal Audit</fullName>
-        <default>false</default>
-        <label>Internal Audit</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Policy Related Query</fullName>
-        <default>false</default>
-        <label>Policy Related Query</label>
-    </standardValue>
-    <standardValue>
         <fullName>Win Back</fullName>
         <default>false</default>
         <label>Win Back</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Non Renewal</fullName>
-        <default>false</default>
-        <label>Non Renewal</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Remarket Request</fullName>
-        <default>false</default>
-        <label>Remarket Request</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Carrier Notifications</fullName>
-        <default>false</default>
-        <label>Carrier Notifications</label>
     </standardValue>
 </StandardValueSet>
