@@ -2,12 +2,10 @@
  * @description       :
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-22-2024
+ * @last modified on  : 07-26-2024
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
-	private String notes;
-
 	/**
 	 * Creates an upload request for the document.
 	 */
@@ -25,10 +23,24 @@ public with sharing class RI_InboundDocumentUploadService {
 			? requestBody.documentTypeCode
 			: 'OTH';
 
+		String documentTypeDesc = requestBody.documentTypeLabel;
+		User currentUser = [SELECT Id, FirstName, LastName FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+
+		if (String.isBlank(documentTypeDesc) && documentTypeMap != null && documentTypeMap.containsKey(documentType)) {
+			documentTypeDesc = documentTypeMap.get(documentType);
+		}
+
 		if (sObjectType.equals(Account.SObjectType)) {
-			return createAccountUploadRequest(parentId, requestBody, notes, documentType);
+			return createAccountUploadRequest(
+				parentId,
+				requestBody,
+				notes,
+				documentType,
+				currentUser,
+				documentTypeDesc
+			);
 		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			return createPolicyUploadRequest(parentId, requestBody, notes, documentType);
+			return createPolicyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
 
 		return null;
@@ -38,7 +50,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		Id parentId,
 		RI_IncomingDocumentUploadRequest requestBody,
 		String notes,
-		String documentType
+		String documentType,
+		User user,
+		String documentTypeDesc
 	) {
 		Account account = RI_AccountHelper.getAccountByAccountId(parentId);
 		if (account != null) {
@@ -49,8 +63,11 @@ public with sharing class RI_InboundDocumentUploadService {
 			return new RI_VDocUploadFileRequest(
 				parentId,
 				account.Name,
-				account.OwnerId,
+				user.Id,
+				user.FirstName + ' ' + user.LastName,
 				requestBody.attachmentType,
+				null,
+				account.Name + '-' + documentTypeDesc,
 				documentType,
 				requestBody.attachmentLabel,
 				requestBody.attachmentBlob,
@@ -61,7 +78,8 @@ public with sharing class RI_InboundDocumentUploadService {
 				null,
 				null,
 				finalNotes,
-				'Policy'
+				'Policy',
+				null
 			);
 		} else {
 			setErrorResponse('Account not found with ID: ' + parentId);
@@ -73,7 +91,9 @@ public with sharing class RI_InboundDocumentUploadService {
 		Id parentId,
 		RI_IncomingDocumentUploadRequest requestBody,
 		String notes,
-		String documentType
+		String documentType,
+		User user,
+		String documentTypeDesc
 	) {
 		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(parentId);
 		if (policies != null && !policies.isEmpty()) {
@@ -83,12 +103,21 @@ public with sharing class RI_InboundDocumentUploadService {
 				String finalNotes = String.isNotBlank(notes)
 					? notes
 					: 'Document Name: ' + requestBody.attachmentLabel + ' for policy: ' + policy.Name;
-
+				String effectiveDate = '';
+				if (policy.VRNA__Effective_Date__c != null) {
+					effectiveDate = '-'+ RI_Utils.convertDateAndTimeToDate(
+						(DateTime) policy.VRNA__Effective_Date__c,
+						'MMM dd yyyy'
+					);
+				}
 				return new RI_VDocUploadFileRequest(
 					account.Id,
 					account.Name,
-					account.OwnerId,
+					user.Id,
+					user.FirstName + ' ' + user.LastName,
 					requestBody.attachmentType,
+					null,
+					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + effectiveDate,
 					documentType,
 					requestBody.attachmentLabel,
 					requestBody.attachmentBlob,
@@ -99,7 +128,8 @@ public with sharing class RI_InboundDocumentUploadService {
 					null,
 					requestBody.documentRequestId,
 					finalNotes,
-					'Policy'
+					'Policy',
+					null
 				);
 			} else {
 				setErrorResponse('Account not found for policy with ID: ' + parentId);

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Notify_Account_Manager</name>
@@ -219,7 +219,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>If the Audit Request is rejected, create a New Task named “Audit Requirement Task” to AM. Notify AM on new task. Mark the policy as exempt.</description>
+    <description
+	>If the Audit Request is rejected, create a New Task named “Audit Requirement Task” to AM. Notify AM on new task. Mark the policy as exempt.</description>
     <environments>Default</environments>
     <formulas>
         <name>NotificationBody</name>
@@ -229,7 +230,8 @@
     <formulas>
         <name>PolicyLink</name>
         <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy.Id}</expression>
+        <expression
+		>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy.Id}</expression>
     </formulas>
     <interviewLabel>Compliance Audit - Create {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Compliance Audit - Create Audit Requirement Task and Mark Policy as Exempt</label>
@@ -454,7 +456,8 @@
     <textTemplates>
         <name>AuditRejectionEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        <text
+		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
    &lt;head&gt;
       &lt;title&gt;Exempt of Commission - Audit Rejection ({!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c})&lt;/title&gt;
       &lt;!--[if !mso]&gt;&lt;!--&gt;
@@ -772,7 +775,8 @@
     <textTemplates>
         <name>AuditRejectionEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Exempt of Commission - Audit Rejection ({!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c})</text>
+        <text
+		>Exempt of Commission - Audit Rejection ({!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <variables>
         <name>AccountManagerIds</name>
