@@ -10,7 +10,7 @@ public with sharing class RI_VDocAPIService {
 	private static final String FILE_ROOT_ENDPOINT = 'https://vrfileservice.officescope.com/api';
 	private static final String FILEROOM_ENDPOINT = '/filerooms/default';
 	private static final String CABINET_ENDPOINT = '/cabinets/cabinet?name=';
-	private static final String GET_FOLDER_ENDPOINT = '/folders/search';
+	private static final String GET_FOLDER_ENDPOINT = '/folders';
 	private static final String CREATE_FOLDER_ENDPOINT = '/folders/create';
 	private static final String UPLOAD_FILE_ENDPOINT = '/files/upload2?cabinetId=';
 	private static final String LINK_ENDPOINT = '/documents/create2';
@@ -110,12 +110,12 @@ public with sharing class RI_VDocAPIService {
 	}
 
 	private static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
-		String body = JSON.serialize(request);
 		HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
-			'POST',
-			DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT,
+			'GET',
+			DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT
+			+'?parentId=' + request.cabinetId,
 			token,
-			body,
+			null,
 			null,
 			null,
 			JSON_CONTENT_TYPE
