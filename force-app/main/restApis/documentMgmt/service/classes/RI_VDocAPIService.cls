@@ -375,18 +375,21 @@ public with sharing class RI_VDocAPIService {
 		if (tokenResponse.access_token == null) {
 			return new RI_VDocDownloadFileResponse('Token not available', 500);
 		}
+		String url = FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId;
 		HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
 			'GET',
-			FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId,
+			url,
 			tokenResponse.access_token,
 			null,
 			null,
 			null,
 			null
 		);
-		if (httpResponse.getStatusCode() == 200) {
+		if (httpResponse.getStatusCode() == 200 && httpResponse.getHeader('Content-Encoding') != 'gzip') {
 			return new RI_VDocDownloadFileResponse(httpResponse.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
-		} else {
+		}else if (httpResponse.getHeader('Content-Encoding') != 'gzip'){
+			return parseGzipEncodeData(new RI_DecodePayload(url,tokenResponse.access_token));
+		}else {
 			Logger.error(
 				'RI_VDocAPIService: Failed to download file. Status:' +
 					httpResponse.getStatusCode() +
@@ -394,6 +397,30 @@ public with sharing class RI_VDocAPIService {
 					httpResponse.getStatus()
 			);
 			return new RI_VDocDownloadFileResponse('Failed to download file', httpResponse.getStatusCode());
+		}
+	}
+
+	public static RI_VDocDownloadFileResponse parseGzipEncodeData(RI_DecodePayload payload){
+		HttpRequest req = new HttpRequest();
+        req.setEndpoint('https://api.renegadeinsurance.com/precis/public/api/v1/decode');
+        req.setMethod('POST');
+		req.setHeader('Content-Type', 'application/json');
+		req.setBody(JSON.serialize(payload));
+
+        Http http = new Http();
+        HttpResponse res = http.send(req);
+
+		if (res.getStatusCode() == 200) {
+			System.debug('The encoded data is :'+res.getBody());
+			return new RI_VDocDownloadFileResponse(res.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
+		}else {
+			Logger.error(
+				'RI_VDocAPIService: Failed to download file. /precis/public/api/v1/decode Status:' +
+					res.getStatusCode() +
+					' ' +
+					res.getBody()
+			);
+			return new RI_VDocDownloadFileResponse('Failed to download file', res.getStatusCode());
 		}
 	}
 
