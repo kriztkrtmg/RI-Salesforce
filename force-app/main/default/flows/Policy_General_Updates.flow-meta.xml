@@ -828,7 +828,7 @@
                                 &lt;tr&gt;
                                   &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                                       &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                        This is to inform you that Policy {!$Record.VRNA__Policy_Number__c} is exempt from commission due to a late submission. As per our guidelines, policies must be submitted within 3 business days of the binding date to be eligible for commission.
+                                        This is to inform you that Policy {!$Record.VRNA__Policy_Number__c} is exempt from commission due to a late submission. As per our guidelines, policies must be submitted within 3 business days from the binding date to be eligible for commission.
                                     &lt;br/&gt;  
                                     &lt;/div&gt;
                                   &lt;/td&gt;
