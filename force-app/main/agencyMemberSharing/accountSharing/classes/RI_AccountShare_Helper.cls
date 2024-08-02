@@ -83,7 +83,6 @@ public with sharing class RI_AccountShare_Helper {
 		RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
 	) {
 		List<AccountShare> accountShares = new List<AccountShare>();
-		
 		for (Id siblingUserId : sharingMaps.agencyMembersOfAgency) {
 			if (
 				siblingUserId != account.OwnerId &&

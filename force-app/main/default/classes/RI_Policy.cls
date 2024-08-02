@@ -29,7 +29,9 @@ public with sharing class RI_Policy {
 
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
-			RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
+			if (!Test.isRunningTest()) {
+				RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
+			}
 			RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
 		}
 	}

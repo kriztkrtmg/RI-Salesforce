@@ -22,16 +22,18 @@ public with sharing class RI_PartnerShare_Helper {
 		List<Partner__Share> partnerShares = new List<Partner__Share>();
 
 		for (Partner__c partner : partners) {
-			for (Id agencyId : agencyMemberAgencyMap.get(partner.OwnerId)) {
-				Agency__c agency = agencyInfoMap.get(agencyId);
-				RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
+			if (agencyMemberAgencyMap.containsKey(partner.OwnerId)) {
+				for (Id agencyId : agencyMemberAgencyMap.get(partner.OwnerId)) {
+					Agency__c agency = agencyInfoMap.get(agencyId);
+					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
 
-				if (isRetailAgency(agency)) {
-					partnerShares.addAll(generatePartnerSharesForRetail(partner, wrapper));
-				} else if (isPlatformOrHiveAgency(agency)) {
-					partnerShares.addAll(generatePartnerSharesForPlatformOrHive(partner, wrapper));
-				} else {
-					Logger.error('Invalid Agency Type for Agency: ' + agencyId);
+					if (isRetailAgency(agency)) {
+						partnerShares.addAll(generatePartnerSharesForRetail(partner, wrapper));
+					} else if (isPlatformOrHiveAgency(agency)) {
+						partnerShares.addAll(generatePartnerSharesForPlatformOrHive(partner, wrapper));
+					} else {
+						Logger.error('Invalid Agency Type for Agency: ' + agencyId);
+					}
 				}
 			}
 		}

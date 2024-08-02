@@ -41,6 +41,8 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 	public String custDesUserName { get; set; }
 	@AuraEnabled
 	public String editDate { get; set; }
+	@AuraEnabled
+	public String addDate { get; set; }
 
 	public RI_VDocFileResponse(String message, Integer statusCode) {
 		super(message, statusCode);
@@ -75,6 +77,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		String cabinetId,
 		String custDesUserName,
 		String editDate,
+		String addDate,
 		String message,
 		Integer statusCode
 	) {
@@ -107,5 +110,6 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		this.cabinetId = cabinetId;
 		this.custDesUserName = custDesUserName;
 		this.editDate = editDate;
+		this.addDate = addDate;
 	}
 }

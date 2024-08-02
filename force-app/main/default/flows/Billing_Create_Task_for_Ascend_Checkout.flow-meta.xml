@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email_Notification_for_created_Task</name>
@@ -101,7 +101,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Producers Insert Billings in Pending Stage of Policy for Agency Bill type. As soon as Billing is inserted, Create Ascend Checkout Task with following Details and trigger Email notification</description>
+    <description
+	>Producers Insert Billings in Pending Stage of Policy for Agency Bill type. As soon as Billing is inserted, Create Ascend Checkout Task with following Details and trigger Email notification</description>
     <environments>Default</environments>
     <formulas>
         <name>AscendCheckoutDueDate</name>
