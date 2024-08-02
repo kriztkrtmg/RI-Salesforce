@@ -387,7 +387,7 @@ public with sharing class RI_VDocAPIService {
 		);
 		if (httpResponse.getStatusCode() == 200 && httpResponse.getHeader('Content-Encoding') != 'gzip') {
 			return new RI_VDocDownloadFileResponse(httpResponse.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
-		}else if (httpResponse.getHeader('Content-Encoding') != 'gzip'){
+		}else if (httpResponse.getHeader('Content-Encoding') == 'gzip'){
 			return parseGzipEncodeData(new RI_DecodePayload(url,tokenResponse.access_token));
 		}else {
 			Logger.error(
