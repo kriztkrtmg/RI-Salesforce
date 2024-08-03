@@ -2335,8 +2335,24 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_DocumentsDetailPage</componentName>
-                <identifier>c_ri_DocumentsDetailPage</identifier>
+                <componentInstanceProperties>
+                    <name>height</name>
+                    <value>600</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>VerunaDocs</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>pageName</name>
+                    <value>VRNA__OFPolicy</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showLabel</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:visualforcePage</componentName>
+                <identifier>flexipage_visualforcePage</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-a6b7c7e8-f161-4485-a435-240bcb422167</name>
@@ -4408,8 +4424,24 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_DocumentsDetailPage</componentName>
-                <identifier>c_ri_DocumentsDetailPage2</identifier>
+                <componentInstanceProperties>
+                    <name>height</name>
+                    <value>600</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>VerunaDocs</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>pageName</name>
+                    <value>VRNA__OFPolicy</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showLabel</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:visualforcePage</componentName>
+                <identifier>flexipage_visualforcePage2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-d04xbvj7ua6</name>
@@ -4810,7 +4842,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
-                    <value>true</value>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>variant</name>
@@ -5077,12 +5109,6 @@
                         <rightValue>Package Parent</rightValue>
                     </criteria>
                 </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_DocumentUploadPage</componentName>
-                <identifier>c_ri_DocumentUploadPage</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
