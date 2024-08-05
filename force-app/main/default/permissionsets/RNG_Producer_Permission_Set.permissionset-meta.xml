@@ -1282,6 +1282,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Learn_About_Us_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Mailing_County__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1293,6 +1298,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.NumberOfEmployees</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Other_Specify__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
