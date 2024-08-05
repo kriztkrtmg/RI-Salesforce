@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>Send Save Cancelation Task notification to AM</description>
@@ -194,7 +194,8 @@
             <label>Send Notification to AM</label>
         </rules>
     </decisions>
-    <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
+    <description
+	>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
         <name>DifferencesCancellationAndEffectiveDate</name>
@@ -203,7 +204,8 @@
         <scale>2</scale>
     </formulas>
     <formulas>
-        <description>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
+        <description
+		>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
         <name>IsPrimaryProducerTaskOwner</name>
         <dataType>Boolean</dataType>
         <expression>IF(
@@ -242,7 +244,8 @@
         <description>Notification body for the AM</description>
         <name>NotificationBody</name>
         <dataType>String</dataType>
-        <expression>{!ProducerName}+&quot; has been assigned a Save Cancellation Task for the policy: &quot; + {!$Record.Name}+ &quot;.&quot;</expression>
+        <expression
+		>{!ProducerName}+&quot; has been assigned a Save Cancellation Task for the policy: &quot; + {!$Record.Name}+ &quot;.&quot;</expression>
     </formulas>
     <formulas>
         <description>Associated Primary Producer</description>
@@ -444,7 +447,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</targetReference>
+            <targetReference
+			>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>

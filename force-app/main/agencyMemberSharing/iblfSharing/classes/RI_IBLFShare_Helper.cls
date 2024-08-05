@@ -22,16 +22,18 @@ public with sharing class RI_IBLFShare_Helper {
 		List<Inbound_Lead_Form__Share> iblfShares = new List<Inbound_Lead_Form__Share>();
 
 		for (Inbound_Lead_Form__c iblf : iblfs) {
-			for (Id agencyId : agencyMemberAgencyMap.get(iblf.OwnerId)) {
-				Agency__c agency = agencyInfoMap.get(agencyId);
-				RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
+			if (agencyMemberAgencyMap.containsKey(iblf.OwnerId)) {
+				for (Id agencyId : agencyMemberAgencyMap.get(iblf.OwnerId)) {
+					Agency__c agency = agencyInfoMap.get(agencyId);
+					RI_AMSharing_Utility.AMSharingMapsWrapper wrapper = agencyWiseWrapper.get(agencyId);
 
-				if (isRetailAgency(agency)) {
-					iblfShares.addAll(generateIBLFSharesForRetail(iblf, wrapper));
-				} else if (isPlatformOrHiveAgency(agency)) {
-					iblfShares.addAll(generateIBLFSharesForPlatformOrHive(iblf, wrapper));
-				} else {
-					Logger.error('Invalid Agency Type for Agency: ' + agencyId);
+					if (isRetailAgency(agency)) {
+						iblfShares.addAll(generateIBLFSharesForRetail(iblf, wrapper));
+					} else if (isPlatformOrHiveAgency(agency)) {
+						iblfShares.addAll(generateIBLFSharesForPlatformOrHive(iblf, wrapper));
+					} else {
+						Logger.error('Invalid Agency Type for Agency: ' + agencyId);
+					}
 				}
 			}
 		}

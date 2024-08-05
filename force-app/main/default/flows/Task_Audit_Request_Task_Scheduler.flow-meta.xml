@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Audit_Request_task_due_date_Extended_Mail</name>
@@ -89,7 +89,8 @@
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue>Audit Request Task is not closed within 7 days by producer, and the policy commission is marked as exempt.</stringValue>
+                <stringValue
+				>Audit Request Task is not closed within 7 days by producer, and the policy commission is marked as exempt.</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -278,17 +279,20 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
+    <description
+	>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>PolicyLink</name>
         <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_Related_to_this_Task.Id}</expression>
+        <expression
+		>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_Related_to_this_Task.Id}</expression>
     </formulas>
     <formulas>
         <name>TaskLink</name>
         <dataType>String</dataType>
-        <expression>{!LEFT($Api.Partner_Server_URL_140,FIND(&apos;.com&apos;,$Api.Partner_Server_URL_140)+4)+$Record.Id}</expression>
+        <expression
+		>{!LEFT($Api.Partner_Server_URL_140,FIND(&apos;.com&apos;,$Api.Partner_Server_URL_140)+4)+$Record.Id}</expression>
     </formulas>
     <formulas>
         <name>ThreeWorkDays</name>
@@ -528,7 +532,8 @@
     <textTemplates>
         <name>AuditNonResponsiveEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        <text
+		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
    &lt;head&gt;
       &lt;title&gt;Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})&lt;/title&gt;
       &lt;!--[if !mso]&gt;&lt;!--&gt;
@@ -721,7 +726,7 @@
                                                       &lt;tr&gt;
                                                          &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                                                             &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                                                I hope this email finds you well. We regret to inform you that the commission for the below policy will be exempted as per our Renegade Guidelines. We understand that this may be disappointing for you, but we need to uphold the principles of fairness and accountability across Renegade.
+                                                                We hope this email finds you well. We regret to inform you that the commission for the below policy will be exempted as per our Renegade Guidelines. We understand that this may be disappointing for you, but we need to uphold the principles of fairness and accountability across Renegade.
                                                                &lt;br/&gt;
                                                             &lt;/div&gt;
                                                          &lt;/td&gt;
@@ -846,12 +851,14 @@
     <textTemplates>
         <name>AuditNonResponsiveEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
+        <text
+		>Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <textTemplates>
         <name>AuditRequestExtensionEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        <text
+		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
 &lt;head&gt;
   &lt;title&gt;Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})&lt;/title&gt;
   &lt;!--[if !mso]&gt;&lt;!--&gt;
@@ -1034,7 +1041,7 @@
                         &lt;tr&gt;
                           &lt;td align=&quot;left&quot; style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                               &lt;div style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                I hope this message finds you well. I wanted to inform you that the deadline for the Audit Request Task mentioned below has been extended to
+                                We hope this message finds you well. We wanted to inform you that the deadline for the Audit Request Task mentioned below has been extended to
                                 {!$Record.ActivityDate}. Kindly prioritize working on this pending task accordingly.&lt;br/&gt;
                               &lt;/div&gt;
                           &lt;/td&gt;
@@ -1119,7 +1126,8 @@
     <textTemplates>
         <name>AuditRequestExtensionEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
+        <text
+		>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <variables>
         <name>Get_Notification_recipients</name>

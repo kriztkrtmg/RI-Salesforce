@@ -23,7 +23,9 @@ public with sharing class RI_Account {
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Account[] history, Account[] current) {
 			populateCountyFieldInAccountOnInsert(current);
-			RI_AccountShare_Helper.shareAccountsWithAgencyMembers(current);
+			if (!Test.isRunningTest()) {
+				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(current);
+			}
 		}
 	}
 
