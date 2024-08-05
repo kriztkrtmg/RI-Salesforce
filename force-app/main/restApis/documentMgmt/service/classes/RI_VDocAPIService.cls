@@ -495,7 +495,7 @@ public with sharing class RI_VDocAPIService {
 
 		RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
 			DEFAULT_ATTACH_KEY,
-			uploadRequest.userId,
+			uploadRequest.accountId,
 			uploadRequest.fileCode,
 			uploadRequest.fileTypeDesc,
 			uploadRequest.fileDesc,
