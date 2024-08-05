@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Learn_About_Us_Source__c</fullName>
+    <description>This fields helps to track the source of lead.</description>
+    <externalId>false</externalId>
+    <label>How did you learn about us?</label>
+    <required>true</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Friend or Family Referral</fullName>
+                <default>false</default>
+                <label>Friend or Family Referral</label>
+            </value>
+            <value>
+                <fullName>Online Search (Google, Bing)</fullName>
+                <default>false</default>
+                <label>Online Search (Google, Bing)</label>
+            </value>
+            <value>
+                <fullName>Social Media (Facebook, Instagram, LinkedIn)</fullName>
+                <default>false</default>
+                <label>Social Media (Facebook, Instagram, LinkedIn)</label>
+            </value>
+            <value>
+                <fullName>Online Advertisement (Facebook Ad, Google Ad)</fullName>
+                <default>false</default>
+                <label>Online Advertisement (Facebook Ad, Google Ad)</label>
+            </value>
+            <value>
+                <fullName>Community Event</fullName>
+                <default>false</default>
+                <label>Community Event</label>
+            </value>
+            <value>
+                <fullName>Direct Mail</fullName>
+                <default>false</default>
+                <label>Direct Mail</label>
+            </value>
+            <value>
+                <fullName>Billboard</fullName>
+                <default>false</default>
+                <label>Billboard</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
