@@ -15,10 +15,3 @@ public without sharing class RI_VDocCreateFileRequest {
 		this.fileName = fileName;
 	}
 }
-
-    public RI_VDocCreateFileRequest(String cabinetId, String file, String fileName) {
-        this.cabinetId = cabinetId;
-        this.file = file;
-        this.fileName = fileName;
-    }
-}

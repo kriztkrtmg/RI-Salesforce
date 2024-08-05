@@ -16,10 +16,3 @@ public without sharing class RI_VDocGetGenCodeResponse {
 		this.note = note;
 	}
 }
-
-    public RI_VDocGetGenCodeResponse(String code, String description, String note) {
-        this.code = code;
-        this.description = description;
-        this.note = note;
-    }
-}

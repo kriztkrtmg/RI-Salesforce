@@ -33,14 +33,3 @@ public without sharing class RI_VDocCreateFileResponse extends RI_VDocApiRespons
 		this.encryptedFileSize = encryptedFileSize;
 	}
 }
-
-    public RI_VDocCreateFileResponse(String status, String docId, String docPath
-            , String docSignature, Integer encryptedFileSize, String message, Integer statusCode) {
-        super(message, statusCode);
-        this.status = status;
-        this.docId = docId;
-        this.docPath = docPath;
-        this.docSignature = docSignature;
-        this.encryptedFileSize = encryptedFileSize;
-    }
-}

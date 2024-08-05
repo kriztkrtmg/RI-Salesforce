@@ -56,8 +56,3 @@ public with sharing class RI_AddressUtility {
 		return stateCodeNameMap.get(stateCode);
 	}
 }
-
-    public static String getStateNameFromCode(String stateCode){
-        return stateCodeNameMap.get(stateCode);
-    }
-}

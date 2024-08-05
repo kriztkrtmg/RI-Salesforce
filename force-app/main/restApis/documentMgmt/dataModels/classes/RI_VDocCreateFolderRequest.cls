@@ -26,13 +26,3 @@ public without sharing class RI_VDocCreateFolderRequest {
 		this.cabinetId = cabinetId;
 	}
 }
-
-    public RI_VDocCreateFolderRequest(String folderName, String folderAlias, 
-            String parentFolderId, String fileRoomId, String cabinetId) {
-        this.folderName = folderName;
-        this.folderAlias = folderAlias;
-        this.parentFolderId = parentFolderId;
-        this.fileRoomId = fileRoomId;
-        this.cabinetId = cabinetId;
-    }
-}

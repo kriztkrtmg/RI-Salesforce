@@ -39,16 +39,3 @@ public without sharing class RI_VDocFolderResponse extends RI_VDocApiResponse {
 		this.status = status;
 	}
 }
-
-    public RI_VDocFolderResponse(String folderId, String folderName, String folderAlias, 
-            String parentFolderId, String fileRoomId, String cabinetId, String status, String message, Integer statusCode) {
-        super(message, statusCode);
-        this.folderId = folderId;
-        this.folderName = folderName;
-        this.folderAlias = folderAlias;
-        this.parentFolderId = parentFolderId;
-        this.fileRoomId = fileRoomId;
-        this.cabinetId = cabinetId;
-        this.status = status;
-    }
-}
