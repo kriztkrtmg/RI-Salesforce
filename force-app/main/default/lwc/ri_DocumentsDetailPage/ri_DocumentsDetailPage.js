@@ -246,7 +246,7 @@ export default class DocumentList extends LightningElement {
 
 			})
 			.catch((error) => {
-				const extension = this.fileName.split(".").pop().toLowerCase();
+				const extension = row.fileName.split(".").pop().toLowerCase();
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
 					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
