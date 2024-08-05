@@ -2,6 +2,16 @@
 <ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>58.0</apiVersion>
     <packageVersions>
+        <majorNumber>3</majorNumber>
+        <minorNumber>148</minorNumber>
+        <namespace>AcctSeed</namespace>
+    </packageVersions>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>209</minorNumber>
+        <namespace>VRAS</namespace>
+    </packageVersions>
+    <packageVersions>
         <majorNumber>1</majorNumber>
         <minorNumber>774</minorNumber>
         <namespace>VRNA</namespace>
