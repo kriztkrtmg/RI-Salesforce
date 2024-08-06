@@ -499,6 +499,14 @@ Effective date is made optional</description>
         <picklistField>BillingStateCode</picklistField>
         <picklistObject>Account</picklistObject>
     </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>QPF_learn_about_us_source</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
+        <picklistField>Learn_About_Us_Source__c</picklistField>
+        <picklistObject>Account</picklistObject>
+    </dynamicChoiceSets>
     <environments>Default</environments>
     <formulas>
         <name>Account_Detail</name>
@@ -626,9 +634,21 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Learn_About_Us_Source__c</field>
+            <value>
+                <elementReference>QPF_How_did_you_learn_about_us</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Name</field>
             <value>
                 <elementReference>QF_Insured_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Other_Specify__c</field>
+            <value>
+                <elementReference>QPF_about_us_source_specify</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1721,6 +1741,43 @@ IF(
                     <operator>IsNull</operator>
                     <rightValue>
                         <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>QPF_How_did_you_learn_about_us</name>
+            <choiceReferences>QPF_learn_about_us_source</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>How did you learn about us?</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>1</conditionLogic>
+                <conditions>
+                    <leftValueReference>QF_Referral_Source</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>QPF_about_us_source_specify</name>
+            <dataType>String</dataType>
+            <fieldText>Other (Specify)</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>QPF_How_did_you_learn_about_us</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Others</stringValue>
                     </rightValue>
                 </conditions>
             </visibilityRule>

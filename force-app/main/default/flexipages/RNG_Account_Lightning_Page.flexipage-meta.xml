@@ -12,7 +12,7 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
-                    <name>hideChatterActions</name>
+                    <name>hideChatterActions</name> 
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -71,6 +71,33 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
+                <identifier>RecordLearn_About_Us_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Other_Specify__c</fieldItem>
+                <identifier>RecordOther_Specify_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Others</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2877,6 +2904,33 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
+                <identifier>RecordLearn_About_Us_Source_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Other_Specify__c</fieldItem>
+                <identifier>RecordOther_Specify_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Others</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
