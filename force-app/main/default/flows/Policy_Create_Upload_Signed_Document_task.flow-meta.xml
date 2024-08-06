@@ -133,35 +133,14 @@
         <connector>
             <targetReference>Get_Document_Collection_task_RT</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>New</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Signed_Application_provided__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>No</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__House__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+    ISCHANGED({!$Record.VRNA__Status__c}),
+    ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
+    ISCHANGED({!$Record.RecordType.Name}),
+    BEGINS({!$Record.RecordType.Name}, &quot;Written&quot;),
+    ISPICKVAL({!$Record.Signed_Application_provided__c}, &quot;No&quot;),
+    {!$Record.VRNA__House__c} = False
+)</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
