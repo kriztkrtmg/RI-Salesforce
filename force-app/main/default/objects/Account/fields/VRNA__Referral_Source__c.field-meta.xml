@@ -81,9 +81,14 @@
                 <label>Agency Website</label>
             </value>
             <value>
-                <fullName>Renegade/Corporate Website</fullName>
+                <fullName>Renegade Website</fullName>
                 <default>false</default>
-                <label>Renegade/Corporate Website</label>
+                <label>Renegade Website</label>
+            </value>
+            <value>
+                <fullName>Nextdoor</fullName>
+                <default>false</default>
+                <label>Nextdoor</label>
             </value>
         </valueSetDefinition>
     </valueSet>
