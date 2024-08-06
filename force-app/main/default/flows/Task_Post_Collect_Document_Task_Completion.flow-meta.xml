@@ -1,28 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
-    <decisions>
-        <name>Does_Policy_exist</name>
-        <label>Does Policy exist?</label>
-        <locationX>182</locationX>
-        <locationY>431</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Related_Policy_Records</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Update_the_Related_Policy_Records</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
     <environments>Default</environments>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Post Collect Document Task Completion</label>
@@ -45,15 +23,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_Related_Policy_Records</name>
-        <label>Get Related Policy Records</label>
-        <locationX>182</locationX>
+    <recordUpdates>
+        <name>Update_Signed_Application_field_of_Related_Policy</name>
+        <label>Update Signed Application field of Related Policy</label>
+        <locationX>176</locationX>
         <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Does_Policy_exist</targetReference>
-        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -62,36 +36,26 @@
                 <elementReference>$Record.WhatId</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordUpdates>
-        <name>Update_the_Related_Policy_Records</name>
-        <label>Update the Related Policy Records</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
-        <filterLogic>and</filterLogic>
         <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
+            <field>Signed_Application_provided__c</field>
+            <operator>NotEqualTo</operator>
             <value>
-                <elementReference>Get_Related_Policy_Records.Id</elementReference>
+                <stringValue>Yes</stringValue>
             </value>
         </filters>
         <inputAssignments>
             <field>Signed_Application_provided__c</field>
             <value>
-                <elementReference>$Record.Signed_Application__c</elementReference>
+                <stringValue>Yes</stringValue>
             </value>
         </inputAssignments>
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Related_Policy_Records</targetReference>
+            <targetReference>Update_Signed_Application_field_of_Related_Policy</targetReference>
         </connector>
         <filterFormula>AND(
     ISCHANGED({!$Record.Status}),
