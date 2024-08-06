@@ -7,6 +7,9 @@ import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCod
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
+
+const ENABLE_PREVIEW_LIST = ['jpeg','jpg','pdf'];
+
 export default class DocumentList extends LightningElement {
 	@api recordId;
 	@track documents = [];
@@ -79,12 +82,14 @@ export default class DocumentList extends LightningElement {
 
 	handleDownload(row) {
 
+		//region Testing method
 		// const randomEntry = this.getRandomItemFromMap();
 		// const key = randomEntry.key;
 		// const value = randomEntry.value;
 
 		// row.docId = key; 
 		// row.fileName = 'cool.'+value;
+		//endregion Testing method
 
 		downloadDocument({ docId: row.docId })
 			.then((result) => {
@@ -101,8 +106,11 @@ export default class DocumentList extends LightningElement {
 				this.showToast("Success", "Document downloaded successfully", "success");
 			})
 			.catch((error) => {
-				this.error = error;
-				this.showToast("Error", "Error downloading document", "error");
+				//@TODO: make this dynamic later on.
+				const downloadUrl = "https://api.renegadeinsurance.com/precis/public/api/v1/download?docId="+row.docId+"&fileName=" + row.fileName;
+				this.triggerDownload(downloadUrl, row.fileName);
+				// this.error = error;
+				// this.showToast("Error", "Error downloading document", "error");
 			});
 
 			});
@@ -128,18 +136,30 @@ export default class DocumentList extends LightningElement {
 			// ['1e94f7b2-47a7-44c4-a4eb-f3e87b0e6d8e', 'pdf'],
 			// ['affaf171-b3fb-48ab-abbc-2adba7555d22', 'pdf'],
 			// ['6b3d9a45-f47b-4f34-b003-aaf7b19e19c7', 'pdf'],
+			 //['055ca042-8553-4058-be5a-6d01c9c3391e', 'pdf']
+			 //['affaf171-b3fb-48ab-abbc-2adba7555d22', 'msg'],
+    //['cd95df23-f30a-4513-a7df-881233207442', 'msg'],
+	// ['b5708c93-8a09-4e31-9376-3e908666d8d4', 'webp'],
+    // ['85a0768b-8950-4cd2-a6b1-baf57c2135c0', 'eml'],
+	// ['9c44b6f7-dda1-487e-a4ff-72193e50dfd4', 'jpeg'],
+    // ['37ffa130-b3f9-4429-a86d-7b54930841c2', 'zip'],
+
+	
+	//['05dc3473-1aa2-4792-8c0c-53b21e9d7277', 'pdf'],//file more than 6mb
+    //['eac2a0fb-f18f-49d9-bb60-2fcaf6b4baa0', 'jpg'],
+
+	['24c6ee55-9443-4296-94db-86055f74edb4','msg'] // 22mb file
 
 
-	// 		 ['055ca042-8553-4058-be5a-6d01c9c3391e', 'pdf'],
-	// 		 ['affaf171-b3fb-48ab-abbc-2adba7555d22', 'msg'],
-    // ['eac2a0fb-f18f-49d9-bb60-2fcaf6b4baa0', 'jpg'],
-    // ['cd95df23-f30a-4513-a7df-881233207442', 'msg'],
-	//['b5708c93-8a09-4e31-9376-3e908666d8d4', 'webp'],
-    //['85a0768b-8950-4cd2-a6b1-baf57c2135c0', 'eml']
-	//['9c44b6f7-dda1-487e-a4ff-72193e50dfd4', 'jpeg'],
-    //['37ffa130-b3f9-4429-a86d-7b54930841c2', 'zip']
 
-	['05dc3473-1aa2-4792-8c0c-53b21e9d7277', 'pdf']
+//QA data
+// ['b642f360-1e7e-4559-9836-8cada7a1bb38', 'xlsx'],
+// ['3cbd0460-0d8e-47ca-b432-53042214076e','docx'],
+//   ['6a4e34c6-2d49-4310-b083-aec5be9f39ea','jpg'],
+//   ['058d6597-dacb-4542-b1f4-b34bf2d17eca','jpg'],
+//   ['64a046d4-eff4-4d51-bd56-2808130434a8','jpg'],
+//   ['65ab1673-92af-4533-9967-6c2940bba7c3','pdf']
+
 		]);
 
 		try{
@@ -189,12 +209,14 @@ export default class DocumentList extends LightningElement {
 
 
 	handlePreview(row) {
+		//region Testing method
 		// const randomEntry = this.getRandomItemFromMap();
 		// const key = randomEntry.key;
 		// const value = randomEntry.value;
 
 		// row.docId = key; 
 		// row.fileName = 'cool.'+value;
+		//endregion Testing method
 
 		downloadDocument({ docId: row.docId })
 			.then((result) => {
@@ -202,9 +224,8 @@ export default class DocumentList extends LightningElement {
 				this.fileName = row.fileName;
 				const downloadUrl = this.createDownloadLink(base64Data);
 				const extension = this.fileName.split(".").pop().toLowerCase();
-				const giveDownloadLinkList = ['msg', 'eml', 'zip', 'webp'];
-				if(giveDownloadLinkList.includes(extension)){
-					this.showToast("Warning", row.fileName + " Cannot be previewed. Please download the file.", "warning");
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					window.open(downloadUrl, "_blank");
 				}
@@ -217,17 +238,28 @@ export default class DocumentList extends LightningElement {
 				this.fileName = row.fileName;
 				const downloadUrl = this.createDownloadLink(base64Data);
 				const extension = this.fileName.split(".").pop().toLowerCase();
-				const giveDownloadLinkList = ['msg', 'eml', 'zip', 'webp'];
-				if(giveDownloadLinkList.includes(extension)){
-					this.showToast("Warning", row.fileName + " Cannot be previewed. Please download the file.", "warning");
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					window.open(downloadUrl, "_blank");
 				}
 
 			})
 			.catch((error) => {
-				this.error = error;
-				this.showToast("Error", "Error previewing document", "error");
+				const extension = row.fileName.split(".").pop().toLowerCase();
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+				}else{
+					//@TODO: make this dynamic later on.
+					const downloadUrl = "https://api.renegadeinsurance.com/precis/public/api/v1/preview?docId="+row.docId+"&fileName=" + row.fileName;
+					window.open(downloadUrl, "_blank");
+				}
+				
+
+				//@TODO: when to show error?
+
+				// this.error = error;
+				// this.showToast("Error", "Error previewing document", "error");
 			});
 			});
 	}

@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <actionCalls>
+        <name>Redirect_user_to_newly_created_policy</name>
+        <label>Redirect user to newly created policy</label>
+        <locationX>1095</locationX>
+        <locationY>3632</locationY>
+        <actionName>c:ri_RedirectToPolicyQuickCreate</actionName>
+        <actionType>component</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>varPolicyID</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>c:ri_RedirectToPolicyQuickCreate</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>58.0</apiVersion>
     <assignments>
         <name>Assign_Selected_Account_Id</name>
@@ -392,7 +410,7 @@
         <locationX>1095</locationX>
         <locationY>3092</locationY>
         <defaultConnector>
-            <targetReference>QF_Final_Screen</targetReference>
+            <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>HouseAccount</defaultConnectorLabel>
         <rules>
@@ -1531,7 +1549,7 @@ IF(
         <locationX>831</locationX>
         <locationY>3200</locationY>
         <connector>
-            <targetReference>QF_Final_Screen</targetReference>
+            <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Error_Screen</targetReference>
@@ -1661,22 +1679,6 @@ IF(
         <fields>
             <name>flowMessageDisplayer</name>
             <fieldText>&lt;p&gt;You have an error, but we are here to help you please send this message to your support team. We&apos;ll make sure to reach out to you as soon as we can. [ {!flowErrorMessage} ]&lt;/p&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-        </fields>
-        <showFooter>true</showFooter>
-        <showHeader>true</showHeader>
-    </screens>
-    <screens>
-        <name>QF_Final_Screen</name>
-        <label>Final Screen</label>
-        <locationX>1095</locationX>
-        <locationY>3632</locationY>
-        <allowBack>true</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>true</allowPause>
-        <fields>
-            <name>Goodbye</name>
-            <fieldText>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;font-size: 12px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;You have successfully created an account for:&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;{!QF_Insured_Name}&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varAccountID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Account Page&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varPolicyID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 14px; font-family: sans-serif; color: rgb(0, 0, 0);&quot;&gt;Go to Policy Page&lt;/a&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>true</showFooter>

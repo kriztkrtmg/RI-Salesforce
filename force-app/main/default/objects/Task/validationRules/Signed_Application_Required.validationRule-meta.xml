@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Signed_Application_Required</fullName>
+    <active>true</active>
+    <description>Signed Application must be set to Yes to complete the task.</description>
+    <errorConditionFormula>AND(
+$Permission.Bypass_Object_Validation_Rules = FALSE,
+ISCHANGED(Status),
+RecordType.DeveloperName = &apos;Collect_Document&apos;,
+ISPICKVAL(Status, &apos;Completed&apos;),
+NOT(ISPICKVAL(Signed_Application__c, &apos;Yes&apos;))
+)</errorConditionFormula>
+    <errorDisplayField>Signed_Application__c</errorDisplayField>
+    <errorMessage>Signed Application must be set to Yes to complete the task.</errorMessage>
+</ValidationRule>
