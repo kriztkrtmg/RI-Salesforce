@@ -208,37 +208,7 @@
 		>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
         <name>IsPrimaryProducerTaskOwner</name>
         <dataType>Boolean</dataType>
-        <expression>IF(
-    AND(
-        NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
-        OR(
-            AND(
-                ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
-                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
-            ),
-            AND(
-                OR(
-                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
-                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
-                ),
-                AND (
-                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
-                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
-                )
-            )
-        ),
-        OR(
-            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
-            CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
-        )
-    ),
-    IF(
-        NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})), 
-        True, 
-        False
-    ),
-    False
-)</expression>
+        <expression>{!TaskOwnerInString} = &quot;Primary Producer&quot;</expression>
     </formulas>
     <formulas>
         <description>Notification body for the AM</description>
@@ -257,12 +227,34 @@
         <name>SaveCancellationTaskOwner</name>
         <dataType>String</dataType>
         <expression>IF(
+    {!TaskOwnerInString} = &quot;CL Platform CSR&quot;,
+    {!Get_CL_Platform_CSR.Id},
+    IF(
+        {!TaskOwnerInString} = &quot;Customer Service Representative&quot;,
+        {!$Record.Customer_Service_Representative__c},
+        IF(
+            {!TaskOwnerInString} = &quot;Primary Producer&quot;,
+            {!$Record.VRNA__Primary_Producer__c},
+            {!$Record.VRNA__Account_Manager__c}
+        )
+    )
+)</expression>
+    </formulas>
+    <formulas>
+        <name>TaskDueDate</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()</expression>
+    </formulas>
+    <formulas>
+        <name>TaskOwnerInString</name>
+        <dataType>String</dataType>
+        <expression>IF(
     AND(
         ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Platform&apos;),
         ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Commercial&apos;),
         NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;))
     ),
-    {!Get_CL_Platform_CSR.Id},
+    &quot;CL Platform CSR&quot;,
     IF(
         AND(
             NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
@@ -288,18 +280,17 @@
             )
         ),
         IF(
-            NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})), 
-            {!$Record.VRNA__Primary_Producer__c}, 
-            {!$Record.VRNA__Account_Manager__c}
+            ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;HIG Insurance&quot;),
+            &quot;Customer Service Representative&quot;,
+            IF(
+                NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})),
+                &quot;Primary Producer&quot;,
+                &quot;Account Manager&quot;
+            )
         ),
-        {!$Record.VRNA__Account_Manager__c}
+        &quot;Account Manager&quot;
     )
 )</expression>
-    </formulas>
-    <formulas>
-        <name>TaskDueDate</name>
-        <dataType>Date</dataType>
-        <expression>TODAY()</expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>

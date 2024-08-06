@@ -1,7 +1,8 @@
 public with sharing class RI_Policy_CCV {
     
     // Declaring validation error message
-    public static String valErrorMessage = 'There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.';
+    public static String valTaskErrorMessage = 'There is an open task associated with this policy. Please move the task to the correct policy before marking CCV.';
+    public static String valTransactionErrorMessage = 'The policy shell contains billing transaction. Please contact renegade support.';
     public static void handleCCVPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
         
         // policyIds of policies where CCV is changed to True
@@ -45,14 +46,35 @@ public with sharing class RI_Policy_CCV {
             GROUP BY WhatId
     	]).keySet();
         
+        /*
+         	Search if there is billing or payable transactions.
+         	Usually only checking billing will suffice but some policy doesn't have billing but have payable.
+         */
+        Set<Id> policiesWithTransaction = new Set<Id>();
+        
+        for (AcctSeed__Billing__c billing : [SELECT VRAS__Policy__c FROM AcctSeed__Billing__c WHERE VRAS__Policy__c IN :policyIds]){
+            policiesWithTransaction.add(billing.VRAS__Policy__c);
+        }
+        
+        for (AcctSeed__Account_Payable__c payable : [SELECT VRAS__Policy__c FROM AcctSeed__Account_Payable__c WHERE VRAS__Policy__c IN :policyIds]){
+            policiesWithTransaction.add(payable.VRAS__Policy__c);
+        }
+        
         for (VRNA__Policy__c policy : policies) {
             if (policyIds.contains(policy.Id)) {
                 if (policiesWithOpenTasks.contains(policy.Id)) {
                     // If open task found, then block the update.
                     policy.CCV_Policy__c = false; // Optionally, just to make sure CCV is false.
-                    policy.addError(valErrorMessage);
-                } else {
+                    policy.addError(valTaskErrorMessage);
+                } 
+                else if (policiesWithTransaction.contains(policy.Id)){
+                    // If billing transaction found, then block the update.
+                    policy.CCV_Policy__c = false;
+                    policy.addError(valTransactionErrorMessage);
+                }
+                else {
                     // All tasks are Audited/Completed or no tasks at all.
+                    // No any billing or payable transactions.
                     policy.CCV_Policy__c = true;
                     if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')) {
                         policy.VRNA__Policy_Number__c = 'CCV-' + policy.VRNA__Policy_Number__c;
