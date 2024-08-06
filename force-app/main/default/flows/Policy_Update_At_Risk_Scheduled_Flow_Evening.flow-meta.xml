@@ -155,7 +155,7 @@
         <expression>(({!$Record.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c} - {!$Record.VRNA__Initial_Premium_Amount__c})/ {!$Record.VRNA__Initial_Premium_Amount__c})*100</expression>
         <scale>2</scale>
     </formulas>
-    <interviewLabel>Policy: Update At Risk Scheduled Flow - Morning {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel>Policy: Update At Risk Scheduled Flow - Evening {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy: Update At Risk Scheduled Flow - Evening</label>
     <processMetadataValues>
         <name>BuilderType</name>
