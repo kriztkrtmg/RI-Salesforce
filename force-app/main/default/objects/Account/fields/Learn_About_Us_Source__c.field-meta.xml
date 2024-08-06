@@ -4,7 +4,7 @@
     <description>This fields helps to track the source of lead.</description>
     <externalId>false</externalId>
     <label>How did you learn about us?</label>
-    <required>true</required>
+    <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <type>Picklist</type>

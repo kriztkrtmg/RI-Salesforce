@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Other (Specify)</label>
     <length>255</length>
-    <required>true</required>
+    <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <type>Text</type>
