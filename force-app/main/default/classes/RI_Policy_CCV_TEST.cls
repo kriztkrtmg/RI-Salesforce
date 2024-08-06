@@ -2,7 +2,8 @@
 public class RI_Policy_CCV_TEST {
     @isTest
     public static void testPolicyCCV() {
-        String valErrorMessage = RI_Policy_CCV.valErrorMessage;
+        String valTaskErrorMessage = RI_Policy_CCV.valTaskErrorMessage;
+        String valTransactionErrorMessage = RI_Policy_CCV.valTransactionErrorMessage;
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
         // Create test data
@@ -71,7 +72,7 @@ public class RI_Policy_CCV_TEST {
             update policy;
             Assert.fail('The policy update did not throw an exception as expected.');
         } catch (Exception e){
-            Assert.isTrue(e.getMessage().contains(valErrorMessage), 'The exception message does not contain the expected validation error message.');
+            Assert.isTrue(e.getMessage().contains(valTaskErrorMessage), 'The exception message does not contain the expected validation error message.');
         }
         
         policy = [
@@ -114,6 +115,87 @@ public class RI_Policy_CCV_TEST {
             true,
             policy.CCV_Policy__c,
             'CCV_Policy__c should be true after policy is marked CCV'
+        );
+        
+        //5: Verification of policy to block CCV if billing transactions are present.
+        policy.CCV_Policy__c = false;
+        update policy;
+        
+        AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
+        insert accountingPeriod;
+        
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+        
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+        
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        insert ledger;
+        
+        // Create billing for policy
+        AcctSeed__Billing__c billing = RI_TestUtility.createBilling(
+            account.Id, policy.Id, accountingPeriod.Id, billingFormat.Id, ledger.Id);
+        insert billing;
+        
+        try {
+            policy.CCV_Policy__c = true;
+            update policy;
+            Assert.fail('The policy update did not throw an exception as expected.');
+        } catch (Exception e){
+            Assert.isTrue(e.getMessage().contains(valTransactionErrorMessage), 'The exception message does not contain the expected validation error message.');
+        }
+        
+        policy = [
+            SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c 
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        
+        System.assertEquals(
+            false,
+            policy.CCV_Policy__c,
+            'CCV_Policy__c should be false because billing transaction is present.'
+        );
+        
+        System.assertEquals(
+            'TESTCCV123',
+            policy.VRNA__Policy_Number__c,
+            'Policy number should not have CCV- prefix because update failed by validation.'
+        );
+        
+        // For some policy, billing transaction is absent but payables are present. So we need to handle that as well.
+        delete billing;
+        
+        // Create payable for policy
+        AcctSeed__Account_Payable__c payable = RI_TestUtility.createPayable(
+            account.Id, policy.Id, accountingPeriod.Id, ledger.Id);
+        insert payable;
+        
+        try {
+            policy.CCV_Policy__c = true;
+            update policy;
+            Assert.fail('The policy update did not throw an exception as expected.');
+        } catch (Exception e){
+            Assert.isTrue(e.getMessage().contains(valTransactionErrorMessage), 'The exception message does not contain the expected validation error message.');
+        }
+        
+        policy = [
+            SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c 
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        
+        System.assertEquals(
+            false,
+            policy.CCV_Policy__c,
+            'CCV_Policy__c should be false because payable transaction is present.'
+        );
+        
+        System.assertEquals(
+            'TESTCCV123',
+            policy.VRNA__Policy_Number__c,
+            'Policy number should not have CCV- prefix because update failed by validation.'
         );
     }
 }

@@ -275,6 +275,72 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
+    
+    @TestVisible
+    static AcctSeed__Accounting_Period__c createAccountingPeriod(){
+        AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
+        accountingPeriod.Name = '2024-01';
+        accountingPeriod.AcctSeed__Status__c = 'Open';
+        accountingPeriod.AcctSeed__Start_Date__c = Date.newInstance(2024, 1, 1);
+        accountingPeriod.AcctSeed__End_Date__c = Date.newInstance(2024, 1, 30);
+        return accountingPeriod;
+    }
+    
+    @TestVisible
+    static AcctSeed__Billing_Format__c createBillingFormat(){
+        AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
+        billingFormat.Name = 'Billing Activity Statement';
+        billingFormat.AcctSeed__Default_Email_Template__c = 'Activity_Statement_Email_Template';
+        billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingActivityStatementPDF';
+        return billingFormat;
+    }
+    
+    @TestVisible
+    static AcctSeed__GL_Account__c createBankAccount(){
+        AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
+        bankAccount.Name = 'Test Bank Account1';
+        bankAccount.AcctSeed__Type__c = 'Balance Sheet';
+        bankAccount.AcctSeed__Sub_Type_1__c = 'Assets';
+        bankAccount.AcctSeed__Sub_Type_2__c = 'Cash';
+        bankAccount.AcctSeed__Bank__c = true;
+        return bankAccount;
+    }
+    
+    @TestVisible
+    static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount){
+        AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+        ledger.Name = 'Test';
+        ledger.AcctSeed__Type__c = 'Transactional';
+        ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
+        ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
+        ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
+        ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
+        return ledger;
+    }
+    
+    @TestVisible
+    static AcctSeed__Billing__c createBilling(Id accountId, Id policyId, Id accountingPeriod, Id billingFormat, Id ledger){
+        AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
+        billing.AcctSeed__Customer__c = accountId; 
+        billing.VRAS__Policy__c = policyId;
+        billing.AcctSeed__Accounting_Period__c = accountingPeriod;
+        billing.AcctSeed__Status__c = 'Approved';
+        billing.AcctSeed__Billing_Format__c = billingFormat;
+        billing.AcctSeed__Ledger__c = ledger;
+        return billing;
+    }
+        
+    @TestVisible
+    static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger){
+        AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
+        payable.VRAS__Policy__c = policyId;
+        payable.AcctSeed__Status__c = 'Approved';
+        payable.AcctSeed__Payee_Reference__c = 'Test';
+        payable.AcctSeed__Vendor__c = accountId;
+        payable.AcctSeed__Accounting_Period__c = accountingPeriod;
+        payable.AcctSeed__Ledger__c = ledger;
+        return payable;
+    }
 
 	@TestVisible
 	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
