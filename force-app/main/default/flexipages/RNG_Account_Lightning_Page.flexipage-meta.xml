@@ -87,7 +87,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Other_Specify__c</fieldItem>
                 <identifier>RecordOther_Specify_cField</identifier>
@@ -2968,7 +2968,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Other_Specify__c</fieldItem>
                 <identifier>RecordOther_Specify_cField2</identifier>
