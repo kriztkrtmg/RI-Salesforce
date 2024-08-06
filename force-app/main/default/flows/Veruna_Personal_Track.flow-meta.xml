@@ -1754,7 +1754,7 @@ IF(
             <fieldText>How did you learn about us?</fieldText>
             <fieldType>DropdownBox</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
+            <isRequired>false</isRequired>
             <visibilityRule>
                 <conditionLogic>1</conditionLogic>
                 <conditions>
