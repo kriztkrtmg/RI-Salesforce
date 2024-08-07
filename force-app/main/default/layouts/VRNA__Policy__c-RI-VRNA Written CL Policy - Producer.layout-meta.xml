@@ -190,6 +190,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>AOR_Date__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Billed_Via_Broker__c</field>
             </layoutItems>
             <layoutItems>

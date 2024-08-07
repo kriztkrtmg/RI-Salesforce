@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_IBLF_Source</fullName>
+    <active>false</active>
+    <description>When source is provided as &quot;Website&quot;, prompt to add more details about the type of Website source</description>
+    <errorConditionFormula>LOWER( TRIM(Source__c)) = &apos;website&apos;</errorConditionFormula>
+    <errorDisplayField>Source__c</errorDisplayField>
+    <errorMessage>Please add few more details</errorMessage>
+</ValidationRule>

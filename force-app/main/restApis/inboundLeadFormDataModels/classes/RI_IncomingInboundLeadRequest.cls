@@ -193,6 +193,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 				account.Inbound_Lead_Form__c = inboundLeadForm.Id;
 				if (inboundLeadForm.Is_Marketing__c) {
 					account.VRNA__Referral_Source__c = SOURCE_WEBSITE;
+				} else if(String.isNotBlank(inboundLeadForm.Source__c)) {
+					account.VRNA__Referral_Source__c = inboundLeadForm.Source__c;
 				} else {
 					account.VRNA__Referral_Source__c = SOURCE_INSURED_CAMPAIGN;
 				}

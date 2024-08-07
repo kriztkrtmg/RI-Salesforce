@@ -115,6 +115,10 @@
                 <behavior>Edit</behavior>
                 <field>Agent_of_Record__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>AOR_Date__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

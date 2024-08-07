@@ -1282,6 +1282,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Learn_About_Us_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Mailing_Address_Overnight__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1308,6 +1313,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.NumberOfEmployees</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Other_Specify__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5893,6 +5903,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__PL_Vehicle__c.Unique_Key__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.AOR_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -77,6 +77,33 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
+                <identifier>RecordLearn_About_Us_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Other_Specify__c</fieldItem>
+                <identifier>RecordOther_Specify_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Others</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Partner__c</fieldItem>
@@ -302,6 +329,30 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
                 <identifier>RecordCustomer_Service_Rep_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Branch__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField5</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2783,6 +2834,30 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
                 <identifier>RecordCustomer_Service_Rep_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Branch__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField7</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2877,6 +2952,33 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
+                <identifier>RecordLearn_About_Us_Source_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Other_Specify__c</fieldItem>
+                <identifier>RecordOther_Specify_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Others</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -6918,8 +7020,7 @@
         <name>flexipage:recordHomeSingleColTemplateDesktop</name>
         <properties>
             <name>saveOptions</name>
-            <value>
-                [{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
+            <value>[{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;NONE&quot;}]</value>
         </properties>
     </template>
     <type>RecordPage</type>

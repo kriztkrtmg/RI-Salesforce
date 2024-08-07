@@ -396,6 +396,30 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Representative__c</fieldItem>
                 <identifier>RecordCustomer_Service_Representative_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Branch__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Representative__c</fieldItem>
+                <identifier>RecordCustomer_Service_Representative_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1318,6 +1342,34 @@
                 <fieldItem>Record.Agent_of_Record__c</fieldItem>
                 <identifier>RecordAgent_of_Record_cField</identifier>
                 <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AOR_Date__c</fieldItem>
+                <identifier>RecordAOR_Date__cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>(1 OR 2) AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Agent_of_Record__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Mid-Term AOR</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Agent_of_Record__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Renewal AOR</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2686,6 +2738,30 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Representative__c</fieldItem>
                 <identifier>RecordCustomer_Service_Representative_cField3</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Branch__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Representative__c</fieldItem>
+                <identifier>RecordCustomer_Service_Representative_cField4</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>HIG Insurance</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -3651,6 +3727,34 @@
                 <fieldItem>Record.Agent_of_Record__c</fieldItem>
                 <identifier>RecordAgent_of_Record_cField3</identifier>
                 <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AOR_Date__c</fieldItem>
+                <identifier>RecordAOR_Date_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>(1 OR 2) AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Agent_of_Record__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Mid-Term AOR</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Agent_of_Record__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Renewal AOR</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>

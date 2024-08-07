@@ -861,7 +861,7 @@
     <picklistValues>
         <picklist>VRNA__Referral_Source__c</picklist>
         <values>
-            <fullName>Billboard</fullName>
+            <fullName>Agency Website</fullName>
             <default>false</default>
         </values>
         <values>
@@ -870,6 +870,10 @@
         </values>
         <values>
             <fullName>Events</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Facebook</fullName>
             <default>false</default>
         </values>
         <values>
@@ -885,7 +889,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Organic Search</fullName>
+            <fullName>Instagram</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>LinkedIn</fullName>
             <default>false</default>
         </values>
         <values>
@@ -901,7 +909,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Social Media</fullName>
+            <fullName>Renegade Website</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Nextdoor</fullName>
             <default>false</default>
         </values>
         <values>
@@ -909,7 +921,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Website</fullName>
+            <fullName>Yelp</fullName>
             <default>false</default>
         </values>
     </picklistValues>
