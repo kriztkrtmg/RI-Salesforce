@@ -59,8 +59,32 @@ public class RI_Policy_CCV_TEST {
             'CCV_Policy__c should be false after policy is CCV unmarked'
         );
         
+        //3: Verification of policy to have 'CCV-' if policy number is empty
+        policy.CCV_Policy__c = true;
+        policy.VRNA__Policy_Number__c = null;
+        update policy;
         
-        //3: Verification of policy to block CCV marked if any related tasks are in open state.
+        policy = [
+            SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c 
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(
+            'CCV-',
+        	policy.VRNA__Policy_Number__c,
+            'Empty VRNA_Policy_Number__c should be CCV- after policy is marked CCV'
+        );
+        System.assertEquals(
+            true,
+            policy.CCV_Policy__c,
+            'CCV_Policy__c should be true after policy is CCV marked'
+        );
+
+        policy.CCV_Policy__c = false;
+        policy.VRNA__Policy_Number__c = 'TESTCCV123';
+        update policy;
+        
+        //4: Verification of policy to block CCV marked if any related tasks are in open state.
         // Create related task for policy
         Task task = RI_TestUtility.createTask(policy.Id);
         
@@ -93,7 +117,7 @@ public class RI_Policy_CCV_TEST {
             'Policy number should not have CCV- prefix because update failed by validation.'
         );
         
-        //4: Verification of policy to allow CCV marked if related tasks are complete state.
+        //5: Verification of policy to allow CCV marked if related tasks are complete state.
         
         task.Status = 'Completed';
         update task;
@@ -117,7 +141,7 @@ public class RI_Policy_CCV_TEST {
             'CCV_Policy__c should be true after policy is marked CCV'
         );
         
-        //5: Verification of policy to block CCV if billing transactions are present.
+        //6: Verification of policy to block CCV if billing transactions are present.
         policy.CCV_Policy__c = false;
         update policy;
         
