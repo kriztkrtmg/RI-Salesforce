@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -478,8 +478,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.BillingAddress</fieldItem>
-                <identifier>RecordBillingAddressField4</identifier>
+                <fieldItem>Record.Mailing_Address__c</fieldItem>
+                <identifier>RecordMailing_Address_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Notes__c</fieldItem>
+                <identifier>RecordVRNA_Notes_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c1cd2607-c129-4c8b-bd72-448167c86e42</name>
@@ -492,8 +502,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ShippingAddress</fieldItem>
-                <identifier>RecordShippingAddressField4</identifier>
+                <fieldItem>Record.Mailing_Address_Overnight__c</fieldItem>
+                <identifier>RecordMailing_Address_Overnight_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
