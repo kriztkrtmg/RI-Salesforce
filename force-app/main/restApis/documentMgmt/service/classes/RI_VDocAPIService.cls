@@ -401,7 +401,7 @@ public with sharing class RI_VDocAPIService {
 	@AuraEnabled
 	public static RI_VDocDownloadFileResponse parseGzipEncodeData(String docId){
 		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
-		//tokenResponse.access_token = 'TZkxLLhN5EguAx70lo8KRzu4hP_Hn0DBcaDzBDFryfiCrDwda3AQU4mWpr2MRySFGJi5C3F8RrQvcAvozpdiLLVJP1dQL6xiYuwnR-0fCVcHnicYQjbAq8EglMg5jzupU3bjBB5Ma9L17I1d_QwoUwYyuG7QRDG0pIR4sJZOcZFlONBub4pbMv4GCQHdAFo73PBWorljM_75RXdFcwoG--XbROf69svI-wPxXqLBYD2Yeik7PRdVRV3C19-hBQyCM4GAvPr27zRfvenmkjzdUxsCHSIQX1cnY_UjGgvfkXE13xqV';
+		//tokenResponse.access_token = '8HW_iz5e4xplGRpELVnjTObg0X5F-UsRA6dMtCkJaPIbSHHivq4LbM2Yx-vruc-jp69bW_Cj2R5q6CDvgUBAm_bkbHHXort5aqXcphLRZYsQbITbDeR4n_ibY8trfOu9wj2Rby7D67Lawb2buLd3OXJP1XngtGCCwuLowcSf_wTpwr381uZzf8AG5aoOXZyg-sbrJDCJddk-EORikpgbq-TUJmrcNZJ3S3N_Vn-B6eQRUSQlXE0UfP5znbIxE5ME8mh9i9Tmn1_T3B08BtaSUnTLr60fQTdLzZ-buUs-ubXcoCXD';
 
 		
 		if (tokenResponse.access_token == null) {
