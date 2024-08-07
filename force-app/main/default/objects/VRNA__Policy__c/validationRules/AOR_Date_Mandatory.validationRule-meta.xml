@@ -12,10 +12,7 @@ OR(
 ISPICKVAL(Agent_of_Record__c,&apos;Mid-Term AOR&apos;),
 ISPICKVAL(Agent_of_Record__c,&apos;Renewal AOR&apos;)
 ),
-OR(
-ISNULL( AOR_Date__c),
 ISBLANK( AOR_Date__c)
-)
 )</errorConditionFormula>
     <errorDisplayField>AOR_Date__c</errorDisplayField>
     <errorMessage>Please Enter AOR Date</errorMessage>
