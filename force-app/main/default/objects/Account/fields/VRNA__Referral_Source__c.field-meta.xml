@@ -28,12 +28,7 @@
             <value>
                 <fullName>Others</fullName>
                 <default>false</default>
-                <label>Others</label>
-            </value>
-            <value>
-                <fullName>Website</fullName>
-                <default>false</default>
-                <label>Website</label>
+                <label>Other</label>
             </value>
             <value>
                 <fullName>Purchased List</fullName>
@@ -41,24 +36,9 @@
                 <label>Purchased List</label>
             </value>
             <value>
-                <fullName>Social Media</fullName>
-                <default>false</default>
-                <label>Social Media</label>
-            </value>
-            <value>
-                <fullName>Billboard</fullName>
-                <default>false</default>
-                <label>Billboard</label>
-            </value>
-            <value>
-                <fullName>Organic Search</fullName>
-                <default>false</default>
-                <label>Organic Search</label>
-            </value>
-            <value>
                 <fullName>Walk-in</fullName>
                 <default>false</default>
-                <label>Walk-in</label>
+                <label>Walk-In</label>
             </value>
             <value>
                 <fullName>Events</fullName>
@@ -74,6 +54,41 @@
                 <fullName>Google My Business (GMB)</fullName>
                 <default>false</default>
                 <label>Google My Business (GMB)</label>
+            </value>
+            <value>
+                <fullName>Facebook</fullName>
+                <default>false</default>
+                <label>Facebook</label>
+            </value>
+            <value>
+                <fullName>Instagram</fullName>
+                <default>false</default>
+                <label>Instagram</label>
+            </value>
+            <value>
+                <fullName>LinkedIn</fullName>
+                <default>false</default>
+                <label>LinkedIn</label>
+            </value>
+            <value>
+                <fullName>Yelp</fullName>
+                <default>false</default>
+                <label>Yelp</label>
+            </value>
+            <value>
+                <fullName>Agency Website</fullName>
+                <default>false</default>
+                <label>Agency Website</label>
+            </value>
+            <value>
+                <fullName>Renegade Website</fullName>
+                <default>false</default>
+                <label>Renegade Website</label>
+            </value>
+            <value>
+                <fullName>Nextdoor</fullName>
+                <default>false</default>
+                <label>Nextdoor</label>
             </value>
         </valueSetDefinition>
     </valueSet>

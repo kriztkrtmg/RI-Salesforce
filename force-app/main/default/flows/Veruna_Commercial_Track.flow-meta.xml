@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <actionCalls>
+        <description>Redirect user to the newly created policy.</description>
+        <name>Redirect_user_to_newly_created_policy</name>
+        <label>Redirect user to newly created policy</label>
+        <locationX>1095</locationX>
+        <locationY>3632</locationY>
+        <actionName>c:ri_RedirectToPolicyQuickCreate</actionName>
+        <actionType>component</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>varPolicyID</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>c:ri_RedirectToPolicyQuickCreate</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>58.0</apiVersion>
     <assignments>
         <name>Assign_Selected_Account_Id</name>
@@ -535,7 +554,7 @@
         <locationX>1095</locationX>
         <locationY>3092</locationY>
         <defaultConnector>
-            <targetReference>QF_Final_Screen</targetReference>
+            <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>HouseAccount</defaultConnectorLabel>
         <rules>
@@ -555,6 +574,14 @@
         </rules>
     </decisions>
     <description>Removed the field Expiration date from the Screen flow and Mapping of it on the policy object, Effective date is made optional.</description>
+    <dynamicChoiceSets>
+        <name>QCF_learn_about_us_source</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true"/>
+        <object xsi:nil="true"/>
+        <picklistField>Learn_About_Us_Source__c</picklistField>
+        <picklistObject>Account</picklistObject>
+    </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>QF_Pick_Referral_Source</name>
         <dataType>Picklist</dataType>
@@ -731,9 +758,21 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Learn_About_Us_Source__c</field>
+            <value>
+                <elementReference>QCF_How_did_you_learn_about_us</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Name</field>
             <value>
                 <elementReference>QF_Company_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Other_Specify__c</field>
+            <value>
+                <elementReference>QCF_about_us_source_specify</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1602,7 +1641,7 @@ IF(
         <locationX>831</locationX>
         <locationY>3200</locationY>
         <connector>
-            <targetReference>QF_Final_Screen</targetReference>
+            <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Error</targetReference>
@@ -1754,22 +1793,6 @@ IF(
         <showHeader>true</showHeader>
     </screens>
     <screens>
-        <name>QF_Final_Screen</name>
-        <label>Final Screen</label>
-        <locationX>1095</locationX>
-        <locationY>3632</locationY>
-        <allowBack>true</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>true</allowPause>
-        <fields>
-            <name>Goodbye</name>
-            <fieldText>&lt;p style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: sans-serif; font-size: 12px;&quot;&gt;You have sucessfully created an account for:&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;strong style=&quot;color: rgb(0, 0, 0); font-family: sans-serif; font-size: 16px;&quot;&gt;{!QF_Company_Name}&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varAccountID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;color: rgb(0, 0, 0); font-family: sans-serif; font-size: 14px;&quot;&gt;Go to Account Page&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;/{!varPolicyID}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;color: rgb(0, 0, 0); font-family: sans-serif; font-size: 14px;&quot;&gt;Go to Policy Page&lt;/a&gt;&lt;/p&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-        </fields>
-        <showFooter>true</showFooter>
-        <showHeader>true</showHeader>
-    </screens>
-    <screens>
         <name>QF_Info_Screen</name>
         <label>Info Screen</label>
         <locationX>1095</locationX>
@@ -1838,6 +1861,43 @@ IF(
                     <operator>IsNull</operator>
                     <rightValue>
                         <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>QCF_How_did_you_learn_about_us</name>
+            <choiceReferences>QCF_learn_about_us_source</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>How did you learn about us?</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>QF_Referral_Source</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>QCF_about_us_source_specify</name>
+            <dataType>String</dataType>
+            <fieldText>Other (Specify)</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>QCF_How_did_you_learn_about_us</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Others</stringValue>
                     </rightValue>
                 </conditions>
             </visibilityRule>

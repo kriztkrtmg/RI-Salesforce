@@ -385,10 +385,8 @@ public with sharing class RI_VDocAPIService {
 			null,
 			null
 		);
-		if (httpResponse.getStatusCode() == 200 && httpResponse.getHeader('Content-Encoding') != 'gzip') {
+		if (httpResponse.getStatusCode() == 200) {
 			return new RI_VDocDownloadFileResponse(httpResponse.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
-		}else if (httpResponse.getHeader('Content-Encoding') == 'gzip'){
-			return parseGzipEncodeData(new RI_DecodePayload(url,tokenResponse.access_token));
 		}else {
 			Logger.error(
 				'RI_VDocAPIService: Failed to download file. Status:' +
@@ -399,23 +397,36 @@ public with sharing class RI_VDocAPIService {
 			return new RI_VDocDownloadFileResponse('Failed to download file', httpResponse.getStatusCode());
 		}
 	}
+	
+	@AuraEnabled
+	public static RI_VDocDownloadFileResponse parseGzipEncodeData(String docId){
+		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
+		//tokenResponse.access_token = '8HW_iz5e4xplGRpELVnjTObg0X5F-UsRA6dMtCkJaPIbSHHivq4LbM2Yx-vruc-jp69bW_Cj2R5q6CDvgUBAm_bkbHHXort5aqXcphLRZYsQbITbDeR4n_ibY8trfOu9wj2Rby7D67Lawb2buLd3OXJP1XngtGCCwuLowcSf_wTpwr381uZzf8AG5aoOXZyg-sbrJDCJddk-EORikpgbq-TUJmrcNZJ3S3N_Vn-B6eQRUSQlXE0UfP5znbIxE5ME8mh9i9Tmn1_T3B08BtaSUnTLr60fQTdLzZ-buUs-ubXcoCXD';
 
-	public static RI_VDocDownloadFileResponse parseGzipEncodeData(RI_DecodePayload payload){
+		
+		if (tokenResponse.access_token == null) {
+			return new RI_VDocDownloadFileResponse('Token not available', 500);
+		}
+		String url = FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId;
+
+		RI_DecodePayload payload = new RI_DecodePayload(url,tokenResponse.access_token);
+
 		HttpRequest req = new HttpRequest();
         req.setEndpoint('https://api.renegadeinsurance.com/precis/public/api/v1/decode');
         req.setMethod('POST');
 		req.setHeader('Content-Type', 'application/json');
+		req.setHeader('Content-Encoding', 'gzip');
 		req.setBody(JSON.serialize(payload));
 
         Http http = new Http();
         HttpResponse res = http.send(req);
-
+		
+		System.debug('The encoded data is :'+res.getBody());
 		if (res.getStatusCode() == 200) {
-			System.debug('The encoded data is :'+res.getBody());
 			return new RI_VDocDownloadFileResponse(res.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
 		}else {
 			Logger.error(
-				'RI_VDocAPIService: Failed to download file. /precis/public/api/v1/decode Status:' +
+				'RI_VDocAPIService.parseGzipEncodeData(): Failed to download file. /precis/public/api/v1/decode Status:' +
 					res.getStatusCode() +
 					' ' +
 					res.getBody()
