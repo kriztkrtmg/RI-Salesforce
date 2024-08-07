@@ -139,9 +139,6 @@
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
         <inputAssignments>
-            <field>AOR_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
             <field>Agent_of_Record__c</field>
         </inputAssignments>
         <inputAssignments>
