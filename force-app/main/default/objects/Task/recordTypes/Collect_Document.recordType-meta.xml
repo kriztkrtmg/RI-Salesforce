@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Collect_Document</fullName>
     <active>true</active>
@@ -747,16 +747,12 @@
     <picklistValues>
         <picklist>Signed_Application__c</picklist>
         <values>
-            <fullName>N%2FA</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>No</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
