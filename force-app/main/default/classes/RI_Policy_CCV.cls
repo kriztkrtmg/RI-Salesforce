@@ -75,14 +75,18 @@ public with sharing class RI_Policy_CCV {
                 else {
                     // All tasks are Audited/Completed or no tasks at all.
                     // No any billing or payable transactions.
-                    policy.CCV_Policy__c = true;
-                    if (String.isBlank(policy.VRNA__Policy_Number__c)){
-                        policy.VRNA__Policy_Number__c = 'CCV-';
-                    } else if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')){
-                        policy.VRNA__Policy_Number__c = 'CCV-' + policy.VRNA__Policy_Number__c;
-                    }
+                    processPolicyUpdate(policy);
                 }
             }
+        }
+    }
+    
+    private static void processPolicyUpdate(VRNA__Policy__c policy){
+        policy.CCV_Policy__c = true;
+        if (String.isBlank(policy.VRNA__Policy_Number__c)){
+            policy.VRNA__Policy_Number__c = 'CCV-';
+        } else if (!policy.VRNA__Policy_Number__c.startsWith('CCV-')){
+            policy.VRNA__Policy_Number__c = 'CCV-' + policy.VRNA__Policy_Number__c;
         }
     }
 
