@@ -139,6 +139,9 @@
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
         <inputAssignments>
+            <field>Agent_of_Record__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>Commission_Status__c</field>
             <value>
                 <stringValue>Eligible</stringValue>
