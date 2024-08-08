@@ -747,16 +747,12 @@
     <picklistValues>
         <picklist>Signed_Application__c</picklist>
         <values>
-            <fullName>N%2FA</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>No</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Yes</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
