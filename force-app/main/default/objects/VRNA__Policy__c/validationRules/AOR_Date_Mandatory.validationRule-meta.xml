@@ -4,6 +4,7 @@
     <active>true</active>
     <description>AOR Date should be mandatory when the Agent of Record is available.</description>
     <errorConditionFormula>AND(
+BEGINS(RecordType.DeveloperName,&apos;Written&apos;),
 OR(
 ISPICKVAL(VRNA__Status__c,&apos;New&apos;),
 ISPICKVAL(VRNA__Status__c,&apos;Renewal&apos;)
