@@ -9,7 +9,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 	private static final String INSURANCE_TYPE_TRUCKING = 'TRUCKING';
 	private static final String PRODUCT_TYPE_AUTO = 'AUTO';
 	private static final String PRODUCT_TYPE_HOME = 'HOME';
-	private static final String SOURCE_WEBSITE = 'Website';
+	private static final String SOURCE_WEBSITE = 'Renegade Website';
 	private static final String SOURCE_INSURED_CAMPAIGN = 'Inbound Lead Form';
 	private static final String ACCOUNT_RT_DEVNAME_PERSONAL = 'Individual_Account_Suspect_Prospect';
 	private static final String ACCOUNT_RT_DEVNAME_COMMERCIAL = 'Business_Account_Suspect_Prospect';
@@ -191,9 +191,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			Inbound_Lead_Form__c inboundLeadForm = RI_InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
 			if (inboundLeadForm != null) {
 				account.Inbound_Lead_Form__c = inboundLeadForm.Id;
-				if (inboundLeadForm.Is_Marketing__c) {
-					account.VRNA__Referral_Source__c = SOURCE_WEBSITE;
-				} else if(String.isNotBlank(inboundLeadForm.Source__c)) {
+				if(String.isNotBlank(inboundLeadForm.Source__c)) {
 					account.VRNA__Referral_Source__c = inboundLeadForm.Source__c;
 				} else {
 					account.VRNA__Referral_Source__c = SOURCE_INSURED_CAMPAIGN;
