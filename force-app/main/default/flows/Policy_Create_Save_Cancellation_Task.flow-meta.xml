@@ -255,40 +255,46 @@
         NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;))
     ),
     &quot;CL Platform CSR&quot;,
+    
     IF(
-        AND(
-            NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
-            OR(
-                AND(
-                    ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
-                    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
-                ),
-                AND(
-                    OR(
-                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
-                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;HIG Insurance&apos;),
+        IF(
+            NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)),
+            &quot;Customer Service Representative&quot;,
+            &quot;Account Manager&quot;
+        ),
+        
+        IF(
+            AND(
+                NOT(ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &apos;Renewal&apos;)), 
+                OR(
+                    AND(
+                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;), 
+                        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0
                     ),
-                    AND (
-                        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
-                        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                    AND(
+                        OR(
+                            ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
+                            ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;)
+                        ),
+                        AND (
+                            ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+                            ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;=30
+                        )
                     )
+                ),
+                OR(
+                    CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
+                    CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
                 )
             ),
-            OR(
-                CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Written&apos;),
-                CONTAINS({!$Record.RecordType.DeveloperName}, &apos;Prospective&apos;)
-            )
-        ),
-        IF(
-            ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;HIG Insurance&quot;),
-            &quot;Customer Service Representative&quot;,
             IF(
                 NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})),
                 &quot;Primary Producer&quot;,
                 &quot;Account Manager&quot;
-            )
-        ),
-        &quot;Account Manager&quot;
+            ),
+            &quot;Account Manager&quot;
+        )
     )
 )</expression>
     </formulas>

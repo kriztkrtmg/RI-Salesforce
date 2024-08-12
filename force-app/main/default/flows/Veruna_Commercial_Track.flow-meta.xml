@@ -788,6 +788,12 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>varAcctRecordTypeID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>ShippingCity</field>
             <value>
                 <elementReference>accountRecord.ShippingCity</elementReference>
