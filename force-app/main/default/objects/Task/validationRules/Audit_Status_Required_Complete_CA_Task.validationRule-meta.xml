@@ -4,7 +4,7 @@
     <active>true</active>
     <description>Audit status should be required to complete a compliance audit task.</description>
     <errorConditionFormula>AND(
-        BEGINS( RecordType.DeveloperName, &quot;Compliance Audit&quot;),
+        BEGINS( RecordType.Name, &quot;Compliance Audit&quot;),
         ISPICKVAL(Status, &quot;Completed&quot;),
         NOT(
             OR(
