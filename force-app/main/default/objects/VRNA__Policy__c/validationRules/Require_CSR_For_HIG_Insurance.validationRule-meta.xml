@@ -7,9 +7,9 @@
     ISPICKVAL(VRNA__Branch__c, &apos;HIG Insurance&apos;),
     ISBLANK(Customer_Service_Representative__c),
     OR(
-        RecordType.Name = &apos;Written_Benefits&apos;,
-        RecordType.Name = &apos;Written_PL&apos;,
-        RecordType.Name = &apos;Written_P_and_C&apos;
+        RecordType.DeveloperName= &apos;Written_Benefits&apos;,
+        RecordType.DeveloperName = &apos;Written_PL&apos;,
+        RecordType.DeveloperName = &apos;Written_P_and_C&apos;
     ),
     CreatedBy.Username &lt;&gt; &apos;Veruna Admin&apos;
 )</errorConditionFormula>
