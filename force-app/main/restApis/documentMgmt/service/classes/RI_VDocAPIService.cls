@@ -308,6 +308,7 @@ public with sharing class RI_VDocAPIService {
 					for (RI_VDocFileResponse doc : response) {
 						if (
 							(searchRequest.Data1 !=null && doc.data1 == searchRequest.Data1)
+						||  (searchRequest.AttachClientId !=null && doc.attachClientId == searchRequest.AttachClientId)	
 						||  (searchRequest.Data2 !=null &&  doc.data2 == searchRequest.Data2) 						
 						||  (searchRequest.Data3 !=null &&  doc.data3 == searchRequest.Data3) 
 						||  (searchRequest.Data4 !=null &&  doc.data4 == searchRequest.Data4) 
@@ -506,7 +507,7 @@ public with sharing class RI_VDocAPIService {
 
 		RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
 			DEFAULT_ATTACH_KEY,
-			uploadRequest.userId,
+			uploadRequest.accountId,
 			uploadRequest.fileCode,
 			uploadRequest.fileTypeDesc,
 			uploadRequest.fileDesc,
