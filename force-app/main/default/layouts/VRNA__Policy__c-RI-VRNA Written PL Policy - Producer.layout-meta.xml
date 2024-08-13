@@ -436,6 +436,19 @@
     <quickActionList/>
     <relatedLists>
         <fields>NAME</fields>
+        <fields>Cash_Disbursement_Reference__c</fields>
+        <fields>Cash_Disbursement_Payment_Status__c</fields>
+        <fields>Payable_Line_Department__c</fields>
+        <fields>Payable_Line_Transaction_Code__c</fields>
+        <fields>Billing_Agency_Commission_Percent__c</fields>
+        <fields>Billing_Actual_Agency_Commission__c</fields>
+        <fields>Agent_commission_percent__c</fields>
+        <fields>AP_Disbursement_Net_Amount__c</fields>
+        <fields>Payable_Payee__c</fields>
+        <relatedList>Commission_Statement_Details__c.Policy_Id__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
         <fields>AcctSeed__Proprietary_Billing_Number__c</fields>
         <fields>AcctSeed__Customer__c</fields>
         <fields>AcctSeed__Accounting_Period__c</fields>
