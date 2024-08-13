@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Queue_Email_for_New</name>
         <label>Send Queue Email for New</label>
-        <locationX>314</locationX>
-        <locationY>2129</locationY>
+        <locationX>446</locationX>
+        <locationY>2321</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -49,7 +49,7 @@
         <description>Sets the Employee on the Request record as part of the same update.</description>
         <name>Set_Employee_on_Request_Record</name>
         <label>Set Employee on Request Record</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>1205</locationY>
         <assignmentItems>
             <assignToReference>$Record.Employee_Record__c</assignToReference>
@@ -66,7 +66,7 @@
         <description>This will set initial Request values depending on what we need to add</description>
         <name>Set_Initial_Request_Values</name>
         <label>Set Initial Request Values</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>431</locationY>
         <assignmentItems>
             <assignToReference>$Record.Subject__c</assignToReference>
@@ -97,7 +97,7 @@
         <description>We want to see who we should assign this request to.</description>
         <name>Assignment_Check</name>
         <label>Assignment Check</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>1505</locationY>
         <defaultConnectorLabel>Skip Assignment</defaultConnectorLabel>
         <rules>
@@ -154,7 +154,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Agent_Success_Queue</targetReference>
+                <targetReference>Is_Request_Type_Commissions</targetReference>
             </connector>
             <label>Agent Success Request</label>
         </rules>
@@ -192,8 +192,8 @@
         <description>Check to see if we found any emails with the subflow before we try and send an email.</description>
         <name>Did_We_Find_Queue_Emails</name>
         <label>Did We Find Queue Emails?</label>
-        <locationX>446</locationX>
-        <locationY>2021</locationY>
+        <locationX>578</locationX>
+        <locationY>2213</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -217,7 +217,7 @@
     <decisions>
         <name>Do_we_need_to_Populate_the_Employee_Record</name>
         <label>Do we need to Populate the Employee Record?</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>731</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -263,11 +263,35 @@
         </rules>
     </decisions>
     <decisions>
-        <description
-		>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
+        <name>Is_Request_Type_Commissions</name>
+        <label>Is Request Type Commissions?</label>
+        <locationX>446</locationX>
+        <locationY>1613</locationY>
+        <defaultConnector>
+            <targetReference>Get_Agent_Success_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Commissions Request</defaultConnectorLabel>
+        <rules>
+            <name>Is_Commissions_Request</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commissions</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Commissions_Request_Queue</targetReference>
+            </connector>
+            <label>Is Commissions Request</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>1097</locationY>
         <defaultConnector>
             <targetReference>Update_Related_Request</targetReference>
@@ -293,8 +317,8 @@
         <description>This is used to see if the Request was just closed.</description>
         <name>Request_Closed</name>
         <label>Request Closed?</label>
-        <locationX>446</locationX>
-        <locationY>2321</locationY>
+        <locationX>578</locationX>
+        <locationY>2513</locationY>
         <defaultConnectorLabel>No Action</defaultConnectorLabel>
         <rules>
             <name>Closing_Request</name>
@@ -323,7 +347,7 @@
         <description>Checks to see what type of operation we need to perform</description>
         <name>Type_of_Operation</name>
         <label>Type of Operation</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
@@ -345,14 +369,12 @@
             <label>CREATE</label>
         </rules>
     </decisions>
-    <description
-	>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
+    <description>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
     <environments>Default</environments>
     <formulas>
         <name>detailLink</name>
         <dataType>String</dataType>
-        <expression
-		>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
+        <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
     </formulas>
     <formulas>
         <name>DueDateCalc</name>
@@ -393,7 +415,7 @@
     <recordLookups>
         <name>Get_Account_Manager_Queue</name>
         <label>Get Account Manager Queue</label>
-        <locationX>578</locationX>
+        <locationX>842</locationX>
         <locationY>1613</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -423,8 +445,8 @@
     <recordLookups>
         <name>Get_Agent_Success_Queue</name>
         <label>Get Agent Success Queue</label>
-        <locationX>314</locationX>
-        <locationY>1613</locationY>
+        <locationX>578</locationX>
+        <locationY>1721</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Update_Agent_Success_Assignment</targetReference>
@@ -448,6 +470,34 @@
         <object>Group</object>
         <sortField>Id</sortField>
         <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Commissions_Request_Queue</name>
+        <label>Get Commissions Request Queue</label>
+        <locationX>314</locationX>
+        <locationY>1721</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Update_Commissions_Queue_Assignment</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Commission_Request_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -484,7 +534,7 @@
         <description>We want to see if there is a related employee record so that we can set it.</description>
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>989</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -505,7 +555,7 @@
     <recordUpdates>
         <name>Update_Account_Manager_Assignment</name>
         <label>Update Account Manager Assignment</label>
-        <locationX>578</locationX>
+        <locationX>842</locationX>
         <locationY>1721</locationY>
         <connector>
             <targetReference>Gather_Account_Manager_Emails</targetReference>
@@ -527,8 +577,8 @@
     <recordUpdates>
         <name>Update_Agent_Success_Assignment</name>
         <label>Update Agent Success Assignment</label>
-        <locationX>314</locationX>
-        <locationY>1721</locationY>
+        <locationX>578</locationX>
+        <locationY>1829</locationY>
         <connector>
             <targetReference>Gather_Agent_Success_Queue_Members</targetReference>
         </connector>
@@ -547,11 +597,33 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
+        <name>Update_Commissions_Queue_Assignment</name>
+        <label>Update Commissions Queue Assignment</label>
+        <locationX>314</locationX>
+        <locationY>1829</locationY>
+        <connector>
+            <targetReference>Gather_Commissions_Request_Queue_Members</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Due_Date__c</field>
+            <value>
+                <elementReference>DueDateCalc</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_Commissions_Request_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <description>Updates the Request when we are trying to close it.</description>
         <name>Update_for_Closing_Request</name>
         <label>Update for Closing Request</label>
-        <locationX>314</locationX>
-        <locationY>2429</locationY>
+        <locationX>446</locationX>
+        <locationY>2621</locationY>
         <inputAssignments>
             <field>Date_Time_Closed__c</field>
             <value>
@@ -570,7 +642,7 @@
         <description>This will update the intial details for the request.</description>
         <name>Update_Initial_Request_Details</name>
         <label>Update Initial Request Details</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>539</locationY>
         <connector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
@@ -600,11 +672,10 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description
-		>We will want to make an update to the related Request once we&apos;ve made our assignments.</description>
+        <description>We will want to make an update to the related Request once we&apos;ve made our assignments.</description>
         <name>Update_Related_Request</name>
         <label>Update Related Request</label>
-        <locationX>446</locationX>
+        <locationX>578</locationX>
         <locationY>1397</locationY>
         <connector>
             <targetReference>Assignment_Check</targetReference>
@@ -612,7 +683,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>320</locationX>
+        <locationX>452</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Type_of_Operation</targetReference>
@@ -626,7 +697,7 @@
         <description>Get emails of the Account Manager Queue</description>
         <name>Gather_Account_Manager_Emails</name>
         <label>Gather Account Manager Emails</label>
-        <locationX>578</locationX>
+        <locationX>842</locationX>
         <locationY>1829</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -647,8 +718,8 @@
         <description>Get emails so that we can send a notification</description>
         <name>Gather_Agent_Success_Queue_Members</name>
         <label>Gather Agent Success Queue Members</label>
-        <locationX>314</locationX>
-        <locationY>1829</locationY>
+        <locationX>578</locationX>
+        <locationY>1937</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
         </connector>
@@ -657,6 +728,27 @@
             <name>queueId</name>
             <value>
                 <elementReference>Get_Agent_Success_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>queueMemberEmails</assignToReference>
+            <name>queueMemberEmails</name>
+        </outputAssignments>
+    </subflows>
+    <subflows>
+        <description>Get emails so that we can send a notification</description>
+        <name>Gather_Commissions_Request_Queue_Members</name>
+        <label>Gather Commissions Request Queue Members</label>
+        <locationX>314</locationX>
+        <locationY>1937</locationY>
+        <connector>
+            <targetReference>Did_We_Find_Queue_Emails</targetReference>
+        </connector>
+        <flowName>subflow_Send_Notification_to_Queue</flowName>
+        <inputAssignments>
+            <name>queueId</name>
+            <value>
+                <elementReference>Get_Commissions_Request_Queue.Id</elementReference>
             </value>
         </inputAssignments>
         <outputAssignments>
@@ -687,8 +779,7 @@
     <textTemplates>
         <name>newRequestBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text
-		>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Subtype&lt;/strong&gt;: {!$Record.Request_Subtype__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Requested&lt;/strong&gt;: {!$Record.Carrier_requested__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Type of target client&lt;/strong&gt;: {!$Record.Type_of_target_client__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State applied for&lt;/strong&gt;: {!$Record.State_Applied__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Targeted area in the state&lt;/strong&gt;: {!$Record.Targeting_any_specific_area__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Subtype&lt;/strong&gt;: {!$Record.Request_Subtype__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Requested&lt;/strong&gt;: {!$Record.Carrier_requested__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Type of target client&lt;/strong&gt;: {!$Record.Type_of_target_client__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State applied for&lt;/strong&gt;: {!$Record.State_Applied__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Targeted area in the state&lt;/strong&gt;: {!$Record.Targeting_any_specific_area__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>newRequestSubject</name>
