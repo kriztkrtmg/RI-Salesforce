@@ -1,168 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
-    <assignments>
-        <name>Assign_compliance_task_record_type_Auto</name>
-        <label>Assign compliance task record type Auto</label>
-        <locationX>50</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>Compliance_Task_RT_DeveloperName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Compliance_Audit_Personal_Auto</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Get_Compliance_Audit_Record_Type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_compliance_task_record_type_Commercial</name>
-        <label>Assign compliance task record type Commercial</label>
-        <locationX>842</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>Compliance_Task_RT_DeveloperName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Compliance_Audit_Commercial</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Get_Compliance_Audit_Record_Type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_compliance_task_record_type_Home</name>
-        <label>Assign compliance task record type Home</label>
-        <locationX>578</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>Compliance_Task_RT_DeveloperName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Compliance_Audit_Personal_Homeowners</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Get_Compliance_Audit_Record_Type</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Assign_compliance_task_record_type_Trucking</name>
-        <label>Assign compliance task record type Trucking</label>
-        <locationX>314</locationX>
-        <locationY>458</locationY>
-        <assignmentItems>
-            <assignToReference>Compliance_Task_RT_DeveloperName</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Compliance_Audit_Trucking</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Get_Compliance_Audit_Record_Type</targetReference>
-        </connector>
-    </assignments>
     <decisions>
-        <name>Check_if_Record_Type_is_present</name>
-        <label>Check if Record Type is present</label>
-        <locationX>578</locationX>
-        <locationY>758</locationY>
-        <defaultConnector>
-            <targetReference>Compliance_Audit_Task</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Record Type not found</defaultConnectorLabel>
-        <rules>
-            <name>Record_Type_is_present</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Compliance_Audit_Record_Type</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Compliance_Audit_Task_with_Record_Type</targetReference>
-            </connector>
-            <label>Record Type is present</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Check_Policy_Type</name>
-        <label>Check Policy Type</label>
-        <locationX>578</locationX>
-        <locationY>350</locationY>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
-        <rules>
-            <name>If_Personal_Auto</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>Is_Personal_Auto</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_compliance_task_record_type_Auto</targetReference>
-            </connector>
-            <label>If Personal Auto</label>
-        </rules>
-        <rules>
-            <name>If_Commercial_Auto</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>Is_Commercial_Auto</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_compliance_task_record_type_Trucking</targetReference>
-            </connector>
-            <label>If Commercial Auto</label>
-        </rules>
-        <rules>
-            <name>If_Personal_Homeowner</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>Is_Personal_HomeOwner</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_compliance_task_record_type_Home</targetReference>
-            </connector>
-            <label>If Personal Homeowner</label>
-        </rules>
-        <rules>
-            <name>If_General_Liability</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>Is_General_Liability</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_compliance_task_record_type_Commercial</targetReference>
-            </connector>
-            <label>If General Liability</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description
-		>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
+        <description>This decision node is put in place so that we don&apos;t cause an error if we can&apos;t find the Compliance Team Queue.</description>
         <name>Did_We_Find_Compliance_Team_Queue</name>
         <label>Did We Find Compliance Team Queue?</label>
-        <locationX>974</locationX>
+        <locationX>380</locationX>
         <locationY>242</locationY>
         <defaultConnectorLabel>No Queue found</defaultConnectorLabel>
         <rules>
@@ -176,96 +19,64 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_Policy_Type</targetReference>
+                <targetReference>Is_Parent_Package</targetReference>
             </connector>
             <label>Compliance Team Queue Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Do not create the compliance audit task for parent of package policy.</description>
+        <name>Is_Parent_Package</name>
+        <label>Is Parent Package?</label>
+        <locationX>182</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>Get_Triggering_Policy_Record</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other Policy</defaultConnectorLabel>
+        <rules>
+            <name>Parent_Is_Package_Policy</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Package_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Package Parent</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>PolicyRecord.VRNA__Policy_Type__c</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>Package</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Child_Policy</targetReference>
+            </connector>
+            <label>Parent Is Package Policy</label>
         </rules>
     </decisions>
     <description>Dedicated subflow for creating Compliance Audit Task</description>
     <environments>Default</environments>
     <formulas>
-        <name>Is_Commercial_Auto</name>
-        <dataType>Boolean</dataType>
-        <expression>OR(
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Business Automobile&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Truckers&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Physical Damage&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Motor Truck Cargo&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Non-Trucking Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Garage And Dealers&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Motor Carrier&apos;)
-)</expression>
-    </formulas>
-    <formulas>
-        <name>Is_General_Liability</name>
-        <dataType>Boolean</dataType>
-        <expression>OR(
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;General Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Package&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Errors And Omissions&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Business Owners&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Property&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;BOP Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &quot;Worker&apos;s Compensation&quot;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Owners &amp; Contractors&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Employment Practices Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Liquor Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Cyber And Privacy Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Inland Marine&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Garage Keepers Legal Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Inland Marine&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Umbrella&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &quot;Installation / Builders Risk&quot;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &quot;Contractor&apos;s Equipment Floater&quot;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Commercial Fire&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Surety&apos;)
-  )</expression>
-    </formulas>
-    <formulas>
-        <name>Is_Personal_Auto</name>
-        <dataType>Boolean</dataType>
-        <expression>OR(
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Personal Auto&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Watercraft&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Golf Cart&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Motorcycle&apos;)
-)</expression>
-    </formulas>
-    <formulas>
-        <name>Is_Personal_HomeOwner</name>
-        <dataType>Boolean</dataType>
-        <expression>OR(
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Homeowners&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Renters&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Dwelling Fire&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Condominium&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Condo&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Mobile Homeowners&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Flood&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Personal Umbrella&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Personal Inland Marine&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Scheduled Property&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Personal Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Excess Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Wind Policies&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Recreational Vehicles&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Personal &amp; Premises Liability&apos;),
-    ISPICKVAL({!PolicyRecord.VRNA__Policy_Type__c}, &apos;Earthquake&apos;)
-)</expression>
-    </formulas>
-    <formulas>
         <name>Task_Subject_Default</name>
         <dataType>String</dataType>
-        <expression
-		>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
-    </formulas>
-    <formulas>
-        <name>Today_Plus_15</name>
-        <dataType>Date</dataType>
-        <expression>TODAY()+15</expression>
+        <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
     </formulas>
     <interviewLabel>Create Compliance Audit Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Create Compliance Audit Task</label>
+    <loops>
+        <name>Child_Policy_Loop</name>
+        <label>Child Policy Loop</label>
+        <locationX>50</locationX>
+        <locationY>566</locationY>
+        <collectionReference>Get_Child_Policy</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Create_Compliance_Audit_Task_For_Child_LOBs</targetReference>
+        </nextValueConnector>
+    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -285,144 +96,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordCreates>
-        <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
-        <name>Compliance_Audit_Task</name>
-        <label>Compliance Audit Task</label>
-        <locationX>710</locationX>
-        <locationY>866</locationY>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>Task_Due_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <stringValue>Please review the Policy for anything related to a Compliance Audit. </stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>Find_Compliance_Team_Queue.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Policy__c</field>
-            <value>
-                <elementReference>PolicyRecord.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <elementReference>Task_Priority</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <elementReference>Task_Subject</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>Internal Audit</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
-            <value>
-                <elementReference>PolicyRecord.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
-    <recordCreates>
-        <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
-        <name>Compliance_Audit_Task_with_Record_Type</name>
-        <label>Compliance Audit Task with Record Type</label>
-        <locationX>446</locationX>
-        <locationY>866</locationY>
-        <inputAssignments>
-            <field>ActivityDate</field>
-            <value>
-                <elementReference>Task_Due_Date</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Description</field>
-            <value>
-                <stringValue>Please review the Policy for anything related to a Compliance Audit. </stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>Find_Compliance_Team_Queue.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Policy__c</field>
-            <value>
-                <elementReference>PolicyRecord.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Priority</field>
-            <value>
-                <elementReference>Task_Priority</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RecordTypeId</field>
-            <value>
-                <elementReference>Get_Compliance_Audit_Record_Type.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Status</field>
-            <value>
-                <stringValue>Not Started</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Subject</field>
-            <value>
-                <elementReference>Task_Subject</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Type</field>
-            <value>
-                <stringValue>Internal Audit</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>WhatId</field>
-            <value>
-                <elementReference>PolicyRecord.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordCreates>
     <recordLookups>
-        <description
-		>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
-        <locationX>974</locationX>
+        <locationX>380</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -448,50 +126,104 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Compliance_Audit_Record_Type</name>
-        <label>Get Compliance Audit Record Type</label>
-        <locationX>578</locationX>
-        <locationY>650</locationY>
+        <name>Get_Child_Policy</name>
+        <label>Get Child Policy</label>
+        <locationX>50</locationX>
+        <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Check_if_Record_Type_is_present</targetReference>
+            <targetReference>Child_Policy_Loop</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>DeveloperName</field>
+            <field>VRNA__Package_Type__c</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Compliance_Task_RT_DeveloperName</elementReference>
+                <stringValue>Package LOB</stringValue>
             </value>
         </filters>
         <filters>
-            <field>SobjectType</field>
+            <field>VRNA__LOBs_Parent_Policy__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Task</stringValue>
+                <elementReference>PolicyRecord.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Triggering_Policy_Record</name>
+        <label>Get Triggering Policy Record</label>
+        <locationX>314</locationX>
+        <locationY>458</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Compliance_Audit_Task_In_Monoline_Policies</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>PolicyRecord.Id</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>RecordType</object>
+        <object>VRNA__Policy__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
-        <locationX>848</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Find_Compliance_Team_Queue</targetReference>
         </connector>
     </start>
     <status>Active</status>
-    <variables>
-        <description>Record Type Name of Compliance Audit Task</description>
-        <name>Compliance_Task_RT_DeveloperName</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
+    <subflows>
+        <name>Create_Compliance_Audit_Task_For_Child_LOBs</name>
+        <label>Create Compliance Audit Task For Child LOBs</label>
+        <locationX>138</locationX>
+        <locationY>674</locationY>
+        <connector>
+            <targetReference>Child_Policy_Loop</targetReference>
+        </connector>
+        <flowName>Policy_Create_Compliance_Audit_Task_Subflow</flowName>
+        <inputAssignments>
+            <name>Task_Subject</name>
+            <value>
+                <elementReference>Task_Subject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>TriggeringPolicyRecord</name>
+            <value>
+                <elementReference>Child_Policy_Loop</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
+        <name>Create_Compliance_Audit_Task_In_Monoline_Policies</name>
+        <label>Create Compliance Audit Task In Monoline Policies</label>
+        <locationX>314</locationX>
+        <locationY>566</locationY>
+        <flowName>Policy_Create_Compliance_Audit_Task_Subflow</flowName>
+        <inputAssignments>
+            <name>Task_Subject</name>
+            <value>
+                <elementReference>Task_Subject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>TriggeringPolicyRecord</name>
+            <value>
+                <elementReference>Get_Triggering_Policy_Record</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
     <variables>
         <description>Record of Policy object where the Task is referenced</description>
         <name>PolicyRecord</name>
@@ -500,26 +232,6 @@
         <isInput>true</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
-    </variables>
-    <variables>
-        <name>Task_Due_Date</name>
-        <dataType>Date</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-        <value>
-            <elementReference>Today_Plus_15</elementReference>
-        </value>
-    </variables>
-    <variables>
-        <name>Task_Priority</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-        <value>
-            <stringValue>Normal</stringValue>
-        </value>
     </variables>
     <variables>
         <name>Task_Subject</name>
