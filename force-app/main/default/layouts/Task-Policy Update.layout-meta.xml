@@ -26,11 +26,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>ActivityDate</field>
+                <field>Priority</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>Priority</field>
+                <field>ActivityDate</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -50,11 +50,14 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>WhoId</field>
+                <field>Policy_Number__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
-                <field>Policy_Number__c</field>
+                <emptySpace>true</emptySpace>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>WhoId</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
