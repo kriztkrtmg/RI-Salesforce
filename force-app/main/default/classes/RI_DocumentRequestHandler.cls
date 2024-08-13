@@ -2,7 +2,7 @@ public with sharing class RI_DocumentRequestHandler {
 	// Method to save Document Request record
 	@AuraEnabled
 	public static Document_Request__c saveDocumentRequest(String documentTypes, String otherDocuments, Id recordId) {
-		if (!String.isBlank(recordId) && !String.isBlank(documentTypes)) {
+		if (!String.isBlank(recordId) && (!String.isBlank(documentTypes) || !String.isBlank(otherDocuments))) {
 			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(recordId);
 			if (policies != null) {
 				Document_Request__c docRequest = new Document_Request__c();
