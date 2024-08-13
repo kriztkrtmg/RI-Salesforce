@@ -1,15 +1,16 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_CSR_For_HIG_Insurance</fullName>
     <active>true</active>
-    <description>The CSR is mandatory if the Branch equals to &apos;HIG Insurance&apos; for Written Policies.</description>
+    <description
+	>The CSR is mandatory if the Branch equals to &apos;HIG Insurance&apos; for Written Policies.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(VRNA__Branch__c, &apos;HIG Insurance&apos;),
     ISBLANK(Customer_Service_Representative__c),
     OR(
-        RecordType.Name = &apos;Written_Benefits&apos;,
-        RecordType.Name = &apos;Written_PL&apos;,
-        RecordType.Name = &apos;Written_P_and_C&apos;
+        RecordType.DeveloperName = &apos;Written_Benefits&apos;,
+        RecordType.DeveloperName = &apos;Written_PL&apos;,
+        RecordType.DeveloperName = &apos;Written_P_and_C&apos;
     ),
     CreatedBy.Username &lt;&gt; &apos;Veruna Admin&apos;
 )</errorConditionFormula>

@@ -112,8 +112,7 @@ public with sharing class RI_VDocAPIService {
 	private static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
 		HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
 			'GET',
-			DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT
-			+'?parentId=' + request.cabinetId,
+			DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT + '?parentId=' + request.cabinetId,
 			token,
 			null,
 			null,
@@ -307,17 +306,25 @@ public with sharing class RI_VDocAPIService {
 					List<RI_VDocFileResponse> filteredDocs = new List<RI_VDocFileResponse>();
 					for (RI_VDocFileResponse doc : response) {
 						if (
-							(searchRequest.Data1 !=null && doc.data1 == searchRequest.Data1)
-						||  (searchRequest.Data2 !=null &&  doc.data2 == searchRequest.Data2) 						
-						||  (searchRequest.Data3 !=null &&  doc.data3 == searchRequest.Data3) 
-						||  (searchRequest.Data4 !=null &&  doc.data4 == searchRequest.Data4) 
-						||  (searchRequest.Data5 !=null &&  doc.data5 == searchRequest.Data5)
-						||  (searchRequest.Data11 != null && doc.data11 == searchRequest.Data11)
+							(searchRequest.Data1 != null &&
+							doc.data1 == searchRequest.Data1) ||
+							(searchRequest.AttachClientId != null &&
+							doc.attachClientId == searchRequest.AttachClientId) ||
+							(searchRequest.Data2 != null &&
+							doc.data2 == searchRequest.Data2) ||
+							(searchRequest.Data3 != null &&
+							doc.data3 == searchRequest.Data3) ||
+							(searchRequest.Data4 != null &&
+							doc.data4 == searchRequest.Data4) ||
+							(searchRequest.Data5 != null &&
+							doc.data5 == searchRequest.Data5) ||
+							(searchRequest.Data11 != null &&
+							doc.data11 == searchRequest.Data11)
 						) {
 							filteredDocs.add(doc);
 						}
 					}
-					if(filteredDocs !=null && !filteredDocs.isEmpty()){
+					if (filteredDocs != null && !filteredDocs.isEmpty()) {
 						Logger.info('RI_VDocAPIService: Found linked documents: ' + filteredDocs.size());
 						return new RI_VDocFileSearchResponse(filteredDocs, RI_VDocHTTPUtilService.SUCCESS, 200);
 					}
@@ -387,7 +394,7 @@ public with sharing class RI_VDocAPIService {
 		);
 		if (httpResponse.getStatusCode() == 200) {
 			return new RI_VDocDownloadFileResponse(httpResponse.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
-		}else {
+		} else {
 			Logger.error(
 				'RI_VDocAPIService: Failed to download file. Status:' +
 					httpResponse.getStatusCode() +
@@ -397,34 +404,33 @@ public with sharing class RI_VDocAPIService {
 			return new RI_VDocDownloadFileResponse('Failed to download file', httpResponse.getStatusCode());
 		}
 	}
-	
+
 	@AuraEnabled
-	public static RI_VDocDownloadFileResponse parseGzipEncodeData(String docId){
+	public static RI_VDocDownloadFileResponse parseGzipEncodeData(String docId) {
 		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
 		//tokenResponse.access_token = '8HW_iz5e4xplGRpELVnjTObg0X5F-UsRA6dMtCkJaPIbSHHivq4LbM2Yx-vruc-jp69bW_Cj2R5q6CDvgUBAm_bkbHHXort5aqXcphLRZYsQbITbDeR4n_ibY8trfOu9wj2Rby7D67Lawb2buLd3OXJP1XngtGCCwuLowcSf_wTpwr381uZzf8AG5aoOXZyg-sbrJDCJddk-EORikpgbq-TUJmrcNZJ3S3N_Vn-B6eQRUSQlXE0UfP5znbIxE5ME8mh9i9Tmn1_T3B08BtaSUnTLr60fQTdLzZ-buUs-ubXcoCXD';
 
-		
 		if (tokenResponse.access_token == null) {
 			return new RI_VDocDownloadFileResponse('Token not available', 500);
 		}
 		String url = FILE_ROOT_ENDPOINT + DOWNLOAD_FILE_ENDPOINT + docId;
 
-		RI_DecodePayload payload = new RI_DecodePayload(url,tokenResponse.access_token);
+		RI_DecodePayload payload = new RI_DecodePayload(url, tokenResponse.access_token);
 
 		HttpRequest req = new HttpRequest();
-        req.setEndpoint('https://api.renegadeinsurance.com/precis/public/api/v1/decode');
-        req.setMethod('POST');
+		req.setEndpoint('https://api.renegadeinsurance.com/precis/public/api/v1/decode');
+		req.setMethod('POST');
 		req.setHeader('Content-Type', 'application/json');
 		req.setHeader('Content-Encoding', 'gzip');
 		req.setBody(JSON.serialize(payload));
 
-        Http http = new Http();
-        HttpResponse res = http.send(req);
-		
-		System.debug('The encoded data is :'+res.getBody());
+		Http http = new Http();
+		HttpResponse res = http.send(req);
+
+		System.debug('The encoded data is :' + res.getBody());
 		if (res.getStatusCode() == 200) {
 			return new RI_VDocDownloadFileResponse(res.getBody(), RI_VDocHTTPUtilService.SUCCESS, 200);
-		}else {
+		} else {
 			Logger.error(
 				'RI_VDocAPIService.parseGzipEncodeData(): Failed to download file. /precis/public/api/v1/decode Status:' +
 					res.getStatusCode() +
@@ -506,7 +512,7 @@ public with sharing class RI_VDocAPIService {
 
 		RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
 			DEFAULT_ATTACH_KEY,
-			uploadRequest.userId,
+			uploadRequest.accountId,
 			uploadRequest.fileCode,
 			uploadRequest.fileTypeDesc,
 			uploadRequest.fileDesc,
@@ -526,7 +532,7 @@ public with sharing class RI_VDocAPIService {
 			uploadRequest.fileName,
 			fileRoomResponse.roomId,
 			cabinetResponse.cabinetId,
-			uploadRequest.userId, 
+			uploadRequest.userId,
 			uploadRequest.keywords
 		);
 		RI_VDocFileResponse linkResponse = linkFile(linkRequest, tokenResponse.access_token);
