@@ -2061,6 +2061,30 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <objectFieldReference>varPolicyRecord.VRNA__Policy_Type__c</objectFieldReference>
         </fields>
         <fields>
+            <name>QF_Policy_Type</name>
+            <choiceReferences>PQF_Dwelling_Fire</choiceReferences>
+            <choiceReferences>PQF_Earthquake</choiceReferences>
+            <choiceReferences>PQF_Homeowners</choiceReferences>
+            <choiceReferences>PQF_Mobile_Homeowners</choiceReferences>
+            <choiceReferences>PQF_Motorcycle</choiceReferences>
+            <choiceReferences>PQF_Personal_Auto</choiceReferences>
+            <choiceReferences>PQF_Personal_Inland_Marine</choiceReferences>
+            <choiceReferences>PQF_Personal_Liability</choiceReferences>
+            <choiceReferences>PQF_Personal_Package</choiceReferences>
+            <choiceReferences>PQF_Personal_Umbrella</choiceReferences>
+            <choiceReferences>PQF_Recreational_Vehicles</choiceReferences>
+            <choiceReferences>PQF_Small_Farm_Ranch</choiceReferences>
+            <choiceReferences>PQF_Watercraft</choiceReferences>
+            <choiceReferences>PQF_Flood</choiceReferences>
+            <choiceReferences>PQF_Condo</choiceReferences>
+            <choiceReferences>QF_Renters</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Policy Type</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
             <name>QF_Effective_Date</name>
             <dataType>Date</dataType>
             <fieldText>Effective Date</fieldText>

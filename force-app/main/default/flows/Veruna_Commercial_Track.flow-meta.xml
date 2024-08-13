@@ -2221,6 +2221,44 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <objectFieldReference>varPolicyRecord.VRNA__Policy_Type__c</objectFieldReference>
         </fields>
         <fields>
+            <name>QF_Policy_Type</name>
+            <choiceReferences>QF_Agriculture_Liability</choiceReferences>
+            <choiceReferences>QF_Accident</choiceReferences>
+            <choiceReferences>QF_Agriculture_Package</choiceReferences>
+            <choiceReferences>QF_Agriculture_Property</choiceReferences>
+            <choiceReferences>QF_Business_Automobile</choiceReferences>
+            <choiceReferences>QF_Business_Owners</choiceReferences>
+            <choiceReferences>QF_Commercial_Articles</choiceReferences>
+            <choiceReferences>QF_Commercial_Cyber_and_Privacy_Liability</choiceReferences>
+            <choiceReferences>QF_Commercial_Fire</choiceReferences>
+            <choiceReferences>QF_Commercial_Inland_Marine</choiceReferences>
+            <choiceReferences>QF_Commercial_Package</choiceReferences>
+            <choiceReferences>QF_Commercial_Property</choiceReferences>
+            <choiceReferences>QF_Commercial_Umbrella</choiceReferences>
+            <choiceReferences>QF_Contractor_s_Equipment_Floater</choiceReferences>
+            <choiceReferences>QF_Crime</choiceReferences>
+            <choiceReferences>QF_Directors_And_Officers</choiceReferences>
+            <choiceReferences>QF_Earthquake</choiceReferences>
+            <choiceReferences>QF_Employment_Practices_Liability</choiceReferences>
+            <choiceReferences>QF_Errors_And_Omissions</choiceReferences>
+            <choiceReferences>QF_Excess_Liability</choiceReferences>
+            <choiceReferences>QF_Fiduciary</choiceReferences>
+            <choiceReferences>QF_Flood</choiceReferences>
+            <choiceReferences>QF_Garage_And_Dealers</choiceReferences>
+            <choiceReferences>QF_General_Liability</choiceReferences>
+            <choiceReferences>QF_Installation_Builders_Risk</choiceReferences>
+            <choiceReferences>QF_Liquor_Liability</choiceReferences>
+            <choiceReferences>QF_Motor_Truck_Cargo</choiceReferences>
+            <choiceReferences>QF_Special_Event</choiceReferences>
+            <choiceReferences>QF_Surety</choiceReferences>
+            <choiceReferences>QF_Worker_s_Compensation</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Policy Type</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
             <name>QF_Effective_Date</name>
             <dataType>Date</dataType>
             <fieldText>Effective Date</fieldText>
