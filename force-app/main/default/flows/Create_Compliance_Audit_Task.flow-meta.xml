@@ -62,7 +62,7 @@
     <formulas>
         <name>Task_Subject_Default</name>
         <dataType>String</dataType>
-        <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c} &amp; &apos; - &apos; &amp; TEXT({!PolicyRecord.VRNA__Policy_Type__c})</expression>
+        <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c}</expression>
     </formulas>
     <interviewLabel>Create Compliance Audit Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Create Compliance Audit Task</label>
