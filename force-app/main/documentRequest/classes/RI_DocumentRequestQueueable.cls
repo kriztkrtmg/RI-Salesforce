@@ -14,8 +14,8 @@ public with sharing class RI_DocumentRequestQueueable implements Queueable, Data
 
 		for (RI_DocumentRequestPayload request : this.formRequests.values()) {
 			if (Limits.getLimitCallouts() > 0) {
+				Document_Request__c docRequest = documentRequestsByIds.get(request.documentRequestId);
 				try {
-					Document_Request__c docRequest = documentRequestsByIds.get(request.documentRequestId);
 					RI_DocumentRequestService.ResponseWrapper response = RI_DocumentRequestService.makeDocumentRequestCallout(
 						request
 					);
@@ -29,6 +29,9 @@ public with sharing class RI_DocumentRequestQueueable implements Queueable, Data
 					this.formRequests.remove(request.documentRequestId);
 					docRequestsToUpdate.add(docRequest);
 				} catch (Exception ex) {
+					this.formRequests.remove(request.documentRequestId);
+					docRequest.Status__c = 'Error';
+					docRequestsToUpdate.add(docRequest);
 					Logger.error(ex.getMessage(), ex);
 					Logger.saveLog();
 				}

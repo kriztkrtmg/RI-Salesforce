@@ -516,16 +516,6 @@
                 <identifier>RecordMailing_County_cField4</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Property_Lookup__c</fieldItem>
-                <identifier>RecordProperty_Lookup_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-1f639665-533f-453c-94ff-61fc65e2e34a</name>
         <type>Facet</type>
     </flexiPageRegions>
