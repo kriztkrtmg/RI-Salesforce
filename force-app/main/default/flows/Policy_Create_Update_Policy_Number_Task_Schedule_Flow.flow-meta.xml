@@ -330,7 +330,7 @@
         <connector>
             <targetReference>Is_Policy_Written_and_Effective_Date_is_15_Days_Earlier</targetReference>
         </connector>
-        <filterLogic>(1 OR 2) AND 3 AND (4 OR 5)</filterLogic>
+        <filterLogic>(1 OR 2) AND 3 AND (4 OR 5) AND 6</filterLogic>
         <filters>
             <field>VRNA__Policy_Number__c</field>
             <operator>EqualTo</operator>
@@ -366,6 +366,13 @@
                 <stringValue>Renewal</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>CCV_Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <schedule>
             <frequency>Daily</frequency>
@@ -374,5 +381,5 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
 </Flow>
