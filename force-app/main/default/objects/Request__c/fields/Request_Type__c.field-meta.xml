@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Request_Type__c</fullName>
-    <description>The type of Request for this Service Provider. This will control visibility for other fields.</description>
+    <description
+	>The type of Request for this Service Provider. This will control visibility for other fields.</description>
     <externalId>false</externalId>
     <inlineHelpText>The type of Request that this record is for.</inlineHelpText>
     <label>Request Type</label>
@@ -24,14 +25,39 @@
                 <label>New User</label>
             </value>
             <value>
+                <fullName>Commissions</fullName>
+                <default>false</default>
+                <label>Commissions</label>
+            </value>
+            <value>
+                <fullName>Compliance &amp; Audit</fullName>
+                <default>false</default>
+                <label>Compliance &amp; Audit</label>
+            </value>
+            <value>
                 <fullName>Deactivate User</fullName>
                 <default>false</default>
                 <label>Deactivate User</label>
             </value>
             <value>
+                <fullName>General Issue/Request</fullName>
+                <default>false</default>
+                <label>General Issue/Request</label>
+            </value>
+            <value>
                 <fullName>General Application Change</fullName>
                 <default>false</default>
                 <label>General Application Change</label>
+            </value>
+            <value>
+                <fullName>Salesforce</fullName>
+                <default>false</default>
+                <label>Salesforce</label>
+            </value>
+            <value>
+                <fullName>Service</fullName>
+                <default>false</default>
+                <label>Service</label>
             </value>
         </valueSetDefinition>
     </valueSet>

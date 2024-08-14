@@ -1988,11 +1988,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Date_Bound__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Description</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3779,6 +3774,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Rejected_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Risk_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

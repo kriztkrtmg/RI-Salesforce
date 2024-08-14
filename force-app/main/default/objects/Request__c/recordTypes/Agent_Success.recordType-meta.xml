@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Agent_Success</fullName>
     <active>true</active>
@@ -56,6 +56,33 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Areas__c</picklist>
+        <values>
+            <fullName>Bank account update</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commission not received</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commission rate incorrect</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium incorrect</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Referral commission not received</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Priority__c</picklist>
         <values>
             <fullName>High</fullName>
@@ -85,6 +112,26 @@
         <picklist>Request_Type__c</picklist>
         <values>
             <fullName>Carrier Appointment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Commissions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Compliance %26 Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>General Issue%2FRequest</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Salesforce</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Service</fullName>
             <default>false</default>
         </values>
     </picklistValues>
