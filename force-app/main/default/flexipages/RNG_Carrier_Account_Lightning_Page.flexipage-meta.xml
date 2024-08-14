@@ -506,16 +506,6 @@
                 <identifier>RecordMailing_Address_Overnight_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Mailing_County__c</fieldItem>
-                <identifier>RecordMailing_County_cField4</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-1f639665-533f-453c-94ff-61fc65e2e34a</name>
         <type>Facet</type>
     </flexiPageRegions>
