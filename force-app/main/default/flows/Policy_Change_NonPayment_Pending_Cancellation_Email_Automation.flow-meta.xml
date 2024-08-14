@@ -44,7 +44,7 @@
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
             <name>Reinstated_or_Direct</name>
-            <conditionLogic>(1 AND 2) OR 3</conditionLogic>
+            <conditionLogic>(1 AND 2 AND 4) OR 3</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Policy__r.VRNA__Billing_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -64,6 +64,13 @@
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Reinstatement</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>Today</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -110,13 +117,26 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>NumberOfCancellationDays</name>
+        <dataType>Number</dataType>
+        <expression>{!$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c} - TODAY()</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
         <name>TemplateUniqueName</name>
         <dataType>String</dataType>
-        <expression>IF(
-ISPICKVAL($Record.VRNA__Type__c, &quot;Reinstatement&quot;), 
-&quot;Payment_Received_and_Policy_Reinstated_A&quot;,
- &quot;Non_pay_Pending_Cancellation_A&quot;
+        <expression>IF(ISPICKVAL($Record.VRNA__Type__c, &quot;Reinstatement&quot;), &quot;Payment_Received_and_Policy_Reinstated_A&quot;,
+    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
+          IF( {!NumberOfCancellationDays} = 3 ||  {!NumberOfCancellationDays} = 1, &quot;Non_pay_Pending_Cancellation_Followup_A&quot;,
+              &quot;&quot;
+             )
+       )
 )</expression>
+    </formulas>
+    <formulas>
+        <name>Today</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()</expression>
     </formulas>
     <interviewLabel>Policy Change - NonPayment Pending Cancellation Email Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - NonPayment Pending Cancellation Email Automation</label>
