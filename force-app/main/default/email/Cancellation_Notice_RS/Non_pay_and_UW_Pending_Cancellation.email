@@ -5,7 +5,7 @@
   <title>
   {!IF(relatedTo.VRNA__Cancellation_Reason__c == 'Underwriting Reasons', 
     'UW Pending Cancellation', 
-    IF(relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c == 'Non-Payment',
+    IF(relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment',
         'Non-Pay Pending Cancellation', 
                 relatedTo.VRNA__Cancellation_Reason__c
             )
@@ -214,7 +214,7 @@
                                 {!relatedTo.VRNA__Description__c}.
                               </apex:outputPanel>
                               <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment'}">
-                                an outstanding payment of ${!relatedTo.VRNA__Policy__r.VRNA__Initial_Premium_Amount__c}.
+                                an outstanding payment.
                               </apex:outputPanel>
                               <br/>
                               </div>
@@ -229,7 +229,7 @@
                                   Please contact us to reinstate your policy to ensure continuous coverage and protection.
                                 </apex:outputPanel>
                                 <apex:outputPanel rendered="{!relatedTo.VRNA__Cancellation_Reason__c == 'Non-Payment'}">
-                                  Please complete the payment to prevent any interruption to your coverage.
+                                  Please complete the payment <a href="{!relatedTo.VRNA__Policy__r.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank">here</a> by&nbsp;<apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c}"/></apex:outputText> to prevent any interruption to your coverage.
                                 </apex:outputPanel>
                                 <br/>
                               </div>
@@ -266,19 +266,7 @@
                                     </li>
                                     <li>
                                         <strong>Email:</strong> 
-                                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Benefits')}">
-                                                                  <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>
-                                        </apex:outputPanel> 
-                            
-                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Commercial'}">
-                                                                <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com</a>
-                                        </apex:outputPanel>
-                            
-                                        <apex:outputPanel rendered="{!relatedTo.VRNA__Policy__r.VRNA__Department__c == 'Trucking'}">
-                                                                <a href="mailto:truckingchanges@renegadeinsurance.com">truckingchanges@renegadeinsurance.com</a>
-                                        </apex:outputPanel> 
-                                        
-                                        
+                                        <a href="mailto:{!relatedTo.VRNA__Policy__r.VRNA__Account_Manager__r.Email}">{!relatedTo.VRNA__Policy__r.VRNA__Account_Manager__r.Email}</a>
                                     </li>
                                 </ul>
                               </div>
