@@ -48,6 +48,10 @@
                 <behavior>Readonly</behavior>
                 <field>Owner_Primary_Producer_Same__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Risk_Reason__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
