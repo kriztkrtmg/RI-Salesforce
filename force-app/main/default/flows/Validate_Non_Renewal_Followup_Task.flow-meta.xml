@@ -49,6 +49,13 @@
                     <stringValue>Not Written (Not Sold)</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
             <label>Valid</label>
         </rules>
     </decisions>
