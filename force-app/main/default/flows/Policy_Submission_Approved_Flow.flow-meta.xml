@@ -266,7 +266,7 @@ This is later added to the Task description</description>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <variables>
         <description>Contains the Approval comment form the Task</description>
         <name>ApprovalComment</name>

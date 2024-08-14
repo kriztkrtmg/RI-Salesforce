@@ -182,6 +182,10 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Package_Type__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Old_Producer__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
