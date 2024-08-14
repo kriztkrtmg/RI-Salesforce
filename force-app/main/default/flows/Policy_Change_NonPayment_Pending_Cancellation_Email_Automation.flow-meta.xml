@@ -35,7 +35,7 @@
         <nameSegment>emailSimple</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
-    <apiVersion>61.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Either_Reinstated_or_Direct_Billing_Type</name>
         <label>Either Reinstated or Direct Billing Type?</label>
