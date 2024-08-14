@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Areas__c</fullName>
+    <externalId>false</externalId>
+    <label>Areas</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Commission not received</fullName>
+                <default>false</default>
+                <label>Commission not received</label>
+            </value>
+            <value>
+                <fullName>Commission rate incorrect</fullName>
+                <default>false</default>
+                <label>Commission rate incorrect</label>
+            </value>
+            <value>
+                <fullName>Premium incorrect</fullName>
+                <default>false</default>
+                <label>Premium incorrect</label>
+            </value>
+            <value>
+                <fullName>Bank account update</fullName>
+                <default>false</default>
+                <label>Bank account update</label>
+            </value>
+            <value>
+                <fullName>Referral commission not received</fullName>
+                <default>false</default>
+                <label>Referral commission not received</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
