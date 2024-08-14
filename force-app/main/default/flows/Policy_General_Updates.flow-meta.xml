@@ -4,7 +4,7 @@
         <name>Send_Exempt_due_to_Late_Submission_Mail</name>
         <label>Send Exempt due to Late Submission Mail</label>
         <locationX>50</locationX>
-        <locationY>1955</locationY>
+        <locationY>1871</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -67,7 +67,7 @@
         <description>Set the Agency and Branch on the Policy if it wasn&apos;t already set.</description>
         <name>Set_Agency_and_Branch_on_Policy</name>
         <label>Set Agency and Branch on Policy</label>
-        <locationX>94</locationX>
+        <locationX>325</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Agency__c</assignToReference>
@@ -98,7 +98,7 @@
         <description>Set the expiration date based on the updated Policy Term</description>
         <name>Set_Expiration_Date_from_Policy_Term</name>
         <label>Set Expiration Date from Policy Term</label>
-        <locationX>116</locationX>
+        <locationX>347</locationX>
         <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
@@ -121,7 +121,7 @@
     <assignments>
         <name>Update_Policy_Exemption</name>
         <label>Update Policy Exemption</label>
-        <locationX>248</locationX>
+        <locationX>380</locationX>
         <locationY>1223</locationY>
         <assignmentItems>
             <assignToReference>$Record.Commission_Status__c</assignToReference>
@@ -145,7 +145,7 @@
         <description>This will update Policy Term whenever the expiration date is changed.</description>
         <name>Update_Policy_Term_on_Expiring_Change</name>
         <label>Update Policy Term on Expiring Change</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>923</locationY>
         <assignmentItems>
             <assignToReference>$Record.Policy_Term__c</assignToReference>
@@ -178,7 +178,7 @@
 		>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
         <label>Agency and Branch Populated?</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Was_Policy_Term_Changed</targetReference>
@@ -218,7 +218,7 @@
         <description>Want to make sure we&apos;re not setting a NULL value.</description>
         <name>Does_Account_have_A_B_Populated</name>
         <label>Does Account have A/B Populated?</label>
-        <locationX>226</locationX>
+        <locationX>457</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Was_Policy_Term_Changed</targetReference>
@@ -252,15 +252,12 @@
 		>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
         <name>Submission_Past_Due</name>
         <label>Submission Past Due?</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>1115</locationY>
-        <defaultConnector>
-            <targetReference>Update_Policy_Record</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Past_Due</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>NOT(2 OR 3) AND 1</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Days_Between_Bind_Submit__c</leftValueReference>
                 <operator>GreaterThan</operator>
@@ -270,14 +267,14 @@
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Agent_of_Record__c</leftValueReference>
-                <operator>NotEqualTo</operator>
+                <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Mid-Term AOR</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Agent_of_Record__c</leftValueReference>
-                <operator>NotEqualTo</operator>
+                <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Renewal AOR</stringValue>
                 </rightValue>
@@ -292,7 +289,7 @@
         <name>Trigger_Late_Submission_Email</name>
         <label>Trigger Late Submission Email?</label>
         <locationX>182</locationX>
-        <locationY>1847</locationY>
+        <locationY>1763</locationY>
         <defaultConnectorLabel>skip</defaultConnectorLabel>
         <rules>
             <name>trigger</name>
@@ -371,7 +368,7 @@
         <name>Update_Policy_Record</name>
         <label>Update Policy Record?</label>
         <locationX>380</locationX>
-        <locationY>1415</locationY>
+        <locationY>1331</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Update_Policy</name>
@@ -393,7 +390,7 @@
         <description>Check to see if we need to make any updates due to a change in Policy Term.</description>
         <name>Was_Policy_Term_Changed</name>
         <label>Was Policy Term Changed?</label>
-        <locationX>380</locationX>
+        <locationX>611</locationX>
         <locationY>815</locationY>
         <defaultConnector>
             <targetReference>Submission_Past_Due</targetReference>
@@ -512,7 +509,7 @@
         <name>Add_Late_Submission_Exempt_Note</name>
         <label>Add Late Submission Exempt Note</label>
         <locationX>50</locationX>
-        <locationY>2063</locationY>
+        <locationY>1979</locationY>
         <connector>
             <targetReference>Link_Note_to_the_Policy</targetReference>
         </connector>
@@ -541,7 +538,7 @@
         <name>Link_Note_to_the_Policy</name>
         <label>Link Note to the Policy</label>
         <locationX>50</locationX>
-        <locationY>2171</locationY>
+        <locationY>2087</locationY>
         <inputAssignments>
             <field>ContentDocumentId</field>
             <value>
@@ -561,7 +558,7 @@
         <name>Get_Email_Message_Record</name>
         <label>Get Email Message Record</label>
         <locationX>182</locationX>
-        <locationY>1739</locationY>
+        <locationY>1655</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Trigger_Late_Submission_Email</targetReference>
@@ -603,7 +600,7 @@
         <name>Get_No_Reply_Org_wide_Email_Address</name>
         <label>Get No Reply Org wide Email Address</label>
         <locationX>182</locationX>
-        <locationY>1631</locationY>
+        <locationY>1547</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Message_Record</targetReference>
@@ -625,14 +622,14 @@
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
         <locationX>182</locationX>
-        <locationY>1523</locationY>
+        <locationY>1439</locationY>
         <connector>
             <targetReference>Get_No_Reply_Org_wide_Email_Address</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>254</locationX>
+        <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Agency_and_Branch_Populated</targetReference>
