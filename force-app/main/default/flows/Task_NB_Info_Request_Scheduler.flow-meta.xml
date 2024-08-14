@@ -332,7 +332,7 @@ if not closed, then update Commission_Status__c to Exempt and Reassign the task 
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <variables>
         <description>Holds the AccountManager Id</description>
         <name>AccountManager</name>

@@ -11,7 +11,7 @@
     <decisions>
         <name>Decide_the_Criteria_for_Updating_At_Risk_Flag</name>
         <label>Decide the Criteria for Updating At Risk Flag</label>
-        <locationX>314</locationX>
+        <locationX>710</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>No Criteria Met</defaultConnectorLabel>
         <rules>
@@ -25,7 +25,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_the_At_Risk_Flag_to_True</targetReference>
+                <targetReference>Update_the_At_Risk_Flag_and_Risk_Reason</targetReference>
             </connector>
             <label>Policy With Status Non Renewed</label>
         </rules>
@@ -105,7 +105,7 @@
     <decisions>
         <name>Does_Cancellation_PCH_Exist</name>
         <label>Does Cancellation PCH Exist?</label>
-        <locationX>50</locationX>
+        <locationX>446</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -119,7 +119,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_the_At_Risk_Flag_to_True</targetReference>
+                <targetReference>Update_the_At_Risk_Flag_and_Risk_Reason_2</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -127,7 +127,7 @@
     <decisions>
         <name>Is_Premium_Change_Significant</name>
         <label>Is Premium Change Significant?</label>
-        <locationX>490</locationX>
+        <locationX>974</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>Less Than 14 %</defaultConnectorLabel>
         <rules>
@@ -141,7 +141,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_the_At_Risk_Flag_to_True</targetReference>
+                <targetReference>Update_the_At_Risk_Flag_and_Risk_Reason_3</targetReference>
             </connector>
             <label>Greater Than 14 %</label>
         </rules>
@@ -179,7 +179,7 @@
     <recordLookups>
         <name>Get_Cancellation_PCH_With_Underwriting_Reasons</name>
         <label>Get Cancellation PCH With Underwriting Reasons</label>
-        <locationX>50</locationX>
+        <locationX>446</locationX>
         <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -214,21 +214,67 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <description>Update the At Risk Flag to True</description>
-        <name>Update_the_At_Risk_Flag_to_True</name>
-        <label>Update the At Risk Flag to True</label>
-        <locationX>314</locationX>
-        <locationY>852</locationY>
+        <description>Update the At Risk Flag to True and Risk Reason to Carrier Non-Renewal.</description>
+        <name>Update_the_At_Risk_Flag_and_Risk_Reason</name>
+        <label>Update the At Risk Flag and Risk Reason</label>
+        <locationX>50</locationX>
+        <locationY>360</locationY>
         <inputAssignments>
             <field>At_Risk__c</field>
             <value>
                 <booleanValue>true</booleanValue>
             </value>
         </inputAssignments>
+        <inputAssignments>
+            <field>Risk_Reason__c</field>
+            <value>
+                <stringValue>Carrier Non-Renewal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update the At Risk Flag to True and Risk Reason to Underwriting Cancellation.</description>
+        <name>Update_the_At_Risk_Flag_and_Risk_Reason_2</name>
+        <label>Update the At Risk Flag and Risk Reason</label>
+        <locationX>314</locationX>
+        <locationY>576</locationY>
+        <inputAssignments>
+            <field>At_Risk__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Risk_Reason__c</field>
+            <value>
+                <stringValue>Underwriting Cancellation</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update the At Risk Flag to True and Risk Reason to Premium Increase &gt; 15%.</description>
+        <name>Update_the_At_Risk_Flag_and_Risk_Reason_3</name>
+        <label>Update the At Risk Flag and Risk Reason</label>
+        <locationX>842</locationX>
+        <locationY>468</locationY>
+        <inputAssignments>
+            <field>At_Risk__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Risk_Reason__c</field>
+            <value>
+                <stringValue>Premium Increase &gt; 15%</stringValue>
+            </value>
+        </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>188</locationX>
+        <locationX>584</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Decide_the_Criteria_for_Updating_At_Risk_Flag</targetReference>
