@@ -3342,6 +3342,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Policy_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Prior_Carrier_Coverage_Lapse_Accidents__c</field>
         <readable>true</readable>
     </fieldPermissions>
