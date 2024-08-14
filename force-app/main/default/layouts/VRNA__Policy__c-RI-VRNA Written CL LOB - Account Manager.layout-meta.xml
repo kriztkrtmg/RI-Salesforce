@@ -107,6 +107,10 @@
                 <behavior>Edit</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Risk_Reason__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
