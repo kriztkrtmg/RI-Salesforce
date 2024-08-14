@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Send_Non_Payment_Pending_Cancellation_Email</name>
-        <label>Send Non Payment Pending Cancellation Email</label>
+        <name>Send_Either_Cancellation_or_Reinstated_Email</name>
+        <label>Send Either Cancellation or Reinstated Email</label>
         <locationX>50</locationX>
         <locationY>863</locationY>
         <actionName>emailSimple</actionName>
@@ -29,7 +29,7 @@
         <inputParameters>
             <name>emailTemplateId</name>
             <value>
-                <elementReference>Get_Non_Pay_Pending_Cancellation_Template.Id</elementReference>
+                <elementReference>Get_Email_Template.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
@@ -37,14 +37,14 @@
     </actionCalls>
     <apiVersion>61.0</apiVersion>
     <decisions>
-        <name>Policy_Billing_Type_is_Direct</name>
-        <label>Policy Billing Type is Direct</label>
+        <name>Either_Reinstated_or_Direct_Billing_Type</name>
+        <label>Either Reinstated or Direct Billing Type?</label>
         <locationX>380</locationX>
         <locationY>323</locationY>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
-            <name>Direct</name>
-            <conditionLogic>and</conditionLogic>
+            <name>Reinstated_or_Direct</name>
+            <conditionLogic>(1 AND 2) OR 3</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Policy__r.VRNA__Billing_Type__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -52,10 +52,24 @@
                     <stringValue>Direct</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cancellation</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Reinstatement</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Any_Contact</targetReference>
             </connector>
-            <label>Direct</label>
+            <label>Reinstated or Direct</label>
         </rules>
     </decisions>
     <decisions>
@@ -63,7 +77,7 @@
         <label>Send Email?</label>
         <locationX>182</locationX>
         <locationY>755</locationY>
-        <defaultConnectorLabel>End</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Send</name>
             <conditionLogic>and</conditionLogic>
@@ -74,13 +88,36 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Any_Contact</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Email_Template</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
-                <targetReference>Send_Non_Payment_Pending_Cancellation_Email</targetReference>
+                <targetReference>Send_Either_Cancellation_or_Reinstated_Email</targetReference>
             </connector>
             <label>Send</label>
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>TemplateUniqueName</name>
+        <dataType>String</dataType>
+        <expression>IF(
+ISPICKVAL($Record.VRNA__Type__c, &quot;Reinstatement&quot;), 
+&quot;Payment_Received_and_Policy_Reinstated_A&quot;,
+ &quot;Non_pay_Pending_Cancellation_A&quot;
+)</expression>
+    </formulas>
     <interviewLabel>Policy Change - NonPayment Pending Cancellation Email Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - NonPayment Pending Cancellation Email Automation</label>
     <processMetadataValues>
@@ -109,7 +146,7 @@
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Non_Pay_Pending_Cancellation_Template</targetReference>
+            <targetReference>Get_Email_Template</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -144,7 +181,7 @@
             <field>EmailTemplateId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Non_Pay_Pending_Cancellation_Template.Id</elementReference>
+                <elementReference>Get_Email_Template.Id</elementReference>
             </value>
         </filters>
         <filters>
@@ -166,8 +203,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Non_Pay_Pending_Cancellation_Template</name>
-        <label>Get Non Pay Pending Cancellation Template</label>
+        <name>Get_Email_Template</name>
+        <label>Get Email Template</label>
         <locationX>182</locationX>
         <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
@@ -186,7 +223,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Non_pay_Pending_Cancellation_A</stringValue>
+                <elementReference>TemplateUniqueName</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -197,9 +234,9 @@
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Policy_Billing_Type_is_Direct</targetReference>
+            <targetReference>Either_Reinstated_or_Direct_Billing_Type</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>((1 AND 5) OR 2) AND (3 OR 4)</filterLogic>
         <filters>
             <field>VRNA__Cancellation_Reason__c</field>
             <operator>EqualTo</operator>
@@ -207,8 +244,36 @@
                 <stringValue>Non-Payment</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Reinstatement</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Completed by System</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Finished</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
+            </value>
+        </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
