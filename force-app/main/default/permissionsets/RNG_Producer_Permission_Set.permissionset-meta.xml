@@ -3977,11 +3977,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Partner__c.Sales_in_last_12_months__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Partner__c.Stage__c</field>
         <readable>true</readable>
     </fieldPermissions>
