@@ -257,7 +257,7 @@
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Past_Due</name>
-            <conditionLogic>NOT(2 OR 3) AND 1</conditionLogic>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Days_Between_Bind_Submit__c</leftValueReference>
                 <operator>GreaterThan</operator>
@@ -267,14 +267,14 @@
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Agent_of_Record__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <operator>NotEqualTo</operator>
                 <rightValue>
                     <stringValue>Mid-Term AOR</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Agent_of_Record__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <operator>NotEqualTo</operator>
                 <rightValue>
                     <stringValue>Renewal AOR</stringValue>
                 </rightValue>
