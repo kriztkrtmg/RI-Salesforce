@@ -184,7 +184,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_House_field_checked</targetReference>
+                <targetReference>Update_Submitted_date</targetReference>
             </connector>
             <label>Changed Carrier Policy</label>
         </rules>
@@ -221,7 +221,7 @@
         <locationX>204</locationX>
         <locationY>1079</locationY>
         <defaultConnector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -259,7 +259,7 @@
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
         <locationX>1092</locationX>
-        <locationY>1823</locationY>
+        <locationY>1931</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -344,7 +344,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_House_field_checked</targetReference>
+                <targetReference>Update_Submitted_date</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -355,7 +355,7 @@
         <locationX>528</locationX>
         <locationY>431</locationY>
         <defaultConnector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
@@ -389,6 +389,11 @@
     &apos;Renegade Insurance&apos;
     )
 )</expression>
+    </formulas>
+    <formulas>
+        <name>submitted_date</name>
+        <dataType>Date</dataType>
+        <expression>IF( ISBLANK({!$Record.Submitted_Date__c}), TODAY(),{!$Record.Submitted_Date__c})</expression>
     </formulas>
     <formulas>
         <description>Today + 1</description>
@@ -605,7 +610,7 @@
         <locationX>72</locationX>
         <locationY>1295</locationY>
         <connector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -630,7 +635,7 @@
         <locationX>512</locationX>
         <locationY>863</locationY>
         <connector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -676,7 +681,7 @@
         <locationX>1216</locationX>
         <locationY>647</locationY>
         <connector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </connector>
         <inputAssignments>
             <field>VRNA__Status__c</field>
@@ -692,12 +697,28 @@
         <locationX>952</locationX>
         <locationY>647</locationY>
         <connector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Update_Submitted_date</targetReference>
         </connector>
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
                 <stringValue>Renewal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Submitted_date</name>
+        <label>Update Submitted date</label>
+        <locationX>1092</locationX>
+        <locationY>1823</locationY>
+        <connector>
+            <targetReference>Is_House_field_checked</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Submitted_Date__c</field>
+            <value>
+                <elementReference>submitted_date</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -746,7 +767,7 @@
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
         <locationX>960</locationX>
-        <locationY>1931</locationY>
+        <locationY>2039</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy_Number_Validation_Rule</fullName>
+    <active>true</active>
+    <description>This rule prevents the insertion of invalid policy number.</description>
+    <errorConditionFormula>AND(
+    CONTAINS(RecordType.DeveloperName, &quot;Policy_Update&quot;),
+    NOT(ISBLANK(Policy_Number__c)),
+    REGEX(
+    Policy_Number__c,
+    &apos;(?i).*(PROTECTIVE LIFE|POLY PLUMBING|ERROR|DUPLICATE|QUOTE).*|CCV|ECU|(?i)[X]{3,}$&apos;
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Policy_Number__c</errorDisplayField>
+    <errorMessage>Please enter a valid policy number.</errorMessage>
+</ValidationRule>
