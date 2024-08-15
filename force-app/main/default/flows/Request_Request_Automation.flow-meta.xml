@@ -1,9 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Send_AS_Queue_Email</name>
+        <label>Send AS Queue Email</label>
+        <locationX>578</locationX>
+        <locationY>2429</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Request_Closed</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>queueMemberEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>newRequestSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>Other_Request_Email_Body</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_Carrier_Appointment_Request_Email</name>
+        <label>Send Carrier Appointment Request Email</label>
+        <locationX>314</locationX>
+        <locationY>2429</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Request_Closed</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>queueMemberEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>newRequestSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>Carrier_Appointment_Email_Body</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
         <name>Send_Commission_Request_email</name>
         <label>Send Commission Request email</label>
-        <locationX>248</locationX>
+        <locationX>50</locationX>
         <locationY>2429</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
@@ -27,50 +115,6 @@
             <name>emailBody</name>
             <value>
                 <elementReference>Commission_Request_Email_Body</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>sendRichBody</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>useLineBreaks</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
-    </actionCalls>
-    <actionCalls>
-        <name>Send_Queue_Email_for_New</name>
-        <label>Send Queue Email for New</label>
-        <locationX>512</locationX>
-        <locationY>2429</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Request_Closed</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>emailAddressesArray</name>
-            <value>
-                <elementReference>queueMemberEmails</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailSubject</name>
-            <value>
-                <elementReference>newRequestSubject</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailBody</name>
-            <value>
-                <elementReference>newRequestBody</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -253,7 +297,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Which_queue_should_the_email_be_sent_to</targetReference>
+                <targetReference>Which_Request_Type_is_selected</targetReference>
             </connector>
             <label>Recipients Found!</label>
         </rules>
@@ -414,14 +458,14 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Which_queue_should_the_email_be_sent_to</name>
-        <label>Which queue should the email be sent to?</label>
-        <locationX>380</locationX>
+        <name>Which_Request_Type_is_selected</name>
+        <label>Which Request Type is selected?</label>
+        <locationX>314</locationX>
         <locationY>2321</locationY>
         <defaultConnector>
-            <targetReference>Send_Queue_Email_for_New</targetReference>
+            <targetReference>Send_AS_Queue_Email</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>AS Request Queue</defaultConnectorLabel>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>Commission_Request_Queue</name>
             <conditionLogic>and</conditionLogic>
@@ -435,7 +479,22 @@
             <connector>
                 <targetReference>Send_Commission_Request_email</targetReference>
             </connector>
-            <label>Commission Request Queue</label>
+            <label>Commissions</label>
+        </rules>
+        <rules>
+            <name>Carrier_Appointment</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Carrier Appointment</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Carrier_Appointment_Request_Email</targetReference>
+            </connector>
+            <label>Carrier Appointment</label>
         </rules>
     </decisions>
     <description>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
@@ -846,19 +905,24 @@
         </outputAssignments>
     </subflows>
     <textTemplates>
-        <name>Commission_Request_Email_Body</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Areas&lt;/strong&gt;: {!$Record.Areas__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;More Detail&lt;/strong&gt;: {!$Record.Add_more_detail__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Insured Name&lt;/strong&gt;: {!$Record.Insured_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Name&lt;/strong&gt;: {!$Record.Carrier_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Number&lt;/strong&gt;: {!$Record.&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Policy_Number&lt;/span&gt;__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Effective Date&lt;/strong&gt;: {!$Record.Effective_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
-    </textTemplates>
-    <textTemplates>
-        <name>newRequestBody</name>
+        <name>Carrier_Appointment_Email_Body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
         <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Subtype&lt;/strong&gt;: {!$Record.Request_Subtype__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Requested&lt;/strong&gt;: {!$Record.Carrier_requested__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Type of target client&lt;/strong&gt;: {!$Record.Type_of_target_client__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State applied for&lt;/strong&gt;: {!$Record.State_Applied__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Targeted area in the state&lt;/strong&gt;: {!$Record.Targeting_any_specific_area__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Commission_Request_Email_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Areas&lt;/strong&gt;: {!$Record.Areas__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;More Detail&lt;/strong&gt;: {!$Record.Add_more_detail__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Insured Name&lt;/strong&gt;: {!$Record.Insured_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Name&lt;/strong&gt;: {!$Record.Carrier_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Number&lt;/strong&gt;: {!$Record.Policy_Number__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Effective Date&lt;/strong&gt;: {!$Record.Effective_Date__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review &lt;span style=&quot;background-color: var(--slds-g-color-neutral-base-100, var(--lwc-colorBackgroundInput,rgb(255, 255, 255))); color: var(--slds-g-color-neutral-base-30, var(--lwc-colorTextWeak,rgb(68, 68, 68))); font-size: var(--lwc-fontSize3,0.8125rem); font-family: var(--lwc-fontFamily,-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, Helvetica, Arial, sans-serif, &apos;Apple Color Emoji&apos;, &apos;Segoe UI Emoji&apos;, &apos;Segoe UI Symbol&apos;);&quot;&gt;the ticket details and respond promptly to the Request.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>newRequestSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Request #{!$Record.Name} has just been submitted</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Other_Request_Email_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;https://renegadeinsurancellc--pluto.sandbox.lightning.force.com/builder_platform_interaction/%7B!detailLink%7D&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <name>queueMemberEmails</name>
