@@ -64,6 +64,11 @@
         <dataType>String</dataType>
         <expression>&apos;Compliance Audit Task - &apos; &amp; TEXT({!PolicyRecord.VRNA__Branch__c}) &amp; &apos; - &apos; &amp; {!PolicyRecord.VRNA__First_Named_Insured__c}</expression>
     </formulas>
+    <formulas>
+        <name>todayplus15</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 15</expression>
+    </formulas>
     <interviewLabel>Create Compliance Audit Task {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Create Compliance Audit Task</label>
     <loops>
@@ -193,6 +198,18 @@
         </connector>
         <flowName>Policy_Create_Compliance_Audit_Task_Subflow</flowName>
         <inputAssignments>
+            <name>Task_Due_Date</name>
+            <value>
+                <elementReference>Task_Due_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>Task_Priority</name>
+            <value>
+                <elementReference>Task_Priority</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <name>Task_Subject</name>
             <value>
                 <elementReference>Task_Subject</elementReference>
@@ -211,6 +228,18 @@
         <locationX>314</locationX>
         <locationY>566</locationY>
         <flowName>Policy_Create_Compliance_Audit_Task_Subflow</flowName>
+        <inputAssignments>
+            <name>Task_Due_Date</name>
+            <value>
+                <elementReference>Task_Due_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>Task_Priority</name>
+            <value>
+                <elementReference>Task_Priority</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <name>Task_Subject</name>
             <value>
@@ -232,6 +261,26 @@
         <isInput>true</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <name>Task_Due_Date</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <elementReference>todayplus15</elementReference>
+        </value>
+    </variables>
+    <variables>
+        <name>Task_Priority</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <stringValue>Normal</stringValue>
+        </value>
     </variables>
     <variables>
         <name>Task_Subject</name>
