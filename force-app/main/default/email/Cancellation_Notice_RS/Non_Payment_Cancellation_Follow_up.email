@@ -193,43 +193,45 @@
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear {!recipient.FirstName},</div>                        
                       </td>
                     </tr>
+                    
                      <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                          <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() <= 5, relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() != 1)}">
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                Just a quick reminder that your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} insurance policy is at risk of cancellation in {!relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()} days due to an outstanding payment of ${!relatedTo.VRNA__Policy__r.VRNA__Initial_Premium_Amount__c}.<br/>
+                                Just a quick reminder that your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} insurance policy is at risk of cancellation in {!relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()} days due to an outstanding payment.<br/>
                               </div>
                          </apex:outputPanel>
 
                         <apex:outputPanel rendered="{!(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()) == 1}">
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            This is a friendly reminder that your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} insurance policy will cancel in 24 hours due to an outstanding payment of ${!relatedTo.VRNA__Policy__r.VRNA__Initial_Premium_Amount__c}.<br/>
+                            This is a friendly reminder that your {!relatedTo.VRNA__Policy__r.VRNA__Policy_Type__c} insurance policy will cancel in 24 hours due to an outstanding payment.<br/>
                           </div>
                         </apex:outputPanel>
 
                       </td>
-                      
                      </tr>
 
-                     <tr>
-                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                      
-                      <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() <= 5, relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() != 1)}">
-                      <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                        Please complete the payment online or give us a call at 770-723-3933 to complete the payment to maintain uninterrupted coverage and protection.<br/>
-                      </div>
-                     </apex:outputPanel>
-
                      <apex:outputPanel rendered="{!(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()) == 1}">
-
-                      <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                        Policy cancellation may lead to higher future premiums and limitations on other carriers willing to accept you as a customer. Please complete the payment to prevent any interruption to your coverage.<br/>
-                      </div>
+                        <tr>
+                        <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Policy cancellation may lead to higher future premiums and limitations on other carriers willing to accept you as a customer. Please complete the payment to prevent any interruption to your coverage.<br/>
+                        </div>
+                        </td>
+                        </tr>
                      </apex:outputPanel>
 
-                      
-                      </td>
-                    </tr>
+
+                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() <= 5, relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() != 1)}">
+                        <tr>
+                        <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Please complete the payment <a href="{!relatedTo.VRNA__Policy__r.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank">here</a> or give us a call at 770-723-3933 to complete the payment to maintain uninterrupted coverage and protection.<br/>
+                        </div>
+                        </td>
+                        </tr>
+                    </apex:outputPanel>
+                    
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                           <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() <= 5, relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY() != 1)}">
@@ -237,12 +239,21 @@
                             We're here to assist you if you have any questions or need help with the payment process.<br/></div>
                          </apex:outputPanel>
 
-                         <apex:outputPanel rendered="{!(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()) == 1}">
-                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            If you have already made the payment, please ignore this message. Thank you for trusting Renegade Insurance.<br/></div>
-                         </apex:outputPanel>
+                     <apex:outputPanel rendered="{!(relatedTo.VRNA__Policy__r.VRNA__Cancellation_Date__c - TODAY()) == 1}">
+                      <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                        Please complete your payment <a href="{!relatedTo.VRNA__Policy__r.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank">here</a> to prevent any interruption to your coverage.<br/>
+                      </div>
+                     </apex:outputPanel>
                       </td>
                     </tr>
+
+                    <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
+                     <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            If you have already made the payment, please ignore this message. Thank you for trusting Renegade Insurance.<br/></div>
+                    </td>
+                    </tr>
+
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>

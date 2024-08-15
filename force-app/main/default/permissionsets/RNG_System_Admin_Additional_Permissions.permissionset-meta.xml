@@ -271,6 +271,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Claims_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Class_Code__c</field>
         <readable>true</readable>
@@ -483,6 +488,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Partner__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Payment_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
