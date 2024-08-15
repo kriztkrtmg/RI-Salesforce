@@ -4,10 +4,22 @@
         <name>Send_Either_Cancellation_or_Reinstated_Email</name>
         <label>Send Either Cancellation or Reinstated Email</label>
         <locationX>50</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_Org_wide_Email_address.Address</elementReference>
+            </value>
+        </inputParameters>
         <inputParameters>
             <name>relatedRecordId</name>
             <value>
@@ -83,7 +95,7 @@
         <name>Send_Email</name>
         <label>Send Email?</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>863</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Send</name>
@@ -109,6 +121,13 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Org_wide_Email_address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Send_Either_Cancellation_or_Reinstated_Email</targetReference>
             </connector>
@@ -116,6 +135,11 @@
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>AMName</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
+    </formulas>
     <formulas>
         <name>NumberOfCancellationDays</name>
         <dataType>Number</dataType>
@@ -194,7 +218,7 @@
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Email</targetReference>
+            <targetReference>Get_Org_wide_Email_address</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -250,13 +274,41 @@
         <object>EmailTemplate</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Org_wide_Email_address</name>
+        <label>Get Org wide Email address</label>
+        <locationX>182</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>AMName</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsVerified</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Either_Reinstated_or_Direct_Billing_Type</targetReference>
         </connector>
-        <filterLogic>((1 AND 5) OR 2) AND (3 OR 4)</filterLogic>
+        <filterLogic>((1 AND 5) OR 2) AND (3 OR 4) AND 6</filterLogic>
         <filters>
             <field>VRNA__Cancellation_Reason__c</field>
             <operator>EqualTo</operator>
@@ -290,6 +342,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
