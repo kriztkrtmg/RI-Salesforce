@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <available>true</available>
+    <description>used for automation to notify on Non pay pending cancellation</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Non_pay_Pending_Cancellation_A</name>
+    <style>none</style>
+    <subject>Urgent Action Needed: Your Insurance Coverage is at Risk</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
