@@ -931,6 +931,7 @@
     <tabs>VRNA__Claims__c</tabs>
     <tabs>Carrier_Login_Management</tabs>
     <tabs>Request__c</tabs>
+    <tabs>Website_Lead_Assignment__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
     <uiType>Lightning</uiType>
