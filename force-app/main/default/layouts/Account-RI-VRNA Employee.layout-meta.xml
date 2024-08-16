@@ -104,10 +104,6 @@
                 <behavior>Edit</behavior>
                 <field>Professional_Summary__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Website_Lead_Assignment__c</field>
-            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
