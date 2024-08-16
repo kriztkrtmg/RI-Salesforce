@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Dashboard xmlns="http://soap.sforce.com/2006/04/metadata">
     <backgroundEndColor>#FFFFFF</backgroundEndColor>
     <backgroundFadeDirection>Diagonal</backgroundFadeDirection>
@@ -26,13 +26,14 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>Image</componentType>
                 <dashboardComponentContents>
-                    <additionalInfo>{&quot;contentDocumentId&quot;:&quot;069Hn00000OGjs4IAD&quot;,&quot;fileAssetName&quot;:&quot;My_Agency_Dashboardjpg&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
+                    <additionalInfo
+					>{&quot;contentDocumentId&quot;:&quot;069Hn00000OGjs4IAD&quot;,&quot;fileAssetName&quot;:&quot;My_Agency_Dashboardjpg&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
                     <fileName>My Agency Dashboard.jpg</fileName>
                     <fit>fitwidth</fit>
                     <horizontalAlignment>center</horizontalAlignment>
                     <verticalAlignment>top</verticalAlignment>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>0</rowIndex>
             <rowSpan>3</rowSpan>
@@ -44,9 +45,10 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Sales Pipeline\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your business on your sales pipeline:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Sales Pipeline\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your business on your sales pipeline:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>3</rowIndex>
             <rowSpan>2</rowSpan>
@@ -58,9 +60,10 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Written Business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your written\/sold or submitted business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Written Business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your written\/sold or submitted business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>3</rowIndex>
             <rowSpan>2</rowSpan>
@@ -80,7 +83,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header># of Policies in Pipeline</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -109,7 +112,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header># of Premium in Pipeline</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -200,7 +203,7 @@
                 <header>Policies in Pipeline by Status</header>
                 <legendPosition>Right</legendPosition>
                 <report>My_Agency_Dashboard_RI/Policies_in_Pipeline_This_Month</report>
-                <showPercentage>false</showPercentage>
+                <showPercentage>true</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
                 <title>All Time</title>
@@ -224,7 +227,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>New Business Submission Compliance</header>
                 <indicatorBreakpoint1>80.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>95.0</indicatorBreakpoint2>
@@ -290,9 +293,10 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewals\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewals\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>22</rowIndex>
             <rowSpan>2</rowSpan>
@@ -311,7 +315,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Total Expiring Policies</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
@@ -340,7 +344,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Total Expiring Premium</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
@@ -368,7 +372,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Flat Cancelled - New Business</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
@@ -396,7 +400,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Unclaimed Policies</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -425,7 +429,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Total Renewed Policies</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
@@ -454,7 +458,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Total Renewed Premium</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -535,7 +539,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Premium Increase on Renewal (+20%)</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -563,7 +567,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Carrier Non-Renewals</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
@@ -609,14 +613,14 @@
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>10</maxValuesDisplayed>
                 <report>My_Agency_Dashboard_RI/Pending_Renewals_My_Agency_Dashboard</report>
-                <showPercentage>false</showPercentage>
+                <showPercentage>true</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
                 <title>This Month</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <rowIndex>36</rowIndex>
-            <rowSpan>12</rowSpan>
+            <rowSpan>13</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>6</colSpan>
@@ -625,9 +629,10 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Book of Business\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>38</rowIndex>
             <rowSpan>2</rowSpan>
@@ -647,7 +652,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Policies in Force</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -676,7 +681,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Integer</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Premium in Force</header>
                 <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
@@ -704,7 +709,7 @@
                 </dashboardFilterColumns>
                 <decimalPrecision>-1</decimalPrecision>
                 <displayUnits>Auto</displayUnits>
-                <groupingSortProperties/>
+                <groupingSortProperties />
                 <header>Policy Density per Account</header>
                 <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
                 <indicatorBreakpoint2>2.0</indicatorBreakpoint2>
@@ -716,7 +721,7 @@
                 <showRange>false</showRange>
             </dashboardComponent>
             <rowIndex>44</rowIndex>
-            <rowSpan>4</rowSpan>
+            <rowSpan>5</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>3</colSpan>
@@ -725,12 +730,13 @@
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
-                    <richTextContent>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Cross-sell Lists:\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n1. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mlwn2AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Personal Auto\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n2. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm012AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Personal Auto Clients without Homeowner\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n3. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm3F2AS\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Flood\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\nThe expiration date of the policies shown on the above reports is set to THIS MONTH. This means we have an opportunity to cross-sell on renewal. The Expiration Date filter is unlocked so please feel free to set custom dates as well.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Cross-sell Lists:\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n1. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mlwn2AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Personal Auto\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n2. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm012AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Personal Auto Clients without Homeowner\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n3. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm3F2AS\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Flood\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\nThe expiration date of the policies shown on the above reports is set to THIS MONTH. This means we have an opportunity to cross-sell on renewal. The Expiration Date filter is unlocked so please feel free to set custom dates as well.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
-                <groupingSortProperties/>
+                <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>44</rowIndex>
-            <rowSpan>10</rowSpan>
+            <rowSpan>5</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>
         <rowHeight>36</rowHeight>

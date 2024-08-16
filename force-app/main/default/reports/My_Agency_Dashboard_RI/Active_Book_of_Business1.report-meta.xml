@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Report xmlns="http://soap.sforce.com/2006/04/metadata">
     <columns>
         <aggregateTypes>Unique</aggregateTypes>
@@ -46,7 +46,8 @@
         <field>CUST_ID</field>
     </columns>
     <customDetailFormulas>
-        <calculatedFormula>VRNA__Policy__c.VRNA__Expiration_Date__c-VRNA__Policy__c.VRNA__Effective_Date__c</calculatedFormula>
+        <calculatedFormula
+		>VRNA__Policy__c.VRNA__Expiration_Date__c-VRNA__Policy__c.VRNA__Effective_Date__c</calculatedFormula>
         <dataType>Double</dataType>
         <developerName>CDF1</developerName>
         <label>Term</label>
@@ -58,7 +59,8 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>VRNA__Policy__c.VRNA__Written_Benefits,VRNA__Policy__c.VRNA__Written_P_and_C,VRNA__Policy__c.VRNA__Written_PL</value>
+            <value
+			>VRNA__Policy__c.VRNA__Written_Benefits,VRNA__Policy__c.VRNA__Written_P_and_C,VRNA__Policy__c.VRNA__Written_PL</value>
         </criteriaItems>
         <criteriaItems>
             <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
@@ -108,6 +110,13 @@
             <isUnlocked>false</isUnlocked>
             <operator>notContain</operator>
             <value>Unclaimed Account</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Effective_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>lessOrEqual</operator>
+            <value>TODAY</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
