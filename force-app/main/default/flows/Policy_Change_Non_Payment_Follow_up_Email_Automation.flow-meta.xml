@@ -4,10 +4,22 @@
         <name>Send_Non_pay_Follow_up_Email</name>
         <label>Send Non pay Follow up Email</label>
         <locationX>50</locationX>
-        <locationY>684</locationY>
+        <locationY>900</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_Org_Wide_Email_Address.Address</elementReference>
+            </value>
+        </inputParameters>
         <inputParameters>
             <name>relatedRecordId</name>
             <value>
@@ -37,9 +49,45 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
+        <name>Email_can_be_sent</name>
+        <label>Email can be sent?</label>
+        <locationX>182</locationX>
+        <locationY>792</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Non_Pay_Pending_Cancellation_Follow_up_Template</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_any_Contact</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Org_Wide_Email_Address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Non_pay_Follow_up_Email</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Send_Follow_up_Email</name>
         <label>Send Follow up Email</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>end</defaultConnectorLabel>
         <rules>
@@ -88,6 +136,11 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>AMName</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot; + {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
+    </formulas>
+    <formulas>
         <name>NumberOfCancellationDays</name>
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c} - TODAY()</expression>
@@ -117,11 +170,11 @@
     <recordLookups>
         <name>Get_any_Contact</name>
         <label>Get any Contact</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Non_pay_Follow_up_Email</targetReference>
+            <targetReference>Get_Org_Wide_Email_Address</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -145,13 +198,13 @@
     <recordLookups>
         <name>Get_Latest_Policy_Change_Record</name>
         <label>Get Latest Policy Change Record</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>252</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_Follow_up_Email</targetReference>
         </connector>
-        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
         <filters>
             <field>VRNA__Policy__c</field>
             <operator>EqualTo</operator>
@@ -173,6 +226,13 @@
                 <stringValue>Completed by System</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Change_Request_Endorsement__c</object>
         <sortField>CreatedDate</sortField>
@@ -182,7 +242,7 @@
     <recordLookups>
         <name>Get_Non_Pay_Pending_Cancellation_Follow_up_Template</name>
         <label>Get Non Pay Pending Cancellation Follow up Template</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -207,13 +267,41 @@
         <object>EmailTemplate</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Org_Wide_Email_Address</name>
+        <label>Get Org Wide Email Address</label>
+        <locationX>182</locationX>
+        <locationY>684</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Email_can_be_sent</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>AMName</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsVerified</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
-        <locationX>56</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Latest_Policy_Change_Record</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND( 3 OR 4)</filterLogic>
+        <filterLogic>1 AND 2 AND( 3 OR 4) AND 5</filterLogic>
         <filters>
             <field>VRNA__Cancellation_Reason__c</field>
             <operator>EqualTo</operator>
@@ -240,6 +328,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Completed by System</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
