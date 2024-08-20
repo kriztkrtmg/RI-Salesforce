@@ -17,7 +17,7 @@
         <inputParameters>
             <name>senderAddress</name>
             <value>
-                <elementReference>Get_Org_Wide_Sender_Mail.Address</elementReference>
+                <elementReference>Get_Org_Wide_AM_email_address.Address</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -29,7 +29,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Contact.Id</elementReference>
+                <elementReference>Get_Any_Contact.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -85,6 +85,13 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>PersonalCriteria</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Renewal_Email_template</targetReference>
             </connector>
@@ -108,14 +115,14 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Contact</leftValueReference>
+                <leftValueReference>Get_Any_Contact</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Org_Wide_Sender_Mail</leftValueReference>
+                <leftValueReference>Get_Org_Wide_AM_email_address</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -137,6 +144,12 @@
     <description>Send automatic email for the policies which is going to be expired on the basis of expiration date and policy type</description>
     <environments>Default</environments>
     <formulas>
+        <description>Account Manager as Org wide email address</description>
+        <name>AMName_OrgWideEmailAddress</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.VRNA__Account_Manager__r.FirstName}+ &quot; &quot; + {!$Record.VRNA__Account_Manager__r.LastName}</expression>
+    </formulas>
+    <formulas>
         <description>60  days before Expiration Date &amp; status is other than &apos;Non-Renewal&apos;</description>
         <name>CommercialCriteria</name>
         <dataType>Boolean</dataType>
@@ -147,22 +160,23 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Commercial&apos;),
 )</expression>
     </formulas>
     <formulas>
-        <name>OrgWideEmailAdress</name>
-        <dataType>String</dataType>
-        <expression>CASE(
-{!$Record.VRNA__Department__c},
- &apos;Personal&apos;, &apos;PL Mailbox&apos;,
- &apos;Commercial&apos;, &apos;CL Mailbox&apos;,
-&apos;Trucking&apos;, &apos;Trucking Mailbox&apos;,
-&apos;&apos;
-)</expression>
-    </formulas>
-    <formulas>
         <description>30 days before Expiration Date &amp; status is other than &apos;Non-Renewal&apos;</description>
         <name>PersonalAutoCriteria</name>
         <dataType>Boolean</dataType>
         <expression>AND(
 ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &apos;Personal Auto&apos; ),
+ {!$Record.VRNA__Days_Until_Expired__c} = 30,
+{!$Record.RecordType.DeveloperName} = &apos;Written_PL&apos;
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Everything except Auto &amp; Home should be 30 Days before expiration Date  and status is other than &apos;Non-Renewal&apos;</description>
+        <name>PersonalCriteria</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+NOT(ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &apos;Homeowners&apos; )),
+NOT(ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &apos;Personal Auto&apos; )),
+ISPICKVAL({!$Record.VRNA__Department__c},&apos;Personal&apos;),
  {!$Record.VRNA__Days_Until_Expired__c} = 30,
 {!$Record.RecordType.DeveloperName} = &apos;Written_PL&apos;
 )</expression>
@@ -209,13 +223,13 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Contact</name>
-        <label>Get Contact</label>
+        <name>Get_Any_Contact</name>
+        <label>Get Any Contact</label>
         <locationX>182</locationX>
         <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Org_Wide_Sender_Mail</targetReference>
+            <targetReference>Get_Org_Wide_AM_email_address</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -243,14 +257,14 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
             <field>FromAddress</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Org_Wide_Sender_Mail.Address</elementReference>
+                <elementReference>Get_Org_Wide_AM_email_address.Address</elementReference>
             </value>
         </filters>
         <filters>
             <field>ToAddress</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Contact.Email</elementReference>
+                <elementReference>Get_Any_Contact.Email</elementReference>
             </value>
         </filters>
         <filters>
@@ -272,8 +286,8 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Org_Wide_Sender_Mail</name>
-        <label>Get Org Wide Sender Mail</label>
+        <name>Get_Org_Wide_AM_email_address</name>
+        <label>Get Org Wide AM email address</label>
         <locationX>182</locationX>
         <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
@@ -285,7 +299,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
             <field>DisplayName</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>OrgWideEmailAdress</elementReference>
+                <elementReference>AMName_OrgWideEmailAddress</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -299,7 +313,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Contact</targetReference>
+            <targetReference>Get_Any_Contact</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -326,21 +340,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <connector>
             <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
         </connector>
-        <filterLogic>(((1 OR 2) AND 3) OR 4 OR 5 ) AND 6</filterLogic>
-        <filters>
-            <field>VRNA__Policy_Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Homeowners</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Policy_Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Personal Auto</stringValue>
-            </value>
-        </filters>
+        <filterLogic>(((1 OR 5) AND 7) OR (6 AND 8) OR ((2 OR 3) AND 9)) AND 4</filterLogic>
         <filters>
             <field>VRNA__Department__c</field>
             <operator>EqualTo</operator>
@@ -367,6 +367,41 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
             <operator>NotEqualTo</operator>
             <value>
                 <stringValue>Non-Renewed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Personal Auto</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Policy_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Homeowners</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Days_Until_Expired__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <numberValue>30.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Days_Until_Expired__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <numberValue>45.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Days_Until_Expired__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <numberValue>60.0</numberValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
