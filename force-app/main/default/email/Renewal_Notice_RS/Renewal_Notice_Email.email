@@ -184,7 +184,7 @@
                         
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                            Your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew on &nbsp;
-                            <apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText> .
+                            <apex:outputText value="{0,date,EEE MMM, dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Expiration_Date__c}"/></apex:outputText>.
                             <br/> 
                           </div>
 
@@ -195,7 +195,7 @@
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                         <apex:outputPanel rendered="true">
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                            Please pay the carrier per your renewal notice received or contact us to renew your policy to ensure continuous coverage.
+                            Please pay the carrier per your renewal notice received or contact us to renew your policy to ensure continuous coverage for your {!IF(relatedTo.VRNA__Policy_Type__c == 'Personal Auto', 'vehicle', relatedTo.VRNA__Policy_Type__c)} insurance policy.
                             <br/>
                           </div>
                         </apex:outputPanel>
@@ -226,19 +226,7 @@
                                 </li>
                                 <li>
                                     <strong>Email:</strong> 
-                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
-                                                              <a href="mailto:plchanges@renegadeinsurance.com">plchanges@renegadeinsurance.com</a>
-                                    </apex:outputPanel> 
-                        
-                                    <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Commercial'}">
-                                                             <a href="mailto:clchanges@renegadeinsurance.com">clchanges@renegadeinsurance.com</a>
-                                    </apex:outputPanel>
-                        
-                                    <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Trucking'}">
-                                                             <a href="mailto:truckingchanges@renegadeinsurance.com">truckingchanges@renegadeinsurance.com</a>
-                                    </apex:outputPanel> 
-                                    
-                                    
+                                    <a href="mailto:{!relatedTo.VRNA__Account_Manager__r.Email}">{!relatedTo.VRNA__Account_Manager__r.Email}</a>
                                 </li>
                             </ul>
                           </div>
