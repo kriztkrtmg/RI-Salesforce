@@ -91,6 +91,16 @@
                 <default>false</default>
                 <label>8 Pay</label>
             </value>
+            <value>
+                <fullName>3 Pay</fullName>
+                <default>false</default>
+                <label>3 Pay</label>
+            </value>
+            <value>
+                <fullName>10 Pay</fullName>
+                <default>false</default>
+                <label>10 Pay</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

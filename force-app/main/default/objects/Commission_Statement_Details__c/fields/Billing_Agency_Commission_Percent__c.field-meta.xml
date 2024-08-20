@@ -3,7 +3,7 @@
     <fullName>Billing_Agency_Commission_Percent__c</fullName>
     <externalId>false</externalId>
     <label>Agency Commission Percent</label>
-    <precision>5</precision>
+    <precision>18</precision>
     <required>false</required>
     <scale>2</scale>
     <trackTrending>false</trackTrending>
