@@ -23,7 +23,7 @@
             toastEvent.setParams({
                 "title": "Success!",
                 "variant": "success",
-                "message": "The Account has been saved successfully."
+                "message": "The Policy has been saved successfully."
             });
             toastEvent.fire();
             var utilityBar = cmp.find("ub");
