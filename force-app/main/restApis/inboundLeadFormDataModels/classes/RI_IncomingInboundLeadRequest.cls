@@ -212,10 +212,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		User agentUser;
 
 		if (inboundLeadForm != null && inboundLeadForm.Is_Marketing__c && !String.isBlank(contact.address.stateCode)) {
-			String state = RI_AddressUtility.getStateNameFromCode(contact.address.stateCode);
-			List<Account> employeeAccounts = RI_AccountSelector.getEmployeeAccountByResidentStateForWebsiteLead(state);
-			if (employeeAccounts.size() > 0) {
-				agentUser = RI_UserHelper.getUserById(employeeAccounts[0].VRNA__Producers_User_Record__c);
+			List<Website_Lead_Assignment__c> websiteLeadAssignmentSettings = RI_WebsiteLeadAssignmentSelector.getWebsiteLeadAssignmentByState(contact.address.stateCode);
+			if (websiteLeadAssignmentSettings.size() > 0) {
+				agentUser = RI_UserHelper.getUserById(websiteLeadAssignmentSettings[0].Lead_Assignee__c);
 			} else {
 				agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
 			}
