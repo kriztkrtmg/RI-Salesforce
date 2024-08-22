@@ -1451,6 +1451,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Insured_prefer_100K_or_carrier_limit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Is_Claimable__c</field>
         <readable>true</readable>
@@ -1526,6 +1531,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Offered_300K_Personal_Liability_limit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Offered_Auto_Pay_Declined_by_insured__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Old_Producer__c</field>
         <readable>true</readable>
@@ -1543,6 +1558,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Payment_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Please_provide_more_detail__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
