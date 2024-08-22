@@ -31,7 +31,28 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Department__c',
 		'VRNA__Policy_Type__c',
 		'VRNA__Effective_Date__c',
-		'VRNA__Expiration_Date__c'
+		'VRNA__Expiration_Date__c',
+		'VRNA__Account__r.ShippingStreet',
+		'VRNA__Account__r.ShippingCity',
+		'VRNA__Account__r.ShippingState',
+		'VRNA__Account__r.ShippingPostalCode',
+		'Pay_Mode__c',
+		'Payment_Type__c',
+		'VRNA__Billing_Frequency__c',
+		'VRNA__Billing_Type__c',
+		'VRNA__Target_Premium__c',
+		'Owner.Name',
+		'VRNA__Cancellation_Reason__c',
+		'VRNA__Cancellation_Date__c',
+		'VRNA__Billing_Company__r.Name',
+		'VRNA__Billing_Company__r.BillingStreet',
+		'VRNA__Billing_Company__r.BillingCity',
+		'VRNA__Billing_Company__r.BillingState',
+		'VRNA__Billing_Company__r.BillingPostalCode',
+		'VRNA__Billing_Company__r.ShippingStreet',
+		'VRNA__Billing_Company__r.ShippingCity',
+		'VRNA__Billing_Company__r.ShippingState',
+		'VRNA__Billing_Company__r.ShippingPostalCode'
 	};
 
 	public static List<VRNA__Policy__c> getPoliciesByPolicyNumber(String policyNumber) {
@@ -77,5 +98,280 @@ public with sharing class RI_PolicySelector {
 			return mockedData;
 		}
 		return Database.query(query);
+	}
+
+	static Set<String> fieldListToGetPolicyDetailsForPolicyNumber = new Set<String>{
+		'Name',
+		'VRNA__Policy__r.VRNA__Policy_Number__c',
+		'VRNA__Policy__r.VRNA__Status__c',
+		'VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c',
+		'VRNA__Policy__r.VRNA__Account__r.VRNA__Last_Name__c',
+		'VRNA__Policy__r.VRNA__Account__r.BillingStreet',
+		'VRNA__Policy__r.VRNA__Account__r.BillingCity',
+		'VRNA__Policy__r.VRNA__Account__r.BillingState',
+		'VRNA__Policy__r.VRNA__Account__r.BillingPostalCode',
+		'VRNA__Policy__r.VRNA__Account__r.ShippingStreet',
+		'VRNA__Policy__r.VRNA__Account__r.ShippingCity',
+		'VRNA__Policy__r.VRNA__Account__r.ShippingState',
+		'VRNA__Policy__r.VRNA__Account__r.ShippingPostalCode',
+		'VRNA__Policy__r.Name',
+		'VRNA__Policy__r.VRNA__Department__c',
+		'VRNA__Policy__r.VRNA__Policy_Type__c',
+		'VRNA__Policy__r.VRNA__Effective_Date__c',
+		'VRNA__Policy__r.VRNA__Expiration_Date__c',
+		'VRNA__Policy__r.Pay_Mode__c',
+		'VRNA__Policy__r.Payment_Type__c',
+		'VRNA__Policy__r.VRNA__Billing_Frequency__c',
+		'VRNA__Policy__r.VRNA__Billing_Type__c',
+		'VRNA__Policy__r.VRNA__Target_Premium__c',
+		'VRNA__Policy__r.Owner.Name',
+		'VRNA__Policy__r.VRNA__Cancellation_Reason__c',
+		'VRNA__Policy__r.VRNA__Cancellation_Date__c',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.Name',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.BillingStreet',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.BillingCity',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.BillingState',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.BillingPostalCode',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingStreet',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingCity',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingState',
+		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingPostalCode',
+		'VRNA__Full_Name__c',
+		'VRNA__Reference_Loan__c',
+		'VRNA__Additional_Insured__c',
+		'VRNA__Breach_of_Warranty__c',
+		'VRNA__Co_Owner__c',
+		'VRNA__Employee_As_Lessor__c',
+		'VRNA__Leaseback_Owner__c',
+		'VRNA__Lender_s_Loss_Payable_One__c',
+		'VRNA__Lienholder__c',
+		'VRNA__Loss_Payee__c',
+		'VRNA__Mortgagee__c',
+		'VRNA__Owner__c',
+		'VRNA__Registrant__c',
+		'VRNA__Trustee__c',
+		'VRNA__Other_Additional_Interest__c',
+		'VRNA__Address_Line_1__c',
+		'VRNA__City__c',
+		'VRNA__State__c',
+		'VRNA__Zip_Code__c',
+		'VRNA__Location_ProducerIdentifier__c',
+		'VRNA__Location_PhysicalAddress_LineOne__c',
+		'VRNA__Location_PhysicalAddress_CityName__c',
+		'VRNA__Location_PhysicalAddress_StateOrProvince__c',
+		'VRNA__Location_PhysicalAddress_PostalCode__c',
+		'VRNA__Location_PhysicalAddress_CountyName__c',
+		'RecordType.Name',
+		'VRNA__Vehicle__c'
+	};
+
+	static Set<String> fieldListToGetVehicleDetails = new Set<String>{
+		'VRNA__Vehicle_Collision_StatedLimitAmount__c',
+		'VRNA__Vehicle_AutoLoan_LimitAmount__c',
+		'VRNA__Vehicle_BCollision_DeductibleAmount__c',
+		'VRNA__Vehicle_Collision_DeductibleAmount__c',
+		'VRNA__Vehicle_Comprehensive_DeductibleAmount__c',
+		'VRNA__Vehicle_CostNewAmount__c',
+		'VRNA__Vehicle_LCollision_DeductibleAmount__c',
+		'VRNA__Vehicle_TowingAndLabour_LimitAmount__c',
+		'VRNA__Vehicle_TransportationExpense_Maximum__c',
+		'VRNA__Vehicle_TransportationExpense_PerDay__c',
+		'VRNA__Vehicle_UninsuredMotorist_PropDmgPALimit__c',
+		'VRNA__Vehicle_ModelYear__c',
+		'VRNA__Vehicle_ModelName__c',
+		'VRNA__Vehicle_VINIdentifier__c',
+		'VRNA__Vehicle_UseCode__c',
+		'VRNA__Vehicle_PurchaseDate__c',
+		'VRNA__Vehicle_ManufacturersName__c',
+		'IsDeleted',
+		'CreatedDate',
+		'VRNA__Vehicle_ProducerIdentifier__c '
+	};
+
+	static Set<String> fieldListToGetLocationCoverage = new Set<String>{
+		'VRNA__Additional_PIP_Add_l_Med_Exp_Ind__c',
+		'VRNA__Additional_PIP_Add_l_Med_Exp__c',
+		'VRNA__Additional_PIP_Alternative_Expense__c',
+		'VRNA__Additional_PIP_Death_Benefit_Indicator__c',
+		'VRNA__Additional_PIP_Death_Benefit_Limit__c',
+		'VRNA__Additional_PIP_Funeral_Expense_Indicator__c',
+		'VRNA__Additional_PIP_Funeral_Expense_Limit__c',
+		'VRNA__Additional_PIP_Income_Benefits__c',
+		'VRNA__Additional_PIP_Medical_Expense__c',
+		'VRNA__Additional_PIP_Option__c',
+		'VRNA__Additional_PIP_Other_Expense__c',
+		'VRNA__Additional_PIP_Survivor_Loss__c',
+		'VRNA__Additional_PIP_Waive_Income_Benefits__c',
+		'VRNA__Additional_PIP_Work_Loss_Indicator__c',
+		'VRNA__Additional_PIP_Work_Loss__c',
+		'VRNA__Additional_PIP__c',
+		'VRNA__Alternative_Economic_Loss_Coverage_BIPP__c',
+		'VRNA__Alternative_Economic_Loss_Coverage_BIP__c',
+		'VRNA__Basic_Reparations_Benefits__c',
+		'VRNA__Bodily_Injury_Liability_Each_Accident__c',
+		'VRNA__Bodily_Injury_Liability_Each_Person__c',
+		'VRNA__Combination_First_Party_Benefit_AD__c',
+		'VRNA__Combination_First_Party_Benefit_Funeral__c',
+		'VRNA__Combination_First_Party_Benefit_Total__c',
+		'VRNA__Coordination_of_Benefits__c',
+		'VRNA__Economic_Losses_Only__c',
+		'VRNA__Economic_Non_Economic_Losses__c',
+		'VRNA__Excess_Medical_Payments__c',
+		'VRNA__Extra_PIP_Options_of_relatives__c',
+		'VRNA__Extraordinary_Medical_Benefit__c',
+		'VRNA__Income_Loss_Each_Person__c',
+		'VRNA__Medical_Expenses_Each_Person__c',
+		'VRNA__Motorcycle_PIP_Per_Cycle_Listed__c',
+		'VRNA__Motorcycle_PIP_Per_Cycle__c',
+		'VRNA__Named_Individual_Broadened_PIP_Listed__c',
+		'VRNA__Named_Individual_Broadened_PIP_Per_Ind__c',
+		'VRNA__OBEL__c',
+		'VRNA__PIP_100_Med_and_200_Work_Loss_Ded__c',
+		'VRNA__PIP_100_Medical_Expense_Ded__c',
+		'VRNA__PIP_200_Work_Loss_Ded__c',
+		'VRNA__PIP_250_Medical_Expense_Ded__c',
+		'VRNA__PIP_Accidental_Death__c',
+		'VRNA__PIP_Buy_Back__c',
+		'VRNA__PIP_Co_Pay_Indicator__c',
+		'VRNA__PIP_Co_Pay_Option__c',
+		'VRNA__PIP_Combined_Stacked__c',
+		'VRNA__PIP_Coordination_Medical_Expense__c',
+		'VRNA__PIP_Coordination_Work_Loss__c',
+		'VRNA__PIP_Ded__c',
+		'VRNA__PIP_Extended_Medical_Expense__c',
+		'VRNA__PIP_Full__c',
+		'VRNA__PIP_Funeral_Expense__c',
+		'VRNA__PIP_Guest_Only__c',
+		'VRNA__PIP_Health_Insurance_Option__c',
+		'VRNA__PIP_Income_Benefits__c',
+		'VRNA__PIP_Income_Continuation__c',
+		'VRNA__PIP_Income_Level_0_2_999__c',
+		'VRNA__PIP_Income_Level_15_000_24_999__c',
+		'VRNA__PIP_Income_Level_25_000_and_over__c',
+		'VRNA__PIP_Income_Level_3_000_5_999__c',
+		'VRNA__PIP_Income_Level_6_000_8_999__c',
+		'VRNA__PIP_Income_Level_9_000_14_999__c',
+		'VRNA__PIP_Income_Level_Other__c',
+		'VRNA__PIP_Lawsuit_Threshold__c',
+		'VRNA__PIP_Managed_Care_Option__c',
+		'VRNA__PIP_Med_Pay__c',
+		'VRNA__PIP_Medical_Expense__c',
+		'VRNA__PIP_Medical_Only__c',
+		'VRNA__PIP_Named_Insured__c',
+		'VRNA__PIP_Named_Insured_and_Family__c',
+		'VRNA__PIP_Named_Insured_and_Resident_Relatives__c',
+		'VRNA__PIP_No_Ded__c',
+		'VRNA__PIP_No_Threshold__c',
+		'VRNA__PIP_Non_Stacked__c',
+		'VRNA__PIP_Rejection_Work_Loss__c',
+		'VRNA__PIP_Service_Loss__c',
+		'VRNA__PIP_Single_Limit__c',
+		'VRNA__PIP_Split_Limits__c',
+		'VRNA__PIP_Survivor_Loss__c',
+		'VRNA__PIP_Waiver_Applies__c',
+		'VRNA__PIP_Waiver_Income_Benefits__c',
+		'VRNA__PIP_Work_Loss_Ex_Name_Fam__c',
+		'VRNA__PIP_Work_Loss_Excl_Any_Fam__c',
+		'VRNA__PIP_Work_Loss_Excl_Named_Ins_Only__c',
+		'VRNA__PIP_Work_Loss__c',
+		'VRNA__Personal_Injury_Protection__c',
+		'VRNA__Property_Damage_Liability_Deductible__c',
+		'VRNA__Property_Damage_Liability__c',
+		'VRNA__Single_Limit_Liability_CSL__c',
+		'VRNA__Statuatory_UM_BI_Per_Accident__c',
+		'VRNA__Statuatory_UM_BI_Per_Person__c',
+		'VRNA__Supp_Auto_Coverage_Auto_Death__c',
+		'VRNA__Supp_Auto_Coverage_Disability_Not_Emp__c',
+		'VRNA__Supp_Auto_Coverage_Total_Disability__c',
+		'VRNA__Supplemental_Spousal_Liability_Included__c',
+		'VRNA__Supplemental_Spousal_Liability_Not_Inc__c',
+		'VRNA__Supplemental_UM_UIM_Per_Accident__c',
+		'VRNA__Supplemental_UM_UIM_Per_Person__c',
+		'VRNA__Tort_Option_Full__c',
+		'VRNA__Tort_Option_Limited__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_BIPA__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_BIPP__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_BI_Ded__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_CSLD__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_CSLPA__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_PDPA__c',
+		'VRNA__Trad_Reduced_Uninsured_Motorist_PD_D__c',
+		'VRNA__Underinsured_Motorist_BI_Combined_Single__c',
+		'VRNA__Underinsured_Motorist_BI_Split__c',
+		'VRNA__Underinsured_Motorists_CSL_BI_PA__c',
+		'VRNA__Underinsured_Motorists_CSL_BI_PP__c',
+		'VRNA__Underinsured_Motorists_Non_Stacked__c',
+		'VRNA__Underinsured_Motorists_PD_Deductible__c',
+		'VRNA__Underinsured_Motorists_PD_PA__c',
+		'VRNA__Underinsured_Motorists_Stacked__c',
+		'VRNA__Uninsured_Motorist_PD__c',
+		'VRNA__Uninsured_Motorists_Non_Stacked__c',
+		'VRNA__Uninsured_Motorists_Stacked__c',
+		'VRNA__Uninsured_Underinsured_Motorists_BI_PA__c',
+		'VRNA__Uninsured_Underinsured_Motorists_BI__c',
+		'VRNA__Uninsured_Underinsured_Motorists_CSL__c',
+		'VRNA__Uninsured_Underinsured_Motorists_PD_PA__c',
+		'VRNA__Vehicle_PIP_DeductibleAmount__c',
+		'VRNA__Annual_Hurricane_Deductible__c',
+		'VRNA__Auto_Coverages__c',
+		'VRNA__Base_Deductible__c',
+		'VRNA__Dwelling_LimitAmount__c',
+		'VRNA__Homeowners_Coverages__c',
+		'VRNA__LossOfUse_Included__c',
+		'VRNA__LossOfUse_LimitAmount__c',
+		'VRNA__Medical_Payments_Each_Person__c',
+		'VRNA__Named_Hurricane_Deductible__c',
+		'VRNA__OtherStructures_LimitAmount__c',
+		'VRNA__PersonalProperty_LimitAmount__c',
+		'VRNA__Personal_Liability_Each_Occurrence__c',
+		'VRNA__Replacement_Cost_Contents__c',
+		'VRNA__Replacement_Cost_Dwelling__c',
+		'VRNA__Replacement_Cost_Full_Value__c',
+		'VRNA__Replacement_Cost_Percent__c',
+		'VRNA__Theft_Deductible__c',
+		'VRNA__Wind_Hail_Deductible__c'
+	};
+	public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyNumber(String policyNumber) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+		policyNumber = String.escapeSingleQuotes(policyNumber);
+		List<VRNA__Policy__c> policies = getPoliciesByPolicyNumber(policyNumber);
+		if (policies.isEmpty()) {
+			return policyDetailsResponse;
+		}
+		String policyQuery =
+			'SELECT ' +
+			String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
+			' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = \'' +
+			policies[0].Id +
+			'\'';
+		List<VRNA__PL_Schedule__c> schedules = Database.query(policyQuery);
+
+		if (!schedules.isEmpty()) {
+			String coverageQuery =
+				'SELECT ' +
+				String.join(fieldListToGetLocationCoverage, ', ') +
+				' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c = \'' +
+				policies[0].Id +
+				'\'';
+			List<VRNA__PL_Coverage_Options__c> coverages = Database.query(coverageQuery);
+			policyDetailsResponse.coverages = coverages;
+		}
+
+		if (policies[0].VRNA__Policy_Type__c == 'Personal Auto') {
+			String vehicleQuery =
+				'SELECT ' +
+				String.join(fieldListToGetVehicleDetails, ',') +
+				' FROM VRNA__PL_Vehicle__c WHERE VRNA__Policy__c = \'' +
+				policies[0].Id +
+				'\'';
+			List<VRNA__PL_Vehicle__c> vehicles = Database.query(vehicleQuery);
+			System.debug('vehicleQuery: ' + vehicleQuery);
+			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		policyDetailsResponse.schedules = schedules;
+		policyDetailsResponse.policy = policies[0];
+
+		return policyDetailsResponse;
 	}
 }
