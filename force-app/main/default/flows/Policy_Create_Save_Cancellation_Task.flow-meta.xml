@@ -80,7 +80,7 @@
     <decisions>
         <name>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</name>
         <label>Did we Find the Existing Save Cancellation Task and Cancellation Task Owner?</label>
-        <locationX>446</locationX>
+        <locationX>380</locationX>
         <locationY>863</locationY>
         <defaultConnector>
             <targetReference>Update_the_due_date_of_the_existing_task</targetReference>
@@ -112,7 +112,7 @@
     <decisions>
         <name>Did_we_Find_the_Save_Cancellation_Task_RecordType</name>
         <label>Did we Find the Save Cancellation Task RecordType?</label>
-        <locationX>732</locationX>
+        <locationX>611</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -132,38 +132,9 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Does_the_related_policy_has_AM</name>
-        <label>Does the related policy has AM?</label>
-        <locationX>710</locationX>
-        <locationY>1079</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Account_Manager__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Existing_Save_Cancellation_Task.OwnerId</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Update_the_asignee_of_the_existing_task</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Is_the_Policy_New_or_Renewal</name>
         <label>Is the Policy New or Renewal?</label>
-        <locationX>1007</locationX>
+        <locationX>858</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -233,6 +204,15 @@
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}</expression>
         <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>GetTaskOwner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    NOT(ISBLANK({!$Record.VRNA__Account_Manager__c})),
+    {!$Record.VRNA__Account_Manager__c},
+    {!Get_Existing_Save_Cancellation_Task.OwnerId}
+)</expression>
     </formulas>
     <formulas>
         <description>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
@@ -427,7 +407,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_CL_Platform_CSR</name>
         <label>Get CL Platform CSR</label>
-        <locationX>446</locationX>
+        <locationX>380</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -479,7 +459,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
-        <locationX>446</locationX>
+        <locationX>380</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -521,7 +501,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Save_Cancellation_Record_Type</name>
         <label>Get Save Cancellation Record Type</label>
-        <locationX>732</locationX>
+        <locationX>611</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -571,34 +551,10 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Update_the_asignee_of_the_existing_task</name>
-        <label>Update the asignee of the existing task</label>
-        <locationX>578</locationX>
-        <locationY>1187</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Existing_Save_Cancellation_Task.Id</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>OwnerId</field>
-            <value>
-                <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Task</object>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_the_due_date_of_the_existing_task</name>
         <label>Update the due date of the existing task</label>
-        <locationX>710</locationX>
+        <locationX>578</locationX>
         <locationY>971</locationY>
-        <connector>
-            <targetReference>Does_the_related_policy_has_AM</targetReference>
-        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -620,6 +576,12 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>GetTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Subject</field>
             <value>
                 <elementReference>TaskSubject</elementReference>
@@ -628,7 +590,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
     </recordUpdates>
     <start>
-        <locationX>881</locationX>
+        <locationX>732</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_the_Policy_New_or_Renewal</targetReference>
