@@ -225,16 +225,6 @@
                 <identifier>RecordProfessional_Summary_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Website_Lead_Assignment__c</fieldItem>
-                <identifier>RecordWebsite_Lead_Assignment_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
         <type>Facet</type>
     </flexiPageRegions>

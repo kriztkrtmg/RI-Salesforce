@@ -57,7 +57,11 @@ private class RI_IncomingInboundLeadRequest_TEST {
 			request.contact.firstName + ' ' + request.contact.lastName,
 			'Account Name should match with the contact first and last name'
 		);
-		System.assertEquals('Website - Facebook', createdAccount.VRNA__Referral_Source__c, 'Account Source not mapped properly.');
+		System.assertEquals(
+			'Website - Facebook',
+			createdAccount.VRNA__Referral_Source__c,
+			'Account Source not mapped properly.'
+		);
 	}
 
 	@IsTest
@@ -260,15 +264,15 @@ private class RI_IncomingInboundLeadRequest_TEST {
 		Inbound_Lead_Form__c inboundLeadForm = createMarketingIBLF();
 		insert inboundLeadForm;
 
+		Website_Lead_Assignment__c websiteLeadAssignment = createWLA(adminUser.Id);
+		insert websiteLeadAssignment;
+
 		RI_IncomingInboundLeadRequest request = createRequest(inboundLeadForm);
 
 		Account leadAccount = RI_TestUtility.createAccount('Lead Account');
 		leadAccount.Creation_Source__c = 'ILF';
 		leadAccount.Inbound_Lead_Form__c = inboundLeadForm.Id;
 		insert leadAccount;
-
-		Account employeeAccount = createEmployeeAccount(adminUser.Id);
-		insert employeeAccount;
 
 		User accountOwner;
 		Test.startTest();
@@ -352,8 +356,14 @@ private class RI_IncomingInboundLeadRequest_TEST {
 		employeeAccount.RecordTypeId = EMPLOYEE_ACCOUNT;
 		employeeAccount.Resident_State__c = 'Georgia';
 		employeeAccount.VRNA__Producers_User_Record__c = employeeUserId;
-		employeeAccount.Website_Lead_Assignment__c = true;
 		employeeAccount.VRNA__Active_Employee__c = true;
 		return employeeAccount;
+	}
+
+	private static Website_Lead_Assignment__c createWLA(Id userId) {
+		Website_Lead_Assignment__c wla = new Website_Lead_Assignment__c();
+		wla.State__c = 'GA';
+		wla.Lead_Assignee__c = userId;
+		return wla;
 	}
 }

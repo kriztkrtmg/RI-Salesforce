@@ -879,9 +879,27 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Email__c</field>
+            <value>
+                <elementReference>QF_Email.value</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Federal_TaxID__c</field>
             <value>
                 <elementReference>QF_FEIN_SS</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__First_Name__c</field>
+            <value>
+                <elementReference>QF_First_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Last_Name__c</field>
+            <value>
+                <elementReference>QF_Last_Name</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
