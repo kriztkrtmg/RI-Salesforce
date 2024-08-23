@@ -358,7 +358,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
 
 	private static Website_Lead_Assignment__c createWLA(Id userId) {
 		Website_Lead_Assignment__c wla = new Website_Lead_Assignment__c();
-		wla.State__c = 'GA';
+		wla.Insured_State__c = 'GA';
 		wla.Lead_Assignee__c = userId;
 		return wla;
 	}
