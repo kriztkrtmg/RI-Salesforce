@@ -5,13 +5,18 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
         Date datePlus3 = today.addDays(3);
         Date datePlus1 = today.addDays(1);
         
-        List<VRNA__Change_Request_Endorsement__c> recordsToProcess = fetchRecords(today, datePlus3, datePlus1);
+        List<VRNA__Change_Request_Endorsement__c> recordsToProcess = fetchRecords(datePlus3, datePlus1);
+        
+        if(recordsToProcess.size() == 0){
+            return;
+        }
+        
         Map<Id, VRNA__Change_Request_Endorsement__c> policyMap = processRecords(recordsToProcess);
         
         sendFollowUpEmails(policyMap, today);
     }
     
-    private List<VRNA__Change_Request_Endorsement__c> fetchRecords(Date today, Date datePlus3, Date datePlus1) {
+    private List<VRNA__Change_Request_Endorsement__c> fetchRecords(Date datePlus3, Date datePlus1) {
         return [
             SELECT Id, VRNA__Policy__c, VRNA__Status__c, VRNA__Is_Pushed__c, VRNA__Type__c, 
                    VRNA__Cancellation_Reason__c, Types_of_Email_Sent__c,
@@ -53,18 +58,18 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 
             VRNA__Change_Request_Endorsement__c record = policyMap.get(policyId);
             
-            Integer numberOfCancellationDays = record.VRNA__Policy__r.VRNA__Cancellation_Date__c.daysBetween(today);
-            String amName = record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName + ' ' +
+            Integer daysUntilCancellation = record.VRNA__Policy__r.VRNA__Cancellation_Date__c.daysBetween(today);
+            String accountManagerName = record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName + ' ' +
                             record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName;
-            Boolean followUpEmailAlreadySent = isFollowUpEmailSent(record, numberOfCancellationDays);
-            
-            Logger.info('numberOfCancellationDays ::' + numberOfCancellationDays);
+            Boolean followUpEmailAlreadySent = isFollowUpEmailSent(record, daysUntilCancellation);
+
+            Logger.info('daysUntilCancellation ::' + daysUntilCancellation);
             Logger.info('followUpEmailAlreadySent:::'+ followUpEmailAlreadySent + ' policyId:::' + policyId + ' record.Types_of_Email_Sent__c:::'+record.Types_of_Email_Sent__c);
             Logger.saveLog();
             if (!followUpEmailAlreadySent) {
-                sendEmail(record, amName, numberOfCancellationDays);
+                sendEmail(record, accountManagerName, daysUntilCancellation);
                 
-                record.Types_of_Email_Sent__c += (numberOfCancellationDays == 3) ? ',NP_3_DAY' : ',NP_1_DAY';
+                record.Types_of_Email_Sent__c += (daysUntilCancellation == 3) ? ',NP_3_DAY' : ',NP_1_DAY';
                 recordsToUpdate.add(record);
             }
         }
@@ -76,16 +81,17 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
         
     }
     
-    private Boolean isFollowUpEmailSent(VRNA__Change_Request_Endorsement__c record, Integer numberOfCancellationDays) {
-        return (numberOfCancellationDays == -3 && record.Types_of_Email_Sent__c.contains('NP_3_DAY')) ||
-               (numberOfCancellationDays == -1 && record.Types_of_Email_Sent__c.contains('NP_1_DAY'));
+    private Boolean isFollowUpEmailSent(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
+        return (record != null && record.Types_of_Email_Sent__c != null && record.Types_of_Email_Sent__c != '') &&
+               ((daysUntilCancellation == -3 && record.Types_of_Email_Sent__c.contains('NP_3_DAY')) ||
+               (daysUntilCancellation == -1 && record.Types_of_Email_Sent__c.contains('NP_1_DAY')));
     }
     
-    private void sendEmail(VRNA__Change_Request_Endorsement__c record, String amName, Integer numberOfCancellationDays) {
+    private void sendEmail(VRNA__Change_Request_Endorsement__c record, String accountManagerName, Integer daysUntilCancellation) {
         EmailTemplate template = fetchEmailTemplate();
         if (template != null) {
             Contact contact = fetchContact(record);
-            OrgWideEmailAddress orgWideEmail = fetchOrgWideEmail(amName);
+            OrgWideEmailAddress orgWideEmail = fetchOrgWideEmail(accountManagerName);
             
             if (contact != null && orgWideEmail != null) {
                 Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
@@ -120,11 +126,11 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
         ];
     }
     
-    private OrgWideEmailAddress fetchOrgWideEmail(String amName) {
+    private OrgWideEmailAddress fetchOrgWideEmail(String accountManagerName) {
         return [
             SELECT Address
             FROM OrgWideEmailAddress
-            WHERE DisplayName = :amName
+            WHERE DisplayName = :accountManagerName
               AND IsVerified = true
             LIMIT 1
         ];
