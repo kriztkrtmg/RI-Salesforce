@@ -804,6 +804,121 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Offered_Auto_Pay_Declined_by_insured__c</fieldItem>
+                <identifier>RecordOffered_Auto_Pay_Declined_by_insured_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Pay_Mode__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Manual</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Direct</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Personal</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Offered_300K_Personal_Liability_limit__c</fieldItem>
+                <identifier>RecordOffered_300K_Personal_Liability_limit_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Condominium</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Dwelling Fire</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Homeowners</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Mobile Homeowners</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Personal Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Renters</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Insured_prefer_100K_or_carrier_limit__c</fieldItem>
+                <identifier>RecordInsured_prefer_100K_or_carrier_limit_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Offered_300K_Personal_Liability_limit__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Please_provide_more_detail__c</fieldItem>
+                <identifier>RecordPlease_provide_more_detail_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Insured_prefer_100K_or_carrier_limit__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Insured Request</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-7bf7520b-04fa-4ffd-b3c0-b493427ce790</name>
         <type>Facet</type>
     </flexiPageRegions>
