@@ -112,12 +112,12 @@
     <description>From Policy change to Policy</description>
     <environments>Default</environments>
     <formulas>
-        <name>AMName</name>
+        <name>accountManagerName</name>
         <dataType>String</dataType>
         <expression>{!$Record.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
-        <name>NumberOfCancellationDays</name>
+        <name>daysUntilCancellation</name>
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Cancellation_Date__c} - TODAY()</expression>
         <scale>2</scale>
@@ -125,8 +125,8 @@
     <formulas>
         <name>TemplateUniqueName</name>
         <dataType>String</dataType>
-        <expression>    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
-          IF( {!NumberOfCancellationDays} = 3 ||  {!NumberOfCancellationDays} = 1, &quot;Non_pay_Pending_Cancellation_Followup_A&quot;,
+        <expression>    IF( {!daysUntilCancellation} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
+          IF( {!daysUntilCancellation} = 3 ||  {!daysUntilCancellation} = 1, &quot;Non_pay_Pending_Cancellation_Followup_A&quot;,
               &quot;&quot;
              )
        )</expression>
@@ -139,9 +139,9 @@
     <formulas>
         <name>TypesOfEmailSent</name>
         <dataType>String</dataType>
-        <expression>    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;NP_FIRST&quot;,
-          IF( {!NumberOfCancellationDays} = 3 , &quot;NP_3_DAY&quot;,
-              IF( {!NumberOfCancellationDays} = 1, &quot;NP_1_DAY&quot;, 
+        <expression>    IF( {!daysUntilCancellation} &gt; 3 , &quot;NP_FIRST&quot;,
+          IF( {!daysUntilCancellation} = 3 , &quot;NP_3_DAY&quot;,
+              IF( {!daysUntilCancellation} = 1, &quot;NP_1_DAY&quot;, 
                     &quot;&quot;
                  )
              )
@@ -289,7 +289,7 @@
             <field>DisplayName</field>
             <operator>Contains</operator>
             <value>
-                <elementReference>AMName</elementReference>
+                <elementReference>accountManagerName</elementReference>
             </value>
         </filters>
         <filters>

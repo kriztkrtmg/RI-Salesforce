@@ -86,7 +86,7 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
-        <name>AMName</name>
+        <name>accountManagerName</name>
         <dataType>String</dataType>
         <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
@@ -160,7 +160,7 @@
             <field>DisplayName</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>AMName</elementReference>
+                <elementReference>accountManagerName</elementReference>
             </value>
         </filters>
         <filters>

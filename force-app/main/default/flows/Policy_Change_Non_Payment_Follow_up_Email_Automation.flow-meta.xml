@@ -122,14 +122,14 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>NumberOfCancellationDays</leftValueReference>
+                <leftValueReference>daysUntilCancellation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <numberValue>3.0</numberValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>NumberOfCancellationDays</leftValueReference>
+                <leftValueReference>daysUntilCancellation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <numberValue>1.0</numberValue>
@@ -143,12 +143,12 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
-        <name>AMName</name>
+        <name>accountManagerName</name>
         <dataType>String</dataType>
         <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot; + {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
-        <name>NumberOfCancellationDays</name>
+        <name>daysUntilCancellation</name>
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c} - TODAY()</expression>
         <scale>2</scale>
@@ -337,7 +337,7 @@
             <field>DisplayName</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>AMName</elementReference>
+                <elementReference>accountManagerName</elementReference>
             </value>
         </filters>
         <filters>
