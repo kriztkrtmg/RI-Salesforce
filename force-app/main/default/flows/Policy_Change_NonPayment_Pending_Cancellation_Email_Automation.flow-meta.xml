@@ -7,6 +7,9 @@
         <locationY>971</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Update_Types_of_Email_Sent_Value</targetReference>
+        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>senderType</name>
@@ -23,7 +26,7 @@
         <inputParameters>
             <name>relatedRecordId</name>
             <value>
-                <elementReference>$Record.VRNA__Policy__c</elementReference>
+                <stringValue>{!$Record.Id}</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -49,46 +52,25 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
-        <name>Either_Reinstated_or_Direct_Billing_Type</name>
-        <label>Either Reinstated or Direct Billing Type?</label>
+        <name>Move_Forward</name>
+        <label>Move Forward?</label>
         <locationX>380</locationX>
-        <locationY>323</locationY>
+        <locationY>431</locationY>
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
-            <name>Reinstated_or_Direct</name>
-            <conditionLogic>(1 AND 2 AND 4) OR 3</conditionLogic>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Billing_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>Get_Latest_Policy_Change</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <stringValue>Direct</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Cancellation</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Reinstatement</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c</leftValueReference>
-                <operator>GreaterThan</operator>
-                <rightValue>
-                    <elementReference>Today</elementReference>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_Any_Contact</targetReference>
             </connector>
-            <label>Reinstated or Direct</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -100,13 +82,6 @@
         <rules>
             <name>Send</name>
             <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Email_Message_Record</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
             <conditions>
                 <leftValueReference>Get_Any_Contact</leftValueReference>
                 <operator>IsNull</operator>
@@ -134,33 +109,43 @@
             <label>Send</label>
         </rules>
     </decisions>
+    <description>From Policy change to Policy</description>
     <environments>Default</environments>
     <formulas>
         <name>AMName</name>
         <dataType>String</dataType>
-        <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
+        <expression>{!$Record.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
         <name>NumberOfCancellationDays</name>
         <dataType>Number</dataType>
-        <expression>{!$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c} - TODAY()</expression>
+        <expression>{!$Record.VRNA__Cancellation_Date__c} - TODAY()</expression>
         <scale>2</scale>
     </formulas>
     <formulas>
         <name>TemplateUniqueName</name>
         <dataType>String</dataType>
-        <expression>IF(ISPICKVAL($Record.VRNA__Type__c, &quot;Reinstatement&quot;), &quot;Payment_Received_and_Policy_Reinstated_A&quot;,
-    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
+        <expression>    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
           IF( {!NumberOfCancellationDays} = 3 ||  {!NumberOfCancellationDays} = 1, &quot;Non_pay_Pending_Cancellation_Followup_A&quot;,
               &quot;&quot;
              )
-       )
-)</expression>
+       )</expression>
     </formulas>
     <formulas>
         <name>Today</name>
         <dataType>Date</dataType>
         <expression>TODAY()</expression>
+    </formulas>
+    <formulas>
+        <name>TypesOfEmailSent</name>
+        <dataType>String</dataType>
+        <expression>    IF( {!NumberOfCancellationDays} &gt; 3 , &quot;NP_FIRST&quot;,
+          IF( {!NumberOfCancellationDays} = 3 , &quot;NP_3_DAY&quot;,
+              IF( {!NumberOfCancellationDays} = 1, &quot;NP_1_DAY&quot;, 
+                    &quot;&quot;
+                 )
+             )
+       )</expression>
     </formulas>
     <interviewLabel>Policy Change - NonPayment Pending Cancellation Email Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - NonPayment Pending Cancellation Email Automation</label>
@@ -187,7 +172,7 @@
         <name>Get_Any_Contact</name>
         <label>Get Any Contact</label>
         <locationX>182</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Template</targetReference>
@@ -197,7 +182,7 @@
             <field>AccountId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.VRNA__Policy__r.VRNA__Account__c</elementReference>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
             </value>
         </filters>
         <filters>
@@ -212,48 +197,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Email_Message_Record</name>
-        <label>Get Email Message Record</label>
+        <name>Get_Email_Template</name>
+        <label>Get Email Template</label>
         <locationX>182</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Org_wide_Email_address</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>EmailTemplateId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Email_Template.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>RelatedToId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.VRNA__Policy__c</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>ToAddress</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Any_Contact.Email</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>EmailMessage</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Email_Template</name>
-        <label>Get Email Template</label>
-        <locationX>182</locationX>
-        <locationY>539</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Email_Message_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -272,6 +222,57 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>EmailTemplate</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Latest_Policy_Change</name>
+        <label>Get Latest Policy Change</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Move_Forward</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Cancellation_Reason__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Non-Payment</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Types_of_Email_Sent__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -302,57 +303,41 @@
         <object>OrgWideEmailAddress</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Update_Types_of_Email_Sent_Value</name>
+        <label>Update Types of Email Sent Value</label>
+        <locationX>50</locationX>
+        <locationY>1079</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Latest_Policy_Change.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Types_of_Email_Sent__c</field>
+            <value>
+                <elementReference>TypesOfEmailSent</elementReference>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+    </recordUpdates>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Either_Reinstated_or_Direct_Billing_Type</targetReference>
+            <targetReference>Get_Latest_Policy_Change</targetReference>
         </connector>
-        <filterLogic>((1 AND 5) OR 2) AND (3 OR 4) AND 6</filterLogic>
-        <filters>
-            <field>VRNA__Cancellation_Reason__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Non-Payment</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Reinstatement</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Completed by System</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Finished</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Cancellation</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Is_Pushed__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <object>VRNA__Change_Request_Endorsement__c</object>
-        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <filterFormula>AND(
+ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;),
+ISCHANGED({!$Record.VRNA__Cancellation_Date__c}),
+ISPICKVAL({!$Record.VRNA__Billing_Type__c},&quot;Direct&quot;),
+{!$Record.VRNA__Cancellation_Date__c} &gt; TODAY()
+)</filterFormula>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
