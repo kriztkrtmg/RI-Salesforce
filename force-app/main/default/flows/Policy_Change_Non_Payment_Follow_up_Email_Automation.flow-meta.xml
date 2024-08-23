@@ -4,7 +4,7 @@
         <name>Send_Non_pay_Follow_up_Email</name>
         <label>Send Non pay Follow up Email</label>
         <locationX>50</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -52,7 +52,7 @@
         <name>Email_can_be_sent</name>
         <label>Email can be sent?</label>
         <locationX>182</locationX>
-        <locationY>792</locationY>
+        <locationY>900</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -76,6 +76,13 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Email_Message_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -115,14 +122,14 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>NumberOfCancellationDays</leftValueReference>
+                <leftValueReference>daysUntilCancellation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <numberValue>3.0</numberValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>NumberOfCancellationDays</leftValueReference>
+                <leftValueReference>daysUntilCancellation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <numberValue>1.0</numberValue>
@@ -136,13 +143,13 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
-        <name>AMName</name>
+        <name>accountManagerName</name>
         <dataType>String</dataType>
         <expression
 		>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot; + {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
-        <name>NumberOfCancellationDays</name>
+        <name>daysUntilCancellation</name>
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Policy__r.VRNA__Cancellation_Date__c} - TODAY()</expression>
         <scale>2</scale>
@@ -194,6 +201,55 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Email_Message_Record</name>
+        <label>Get Email Message Record</label>
+        <locationX>182</locationX>
+        <locationY>792</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Email_can_be_sent</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>FromAddress</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Org_Wide_Email_Address.Address</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ToAddress</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_any_Contact.Email</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>EmailTemplateId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Non_Pay_Pending_Cancellation_Follow_up_Template.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RelatedToId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Latest_Policy_Change_Record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>TextBody</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>1 days</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailMessage</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -275,14 +331,14 @@
         <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Email_can_be_sent</targetReference>
+            <targetReference>Get_Email_Message_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>DisplayName</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>AMName</elementReference>
+                <elementReference>accountManagerName</elementReference>
             </value>
         </filters>
         <filters>
@@ -346,5 +402,5 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>

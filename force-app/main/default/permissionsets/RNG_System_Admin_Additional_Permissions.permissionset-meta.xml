@@ -3478,6 +3478,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Change_Request_Endorsement__c.Types_of_Email_Sent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.AOR_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
