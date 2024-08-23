@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Send_Either_Cancellation_or_Reinstated_Email</name>
-        <label>Send Either Cancellation or Reinstated Email</label>
+        <name>Send_Non_Payment_Email</name>
+        <label>Send Non Payment Email</label>
         <locationX>50</locationX>
         <locationY>971</locationY>
         <actionName>emailSimple</actionName>
@@ -104,7 +104,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Either_Cancellation_or_Reinstated_Email</targetReference>
+                <targetReference>Send_Non_Payment_Email</targetReference>
             </connector>
             <label>Send</label>
         </rules>
