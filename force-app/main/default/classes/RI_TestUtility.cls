@@ -76,8 +76,29 @@ public class RI_TestUtility {
 			MobilePhone = '3035555555'
 		);
 		insert adminUser;
-        PermissionSet adminBypassValidationPermissionSet = [SELECT Id FROM PermissionSet WHERE Name = :'RNG_Bypass_Validations'];
-		Database.insert(new PermissionSetAssignment(PermissionSetId = adminBypassValidationPermissionSet.Id, AssigneeId = adminUser.Id), false);
+		
+		// Query for the required permission sets
+		List<PermissionSet> adminPermissionSets = [
+		    SELECT Id 
+		    FROM PermissionSet 
+		    WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
+		];
+
+		// Initialize the list to hold permission set assignments
+		List<PermissionSetAssignment> permissionSetAssignments = new List<PermissionSetAssignment>();
+
+		// Loop through the permission sets and create assignments
+		for (PermissionSet ps : adminPermissionSets) {
+		    permissionSetAssignments.add(new PermissionSetAssignment(
+		        PermissionSetId = ps.Id, 
+		        AssigneeId = adminUser.Id
+		    ));
+		}
+
+		// Insert the permission set assignments with partial success allowed
+		Database.insert(permissionSetAssignments, false);
+
+		// Return the admin user
 		return adminUser;
 	}
 
