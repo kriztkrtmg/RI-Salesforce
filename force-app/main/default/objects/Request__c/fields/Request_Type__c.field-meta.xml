@@ -20,34 +20,14 @@
                 <label>Carrier Appointment</label>
             </value>
             <value>
-                <fullName>New User</fullName>
-                <default>false</default>
-                <label>New User</label>
-            </value>
-            <value>
-                <fullName>Commissions</fullName>
-                <default>false</default>
-                <label>Commissions</label>
-            </value>
-            <value>
                 <fullName>Compliance &amp; Audit</fullName>
                 <default>false</default>
                 <label>Compliance &amp; Audit</label>
             </value>
             <value>
-                <fullName>Deactivate User</fullName>
-                <default>false</default>
-                <label>Deactivate User</label>
-            </value>
-            <value>
                 <fullName>General Issue/Request</fullName>
                 <default>false</default>
                 <label>General Issue/Request</label>
-            </value>
-            <value>
-                <fullName>General Application Change</fullName>
-                <default>false</default>
-                <label>General Application Change</label>
             </value>
             <value>
                 <fullName>Salesforce</fullName>
@@ -58,6 +38,26 @@
                 <fullName>Service</fullName>
                 <default>false</default>
                 <label>Service</label>
+            </value>
+            <value>
+                <fullName>Commissions</fullName>
+                <default>false</default>
+                <label>Commissions</label>
+            </value>
+            <value>
+                <fullName>New User</fullName>
+                <default>false</default>
+                <label>New User</label>
+            </value>
+            <value>
+                <fullName>Deactivate User</fullName>
+                <default>false</default>
+                <label>Deactivate User</label>
+            </value>
+            <value>
+                <fullName>General Application Change</fullName>
+                <default>false</default>
+                <label>General Application Change</label>
             </value>
         </valueSetDefinition>
     </valueSet>
