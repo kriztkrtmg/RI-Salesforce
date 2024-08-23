@@ -103,6 +103,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.CL_Account_Manager__c</fieldItem>
+                <identifier>RecordCL_Account_Manager_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Agent_Potential__c</fieldItem>
                 <identifier>RecordAgent_Potential_cField</identifier>
             </fieldInstance>

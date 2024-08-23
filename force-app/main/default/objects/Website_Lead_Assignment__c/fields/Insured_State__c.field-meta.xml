@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Insured_State__c</fullName>
+    <description>State Address of Lead created from IBLF</description>
+    <externalId>false</externalId>
+    <label>State</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>State_ISO_Code</valueSetName>
+    </valueSet>
+</CustomField>

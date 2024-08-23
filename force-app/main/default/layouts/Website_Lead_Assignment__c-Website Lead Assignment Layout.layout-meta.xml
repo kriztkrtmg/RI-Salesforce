@@ -9,7 +9,7 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>State__c</field>
+                <field>Insured_State__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -55,7 +55,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hOt000004C5Cv</masterLabel>
+        <masterLabel>00hOy000007f74j</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
