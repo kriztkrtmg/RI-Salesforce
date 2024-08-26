@@ -483,7 +483,7 @@ public with sharing class RI_VDocAPIService {
 
 		if (folderResponse.getStatusCode() == 200 && folderResponse.folderId != null) {
 			folderId = folderResponse.folderId;
-		} else if (folderResponse.getStatusCode() == 400 || folderResponse.getStatusCode() == 404) {
+		} else if (folderResponse.getStatusCode() == 400 || folderResponse.getStatusCode() == 404 || folderResponse.getStatusCode() == 204) {
 			RI_VDocCreateFolderRequest createFolderRequest = new RI_VDocCreateFolderRequest(
 				folderName,
 				folderAlias,
