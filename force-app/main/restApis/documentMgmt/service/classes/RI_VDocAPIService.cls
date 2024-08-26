@@ -110,7 +110,7 @@ public with sharing class RI_VDocAPIService {
 	}
 
 	private static RI_VDocFolderResponse getFolder(RI_VDocFolderRequest request, String token) {
-		String body = JSON.serialize(request);
+		String body = request.toCapitalizedJson();
 		HttpResponse response = RI_VDocHTTPUtilService.sendHttpRequest(
 			'POST',
 			DOC_ROOT_ENDPOINT + GET_FOLDER_ENDPOINT,
