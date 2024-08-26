@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>State__c</fullName>
-    <description>State Address of Lead created from IBLF</description>
+    <fullName>Offered_300K_Personal_Liability_limit__c</fullName>
     <externalId>false</externalId>
-    <label>State</label>
-    <required>true</required>
+    <label>Offered $300K Personal Liability limit?</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetName>VRNA__State</valueSetName>
+        <valueSetName>VRNA__Yes_No_with_Null</valueSetName>
     </valueSet>
 </CustomField>
