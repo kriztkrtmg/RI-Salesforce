@@ -35,7 +35,13 @@ export default class CarrierAttributeSearch extends LightningElement {
 
     @track data = [];
     @track columns = [
-        { label: 'Carrier Name', fieldName: 'Carrier_Name__c' },
+        { label: 'Carrier Name', 
+            fieldName: 'CarrierUrl', 
+            type: 'url', 
+            typeAttributes: { 
+                label: { fieldName: 'Carrier_Name__c' }, 
+                target: '_self' 
+            }},
         { label: 'State', fieldName: 'State__c' },
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c' },
         { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
@@ -165,6 +171,15 @@ export default class CarrierAttributeSearch extends LightningElement {
         const field = event.target.dataset.id;
     }
 
+    prepareData(data) {
+        return data.map(row => {
+            return {
+                ...row,
+                CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
+            };
+        });
+    }
+
     handleSearch() {
 
         getCarrierAttributes(
@@ -180,7 +195,7 @@ export default class CarrierAttributeSearch extends LightningElement {
                 }
             })
             .then(result => {
-                this.data = result;
+                this.data = this.prepareData(result);
             })
             .catch(error => {
                 this.showErrorToast(error);

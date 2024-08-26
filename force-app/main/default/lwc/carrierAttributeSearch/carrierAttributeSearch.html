@@ -1,3 +1,9 @@
+<!--
+  @description       : 
+  @author            : ArijeetC
+  @group             : 
+  @last modified on  : 08-26-2024
+-->
 <template>
     <!-- TODO if a title is needed <lightning-card title="Carrier Attribute Search" icon-name="custom:custom63"> -->
     <lightning-card>
@@ -38,11 +44,12 @@
             <!-- TODO End -->
         </div>
         <div class="slds-grid slds-var-p-around_medium">
-            <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box">
+            <!-- <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box"> Removed while removing the Discout section --> 
+            <div class="slds-col slds-size_1-of-1 slds-var-p-around_medium slds-box">
                 <lightning-datatable data={data} columns={columns} key-field="id" hide-checkbox-column="true">
                 </lightning-datatable>
             </div>
-            <div class="slds-col slds-size_3-of-12 slds-var-p-around_medium">
+            <!-- <div class="slds-col slds-size_3-of-12 slds-var-p-around_medium">
                 <div class="slds-grid slds-grid_vertical ">
                     <div class="slds-col slds-var-p-around_medium"> 
                         <lightning-dual-listbox label="Discounts Applicable" source-label="Allowed Options" selected-label="Selected Options"
@@ -50,7 +57,7 @@
                         </lightning-dual-listbox>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
     </lightning-card>
 </template>
