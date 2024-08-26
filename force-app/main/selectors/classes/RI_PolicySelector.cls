@@ -55,17 +55,50 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.ShippingPostalCode'
 	};
 
-	public static List<VRNA__Policy__c> getPoliciesByPolicyNumber(String policyNumber) {
+	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
 		policyNumber = String.escapeSingleQuotes(policyNumber);
 		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
 		query += ' WHERE VRNA__Policy_Number__c = \'' + policyNumber + '\'';
 		query += ' ORDER BY VRNA__Effective_Date__c DESC';
 
 		System.debug('Get policy query: ' + query);
-		return queryData(query);
+		List<VRNA__Policy__c> policies = queryData(query);
+		policyDetailsResponse.policies = policies;
+
+		List<VRNA__PL_Vehicle__c> vehicles = [
+			SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+			FROM VRNA__PL_Vehicle__c
+			WHERE
+				VRNA__Policy__r.vrna__policy_number__c = :policyNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+				AND VRNA__Vehicle_VINIdentifier__c != NULL
+		];
+
+		if (!vehicles.isEmpty()) {
+			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		List<VRNA__PL_Schedule__c> schedules = [
+			SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+			FROM VRNA__PL_Schedule__c
+			WHERE
+				VRNA__Policy__r.vrna__policy_number__c = :policyNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+				AND VRNA__Reference_Loan__c != NULL
+		];
+
+		if (!schedules.isEmpty()) {
+			policyDetailsResponse.schedules = schedules;
+		}
+
+		return policyDetailsResponse;
 	}
 
-	public static List<VRNA__Policy__c> getPoliciesByNameAndZip(String lastName, String firstName, String zipCode) {
+	public static RI_PolicyDetailsResponse getPoliciesByNameAndZip(String lastName, String firstName, String zipCode) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
 		firstName = String.escapeSingleQuotes(firstName);
 		lastName = String.escapeSingleQuotes(lastName);
 		zipCode = String.escapeSingleQuotes(zipCode);
@@ -78,10 +111,47 @@ public with sharing class RI_PolicySelector {
 		query += ' ORDER BY VRNA__Effective_Date__c DESC';
 
 		System.debug('Get policy query: ' + query);
-		return Database.query(query);
+		List<VRNA__Policy__c> policies = queryData(query);
+		policyDetailsResponse.policies = policies;
+
+		List<VRNA__PL_Vehicle__c> vehicles = [
+			SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+			FROM VRNA__PL_Vehicle__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c = :firstName
+				AND VRNA__Policy__r.VRNA__Account__r.VRNA__Last_Name__c = :lastName
+				AND (VRNA__Policy__r.VRNA__Account__r.BillingPostalCode = :zipCode
+				OR VRNA__Policy__r.VRNA__Account__r.ShippingPostalCode = :zipCode)
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+				AND VRNA__Vehicle_VINIdentifier__c != NULL
+		];
+
+		if (!vehicles.isEmpty()) {
+			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		List<VRNA__PL_Schedule__c> schedules = [
+			SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+			FROM VRNA__PL_Schedule__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c = :firstName
+				AND VRNA__Policy__r.VRNA__Account__r.VRNA__Last_Name__c = :lastName
+				AND (VRNA__Policy__r.VRNA__Account__r.BillingPostalCode = :zipCode
+				OR VRNA__Policy__r.VRNA__Account__r.ShippingPostalCode = :zipCode)
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+				AND VRNA__Reference_Loan__c != NULL
+		];
+
+		if (!schedules.isEmpty()) {
+			policyDetailsResponse.schedules = schedules;
+		}
+
+		return policyDetailsResponse;
 	}
 
-	public static List<VRNA__Policy__c> getPoliciesByVINNumber(String vinNumber) {
+	public static RI_PolicyDetailsResponse getPoliciesByVINNumber(String vinNumber) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
 		vinNumber = String.escapeSingleQuotes(vinNumber);
 
 		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
@@ -90,7 +160,10 @@ public with sharing class RI_PolicySelector {
 		query += ' ORDER BY VRNA__Effective_Date__c DESC';
 
 		System.debug('Get policy query: ' + query);
-		return queryData(query);
+		List<VRNA__Policy__c> policies = queryData(query);
+		policyDetailsResponse.policies = policies;
+
+		return policyDetailsResponse;
 	}
 
 	static List<VRNA__Policy__c> queryData(String query) {
@@ -334,10 +407,11 @@ public with sharing class RI_PolicySelector {
 	public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyNumber(String policyNumber) {
 		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
 		policyNumber = String.escapeSingleQuotes(policyNumber);
-		List<VRNA__Policy__c> policies = getPoliciesByPolicyNumber(policyNumber);
-		if (policies.isEmpty()) {
+		RI_PolicyDetailsResponse policyResponse = getPoliciesByPolicyNumber(policyNumber);
+		if (policyResponse == null || policyResponse.policies.isEmpty()) {
 			return policyDetailsResponse;
 		}
+		List<VRNA__Policy__c> policies = policyResponse.policies;
 		String policyQuery =
 			'SELECT ' +
 			String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +

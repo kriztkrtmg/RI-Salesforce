@@ -52,51 +52,60 @@ global with sharing class RI_PolicyRequestAPI {
 
 	private static void handlePolicyNumberRequest(String policyNumber) {
 		Logger.info('Policies request for policy number: ' + policyNumber);
-		List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByPolicyNumber(policyNumber);
-		Logger.debug('Number of policies found: ' + (policies != null ? policies.size() : 0));
+		RI_PolicyDetailsResponse policyResponse = RI_PolicySelector.getPoliciesByPolicyNumber(policyNumber);
+		Logger.debug(
+			'Number of policies found: ' +
+			(policyResponse != null && policyResponse.policies != null ? policyResponse.policies.size() : 0)
+		);
 
 		RI_SuccessResponse resp;
-		if (policies == null || policies.isEmpty()) {
+		if (policyResponse == null || policyResponse.policies.isEmpty()) {
 			resp = new RI_SuccessResponse(RI_ResponseCode.NOT_FOUND);
 			resp.setMessage('Policies not found for policy number: ' + policyNumber);
 		} else {
 			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
-			resp.setMessage(policies.size() + ' policies found.');
-			resp.setData(policies);
+			resp.setMessage(policyResponse.policies.size() + ' policies found.');
+			resp.setData(policyResponse);
 		}
 		RI_ApiResponseHelper.setResponse(resp);
 	}
 
 	private static void handleNameAndZipRequest(String lastName, String firstName, String zip) {
 		Logger.info('Policies request for last name: ' + lastName + ', first name: ' + firstName + ', zip: ' + zip);
-		List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByNameAndZip(lastName, firstName, zip);
-		Logger.debug('Number of policies found: ' + (policies != null ? policies.size() : 0));
+		RI_PolicyDetailsResponse policyResponse = RI_PolicySelector.getPoliciesByNameAndZip(lastName, firstName, zip);
+		Logger.debug(
+			'Number of policies found: ' +
+			(policyResponse != null && policyResponse.policies != null ? policyResponse.policies.size() : 0)
+		);
 
 		RI_SuccessResponse resp;
-		if (policies == null || policies.isEmpty()) {
+		if (policyResponse == null || policyResponse.policies.isEmpty()) {
 			resp = new RI_SuccessResponse(RI_ResponseCode.NOT_FOUND);
 			resp.setMessage('Policies not found for name: ' + firstName + ' ' + lastName + ' and zip: ' + zip);
 		} else {
 			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
-			resp.setMessage(policies.size() + ' policies found.');
-			resp.setData(policies);
+			resp.setMessage(policyResponse.policies.size() + ' policies found.');
+			resp.setData(policyResponse);
 		}
 		RI_ApiResponseHelper.setResponse(resp);
 	}
 
 	private static void handleVINRequest(String vinNumber) {
 		Logger.info('Policies request for VIN number: ' + vinNumber);
-		List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByVINNumber(vinNumber);
-		Logger.debug('Number of policies found: ' + (policies != null ? policies.size() : 0));
+		RI_PolicyDetailsResponse policyResponse = RI_PolicySelector.getPoliciesByVINNumber(vinNumber);
+		Logger.debug(
+			'Number of policies found: ' +
+			(policyResponse != null && policyResponse.policies != null ? policyResponse.policies.size() : 0)
+		);
 
 		RI_SuccessResponse resp;
-		if (policies == null || policies.isEmpty()) {
+		if (policyResponse == null || policyResponse.policies.isEmpty()) {
 			resp = new RI_SuccessResponse(RI_ResponseCode.NOT_FOUND);
 			resp.setMessage('Policies not found for VIN number: ' + vinNumber);
 		} else {
 			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
-			resp.setMessage(policies.size() + ' policies found.');
-			resp.setData(policies);
+			resp.setMessage(policyResponse.policies.size() + ' policies found.');
+			resp.setData(policyResponse);
 		}
 		RI_ApiResponseHelper.setResponse(resp);
 	}
