@@ -10,7 +10,7 @@ import { LightningElement, track } from 'lwc';
 
 export default class CarrierAttributeSearch extends LightningElement {
 
-    
+    @track isLoading = false; 
     @track carrierName = '';
     @track selectedState = 'All';
     @track selectedLob = 'All';
@@ -181,7 +181,7 @@ export default class CarrierAttributeSearch extends LightningElement {
     }
 
     handleSearch() {
-
+        this.isLoading = true;
         getCarrierAttributes(
             { filter:
                 {
@@ -195,9 +195,20 @@ export default class CarrierAttributeSearch extends LightningElement {
                 }
             })
             .then(result => {
+                this.isLoading = false;
                 this.data = this.prepareData(result);
+                if (this.data.length === 0) {
+                    const evt = new ShowToastEvent({
+                        title: "No Records Found!",
+                        message: 'There are no Carriers matching the selected criteria. Edit the filters to narrow down the search.',        
+                        timeout: 8000,
+                        variant: "info"
+                    });
+                    this.dispatchEvent(evt);
+                }
             })
             .catch(error => {
+                this.isLoading = false;
                 this.showErrorToast(error);
             });
     }

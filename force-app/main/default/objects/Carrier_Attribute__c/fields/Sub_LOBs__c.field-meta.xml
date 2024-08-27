@@ -266,6 +266,11 @@
             <valueName>Vacant Property</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Condominium</controllingFieldValue>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO6</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>Auto</controllingFieldValue>
             <valueName>Classic/Collectors Car</valueName>
         </valueSettings>
@@ -283,11 +288,25 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>RV / Travel Trailer</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
             <valueName>Standard Auto</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renters</controllingFieldValue>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO4</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Surety</controllingFieldValue>
             <valueName>Bond</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Boat</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Toys</controllingFieldValue>
@@ -300,10 +319,6 @@
         <valueSettings>
             <controllingFieldValue>Toys</controllingFieldValue>
             <valueName>Off-Road Toy</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Toys</controllingFieldValue>
-            <valueName>RV / Travel Trailer</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Toys</controllingFieldValue>
@@ -335,19 +350,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>Landlord</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
             <valueName>Coastal Area</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Homeowners</controllingFieldValue>
             <valueName>High Value H03</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Homeowners</controllingFieldValue>
-            <valueName>HO4</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Homeowners</controllingFieldValue>
-            <valueName>HO6</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Homeowners</controllingFieldValue>
