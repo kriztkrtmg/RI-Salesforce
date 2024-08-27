@@ -61,7 +61,7 @@
             <assignToReference>varAcctMgrID</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Get_Employee_Record.VRNA__Account_Manager__r.Id</elementReference>
+                <elementReference>Get_Employee_Record.CL_Account_Manager__r.Id</elementReference>
             </value>
         </assignmentItems>
         <connector>
