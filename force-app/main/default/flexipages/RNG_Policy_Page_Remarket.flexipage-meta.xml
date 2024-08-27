@@ -5310,11 +5310,20 @@
                         <valueListItems>
                             <value>Premium__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Competitive_Quote_Flag__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Comments__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value>Proposed Carriers</value>
+                    <value>Proposal</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
