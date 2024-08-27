@@ -9,6 +9,23 @@
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetName>VRNA__Yes_No_with_Null</valueSetName>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Yes</fullName>
+                <default>false</default>
+                <label>Yes</label>
+            </value>
+            <value>
+                <fullName>No</fullName>
+                <default>false</default>
+                <label>No</label>
+            </value>
+            <value>
+                <fullName>Carrier doesn’t offer Auto-Pay</fullName>
+                <default>false</default>
+                <label>Carrier doesn’t offer Auto-Pay</label>
+            </value>
+        </valueSetDefinition>
     </valueSet>
 </CustomField>
