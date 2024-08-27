@@ -1,5 +1,6 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
-	public void execute(SchedulableContext Sc) {
+	public void execute(SchedulableContext sc) {
 		Date today = Date.today();
 		List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
 		Set<Id> policiesWithOpenTasks = fetchPoliciesWithOpenTasks(policiesToCheck);
@@ -95,8 +96,9 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		Map<Id, Set<String>> whatIdToTypesMap,
 		Date today
 	) {
-		if (policiesWithOpenTasks.contains(policy.Id))
+		if (policiesWithOpenTasks.contains(policy.Id)) {
 			return true;
+		}
 
 		Integer daysToExpiration = today.daysBetween(policy.VRNA__Expiration_Date__c);
 		String recordTypeName = policy.RecordType.Name;
