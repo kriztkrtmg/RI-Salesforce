@@ -82,6 +82,46 @@
                 <default>false</default>
                 <label>Smart Home Discount</label>
             </value>
+            <value>
+                <fullName>Loyalty</fullName>
+                <default>false</default>
+                <label>Loyalty</label>
+            </value>
+            <value>
+                <fullName>Military</fullName>
+                <default>false</default>
+                <label>Military</label>
+            </value>
+            <value>
+                <fullName>New Home</fullName>
+                <default>false</default>
+                <label>New Home</label>
+            </value>
+            <value>
+                <fullName>Paperless Delivery</fullName>
+                <default>false</default>
+                <label>Paperless Delivery</label>
+            </value>
+            <value>
+                <fullName>Senior Citizen</fullName>
+                <default>false</default>
+                <label>Senior Citizen</label>
+            </value>
+            <value>
+                <fullName>Senior Citizen Credit</fullName>
+                <default>false</default>
+                <label>Senior Citizen Credit</label>
+            </value>
+            <value>
+                <fullName>Wind Mitigation</fullName>
+                <default>false</default>
+                <label>Wind Mitigation</label>
+            </value>
+            <value>
+                <fullName>Paperless</fullName>
+                <default>false</default>
+                <label>Paperless</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
     <visibleLines>4</visibleLines>
