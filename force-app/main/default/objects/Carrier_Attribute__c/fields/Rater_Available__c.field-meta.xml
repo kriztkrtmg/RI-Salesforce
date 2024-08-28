@@ -3,7 +3,7 @@
     <fullName>Rater_Available__c</fullName>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
-    <inlineHelpText>Inhouse Rater</inlineHelpText>
+    <inlineHelpText>In-house Rater</inlineHelpText>
     <label>Rater Available</label>
     <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>

@@ -12,6 +12,10 @@ public class RI_TestUtility {
 		.get('Individual_Account_Suspect_Prospect')
 		.getRecordTypeId();
 	@TestVisible
+	static final Id BUSINESS_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Business_Account_Suspect_Prospect')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id ACCOUNT_BILLING_COMPANY = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
 		.get('Carrier_Broker_Billing_Company')
 		.getRecordTypeId();
@@ -191,6 +195,24 @@ public class RI_TestUtility {
 	static Account createAccount(String name) {
 		Account acc = new Account();
 		acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+		acc.VRNA__First_Name__c = 'First Name';
+		acc.VRNA__Last_Name__c = 'Last Name';
+		acc.Name = name;
+		acc.BillingStreet = 'Street1';
+		acc.BillingCity = 'Urban';
+		acc.BillingState = 'Georgia';
+		acc.BillingStateCode = 'GA';
+		acc.BillingPostalCode = '10101';
+		acc.VRNA__Email__c = EMAIL_VALUE + counter;
+		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+		acc.Creation_Source__c = 'Manual';
+		return acc;
+	}
+
+	@TestVisible
+	static Account createAccountCL(String name) {
+		Account acc = new Account();
+		acc.RecordTypeId = BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
 		acc.VRNA__First_Name__c = 'First Name';
 		acc.VRNA__Last_Name__c = 'Last Name';
 		acc.Name = name;
