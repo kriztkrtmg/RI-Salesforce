@@ -1,29 +1,16 @@
-@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
 	public void execute(SchedulableContext sc) {
 		Date today = Date.today();
 		List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
 		Set<Id> policiesWithOpenTasks = fetchPoliciesWithOpenTasks(policiesToCheck);
-
-		// Filter the policiesToCheck to exclude those in policiesWithOpenTasks
-		List<VRNA__Policy__c> filteredPolicies = new List<VRNA__Policy__c>();
-		for (VRNA__Policy__c policy : policiesToCheck) {
-			if (!policiesWithOpenTasks.contains(policy.Id)) {
-				filteredPolicies.add(policy);
-			}
-		}
-
-		Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(filteredPolicies);
-
+		Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(policiesToCheck);
 		List<Task> tasksToCreate = new List<Task>();
 
-		for (VRNA__Policy__c policy : filteredPolicies) {
-			if (shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
+		for (VRNA__Policy__c policy : policiesToCheck) {
+			if (policiesWithOpenTasks.contains(policy.Id) || shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
 				continue;
 			}
-
 			Date dueDate = getNextWorkingDay(getDueDate(policy));
-
 			tasksToCreate.add(createRenewalTask(policy, dueDate));
 		}
 
@@ -83,7 +70,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		for (AggregateResult ar : [
 			SELECT WhatId, Type
 			FROM Task
-			WHERE WhatId IN :policyIds
+			WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation')
 			GROUP BY WhatId, Type
 		]) {
 			Id whatId = (Id) ar.get('WhatId');
@@ -147,18 +134,12 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	}
 
 	private static Date getNextWorkingDay(Date dateValue) {
-		if (weekInitials(dateValue) == 'Sat') {
+		if (dateValue.toStartOfWeek().addDays(6) == dateValue) {
 			return dateValue.addDays(2);
-		} else if (weekInitials(dateValue) == 'Sun') {
+		} else if (dateValue.toStartOfWeek() == dateValue) {
 			return dateValue.addDays(1);
 		}
 		return dateValue;
-	}
-
-	private static String weekInitials(Date dateValue) {
-		Datetime tempDateTime = Datetime.newInstance(dateValue.year(), dateValue.month(), dateValue.day());
-		String dayOfWeek = tempDateTime.format('EEE');
-		return dayOfWeek;
 	}
 
 	private static Task createRenewalTask(VRNA__Policy__c policy, Date dueDate) {
@@ -178,7 +159,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 			Status = 'Not Started',
 			Priority = 'Normal',
 			Type = 'Renewal',
-			Description = 'This is an automated renewal follow-up task. Could you reach out to the insured and get the policy renewed?'
+			Description = 'This is an automated renewal follow-up task. Could you please reach out to the insured and get the policy renewed?'
 		);
 	}
 }
