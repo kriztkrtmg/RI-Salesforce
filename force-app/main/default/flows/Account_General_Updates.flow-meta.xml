@@ -24,6 +24,55 @@
             <targetReference>Do_we_need_to_update_the_Account</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Update_Account_Record_with_CLAccount_Manager</name>
+        <label>Update Account Record with CL Account Manager</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <assignmentItems>
+            <assignToReference>updateThisRecord</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Account_Manager__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>getEmployeeRecord.CL_Account_Manager__r.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Do_we_need_to_update_the_Account</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <description>Check account is Business ,Personal or Other</description>
+        <name>Check_Account_Type</name>
+        <label>Check Account Type</label>
+        <locationX>182</locationX>
+        <locationY>647</locationY>
+        <defaultConnector>
+            <targetReference>Update_Account_Record_with_Account_Manager</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Business_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Business</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Account_Record_with_CLAccount_Manager</targetReference>
+            </connector>
+            <label>Business Account</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Did_we_find_the_Employee_Record</name>
         <label>Did we find the Employee Record?</label>
@@ -44,7 +93,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Account_Record_with_Account_Manager</targetReference>
+                <targetReference>Check_Account_Type</targetReference>
             </connector>
             <label>Employee Record Found</label>
         </rules>
@@ -134,7 +183,7 @@
         <connector>
             <targetReference>Did_we_find_the_Employee_Record</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>
             <field>VRNA__Producers_User_Record__c</field>
             <operator>EqualTo</operator>
@@ -144,6 +193,13 @@
         </filters>
         <filters>
             <field>VRNA__Account_Manager__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CL_Account_Manager__c</field>
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
