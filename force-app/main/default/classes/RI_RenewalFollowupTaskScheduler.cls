@@ -4,12 +4,21 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		Date today = Date.today();
 		List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
 		Set<Id> policiesWithOpenTasks = fetchPoliciesWithOpenTasks(policiesToCheck);
-		Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(policiesToCheck);
+
+		// Filter the policiesToCheck to exclude those in policiesWithOpenTasks
+		List<VRNA__Policy__c> filteredPolicies = new List<VRNA__Policy__c>();
+		for (VRNA__Policy__c policy : policiesToCheck) {
+			if (!policiesWithOpenTasks.contains(policy.Id)) {
+				filteredPolicies.add(policy);
+			}
+		}
+
+		Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(filteredPolicies);
 
 		List<Task> tasksToCreate = new List<Task>();
 
-		for (VRNA__Policy__c policy : policiesToCheck) {
-			if (shouldSkipTaskCreation(policy, policiesWithOpenTasks, whatIdToTypesMap, today)) {
+		for (VRNA__Policy__c policy : filteredPolicies) {
+			if (shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
 				continue;
 			}
 
@@ -92,14 +101,9 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 
 	private static Boolean shouldSkipTaskCreation(
 		VRNA__Policy__c policy,
-		Set<Id> policiesWithOpenTasks,
 		Map<Id, Set<String>> whatIdToTypesMap,
 		Date today
 	) {
-		if (policiesWithOpenTasks.contains(policy.Id)) {
-			return true;
-		}
-
 		Integer daysToExpiration = today.daysBetween(policy.VRNA__Expiration_Date__c);
 		String recordTypeName = policy.RecordType.Name;
 
