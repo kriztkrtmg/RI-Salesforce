@@ -5,6 +5,11 @@
     <description>Used for automation to notify the Non payment pending cancellation follow up from 1 to 5 days</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Non-pay Pending Cancellation Followup A</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>804</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
     <style>none</style>
     <subject>Non-Pay Pending Cancellation Follow up</subject>
     <type>visualforce</type>
