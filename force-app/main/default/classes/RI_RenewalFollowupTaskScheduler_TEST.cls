@@ -18,10 +18,11 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 				testAccountPL.Id,
 				RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL),
 				Date.today(),
-				Date.today().addDays(30)
+				Date.today().addDays(45)
 			);
 			writtenPLPolicy.VRNA__Status__c = null;
 			writtenPLPolicy.VRNA__Account_Manager__c = adminUser.Id;
+			writtenPLPolicy.VRNA__Package_Type__c = 'Monoline';
 			insert writtenPLPolicy;
 
 			VRNA__Policy__c writtenCLPolicy = RI_TestUtility.createPolicyWithRecordType(
@@ -33,6 +34,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 			writtenCLPolicy.VRNA__Status__c = null;
 			writtenCLPolicy.VRNA__Policy_Type__c = 'Accident';
 			writtenCLPolicy.VRNA__Account_Manager__c = adminUser.Id;
+			writtenCLPolicy.VRNA__Package_Type__c = 'Monoline';
 			insert writtenCLPolicy;
 
 			VRNA__Policy__c writtenBenefitsPolicy = RI_TestUtility.createPolicyWithRecordType(
@@ -42,7 +44,8 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 				Date.today().addDays(30)
 			);
 			writtenBenefitsPolicy.VRNA__Policy_Type__c = 'Life';
-			WrittenBenefitsPolicy.VRNA__Account_Manager__c = adminUser.Id;
+			writtenBenefitsPolicy.VRNA__Account_Manager__c = adminUser.Id;
+			writtenBenefitsPolicy.VRNA__Package_Type__c = 'Monoline';
 			insert writtenBenefitsPolicy;
 
 			// Create open tasks for one of the policies

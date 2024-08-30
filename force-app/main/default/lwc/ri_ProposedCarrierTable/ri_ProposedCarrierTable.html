@@ -1,0 +1,16 @@
+<template>
+	<lightning-card title={cardTitle} icon-name="standard:custom">
+		<template if:true={recordId}>
+			<template if:true={proposedCarriers}>
+				<lightning-datatable key-field="Id" data={proposedCarriers} columns={columns} hide-checkbox-column>
+				</lightning-datatable>
+			</template>
+			<template if:false={proposedCarriers}>
+				<div class="slds-text-color_error slds-m-left_large">This policy does not have proposed carriers.</div>
+			</template>
+			<template if:true={error}>
+				<div class="slds-text-color_error slds-m-left_large">Error loading proposed carriers: {error}</div>
+			</template>
+		</template>
+	</lightning-card>
+</template>
