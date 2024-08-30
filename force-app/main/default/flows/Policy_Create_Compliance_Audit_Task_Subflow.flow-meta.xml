@@ -193,7 +193,8 @@
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Installation / Builders Risk&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Contractor&apos;s Equipment Floater&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Commercial Fire&quot;),
-    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;)
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;)
   )</expression>
     </formulas>
     <formulas>
