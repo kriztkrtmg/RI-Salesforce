@@ -76,6 +76,16 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 			)
 			.keySet();
 
+		Set<Id> packagePoliciesWithOpenTasks = new Map<Id, AggregateResult>(
+				[
+					SELECT WhatId Id
+					FROM Task
+					WHERE WhatId IN :packagePolicyIds AND Status != 'Completed'
+					GROUP BY WhatId
+				]
+			)
+			.keySet();
+
 		Set<Id> parentPoliciesWithChildTasks = new Set<Id>();
 		for (VRNA__Policy__c policy : [
 			SELECT VRNA__LOBs_Parent_Policy__c
@@ -98,6 +108,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		Set<Id> policiesWithOpenTasks = new Set<Id>();
 		policiesWithOpenTasks.addAll(monolinePoliciesWithOpenTasks);
 		policiesWithOpenTasks.addAll(parentPoliciesWithChildTasks);
+		policiesWithOpenTasks.addAll(packagePoliciesWithOpenTasks);
 
 		return policiesWithOpenTasks;
 	}
@@ -113,7 +124,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		for (AggregateResult ar : [
 			SELECT WhatId, Type
 			FROM Task
-			WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation')
+			WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation', 'Save Cancellation')
 			GROUP BY WhatId, Type
 		]) {
 			Id whatId = (Id) ar.get('WhatId');
@@ -166,7 +177,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 				(recordTypeName == 'Written PL' || recordTypeName == 'Written Benefits') &&
 				(taskTypes.contains('Non Renewal') ||
 				taskTypes.contains('Renewal') ||
-				taskTypes.contains('Cancellation'))
+				taskTypes.contains('Cancellation') ||
+				taskTypes.contains('Save Cancellation'))
 			) {
 				return true;
 			}
