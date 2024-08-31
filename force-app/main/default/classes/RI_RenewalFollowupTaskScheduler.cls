@@ -10,7 +10,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 			if (policiesWithOpenTasks.contains(policy.Id) || shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
 				continue;
 			}
-			Date dueDate = getNextWorkingDay(getDueDate(policy));
+			Date dueDate = getDueDate(today);
 			tasksToCreate.add(createRenewalTask(policy, dueDate));
 		}
 
@@ -22,6 +22,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	private static List<VRNA__Policy__c> fetchRelevantPolicies(Date today) {
 		Date clCheckDate = today.addDays(60);
 		Date plCheckDate = today.addDays(30);
+		Date plHomeCheckDate = today.addDays(45);
 
 		return [
 			SELECT
@@ -32,10 +33,11 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 				VRNA__Account_Manager__r.Name,
 				VRNA__Policy_Number__c,
 				VRNA__Cancellation_Date__c,
-				VRNA__Policy_Type__c
+				VRNA__Policy_Type__c,
+				VRNA__Package_Type__c
 			FROM VRNA__Policy__c
 			WHERE
-				VRNA__Expiration_Date__c IN :new List<Date>{ clCheckDate, plCheckDate }
+				VRNA__Expiration_Date__c IN :new List<Date>{ clCheckDate, plCheckDate, plHomeCheckDate }
 				AND RecordType.Name IN ('Written PL', 'Written CL', 'Written Benefits')
 				AND (VRNA__Cancellation_Date__c = NULL
 				OR VRNA__Cancellation_Date__c > :today)
@@ -43,20 +45,72 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	}
 
 	private static Set<Id> fetchPoliciesWithOpenTasks(List<VRNA__Policy__c> policies) {
-		Set<Id> policyIds = new Set<Id>();
+		Set<Id> packagePolicyIds = new Set<Id>();
+		Set<Id> monolinePolicyIds = new Set<Id>();
+
 		for (VRNA__Policy__c policy : policies) {
-			policyIds.add(policy.Id);
+			if (policy.VRNA__Package_Type__c == 'Package Parent') {
+				packagePolicyIds.add(policy.Id);
+			} else if (policy.VRNA__Package_Type__c == 'Monoline') {
+				monolinePolicyIds.add(policy.Id);
+			}
 		}
 
-		return new Map<Id, AggregateResult>(
+		Set<Id> childPolicyIds = new Map<Id, AggregateResult>(
+				[
+					SELECT Id
+					FROM VRNA__Policy__c
+					WHERE VRNA__LOBs_Parent_Policy__c IN :packagePolicyIds
+					GROUP BY Id
+				]
+			)
+			.keyset();
+
+		Set<Id> childPoliciesWithOpenTasks = new Map<Id, AggregateResult>(
 				[
 					SELECT WhatId Id
 					FROM Task
-					WHERE WhatId IN :policyIds AND Status != 'Completed'
+					WHERE WhatId IN :childPolicyIds AND Status != 'Completed'
 					GROUP BY WhatId
 				]
 			)
 			.keySet();
+
+		Set<Id> packagePoliciesWithOpenTasks = new Map<Id, AggregateResult>(
+				[
+					SELECT WhatId Id
+					FROM Task
+					WHERE WhatId IN :packagePolicyIds AND Status != 'Completed'
+					GROUP BY WhatId
+				]
+			)
+			.keySet();
+
+		Set<Id> parentPoliciesWithChildTasks = new Set<Id>();
+		for (VRNA__Policy__c policy : [
+			SELECT VRNA__LOBs_Parent_Policy__c
+			FROM VRNA__Policy__c
+			WHERE Id IN :childPoliciesWithOpenTasks
+		]) {
+			parentPoliciesWithChildTasks.add(policy.VRNA__LOBs_Parent_Policy__c);
+		}
+
+		Set<Id> monolinePoliciesWithOpenTasks = new Map<Id, AggregateResult>(
+				[
+					SELECT WhatId Id
+					FROM Task
+					WHERE WhatId IN :monolinePolicyIds AND Status != 'Completed'
+					GROUP BY WhatId
+				]
+			)
+			.keySet();
+
+		Set<Id> policiesWithOpenTasks = new Set<Id>();
+		policiesWithOpenTasks.addAll(monolinePoliciesWithOpenTasks);
+		policiesWithOpenTasks.addAll(parentPoliciesWithChildTasks);
+		policiesWithOpenTasks.addAll(packagePoliciesWithOpenTasks);
+
+		return policiesWithOpenTasks;
 	}
 
 	private static Map<Id, Set<String>> fetchTaskTypesByPolicyId(List<VRNA__Policy__c> policies) {
@@ -70,7 +124,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		for (AggregateResult ar : [
 			SELECT WhatId, Type
 			FROM Task
-			WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation')
+			WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation', 'Save Cancellation')
 			GROUP BY WhatId, Type
 		]) {
 			Id whatId = (Id) ar.get('WhatId');
@@ -93,10 +147,19 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	) {
 		Integer daysToExpiration = today.daysBetween(policy.VRNA__Expiration_Date__c);
 		String recordTypeName = policy.RecordType.Name;
+		String policyType = policy.VRNA__Policy_Type__c;
 
 		if (
-			(recordTypeName == 'Written CL' && daysToExpiration != 60) ||
-			((recordTypeName == 'Written PL' || recordTypeName == 'Written Benefits') && daysToExpiration != 30)
+			(recordTypeName == 'Written CL' &&
+			daysToExpiration != 60) ||
+			(recordTypeName == 'Written Benefits' &&
+			daysToExpiration != 30) ||
+			(recordTypeName == 'Written PL' &&
+			policyType != 'Homeowners' &&
+			daysToExpiration != 30) ||
+			(recordTypeName == 'Written PL' &&
+			policyType == 'Homeowners' &&
+			daysToExpiration != 45)
 		) {
 			return true;
 		}
@@ -114,7 +177,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 				(recordTypeName == 'Written PL' || recordTypeName == 'Written Benefits') &&
 				(taskTypes.contains('Non Renewal') ||
 				taskTypes.contains('Renewal') ||
-				taskTypes.contains('Cancellation'))
+				taskTypes.contains('Cancellation') ||
+				taskTypes.contains('Save Cancellation'))
 			) {
 				return true;
 			}
@@ -123,17 +187,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		return false;
 	}
 
-	private static Date getDueDate(VRNA__Policy__c policy) {
-		String recordTypeName = policy.RecordType.Name;
-		if (recordTypeName == 'Written PL' || recordTypeName == 'Written Benefits') {
-			return policy.VRNA__Expiration_Date__c.addDays(30);
-		} else if (recordTypeName == 'Written CL') {
-			return policy.VRNA__Expiration_Date__c.addDays(60);
-		}
-		return null;
-	}
-
-	private static Date getNextWorkingDay(Date dateValue) {
+	private static Date getDueDate(Date dateValue) {
 		if (dateValue.toStartOfWeek().addDays(6) == dateValue) {
 			return dateValue.addDays(2);
 		} else if (dateValue.toStartOfWeek() == dateValue) {
@@ -146,18 +200,16 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		return new Task(
 			WhatId = policy.Id,
 			OwnerId = policy.VRNA__Account_Manager__c,
-			Subject = 'Renewal Follow-up / ' +
-				'LOB - ' +
+			Subject = 'Renewal Follow-up - ' +
 				policy.VRNA__Policy_Type__c +
-				' / ' +
-				'Policy# - ' +
+				' - ' +
 				policy.VRNA__Policy_Number__c +
-				' / ' +
-				'Expiration Date - ' +
+				' - ' +
+				'Exp: ' +
 				policy.VRNA__Expiration_Date__c.format(),
 			ActivityDate = dueDate,
 			Status = 'Not Started',
-			Priority = 'Normal',
+			Priority = 'High',
 			Type = 'Renewal',
 			Description = 'This is an automated renewal follow-up task. Could you please reach out to the insured and get the policy renewed?'
 		);
