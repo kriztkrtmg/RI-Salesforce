@@ -11,7 +11,6 @@ import { LightningElement, track } from 'lwc';
 export default class CarrierAttributeSearch extends LightningElement {
 
     @track isLoading = false; 
-    @track isLoading = false; 
     @track carrierName = '';
     @track selectedState = 'All';
     @track selectedLob = 'All';
@@ -190,7 +189,6 @@ export default class CarrierAttributeSearch extends LightningElement {
     }
 
     handleSearch() {
-        this.isLoading = true;
         this.isLoading = true;
         getCarrierAttributes(
             { filter:
