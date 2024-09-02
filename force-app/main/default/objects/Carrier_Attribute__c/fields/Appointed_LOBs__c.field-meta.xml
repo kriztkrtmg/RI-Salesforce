@@ -42,6 +42,11 @@
                 <label>Business Owners Policy</label>
             </value>
             <value>
+                <fullName>Commercial Auto</fullName>
+                <default>false</default>
+                <label>Commercial Auto</label>
+            </value>
+            <value>
                 <fullName>Commercial Inland Marine</fullName>
                 <default>false</default>
                 <label>Commercial Inland Marine</label>

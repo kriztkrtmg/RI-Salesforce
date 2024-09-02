@@ -125,6 +125,7 @@
         if (filter != null) {
             query = query +  getFilterClauses(filter);
         }
+        query = query + ' LIMIT 500';
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
 

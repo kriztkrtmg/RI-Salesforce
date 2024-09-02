@@ -8,6 +8,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>Appointed_LOBs__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -16,6 +17,356 @@
                 <default>false</default>
                 <label>HO3</label>
             </value>
+            <value>
+                <fullName>HO5</fullName>
+                <default>false</default>
+                <label>HO5</label>
+            </value>
+            <value>
+                <fullName>Landlord</fullName>
+                <default>false</default>
+                <label>Landlord</label>
+            </value>
+            <value>
+                <fullName>DP3</fullName>
+                <default>false</default>
+                <label>DP3</label>
+            </value>
+            <value>
+                <fullName>DP1</fullName>
+                <default>false</default>
+                <label>DP1</label>
+            </value>
+            <value>
+                <fullName>Boat</fullName>
+                <default>false</default>
+                <label>Boat</label>
+            </value>
+            <value>
+                <fullName>Boat &amp; toys</fullName>
+                <default>false</default>
+                <label>Boat &amp; toys</label>
+            </value>
+            <value>
+                <fullName>Bond</fullName>
+                <default>false</default>
+                <label>Bond</label>
+            </value>
+            <value>
+                <fullName>Canine Liability</fullName>
+                <default>false</default>
+                <label>Canine Liability</label>
+            </value>
+            <value>
+                <fullName>Classic/Collectors Car</fullName>
+                <default>false</default>
+                <label>Classic/Collectors Car</label>
+            </value>
+            <value>
+                <fullName>Coastal Area</fullName>
+                <default>false</default>
+                <label>Coastal Area</label>
+            </value>
+            <value>
+                <fullName>Condominium</fullName>
+                <default>false</default>
+                <label>Condominium</label>
+            </value>
+            <value>
+                <fullName>DP2</fullName>
+                <default>false</default>
+                <label>DP2</label>
+            </value>
+            <value>
+                <fullName>Golf Cart</fullName>
+                <default>false</default>
+                <label>Golf Cart</label>
+            </value>
+            <value>
+                <fullName>High Value H03</fullName>
+                <default>false</default>
+                <label>High Value H03</label>
+            </value>
+            <value>
+                <fullName>HO4</fullName>
+                <default>false</default>
+                <label>HO4</label>
+            </value>
+            <value>
+                <fullName>HO6</fullName>
+                <default>false</default>
+                <label>HO6</label>
+            </value>
+            <value>
+                <fullName>HO8</fullName>
+                <default>false</default>
+                <label>HO8</label>
+            </value>
+            <value>
+                <fullName>Hobby / Guns PAF</fullName>
+                <default>false</default>
+                <label>Hobby / Guns PAF</label>
+            </value>
+            <value>
+                <fullName>Inland Marine</fullName>
+                <default>false</default>
+                <label>Inland Marine</label>
+            </value>
+            <value>
+                <fullName>Jewelry PAF</fullName>
+                <default>false</default>
+                <label>Jewelry PAF</label>
+            </value>
+            <value>
+                <fullName>Liability</fullName>
+                <default>false</default>
+                <label>Liability</label>
+            </value>
+            <value>
+                <fullName>Modular Home</fullName>
+                <default>false</default>
+                <label>Modular Home</label>
+            </value>
+            <value>
+                <fullName>Moped / Scooter</fullName>
+                <default>false</default>
+                <label>Moped / Scooter</label>
+            </value>
+            <value>
+                <fullName>Motorcycle</fullName>
+                <default>false</default>
+                <label>Motorcycle</label>
+            </value>
+            <value>
+                <fullName>Non-Owner Policy</fullName>
+                <default>false</default>
+                <label>Non-Owner Policy</label>
+            </value>
+            <value>
+                <fullName>Non-Standard Auto</fullName>
+                <default>false</default>
+                <label>Non-Standard Auto</label>
+            </value>
+            <value>
+                <fullName>Ocean Marine</fullName>
+                <default>false</default>
+                <label>Ocean Marine</label>
+            </value>
+            <value>
+                <fullName>Off-Road Toy</fullName>
+                <default>false</default>
+                <label>Off-Road Toy</label>
+            </value>
+            <value>
+                <fullName>PAF</fullName>
+                <default>false</default>
+                <label>PAF</label>
+            </value>
+            <value>
+                <fullName>Personal Excess</fullName>
+                <default>false</default>
+                <label>Personal Excess</label>
+            </value>
+            <value>
+                <fullName>Property</fullName>
+                <default>false</default>
+                <label>Property</label>
+            </value>
+            <value>
+                <fullName>RV / Travel Trailer</fullName>
+                <default>false</default>
+                <label>RV / Travel Trailer</label>
+            </value>
+            <value>
+                <fullName>Snowmobile</fullName>
+                <default>false</default>
+                <label>Snowmobile</label>
+            </value>
+            <value>
+                <fullName>Standard Auto</fullName>
+                <default>false</default>
+                <label>Standard Auto</label>
+            </value>
+            <value>
+                <fullName>Vacant Dwelling</fullName>
+                <default>false</default>
+                <label>Vacant Dwelling</label>
+            </value>
+            <value>
+                <fullName>Vacant Land</fullName>
+                <default>false</default>
+                <label>Vacant Land</label>
+            </value>
+            <value>
+                <fullName>Vacant Property</fullName>
+                <default>false</default>
+                <label>Vacant Property</label>
+            </value>
+            <value>
+                <fullName>Worker&apos;s Compensation</fullName>
+                <default>false</default>
+                <label>Worker&apos;s Compensation</label>
+            </value>
+            <value>
+                <fullName>Yatch</fullName>
+                <default>false</default>
+                <label>Yatch</label>
+            </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Motorcycle</controllingFieldValue>
+            <valueName>Moped / Scooter</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Ocean Marine</controllingFieldValue>
+            <valueName>Ocean Marine</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <valueName>Hobby / Guns PAF</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <valueName>Inland Marine</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <valueName>Jewelry PAF</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <valueName>PAF</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal Inland Marine</controllingFieldValue>
+            <valueName>Personal Excess</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Business Owners Policy</controllingFieldValue>
+            <valueName>Liability</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Business Owners Policy</controllingFieldValue>
+            <valueName>Property</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Pet Insurance</controllingFieldValue>
+            <valueName>Canine Liability</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Commercial Property</controllingFieldValue>
+            <valueName>Vacant Dwelling</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Commercial Property</controllingFieldValue>
+            <valueName>Vacant Land</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Commercial Property</controllingFieldValue>
+            <valueName>Vacant Property</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Condominium</controllingFieldValue>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO6</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Classic/Collectors Car</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Motorcycle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Non-Owner Policy</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Non-Standard Auto</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>RV / Travel Trailer</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Standard Auto</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renters</controllingFieldValue>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO4</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Surety</controllingFieldValue>
+            <valueName>Bond</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Boat</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Boat &amp; toys</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Golf Cart</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Off-Road Toy</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Snowmobile</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Toys</controllingFieldValue>
+            <valueName>Yatch</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Dwelling Fire</controllingFieldValue>
+            <valueName>DP3</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Dwelling Fire</controllingFieldValue>
+            <valueName>DP1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Dwelling Fire</controllingFieldValue>
+            <valueName>DP2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO3</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO5</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>Landlord</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>Coastal Area</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>High Value H03</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>HO8</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Homeowners</controllingFieldValue>
+            <valueName>Modular Home</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>
