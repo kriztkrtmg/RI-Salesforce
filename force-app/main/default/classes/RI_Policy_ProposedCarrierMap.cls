@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_Policy_ProposedCarrierMap {
 	public static String markWonProposedCarrier = 'Please mark one of the proposed carriers as "Won"';
 
