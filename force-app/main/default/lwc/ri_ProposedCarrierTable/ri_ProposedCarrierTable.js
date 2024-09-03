@@ -38,7 +38,7 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
     })
     wiredProposedCarriers({error,data}){
         if (data) {
-            this.cardTitle = `Proposed (${data.count})`;
+            this.cardTitle = `Proposal (${data.count})`;
             if (data.count === 0) {
                 this.proposedCarriers = undefined;
             } else {
