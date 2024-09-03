@@ -16,7 +16,7 @@ public without sharing class RI_OTPRequest {
 				WHERE Id = :accountId
 				LIMIT 1
 			];
-			if (account != null) {
+			if (account != null && !String.isBlank(account.VRNA__Email__c)) {
 				toEmailAddress = account.VRNA__Email__c;
 			}
 		}
