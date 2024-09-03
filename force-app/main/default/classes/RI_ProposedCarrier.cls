@@ -1,7 +1,7 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ProposedCarrier {
-	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status. Only one is allowed.';
-	public static String proposalPolicyErrorMessage = 'You need at least one Proposed Carrier with status either "Proposed to Insured" or "Won" to update policy status to Proposal';
+	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
+	public static String proposalPolicyErrorMessage = 'At Least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
 
 	public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
 		if (Trigger.isBefore) {
@@ -70,7 +70,7 @@ public with sharing class RI_ProposedCarrier {
 		/*
          	To update the policy into proposal stage,
 			there must be at least one proposed carrier whose status is either
-			"Proposed to Insured" or "Won".
+			"Proposed to Insured" or "Won" or "Rejected by Insured".
 		*/
 		Set<Id> policyIdsToCheck = new Set<Id>();
 		List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
@@ -86,7 +86,7 @@ public with sharing class RI_ProposedCarrier {
 			List<AggregateResult> results = [
 				SELECT Policy__c
 				FROM Proposed_Carrier__c
-				WHERE Policy__c IN :policyIdsToCheck AND Status__c IN ('Won', 'Proposed to Insured')
+				WHERE Policy__c IN :policyIdsToCheck AND Status__c IN ('Won', 'Proposed to Insured', 'Rejected by Insured')
 				GROUP BY Policy__c
 			];
 
