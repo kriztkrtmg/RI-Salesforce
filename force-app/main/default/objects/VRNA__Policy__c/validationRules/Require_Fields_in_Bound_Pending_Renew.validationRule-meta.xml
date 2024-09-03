@@ -13,9 +13,7 @@
     OR(
         ISBLANK(VRNA__Agency_Code__c),
         ISBLANK(VRNA__Policy_Number__c),
-        ISBLANK(VRNA__Initial_Premium_Amount__c),
-        ISBLANK(VRNA__Billing_Company__c),
-        ISBLANK(VRNA__Issuing_Carrier__c)
+        ISBLANK(VRNA__Billing_Company__c)
     ),
     CONTAINS(RecordType.Name, &quot;Remarket&quot;),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
@@ -23,5 +21,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Policy Number, Agency Code, Initial Premium Amount, Billing Company, Billing Type, Payment Type, and Issuing Carrier.</errorMessage>
+    <errorMessage>These required fields must be completed: Policy Number, Agency Code, Billing Company, Billing Type and Payment Type.</errorMessage>
 </ValidationRule>
