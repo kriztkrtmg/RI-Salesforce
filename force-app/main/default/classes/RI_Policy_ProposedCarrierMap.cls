@@ -1,5 +1,5 @@
 public with sharing class RI_Policy_ProposedCarrierMap {
-	private static String markWonProposedCarrier = 'Please mark one of the proposed carriers as "Won"';
+	public static String markWonProposedCarrier = 'Please mark one of the proposed carriers as "Won"';
 
 	public static void handleCarrierAndPremium(
 		List<VRNA__Policy__c> newPolicies,
@@ -8,7 +8,11 @@ public with sharing class RI_Policy_ProposedCarrierMap {
 		Set<Id> policyIdsToCheck = new Set<Id>();
 		for (VRNA__Policy__c policy : newPolicies) {
 			VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-			if (policy.VRNA__Status__c != oldPolicy.VRNA__Status__c && policy.VRNA__Status__c == 'Pending') {
+			if (
+				policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+				(policy.VRNA__Status__c == 'Pending' ||
+				policy.VRNA__Status__c == 'Written (Sold)')
+			) {
 				policyIdsToCheck.add(policy.Id);
 			}
 		}
