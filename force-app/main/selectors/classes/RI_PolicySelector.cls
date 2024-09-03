@@ -42,6 +42,12 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Type__c',
 		'VRNA__Target_Premium__c',
 		'Owner.Name',
+		'VRNA__Primary_Producer__r.Name',
+		'VRNA__Primary_Producer__r.Email',
+		'VRNA__Primary_Producer__r.Phone',
+		'VRNA__Account_Manager__r.Name',
+		'VRNA__Account_Manager__r.Email',
+		'VRNA__Account_Manager__r.Phone',
 		'VRNA__Cancellation_Reason__c',
 		'VRNA__Cancellation_Date__c',
 		'VRNA__Billing_Company__r.Name',
@@ -52,7 +58,11 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.ShippingStreet',
 		'VRNA__Billing_Company__r.ShippingCity',
 		'VRNA__Billing_Company__r.ShippingState',
-		'VRNA__Billing_Company__r.ShippingPostalCode'
+		'VRNA__Billing_Company__r.ShippingPostalCode',
+		'VRNA__Billing_Company__r.Mailing_Address__Street__s',
+		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
+		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
+		'VRNA__Billing_Company__r.Mailing_Address__City__s'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -166,6 +176,12 @@ public with sharing class RI_PolicySelector {
 		return policyDetailsResponse;
 	}
 
+	public static List<VRNA__Policy__c> getPoliciesByAccountId(Id accountId) {
+		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
+		query += ' WHERE VRNA__Account__c = \'' + accountId + '\'';
+		return queryData(query);
+	}
+
 	static List<VRNA__Policy__c> queryData(String query) {
 		if (Test.isRunningTest() && mockedData != null) {
 			return mockedData;
@@ -235,7 +251,28 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Location_PhysicalAddress_PostalCode__c',
 		'VRNA__Location_PhysicalAddress_CountyName__c',
 		'RecordType.Name',
-		'VRNA__Vehicle__c'
+		'VRNA__Vehicle__c',
+		'VRNA__Driver_AccidentPreventionCourseDate__c',
+		'VRNA__Driver_BirthDate__c',
+		'VRNA__Driver_DistantStudentIndicator__c',
+		'VRNA__Driver_DriverTrainingCreditIndicator__c',
+		'VRNA__Driver_GenderCode__c',
+		'VRNA__Driver_GivenName__c',
+		'VRNA__Driver_GoodDriverIndicator__c',
+		'VRNA__Driver_GoodStudentIndicator__c',
+		'VRNA__Driver_LicenseNumberIdentifier__c',
+		'VRNA__Driver_LicensedDate__c',
+		'VRNA__Driver_LicensedStateOrProvinceCode__c',
+		'VRNA__Driver_MatureDriverIndicator__c',
+		'VRNA__Driver_Occupation__c',
+		'VRNA__Driver_OtherGivenNameInitial__c',
+		'VRNA__Driver_ProducerIdentifier__c',
+		'VRNA__Driver_RelationshipCode__c',
+		'VRNA__Driver_Surname__c',
+		'VRNA__FormEndorsement_LocationProducerIdent__c',
+		'VRNA__FormEndorsement_VehicleProducerIdent__c',
+		'VRNA__FormEndorsement_FormDate__c',
+		'VRNA__FormEndorsement_FormName__c'
 	};
 
 	static Set<String> fieldListToGetVehicleDetails = new Set<String>{
@@ -445,6 +482,61 @@ public with sharing class RI_PolicySelector {
 
 		policyDetailsResponse.schedules = schedules;
 		policyDetailsResponse.policy = policies[0];
+
+		return policyDetailsResponse;
+	}
+
+	public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyId(String policyId) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+		policyId = String.escapeSingleQuotes(policyId);
+
+		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
+		query += ' WHERE Id = \'' + policyId + '\'';
+
+		List<VRNA__Policy__c> policies = queryData(query);
+
+		if (policies == null || policies.isEmpty()) {
+			return null;
+		}
+		VRNA__Policy__c policy = policies[0];
+		policyDetailsResponse.policy = policy;
+
+		String policyQuery =
+			'SELECT ' +
+			String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
+			' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = \'' +
+			policyId +
+			'\'';
+		List<VRNA__PL_Schedule__c> schedules = Database.query(policyQuery);
+
+		if (schedules != null && !schedules.isEmpty()) {
+			String coverageQuery =
+				'SELECT ' +
+				String.join(fieldListToGetLocationCoverage, ', ') +
+				' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c = \'' +
+				policyId +
+				'\'';
+			List<VRNA__PL_Coverage_Options__c> coverages = Database.query(coverageQuery);
+
+			if (coverages != null && !coverages.isEmpty()) {
+				policyDetailsResponse.coverages = coverages;
+			}
+			policyDetailsResponse.schedules = schedules;
+		}
+
+		if (policy.VRNA__Policy_Type__c == 'Personal Auto') {
+			String vehicleQuery =
+				'SELECT ' +
+				String.join(fieldListToGetVehicleDetails, ',') +
+				' FROM VRNA__PL_Vehicle__c WHERE VRNA__Policy__c = \'' +
+				policyId +
+				'\'';
+			List<VRNA__PL_Vehicle__c> vehicles = Database.query(vehicleQuery);
+
+			if (vehicles != null && !vehicles.isEmpty()) {
+				policyDetailsResponse.vehicles = vehicles;
+			}
+		}
 
 		return policyDetailsResponse;
 	}
