@@ -42,16 +42,23 @@ export default class CarrierAttributeSearch extends LightningElement {
                 label: { fieldName: 'Carrier_Name__c' }, 
                 target: '_self' 
             }},
+        { label: 'Carrier Name', 
+            fieldName: 'CarrierUrl', 
+            type: 'url', 
+            typeAttributes: { 
+                label: { fieldName: 'Carrier_Name__c' }, 
+                target: '_self' 
+            }},
         { label: 'State', fieldName: 'State__c' },
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c' },
         { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
-        { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
+        // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
         { label: 'Discount', fieldName: 'Discounts__c' },
         { label: 'Tags', fieldName: 'Additional_Qualifier__c' },
-        { label: 'Apointment Fees', fieldName: 'Appointment_Fees__c' },
+        { label: 'Apointment Fees', fieldName: 'Fee' },
         { label: 'Rating', fieldName: 'Rating__c' },
-        { label: 'Accepting Payments', fieldName: 'Accepting_Appointments__c', type: 'boolean'},
-        { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
+        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean'}
+        // { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
 
@@ -175,6 +182,7 @@ export default class CarrierAttributeSearch extends LightningElement {
         return data.map(row => {
             return {
                 ...row,
+                Fee: '$ '+row.Appointment_Fees__c,
                 CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
             };
         });
@@ -206,8 +214,20 @@ export default class CarrierAttributeSearch extends LightningElement {
                     });
                     this.dispatchEvent(evt);
                 }
+                this.isLoading = false;
+                this.data = this.prepareData(result);
+                if (this.data.length === 0) {
+                    const evt = new ShowToastEvent({
+                        title: "No Records Found!",
+                        message: 'There are no Carriers matching the selected criteria. Edit the filters to narrow down the search.',        
+                        timeout: 8000,
+                        variant: "info"
+                    });
+                    this.dispatchEvent(evt);
+                }
             })
             .catch(error => {
+                this.isLoading = false;
                 this.isLoading = false;
                 this.showErrorToast(error);
             });
