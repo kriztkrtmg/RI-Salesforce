@@ -1,51 +1,35 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ProposedCarrier {
-	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
+	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status';
 	public static String proposalPolicyErrorMessage = 'At Least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
 
 	public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
 		if (Trigger.isBefore) {
 			if (Trigger.isInsert) {
-				handleRecordBeforeInsert(current);
+                handleBeforeInsertOrUpdate(null, current);
 			} else if (Trigger.isUpdate) {
-				handleRecordBeforeUpdate(previous, current);
+                handleBeforeInsertOrUpdate(previous, current);
 			}
 		}
 	}
-
-	private static void handleRecordBeforeInsert(List<Proposed_Carrier__c> newPC) {
-		Set<Id> policyIdsToCheck = new Set<Id>();
-		List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
-
-		for (Proposed_Carrier__c pc : newPC) {
-			if (pc.Policy__c != null && pc.Status__c == 'Won') {
-				policyIdsToCheck.add(pc.Policy__c);
-				wonPC.add(pc);
-			}
-		}
-
-		if (!policyIdsToCheck.isEmpty()) {
-			validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
-		}
-	}
-
-	private static void handleRecordBeforeUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
-		Set<Id> policyIdsToCheck = new Set<Id>();
-		List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
-		Map<Id, Proposed_Carrier__c> oldPCMap = new Map<Id, Proposed_Carrier__c>(history);
-
-		for (Proposed_Carrier__c pc : newPC) {
-			Proposed_Carrier__c oldPC = oldPCMap.get(pc.Id);
-			if (pc.Status__c == 'Won' && pc.Status__c != oldPC.Status__c) {
-				policyIdsToCheck.add(pc.Policy__c);
-				wonPC.add(pc);
-			}
-		}
-
-		if (!policyIdsToCheck.isEmpty()) {
-			validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
-		}
-	}
+    
+    private static void handleBeforeInsertOrUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
+        Set<Id> policyIdsToCheck = new Set<Id>();
+        List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
+        Map<Id, Proposed_Carrier__c> oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
+        
+        for (Proposed_Carrier__c pc : newPC) {
+            if (pc.Policy__c != null && pc.Status__c == 'Won' && (oldPCMap == null || pc.Status__c != oldPCMap.get(pc.Id)?.Status__c)) {
+                policyIdsToCheck.add(pc.Policy__c);
+                wonPC.add(pc);
+            }
+        }
+        
+        if (!policyIdsToCheck.isEmpty()) {
+            validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
+        }
+        
+    }
 
 	private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {
 		Set<Id> wonPolicyIds = new Set<Id>();
