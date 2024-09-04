@@ -224,7 +224,7 @@
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;)
     ),
-    BEGINS({!$Record.RecordType.Name}, &quot;Written&quot;),
+    BEGINS({!$Record.RecordType.Name}, &quot;Written CL&quot;),
     ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Platform&quot;),
     {!$Record.VRNA__Effective_Date__c} &gt;= TODAY()
 )</filterFormula>

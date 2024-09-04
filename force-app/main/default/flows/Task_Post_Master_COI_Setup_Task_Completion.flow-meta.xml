@@ -14,7 +14,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Master_COI_Review_Task_RT</targetReference>
+            <targetReference>Create_Review_Master_COI_task</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -30,9 +30,31 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Master_COI_Review_Task_RT</targetReference>
+            <targetReference>Create_Review_Master_COI_task</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <name>Check_for_existing_open_task</name>
+        <label>Check for existing open task</label>
+        <locationX>50</locationX>
+        <locationY>863</locationY>
+        <defaultConnector>
+            <targetReference>Department_Check</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Open task not found</defaultConnectorLabel>
+        <rules>
+            <name>Existing_open_task_found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_existing_Review_Master_COI_open_task</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Existing open task found</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Department_Check</name>
         <label>Department Check</label>
@@ -87,7 +109,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Create_Review_Master_COI_task</targetReference>
+                <targetReference>Get_Related_Policy</targetReference>
             </connector>
             <label>Yes, the RT is found.</label>
         </rules>
@@ -109,7 +131,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Department_Check</targetReference>
+                <targetReference>Get_existing_Review_Master_COI_open_task</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -243,6 +265,41 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_existing_Review_Master_COI_open_task</name>
+        <label>Get existing Review Master COI open task</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_for_existing_open_task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Policy.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Master_COI_Review_Task_RT.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Master_COI_Review_Task_RT</name>
         <label>Get Master COI Review Task RT</label>
         <locationX>314</locationX>
@@ -316,12 +373,12 @@
         <locationX>452</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Related_Policy</targetReference>
+            <targetReference>Get_Master_COI_Review_Task_RT</targetReference>
         </connector>
         <filterFormula>AND(
 ISCHANGED({!$Record.Status}),
 ISPICKVAL({!$Record.Status}, &quot;Completed&quot;),
-BEGINS({!$Record.RecordType.Name}, &quot;Master COI Setup&quot;)
+{!$Record.RecordType.DeveloperName} = &quot;Master_COI_Setup_Task&quot;
 )</filterFormula>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
