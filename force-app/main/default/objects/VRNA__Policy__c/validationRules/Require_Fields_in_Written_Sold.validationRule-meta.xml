@@ -49,5 +49,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>Date_Bound__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date Bound.</errorMessage>
+    <errorMessage>These required fields must be completed: Date Bound, Issuing Carrier and Initial Premium Amount.</errorMessage>
 </ValidationRule>
