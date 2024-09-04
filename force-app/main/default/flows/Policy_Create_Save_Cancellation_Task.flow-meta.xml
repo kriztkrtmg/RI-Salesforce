@@ -628,19 +628,12 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <connector>
             <targetReference>Did_we_find_existing_Save_Cancellation_Type_Task</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>RecordTypeId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
             </value>
         </filters>
         <filters>
@@ -651,10 +644,17 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             </value>
         </filters>
         <filters>
-            <field>Subject</field>
-            <operator>StartsWith</operator>
+            <field>Type</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Save</stringValue>
+                <stringValue>Save Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -887,6 +887,12 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Subject</field>
             <value>
                 <elementReference>TaskSubject</elementReference>
@@ -926,6 +932,12 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Subject</field>
             <value>
                 <elementReference>TaskSubject</elementReference>
@@ -962,6 +974,12 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             <field>OwnerId</field>
             <value>
                 <elementReference>SaveCancellationTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
