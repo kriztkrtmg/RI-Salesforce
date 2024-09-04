@@ -24,39 +24,39 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
 		{ label: "Comments", fieldName: "Comments__c" }
 	];
 
-	@wire(getRelatedListRecords, {
-		parentRecordId: "$recordId",
-		relatedListId: "Proposed_Carriers__r",
-		fields: [
-			"Proposed_Carrier__c.Carrier_Name__c",
-			"Proposed_Carrier__c.Premium__c",
-			"Proposed_Carrier__c.Status__c",
-			"Proposed_Carrier__c.Competitive_Quote_Flag__c",
-			"Proposed_Carrier__c.Comments__c",
-			"Proposed_Carrier__c.Carrier_Name__r.Name"
-		]
-	})
-	wiredProposedCarriers({ error, data }) {
-		if (data) {
-			this.cardTitle = `Proposed (${data.count})`;
-			if (data.count === 0) {
-				this.proposedCarriers = undefined;
-			} else {
-				this.proposedCarriers = data.records.map((record) => {
-					return {
-						CarrierUrl: `/lightning/r/${record.fields.Carrier_Name__c.value}/view`,
-						CarrierName: record.fields.Carrier_Name__r.displayValue,
-						Premium__c: record.fields.Premium__c.displayValue,
-						Status__c: record.fields.Status__c.value,
-						Competitive_Quote_Flag__c: record.fields.Competitive_Quote_Flag__c.value,
-						Comments__c: record.fields.Comments__c.value
-					};
-				});
-				this.error = undefined;
-			}
-		} else if (error) {
-			this.error = error;
-			this.proposedCarriers = undefined;
-		}
-	}
+    @wire (getRelatedListRecords, {
+        parentRecordId : "$recordId",
+        relatedListId : "Proposed_Carriers__r",
+        fields : [
+            "Proposed_Carrier__c.Carrier_Name__c",
+            "Proposed_Carrier__c.Premium__c",
+            "Proposed_Carrier__c.Status__c",
+            "Proposed_Carrier__c.Competitive_Quote_Flag__c",
+            "Proposed_Carrier__c.Comments__c",
+            "Proposed_Carrier__c.Carrier_Name__r.Name"
+        ]
+    })
+    wiredProposedCarriers({error,data}){
+        if (data) {
+            this.cardTitle = `Proposal (${data.count})`;
+            if (data.count === 0) {
+                this.proposedCarriers = undefined;
+            } else {
+                this.proposedCarriers = data.records.map(record => {
+                    return {
+                        CarrierUrl: `/lightning/r/${record.fields.Carrier_Name__c.value}/view`,
+                        CarrierName: record.fields.Carrier_Name__r.displayValue,
+                        Premium__c: record.fields.Premium__c.displayValue,
+                        Status__c: record.fields.Status__c.value,
+                        Competitive_Quote_Flag__c: record.fields.Competitive_Quote_Flag__c.value,
+                        Comments__c: record.fields.Comments__c.value
+                    };
+                });
+                this.error = undefined;
+            }
+        } else if (error) {
+            this.error = error;
+            this.proposedCarriers = undefined;
+        }
+    }
 }

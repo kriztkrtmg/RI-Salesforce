@@ -219,27 +219,52 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Commission_Percentage__c</fieldItem>
-                <identifier>RecordCommission_Percentage_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!$User.Username}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>renegadesystem</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
                 <fieldItem>Record.Payment_Link__c</fieldItem>
                 <identifier>RecordPayment_Link__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Claims_Link__c</fieldItem>
                 <identifier>RecordClaims_Link__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Commission_Percentage__c</fieldItem>
+                <identifier>RecordCommission_Percentage_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Updates__c</fieldItem>
+                <identifier>RecordCarrier_Updates_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
@@ -1132,6 +1157,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_CarrierUpdates</componentName>
+                <identifier>c_ri_CarrierUpdates</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-b5564250-17c3-4e35-9ba7-bca8b39c0c68</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-bb25bc29-e827-4f4a-8b81-30506c520642</value>
@@ -1272,6 +1307,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab46</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-b5564250-17c3-4e35-9ba7-bca8b39c0c68</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Carrier Updates</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-8b2ce4dd-4aad-4a43-9683-7efd8a718e35</name>
