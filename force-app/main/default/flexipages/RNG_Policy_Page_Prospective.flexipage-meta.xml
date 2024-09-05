@@ -2398,7 +2398,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value>Proposed Quotes (Please make sure at least one Carrier is Won before moving policy to Pending)</value>
+                    <value>Proposed Quotes (Please make sure one of the Carrier as Won before moving policy to Pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
@@ -4679,7 +4679,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value>Proposed Quotes (Please make sure at least one Carrier is Won before moving policy to Pending)</value>
+                    <value>Proposed Quotes (Please make sure one of the Carrier as Won before moving policy to Pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
