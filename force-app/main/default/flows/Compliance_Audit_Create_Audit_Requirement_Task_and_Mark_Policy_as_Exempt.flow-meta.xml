@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Notify_Account_Manager</name>
@@ -223,6 +223,16 @@
 	>If the Audit Request is rejected, create a New Task named “Audit Requirement Task” to AM. Notify AM on new task. Mark the policy as exempt.</description>
     <environments>Default</environments>
     <formulas>
+        <name>FiveWorkDays</name>
+        <dataType>Date</dataType>
+        <expression>CASE(
+    WEEKDAY(TODAY()),
+    1, TODAY() + 5,
+    2, TODAY() + 4,
+    TODAY() + 6
+)</expression>
+    </formulas>
+    <formulas>
         <name>NotificationBody</name>
         <dataType>String</dataType>
         <expression>&apos;Audit Requirement Task is created for policy - &apos; + {!Get_Policy.Name}</expression>
@@ -262,6 +272,12 @@
         <connector>
             <targetReference>Update_Policy_Commission_Status_to_Exempt</targetReference>
         </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>FiveWorkDays</elementReference>
+            </value>
+        </inputAssignments>
         <inputAssignments>
             <field>Description</field>
             <value>
