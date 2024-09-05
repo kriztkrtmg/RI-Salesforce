@@ -12,9 +12,7 @@
     OR(
         ISBLANK(VRNA__Agency_Code__c),
         ISBLANK(VRNA__Policy_Number__c),
-        ISBLANK(VRNA__Initial_Premium_Amount__c),
-        ISBLANK(VRNA__Billing_Company__c),
-        ISBLANK(VRNA__Issuing_Carrier__c)
+        ISBLANK(VRNA__Billing_Company__c)
     ),
     OR(
         CONTAINS(RecordType.Name, &quot;Prospective&quot;)
@@ -24,5 +22,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Policy Number, Initial Premium Amount, Billing Company, Billing Type, Payment Type, and Issuing Carrier.</errorMessage>
+    <errorMessage>These required fields must be completed: Policy Number, Billing Company, Billing Type and Payment Type.</errorMessage>
 </ValidationRule>
