@@ -40,15 +40,34 @@ public with sharing class RI_ProposedCarrier {
 		]) {
 			wonPolicyIds.add(existingWonPC.Policy__c);
 		}
-
-		if (!wonPolicyIds.isEmpty()) {
-			for (Proposed_Carrier__c wpc : wonPC) {
-				if (wonPolicyIds.contains(wpc.Policy__c)) {
-					wpc.addError(wonErrorMessage);
-				}
-			}
-		}
+        
+        Map<Id, Proposed_Carrier__c> mapValuesToPolicy = new Map<Id, Proposed_Carrier__c>();
+        for (Proposed_Carrier__c wpc : wonPC) {
+            if (wonPolicyIds.contains(wpc.Policy__c)) {
+                wpc.addError(wonErrorMessage);
+            } else {
+                mapValuesToPolicy.put(wpc.Policy__c, wpc);
+            }
+        }
+        if (!mapValuesToPolicy.isEmpty()) {
+            mapWonPCToPolicy(mapValuesToPolicy);
+        }
 	}
+    
+    private static void mapWonPCToPolicy(Map<Id, Proposed_Carrier__c> policiesWithWonPC) {
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE Id IN :policiesWithWonPC.keySet()
+        ]) {
+            Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
+            policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
+            policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
+            policiesToUpdate.add(policy);
+        }
+        update policiesToUpdate;
+    }
 
 	public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
 		/*
