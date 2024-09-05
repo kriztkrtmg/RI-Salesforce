@@ -4,8 +4,8 @@
         <description>Send Save Cancelation Task notification to AM</description>
         <name>Send_task_notification_to_AM</name>
         <label>Send task notification to AM</label>
-        <locationX>50</locationX>
-        <locationY>1619</locationY>
+        <locationX>842</locationX>
+        <locationY>2435</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -47,8 +47,8 @@
         <description>Assign the AM as the recipient</description>
         <name>Assign_Recipients</name>
         <label>Assign Recipients</label>
-        <locationX>50</locationX>
-        <locationY>1295</locationY>
+        <locationX>842</locationX>
+        <locationY>2111</locationY>
         <assignmentItems>
             <assignToReference>GetAMDetails</assignToReference>
             <operator>Add</operator>
@@ -64,8 +64,8 @@
         <description>Set the producer name</description>
         <name>Set_the_producer_name</name>
         <label>Set the producer name</label>
-        <locationX>50</locationX>
-        <locationY>1511</locationY>
+        <locationX>842</locationX>
+        <locationY>2327</locationY>
         <assignmentItems>
             <assignToReference>ProducerName</assignToReference>
             <operator>Add</operator>
@@ -78,22 +78,94 @@
         </connector>
     </assignments>
     <decisions>
-        <name>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</name>
-        <label>Did we Find the Existing Save Cancellation Task and Cancellation Task Owner?</label>
-        <locationX>545</locationX>
+        <name>Did_we_find_cancellation_task_in_expiring_policy</name>
+        <label>Did we find cancellation task in expiring policy?</label>
+        <locationX>325</locationX>
         <locationY>863</locationY>
         <defaultConnector>
-            <targetReference>Is_The_New_Task_Type_same_as_Old_Task_Type</targetReference>
+            <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Yes</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>No_we_did_not_find_Save_Cancellation_Existing_Task</name>
+            <name>Yes_SC_Task_Expiring</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Save_Cancellation_Task_for_Expiring_Policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_the_Existing_Task_in_Expiring_Policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_existing_Save_Cancellation_Type_Task</name>
+        <label>Did we find existing Save Cancellation Type Task?</label>
+        <locationX>479</locationX>
+        <locationY>1463</locationY>
+        <defaultConnector>
+            <targetReference>Get_Existing_XLC_Cancellation_Confirmation_Task</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Save_Cancellation_Type_Task</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Existing_Save_Cancellation_Task</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_The_New_Task_Type_same_as_Old_Task_Type</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</name>
+        <label>Did we find existing XLC Cancellation Confirmation Task?</label>
+        <locationX>776</locationX>
+        <locationY>1679</locationY>
+        <defaultConnector>
+            <targetReference>Create_Save_Cancellation_Task</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_XLC_Confirmation_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Existing_XLC_Cancellation_Confirmation_Task</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_XLC_Cancellation_to_Save_Cancellation</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_We_Find_The_Save_Cancellation_Task_RecordType</name>
+        <label>Did We Find The Save Cancellation Task RecordType?</label>
+        <locationX>924</locationX>
+        <locationY>539</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Save_Cancellation_Task_RecordType</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Save_Cancellation_Record_Type</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -104,64 +176,16 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Create_Save_Cancellation_Task</targetReference>
-            </connector>
-            <label>No</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Did_we_Find_the_Save_Cancellation_Task_RecordType</name>
-        <label>Did we Find the Save Cancellation Task RecordType?</label>
-        <locationX>957</locationX>
-        <locationY>539</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes_we_found_Save_Cancellation_Task_RecordType</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Save_Cancellation_Record_Type</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_CL_Platform_CSR</targetReference>
+                <targetReference>Is_the_policy_superseding</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Is_New_Task_Type_Save_Cancellation</name>
-        <label>Is New Task Type Save Cancellation?</label>
-        <locationX>710</locationX>
-        <locationY>1079</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Create_Save_Cancellation_Task</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
-        <rules>
-            <name>Yes_Save_Cancellation</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>TaskSubject</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Save Cancellation</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Update_the_Existing_Task</targetReference>
-            </connector>
-            <label>Yes_Save_Cancellation</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Is_The_New_Task_Type_same_as_Old_Task_Type</name>
         <label>Is The New Task Type same as Old Task Type?</label>
-        <locationX>908</locationX>
-        <locationY>971</locationY>
+        <locationX>182</locationX>
+        <locationY>1571</locationY>
         <defaultConnector>
             <targetReference>Update_the_due_date_of_the_existing_task</targetReference>
         </defaultConnector>
@@ -177,50 +201,32 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_New_Task_Type_Save_Cancellation</targetReference>
+                <targetReference>Update_the_Existing_Task_To_Save_Cancellation_Task</targetReference>
             </connector>
             <label>No</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Is_the_Policy_New_or_Renewal</name>
-        <label>Is the Policy New or Renewal?</label>
-        <locationX>1295</locationX>
-        <locationY>323</locationY>
+        <name>Is_the_policy_superseding</name>
+        <label>Is the policy superseding?</label>
+        <locationX>479</locationX>
+        <locationY>647</locationY>
+        <defaultConnector>
+            <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_the_Policy_New_or_Renewal</name>
-            <conditionLogic>(1 OR 2 OR 4) AND 3</conditionLogic>
+            <name>Yes_Superseding</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>StartsWith</operator>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <stringValue>Prospective</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Remarket</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>DifferencesCancellationAndEffectiveDate</leftValueReference>
-                <operator>GreaterThanOrEqualTo</operator>
-                <rightValue>
-                    <numberValue>0.0</numberValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>Written</stringValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
+                <targetReference>Get_Save_Cancellation_Task_for_Expiring_Policy</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -229,8 +235,8 @@
         <description>Checking if the owner is the primary producer</description>
         <name>Is_the_Task_assigned_to_primary_producer</name>
         <label>Is the Task assigned to primary producer</label>
-        <locationX>182</locationX>
-        <locationY>1079</locationY>
+        <locationX>974</locationX>
+        <locationY>1895</locationY>
         <defaultConnectorLabel>Do Nothing</defaultConnectorLabel>
         <rules>
             <name>Send_Notification_to_AM</name>
@@ -251,10 +257,17 @@
     <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
-        <name>DifferencesCancellationAndEffectiveDate</name>
-        <dataType>Number</dataType>
-        <expression>{!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}</expression>
-        <scale>2</scale>
+        <name>FinalComment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    BEGINS({!TaskSubject}, &apos;Save Cancellation&apos;),
+    {!SaveCancellationComment},
+    IF(
+        BEGINS({!TaskSubject}, &apos;Save Pending Cancellation&apos;),
+        {!SavePendingCancellationComment},
+        {!SaveFlatCancellationComment}
+    )
+)</expression>
     </formulas>
     <formulas>
         <description>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
@@ -388,8 +401,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordCreates>
         <name>Create_Save_Cancellation_Task</name>
         <label>Create Save Cancellation Task</label>
-        <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationX>974</locationX>
+        <locationY>1787</locationY>
         <connector>
             <targetReference>Is_the_Task_assigned_to_primary_producer</targetReference>
         </connector>
@@ -441,11 +454,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_CL_Platform_CSR</name>
         <label>Get CL Platform CSR</label>
-        <locationX>545</locationX>
-        <locationY>647</locationY>
+        <locationX>924</locationX>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
+            <targetReference>Did_We_Find_The_Save_Cancellation_Task_RecordType</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -470,8 +483,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <description>Get the record for SaveCancellationTask</description>
         <name>Get_Custom_Notification_Record</name>
         <label>Get Custom Notification Record</label>
-        <locationX>50</locationX>
-        <locationY>1187</locationY>
+        <locationX>842</locationX>
+        <locationY>2003</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_Recipients</targetReference>
@@ -493,25 +506,18 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
-        <locationX>545</locationX>
-        <locationY>755</locationY>
+        <locationX>479</locationX>
+        <locationY>1355</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_we_Find_the_Existing_Save_Cancellation_Task_and_Cancellation_Task_Owner</targetReference>
+            <targetReference>Did_we_find_existing_Save_Cancellation_Type_Task</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>RecordTypeId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
             </value>
         </filters>
         <filters>
@@ -522,10 +528,54 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             </value>
         </filters>
         <filters>
-            <field>Subject</field>
-            <operator>StartsWith</operator>
+            <field>Type</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Save</stringValue>
+                <stringValue>Save Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Existing_XLC_Cancellation_Confirmation_Task</name>
+        <label>Get Existing XLC Cancellation Confirmation Task</label>
+        <locationX>776</locationX>
+        <locationY>1571</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>XLC Cancellation Confirmation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -537,11 +587,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Save_Cancellation_Record_Type</name>
         <label>Get Save Cancellation Record Type</label>
-        <locationX>957</locationX>
-        <locationY>431</locationY>
+        <locationX>924</locationX>
+        <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_we_Find_the_Save_Cancellation_Task_RecordType</targetReference>
+            <targetReference>Get_CL_Platform_CSR</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -563,11 +613,62 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Save_Cancellation_Task_for_Expiring_Policy</name>
+        <label>Get Save Cancellation Task for Expiring Policy</label>
+        <locationX>325</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_cancellation_task_in_expiring_policy</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Prior_Expired_Policy__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>StartsWith</operator>
+            <value>
+                <stringValue>Save Cancellation</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Save Cancellation</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Get the Producer&apos;s record</description>
         <name>Get_the_Producer</name>
         <label>Get the Producer</label>
-        <locationX>50</locationX>
-        <locationY>1403</locationY>
+        <locationX>842</locationX>
+        <locationY>2219</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_the_producer_name</targetReference>
@@ -589,8 +690,8 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordUpdates>
         <name>Update_the_due_date_of_the_existing_task</name>
         <label>Update the due date of the existing task</label>
-        <locationX>1106</locationX>
-        <locationY>1079</locationY>
+        <locationX>314</locationX>
+        <locationY>1679</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -608,10 +709,43 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
     </recordUpdates>
     <recordUpdates>
-        <name>Update_the_Existing_Task</name>
-        <label>Update the Existing Task</label>
-        <locationX>578</locationX>
-        <locationY>1187</locationY>
+        <name>Update_the_Existing_Task_in_Expiring_Policy</name>
+        <label>Update the Existing Task in Expiring Policy</label>
+        <locationX>193</locationX>
+        <locationY>971</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Save_Cancellation_Task_for_Expiring_Policy.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>NextWorkingDay</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>SaveCancellationComment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>SaveCancellationTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_the_Existing_Task_To_Save_Cancellation_Task</name>
+        <label>Update the Existing Task To Save Cancellation Task</label>
+        <locationX>50</locationX>
+        <locationY>1679</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -629,13 +763,19 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <inputAssignments>
             <field>Description</field>
             <value>
-                <elementReference>Comment</elementReference>
+                <elementReference>FinalComment</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
                 <elementReference>SaveCancellationTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -646,64 +786,100 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         </inputAssignments>
         <object>Task</object>
     </recordUpdates>
+    <recordUpdates>
+        <name>Update_XLC_Cancellation_to_Save_Cancellation</name>
+        <label>Update XLC Cancellation to Save Cancellation</label>
+        <locationX>578</locationX>
+        <locationY>1787</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Existing_XLC_Cancellation_Confirmation_Task.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>NextWorkingDay</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>FinalComment</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>SaveCancellationTaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Save_Cancellation_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>TaskSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Save Cancellation</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordUpdates>
     <start>
-        <locationX>1169</locationX>
+        <locationX>798</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_the_Policy_New_or_Renewal</targetReference>
+            <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
         </connector>
-        <filterLogic>(1 OR 2 OR 3) AND (4 OR 5 OR 6)</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Effective_Date__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Cancellation_Date__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Cancelled</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Pending Cancellation</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Flat Cancelled</stringValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+    OR(
+        ISCHANGED({!$Record.VRNA__Status__c}),
+        ISCHANGED({!$Record.VRNA__Effective_Date__c}),
+        ISCHANGED({!$Record.VRNA__Cancellation_Date__c})
+    ),
+    OR(
+        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;),
+        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
+        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)
+    ),
+    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 0,
+    OR(
+        BEGINS({!$Record.RecordType.Name}, &apos;Prospective&apos;),
+        BEGINS({!$Record.RecordType.Name}, &apos;Remarket&apos;),
+        BEGINS({!$Record.RecordType.Name}, &apos;Written&apos;)
+    )
+)</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <textTemplates>
-        <name>Comment</name>
+        <name>SaveCancellationComment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>We’ve received the final cancellation notice from the carrier. Please make a last attempt to reach the client and save the policy. Retaining this client is crucial for maintaining our ongoing relationship. Thank you for your prompt action.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>SaveFlatCancellationComment</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>We have received a flat cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>SavePendingCancellationComment</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;We have received a pending cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <description>Get the AMs details for recipient</description>
