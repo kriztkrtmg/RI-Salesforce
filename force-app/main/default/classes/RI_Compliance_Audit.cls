@@ -48,7 +48,7 @@ public with sharing class RI_Compliance_Audit {
 	}
 
 	// Retrieves compliance audits that are marked "error-free"
-	private static List<Compliance_Audit__c> getErrorFreeComplianceAudits(List<Compliance_Audit__c> auditList) {
+	public static List<Compliance_Audit__c> getErrorFreeComplianceAudits(List<Compliance_Audit__c> auditList) {
 		Set<Id> complianceAuditIds = new Set<Id>();
 		Map<Id, Id> complianceAuditToProcessInstanceMap = new Map<Id, Id>();
 		Map<Id, ProcessInstanceStep> processInstanceToProcessInstanceStepMap = new Map<Id, ProcessInstanceStep>();
@@ -104,7 +104,7 @@ public with sharing class RI_Compliance_Audit {
 	}
 
 	// Updates related tasks when audits are error-free
-	private static void updateSendToProducerCheckOnComplianceAuditTask(
+	public static void updateSendToProducerCheckOnComplianceAuditTask(
 		List<Compliance_Audit__c> errorFreeComplianceAudits
 	) {
 		List<Id> relatedPolicies = new List<Id>();
