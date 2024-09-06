@@ -161,7 +161,8 @@
     <formulas>
         <name>Is_Commercial_Auto</name>
         <dataType>Boolean</dataType>
-        <expression>OR(
+        <expression>AND(
+OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Physical Damage&quot;),
@@ -169,12 +170,15 @@
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Non-Trucking Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Motor Carrier&quot;)
+),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Trucking&quot;)
 )</expression>
     </formulas>
     <formulas>
         <name>Is_General_Liability</name>
         <dataType>Boolean</dataType>
-        <expression>OR(
+        <expression>AND(
+OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;General Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Commercial Package&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Errors And Omissions&quot;),
@@ -195,22 +199,28 @@
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Commercial Fire&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;)
-  )</expression>
+),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Commercial&quot;)
+)</expression>
     </formulas>
     <formulas>
         <name>Is_Personal_Auto</name>
         <dataType>Boolean</dataType>
-        <expression>OR(
+        <expression>AND(
+OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Personal Auto&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Watercraft&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Golf Cart&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;)
+),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
     </formulas>
     <formulas>
         <name>Is_Personal_HomeOwner</name>
         <dataType>Boolean</dataType>
-        <expression>OR(
+        <expression>AND(
+OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Homeowners&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Renters&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Dwelling Fire&quot;),
@@ -227,6 +237,8 @@
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Personal &amp; Premises Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;)
+),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
     </formulas>
     <formulas>

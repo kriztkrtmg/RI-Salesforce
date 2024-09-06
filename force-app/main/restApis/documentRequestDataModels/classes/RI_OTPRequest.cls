@@ -1,6 +1,7 @@
 public without sharing class RI_OTPRequest {
 	public String otp;
 	public String toEmailAddress;
+	public String accountId;
 
 	private static final String EMAIL_TEMPLATE_NAME = 'Client_OTP_Email';
 	private static final String SALESFORCE_NO_REPLY_EMAIL_ADDRESS = 'donotreply@renegadeinsurance.com';
@@ -8,6 +9,18 @@ public without sharing class RI_OTPRequest {
 	}
 
 	public void sendOtpEmail() {
+		if (!String.isBlank(accountId)) {
+			Account account = [
+				SELECT Id, VRNA__Email__c
+				FROM Account
+				WHERE Id = :accountId
+				LIMIT 1
+			];
+			if (account != null && !String.isBlank(account.VRNA__Email__c)) {
+				toEmailAddress = account.VRNA__Email__c;
+			}
+		}
+
 		if (String.isBlank(toEmailAddress) || String.isBlank(otp)) {
 			throw new MissingFieldException('Required fields are missing.');
 		}

@@ -13,7 +13,24 @@ public with sharing class RI_AccountSelector {
 		'OwnerId',
 		'RecordTypeId',
 		'Agency__c',
-		'Branch__c'
+		'Branch__c',
+		'ShippingStreet',
+		'ShippingCity',
+		'ShippingState',
+		'ShippingPostalCode',
+		'BillingStreet',
+		'BillingCity',
+		'BillingState',
+		'BillingPostalCode',
+		'Owner.Email',
+		'Owner.Phone',
+		'Owner.Name',
+		'VRNA__Primary_Producer__r.Name',
+		'VRNA__Primary_Producer__r.Email',
+		'VRNA__Primary_Producer__r.Phone',
+		'VRNA__Account_Manager__r.Name',
+		'VRNA__Account_Manager__r.Email',
+		'VRNA__Account_Manager__r.Phone'
 	};
 
 	public static List<Account> getAccountsByInboundLeadFormIds(List<Id> inboundLeadFormIds) {
