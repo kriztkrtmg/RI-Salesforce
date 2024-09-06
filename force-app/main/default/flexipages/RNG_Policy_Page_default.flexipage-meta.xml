@@ -1664,19 +1664,6 @@
             <componentInstance>
                 <componentName>ri_ProposedCarrierTable</componentName>
                 <identifier>c_ri_ProposedCarrierTable</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Pre-Qualification</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Pre-Renewal</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

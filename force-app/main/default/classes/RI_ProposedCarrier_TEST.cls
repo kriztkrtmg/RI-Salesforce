@@ -125,5 +125,62 @@ public class RI_ProposedCarrier_TEST {
             AND Status__c = 'Won'
         ];
         Assert.areEqual(1, proposedCarrier.size(), 'Expected only one Proposed Carrier record with Won status for a policy');
+        
+        /* 5: Verification of policy record's issuing carrier and initial premium amount
+         	updated with Proposed Carrier record which is Won (Needed regardless of policy stage).
+			Since issuing carrier and initial premium amount is read only field, its needed to populate these fields
+			as per UX such that user can fill Billing Company because selection of Billing Company is done based on
+			selection of issuing carrier.
+		 */
+        proposedCarrierOne.Status__c = 'Proposed to Insured';
+        update proposedCarrierOne;
+        Proposed_Carrier__c proposedCarrierThree = RI_TestUtility.createProposedCarrier(carrierAccountTwo.Id, policy.Id);
+        proposedCarrierThree.Status__c = 'Won';
+        proposedCarrierThree.Premium__c = 1234;
+        insert proposedCarrierThree;
+        
+        policy = [
+            SELECT Id, VRNA__Issuing_Carrier__c, VRNA__Initial_Premium_Amount__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        
+        // When inserting Won Proposed Carrier
+        System.assertEquals(
+           	policy.VRNA__Issuing_Carrier__c,
+            proposedCarrierThree.Carrier_Name__c,
+            'Won Proposal Carrier should be Issuing Carrier of Policy'
+        );
+        
+        System.assertEquals(
+           	policy.VRNA__Initial_Premium_Amount__c,
+            proposedCarrierThree.Premium__c,
+            'Premium amount of Won Proposal Carrier should be Initial Premium Amount of Policy'
+        );
+        
+        // When Proposed Carrier is updated to Won
+        proposedCarrierThree.Status__c = 'Proposed to Insured';
+        update proposedCarrierThree;
+        proposedCarrierOne.Status__c = 'Won';
+        proposedCarrierOne.Premium__c = 123;
+        update proposedCarrierOne;
+        
+        policy = [
+            SELECT Id, VRNA__Issuing_Carrier__c, VRNA__Initial_Premium_Amount__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        
+        System.assertEquals(
+           	policy.VRNA__Issuing_Carrier__c,
+            proposedCarrierOne.Carrier_Name__c,
+            'Won Proposal Carrier should be Issuing Carrier of Policy'
+        );
+        
+        System.assertEquals(
+           	policy.VRNA__Initial_Premium_Amount__c,
+            proposedCarrierOne.Premium__c,
+            'Premium amount of Won Proposal Carrier should be Initial Premium Amount of Policy'
+        );
     }
 }
