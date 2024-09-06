@@ -25,12 +25,14 @@ private class RI_Compliance_Audit_TEST {
 			insert testPolicy;
 
 			// Create Compliance_Audit__c record
+			Map<Id, Compliance_Audit__c> complianceAuditMap = new Map<Id, Compliance_Audit__c>();
 			Compliance_Audit__c complianceAudit = new Compliance_Audit__c(
 				Name = 'Compliance Audit Test',
 				OwnerId = adminUser.Id,
 				Policy__c = testPolicy.Id
 			);
 			insert complianceAudit;
+			complianceAuditMap.put(complianceAudit.Id, complianceAudit);
 
 			List<Id> nextApproverIds = new List<Id>{ adminUser.Id };
 			Approval.ProcessSubmitRequest submitRequest = new Approval.ProcessSubmitRequest();
@@ -60,8 +62,9 @@ private class RI_Compliance_Audit_TEST {
 			Approval.ProcessResult approveResult = Approval.process(approveRequest);
 
 			Test.startTest();
-			List<Compliance_Audit__c> auditList = new List<Compliance_Audit__c>{ complianceAudit };
-			List<Compliance_Audit__c> errorFreeAudits = RI_Compliance_Audit.getErrorFreeComplianceAudits(auditList);
+			List<Compliance_Audit__c> errorFreeAudits = RI_Compliance_Audit.getErrorFreeComplianceAudits(
+				complianceAuditMap
+			);
 			Test.stopTest();
 
 			// Assert that the audit has been found as error-free

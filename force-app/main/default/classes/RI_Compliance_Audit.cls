@@ -26,7 +26,7 @@ public with sharing class RI_Compliance_Audit {
 	// Handles AFTER_UPDATE event
 	public with sharing class AfterUpdate implements HandleTrigger {
 		public void handle(Compliance_Audit__c[] history, Compliance_Audit__c[] current) {
-			List<Compliance_Audit__c> approvedAudits = new List<Compliance_Audit__c>();
+			Map<Id, Compliance_Audit__c> approvedAudits = new Map<Id, Compliance_Audit__c>();
 			Map<Id, Compliance_Audit__c> historyMap = new Map<Id, Compliance_Audit__c>(history);
 
 			for (Compliance_Audit__c complianceAudit : current) {
@@ -34,7 +34,7 @@ public with sharing class RI_Compliance_Audit {
 					complianceAudit.Approval_Status__c != historyMap.get(complianceAudit.Id).Approval_Status__c &&
 					complianceAudit.Approval_Status__c == 'Approved'
 				) {
-					approvedAudits.add(complianceAudit);
+					approvedAudits.put(complianceAudit.Id, complianceAudit);
 				}
 			}
 
@@ -48,55 +48,31 @@ public with sharing class RI_Compliance_Audit {
 	}
 
 	// Retrieves compliance audits that are marked "error-free"
-	public static List<Compliance_Audit__c> getErrorFreeComplianceAudits(List<Compliance_Audit__c> auditList) {
-		Set<Id> complianceAuditIds = new Set<Id>();
-		Map<Id, Id> complianceAuditToProcessInstanceMap = new Map<Id, Id>();
-		Map<Id, ProcessInstanceStep> processInstanceToProcessInstanceStepMap = new Map<Id, ProcessInstanceStep>();
+	public static List<Compliance_Audit__c> getErrorFreeComplianceAudits(Map<Id, Compliance_Audit__c> auditMap) {
 		List<Compliance_Audit__c> errorFreeComplianceAudits = new List<Compliance_Audit__c>();
 
-		for (Compliance_Audit__c complianceAudit : auditList) {
-			complianceAuditIds.add(complianceAudit.Id);
-		}
-
-		// Query ProcessInstances related to the audits
-		for (ProcessInstance processInstance : [
-			SELECT Id, Status, TargetObjectId
-			FROM ProcessInstance
-			WHERE Status = 'Approved' AND TargetObjectId IN :complianceAuditIds
-		]) {
-			complianceAuditToProcessInstanceMap.put(processInstance.TargetObjectId, processInstance.Id);
-		}
-
-		// Query ProcessInstanceSteps that are approved and contain comments
-		for (ProcessInstanceStep processInstanceStep : [
-			SELECT ProcessInstanceId, Comments
+		// Query ProcessInstances and ProcessInstanceSteps in a single loop
+		Map<Id, Boolean> complianceAuditErrorFreeMap = new Map<Id, Boolean>();
+		for (ProcessInstanceStep step : [
+			SELECT ProcessInstanceId, Comments, ProcessInstance.TargetObjectId
 			FROM ProcessInstanceStep
 			WHERE
-				ProcessInstanceId IN :complianceAuditToProcessInstanceMap.values()
+				ProcessInstance.TargetObjectId IN :auditMap.keySet()
+				AND ProcessInstance.Status = 'Approved'
 				AND StepStatus = 'Approved'
-				AND Comments != null
+				AND Comments != NULL
 		]) {
-			processInstanceToProcessInstanceStepMap.put(processInstanceStep.ProcessInstanceId, processInstanceStep);
+			String normalizedComments = step.Comments.replaceAll('[^a-zA-Z0-9]', '').toLowerCase();
+
+			if (normalizedComments.contains('errorfree')) {
+				complianceAuditErrorFreeMap.put(step.ProcessInstance.TargetObjectId, true);
+			}
 		}
 
-		// Check for error-free audits
-		for (Compliance_Audit__c complianceAudit : auditList) {
-			if (
-				complianceAuditToProcessInstanceMap.containsKey(complianceAudit.Id) &&
-				processInstanceToProcessInstanceStepMap.containsKey(
-					complianceAuditToProcessInstanceMap.get(complianceAudit.Id)
-				)
-			) {
-				String comments = processInstanceToProcessInstanceStepMap.get(
-						complianceAuditToProcessInstanceMap.get(complianceAudit.Id)
-					)
-					.Comments;
-
-				// Normalize and check comments for "error-free"
-				String normalizedComments = comments.replaceAll('[^a-zA-Z0-9]', '');
-				if (normalizedComments.toLowerCase().contains('errorfree')) {
-					errorFreeComplianceAudits.add(complianceAudit);
-				}
+		// Identify error-free audits directly from the map
+		for (Id auditId : complianceAuditErrorFreeMap.keySet()) {
+			if (complianceAuditErrorFreeMap.get(auditId)) {
+				errorFreeComplianceAudits.add(auditMap.get(auditId));
 			}
 		}
 
