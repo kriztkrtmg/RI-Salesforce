@@ -3,7 +3,16 @@
     <fullName>Master_Policy__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <label>Master Policy</label>
+    <label>Original Policy</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>VRNA__Policy__c.VRNA__Account__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Master_Account__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>VRNA__Policy__c</referenceTo>
     <relationshipLabel>Product Offerings</relationshipLabel>
     <relationshipName>Product_Offerings</relationshipName>

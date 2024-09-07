@@ -156,8 +156,9 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>Product Offering</label>
     <nameField>
-        <label>Offering Details</label>
-        <type>Text</type>
+        <displayFormat>PO-{0000}</displayFormat>
+        <label>Offering Name</label>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Product Offerings</pluralLabel>
     <searchLayouts></searchLayouts>

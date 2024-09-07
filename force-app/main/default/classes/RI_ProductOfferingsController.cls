@@ -1,0 +1,45 @@
+/**
+ * @description       : Controller for Product Offerings
+ * @author            : Arijeet
+ * @last modified on  : 09-04-2024
+**/
+public with sharing class RI_ProductOfferingsController {
+    
+    @AuraEnabled(cacheable=true)
+    public static List<Product_Offering__c> getProductOfferingsOnAccount(String recordId) {
+        return [SELECT Id, Name, Policy_Type__c, Interested__c, Remarks__c, Follow_Up_Date__c, Master_Policy__c, 
+				Master_Policy__r.Name
+                FROM Product_Offering__c 
+                WHERE Master_Account__c = :recordId 
+                ORDER BY Interested__c, CreatedDate DESC
+				LIMIT 20];
+    }
+    
+    @AuraEnabled
+    public static Product_Offering__c saveProductOffering(Product_Offering__c offering) {
+        try {
+            upsert offering;
+            return offering;
+        } catch (DmlException e) {
+            throw new AuraHandledException('Error creating Product Offering: ' + e.getMessage());
+        }
+    }
+    
+    @AuraEnabled
+    public static void deleteProductOffering(Id offeringId) {
+        try {
+            delete new Product_Offering__c(Id = offeringId);
+        } catch (DmlException e) {
+            throw new AuraHandledException('Error deleting Product Offering: ' + e.getMessage());
+        }
+    }
+
+	@AuraEnabled(cacheable=true)
+    public static List<VRNA__Policy__c> getPoliciesForAccount(Id accountId) {
+        return [SELECT Id, Name , VRNA__Account__c
+                FROM VRNA__Policy__c 
+                WHERE VRNA__Account__c = :accountId
+                ORDER BY Name
+                LIMIT 50];
+    }
+}
