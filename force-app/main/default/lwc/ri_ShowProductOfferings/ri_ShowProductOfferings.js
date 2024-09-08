@@ -15,7 +15,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track isModalOpen = false;
     @track currentOpportunity = {};
     @track policyOptions = [];
-    @track policyTypeOptions;
+    @track policyTypeOptions = [];
     @track currentPolicyId;
     @track masterAccount;
     wiredOpportunitiesResult;
