@@ -17,6 +17,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track policyOptions = [];
     @track policyTypeOptions;
     @track currentPolicyId;
+    @track masterAccount;
     wiredOpportunitiesResult;
 
     // Getting PL Policy Types
@@ -30,11 +31,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
             this.policyTypeOptions = '';
         }
     };
+
     // Getting CL Policy Types
     @wire(getPicklistValues, { recordTypeId: "012Hn0000017TVtIAM", fieldApiName: POLICY_TYPE_C })
     wiredCLPicklistValues({ error, data }) {
         if (data) {
-            this.policyTypeOptions = this.policyTypeOptions + data.values;
+            this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
             this.error = undefined;
         } else if (error) {
             this.error = error;
@@ -54,13 +56,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         }
     }
 
-    @wire(getPoliciesForAccount, { accountId: '$recordId' })
+    @wire(getPoliciesForAccount, { recordId: '$recordId' })
     wiredPolicies({ error, data }) {
         if (data) {
             this.policyOptions = data.map(policy => ({
                 label: `${policy.Name}`,
                 value: policy.Id
             }));
+            this.masterAccount = data[0].VRNA__Account__c;
         } else if (error) {
             console.error('Error fetching policies:', error);
         }
@@ -82,8 +85,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
     }
 
+    get isAccountRecord(){
+        return this.recordId.startsWith('001');
+    }
+
     handlePolicyChange(event) {
-        this.currentOpportunity.Original_Policy__c = event.detail.value;
+        this.currentOpportunity.Master_Policy__c = event.detail.value;
         this.currentPolicyId = event.detail.value;
     }
 
@@ -120,16 +127,21 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         refreshApex(this.wiredOpportunitiesResult);
     }
 
-    handleNew() {
-        this.currentOpportunity = { Master_Account__c: this.recordId };
+    handleNew() {        
+        this.currentOpportunity = { 
+            Master_Account__c: this.recordId.startsWith('001')?   this.recordId : this.masterAccount,
+            Master_Policy__c: this.recordId.startsWith('001') ? null: this.recordId
+        };
         this.isModalOpen = true;
     }
 
     handleEdit(event) {
         const opportunityId = event.target.dataset.id;
         this.currentOpportunity = { ...this.opportunities.find(opp => opp.Id === opportunityId) };
+        this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
         this.isModalOpen = true;
     }
+
     handleDelete(event) {
         const opportunityId = event.target.dataset.id;
         deleteAccountOfferings({ offeringId: opportunityId })
@@ -148,7 +160,6 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleSave() {
-        this.currentOpportunity.Master_Policy__c = this.currentPolicyId;
         saveAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
                 this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');

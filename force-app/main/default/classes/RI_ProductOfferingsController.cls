@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for Product Offerings
  * @author            : Arijeet
- * @last modified on  : 09-04-2024
+ * @last modified on  : 09-08-2024
 **/
 public with sharing class RI_ProductOfferingsController {
     
@@ -11,6 +11,7 @@ public with sharing class RI_ProductOfferingsController {
 				Master_Policy__r.Name
                 FROM Product_Offering__c 
                 WHERE Master_Account__c = :recordId 
+				OR Master_Policy__c = :recordId  
                 ORDER BY Interested__c, CreatedDate DESC
 				LIMIT 20];
     }
@@ -35,10 +36,11 @@ public with sharing class RI_ProductOfferingsController {
     }
 
 	@AuraEnabled(cacheable=true)
-    public static List<VRNA__Policy__c> getPoliciesForAccount(Id accountId) {
+    public static List<VRNA__Policy__c> getPoliciesForAccount(Id recordId) {
         return [SELECT Id, Name , VRNA__Account__c
                 FROM VRNA__Policy__c 
-                WHERE VRNA__Account__c = :accountId
+                WHERE VRNA__Account__c = :recordId
+                OR ID = :recordId
                 ORDER BY Name
                 LIMIT 50];
     }

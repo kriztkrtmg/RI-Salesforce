@@ -1,7 +1,7 @@
 <!--
   @description       : Template to show the product offerings in color
   @author            : Arijeet
-  @last modified on  : 09-07-2024
+  @last modified on  : 09-08-2024
 -->
 <template>
     <lightning-card>
@@ -44,7 +44,9 @@
                             <th>Interest Level</th>
                             <th>Remarks</th>
                             <th>Follow-Up Date</th>
-                            <th>Original Policy</th>
+                            <template if:true={isAccountRecord}>
+                                <th>Original Policy</th>
+                            </template>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -64,9 +66,11 @@
                                         day="numeric">
                                     </lightning-formatted-date-time>
                                 </td>
-                                <td>
-                                    <a href={opp.OriginalPolicyUrl} target="_blank">{opp.OriginalPolicyName}</a>
-                                </td>
+                                <template if:true={isAccountRecord}>
+                                    <td>
+                                        <a href={opp.OriginalPolicyUrl} target="_blank">{opp.OriginalPolicyName}</a>
+                                    </td>
+                                </template>
                                 <td class="slds-cell-shrink slds-text-align_right">
                                     <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" title="Edit" onclick={handleEdit} data-id={opp.Id} class="slds-m-right_xx-small"></lightning-button-icon>
                                     <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" onclick={handleDelete} data-id={opp.Id}></lightning-button-icon>
@@ -97,8 +101,10 @@
                     <lightning-combobox label="Interest Level" value={currentOpportunity.Interest_Level__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Interested__c"></lightning-combobox>
                     <lightning-input-rich-text label="Remarks" value={currentOpportunity.Remarks__c} onchange={handleInputChange} data-field="Remarks__c"></lightning-input-rich-text>
                     <lightning-input type="date" label="Follow-Up Date" value={currentOpportunity.Follow_Up_Date__c} onchange={handleInputChange} data-field="Follow_Up_Date__c"></lightning-input>
-                    <lightning-combobox label="Original Policy" value={currentOpportunity.Original_Policy__c} options={policyOptions} onchange={handlePolicyChange}>
-                    </lightning-combobox>                    
+                    <template if:true={isAccountRecord}>
+                        <lightning-combobox label="Original Policy" value={currentOpportunity.Master_Policy__c} options={policyOptions} onchange={handlePolicyChange}></lightning-combobox>                    
+                    </template>                   
+                    
                 </div>
                 <footer class="slds-modal__footer">
                     <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Cancel</button>
