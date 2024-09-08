@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <decisions>
+        <name>Check_for_Valid_coverage_type</name>
+        <label>Check for Valid coverage type</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid_Coverage</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>valid_policy_types</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_NB_Audit_Queue</targetReference>
+            </connector>
+            <label>Valid Coverage?</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Did_we_find_the_NB_Audit_Queue</name>
+        <label>Did we find the NB Audit Queue?</label>
+        <locationX>182</locationX>
+        <locationY>647</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_NB_Audit_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Master_COI_Setup_Task_RT</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Master_COI_Setup_task</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>dueDate</name>
+        <dataType>Date</dataType>
+        <expression>TODAY()</expression>
+    </formulas>
+    <formulas>
+        <name>valid_policy_types</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;General Liability&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Errors And Omissions&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Motor Truck Cargo&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Physical Damage&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Worker&apos;s Compensation&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Commercial Umbrella&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Excess Liability&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Commercial Property&quot;),
+    ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Inland Marine&quot;)
+)</expression>
+    </formulas>
+    <interviewLabel>Policy - {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Create Master COI Setup task on Policy Submission</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Master_COI_Setup_task</name>
+        <label>Create Master COI Setup task</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>dueDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Set up the Master COI immediately. Escalate any issues.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_NB_Audit_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_Master_COI_Setup_Task_RT.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Master COI Setup Needed</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Certificates</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Master_COI_Setup_Task_RT</name>
+        <label>Get Master COI Setup Task RT</label>
+        <locationX>182</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_find_the_NB_Audit_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Master_COI_Setup_Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_NB_Audit_Queue</name>
+        <label>Get NB Audit Queue</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Master_COI_Setup_Task_RT</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New_Business_Audit_Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>254</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_for_Valid_coverage_type</targetReference>
+        </connector>
+        <filterFormula>AND(
+    ISCHANGED({!$Record.VRNA__Status__c}),
+    OR(
+        ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
+        ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;)
+    ),
+    {!$Record.RecordType.DeveloperName} = &quot;Written_P_and_C&quot;,
+    ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Platform&quot;),
+    {!$Record.VRNA__Effective_Date__c} &gt;= TODAY()
+)</filterFormula>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

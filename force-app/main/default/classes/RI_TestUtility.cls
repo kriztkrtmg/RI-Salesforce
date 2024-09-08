@@ -228,6 +228,26 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static Account createCarrierAccount(String name) {
+		Account acc = new Account();
+		acc.RecordTypeId = ACCOUNT_BILLING_COMPANY;
+		acc.VRNA__First_Name__c = 'First Name';
+		acc.VRNA__Last_Name__c = 'Last Name';
+		acc.Name = name;
+		acc.BillingStreet = 'Street1';
+		acc.BillingCity = 'Urban';
+		acc.BillingState = 'Georgia';
+		acc.BillingStateCode = 'GA';
+		acc.BillingPostalCode = '10101';
+		acc.VRNA__Email__c = EMAIL_VALUE + counter;
+		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+		acc.Creation_Source__c = 'Manual';
+		acc.VRNA__Issuing_Carrier__c = true;
+		acc.VRNA__Billing_Company__c = true;
+		return acc;
+	}
+
+	@TestVisible
 	static Account createAccountWithPartner(String name, Id partnerId) {
 		Account acc = new Account();
 		acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
@@ -383,6 +403,16 @@ public class RI_TestUtility {
         payable.AcctSeed__Accounting_Period__c = accountingPeriod;
         payable.AcctSeed__Ledger__c = ledger;
         return payable;
+    }
+
+	@TestVisible
+    static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId){
+        Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+        proposedCarrier.Premium__c = 777;
+        proposedCarrier.Policy__c = policyId;
+        proposedCarrier.Carrier_Name__c = accountId;
+        proposedCarrier.Status__c = 'Received from Carrier';
+		return proposedCarrier;
     }
 
 	@TestVisible
