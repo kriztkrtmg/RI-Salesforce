@@ -24,7 +24,7 @@ private class RI_ProductOfferingsController_TEST {
         // When
         List<Product_Offering__c> result = RI_ProductOfferingsController.getProductOfferings(testAccount.Id);
         // Then
-        System.Assert.areEqual(0, result.size(), 'No Product Offerings should be returned');
+        System.assertEquals(0, result.size(), 'No Product Offerings should be returned');
     }
 
     @isTest
@@ -52,7 +52,7 @@ private class RI_ProductOfferingsController_TEST {
         // When
         List<Product_Offering__c> result = RI_ProductOfferingsController.getProductOfferings(testAccount.Id);
         // Then
-        System.Assert.areEqual(2, result.size(), 'Two Product Offerings on Account should be returned');
+        System.assertEquals(2, result.size(), 'Two Product Offerings on Account should be returned');
     }
 
     @isTest
@@ -79,7 +79,7 @@ private class RI_ProductOfferingsController_TEST {
         // When
         List<Product_Offering__c> result = RI_ProductOfferingsController.getProductOfferings(testPolicy.Id);
         // Then
-        System.Assert.areEqual(1, result.size(), 'One Product Offering on Policy should be returned');
+        System.assertEquals(1, result.size(), 'One Product Offering on Policy should be returned');
     }
 
     @isTest
@@ -188,10 +188,10 @@ private class RI_ProductOfferingsController_TEST {
         // When
         Product_Offering__c editResult = RI_ProductOfferingsController.upsertProductOffering(saveResult);     
         // Then
-        System.Assert.areEqual('Homeowners',editResult.Policy_Type__c, 'Product Offering should have been updated with new values');
-        System.Assert.areEqual(Date.today().addMonths(1),editResult.Follow_Up_Date__c, 'Product Offering should have been updated with new values');
-        System.Assert.areEqual('Possible sell in future',editResult.Remarks__c, 'Product Offering should have been updated with new values');       
-        System.Assert.areEqual(testPolicy.Id,editResult.Master_Policy__c, 'Product Offering should have been updated with new values');        
+        System.assertEquals('Homeowners',editResult.Policy_Type__c, 'Product Offering should have been updated with new values');
+        System.assertEquals(Date.today().addMonths(1),editResult.Follow_Up_Date__c, 'Product Offering should have been updated with new values');
+        System.assertEquals('Possible sell in future',editResult.Remarks__c, 'Product Offering should have been updated with new values');       
+        System.assertEquals(testPolicy.Id,editResult.Master_Policy__c, 'Product Offering should have been updated with new values');        
     }
 
     @isTest
@@ -212,7 +212,7 @@ private class RI_ProductOfferingsController_TEST {
             RI_ProductOfferingsController.deleteProductOffering(saveResult.Id);
             List<Product_Offering__c> getResult = RI_ProductOfferingsController.getProductOfferings(testAccount.Id);
             // Then
-            System.Assert.areEqual(0, getResult.size(), 'No Product Offerings should be returned');
+            System.assertEquals(0, getResult.size(), 'No Product Offerings should be returned');
         }
         catch(Exception e){
             // Then
