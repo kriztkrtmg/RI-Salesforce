@@ -1,12 +1,13 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getPicklistValues, getObjectInfo} from 'lightning/uiObjectInfoApi';
 import { refreshApex } from '@salesforce/apex';
 import getAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.getProductOfferingsOnAccount';
 import saveAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.saveProductOffering';
 import deleteAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.deleteProductOffering';
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
 
 export default class Ri_ShowProductOfferings extends LightningElement {
     @api recordId;
@@ -19,9 +20,24 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track currentPolicyId;
     @track masterAccount;
     wiredOpportunitiesResult;
+    @track clPolicyRecord = '';
+    @track plPolicyRecord = '';
+
+    // Getting record types for PL Prospective and CL Prospective
+    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT }) wireAccountData(objectInfo,error){
+        if(objectInfo){            
+            let recordTypeInfo = objectInfo?.data?.recordTypeInfos;
+            if(recordTypeInfo){
+                this.clPolicyRecord = Object.keys(recordTypeInfo).find(rtype=>(recordTypeInfo[rtype].name === 'Prospective CL'));   
+                this.plPolicyRecord = Object.keys(recordTypeInfo).find(rtype=>(recordTypeInfo[rtype].name === 'Prospective PL'));  
+            }
+        } else if (error) {
+            this.error = error;
+        }
+    }
 
     // Getting PL Policy Types
-    @wire(getPicklistValues, { recordTypeId: "012Hn0000017TVuIAM", fieldApiName: POLICY_TYPE_C })
+    @wire(getPicklistValues, { recordTypeId: '$plPolicyRecord', fieldApiName: POLICY_TYPE_C })
     wiredPLPicklistValues({ error, data }) {
         if (data) {
             this.policyTypeOptions = data.values;
@@ -33,7 +49,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     };
 
     // Getting CL Policy Types
-    @wire(getPicklistValues, { recordTypeId: "012Hn0000017TVtIAM", fieldApiName: POLICY_TYPE_C })
+    @wire(getPicklistValues, { recordTypeId: '$clPolicyRecord', fieldApiName: POLICY_TYPE_C })
     wiredCLPicklistValues({ error, data }) {
         if (data) {
             this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
