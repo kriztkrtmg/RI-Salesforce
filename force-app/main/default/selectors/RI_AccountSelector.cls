@@ -30,7 +30,8 @@ public with sharing class RI_AccountSelector {
 		'VRNA__Primary_Producer__r.Phone',
 		'VRNA__Account_Manager__r.Name',
 		'VRNA__Account_Manager__r.Email',
-		'VRNA__Account_Manager__r.Phone'
+		'VRNA__Account_Manager__r.Phone',
+		'Record_Type_Initial__c'
 	};
 
 	public static List<Account> getAccountsByInboundLeadFormIds(List<Id> inboundLeadFormIds) {
