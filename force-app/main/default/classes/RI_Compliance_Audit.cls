@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger Handler Class for Compliance Audit
  * @author            : Ranjan Koirala
- * @last modified on  : 09-06-2024
+ * @last modified on  : 09-09-2024
  **/
 
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -52,7 +52,6 @@ public with sharing class RI_Compliance_Audit {
 		List<Compliance_Audit__c> errorFreeComplianceAudits = new List<Compliance_Audit__c>();
 
 		// Query ProcessInstances and ProcessInstanceSteps in a single loop
-		Map<Id, Boolean> complianceAuditErrorFreeMap = new Map<Id, Boolean>();
 		for (ProcessInstanceStep step : [
 			SELECT ProcessInstanceId, Comments, ProcessInstance.TargetObjectId
 			FROM ProcessInstanceStep
@@ -65,14 +64,7 @@ public with sharing class RI_Compliance_Audit {
 			String normalizedComments = step.Comments.replaceAll('[^a-zA-Z0-9]', '').toLowerCase();
 
 			if (normalizedComments.contains('errorfree')) {
-				complianceAuditErrorFreeMap.put(step.ProcessInstance.TargetObjectId, true);
-			}
-		}
-
-		// Identify error-free audits directly from the map
-		for (Id auditId : complianceAuditErrorFreeMap.keySet()) {
-			if (complianceAuditErrorFreeMap.get(auditId)) {
-				errorFreeComplianceAudits.add(auditMap.get(auditId));
+				errorFreeComplianceAudits.add(auditMap.get(step.ProcessInstance.TargetObjectId));
 			}
 		}
 
