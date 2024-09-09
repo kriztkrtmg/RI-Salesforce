@@ -32,6 +32,9 @@ private class RI_ProductOfferingsController_TEST {
         // Given
         Account testAccount = RI_TestUtility.createAccount('testGetProductOfferingsOnAccount');
         insert testAccount;
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        insert testPolicy;
+
         Product_Offering__c testProductOffering1 = new Product_Offering__c();
         testProductOffering1.Master_Account__c = testAccount.Id;
         testProductOffering1.Policy_Type__c = 'Personal Auto';
@@ -40,6 +43,7 @@ private class RI_ProductOfferingsController_TEST {
 
         Product_Offering__c testProductOffering2 = new Product_Offering__c();
         testProductOffering2.Master_Account__c = testAccount.Id;
+        testProductOffering2.Master_Policy__c = testPolicy.Id;
         testProductOffering2.Policy_Type__c = 'Homeowners';
         testProductOffering2.Interested__c = 'Maybe';
         testProductOffering2.Follow_Up_Date__c = Date.today().addYears(1);
@@ -56,8 +60,7 @@ private class RI_ProductOfferingsController_TEST {
         // Given
         Account testAccount = RI_TestUtility.createAccount('testGetProductOfferingsOnPolicy');
         insert testAccount;
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New1', false);
-        testPolicy.Date_Bound__c = Date.today().addMonths(3);
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
         insert testPolicy;
 
         Product_Offering__c testProductOffering1 = new Product_Offering__c();
@@ -85,8 +88,7 @@ private class RI_ProductOfferingsController_TEST {
             // Given
             Account testAccount = RI_TestUtility.createAccount('testSaveProductOfferingFailOnNoAccount');
             insert testAccount;
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
-            testPolicy.Date_Bound__c = Date.today().addMonths(3);
+            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
             Product_Offering__c testProductOffering = new Product_Offering__c();
@@ -111,9 +113,9 @@ private class RI_ProductOfferingsController_TEST {
             insert testAccount1;
             Account testAccount2 = RI_TestUtility.createAccount('testAccount2');
             insert testAccount2;
-            VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount2.Id, 'New', false);
-            testPolicy2.Date_Bound__c = Date.today().addMonths(3);
+            VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount2.Id, 'Pre-Qualification', false);
             insert testPolicy2;
+
             Product_Offering__c testProductOffering = new Product_Offering__c();
             testProductOffering.Master_Account__c = testAccount1.Id;
             testProductOffering.Master_Policy__c = testPolicy2.Id;
@@ -135,8 +137,9 @@ private class RI_ProductOfferingsController_TEST {
             // Given
             Account testAccount = RI_TestUtility.createAccount('testSaveProductOffering');
             insert testAccount;
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
-            testPolicy.Date_Bound__c = Date.today().addMonths(3);
+            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            insert testPolicy;
+
             Product_Offering__c testProductOffering = new Product_Offering__c();
             testProductOffering.Master_Account__c = testAccount.Id;
             testProductOffering.Master_Policy__c = testPolicy.Id;
@@ -170,7 +173,10 @@ private class RI_ProductOfferingsController_TEST {
     static void testEditProductOffering() {
         // Given
         Account testAccount = RI_TestUtility.createAccount('testEditProductOffering');
-        insert testAccount;        
+        insert testAccount;    
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+        insert testPolicy;
+
         Product_Offering__c testProductOffering = new Product_Offering__c();
         testProductOffering.Master_Account__c = testAccount.Id;
         testProductOffering.Policy_Type__c = 'Personal Auto';
@@ -178,12 +184,14 @@ private class RI_ProductOfferingsController_TEST {
         saveResult.Policy_Type__c = 'Homeowners';
         saveResult.Follow_Up_Date__c = Date.today().addMonths(1);
         saveResult.Remarks__c = 'Possible sell in future';
+        saveResult.Master_Policy__c = testPolicy.Id;
         // When
         Product_Offering__c editResult = RI_ProductOfferingsController.upsertProductOffering(saveResult);     
         // Then
         System.Assert.areEqual('Homeowners',editResult.Policy_Type__c, 'Product Offering should have been updated with new values');
         System.Assert.areEqual(Date.today().addMonths(1),editResult.Follow_Up_Date__c, 'Product Offering should have been updated with new values');
-        System.Assert.areEqual('Possible sell in future',editResult.Remarks__c, 'Product Offering should have been updated with new values');        
+        System.Assert.areEqual('Possible sell in future',editResult.Remarks__c, 'Product Offering should have been updated with new values');       
+        System.Assert.areEqual(testPolicy.Id,editResult.Master_Policy__c, 'Product Offering should have been updated with new values');        
     }
 
     @isTest
@@ -192,8 +200,12 @@ private class RI_ProductOfferingsController_TEST {
             // Given
             Account testAccount = RI_TestUtility.createAccount('testDeleteProductOffering');
             insert testAccount;
+            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            insert testPolicy;
+
             Product_Offering__c testProductOffering = new Product_Offering__c();
             testProductOffering.Master_Account__c = testAccount.Id;
+            testProductOffering.Master_Policy__c = testPolicy.Id;
             testProductOffering.Policy_Type__c = 'Personal Auto';
             Product_Offering__c saveResult = RI_ProductOfferingsController.upsertProductOffering(testProductOffering);  
             // When
@@ -228,11 +240,9 @@ private class RI_ProductOfferingsController_TEST {
         Account testAccount = RI_TestUtility.createAccount('testGetPoliciesForAccount');
         insert testAccount;
 
-        VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, 'New1', false);
-        testPolicy1.Date_Bound__c = Date.today().addMonths(3);
+        VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
         insert testPolicy1;
-        VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, 'New2', false);
-        testPolicy2.Date_Bound__c = Date.today().addMonths(3);
+        VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
         insert testPolicy2;
         // When
         List<VRNA__Policy__c> policies  = RI_ProductOfferingsController.getPoliciesForAccount(testAccount.Id);
@@ -248,11 +258,9 @@ private class RI_ProductOfferingsController_TEST {
         // Given
         Account testAccount = RI_TestUtility.createAccount('testGetPoliciesForPolicy');
         insert testAccount;
-        VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, 'New1', false);
-        testPolicy1.Date_Bound__c = Date.today().addMonths(3);
+        VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
         insert testPolicy1;
-        VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, 'New2', false);
-        testPolicy2.Date_Bound__c = Date.today().addMonths(3);
+        VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
         insert testPolicy2;
         // When
         List<VRNA__Policy__c> policies  = RI_ProductOfferingsController.getPoliciesForAccount(testPolicy2.Id);
