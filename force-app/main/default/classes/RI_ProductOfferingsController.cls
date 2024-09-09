@@ -1,27 +1,26 @@
 /**
  * @description       : Controller for Product Offerings
  * @author            : Arijeet
- * @last modified on  : 09-08-2024
+ * @last modified on  : 09-10-2024
 **/
 public with sharing class RI_ProductOfferingsController {
     
     @AuraEnabled(cacheable=true)
-    public static List<Product_Offering__c> getProductOfferingsOnAccount(String recordId) {
+    public static List<Product_Offering__c> getProductOfferings(String recordId) {
         return [SELECT Id, Name, Policy_Type__c, Interested__c, Remarks__c, Follow_Up_Date__c, Master_Policy__c, 
 				Master_Policy__r.Name
                 FROM Product_Offering__c 
                 WHERE Master_Account__c = :recordId 
 				OR Master_Policy__c = :recordId  
-                ORDER BY Interested__c, CreatedDate DESC
-				LIMIT 20];
+                ORDER BY Interested__c, CreatedDate DESC];
     }
     
     @AuraEnabled
-    public static Product_Offering__c saveProductOffering(Product_Offering__c offering) {
+    public static Product_Offering__c upsertProductOffering(Product_Offering__c offering) {
         try {
             upsert offering;
             return offering;
-        } catch (DmlException e) {
+        } catch (Exception e ) {
             throw new AuraHandledException('Error creating Product Offering: ' + e.getMessage());
         }
     }
@@ -30,7 +29,7 @@ public with sharing class RI_ProductOfferingsController {
     public static void deleteProductOffering(Id offeringId) {
         try {
             delete new Product_Offering__c(Id = offeringId);
-        } catch (DmlException e) {
+        } catch (Exception e) {
             throw new AuraHandledException('Error deleting Product Offering: ' + e.getMessage());
         }
     }
@@ -41,7 +40,6 @@ public with sharing class RI_ProductOfferingsController {
                 FROM VRNA__Policy__c 
                 WHERE VRNA__Account__c = :recordId
                 OR ID = :recordId
-                ORDER BY Name
-                LIMIT 50];
+                ORDER BY Name];
     }
 }

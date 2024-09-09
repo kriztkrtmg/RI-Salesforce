@@ -2,8 +2,8 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo} from 'lightning/uiObjectInfoApi';
 import { refreshApex } from '@salesforce/apex';
-import getAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.getProductOfferingsOnAccount';
-import saveAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.saveProductOffering';
+import getAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.getProductOfferings';
+import upsertAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.upsertProductOffering';
 import deleteAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.deleteProductOffering';
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
@@ -176,7 +176,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleSave() {
-        saveAccountOfferings({ offering: this.currentOpportunity })
+        upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
                 this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
                 this.isModalOpen = false;
