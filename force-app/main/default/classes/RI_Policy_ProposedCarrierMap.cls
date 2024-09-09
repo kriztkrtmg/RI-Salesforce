@@ -6,11 +6,22 @@ public with sharing class RI_Policy_ProposedCarrierMap {
 		List<VRNA__Policy__c> newPolicies,
 		Map<Id, VRNA__Policy__c> oldPolicyMap
 	) {
-		Map<Id, VRNA__Policy__c> policiesToCheck = new Map<Id, VRNA__Policy__c>();
+        
+        Map<Id, VRNA__Policy__c> policiesToCheck = new Map<Id, VRNA__Policy__c>();
+        Map<Id, String> recordTypeIdMap = new Map<Id, String>();
+        for (RecordType rt : [
+            SELECT Id, DeveloperName
+            FROM RecordType
+            WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective%'
+        ]) {
+            recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+        }
 		for (VRNA__Policy__c policy : newPolicies) {
 			VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-			if (policy.VRNA__Status__c != oldPolicy.VRNA__Status__c && policy.VRNA__Status__c == 'Pending') {
-				policiesToCheck.put(policy.Id, policy);
+			if (policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+                policy.VRNA__Status__c == 'Pending' &&
+                recordTypeIdMap.containsKey(policy.RecordTypeId)) {
+                policiesToCheck.put(policy.Id, policy);
 			}
 		}
 		Map<Id, Proposed_Carrier__c> policiesWithWonCarrier = new Map<Id, Proposed_Carrier__c>();
@@ -25,13 +36,13 @@ public with sharing class RI_Policy_ProposedCarrierMap {
 		}
 
 		for (VRNA__Policy__c policy : policiesToCheck.values()) {
-			if (policiesWithWonCarrier.containsKey(policy.Id)) {
-				Proposed_Carrier__c pc = policiesWithWonCarrier.get(policy.Id);
-				policy.VRNA__Issuing_Carrier__c = pc.Carrier_Name__c;
-				policy.VRNA__Initial_Premium_Amount__c = pc.Premium__c;
-			} else {
-				policy.addError(markWonProposedCarrier);
-			}
+            if (policiesWithWonCarrier.containsKey(policy.Id)) {
+                Proposed_Carrier__c pc = policiesWithWonCarrier.get(policy.Id);
+                policy.VRNA__Issuing_Carrier__c = pc.Carrier_Name__c;
+                policy.VRNA__Initial_Premium_Amount__c = pc.Premium__c;
+            } else {
+                policy.addError(markWonProposedCarrier);
+            }
 		}
 	}
 }
