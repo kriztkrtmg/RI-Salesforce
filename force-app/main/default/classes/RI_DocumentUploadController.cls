@@ -61,7 +61,7 @@ public with sharing class RI_DocumentUploadController {
 	}
 
 	@AuraEnabled
-	public static RI_VDocUploadFileRequest prepareUploadRequest(
+	public static String prepareUploadRequest(
 		String fileName,
 		String fileExtension,
 		Id recordId,
@@ -98,7 +98,8 @@ public with sharing class RI_DocumentUploadController {
 			);
 
 			if (uploadRequest != null) {
-				return uploadRequest;
+				System.debug('uploadRequest :'+ JSON.serialize(uploadRequest));
+				return JSON.serialize(uploadRequest);
 			}else{
 				throw new AuraHandledException('Could not create Upload Request metdata');
 			}
