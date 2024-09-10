@@ -1,8 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Proposal</fullName>
-    <active>false</active>
-    <description>This validation rule requires fields on the Prospective/Remarket policy for proposal status.</description>
+    <active>true</active>
+    <description
+	>This validation rule requires fields on the Prospective/Remarket policy for proposal status.</description>
     <errorConditionFormula>AND(
     OR(
        ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
@@ -27,7 +28,6 @@
         ISBLANK(VRNA__State_txt__c)    
     ),
     OR(
-        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
         CONTAINS(RecordType.Name, &quot;Remarket&quot;)
     ),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),

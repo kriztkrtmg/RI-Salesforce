@@ -124,6 +124,12 @@
             <field>VRNA__Expiration_Date__c</field>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Initial_Premium_Amount__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>VRNA__Issuing_Carrier__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Policy_Number__c</field>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -154,12 +160,6 @@
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Cancellation_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Initial_Premium_Amount__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Issuing_Carrier__c</field>
         </inputAssignments>
         <inputAssignments>
             <field>VRNA__Status__c</field>

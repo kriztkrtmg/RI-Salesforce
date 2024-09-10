@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Bound_Pending_Renew</fullName>
     <active>false</active>
@@ -13,6 +13,8 @@
     OR(
         ISBLANK(VRNA__Agency_Code__c),
         ISBLANK(VRNA__Policy_Number__c),
+        ISBLANK(VRNA__Initial_Premium_Amount__c),
+        ISBLANK(VRNA__Issuing_Carrier__c),
         ISBLANK(VRNA__Billing_Company__c)
     ),
     CONTAINS(RecordType.Name, &quot;Remarket&quot;),
@@ -21,5 +23,6 @@
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Policy_Number__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Policy Number, Agency Code, Billing Company, Billing Type and Payment Type.</errorMessage>
+    <errorMessage
+	>These required fields must be completed: Policy Number, Agency Code, Billing Company, Billing Type, Payment Type, Initial Premium Amount and Issuing Carrier.</errorMessage>
 </ValidationRule>

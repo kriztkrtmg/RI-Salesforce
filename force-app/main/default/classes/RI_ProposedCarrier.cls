@@ -1,7 +1,7 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ProposedCarrier {
-	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status';
-	public static String proposalPolicyErrorMessage = 'At Least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
+	public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
+	public static String proposalPolicyErrorMessage = 'At least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
 
 	public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
 		if (Trigger.isBefore) {
@@ -63,14 +63,16 @@ public with sharing class RI_ProposedCarrier {
 		for (VRNA__Policy__c policy : [
 			SELECT Id
 			FROM VRNA__Policy__c
-			WHERE Id IN :policiesWithWonPC.keySet()
+			WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName LIKE '%Prospective%'
 		]) {
 			Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
 			policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
 			policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
 			policiesToUpdate.add(policy);
 		}
-		update policiesToUpdate;
+		if (!policiesToUpdate.isEmpty()) {
+			update policiesToUpdate;
+		}
 	}
 
 	public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
@@ -81,9 +83,22 @@ public with sharing class RI_ProposedCarrier {
 		*/
 		Set<Id> policyIdsToCheck = new Set<Id>();
 		List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
+		Map<Id, String> recordTypeIdMap = new Map<Id, String>();
+		for (RecordType rt : [
+			SELECT Id, DeveloperName
+			FROM RecordType
+			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective%'
+		]) {
+			recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+		}
+
 		for (VRNA__Policy__c policy : newPolicies) {
 			VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-			if (policy.VRNA__Status__c != oldPolicy.VRNA__Status__c && policy.VRNA__Status__c == 'Proposal') {
+			if (
+				policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+				policy.VRNA__Status__c == 'Proposal' &&
+				recordTypeIdMap.containsKey(policy.RecordTypeId)
+			) {
 				policyIdsToCheck.add(policy.Id);
 				proposalPolicies.add(policy);
 			}
