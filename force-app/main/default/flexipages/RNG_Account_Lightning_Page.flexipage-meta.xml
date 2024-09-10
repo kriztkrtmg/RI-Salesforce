@@ -672,6 +672,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ShowProductOfferings</componentName>
+                <identifier>c_ri_ShowProductOfferings</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-da444dd7-afcf-45d5-aa5f-63e240af4182</value>
@@ -2310,6 +2316,15 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>recordId</name>
+                </componentInstanceProperties>
+                <componentName>ri_ShowProductOfferings</componentName>
+                <identifier>c_ri_ShowProductOfferings2</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
