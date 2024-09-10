@@ -59,6 +59,55 @@ public with sharing class RI_DocumentUploadController {
 			throw e;
 		}
 	}
+
+	@AuraEnabled
+	public static RI_VDocUploadFileRequest prepareUploadRequest(
+		String fileName,
+		String fileExtension,
+		Id recordId,
+		String documentType,
+		String notes,
+		String customDocumentTypeName
+	) {
+		try {
+			// Validate input parameters
+			if (
+				String.isEmpty(fileName) ||
+				String.isEmpty(fileExtension) ||
+				recordId == null ||
+				String.isEmpty(documentType)
+			) {
+				throw new IllegalArgumentException('Missing required parameters.');
+			}
+
+			// Prepare request body
+			RI_IncomingDocumentUploadRequest requestBody = new RI_IncomingDocumentUploadRequest();
+			requestBody.parentId = recordId;
+			requestBody.attachmentLabel = fileName;
+			requestBody.attachmentType = fileExtension;
+			requestBody.documentTypeCode = documentType;
+			requestBody.documentTypeLabel = customDocumentTypeName;
+
+			Schema.SObjectType sObjectType = recordId.getSObjectType();
+
+			RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(
+				sObjectType,
+				recordId,
+				requestBody,
+				notes
+			);
+
+			if (uploadRequest != null) {
+				return uploadRequest;
+			}else{
+				throw new IllegalArgumentException('Could not create Upload Request metdata');
+			}
+		} catch (Exception e) {
+			System.debug('Error in prepareUploadRequest: ' + e.getMessage());
+			throw e;
+		}
+	}
+
 	@AuraEnabled(cacheable=true)
 	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
@@ -75,5 +124,30 @@ public with sharing class RI_DocumentUploadController {
 			return response.documents;
 		}
 		return null;
+	}
+
+	@AuraEnabled()
+	public static String getSynergyToken() {
+		try{
+			return RI_SynergyHttpService.getToken();
+		}catch(Exception e){
+			System.debug('Error in fetching Synergy token: ' + e.getMessage());
+			throw e;
+		}
+	}
+
+	@AuraEnabled()
+	public static String getUploadUrl() {
+		try{
+			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+			if(settings != null){
+				return settings.Renegade_Base_URL__c + '/synergy/api/v1/vdocs/file/upload';
+			}
+			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
+
+		}catch(Exception e){
+			System.debug('Error Creating Synergy Upload token: ' + e.getMessage());
+			throw e;
+		}
 	}
 }
