@@ -109,7 +109,7 @@ export default class DocumentUploadForm extends LightningElement {
 			
 			const formData = new FormData();
 			formData.append('file', file);
-			formData.append("uploadFileRequestMeta", JSON.stringify(uploadFileRequestMeta));
+			formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
 	
 			const requestOptions = {
 				method: "POST",
@@ -121,10 +121,13 @@ export default class DocumentUploadForm extends LightningElement {
 			const url = await getUploadUrl();
 	
 			const response = await fetch(url, requestOptions);
-			
-			if (!response.ok) {
-				throw new Error(`Upload Failed due to HTTP error status: ${response.status}`);
-			}	
+			const result = await response.json();
+
+			if (!response.ok || (response.ok && !Object.values(result).includes("Successfully linked file"))) {
+				console.log("Error uploading: "+ result)
+				throw new Error(`Upload Failed due to error result: ${result} and status : ${response.status}`);
+			}
+
 			this.showToast("Success", `Document name: ${this.fileName} uploaded successfully`, "success");
 			this.clearForm();
 	
