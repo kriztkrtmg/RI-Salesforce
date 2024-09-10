@@ -100,7 +100,7 @@ public with sharing class RI_DocumentUploadController {
 			if (uploadRequest != null) {
 				return uploadRequest;
 			}else{
-				throw new IllegalArgumentException('Could not create Upload Request metdata');
+				throw new AuraHandledException('Could not create Upload Request metdata');
 			}
 		} catch (Exception e) {
 			System.debug('Error in prepareUploadRequest: ' + e.getMessage());
