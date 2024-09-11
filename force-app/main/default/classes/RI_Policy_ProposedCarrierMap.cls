@@ -7,9 +7,22 @@ public with sharing class RI_Policy_ProposedCarrierMap {
 		Map<Id, VRNA__Policy__c> oldPolicyMap
 	) {
 		Map<Id, VRNA__Policy__c> policiesToCheck = new Map<Id, VRNA__Policy__c>();
+		Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
+		Map<Id, String> recordTypeIdMap = new Map<Id, String>();
+		for (RecordType rt : [
+			SELECT Id, DeveloperName
+			FROM RecordType
+			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
+		]) {
+			recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+		}
 		for (VRNA__Policy__c policy : newPolicies) {
 			VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-			if (policy.VRNA__Status__c != oldPolicy.VRNA__Status__c && policy.VRNA__Status__c == 'Pending') {
+			if (
+				policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+				policy.VRNA__Status__c == 'Pending' &&
+				recordTypeIdMap.containsKey(policy.RecordTypeId)
+			) {
 				policiesToCheck.put(policy.Id, policy);
 			}
 		}

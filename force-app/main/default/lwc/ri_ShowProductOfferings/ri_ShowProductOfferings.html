@@ -1,0 +1,117 @@
+<!--
+  @description       : Template to show the product offerings in color
+  @author            : Arijeet
+  @last modified on  : 09-08-2024
+-->
+<template>
+    <lightning-card>
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:opportunity" size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_small">Cross-Sell Opportunities  ({opportunities.length})</span>
+                    </h2>
+                </div>
+            </header>
+            <div class="slds-no-flex">
+                <lightning-button-icon 
+                    icon-name="utility:refresh" 
+                    variant="border-filled" 
+                    alternative-text="Refresh" 
+                    title="Refresh" 
+                    onclick={handleRefresh} 
+                    class="slds-m-right_xx-small"
+                    >
+                </lightning-button-icon>
+                <lightning-button 
+                    label="New" 
+                    title="New" 
+                    onclick={handleNew} 
+                    variant="brand"
+                    class="slds-float_right" >
+                </lightning-button>
+            </div>
+        </div>
+        <div class="slds-card__body slds-card__body_inner">
+            <template if:true={hasOpportunities}>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_small">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th>Policy Type</th>
+                            <th>Interest Level</th>
+                            <th>Remarks</th>
+                            <th>Follow-Up Date</th>
+                            <template if:true={isAccountRecord}>
+                                <th>Original Policy</th>
+                            </template>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={opportunities} for:item="opp">
+                            <tr key={opp.Id}>
+                                <td>{opp.Policy_Type__c}</td>
+                                <td style={opp.rowStyle}>{opp.Interested__c}</td>
+                                <td>
+                                    <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
+                                </td>
+                                <td>
+                                    <lightning-formatted-date-time 
+                                        value={opp.Follow_Up_Date__c}
+                                        year="numeric"
+                                        month="short"
+                                        day="numeric">
+                                    </lightning-formatted-date-time>
+                                </td>
+                                <template if:true={isAccountRecord}>
+                                    <td>
+                                        <a href={opp.OriginalPolicyUrl} target="_blank">{opp.OriginalPolicyName}</a>
+                                    </td>
+                                </template>
+                                <td class="slds-cell-shrink slds-text-align_right">
+                                    <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" title="Edit" onclick={handleEdit} data-id={opp.Id} class="slds-m-right_xx-small"></lightning-button-icon>
+                                    <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" onclick={handleDelete} data-id={opp.Id}></lightning-button-icon>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+            <template if:true={error}>
+                <p>Error: {error}</p>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template if:true={isModalOpen}>
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleModalClose}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">{modalTitle}</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <lightning-combobox label="Policy Type" value={currentOpportunity.Policy_Type__c} options={policyTypeOptions} onchange={handleInputChange} data-field="Policy_Type__c"></lightning-combobox>
+                    <lightning-combobox label="Interest Level" value={currentOpportunity.Interest_Level__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Interested__c"></lightning-combobox>
+                    <lightning-input-rich-text label="Remarks" value={currentOpportunity.Remarks__c} onchange={handleInputChange} data-field="Remarks__c"></lightning-input-rich-text>
+                    <lightning-input type="date" label="Follow-Up Date" value={currentOpportunity.Follow_Up_Date__c} onchange={handleInputChange} data-field="Follow_Up_Date__c"></lightning-input>
+                    <template if:true={isAccountRecord}>
+                        <lightning-combobox label="Original Policy" value={currentOpportunity.Master_Policy__c} options={policyOptions} onchange={handlePolicyChange}></lightning-combobox>                    
+                    </template>                   
+                    
+                </div>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Cancel</button>
+                    <button class="slds-button slds-button_brand" onclick={handleSave}>Save</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>
