@@ -60,10 +60,11 @@ public with sharing class RI_ProposedCarrier {
 
 	private static void mapWonPCToPolicy(Map<Id, Proposed_Carrier__c> policiesWithWonPC) {
 		List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+		Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
 		for (VRNA__Policy__c policy : [
 			SELECT Id
 			FROM VRNA__Policy__c
-			WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName LIKE '%Prospective%'
+			WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName IN :policyRecordTypes
 		]) {
 			Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
 			policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
@@ -80,14 +81,16 @@ public with sharing class RI_ProposedCarrier {
          	To update the policy into proposal stage,
 			there must be at least one proposed carrier whose status is either
 			"Proposed to Insured" or "Won" or "Rejected by Insured".
+			This is applicable for PL and CL policies but not for child policies.
 		*/
 		Set<Id> policyIdsToCheck = new Set<Id>();
 		List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
+		Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
 		Map<Id, String> recordTypeIdMap = new Map<Id, String>();
 		for (RecordType rt : [
 			SELECT Id, DeveloperName
 			FROM RecordType
-			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective%'
+			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
 		]) {
 			recordTypeIdMap.put(rt.Id, rt.DeveloperName);
 		}
