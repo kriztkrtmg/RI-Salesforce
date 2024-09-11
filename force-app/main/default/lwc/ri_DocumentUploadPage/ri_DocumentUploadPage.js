@@ -104,6 +104,8 @@ export default class DocumentUploadForm extends LightningElement {
 	
 		try {
 			const token = await getSynergyToken();
+			console.log('Got Synergy Token: ', token!=null);
+
 			const myHeaders = new Headers();
 			myHeaders.append("Authorization", "Bearer " + token);
 			
@@ -119,13 +121,21 @@ export default class DocumentUploadForm extends LightningElement {
 			};
 	
 			const url = await getUploadUrl();
-	
-			const response = await fetch(url, requestOptions);
-			const result = await response.json();
+			console.log('About to make fetch request to:', url);
 
-			if (!response.ok || (response.ok && !Object.values(result).includes("Successfully linked file"))) {
-				console.log("Error uploading: "+ result)
-				throw new Error(`Upload Failed due to error result: ${result} and status : ${response.status}`);
+			const response = await fetch(url, requestOptions);
+			console.log('Fetch request completed');
+
+			//response status and success status checking
+			if (!response.ok) {
+				throw new Error(`Upload Failed HTTP status : ${response.status}`);
+			}else{
+				const result = await response.json();
+				if(response.ok && !Object.values(result).includes("Successfully linked file")){
+					console.log("uploadFileRequestMeta :",uploadFileRequestMeta);
+					console.log("Error uploading the result is: ", result);
+					throw new Error(`Upload Failed due to error result: ${result}`);
+				}
 			}
 
 			this.showToast("Success", `Document name: ${this.fileName} uploaded successfully`, "success");
