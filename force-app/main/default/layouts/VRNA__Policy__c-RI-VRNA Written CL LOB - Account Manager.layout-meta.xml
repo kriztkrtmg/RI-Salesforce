@@ -725,6 +725,10 @@
         <fields>VRNA__Phone_Number__c</fields>
         <relatedList>VRNA__Name_Insureds_DBAs__c.VRNA__Policy__c</relatedList>
     </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
+        <relatedList>Product_Offering__c.Master_Policy__c</relatedList>
+    </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>
     <showInteractionLogPanel>false</showInteractionLogPanel>

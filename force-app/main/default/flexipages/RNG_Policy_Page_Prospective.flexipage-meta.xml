@@ -5327,6 +5327,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ShowProductOfferings</componentName>
+                <identifier>c_ri_ShowProductOfferings</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>

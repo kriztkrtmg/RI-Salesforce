@@ -198,7 +198,8 @@ OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Contractor&apos;s Equipment Floater&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Commercial Fire&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;),
-    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;)
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Pollution Liability&quot;)
 ),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Commercial&quot;)
 )</expression>
@@ -211,7 +212,8 @@ OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Personal Auto&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Watercraft&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Golf Cart&quot;),
-    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;)
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;)
 ),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
@@ -234,7 +236,7 @@ OR(
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Personal Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Excess Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
-    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;),
+    ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Personal &amp; Premises Liability&quot;),
     ISPICKVAL({!TriggeringPolicyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;)
 ),
