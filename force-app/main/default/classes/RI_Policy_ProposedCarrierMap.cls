@@ -7,11 +7,12 @@ public with sharing class RI_Policy_ProposedCarrierMap {
 		Map<Id, VRNA__Policy__c> oldPolicyMap
 	) {
 		Map<Id, VRNA__Policy__c> policiesToCheck = new Map<Id, VRNA__Policy__c>();
+		Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
 		Map<Id, String> recordTypeIdMap = new Map<Id, String>();
 		for (RecordType rt : [
 			SELECT Id, DeveloperName
 			FROM RecordType
-			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective%'
+			WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
 		]) {
 			recordTypeIdMap.put(rt.Id, rt.DeveloperName);
 		}

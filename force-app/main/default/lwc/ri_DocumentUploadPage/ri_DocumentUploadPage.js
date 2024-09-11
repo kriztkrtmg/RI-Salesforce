@@ -1,6 +1,8 @@
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import saveDocument from "@salesforce/apex/RI_DocumentUploadController.saveDocument";
+import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 
 export default class DocumentUploadForm extends LightningElement {
@@ -58,52 +60,103 @@ export default class DocumentUploadForm extends LightningElement {
 		}
 	}
 
-	handleSave() {
-		if (!this.documentType || !this.fileData) {
-			this.showToast("Error", "Please select a document type and upload a file", "error");
-			return;
-		}
-		if (this.documentType === "OTH" && !this.customDocumentType) {
-			this.showToast(
-				"Error",
-				"Custom Document Type Name is required if document type is Other document.",
-				"error"
-			);
-			return;
-		}
-		this.isFileUploadedDisabled = true;
-		const file = this.fileData;
-		const reader = new FileReader();
-		reader.onloadend = () => {
-			const base64Data = reader.result.split(",")[1];
+	async handleSave() {
+        if (!this.documentType || !this.fileData) {
+            this.showToast("Error", "Please select a document type and upload a file", "error");
+            return;
+        }
+        if (this.documentType === "OTH" && !this.customDocumentType) {
+            this.showToast(
+                "Error",
+                "Custom Document Type Name is required if document type is Other document.",
+                "error"
+            );
+            return;
+        }
 
-			saveDocument({
-				base64Data: base64Data,
-				fileName: this.fileName,
-				fileExtension: this.fileExtension,
-				recordId: this.recordId,
-				documentType: this.documentType,
-				notes: this.notes,
-				customDocumentTypeName: this.customDocumentType
-			})
-				.then(() => {
-					this.showToast("Success", "Document name: " + this.fileName + " uploaded successfully", "success");
-					this.clearForm();
-					// Dispatch a custom event to notify parent component
-					const event = new CustomEvent("documentuploaded", {
-						detail: {
-							documentType: this.documentType,
-							fileName: this.fileName,
-							notes: this.notes
-						}
-					});
-					this.dispatchEvent(event);
-				})
-				.catch((error) => {
-					this.showToast("Error", error.body.message, "error");
-				});
-		};
-		reader.readAsDataURL(file);
+        this.isFileUploadedDisabled = true;
+        const file = this.fileData;
+        prepareUploadRequest({
+            fileName: this.fileName,
+            fileExtension: this.fileExtension,
+            recordId: this.recordId,
+            documentType: this.documentType,
+            notes: this.notes,
+            customDocumentTypeName: this.customDocumentType
+        })
+        .then(uploadRequest => {
+            this.handleFileUpload(file, uploadRequest);
+        })
+        .catch((error) => {
+            this.showToast("Error", error.body.message, "error");
+            this.isFileUploadedDisabled = false;
+        });
+
+    }
+
+	async handleFileUpload(file, uploadFileRequestMeta) {
+		if (!file || !uploadFileRequestMeta) {
+			console.error('File or meta data is missing');
+			this.showToast("Error", "File or meta data is missing", "error");
+			this.isFileUploadedDisabled = false;
+			return;
+		}
+	
+		try {
+			const token = await getSynergyToken();
+			console.log('Got Synergy Token: ', token!=null);
+
+			const myHeaders = new Headers();
+			myHeaders.append("Authorization", "Bearer " + token);
+			
+			const formData = new FormData();
+			formData.append('file', file);
+			formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
+	
+			const requestOptions = {
+				method: "POST",
+				headers: myHeaders,
+				body: formData,
+				redirect: "follow"
+			};
+	
+			const url = await getUploadUrl();
+			console.log('About to make fetch request to:', url);
+
+			const response = await fetch(url, requestOptions);
+			console.log('Fetch request completed');
+
+			//response status and success status checking
+			if (!response.ok) {
+				throw new Error(`Upload Failed HTTP status : ${response.status}`);
+			}else{
+				const result = await response.json();
+				if(response.ok && !Object.values(result).includes("Successfully linked file")){
+					console.log("uploadFileRequestMeta :",uploadFileRequestMeta);
+					console.log("Error uploading the result is: ", result);
+					throw new Error(`Upload Failed due to error result: ${result}`);
+				}
+			}
+
+			this.showToast("Success", `Document name: ${this.fileName} uploaded successfully`, "success");
+			this.clearForm();
+	
+			// Dispatch a custom event to notify parent component
+			const event = new CustomEvent("documentuploaded", {
+				detail: {
+					documentType: this.documentType,
+					fileName: this.fileName,
+					notes: this.notes
+				}
+			});
+			this.dispatchEvent(event);
+	
+		} catch (error) {
+			console.error('Error during file upload:', error);
+			this.showToast("Error", "File upload failed: " + error.message, "error");
+		} finally {
+			this.isFileUploadedDisabled = false;
+		}
 	}
 
 	handleNotesChange(event) {

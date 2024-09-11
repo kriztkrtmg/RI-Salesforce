@@ -288,6 +288,16 @@
     </quickActionList>
     <relatedLists>
         <fields>NAME</fields>
+        <fields>Code_Type__c</fields>
+        <fields>Code__c</fields>
+        <fields>Associated_Parent_Code__c</fields>
+        <fields>Agent__c</fields>
+        <relatedList>Appointment__c.Carrier__c</relatedList>
+        <sortField>Code__c</sortField>
+        <sortOrder>Asc</sortOrder>
+    </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
         <fields>VRNA__Policy_Type__c</fields>
         <fields>VRNA__Policy_Status__c</fields>
         <fields>VRNA__Default_Commission__c</fields>
@@ -412,7 +422,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>false</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hWL00000085ov</masterLabel>
+        <masterLabel>00hHn00000d48oC</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>
