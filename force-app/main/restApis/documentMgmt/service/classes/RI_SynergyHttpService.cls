@@ -27,7 +27,7 @@ public static final String ERROR_MESSAGE ='Token could not be generated';
         
         HttpResponse response = sendHttpRequest('POST',settings.url__c,null,body,APPLICATION_JSON_TYPE);
 
-		if (response.getStatusCode() == 200) {
+		if (response.getStatusCode() == 200 && response.getBody() != nul) {
 			try {
 				SynergyAuthResponse tokenResponse = (SynergyAuthResponse) JSON.deserialize(
 					response.getBody(),
