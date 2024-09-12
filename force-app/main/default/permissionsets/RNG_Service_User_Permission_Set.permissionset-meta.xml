@@ -13,6 +13,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_ProductOfferingsController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>VRAS__ManualEntryDirectBill</apexClass>
         <enabled>true</enabled>
     </classAccesses>
