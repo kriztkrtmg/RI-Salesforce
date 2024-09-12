@@ -4,6 +4,7 @@ import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocumen
 import parseGzipEncodeData from "@salesforce/apex/RI_VDocAPIService.parseGzipEncodeData";
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -106,11 +107,16 @@ export default class DocumentList extends LightningElement {
 				this.showToast("Success", "Document downloaded successfully", "success");
 			})
 			.catch((error) => {
-				//@TODO: make this dynamic later on.
-				const downloadUrl = "https://api.renegadeinsurance.com/precis/public/api/v1/download?docId="+row.docId+"&fileName=" + row.fileName;
-				this.triggerDownload(downloadUrl, row.fileName);
-				// this.error = error;
-				// this.showToast("Error", "Error downloading document", "error");
+
+				getPrecisBaseUrl()
+				.then(url=>{
+					const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + row.fileName;
+					this.triggerDownload(downloadUrl, row.fileName);
+				})
+				.catch(error=>{
+					console.log("Error while fetching Precis Base url before downloading the file: ",error);
+					this.showToast("Error", `Document Download Failed error: {$error}`, "error");
+				})
 			});
 
 			});
@@ -250,16 +256,17 @@ export default class DocumentList extends LightningElement {
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
 					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
-					//@TODO: make this dynamic later on.
-					const downloadUrl = "https://api.renegadeinsurance.com/precis/public/api/v1/preview?docId="+row.docId+"&fileName=" + row.fileName;
-					window.open(downloadUrl, "_blank");
+					getPrecisBaseUrl()
+					.then(url=>{
+						const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + row.fileName;
+						window.open(downloadUrl, "_blank");
+					})
+					.catch(error=>{
+						console.log("Error while fetching Precis Base url before Previewing the file: ",error);
+						this.showToast("Error", `Document Preview Failed error: {$error}`, "error");
+					})
 				}
-				
 
-				//@TODO: when to show error?
-
-				// this.error = error;
-				// this.showToast("Error", "Error previewing document", "error");
 			});
 			});
 	}
