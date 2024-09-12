@@ -137,7 +137,7 @@ public with sharing class RI_DocumentUploadController {
 		}
 	}
 
-	@AuraEnabled()
+	@AuraEnabled(cacheable=true)
 	public static String getUploadUrl() {
 		try{
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
@@ -147,7 +147,22 @@ public with sharing class RI_DocumentUploadController {
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 
 		}catch(Exception e){
-			System.debug('Error Creating Synergy Upload token: ' + e.getMessage());
+			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			throw e;
+		}
+	}
+
+	@AuraEnabled(cacheable=true)
+	public static String getPrecisBaseUrl() {
+		try{
+			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+			if(settings != null){
+				return settings.Renegade_Base_URL__c + '/precis/public/api/v1';
+			}
+			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
+
+		}catch(Exception e){
+			System.debug('Error Creating Precis Base URL: ' + e.getMessage());
 			throw e;
 		}
 	}
