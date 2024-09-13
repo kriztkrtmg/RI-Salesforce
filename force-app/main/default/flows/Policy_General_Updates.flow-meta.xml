@@ -172,6 +172,13 @@
             <stringValue>Note: This policy has been marked ineligible for commission due to late submission. Per our commission guidelines, all policies must be submitted within 3 business days of the binding date to qualify. If this is your first notice, please contact us at audits@renegadeinsurance.com for further assistance.</stringValue>
         </value>
     </constants>
+    <constants>
+        <name>QCLink</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>https://help.renegadeinsurance.com/quickcreate-2/</stringValue>
+        </value>
+    </constants>
     <decisions>
         <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
@@ -468,11 +475,6 @@
     </decisions>
     <description>This is used for updates needing to be made for the Policy throughout its lifecycle.</description>
     <environments>Default</environments>
-    <formulas>
-        <name>PolicyLink</name>
-        <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!$Record.Id}</expression>
-    </formulas>
     <formulas>
         <name>setExpirationDate</name>
         <dataType>Date</dataType>
@@ -853,30 +855,8 @@
                                                     been marked ineligible for commission due to late submission. As per
                                                     our guidelines, policy submissions must be completed within 3
                                                     business days from the binding date to qualify for commission. For
-                                                    more information, please refer to
+                                                    more information, please refer to &lt;a href=&quot;{!QCLink}&quot;&gt;link.&lt;/a&gt;
                                                     &lt;br /&gt;
-                                                &lt;/div&gt;
-                                            &lt;/td&gt;
-                                        &lt;/tr&gt;
-
-                                        &lt;tr&gt;
-                                            &lt;td align=&quot;left&quot; style=&quot;
-                                                    font-size: 0px;
-                                                    padding: 10px 25px;
-                                                    word-break: break-word;
-                                                &quot;&gt;
-                                                &lt;div style=&quot;
-                                                        font-family: NoirNo1, sans-serif;
-                                                        font-size: 14px;
-                                                        font-weight: 400;
-                                                        line-height: 22px;
-                                                        text-align: left;
-                                                        color: #000000;
-                                                    &quot;&gt;
-                                                    &lt;a href=&quot;{!PolicyLink}&quot;&gt;{!$Record.VRNA__First_Named_Insured__c} –
-                                                        {!$Record.VRNA__Policy_Number__c} –
-                                                        {!$Record.VRNA__Policy_Type__c} –
-                                                        {!$Record.VRNA__Issuing_Carrier__r.Name}&lt;/a&gt;
                                                 &lt;/div&gt;
                                             &lt;/td&gt;
                                         &lt;/tr&gt;
