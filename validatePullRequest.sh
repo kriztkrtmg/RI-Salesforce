@@ -80,7 +80,7 @@ else
   CONSUMERKEY_VAL3=$4
   USERNAME_VAL3=$5
   CONSUMERKEY_VAL4=$6
-  USERNAME_VAL5=$7
+  USERNAME_VAL4=$7
 fi
 
 # Initialize the counter variable
