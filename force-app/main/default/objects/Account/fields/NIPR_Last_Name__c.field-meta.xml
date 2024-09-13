@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NIPR_Last_Name__c</fullName>
+    <description>National Insurance Producer Registry Last Name</description>
+    <externalId>false</externalId>
+    <inlineHelpText>National Insurance Producer Registry Last Name</inlineHelpText>
+    <label>NIPR Last Name</label>
+    <length>50</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
