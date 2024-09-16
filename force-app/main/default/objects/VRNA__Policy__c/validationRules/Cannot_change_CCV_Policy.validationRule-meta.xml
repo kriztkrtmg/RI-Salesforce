@@ -4,7 +4,7 @@
     <active>true</active>
     <description>Modifying or updating a policy flagged as CCV is prohibited for all users except system Admin</description>
     <errorConditionFormula>AND(
-    NOT($Permission.Bypass_Object_Validation_Rules),
+    NOT($Permission.RNG_Service_ByPass_Object_Validation),
     OR(
         CCV_Policy__c = TRUE,
         ISCHANGED(CCV_Policy__c)
