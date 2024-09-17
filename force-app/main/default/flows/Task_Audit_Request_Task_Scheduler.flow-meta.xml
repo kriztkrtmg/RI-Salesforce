@@ -64,7 +64,7 @@
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
         <locationX>50</locationX>
-        <locationY>1548</locationY>
+        <locationY>1956</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -89,8 +89,7 @@
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue
-				>Audit Request Task is not closed within 7 days by producer, and the policy commission is marked as exempt.</stringValue>
+                <stringValue>Audit Request Task is not closed within 7 days by producer, and the policy commission is marked as exempt.</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -106,7 +105,7 @@
         <name>Send_Audit_Non_Responsive_Notice</name>
         <label>Send Audit Non Responsive Notice</label>
         <locationX>182</locationX>
-        <locationY>1116</locationY>
+        <locationY>1524</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -169,7 +168,7 @@
         <name>Assign_Notification_Recipients</name>
         <label>Assign Notification Recipients</label>
         <locationX>50</locationX>
-        <locationY>1440</locationY>
+        <locationY>1848</locationY>
         <assignmentItems>
             <assignToReference>Get_Notification_recipients</assignToReference>
             <operator>Add</operator>
@@ -271,7 +270,7 @@
         <name>Does_custom_notification_for_Policy_commission_exempt_found</name>
         <label>Does custom notification for Policy commission exempt found?</label>
         <locationX>182</locationX>
-        <locationY>1332</locationY>
+        <locationY>1740</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_custom_notification_found</name>
@@ -343,8 +342,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
+    <description>If Audit Request Task is not closed within 7 days by producer, Reassign the task to AM and mark the policy commission as exempt and AM should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>FiveWorkDays</name>
@@ -359,14 +357,12 @@
     <formulas>
         <name>PolicyLink</name>
         <dataType>String</dataType>
-        <expression
-		>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_Related_to_this_Task.Id}</expression>
+        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_Related_to_this_Task.Id}</expression>
     </formulas>
     <formulas>
         <name>TaskLink</name>
         <dataType>String</dataType>
-        <expression
-		>{!LEFT($Api.Partner_Server_URL_140,FIND(&apos;.com&apos;,$Api.Partner_Server_URL_140)+4)+$Record.Id}</expression>
+        <expression>{!LEFT($Api.Partner_Server_URL_140,FIND(&apos;.com&apos;,$Api.Partner_Server_URL_140)+4)+$Record.Id}</expression>
     </formulas>
     <formulas>
         <name>ThreeWorkDays</name>
@@ -458,7 +454,7 @@
         <name>Get_Custom_Notification</name>
         <label>Get Custom Notification Record</label>
         <locationX>182</locationX>
-        <locationY>1224</locationY>
+        <locationY>1632</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_custom_notification_for_Policy_commission_exempt_found</targetReference>
@@ -534,8 +530,17 @@
                 <elementReference>$Record.WhatId</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__House__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -565,7 +570,7 @@
         <name>Mark_the_Policy_Commission_as_Exempt</name>
         <label>Mark the Policy Commission as Exempt</label>
         <locationX>182</locationX>
-        <locationY>1008</locationY>
+        <locationY>1416</locationY>
         <connector>
             <targetReference>Send_Audit_Non_Responsive_Notice</targetReference>
         </connector>
@@ -589,7 +594,7 @@
         <name>Pass_Task_to_AM_Queue</name>
         <label>Pass Task to AM/Queue</label>
         <locationX>182</locationX>
-        <locationY>900</locationY>
+        <locationY>1308</locationY>
         <connector>
             <targetReference>Mark_the_Policy_Commission_as_Exempt</targetReference>
         </connector>
@@ -640,8 +645,7 @@
     <textTemplates>
         <name>AuditNonResponsiveEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
    &lt;head&gt;
       &lt;title&gt;Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})&lt;/title&gt;
       &lt;!--[if !mso]&gt;&lt;!--&gt;
@@ -959,14 +963,12 @@
     <textTemplates>
         <name>AuditNonResponsiveEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
+        <text>Exempt of Commission - Audit Rejection - Non-Responsive - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <textTemplates>
         <name>AuditRequestExtensionEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
+        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
 &lt;head&gt;
   &lt;title&gt;Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})&lt;/title&gt;
   &lt;!--[if !mso]&gt;&lt;!--&gt;
@@ -1234,8 +1236,7 @@
     <textTemplates>
         <name>AuditRequestExtensionEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
+        <text>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <variables>
         <name>Get_Notification_recipients</name>
