@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Service_ByPass_Object_Validation</name>
+    </customPermissions>
+    <description
+	>This permission bypasses validation rules configured on salesforce objects used by the servicing team.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Service ByPass Object Validation</label>
+</PermissionSet>
