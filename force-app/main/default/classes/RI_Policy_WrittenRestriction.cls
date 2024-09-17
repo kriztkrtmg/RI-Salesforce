@@ -1,11 +1,14 @@
 public with sharing class RI_Policy_WrittenRestriction {
 	// Restrict policy update to written sold for agency billed if billing or payment is incomplete.
-	public static String errorMessage = 'Please make sure the billing is inserted and payment collection pending task is completed.';
+	public static String billingMessage = 'Please Insert Billing in order to proceed further.';
+    public static String taskMessage = 'This policy has an open Payment Collection Pending task. Please ensure it is closed before moving to Written (Sold).';
 
-	public static void handlePolicy(List<VRNA__Policy__c> newPolicies) {
+	public static void handlePolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
 		Map<Id, VRNA__Policy__c> policiesToCheck = new Map<Id, VRNA__Policy__c>();
 		for (VRNA__Policy__c policy : newPolicies) {
+            VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
 			if (
+                policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
 				policy.VRNA__Status__c == 'Written (Sold)' &&
 				policy.VRNA__Billing_Type__c == 'Agency' &&
 				policy.VRNA__Billing_Frequency__c == 'Annual'
@@ -37,7 +40,7 @@ public with sharing class RI_Policy_WrittenRestriction {
 			if (policiesWithBilling.contains(policy.Id)) {
 				validPoliciesToVerifyTask.put(policy.Id, policy);
 			} else {
-				policy.addError(errorMessage);
+				policy.addError(billingMessage);
 			}
 		}
 
@@ -61,7 +64,7 @@ public with sharing class RI_Policy_WrittenRestriction {
 
 		for (VRNA__Policy__c policy : validPoliciesToVerifyTask.values()) {
 			if (!validPoliciesForWrittenSold.contains(policy.Id)) {
-				policy.addError(errorMessage);
+				policy.addError(taskMessage);
 			}
 		}
 	}

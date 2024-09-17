@@ -2,7 +2,8 @@
 public class RI_Policy_WrittenRestriction_TEST {
 	@isTest
 	public static void testPolicyWrittenRestriction() {
-		String errorMessage = RI_Policy_WrittenRestriction.errorMessage;
+		String billingMessage = RI_Policy_WrittenRestriction.billingMessage;
+        String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
 		Account account = RI_TestUtility.createAccount('Test Account');
 		Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
 		List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
@@ -38,7 +39,7 @@ public class RI_Policy_WrittenRestriction_TEST {
 			Assert.fail('The policy update did not throw an exception as expected.');
 		} catch (Exception e) {
 			Assert.isTrue(
-				e.getMessage().contains(errorMessage),
+				e.getMessage().contains(billingMessage),
 				'The exception message does not contain the expected validation error message.'
 			);
 		}
@@ -86,7 +87,7 @@ public class RI_Policy_WrittenRestriction_TEST {
 			Assert.fail('The policy update did not throw an exception as expected.');
 		} catch (Exception e) {
 			Assert.isTrue(
-				e.getMessage().contains(errorMessage),
+				e.getMessage().contains(taskMessage),
 				'The exception message does not contain the expected validation error message.'
 			);
 		}
@@ -117,7 +118,7 @@ public class RI_Policy_WrittenRestriction_TEST {
 			Assert.fail('The policy update did not throw an exception as expected.');
 		} catch (Exception e) {
 			Assert.isTrue(
-				e.getMessage().contains(errorMessage),
+				e.getMessage().contains(taskMessage),
 				'The exception message does not contain the expected validation error message.'
 			);
 		}
