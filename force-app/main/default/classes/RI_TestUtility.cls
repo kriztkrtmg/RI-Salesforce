@@ -35,10 +35,10 @@ public class RI_TestUtility {
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();
-    @TestVisible
-    static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
-        .get('Payment_Collection_Pending')
-        .getRecordTypeId();
+	@TestVisible
+	static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
+		.get('Payment_Collection_Pending')
+		.getRecordTypeId();
 	/**
 	 * JSON Payloads
 	 */
@@ -361,14 +361,14 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
-    
-    @TestVisible
+
+	@TestVisible
 	static Task createPCPTask(Id policyId) {
 		Task task = new Task();
 		task.WhatId = policyId;
 		task.Status = 'Not Audited';
 		task.Subject = 'Test';
-        task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
+		task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
 		return task;
 	}
 
