@@ -10,7 +10,7 @@
         <name>main</name>
         <type>Region</type>
     </flexiPageRegions>
-    <masterLabel>Carrier Library V2</masterLabel>
+    <masterLabel>Carrier Library</masterLabel>
     <template>
         <name>flexipage:defaultAppHomeTemplate</name>
     </template>
