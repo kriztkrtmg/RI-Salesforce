@@ -13,11 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Renegade</fullName>
-                <default>false</default>
-                <label>Renegade</label>
-            </value>
-            <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
                 <label>Platform</label>
@@ -66,6 +61,11 @@
                 <fullName>Insurance Holding Co.</fullName>
                 <default>false</default>
                 <label>Insurance Holding Co.</label>
+            </value>
+            <value>
+                <fullName>Janus Insurance Group</fullName>
+                <default>false</default>
+                <label>Janus Insurance Group</label>
             </value>
             <value>
                 <fullName>JSI &amp; Associates, LLC</fullName>
@@ -136,6 +136,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Janus Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>JSI &amp; Associates, LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -160,7 +164,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Renegade</valueName>
+            <valueName>Platform</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
