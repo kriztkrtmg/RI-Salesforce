@@ -617,7 +617,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR (3 AND 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -627,6 +627,16 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -640,7 +650,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>
@@ -655,6 +665,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3267,7 +3282,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField4</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR (3 AND 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3277,6 +3292,16 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3290,7 +3315,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>
@@ -3305,6 +3330,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
