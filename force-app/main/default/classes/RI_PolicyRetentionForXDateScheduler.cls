@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.VariableNamingConventions, ExcessiveParameterList')
 global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<SObject>, Database.Stateful {
 	Set<Id> notificationToAccountManagerIds = new Set<Id>();
 
