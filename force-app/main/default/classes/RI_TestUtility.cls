@@ -12,6 +12,10 @@ public class RI_TestUtility {
 		.get('Individual_Account_Suspect_Prospect')
 		.getRecordTypeId();
 	@TestVisible
+	static final Id CARRIER_ACCOUNT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Carrier_Broker_Billing_Company')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id BUSINESS_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
 		.get('Business_Account_Suspect_Prospect')
 		.getRecordTypeId();
@@ -31,10 +35,10 @@ public class RI_TestUtility {
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();
-    @TestVisible
-    static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
-        .get('Payment_Collection_Pending')
-        .getRecordTypeId();
+	@TestVisible
+	static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
+		.get('Payment_Collection_Pending')
+		.getRecordTypeId();
 	/**
 	 * JSON Payloads
 	 */
@@ -84,12 +88,12 @@ public class RI_TestUtility {
 			MobilePhone = '3035555555'
 		);
 		insert adminUser;
-		
+
 		// Query for the required permission sets
 		List<PermissionSet> adminPermissionSets = [
-		    SELECT Id 
-		    FROM PermissionSet 
-		    WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
+			SELECT Id
+			FROM PermissionSet
+			WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
 		];
 
 		// Initialize the list to hold permission set assignments
@@ -97,10 +101,9 @@ public class RI_TestUtility {
 
 		// Loop through the permission sets and create assignments
 		for (PermissionSet ps : adminPermissionSets) {
-		    permissionSetAssignments.add(new PermissionSetAssignment(
-		        PermissionSetId = ps.Id, 
-		        AssigneeId = adminUser.Id
-		    ));
+			permissionSetAssignments.add(
+				new PermissionSetAssignment(PermissionSetId = ps.Id, AssigneeId = adminUser.Id)
+			);
 		}
 
 		// Insert the permission set assignments with partial success allowed
@@ -211,6 +214,22 @@ public class RI_TestUtility {
 		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
 		acc.Creation_Source__c = 'Manual';
 		return acc;
+	}
+
+	@TestVisible
+	static Request__c createRequest(String code, String codeType, String state) {
+		Account carrierAccount = createAccount('Carrier 123');
+		carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
+		insert carrierAccount;
+
+		Request__c request = new Request__c();
+		request.Request_Type__c = 'Carrier Appointment';
+		request.Request_Subtype__c = 'Appointment';
+		request.Code__c = code;
+		request.Code_Type__c = codeType;
+		request.State_Applied_For__c = state;
+		request.Carrier_Name__c = carrierAccount.Id;
+		return request;
 	}
 
 	@TestVisible
@@ -333,8 +352,8 @@ public class RI_TestUtility {
 		policy.VRNA__Policy_Type__c = 'Homeowners';
 		return policy;
 	}
-    
-    @TestVisible
+
+	@TestVisible
 	static Task createTask(Id policyId) {
 		Task task = new Task();
 		task.WhatId = policyId;
@@ -342,92 +361,98 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
-    
-    @TestVisible
+
+	@TestVisible
 	static Task createPCPTask(Id policyId) {
 		Task task = new Task();
 		task.WhatId = policyId;
 		task.Status = 'Not Audited';
 		task.Subject = 'Test';
-        task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
+		task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
 		return task;
 	}
-    
-    @TestVisible
-    static AcctSeed__Accounting_Period__c createAccountingPeriod(){
-        AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
-        accountingPeriod.Name = '2024-01';
-        accountingPeriod.AcctSeed__Status__c = 'Open';
-        accountingPeriod.AcctSeed__Start_Date__c = Date.newInstance(2024, 1, 1);
-        accountingPeriod.AcctSeed__End_Date__c = Date.newInstance(2024, 1, 30);
-        return accountingPeriod;
-    }
-    
-    @TestVisible
-    static AcctSeed__Billing_Format__c createBillingFormat(){
-        AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
-        billingFormat.Name = 'Billing Activity Statement';
-        billingFormat.AcctSeed__Default_Email_Template__c = 'Activity_Statement_Email_Template';
-        billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingActivityStatementPDF';
-        return billingFormat;
-    }
-    
-    @TestVisible
-    static AcctSeed__GL_Account__c createBankAccount(){
-        AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
-        bankAccount.Name = 'Test Bank Account1';
-        bankAccount.AcctSeed__Type__c = 'Balance Sheet';
-        bankAccount.AcctSeed__Sub_Type_1__c = 'Assets';
-        bankAccount.AcctSeed__Sub_Type_2__c = 'Cash';
-        bankAccount.AcctSeed__Bank__c = true;
-        return bankAccount;
-    }
-    
-    @TestVisible
-    static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount){
-        AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
-        ledger.Name = 'Test';
-        ledger.AcctSeed__Type__c = 'Transactional';
-        ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
-        ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
-        ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
-        ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
-        return ledger;
-    }
-    
-    @TestVisible
-    static AcctSeed__Billing__c createBilling(Id accountId, Id policyId, Id accountingPeriod, Id billingFormat, Id ledger){
-        AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
-        billing.AcctSeed__Customer__c = accountId; 
-        billing.VRAS__Policy__c = policyId;
-        billing.AcctSeed__Accounting_Period__c = accountingPeriod;
-        billing.AcctSeed__Status__c = 'Approved';
-        billing.AcctSeed__Billing_Format__c = billingFormat;
-        billing.AcctSeed__Ledger__c = ledger;
-        return billing;
-    }
-        
-    @TestVisible
-    static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger){
-        AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
-        payable.VRAS__Policy__c = policyId;
-        payable.AcctSeed__Status__c = 'Approved';
-        payable.AcctSeed__Payee_Reference__c = 'Test';
-        payable.AcctSeed__Vendor__c = accountId;
-        payable.AcctSeed__Accounting_Period__c = accountingPeriod;
-        payable.AcctSeed__Ledger__c = ledger;
-        return payable;
-    }
 
 	@TestVisible
-    static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId){
-        Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-        proposedCarrier.Premium__c = 777;
-        proposedCarrier.Policy__c = policyId;
-        proposedCarrier.Carrier_Name__c = accountId;
-        proposedCarrier.Status__c = 'Received from Carrier';
+	static AcctSeed__Accounting_Period__c createAccountingPeriod() {
+		AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
+		accountingPeriod.Name = '2024-01';
+		accountingPeriod.AcctSeed__Status__c = 'Open';
+		accountingPeriod.AcctSeed__Start_Date__c = Date.newInstance(2024, 1, 1);
+		accountingPeriod.AcctSeed__End_Date__c = Date.newInstance(2024, 1, 30);
+		return accountingPeriod;
+	}
+
+	@TestVisible
+	static AcctSeed__Billing_Format__c createBillingFormat() {
+		AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
+		billingFormat.Name = 'Billing Activity Statement';
+		billingFormat.AcctSeed__Default_Email_Template__c = 'Activity_Statement_Email_Template';
+		billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingActivityStatementPDF';
+		return billingFormat;
+	}
+
+	@TestVisible
+	static AcctSeed__GL_Account__c createBankAccount() {
+		AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
+		bankAccount.Name = 'Test Bank Account1';
+		bankAccount.AcctSeed__Type__c = 'Balance Sheet';
+		bankAccount.AcctSeed__Sub_Type_1__c = 'Assets';
+		bankAccount.AcctSeed__Sub_Type_2__c = 'Cash';
+		bankAccount.AcctSeed__Bank__c = true;
+		return bankAccount;
+	}
+
+	@TestVisible
+	static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
+		AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+		ledger.Name = 'Test';
+		ledger.AcctSeed__Type__c = 'Transactional';
+		ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
+		ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
+		ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
+		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
+		return ledger;
+	}
+
+	@TestVisible
+	static AcctSeed__Billing__c createBilling(
+		Id accountId,
+		Id policyId,
+		Id accountingPeriod,
+		Id billingFormat,
+		Id ledger
+	) {
+		AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
+		billing.AcctSeed__Customer__c = accountId;
+		billing.VRAS__Policy__c = policyId;
+		billing.AcctSeed__Accounting_Period__c = accountingPeriod;
+		billing.AcctSeed__Status__c = 'Approved';
+		billing.AcctSeed__Billing_Format__c = billingFormat;
+		billing.AcctSeed__Ledger__c = ledger;
+		return billing;
+	}
+
+	@TestVisible
+	static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger) {
+		AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
+		payable.VRAS__Policy__c = policyId;
+		payable.AcctSeed__Status__c = 'Approved';
+		payable.AcctSeed__Payee_Reference__c = 'Test';
+		payable.AcctSeed__Vendor__c = accountId;
+		payable.AcctSeed__Accounting_Period__c = accountingPeriod;
+		payable.AcctSeed__Ledger__c = ledger;
+		return payable;
+	}
+
+	@TestVisible
+	static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId) {
+		Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+		proposedCarrier.Premium__c = 777;
+		proposedCarrier.Policy__c = policyId;
+		proposedCarrier.Carrier_Name__c = accountId;
+		proposedCarrier.Status__c = 'Received from Carrier';
 		return proposedCarrier;
-    }
+	}
 
 	@TestVisible
 	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
@@ -892,9 +917,9 @@ public class RI_TestUtility {
 	static Carrier_Library__c createCarrierLibrary() {
 		return new Carrier_Library__c(
 			Carrier__c = 'Test' + String.valueOf(Math.random()),
-			LOB__c = 'AUTO', 
-			Rater_Availability__c = 'Yes', 
-			Renegade_Appointment__c = 'Yes', 
+			LOB__c = 'AUTO',
+			Rater_Availability__c = 'Yes',
+			Renegade_Appointment__c = 'Yes',
 			State__c = 'GA'
 		);
 	}
