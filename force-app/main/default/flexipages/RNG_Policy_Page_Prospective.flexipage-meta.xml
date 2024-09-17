@@ -2440,19 +2440,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_ProposedCarrierTable</componentName>
-                <identifier>c_ri_ProposedCarrierTable</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-af6ccb8b-df65-40a7-b4b1-4cfc5b62b756</value>
