@@ -1,8 +1,8 @@
 @SuppressWarnings('PMD.VariableNamingConventions, ExcessiveParameterList')
-global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<SObject>, Database.Stateful {
+public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<SObject>, Database.Stateful {
 	Set<Id> notificationToAccountManagerIds = new Set<Id>();
 
-	global Database.QueryLocator start(Database.BatchableContext BC) {
+	public Database.QueryLocator start(Database.BatchableContext BC) {
 		// Query all policies where VRNA__X_Date__c is today's date
 		return Database.getQueryLocator(
 			[
@@ -16,39 +16,46 @@ global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 					VRNA__Account_Manager__r.Name,
 					VRNA__Account_Manager__c
 				FROM VRNA__Policy__c
-				WHERE
-					VRNA__Next_X_Date__c = TODAY
-					AND VRNA__Account__r.VRNA__Email__c != NULL
-					AND VRNA__Account_Manager__r.Email != NULL
+				WHERE VRNA__Next_X_Date__c = TODAY AND VRNA__Account_Manager__r.Email != NULL
 			]
 		);
 	}
 
-	global void execute(Database.BatchableContext BC, List<VRNA__Policy__c> policyList) {
+	public void execute(Database.BatchableContext BC, List<VRNA__Policy__c> policyList) {
 		List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+		Map<Id, Id> accountVsContactMap = new Map<Id, Id>();
+		Map<String, Id> emailVsOWEAMap = new Map<String, Id>();
+		Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>();
+		List<Id> accountIds = new List<Id>();
+		Set<String> accountManagerEmailAddresses = new Set<String>();
 
-		// Fetch the email template
+		for (VRNA__Policy__c policy : policyList) {
+			accountIds.add(policy.VRNA__Account__c);
+			accountManagerEmailAddresses.add(policy.VRNA__Account_Manager__r.Email);
+		}
+
 		EmailTemplate template = [
 			SELECT Id
 			FROM EmailTemplate
 			WHERE DeveloperName = 'Policy_Holder_Retention_on_X_Date'
 			LIMIT 1
 		];
-		//Keeping this if we need to change the sender to org wide
-		//List<OrgWideEmailAddress> owea = [SELECT Id FROM OrgWideEmailAddress WHERE Address = 'donotreply@renegadeinsurance.com' LIMIT 1];
-
-		Map<Id, Id> accountVsContactMap = new Map<Id, Id>();
-		Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>();
-		List<Id> accountIds = new List<Id>();
-
-		for (VRNA__Policy__c policy : policyList) {
-			accountIds.add(policy.VRNA__Account__c);
-		}
 
 		List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(accountIds);
 
 		for (Contact contact : contacts) {
 			accountVsContactMap.put(contact.AccountId, contact.Id);
+		}
+
+		List<OrgWideEmailAddress> oweas = [
+			SELECT Id, Address
+			FROM OrgWideEmailAddress
+			WHERE Address IN :accountManagerEmailAddresses
+			LIMIT 1
+		];
+
+		for (OrgWideEmailAddress owea : oweas) {
+			emailVsOWEAMap.put(owea.Address, owea.Id);
 		}
 
 		CustomNotificationType notificationType = [
@@ -58,10 +65,14 @@ global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 		];
 
 		for (VRNA__Policy__c policy : policyList) {
-			if (!accountVsContactMap.containsKey(policy.VRNA__Account__c)) {
+			if (
+				!accountVsContactMap.containsKey(policy.VRNA__Account__c) ||
+				!emailVsOWEAMap.containsKey(policy.VRNA__Account_Manager__r.Email)
+			) {
 				sendCustomNotification(policy.Id, policy.VRNA__Account_Manager__c, notificationType.Id, policy.Name);
 				continue;
 			}
+
 			// Create email message
 			Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
 
@@ -84,15 +95,6 @@ global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 		// Send emails
 		if (!emails.isEmpty()) {
 			List<Messaging.SendEmailResult> results = Messaging.sendEmail(emails);
-
-			if (Test.isRunningTest()) {
-				sendCustomNotification(
-					emails[0].getWhatId(),
-					policyMap.get(emails[0].getWhatId()).VRNA__Account_Manager__c,
-					notificationType.Id,
-					policyMap.get(emails[0].getWhatId()).Name
-				);
-			}
 
 			for (Integer i = 0; i < results.size(); i++) {
 				if (!results[i].isSuccess()) {
@@ -124,14 +126,13 @@ global class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 		notification.setTargetId(targetId);
 
 		try {
-			System.debug(notification.toString());
 			notification.send(new Set<String>{ recipientsId });
 		} catch (Exception e) {
 			System.debug('Problem sending notification: ' + e.getMessage());
 		}
 	}
 
-	global void finish(Database.BatchableContext BC) {
+	public void finish(Database.BatchableContext BC) {
 		Logger.info('RI_PolicyRetentionForXDateScheduler Batch Completed');
 		Logger.saveLog();
 	}
