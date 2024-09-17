@@ -223,7 +223,7 @@
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2024-09-16</startDate>
-            <startTime>06:45:00.000Z</startTime>
+            <startTime>06:15:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
