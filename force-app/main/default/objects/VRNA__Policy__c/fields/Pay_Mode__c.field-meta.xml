@@ -27,6 +27,7 @@
             <controllingFieldValue>Money Order</controllingFieldValue>
             <controllingFieldValue>Premium Financed</controllingFieldValue>
             <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>Due on Receipt</controllingFieldValue>
             <controllingFieldValue>ACH / EFT</controllingFieldValue>
             <controllingFieldValue>Credit Card</controllingFieldValue>
             <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
@@ -42,6 +43,7 @@
         <valueSettings>
             <controllingFieldValue>Premium Financed</controllingFieldValue>
             <controllingFieldValue>Wire Transfer</controllingFieldValue>
+            <controllingFieldValue>Due on Receipt</controllingFieldValue>
             <controllingFieldValue>ACH / EFT</controllingFieldValue>
             <controllingFieldValue>Credit Card</controllingFieldValue>
             <controllingFieldValue>Mortgagee Pay</controllingFieldValue>
