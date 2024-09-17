@@ -27,24 +27,6 @@
                 <default>false</default>
                 <label>Accepting</label>
             </value>
-            <value>
-                <fullName>Green</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Green</label>
-            </value>
-            <value>
-                <fullName>Red</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Red</label>
-            </value>
-            <value>
-                <fullName>Yellow</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Yellow</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
