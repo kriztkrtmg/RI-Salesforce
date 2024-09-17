@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Branch__c</fullName>
     <description>The Branch that this Account is associated to.</description>
@@ -13,11 +13,6 @@
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
-            <value>
-                <fullName>Renegade</fullName>
-                <default>false</default>
-                <label>Renegade</label>
-            </value>
             <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
@@ -69,6 +64,11 @@
                 <label>Insurance Holding Co.</label>
             </value>
             <value>
+                <fullName>Janus Insurance Group</fullName>
+                <default>false</default>
+                <label>Janus Insurance Group</label>
+            </value>
+            <value>
                 <fullName>JSI &amp; Associates, LLC</fullName>
                 <default>false</default>
                 <label>JSI &amp; Associates, LLC</label>
@@ -99,10 +99,6 @@
                 <label>Savannah</label>
             </value>
         </valueSetDefinition>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Renegade</valueName>
-        </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Active Auto Insurance</valueName>
@@ -141,6 +137,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Janus Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>JSI &amp; Associates, LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -162,6 +162,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Savannah</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Platform</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>

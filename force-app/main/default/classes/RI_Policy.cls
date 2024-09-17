@@ -42,8 +42,9 @@ public with sharing class RI_Policy {
 			updatePolicyStatus(history, current);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			RI_Policy_CCV.handleCCVPolicy(current, historyMap);
-            RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
-            RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
+			RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
+			RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
+			RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
 		}
 	}
 

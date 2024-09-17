@@ -621,7 +621,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR (3 AND 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -631,6 +631,16 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -644,7 +654,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>
@@ -659,6 +669,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2403,7 +2418,7 @@
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
                     <value
-					>Proposed Quotes (Please make sure one of the Carrier as Won before moving policy to Pending)</value>
+					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
@@ -2424,6 +2439,19 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_ProposedCarrierTable</componentName>
+                <identifier>c_ri_ProposedCarrierTable</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -3272,7 +3300,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField4</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR (3 AND 4)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3282,6 +3310,16 @@
                         <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Agency</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3295,7 +3333,7 @@
                 <fieldItem>Record.Initial_Amount_Collected__c</fieldItem>
                 <identifier>RecordInitial_Amount_Collected_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Payment_Type__c}</leftValue>
                         <operator>NE</operator>
@@ -3310,6 +3348,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Payment_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Due on Receipt</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4685,7 +4728,7 @@
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
                     <value
-					>Proposed Quotes (Please make sure one of the Carrier as Won before moving policy to Pending)</value>
+					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
@@ -4706,6 +4749,19 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_ProposedCarrierTable</componentName>
+                <identifier>c_ri_ProposedCarrierTable2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -5417,19 +5473,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_ProposedCarrierTable</componentName>
-                <identifier>c_ri_ProposedCarrierTable</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

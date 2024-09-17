@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
@@ -848,6 +848,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>JSI %26 Associates%2C LLC</fullName>
             <default>false</default>
         </values>
@@ -869,10 +873,6 @@
         </values>
         <values>
             <fullName>Platform</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Renegade</fullName>
             <default>false</default>
         </values>
         <values>
