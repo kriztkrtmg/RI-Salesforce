@@ -235,6 +235,16 @@
                 <identifier>RecordProfessional_Summary_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
         <type>Facet</type>
     </flexiPageRegions>
