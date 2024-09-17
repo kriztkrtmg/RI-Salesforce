@@ -79,14 +79,8 @@ public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 			// Set the template, target object
 			email.setTemplateId(template.Id);
 			email.setTargetObjectId(accountVsContactMap.get(policy.VRNA__Account__c));
-			email.setWhatId(policy.Id); // Policy as the related object
-
-			// Set the sender's email address
-			email.setReplyTo(policy.VRNA__Account_Manager__r.Email);
-			email.setSenderDisplayName(policy.VRNA__Account_Manager__r.Name);
-
-			//Keeping this if we need to change the sender to org wide
-			//email.setOrgWideEmailAddressId(owea[0].Id);
+			email.setWhatId(policy.Id);
+			email.setOrgWideEmailAddressId(emailVsOWEAMap.get(policy.VRNA__Account_Manager__r.Email));
 
 			emails.add(email);
 			policyMap.put(policy.Id, policy);
@@ -126,6 +120,7 @@ public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 		notification.setTargetId(targetId);
 
 		try {
+			System.debug(notification.toString());
 			notification.send(new Set<String>{ recipientsId });
 		} catch (Exception e) {
 			System.debug('Problem sending notification: ' + e.getMessage());
