@@ -5,5 +5,8 @@
     <externalId>false</externalId>
     <label>Available Liquid capital to invest</label>
     <trackHistory>false</trackHistory>
-    <type>Checkbox</type>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <type>Currency</type>
 </CustomField>
