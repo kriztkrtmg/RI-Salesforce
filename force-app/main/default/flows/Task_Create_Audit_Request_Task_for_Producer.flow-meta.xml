@@ -644,9 +644,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                                                         &lt;p&gt;&lt;b&gt;Activity Description: &lt;/b&gt;&lt;a href=&quot;{!TaskLink}&quot;&gt;Action
                                                                 Required - Failed Policy Audit&lt;/a&gt;&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Policy: &lt;/b&gt;&lt;a
-                                                                href=&quot;{!PolicyLink}&quot;&gt;{!Get_Policy_for_Task.Name} -
-                                                                {!Get_Policy_for_Task.VRNA__Coverage_Type__c} -
-                                                                {!Get_Policy_for_Task.VRNA__Effective_Date__c}&lt;/a&gt;&lt;/p&gt;
+                                                                href=&quot;{!PolicyLink}&quot;&gt;{!Get_Policy_for_Task.Name}&lt;/a&gt;&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Priority: &lt;/b&gt;High&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Comments: &lt;/b&gt;&lt;/p&gt;
                                                         &lt;p&gt;Audits help to ensure policy quality and protect carrier
