@@ -960,7 +960,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cFiel9</identifier>
@@ -1023,7 +1023,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField1</identifier>
@@ -1086,7 +1086,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField2</identifier>
@@ -1149,7 +1149,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField3</identifier>
@@ -3487,7 +3487,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField5</identifier>
@@ -3550,7 +3550,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField6</identifier>
@@ -3613,7 +3613,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField7</identifier>
@@ -3676,7 +3676,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField</identifier>
