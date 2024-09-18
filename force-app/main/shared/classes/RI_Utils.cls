@@ -114,6 +114,25 @@ public with sharing class RI_Utils {
 
     public static Long epochLongNow(){
         return DateTime.now().getTime();
-    }    
+    }  
+    
+    @AuraEnabled
+    public static String encryptString(String plainText) {
+        Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
+        Blob data = Blob.valueOf(plainText);
+        Blob encryptedData = Crypto.encryptWithManagedIV('AES256', key, data);
+            
+        return EncodingUtil.base64Encode(encryptedData);
+    }
+
+    @AuraEnabled
+    public static String decryptString(String encryptedBase64) {
+        RI_Crypto_Key__c setting;
+        Blob decodedData = EncodingUtil.base64Decode(encryptedBase64);
+        Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
+        Blob decryptedData = Crypto.decryptWithManagedIV('AES256', key, decodedData);
+            
+        return decryptedData.toString();
+    } 
 
 }
