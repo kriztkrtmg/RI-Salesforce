@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>E_O_Policy_Number__c</fullName>
+    <description>Errors and Omissions Policy Number</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Errors and Omissions Policy Number</inlineHelpText>
+    <label>E&amp;O Policy Number</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
