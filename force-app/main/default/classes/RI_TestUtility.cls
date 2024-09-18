@@ -12,6 +12,10 @@ public class RI_TestUtility {
 		.get('Individual_Account_Suspect_Prospect')
 		.getRecordTypeId();
 	@TestVisible
+	static final Id CARRIER_ACCOUNT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Carrier_Broker_Billing_Company')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id BUSINESS_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
 		.get('Business_Account_Suspect_Prospect')
 		.getRecordTypeId();
@@ -211,6 +215,22 @@ public class RI_TestUtility {
 		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
 		acc.Creation_Source__c = 'Manual';
 		return acc;
+	}
+
+	@TestVisible
+	static Request__c createRequest(String code, String codeType, String state) {
+		Account carrierAccount = createAccount('Carrier 123');
+		carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
+		insert carrierAccount;
+
+		Request__c request = new Request__c();
+		request.Request_Type__c = 'Carrier Appointment';
+		request.Request_Subtype__c = 'Appointment';
+		request.Code__c = code;
+		request.Code_Type__c = codeType;
+		request.State_Applied_For__c = state;
+		request.Carrier_Name__c = carrierAccount.Id;
+		return request;
 	}
 
 	@TestVisible

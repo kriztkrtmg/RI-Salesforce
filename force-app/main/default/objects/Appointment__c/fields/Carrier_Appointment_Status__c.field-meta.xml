@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carrier_Appointment_Status__c</fullName>
+    <defaultValue>&apos;Initiated&apos;</defaultValue>
+    <externalId>false</externalId>
+    <label>Carrier Appointment Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Initiated</fullName>
+                <default>true</default>
+                <label>Initiated</label>
+            </value>
+            <value>
+                <fullName>Applied</fullName>
+                <default>false</default>
+                <label>Applied</label>
+            </value>
+            <value>
+                <fullName>Followed Up</fullName>
+                <default>false</default>
+                <label>Followed Up</label>
+            </value>
+            <value>
+                <fullName>Rejected</fullName>
+                <default>false</default>
+                <label>Rejected</label>
+            </value>
+            <value>
+                <fullName>Suspended</fullName>
+                <default>false</default>
+                <label>Suspended</label>
+            </value>
+            <value>
+                <fullName>No Response</fullName>
+                <default>false</default>
+                <label>No Response</label>
+            </value>
+            <value>
+                <fullName>Internal Error Received While Applying</fullName>
+                <default>false</default>
+                <label>Internal Error Received While Applying</label>
+            </value>
+            <value>
+                <fullName>Not Applied</fullName>
+                <default>false</default>
+                <label>Not Applied</label>
+            </value>
+            <value>
+                <fullName>Completed; Appointed</fullName>
+                <default>false</default>
+                <label>Completed; Appointed</label>
+            </value>
+            <value>
+                <fullName>Completed; Just in Time Appointment</fullName>
+                <default>false</default>
+                <label>Completed; Just in Time Appointment</label>
+            </value>
+            <value>
+                <fullName>Completed; Terminated</fullName>
+                <default>false</default>
+                <label>Completed; Terminated</label>
+            </value>
+            <value>
+                <fullName>Completed; Login Only Sent</fullName>
+                <default>false</default>
+                <label>Completed; Login Only Sent</label>
+            </value>
+            <value>
+                <fullName>Disregarded Request</fullName>
+                <default>false</default>
+                <label>Disregarded Request</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
