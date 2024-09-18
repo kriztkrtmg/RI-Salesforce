@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <decisions>
+        <name>Check_for_applicable_Policy_types</name>
+        <label>Check for applicable Policy types</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>applicablePolicy</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Next_X_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>applicablePolicy</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Voidance Due to Credit Card Error&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Unhappy with Carrier&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Agent Errors&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Agent not providing docs&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Agents applying unqualified discounts&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Improper UW&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Photo proofs not provided&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Loss Runs not provided&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Misrating&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Policy Written to Wrong Facility&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Signed app not shared&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Failed Inspection&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Previous claims history not disclosed&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Proof of Garaging address&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Modifications not disclosed&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Insured&apos;s Request&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Price&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Broker of Record Change&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Not Taken&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Agent/Company Termination (Non-Renewal)&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Underwriting Reasons&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Agent No Longer Represents the Carrier&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Voidance Prior to Effective Date&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Risk Not Eligible for Coverage&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;No Insurable Interest&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Builders Risk - Construction Completed&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Policy Rewritten&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Duplicate NFIP Policies&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Establish Common Expiration Date&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Unhappy with Agent&quot;)
+)</expression>
+    </formulas>
+    <formulas>
+        <name>NextXDate</name>
+        <dataType>Date</dataType>
+        <expression>CASE(
+{!$Record.VRNA__Department__c},
+&apos;Personal&apos;, {!$Record.VRNA__Expiration_Date__c} - 60,
+&apos;Commercial&apos;, {!$Record.VRNA__Expiration_Date__c} -90,
+&apos;Trucking&apos;, {!$Record.VRNA__Expiration_Date__c} -90,
+NULL
+)</expression>
+    </formulas>
+    <interviewLabel>Policy - Update next X-date on Not Written policy {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Update next X-date on Not Written policy</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Next_X_Date</name>
+        <label>Update Next X-Date</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <inputAssignments>
+            <field>VRNA__Next_X_Date__c</field>
+            <value>
+                <elementReference>NextXDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_for_applicable_Policy_types</targetReference>
+        </connector>
+        <filterFormula>AND(
+ISCHANGED({!$Record.VRNA__Status__c}),
+ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Not Written (Not Sold)&apos;),
+NOT(ISBLANK({!$Record.VRNA__Expiration_Date__c})),
+ISBLANK({!$Record.VRNA__Next_X_Date__c})
+)</filterFormula>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
