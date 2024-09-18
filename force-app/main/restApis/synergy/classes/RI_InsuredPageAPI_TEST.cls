@@ -8,6 +8,9 @@ private class RI_InsuredPageAPI_TEST {
 		acc.VRNA__Last_Name__c = 'Doe';
 		insert acc;
 
+		RI_Crypto_Key__c setting = new RI_Crypto_Key__c();
+		setting.Key__c = 'ahQG8T9cIqXGXUw6HmT88E7qu24kYKi4RCjEVqVBoik=';
+		insert setting;
 	}
 
 	@isTest
@@ -18,7 +21,7 @@ private class RI_InsuredPageAPI_TEST {
 			WHERE Name = 'Test Account for testing insured account request'
 		];
 
-        String encryptedId = RI_Utils.encryptString(accounts[0].Id);
+		String encryptedId = RI_Utils.encryptString(accounts[0].Id);
 
 		RestRequest req = new RestRequest();
 		req.requestURI = '/services/apexrest/v1/insured/pages/' + encryptedId;
