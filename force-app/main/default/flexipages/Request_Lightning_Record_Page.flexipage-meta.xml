@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -392,6 +392,52 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Code__c</fieldItem>
+                <identifier>RecordCode_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Code_Type__c</fieldItem>
+                <identifier>RecordCode_Type_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Target_LOB__c</fieldItem>
@@ -462,23 +508,6 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Carrier_Name__c</fieldItem>
-                <identifier>RecordCarrier_Name__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Commissions</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Policy_Number__c</fieldItem>
                 <identifier>RecordPolicy_Number__cField</identifier>
                 <visibilityRule>
@@ -515,15 +544,44 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Request_Details__c</fieldItem>
-                <identifier>RecordRequest_Details_cField</identifier>
+                <fieldItem>Record.Carrier_Appointment_Status__c</fieldItem>
+                <identifier>RecordCarrier_Appointment_Status_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>NE</operator>
+                        <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent__c</fieldItem>
+                <identifier>RecordAgent_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -534,12 +592,35 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Carrier_requested__c</fieldItem>
-                <identifier>RecordCarrier_requested__cField</identifier>
+                <fieldItem>Record.Carrier_Name__c</fieldItem>
+                <identifier>RecordCarrier_Name__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
+                        <rightValue>Commissions</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Request_Details__c</fieldItem>
+                <identifier>RecordRequest_Details_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>NE</operator>
                         <rightValue>Carrier Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
@@ -585,8 +666,8 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.State_Applied__c</fieldItem>
-                <identifier>RecordState_Applied__cField</identifier>
+                <fieldItem>Record.State_Applied_For__c</fieldItem>
+                <identifier>RecordState_Applied_For_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
