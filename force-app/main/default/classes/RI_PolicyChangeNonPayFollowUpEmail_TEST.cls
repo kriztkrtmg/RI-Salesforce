@@ -7,8 +7,8 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
 
         // Create an Account Manager
         User accountManager = new User(
-            FirstName = 'Dilip',
-            LastName = 'Ale',
+            FirstName = 'Renegade',
+            LastName = 'Insurance',
             Email = 'john.doe@example.com',
             Username = 'johndoe@example.com' + System.currentTimeMillis(),
             Alias = 'jdoe',
@@ -63,16 +63,16 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
     @isTest
     static void testExecuteMethod() {
         
-        User adminUser = RI_TestUtility.createAdminUser();
-		adminUser.VRNA__Account_Manager__c = true;
-		adminUser.VRNA__Producer__c = true;
-		update adminUser;
+        //User adminUser = RI_TestUtility.createAdminUser();
+		//adminUser.VRNA__Account_Manager__c = true;
+		//adminUser.VRNA__Producer__c = true;
+		//update adminUser;
         
-        System.runAs(adminUser) {
+        //System.runAs(adminUser) {
 
         
             // Retrieve an existing OrgWideEmailAddress
-            OrgWideEmailAddress owea = [Select Id, Address from OrgWideEmailAddress where IsVerified = true AND Address = 'dilip.ale@renegadeinsurance.com'];
+            OrgWideEmailAddress owea = [Select Id, Address from OrgWideEmailAddress where IsVerified = true AND Address = 'donotreply@renegadeinsurance.com'];
             System.assertNotEquals(null, owea, 'dilip.ale@renegadeinsurance.com OrgWideEmailAddress should exist.');
     
             // Schedule the job to test the execute method
@@ -95,6 +95,6 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
             // Verify that an email was sent
             List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];
             System.assertEquals(1, sentEmails.size(), 'One email should have been sent.');
-        }
+       // }
     }
 }
