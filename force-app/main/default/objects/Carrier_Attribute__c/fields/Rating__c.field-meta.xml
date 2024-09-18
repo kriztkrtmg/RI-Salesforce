@@ -13,19 +13,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Red</fullName>
+                <fullName>Not Accepting</fullName>
                 <default>false</default>
-                <label>Red</label>
+                <label>Not Accepting</label>
             </value>
             <value>
-                <fullName>Yellow</fullName>
+                <fullName>Accepting with Restrictions</fullName>
                 <default>false</default>
-                <label>Yellow</label>
+                <label>Accepting with Restrictions</label>
             </value>
             <value>
-                <fullName>Green</fullName>
+                <fullName>Accepting</fullName>
                 <default>false</default>
-                <label>Green</label>
+                <label>Accepting</label>
             </value>
         </valueSetDefinition>
     </valueSet>

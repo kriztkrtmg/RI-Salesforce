@@ -65,6 +65,11 @@
         <default>false</default>
         <label>Wire Transfer</label>
     </customValue>
+    <customValue>
+        <fullName>Due on Receipt</fullName>
+        <default>false</default>
+        <label>Due on Receipt</label>
+    </customValue>
     <masterLabel>Payment Method</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

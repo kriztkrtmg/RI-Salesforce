@@ -4,6 +4,10 @@
         <enabled>true</enabled>
         <name>Bypass_Object_Validation_Rules</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Service_ByPass_Object_Validation</name>
+    </customPermissions>
     <description>This permission set will allow the user to bypass validations that have been configured.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Renegade Bypass Validations</label>
