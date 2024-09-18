@@ -480,6 +480,20 @@ public with sharing class RI_PolicySelector {
 			policyDetailsResponse.vehicles = vehicles;
 		}
 
+		String policyChangeQuery =
+			'SELECT VRNA__Type__c, VRNA__Cancellation_Method__c, VRNA__Endorsement_Effective_Date__c, VRNA__Cancellation_Reason__c ' +
+			'FROM VRNA__Change_Request_Endorsement__c ' +
+			'WHERE VRNA__Policy__c = \'' +
+			policies[0].Id +
+			'\' ' +
+			'ORDER BY VRNA__Type__c, VRNA__Endorsement_Effective_Date__c DESC';
+
+		List<VRNA__Change_Request_Endorsement__c> policyChanges = Database.query(policyChangeQuery);
+
+		if (!policyChanges.isEmpty()) {
+			policyDetailsResponse.policyChanges = policyChanges;
+		}
+
 		policyDetailsResponse.schedules = schedules;
 		policyDetailsResponse.policy = policies[0];
 
