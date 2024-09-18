@@ -848,6 +848,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>JSI %26 Associates%2C LLC</fullName>
             <default>false</default>
         </values>
@@ -869,10 +873,6 @@
         </values>
         <values>
             <fullName>Platform</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Renegade</fullName>
             <default>false</default>
         </values>
         <values>
