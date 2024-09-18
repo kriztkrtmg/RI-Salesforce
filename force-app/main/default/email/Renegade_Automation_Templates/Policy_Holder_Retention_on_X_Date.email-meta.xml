@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>An automated email should be sent out to policyholders when their policy X-Date is Today.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Policy Holder Retention on X-Date</name>
+    <style>none</style>
+    <subject>Let’s Reconnect and Ensure Your Assets Are Protected</subject>
+    <textOnly>Dear {!VRNA__Policy__c.Account_First_Name__c},
+I hope this message finds you well.
+
+I wanted to reach out to see how things are going with your current insurance company.
+
+We truly valued the opportunity to insure your assets in the past, and I wanted to express our interest in partnering with you again. Since our last collaboration, we’ve made additions to our insurance offerings that I believe could provide even greater value and protection for your assets.
+
+Here are a few updates:
+
+Enhanced Coverage Options: We’ve introduced new carriers whose plans are tailored to meet the specific needs of different types of assets and usage patterns.
+Competitive Rates: Additional carriers so pricing has become even more competitive, ensuring you get the best value.
+Dedicated Support: We’ve expanded our customer support team to provide you with faster and more personalized service.
+I would love the opportunity to discuss how we can support your insurance needs and ensure your assets are well-protected. Are you available for a quick call next week to explore this further?
+
+Best Regards,
+
+{!VRNA__Policy__c.VRNA__Account_Manager__c} {!VRNA__Policy__c.Account_Manager_Email__c} {!VRNA__Policy__c.Account_Manager_Phone__c}</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
