@@ -124,7 +124,7 @@
     <formulas>
         <name>TaskOwner</name>
         <dataType>String</dataType>
-        <expression>IF(ISBLANK({!Loop_on_Policy_Records.VRNA__Primary_Producer__c}), {!Loop_on_Policy_Records.VRNA__Primary_Producer__c}, {!Loop_on_Policy_Records.VRNA__Account_Manager__c})</expression>
+        <expression>IF(ISBLANK({!Loop_on_Policy_Records.VRNA__Primary_Producer__c}), {!Loop_on_Policy_Records.VRNA__Account_Manager__c}, {!Loop_on_Policy_Records.VRNA__Primary_Producer__c})</expression>
     </formulas>
     <formulas>
         <name>TaskSubject</name>
