@@ -62,7 +62,9 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__Street__s',
 		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
-		'VRNA__Billing_Company__r.Mailing_Address__City__s'
+		'VRNA__Billing_Company__r.Mailing_Address__City__s',
+		'RecordType.Name',
+		'RecordType.DeveloperName'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -225,6 +227,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingCity',
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingState',
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingPostalCode',
+		'VRNA__Policy__r.RecordType.Name',
+		'VRNA__Policy__r.RecordType.DeveloperName',
 		'VRNA__Full_Name__c',
 		'VRNA__Reference_Loan__c',
 		'VRNA__Additional_Insured__c',
