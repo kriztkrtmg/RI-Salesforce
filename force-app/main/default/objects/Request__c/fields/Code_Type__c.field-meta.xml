@@ -23,6 +23,11 @@
                 <label>Master / Parent Code</label>
             </value>
             <value>
+                <fullName>Code</fullName>
+                <default>false</default>
+                <label>Code</label>
+            </value>
+            <value>
                 <fullName>Sub Code</fullName>
                 <default>false</default>
                 <label>Sub Code</label>
