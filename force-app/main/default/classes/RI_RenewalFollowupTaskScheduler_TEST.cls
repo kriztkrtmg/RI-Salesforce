@@ -3,6 +3,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 	//private static User adminUser = RI_TestUtility.createAdminUser();
 	@testSetup
 	static void setupTestData() {
+		Date td = Date.today();
 		User adminUser = RI_TestUtility.createAdminUser();
 		adminUser.VRNA__Account_Manager__c = true;
 		update adminUser;
@@ -17,8 +18,8 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 			VRNA__Policy__c writtenPLPolicy = RI_TestUtility.createPolicyWithRecordType(
 				testAccountPL.Id,
 				RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL),
-				Date.today(),
-				Date.today().addDays(45)
+				td,
+				td.addDays(45)
 			);
 			writtenPLPolicy.VRNA__Status__c = null;
 			writtenPLPolicy.VRNA__Account_Manager__c = adminUser.Id;
@@ -28,8 +29,8 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 			VRNA__Policy__c writtenCLPolicy = RI_TestUtility.createPolicyWithRecordType(
 				testAccountCL.Id,
 				RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_COMMERCIAL),
-				Date.today(),
-				Date.today().addDays(60)
+				td,
+				td.addDays(60)
 			);
 			writtenCLPolicy.VRNA__Status__c = null;
 			writtenCLPolicy.VRNA__Policy_Type__c = 'Accident';
@@ -40,8 +41,8 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 			VRNA__Policy__c writtenBenefitsPolicy = RI_TestUtility.createPolicyWithRecordType(
 				testAccountPL.Id,
 				RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_BENIFITS),
-				Date.today(),
-				Date.today().addDays(30)
+				td,
+				td.addDays(30)
 			);
 			writtenBenefitsPolicy.VRNA__Policy_Type__c = 'Life';
 			writtenBenefitsPolicy.VRNA__Account_Manager__c = adminUser.Id;
