@@ -14,7 +14,7 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Initiated</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Initiated</label>
             </value>
             <value>
