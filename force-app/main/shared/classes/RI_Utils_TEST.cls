@@ -160,4 +160,17 @@ private class RI_Utils_TEST {
         // Verify the result
         System.assertEquals('21/11/2023', formattedDate, 'Conversion to dd/MM/yyyy failed');
     }
+    
+    @IsTest
+    static void testEncryptionDecryption() {
+        String plainText = 'Hello, World!';
+        String encryptedString = RI_Utils.encryptString(plainText);
+        
+        String decryptedString = RI_Utils.decryptString(encryptedString);
+        
+        System.assertEquals(plainText,decryptedString , 'The plain text should be equal to the decrypted text.');
+
+    }
+    
+
 }
