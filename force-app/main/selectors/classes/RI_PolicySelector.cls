@@ -62,7 +62,9 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__Street__s',
 		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
-		'VRNA__Billing_Company__r.Mailing_Address__City__s'
+		'VRNA__Billing_Company__r.Mailing_Address__City__s',
+		'RecordType.Name',
+		'RecordType.DeveloperName'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -225,6 +227,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingCity',
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingState',
 		'VRNA__Policy__r.VRNA__Billing_Company__r.ShippingPostalCode',
+		'VRNA__Policy__r.RecordType.Name',
+		'VRNA__Policy__r.RecordType.DeveloperName',
 		'VRNA__Full_Name__c',
 		'VRNA__Reference_Loan__c',
 		'VRNA__Additional_Insured__c',
@@ -478,6 +482,20 @@ public with sharing class RI_PolicySelector {
 			List<VRNA__PL_Vehicle__c> vehicles = Database.query(vehicleQuery);
 			System.debug('vehicleQuery: ' + vehicleQuery);
 			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		String policyChangeQuery =
+			'SELECT VRNA__Type__c, VRNA__Cancellation_Method__c, VRNA__Endorsement_Effective_Date__c, VRNA__Cancellation_Reason__c ' +
+			'FROM VRNA__Change_Request_Endorsement__c ' +
+			'WHERE VRNA__Policy__c = \'' +
+			policies[0].Id +
+			'\' ' +
+			'ORDER BY VRNA__Type__c, VRNA__Endorsement_Effective_Date__c DESC';
+
+		List<VRNA__Change_Request_Endorsement__c> policyChanges = Database.query(policyChangeQuery);
+
+		if (!policyChanges.isEmpty()) {
+			policyDetailsResponse.policyChanges = policyChanges;
 		}
 
 		policyDetailsResponse.schedules = schedules;

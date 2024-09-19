@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>E_O_COI__c</fullName>
+    <description>Errors and Omissions (E&amp;O) Certificate of Insurance File Link</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Errors and Omissions (E&amp;O) Certificate of Insurance File Link</inlineHelpText>
+    <label>E&amp;O COI</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Url</type>
+</CustomField>
