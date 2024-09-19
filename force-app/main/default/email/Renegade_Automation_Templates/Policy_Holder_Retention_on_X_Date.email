@@ -190,7 +190,7 @@
 
                                                     <p>I wanted to reach out to see how things are going with your current insurance company.</p>
 
-                                                    <p>We truly valued the opportunity to insure your assets in the past, and I wanted to express our interest in partnering with you again. Since our last collaboration, we’ve made additions to our insurance offerings that I believe could provide even greater value and protection for your assets.</p>
+                                                    <p>We truly valued the opportunity to ensure your assets in the past, and I wanted to express our interest in partnering with you again. Since our last collaboration, additions to our insurance offerings that I believe could provide even greater value and protection for your assets.</p>
 
                                                     <p>Here are a few updates:</p>
                                                     <ul style="padding-left: 20px;">
@@ -200,6 +200,7 @@
                                                     </ul>
 
                                                     <p>I would love the opportunity to discuss how we can support your insurance needs and ensure your assets are well-protected. Are you available for a quick call next week to explore this further?</p>
+                                                    <p>Looking forward to reconnecting and working together again.</p>
 
 
 
@@ -216,10 +217,10 @@
                                         <tbody>
                                             <tr>
                                                 <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"> Best Regards, <br /><br /> 
-                                                    <b> {!VRNA__Policy__c.VRNA__Account_Manager__c}</b><br /> 
-                                                 <b> {!VRNA__Policy__c.Account_Manager_Email__c}</b><br />
-                                                 <b> {!VRNA__Policy__c.Account_Manager_Phone__c}</b>
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"> Best Regards, <br /><br />
+                                                        <b> {!VRNA__Policy__c.VRNA__Account_Manager__c}</b><br />
+                                                        <b> {!VRNA__Policy__c.Account_Manager_Email__c}</b><br />
+                                                        <b> {!VRNA__Policy__c.Account_Manager_Phone__c}</b>
                                                     </div>
                                                     <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.</div>
                                                 </td>
