@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lock_Policy_Notes_On_Edit</fullName>
+    <active>true</active>
+    <description
+	>This validation rule ensures that once a value has been added to the Policy_Notes__c field, it cannot be edited or updated. The rule is bypassed for users with the Bypass_Object_Validation_Rules permission. This enforces that only authorized users or admi</description>
+    <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Object_Validation_Rules),
+    NOT(ISBLANK(PRIORVALUE(Policy_Notes__c))), 
+    ISCHANGED(Policy_Notes__c)
+)</errorConditionFormula>
+    <errorDisplayField>Policy_Notes__c</errorDisplayField>
+    <errorMessage>Policy Notes cannot be edited once a value has been added.</errorMessage>
+</ValidationRule>
