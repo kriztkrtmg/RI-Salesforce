@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <backgroundColor1>#FFFFFF</backgroundColor1>
+        <backgroundColor2>#FFFFFF</backgroundColor2>
+        <backgroundFadeDir>Diagonal</backgroundFadeDir>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>HorizontalBarStacked</chartType>
+        <enableHoverLabels>false</enableHoverLabels>
+        <expandOthers>true</expandOthers>
+        <groupingColumn>VRNA__Policy__c.VRNA__Effective_Date__c</groupingColumn>
+        <legendPosition>Right</legendPosition>
+        <location>CHART_BOTTOM</location>
+        <secondaryGroupingColumn>CDF1</secondaryGroupingColumn>
+        <showAxisLabels>false</showAxisLabels>
+        <showPercentage>false</showPercentage>
+        <showTotal>false</showTotal>
+        <showValues>false</showValues>
+        <size>Medium</size>
+        <summaryAxisRange>Auto</summaryAxisRange>
+        <textColor>#000000</textColor>
+        <textSize>12</textSize>
+        <titleColor>#000000</titleColor>
+        <titleSize>18</titleSize>
+    </chart>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>CUST_CREATED_DATE</field>
+    </columns>
+    <columns>
+        <field>VRNA__Policy__c.Submitted_Date__c</field>
+    </columns>
+    <columns>
+        <field>VRNA__Policy__c.Date_Bound__c</field>
+    </columns>
+    <columns>
+        <field>VRNA__Policy__c.Days_Between_Bind_Submit__c</field>
+    </columns>
+    <customDetailFormulas>
+        <calculatedFormula>IF(
+    NOT(ISBLANK(VRNA__Policy__c.Date_Bound__c)) &amp;&amp; NOT(ISBLANK(VRNA__Policy__c.Submitted_Date__c)),
+    IF(
+        VRNA__Policy__c.Submitted_Date__c - VRNA__Policy__c.Date_Bound__c &lt;= 3, &quot;On-Time Submission&quot;,
+        IF(
+            VRNA__Policy__c.Submitted_Date__c - VRNA__Policy__c.Date_Bound__c &lt;= 10, &quot;4-10 Days Late&quot;,
+            IF(
+                VRNA__Policy__c.Submitted_Date__c - VRNA__Policy__c.Date_Bound__c &lt;= 20, &quot;11-20 Days Late&quot;,
+                IF(
+                    VRNA__Policy__c.Submitted_Date__c - VRNA__Policy__c.Date_Bound__c &lt;= 30, &quot;21-30 Days Late&quot;,
+                    &quot;30+ Days Late&quot;
+                )
+            )
+        )
+    ),
+    IF(
+        ISBLANK(VRNA__Policy__c.Date_Bound__c) &amp;&amp; NOT(ISBLANK(VRNA__Policy__c.Submitted_Date__c)),
+        IF(
+            DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Submitted_Date__c &lt;= 3, &quot;On-Time Submission&quot;,
+            IF(
+                DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Submitted_Date__c &lt;= 10, &quot;4-10 Days Late&quot;,
+                IF(
+                    DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Submitted_Date__c &lt;= 20, &quot;11-20 Days Late&quot;,
+                    IF(
+                        DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Submitted_Date__c &lt;= 30, &quot;21-30 Days Late&quot;,
+                        &quot;30+ Days Late&quot;
+                    )
+                )
+            )
+        ),
+        IF(
+            ISBLANK(VRNA__Policy__c.Submitted_Date__c) &amp;&amp; NOT(ISBLANK(VRNA__Policy__c.Date_Bound__c)),
+            IF(
+                DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Date_Bound__c &lt;= 3, &quot;On-Time Submission&quot;,
+                IF(
+                    DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Date_Bound__c &lt;= 10, &quot;4-10 Days Late&quot;,
+                    IF(
+                        DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Date_Bound__c &lt;= 20, &quot;11-20 Days Late&quot;,
+                        IF(
+                            DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.Date_Bound__c &lt;= 30, &quot;21-30 Days Late&quot;,
+                            &quot;30+ Days Late&quot;
+                        )
+                    )
+                )
+            ),
+            IF(
+                ISBLANK(VRNA__Policy__c.Date_Bound__c) &amp;&amp; ISBLANK(VRNA__Policy__c.Submitted_Date__c) &amp;&amp; NOT(ISBLANK(VRNA__Policy__c.VRNA__Effective_Date__c)),
+                IF(
+                    DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.VRNA__Effective_Date__c &lt;= 3, &quot;On-Time Submission&quot;,
+                    IF(
+                        DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.VRNA__Effective_Date__c &lt;= 10, &quot;4-10 Days Late&quot;,
+                        IF(
+                            DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.VRNA__Effective_Date__c &lt;= 20, &quot;11-20 Days Late&quot;,
+                            IF(
+                                DATEVALUE(CUST_CREATED_DATE) - VRNA__Policy__c.VRNA__Effective_Date__c &lt;= 30, &quot;21-30 Days Late&quot;,
+                                &quot;30+ Days Late&quot;
+                            )
+                        )
+                    )
+                ),
+                NULL
+            )
+        )
+    )
+)</calculatedFormula>
+        <dataType>Text</dataType>
+        <developerName>CDF1</developerName>
+        <label>Bucket</label>
+        <scale>2</scale>
+    </customDetailFormulas>
+    <filter>
+        <criteriaItems>
+            <column>CUST_RECORDTYPE</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value
+			>VRNA__Policy__c.VRNA__Written_Benefits,VRNA__Policy__c.VRNA__Written_P_and_C,VRNA__Policy__c.VRNA__Written_PL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Agency_Business_Type__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>New Business</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>New</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Effective_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>greaterOrEqual</operator>
+            <value>LAST_N_MONTHS:3</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Effective_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>lessOrEqual</operator>
+            <value>THIS_MONTH</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>CUST_OWNER_NAME</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>notEqual</operator>
+            <value>Unclaimed Account</value>
+        </criteriaItems>
+    </filter>
+    <format>Matrix</format>
+    <groupingsAcross>
+        <dateGranularity>Month</dateGranularity>
+        <field>VRNA__Policy__c.VRNA__Effective_Date__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsAcross>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>CDF1</field>
+        <sortOrder>Desc</sortOrder>
+    </groupingsDown>
+    <name>Late Submissions - Stratification Dash</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$VRNA__Policy__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>VRNA__Policy__c.Approved_Date__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
