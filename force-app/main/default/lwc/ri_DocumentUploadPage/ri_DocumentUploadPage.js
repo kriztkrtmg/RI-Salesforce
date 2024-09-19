@@ -17,6 +17,9 @@ export default class DocumentUploadForm extends LightningElement {
 	@track notes = "";
 	@track isFileTypeNotOther = true;
 	@track customDocumentType;
+	@api isLoading = false; 
+    @api isSuccess = false; 
+    @api isError = false;
 
 	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
 
@@ -74,6 +77,9 @@ export default class DocumentUploadForm extends LightningElement {
             return;
         }
 
+		//initiating the loading icon
+		this.isLoading = true;
+
         this.isFileUploadedDisabled = true;
         const file = this.fileData;
         prepareUploadRequest({
@@ -90,6 +96,7 @@ export default class DocumentUploadForm extends LightningElement {
         .catch((error) => {
             this.showToast("Error", error.body.message, "error");
             this.isFileUploadedDisabled = false;
+			this.isError = true;
         });
 
     }
@@ -99,6 +106,7 @@ export default class DocumentUploadForm extends LightningElement {
 			console.error('File or meta data is missing');
 			this.showToast("Error", "File or meta data is missing", "error");
 			this.isFileUploadedDisabled = false;
+			this.isError = true;
 			return;
 		}
 	
@@ -128,16 +136,19 @@ export default class DocumentUploadForm extends LightningElement {
 
 			//response status and success status checking
 			if (!response.ok) {
+				this.isError = true;
 				throw new Error(`Upload Failed HTTP status : ${response.status}`);
 			}else{
 				const result = await response.json();
 				if(response.ok && !Object.values(result).includes("Successfully linked file")){
 					console.log("uploadFileRequestMeta :",uploadFileRequestMeta);
 					console.log("Error uploading the result is: ", result);
+					this.isError = true;
 					throw new Error(`Upload Failed due to error result: ${result}`);
 				}
 			}
 
+			this.isSuccess = true;
 			this.showToast("Success", `Document name: ${this.fileName} uploaded successfully`, "success");
 			this.clearForm();
 	
@@ -153,6 +164,7 @@ export default class DocumentUploadForm extends LightningElement {
 	
 		} catch (error) {
 			console.error('Error during file upload:', error);
+			this.isError = true;
 			this.showToast("Error", "File upload failed: " + error.message, "error");
 		} finally {
 			this.isFileUploadedDisabled = false;
@@ -172,6 +184,9 @@ export default class DocumentUploadForm extends LightningElement {
 		this.isFileTypeNotOther = true;
 		this.notes = "";
 		this.customDocumentType = "";
+		this.isLoading = false;
+		this.isError = false;
+		this.isSuccess = false;
 
 		const fileInput = this.template.querySelector("#fileInput");
 		if (fileInput) {

@@ -57,7 +57,9 @@
 		<template if:true={documents.length}>
 			<lightning-datatable key-field="docId" data={documents} columns={columns} onrowaction={handleRowAction}>
 			</lightning-datatable>
+			<!-- Passing the state to the child component -->
 		</template>
+		<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
 		<template if:true={error}>
 			<div class="slds-text-color_error slds-m-around_medium">{error.body.message}</div>
 		</template>
