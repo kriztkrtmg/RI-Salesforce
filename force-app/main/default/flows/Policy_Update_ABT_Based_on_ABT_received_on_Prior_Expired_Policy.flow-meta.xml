@@ -11,14 +11,14 @@
             <name>Between_Effective_Date_and_Expiration_Date</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>GreaterThanOrEqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>LessThanOrEqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c</elementReference>
@@ -33,7 +33,7 @@
             <name>Less_Than_Effective_Date</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>LessThan</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c</elementReference>
@@ -123,15 +123,8 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Pre-Renewal</stringValue>
-            </value>
-        </filters>
         <object>VRNA__Policy__c</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
