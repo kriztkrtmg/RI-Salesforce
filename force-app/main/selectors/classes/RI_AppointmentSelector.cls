@@ -1,0 +1,11 @@
+public with sharing class RI_AppointmentSelector {
+	@AuraEnabled(cacheable=true)
+	public static List<Appointment__c> getAppointmentsByAgent(String agentId) {
+		System.debug('agentId: ' + agentId);
+		return [
+			SELECT Id, Name, Carrier__r.Name, Code__c, Code_Type__c, State__c
+			FROM Appointment__c
+			WHERE Agent__c = :agentId
+		];
+	}
+}
