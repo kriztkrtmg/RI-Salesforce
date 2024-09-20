@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
-public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<SObject>, Database.Stateful {
+public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<SObject>, Schedulable {
 	Set<Id> notificationToAccountManagerIds = new Set<Id>();
 
 	public Database.QueryLocator start(Database.BatchableContext BC) {
@@ -125,6 +125,10 @@ public class RI_PolicyRetentionForXDateScheduler implements Database.Batchable<S
 		} catch (Exception e) {
 			System.debug('Problem sending notification: ' + e.getMessage());
 		}
+	}
+
+	public void execute(SchedulableContext schedulableContext) {
+		Database.executeBatch(this);
 	}
 
 	public void finish(Database.BatchableContext BC) {
