@@ -1,0 +1,14 @@
+<template>
+	<lightning-card title={cardTitle} icon-name="standard:custom">
+		<template if:true={appointmentsData}>
+			<lightning-datatable key-field="Id" data={appointmentsData} columns={columns} hide-checkbox-column>
+			</lightning-datatable>
+		</template>
+		<template if:false={appointmentsData}>
+			<div>No appointments available.</div>
+		</template>
+		<template if:true={error}>
+			<div class="slds-text-color_error slds-m-left_large">Error loading appointments: {error}</div>
+		</template>
+	</lightning-card>
+</template>

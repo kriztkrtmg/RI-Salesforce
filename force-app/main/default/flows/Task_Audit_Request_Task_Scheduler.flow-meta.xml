@@ -480,7 +480,7 @@
         <connector>
             <targetReference>Is_Due_Date_Extended_once</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5)</filterLogic>
         <filters>
             <field>ToAddress</field>
             <operator>EqualTo</operator>
@@ -507,6 +507,13 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>AuditRequestExtensionEmailSubject</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>AuditRequestExtensionEmailSubjectOld</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -1360,6 +1367,11 @@
         <name>AuditRequestExtensionEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Important: Upcoming Audit Deadline for {!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c}</text>
+    </textTemplates>
+    <textTemplates>
+        <name>AuditRequestExtensionEmailSubjectOld</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <variables>
         <name>Get_Notification_recipients</name>

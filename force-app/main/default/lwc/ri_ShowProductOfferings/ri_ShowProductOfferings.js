@@ -79,7 +79,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 label: `${policy.Name}`,
                 value: policy.Id
             }));
-            this.masterAccount = data[0].VRNA__Account__c;
+            if (data[0])
+                this.masterAccount = data[0].VRNA__Account__c;
         } else if (error) {
             console.error('Error fetching policies:', error);
         }
