@@ -210,7 +210,7 @@
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <rowIndex>9</rowIndex>
-            <rowSpan>13</rowSpan>
+            <rowSpan>15</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>6</colSpan>
@@ -240,6 +240,121 @@
             </dashboardComponent>
             <rowIndex>13</rowIndex>
             <rowSpan>6</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>6</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <chartSummary>
+                    <axisBinding>y</axisBinding>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>BarStacked100</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>false</enableHover>
+                <expandOthers>false</expandOthers>
+                <groupingColumn>VRNA__Policy__c.VRNA__Effective_Date__c</groupingColumn>
+                <groupingColumn>CDF1</groupingColumn>
+                <groupingSortProperties>
+                    <groupingSorts>
+                        <groupingLevel>g1</groupingLevel>
+                        <sortOrder>a</sortOrder>
+                    </groupingSorts>
+                    <groupingSorts>
+                        <groupingLevel>g2</groupingLevel>
+                        <sortOrder>d</sortOrder>
+                    </groupingSorts>
+                </groupingSortProperties>
+                <header>NB Submission Timeline</header>
+                <legendPosition>Right</legendPosition>
+                <report>My_Agency_Dashboard_RI/Late_Submissions_Stratification_Dash</report>
+                <showPercentage>false</showPercentage>
+                <showValues>false</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>19</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <componentType>RichText</componentType>
+                <dashboardComponentContents>
+                    <richTextContent
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewals\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+                </dashboardComponentContents>
+                <groupingSortProperties />
+            </dashboardComponent>
+            <rowIndex>24</rowIndex>
+            <rowSpan>2</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Total Expiring Policies</header>
+                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03439</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>This Month</metricLabel>
+                <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>26</rowIndex>
+            <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>3</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <aggregate>Sum</aggregate>
+                    <column>VRNA__Policy__c.VRNA__Initial_Premium_Amount__c</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Total Expiring Premium</header>
+                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03439</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>This Month</metricLabel>
+                <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>26</rowIndex>
+            <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>6</colSpan>
@@ -283,136 +398,8 @@
                 <title>Next 6 Months</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>19</rowIndex>
+            <rowIndex>27</rowIndex>
             <rowSpan>7</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>6</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
-                <componentType>RichText</componentType>
-                <dashboardComponentContents>
-                    <richTextContent
-					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;24px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewals\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
-                </dashboardComponentContents>
-                <groupingSortProperties />
-            </dashboardComponent>
-            <rowIndex>22</rowIndex>
-            <rowSpan>2</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <column>RowCount</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Total Expiring Policies</header>
-                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
-                <indicatorHighColor>#C03439</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
-                <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>24</rowIndex>
-            <rowSpan>4</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>3</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <aggregate>Sum</aggregate>
-                    <column>VRNA__Policy__c.VRNA__Initial_Premium_Amount__c</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Total Expiring Premium</header>
-                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
-                <indicatorHighColor>#C03439</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
-                <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>24</rowIndex>
-            <rowSpan>4</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>6</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <column>RowCount</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Flat Cancelled - New Business</header>
-                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
-                <indicatorHighColor>#C03634</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
-                <report>My_Agency_Dashboard_RI/NB_Flat_Cancelled_My_Agency_Dashboard</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>26</rowIndex>
-            <rowSpan>4</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>9</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <column>RowCount</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Unclaimed Policies</header>
-                <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#00716B</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
-                <report>My_Agency_Dashboard_RI/Unclaimed_Accounts_My_Agency_Dashboard</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>26</rowIndex>
-            <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>3</colSpan>
@@ -440,7 +427,7 @@
                 <report>My_Agency_Dashboard_RI/Renewal_Report_My_Agency_Dashboard</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>28</rowIndex>
+            <rowIndex>30</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -469,8 +456,133 @@
                 <report>My_Agency_Dashboard_RI/Renewal_Report_My_Agency_Dashboard</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>28</rowIndex>
+            <rowIndex>30</rowIndex>
             <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Premium Increase on Renewal (+20%)</header>
+                <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03634</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>This Month</metricLabel>
+                <report>My_Agency_Dashboard_RI/Premium_Increase_on_Renewal_My_Agency</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>34</rowIndex>
+            <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>3</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Carrier Non-Renewals</header>
+                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03439</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>Expiring in the next 120 Days</metricLabel>
+                <report>My_Agency_Dashboard_RI/Carrier_Non_Renewals_My_Agency_Dashboa</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>34</rowIndex>
+            <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>6</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Flat Cancelled - New Business</header>
+                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03634</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>This Month</metricLabel>
+                <report>My_Agency_Dashboard_RI/NB_Flat_Cancelled_My_Agency_Dashboard</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>34</rowIndex>
+            <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <chartSummary>
+                    <aggregate>Unique</aggregate>
+                    <axisBinding>y</axisBinding>
+                    <column>VRNA__Policy__c.VRNA__Policy_Number__c</column>
+                </chartSummary>
+                <componentType>Funnel</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>false</enableHover>
+                <expandOthers>true</expandOthers>
+                <groupingColumn>FK_$VRNA__Policy__c.VRNA__Status__c</groupingColumn>
+                <groupingSortProperties>
+                    <groupingSorts>
+                        <groupingLevel>g1</groupingLevel>
+                        <sortOrder>a</sortOrder>
+                    </groupingSorts>
+                </groupingSortProperties>
+                <header>Renewal Funnel</header>
+                <legendPosition>Right</legendPosition>
+                <maxValuesDisplayed>10</maxValuesDisplayed>
+                <report>My_Agency_Dashboard_RI/Pending_Renewals_My_Agency_Dashboard</report>
+                <showPercentage>true</showPercentage>
+                <showValues>true</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <title>This Month</title>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>38</rowIndex>
+            <rowSpan>16</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>6</colSpan>
@@ -522,105 +634,8 @@
                 <report>My_Agency_Dashboard_RI/Canceled_Policies_My_Agency_Dashboard</report>
                 <title>Last 45 Days</title>
             </dashboardComponent>
-            <rowIndex>30</rowIndex>
+            <rowIndex>38</rowIndex>
             <rowSpan>8</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <column>RowCount</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Premium Increase on Renewal (+20%)</header>
-                <indicatorBreakpoint1>33.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>67.0</indicatorBreakpoint2>
-                <indicatorHighColor>#C03634</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
-                <report>My_Agency_Dashboard_RI/Premium_Increase_on_Renewal_My_Agency</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>32</rowIndex>
-            <rowSpan>4</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>3</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartSummary>
-                    <column>RowCount</column>
-                </chartSummary>
-                <componentType>Metric</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <groupingSortProperties />
-                <header>Carrier Non-Renewals</header>
-                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
-                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
-                <indicatorHighColor>#C03439</indicatorHighColor>
-                <indicatorLowColor>#C23934</indicatorLowColor>
-                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>Expiring in the next 120 Days</metricLabel>
-                <report>My_Agency_Dashboard_RI/Carrier_Non_Renewals_My_Agency_Dashboa</report>
-                <showRange>false</showRange>
-            </dashboardComponent>
-            <rowIndex>32</rowIndex>
-            <rowSpan>4</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>6</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
-                <chartAxisRange>Auto</chartAxisRange>
-                <chartSummary>
-                    <aggregate>Unique</aggregate>
-                    <axisBinding>y</axisBinding>
-                    <column>VRNA__Policy__c.VRNA__Policy_Number__c</column>
-                </chartSummary>
-                <componentType>Funnel</componentType>
-                <dashboardFilterColumns>
-                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
-                </dashboardFilterColumns>
-                <decimalPrecision>-1</decimalPrecision>
-                <displayUnits>Auto</displayUnits>
-                <drillEnabled>false</drillEnabled>
-                <drillToDetailEnabled>false</drillToDetailEnabled>
-                <enableHover>false</enableHover>
-                <expandOthers>true</expandOthers>
-                <groupingColumn>FK_$VRNA__Policy__c.VRNA__Status__c</groupingColumn>
-                <groupingSortProperties>
-                    <groupingSorts>
-                        <groupingLevel>g1</groupingLevel>
-                        <sortOrder>a</sortOrder>
-                    </groupingSorts>
-                </groupingSortProperties>
-                <header>Renewal Funnel</header>
-                <legendPosition>Right</legendPosition>
-                <maxValuesDisplayed>10</maxValuesDisplayed>
-                <report>My_Agency_Dashboard_RI/Pending_Renewals_My_Agency_Dashboard</report>
-                <showPercentage>true</showPercentage>
-                <showValues>true</showValues>
-                <sortBy>RowLabelAscending</sortBy>
-                <title>This Month</title>
-                <useReportChart>false</useReportChart>
-            </dashboardComponent>
-            <rowIndex>36</rowIndex>
-            <rowSpan>13</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>6</colSpan>
@@ -634,7 +649,7 @@
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
-            <rowIndex>38</rowIndex>
+            <rowIndex>46</rowIndex>
             <rowSpan>2</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -663,7 +678,7 @@
                 <report>My_Agency_Dashboard_RI/Active_Book_of_Business1</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>40</rowIndex>
+            <rowIndex>48</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -692,11 +707,11 @@
                 <report>My_Agency_Dashboard_RI/Active_Book_of_Business1</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>40</rowIndex>
+            <rowIndex>48</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
-            <colSpan>3</colSpan>
+            <colSpan>6</colSpan>
             <columnIndex>6</columnIndex>
             <dashboardComponent>
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
@@ -720,23 +735,23 @@
                 <report>My_Agency_Dashboard_RI/Policy_Density_Report_Sandbox</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>44</rowIndex>
+            <rowIndex>52</rowIndex>
             <rowSpan>5</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
-            <colSpan>3</colSpan>
-            <columnIndex>9</columnIndex>
+            <colSpan>6</colSpan>
+            <columnIndex>0</columnIndex>
             <dashboardComponent>
                 <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <componentType>RichText</componentType>
                 <dashboardComponentContents>
                     <richTextContent
-					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Cross-sell Lists:\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n1. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mlwn2AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Personal Auto\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n2. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm012AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Personal Auto Clients without Homeowner\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n3. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm3F2AS\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Flood\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\nThe expiration date of the policies shown on the above reports is set to THIS MONTH. This means we have an opportunity to cross-sell on renewal. The Expiration Date filter is unlocked so please feel free to set custom dates as well.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
+					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Cross-sell Lists:\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n1. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mlwn2AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Personal Auto\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n2. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm012AC\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Personal Auto Clients without Homeowner\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n3. \&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;color\&amp;quot;:\&amp;quot;var(--slds-g-color-brand-base-50,#0070d2)\&amp;quot;,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002Mm3F2AS\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Homeowner Clients without Flood\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\nThe expiration date of the policies shown on the above reports is set to THIS MONTH. This means we have an opportunity to cross-sell on renewal. The Expiration Date filter is unlocked so please feel free to set custom dates as well.\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewal Retention:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;underline\&amp;quot;:true,\&amp;quot;link\&amp;quot;:\&amp;quot;https:\/\/renegadeinsurancellc.lightning.force.com\/lightning\/r\/Report\/00OPY000002xcXx2AI\/view?queryScope=userFolders\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Renewal Retention - Report (2024)\&amp;quot;},{\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
-            <rowIndex>44</rowIndex>
-            <rowSpan>5</rowSpan>
+            <rowIndex>54</rowIndex>
+            <rowSpan>6</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>
         <rowHeight>36</rowHeight>

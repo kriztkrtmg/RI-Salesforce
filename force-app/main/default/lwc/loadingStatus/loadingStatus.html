@@ -1,0 +1,25 @@
+<template>
+    <div class="status-indicator">
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+
+        <!-- Green Checkmark for Success -->
+        <template if:true={isSuccess}>
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+        </template>
+
+        <!-- Red Caution Icon for Failure -->
+        <template if:true={isError}>
+            <svg class="caution" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="caution-circle" cx="26" cy="26" r="25" fill="none"/>
+                <line class="caution-line" x1="26" y1="16" x2="26" y2="34"/>
+                <circle class="caution-dot" cx="26" cy="40" r="2"/>
+            </svg>
+        </template>
+    </div>
+</template>

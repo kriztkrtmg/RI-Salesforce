@@ -47,6 +47,8 @@
 				<div class="slds-col slds-size_1-of-2">
 					<template if:true={fileName}>
 						<p class="slds-m-top_xx-small">{fileName}</p>
+						 <!-- Passing the state to the child component -->
+						<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
 					</template>
 				</div>
 			</div>

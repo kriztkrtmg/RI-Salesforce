@@ -42,13 +42,6 @@ export default class CarrierAttributeSearch extends LightningElement {
                 label: { fieldName: 'Carrier_Name__c' }, 
                 target: '_self' 
             }},
-        { label: 'Carrier Name', 
-            fieldName: 'CarrierUrl', 
-            type: 'url', 
-            typeAttributes: { 
-                label: { fieldName: 'Carrier_Name__c' }, 
-                target: '_self' 
-            }},
         { label: 'State', fieldName: 'State__c' },
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c' },
         { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },

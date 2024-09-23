@@ -1,0 +1,63 @@
+/* Success Checkmark */
+.checkmark {
+    width: 50px;
+    height: 50px;
+    stroke-width: 2;
+    stroke: #4CAF50; /* Green */
+    fill: none;
+}
+
+.checkmark-circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 2;
+    stroke-miterlimit: 10;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark-check {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.3s forwards;
+}
+
+/* Failure Caution Icon */
+.caution {
+    width: 50px;
+    height: 50px;
+    stroke-width: 2;
+    stroke: #F44336; /* Red */
+    fill: none;
+}
+
+.caution-circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 2;
+    stroke-miterlimit: 10;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.caution-line {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    stroke-width: 2;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.3s forwards;
+}
+
+.caution-dot {
+    fill: #F44336; /* Red */
+    animation: fadeIn 0.3s ease-in-out 0.3s forwards;
+}
+
+@keyframes stroke {
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes fadeIn {
+    100% {
+        opacity: 1;
+    }
+}

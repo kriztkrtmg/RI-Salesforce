@@ -392,7 +392,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Code__c</fieldItem>
                 <identifier>RecordCode_cField</identifier>
@@ -415,7 +415,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Code_Type__c</fieldItem>
                 <identifier>RecordCode_Type_cField</identifier>

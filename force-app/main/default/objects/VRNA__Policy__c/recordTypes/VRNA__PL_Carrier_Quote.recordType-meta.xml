@@ -488,6 +488,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Due on Receipt</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Credit Card</fullName>
             <default>false</default>
         </values>
