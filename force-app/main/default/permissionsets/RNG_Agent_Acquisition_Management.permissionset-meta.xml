@@ -82,6 +82,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Has_Assets__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.How_tech_savy_they_are__c</field>
         <readable>true</readable>
@@ -149,6 +154,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.P_C_License__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Payment_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
