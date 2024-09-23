@@ -262,6 +262,11 @@
                 <default>false</default>
                 <label>Wyoming</label>
             </value>
+            <value>
+                <fullName>Puerto Rico</fullName>
+                <default>false</default>
+                <label>Puerto Rico</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

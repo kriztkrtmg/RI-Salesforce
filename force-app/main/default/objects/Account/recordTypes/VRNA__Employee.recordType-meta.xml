@@ -721,6 +721,10 @@
             <fullName>Wyoming</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Puerto Rico</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Type</picklist>
