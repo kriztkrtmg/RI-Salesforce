@@ -205,6 +205,10 @@
                 <behavior>Edit</behavior>
                 <field>Qualified_but_Lost__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Licensed_Agent__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
