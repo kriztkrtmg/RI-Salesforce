@@ -5,12 +5,12 @@
         <name>Assign_Task</name>
         <label>Assign Task</label>
         <locationX>182</locationX>
-        <locationY>1187</locationY>
+        <locationY>971</locationY>
         <assignmentItems>
             <assignToReference>Record_Variable_Task.Subject</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -52,7 +52,7 @@
             <assignToReference>Record_Variable_Task.Description</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.Description</elementReference>
+                <elementReference>ExtendedComments</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -70,7 +70,7 @@
         <name>Does_Audit_Request_Task_exists</name>
         <label>Does Audit Request Task exists?</label>
         <locationX>50</locationX>
-        <locationY>971</locationY>
+        <locationY>755</locationY>
         <defaultConnector>
             <targetReference>Create_Compliance_Audit_Record</targetReference>
         </defaultConnector>
@@ -85,13 +85,6 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>Get_Audit_Org_Wide_Email_Address</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -99,7 +92,7 @@
         <name>Is_task_from_compliance</name>
         <label>Is task from compliance?</label>
         <locationX>479</locationX>
-        <locationY>431</locationY>
+        <locationY>323</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -121,7 +114,7 @@
         <name>Is_There_Policy_for_this_Task</name>
         <label>Is There Policy for this Task?</label>
         <locationX>248</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_there_is_policy</name>
@@ -141,7 +134,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Audit_Org_Wide_Email_Address</targetReference>
+                <targetReference>Get_Task</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -157,11 +150,6 @@
 TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     </formulas>
     <formulas>
-        <name>PolicyLink</name>
-        <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_for_Task.Id}</expression>
-    </formulas>
-    <formulas>
         <name>Task_Due_Date</name>
         <dataType>Date</dataType>
         <expression>CASE(
@@ -171,11 +159,6 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     7, TODAY() + 10,
     TODAY() + 8
 )</expression>
-    </formulas>
-    <formulas>
-        <name>TaskLink</name>
-        <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Record_Variable_Task.Id}</expression>
     </formulas>
     <formulas>
         <name>TaskOwnerId</name>
@@ -215,7 +198,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Compliance_Audit_Record</name>
         <label>Create Compliance Audit Record</label>
         <locationX>182</locationX>
-        <locationY>1079</locationY>
+        <locationY>863</locationY>
         <connector>
             <targetReference>Assign_Task</targetReference>
         </connector>
@@ -244,56 +227,14 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Task</name>
         <label>Create Task</label>
         <locationX>182</locationX>
-        <locationY>1295</locationY>
+        <locationY>1079</locationY>
         <inputReference>Record_Variable_Task</inputReference>
     </recordCreates>
-    <recordLookups>
-        <name>Get_Audit_Org_Wide_Email_Address</name>
-        <label>Get Audit Org Wide Email Address</label>
-        <locationX>50</locationX>
-        <locationY>755</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Task</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DisplayName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Audits</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>OrgWideEmailAddress</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Auditor_User</name>
-        <label>Get Auditor User</label>
-        <locationX>479</locationX>
-        <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Is_task_from_compliance</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.LastModifiedById</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>User</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordLookups>
         <name>Get_Policy_for_Task</name>
         <label>Get Policy for Task</label>
         <locationX>248</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_There_Policy_for_this_Task</targetReference>
@@ -314,19 +255,12 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Get_Task</name>
         <label>Get Task</label>
         <locationX>50</locationX>
-        <locationY>863</locationY>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Audit_Request_Task_exists</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Subject</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Audit Request Task</stringValue>
-            </value>
-        </filters>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -348,6 +282,20 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                 <stringValue>Completed</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -356,7 +304,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <locationX>353</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Auditor_User</targetReference>
+            <targetReference>Is_task_from_compliance</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -379,314 +327,10 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     </start>
     <status>Active</status>
     <textTemplates>
-        <name>FailedAuditEmailBody</name>
+        <name>ExtendedComments</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot; xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot;
-    xmlns:o=&quot;urn:schemas-microsoft-com:office:office&quot;&gt;
-
-&lt;head&gt;
-    &lt;title&gt;Action Required: Failed Policy Audit&lt;/title&gt;
-    &lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=edge&quot;&gt;
-    &lt;/meta&gt;
-    &lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8&quot;&gt;
-    &lt;/meta&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-    &lt;/meta&gt;
-    &lt;style type=&quot;text/css&quot;&gt;
-        #outlook a {
-            padding: 0;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-        }
-
-        table,
-        td {
-            border-collapse: collapse;
-            margin-left: 0;
-            margin-right: 0;
-        }
-
-        img {
-            border: 0;
-            height: auto;
-            line-height: 100%;
-            outline: none;
-            text-decoration: none;
-            -ms-interpolation-mode: bicubic;
-        }
-
-        p {
-            display: block;
-            margin: 13px 0;
-        }
-    &lt;/style&gt;
-    &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
-    &lt;/link&gt;
-    &lt;style type=&quot;text/css&quot;&gt;
-        @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
-    &lt;/style&gt;
-    &lt;!--&lt;![endif]--&gt;
-    &lt;style type=&quot;text/css&quot;&gt;
-        @media only screen and (min-width:480px) {
-            .mj-column-per-35 {
-                width: 35% !important;
-                max-width: 35%;
-            }
-
-            .mj-column-per-100 {
-                width: 100% !important;
-                max-width: 100%;
-            }
-
-            .mj-column-per-20 {
-                width: 20% !important;
-                max-width: 20%;
-            }
-
-            .mj-column-per-80 {
-                width: 80% !important;
-                max-width: 80%;
-            }
-        }
-    &lt;/style&gt;
-    &lt;style media=&quot;screen and (min-width:480px)&quot;&gt;
-        .moz-text-html .mj-column-per-35 {
-            width: 35% !important;
-            max-width: 35%;
-        }
-
-        .moz-text-html .mj-column-per-100 {
-            width: 100% !important;
-            max-width: 100%;
-        }
-
-        .moz-text-html .mj-column-per-20 {
-            width: 20% !important;
-            max-width: 20%;
-        }
-
-        .moz-text-html .mj-column-per-80 {
-            width: 80% !important;
-            max-width: 80%;
-        }
-    &lt;/style&gt;
-    &lt;style type=&quot;text/css&quot;&gt;
-        @media only screen and (max-width:480px) {
-            table.mj-full-width-mobile {
-                width: 100% !important;
-            }
-
-            td.mj-full-width-mobile {
-                width: auto !important;
-            }
-        }
-    &lt;/style&gt;
-    &lt;style type=&quot;text/css&quot;&gt;
-        @font-face {
-            font-family: &quot;NoirNo1&quot;;
-            src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
-            font-weight: 400;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        .content {
-            padding: 0 0 10px 0;
-        }
-
-        .header {
-            margin-bottom: -15px;
-        }
-
-        @media only screen and (max-width:480px) {
-            .content {
-                padding: 0 0 10px 0;
-            }
-        }
-    &lt;/style&gt;
-&lt;/head&gt;
-
-&lt;body style=&quot;word-spacing:normal;background-color:#d7dde5;&quot;&gt;
-    &lt;div style=&quot;background-color:#d7dde5;&quot;&gt;
-        &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
-            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
-                &lt;tbody&gt;
-                    &lt;tr&gt;
-                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:left;&quot;&gt;
-                            &lt;div class=&quot;mj-column-per-35 mj-outlook-group-fix header&quot;
-                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
-                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
-                                    &lt;tbody&gt;
-                                        &lt;tr&gt;
-                                            &lt;td align=&quot;left&quot;
-                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
-                                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                                    style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
-                                                    &lt;tbody&gt;
-                                                        &lt;tr&gt;
-                                                            &lt;td style=&quot;width:160px;&quot;&gt;
-                                                                &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot;
-                                                                    src=&quot;https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png&quot;
-                                                                    style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot;
-                                                                    width=&quot;160&quot; /&gt;
-                                                            &lt;/td&gt;
-                                                        &lt;/tr&gt;
-                                                    &lt;/tbody&gt;
-                                                &lt;/table&gt;
-                                            &lt;/td&gt;
-                                        &lt;/tr&gt;
-                                    &lt;/tbody&gt;
-                                &lt;/table&gt;
-                            &lt;/div&gt;
-                        &lt;/td&gt;
-                    &lt;/tr&gt;
-                &lt;/tbody&gt;
-            &lt;/table&gt;
-        &lt;/div&gt;
-        &lt;div style=&quot;background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;&quot;&gt;
-            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                style=&quot;background:#ffffff;background-color:#ffffff;width:100%;&quot;&gt;
-                &lt;tbody&gt;
-                    &lt;tr&gt;
-                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
-                            &lt;div class=&quot;mj-column-per-100 mj-outlook-group-fix content&quot;
-                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
-                                &lt;apex:outputPanel rendered=&quot;true&quot;&gt;
-                                    &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                        style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
-                                        &lt;tbody&gt;
-                                            &lt;tr&gt;
-                                                &lt;td align=&quot;left&quot;
-                                                    style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
-                                                    &lt;div
-                                                        style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;&quot;&gt;
-                                                        Hi {!Record_Variable_Task.Owner:User.FirstName},
-                                                    &lt;/div&gt;
-                                                &lt;/td&gt;
-                                            &lt;/tr&gt;
-                                            &lt;tr&gt;
-                                                &lt;td align=&quot;left&quot;
-                                                    style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
-                                                    &lt;div
-                                                        style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                                        &lt;p&gt;{!Get_Auditor_User.Name} has assigned you the following new task:&lt;/p&gt;
-                                                        &lt;p&gt;&lt;b&gt;Activity Description: &lt;/b&gt;&lt;a href=&quot;{!TaskLink}&quot;&gt;Action
-                                                                Required - Failed Policy Audit&lt;/a&gt;&lt;/p&gt;
-                                                        &lt;p&gt;&lt;b&gt;Policy: &lt;/b&gt;&lt;a
-                                                                href=&quot;{!PolicyLink}&quot;&gt;{!Get_Policy_for_Task.Name}&lt;/a&gt;&lt;/p&gt;
-                                                        &lt;p&gt;&lt;b&gt;Priority: &lt;/b&gt;High&lt;/p&gt;
-                                                        &lt;p&gt;&lt;b&gt;Comments: &lt;/b&gt;&lt;/p&gt;
-                                                        &lt;p&gt;Audits help to ensure policy quality and protect carrier
-                                                            relationships. Audit issues are tracked in Salesforce to
-                                                            verify errors don&apos;t recur.&lt;/p&gt;
-                                                        &lt;p&gt;If you believe you received this in error, please reach out
-                                                            to &lt;a
-                                                                href=&quot;mailto:audits@renegadeinsurance.com&quot;&gt;audits@renegadeinsurance.com&lt;/a&gt;.
-                                                        &lt;/p&gt;
-                                                        &lt;p&gt;{!$Record.Description}&lt;/p&gt;
-                                                        &lt;br /&gt;
-                                                        &lt;p&gt;Regards,&lt;/p&gt;
-                                                        &lt;p&gt;Audit Team&lt;/p&gt;
-                                                    &lt;/div&gt;
-                                                &lt;/td&gt;
-                                            &lt;/tr&gt;
-                                            &lt;tr&gt;
-                                                &lt;td align=&quot;left&quot;
-                                                    style=&quot;font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;&quot;&gt;
-                                                    &lt;div class=&quot;disclaimer&quot;
-                                                        style=&quot;font-size: 10px; color: #999; text-align: left; margin-top: 10px;&quot;&gt;
-                                                        Important Notice: This e-mail and files transmitted with it are
-                                                        intended solely for the use of the individual or entity to which
-                                                        they are addressed. This message may contain confidential and/or
-                                                        privileged material. If you are not the named addressee you
-                                                        should not disseminate, distribute, or copy this email. If you
-                                                        received this email by mistake, please delete it from your
-                                                        system and advise the sender immediately. Please be advised that
-                                                        we are unable to bind, endorse, or amend coverage until the
-                                                        change or request is confirmed in writing by an authorized
-                                                        representative of Renegade Insurance.&lt;/div&gt;
-                                                &lt;/td&gt;
-                                            &lt;/tr&gt;
-                                        &lt;/tbody&gt;
-                                    &lt;/table&gt;
-                                &lt;/apex:outputPanel&gt;
-                            &lt;/div&gt;
-                        &lt;/td&gt;
-                    &lt;/tr&gt;
-                &lt;/tbody&gt;
-            &lt;/table&gt;
-        &lt;/div&gt;
-        &lt;div style=&quot;background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;&quot;&gt;
-            &lt;table align=&quot;center&quot; border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                style=&quot;background:#CBEBFB;background-color:#CBEBFB;width:100%;&quot;&gt;
-                &lt;tbody&gt;
-                    &lt;tr&gt;
-                        &lt;td style=&quot;direction:ltr;font-size:0px;padding:20px 0;text-align:center;&quot;&gt;
-                            &lt;div class=&quot;mj-column-per-20 mj-outlook-group-fix&quot;
-                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
-                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
-                                    &lt;tbody&gt;
-                                        &lt;tr&gt;
-                                            &lt;td align=&quot;left&quot;
-                                                style=&quot;font-size:0px;padding:8px 25px 0 30px;word-break:break-word;&quot;&gt;
-                                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                                    style=&quot;border-collapse:collapse;border-spacing:0px;&quot;&gt;
-                                                    &lt;tbody&gt;
-                                                        &lt;tr&gt;
-                                                            &lt;td style=&quot;width:65px;&quot;&gt;
-                                                                &lt;img alt=&quot;Renegade&quot; height=&quot;auto&quot;
-                                                                    src=&quot;https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png&quot;
-                                                                    style=&quot;border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;&quot;
-                                                                    width=&quot;65&quot; /&gt;
-                                                            &lt;/td&gt;
-                                                        &lt;/tr&gt;
-                                                    &lt;/tbody&gt;
-                                                &lt;/table&gt;
-                                            &lt;/td&gt;
-                                        &lt;/tr&gt;
-                                    &lt;/tbody&gt;
-                                &lt;/table&gt;
-                            &lt;/div&gt;
-                            &lt;div class=&quot;mj-column-per-80 mj-outlook-group-fix&quot;
-                                style=&quot;font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;&quot;&gt;
-                                &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; role=&quot;presentation&quot;
-                                    style=&quot;vertical-align:top;&quot; width=&quot;100%&quot;&gt;
-                                    &lt;tbody&gt;
-                                        &lt;tr&gt;
-                                            &lt;td align=&quot;left&quot;
-                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
-                                                &lt;div
-                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;&quot;&gt;
-                                                    9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 &lt;br /&gt; Renegade
-                                                    Insurance LLC&lt;/div&gt;
-                                            &lt;/td&gt;
-                                        &lt;/tr&gt;
-                                    &lt;/tbody&gt;
-                                &lt;/table&gt;
-                            &lt;/div&gt;
-                        &lt;/td&gt;
-                    &lt;/tr&gt;
-                &lt;/tbody&gt;
-            &lt;/table&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-&lt;/body&gt;
-&lt;/html&gt;</text>
-    </textTemplates>
-    <textTemplates>
-        <name>FailedAuditEmailSubject</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Action Required: Failed Policy Audit</text>
+        <text>{!$Record.Description}
+Audits help to ensure policy quality and protect carrier relationships. Audit issues are tracked in Salesforce to verify errors don&apos;t recur. If you believe you received this in error, please reach out to audits@renegadeinsurance.com.</text>
     </textTemplates>
     <variables>
         <name>Record_Variable_Task</name>
