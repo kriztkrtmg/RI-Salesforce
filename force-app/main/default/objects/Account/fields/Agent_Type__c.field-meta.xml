@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agent_Type__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>The type of role for the candidate</inlineHelpText>
+    <label>Agent Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Captive Producer</fullName>
+                <default>false</default>
+                <label>Captive Producer</label>
+            </value>
+            <value>
+                <fullName>Independent Life/Health Producer</fullName>
+                <default>false</default>
+                <label>Independent Life/Health Producer</label>
+            </value>
+            <value>
+                <fullName>Account Manager</fullName>
+                <default>false</default>
+                <label>Account Manager</label>
+            </value>
+            <value>
+                <fullName>Captive Principal Agent</fullName>
+                <default>false</default>
+                <label>Captive Principal Agent</label>
+            </value>
+            <value>
+                <fullName>Independent Producer</fullName>
+                <default>false</default>
+                <label>Independent Producer</label>
+            </value>
+            <value>
+                <fullName>Independent Principal Agent</fullName>
+                <default>false</default>
+                <label>Independent Principal Agent</label>
+            </value>
+            <value>
+                <fullName>CSR Role</fullName>
+                <default>false</default>
+                <label>CSR Role</label>
+            </value>
+            <value>
+                <fullName>Office Manager</fullName>
+                <default>false</default>
+                <label>Office Manager</label>
+            </value>
+            <value>
+                <fullName>Green with Sales Experience</fullName>
+                <default>false</default>
+                <label>Green with Sales Experience</label>
+            </value>
+            <value>
+                <fullName>Less than 1 year in insurance (GREEN)</fullName>
+                <default>false</default>
+                <label>Less than 1 year in insurance (GREEN)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
