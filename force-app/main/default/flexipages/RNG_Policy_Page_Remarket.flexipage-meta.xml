@@ -378,6 +378,16 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Old_Producer__c</fieldItem>
+                <identifier>RecordOld_Producer_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
@@ -3020,6 +3030,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Old_Producer__c</fieldItem>
+                <identifier>RecordOld_Producer_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
