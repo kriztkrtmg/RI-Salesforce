@@ -3,9 +3,9 @@
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Update_Account_Record_with_Account_Manager</name>
-        <label>Update Account Record with Account Manager or CSR</label>
-        <locationX>50</locationX>
-        <locationY>647</locationY>
+        <label>Update Account Record with PL Account Manager or CSR</label>
+        <locationX>314</locationX>
+        <locationY>755</locationY>
         <assignmentItems>
             <assignToReference>updateThisRecord</assignToReference>
             <operator>Assign</operator>
@@ -28,7 +28,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Do_we_need_to_update_the_Account</targetReference>
+            <targetReference>ProducerForAccount</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -55,6 +55,29 @@
             <operator>Assign</operator>
             <value>
                 <elementReference>getEmployeeRecord.Customer_Service_Rep__r.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>ProducerForAccount</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Update_Account_Record_with_Producer</name>
+        <label>Update Account Record with Producer</label>
+        <locationX>248</locationX>
+        <locationY>1139</locationY>
+        <assignmentItems>
+            <assignToReference>updateThisRecord</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Primary_Producer__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>GetUser</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -90,10 +113,10 @@
     <decisions>
         <name>Did_we_find_the_Employee_Record</name>
         <label>Did we find the Employee Record?</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>539</locationY>
         <defaultConnector>
-            <targetReference>Do_we_need_to_update_the_Account</targetReference>
+            <targetReference>ProducerForAccount</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Skip Outcome</defaultConnectorLabel>
         <rules>
@@ -113,10 +136,10 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This will check to see if the Account Manager or CSR is populated or if we need to populate it.</description>
+        <description>This will check to see if the Account Manager, CSR or producer is populated or if we need to populate it.</description>
         <name>Do_we_need_to_update_AM</name>
-        <label>Do we need to update AM or CSR ?</label>
-        <locationX>336</locationX>
+        <label>Do we need to update AM, CSR or Producer?</label>
+        <locationX>567</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_update_the_Account</targetReference>
@@ -139,6 +162,13 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>getEmployeeRecord</targetReference>
             </connector>
@@ -148,8 +178,8 @@
     <decisions>
         <name>Do_we_need_to_update_the_Account</name>
         <label>Do we need to update the Account?</label>
-        <locationX>336</locationX>
-        <locationY>923</locationY>
+        <locationX>567</locationX>
+        <locationY>1415</locationY>
         <defaultConnectorLabel>Skip Logic</defaultConnectorLabel>
         <rules>
             <name>Update_This_Record_TRUE</name>
@@ -167,8 +197,51 @@
             <label>Update This Record = TRUE</label>
         </rules>
     </decisions>
-    <description>General automation flow for updates needed on the Account or CSR.</description>
+    <decisions>
+        <name>ProducerForAccount</name>
+        <label>ProducerForAccount</label>
+        <locationX>380</locationX>
+        <locationY>1031</locationY>
+        <defaultConnector>
+            <targetReference>Do_we_need_to_update_the_Account</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>NeedProducer</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>formUserIsProducer</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Account_Record_with_Producer</targetReference>
+            </connector>
+            <label>NeedProducer</label>
+        </rules>
+    </decisions>
+    <description>General automation flow for updates needed on the Account with updated CL Manager and CSR.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>formUserIsProducer</name>
+        <dataType>Boolean</dataType>
+        <expression>{!$User.VRNA__Producer__c}</expression>
+    </formulas>
+    <formulas>
+        <description>Gets current user</description>
+        <name>GetUser</name>
+        <dataType>String</dataType>
+        <expression>{!$User.Id}</expression>
+    </formulas>
     <formulas>
         <name>isNEW</name>
         <dataType>Boolean</dataType>
@@ -198,7 +271,7 @@
     <recordLookups>
         <name>getEmployeeRecord</name>
         <label>Get Employee Record</label>
-        <locationX>182</locationX>
+        <locationX>380</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -242,12 +315,12 @@
     <recordUpdates>
         <name>Update_Triggering_Record</name>
         <label>Update Triggering Record</label>
-        <locationX>204</locationX>
-        <locationY>1031</locationY>
+        <locationX>435</locationX>
+        <locationY>1523</locationY>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>441</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Do_we_need_to_update_AM</targetReference>
