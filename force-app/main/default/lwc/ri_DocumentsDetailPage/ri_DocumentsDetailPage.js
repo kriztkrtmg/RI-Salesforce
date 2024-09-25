@@ -2,7 +2,8 @@ import { LightningElement, api, track, wire } from "lwc";
 import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.getUploadedDocuments";
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
-import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
+import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -82,22 +83,37 @@ export default class DocumentList extends LightningElement {
 		}
 	}
 
-	handleDownload(row) {
+	async handleDownload(row) {
 		this.isLoading = true;
-		getPrecisBaseUrl()
-				.then(url=>{
-					const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + row.fileName;
-					this.triggerDownload(downloadUrl, row.fileName);
-				})
-				.catch(error=>{
-					console.log("Error while fetching Precis Base url before downloading the file: ",error);
-					this.showToast("Error", `Document Download Failed error: {$error}`, "error");
-				}).finally(()=> {
-					setTimeout(() => {
-						this.isLoading = false;
-					},1500);
-					
-				});
+	
+		try {
+			const url = await getSynergyVDocsBaseUrl();
+			const downloadUrl = `${url}/download?docId=${row.docId}&fileName=${row.fileName}`;
+			
+			const token = await getSynergyToken();
+			const headers = {
+				Authorization: `Bearer ${token}`,
+			};
+			
+			const response = await fetch(downloadUrl, { headers });
+			
+			if (!response.ok) {
+				throw new Error(`HTTP error! status: ${response.status}`);
+			}
+			
+			const blob = await response.blob();
+			const blobUrl = URL.createObjectURL(blob);
+			this.triggerDownload(blobUrl, row.fileName);
+			
+		} catch (error) {
+			console.log("Error while downloading file: ", error);
+			this.showToast("Error", `Document Download Failed error: ${error}`, "error");
+		} finally {
+			// Ensure loading state is updated after all processes are complete
+			setTimeout(() => {
+				this.isLoading = false;
+			}, 1500);
+		}
 	}
 
 	handleDelete(row) {
@@ -137,24 +153,41 @@ export default class DocumentList extends LightningElement {
 	}
 
 
-	handlePreview(row) {
+	async handlePreview(row) {
 		const extension = row.fileName.split(".").pop().toLowerCase();
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
 					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					this.isLoading = true;
-					getPrecisBaseUrl()
-					.then(url=>{
-						this.isLoading = true;
-						const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + row.fileName;
-						window.open(downloadUrl, "_blank");
-					})
-					.catch(error=>{
-						console.log("Error while fetching Precis Base url before Previewing the file: ",error);
-						this.showToast("Error", `Document Preview Failed error: {$error}`, "error");
-					}).finally(()=> {
-						this.isLoading = false;
-					});
+					try {
+						const url = await getSynergyVDocsBaseUrl();
+						const downloadUrl = `${url}/preview?docId=${row.docId}&fileName=${row.fileName}`;
+						
+						const token = await getSynergyToken();
+						const headers = {
+							Authorization: `Bearer ${token}`,
+						};
+						
+						const response = await fetch(downloadUrl, { headers });
+						
+						if (!response.ok) {
+							throw new Error(`HTTP error! status: ${response.status}`);
+						}
+						
+						const blob = await response.blob();
+						const blobUrl = URL.createObjectURL(blob);
+						window.open(blobUrl, "_blank");
+			
+						
+					} catch (error) {
+						console.log("Error while downloading file: ", error);
+						this.showToast("Error", `Document Preview Failed error: ${error}`, "error");
+					} finally {
+						// Ensure loading state is updated after all processes are complete
+						setTimeout(() => {
+							this.isLoading = false;
+						}, 1500);
+					}
 				}
 	}
 
