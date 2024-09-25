@@ -625,7 +625,14 @@
         <connector>
             <targetReference>Does_Audit_Request_Task_Pass_the_Due_Date</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
         <filters>
             <field>Subject</field>
             <operator>EqualTo</operator>
@@ -634,10 +641,10 @@
             </value>
         </filters>
         <filters>
-            <field>Status</field>
-            <operator>NotEqualTo</operator>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Completed</stringValue>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
         <object>Task</object>
