@@ -3,6 +3,8 @@ import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.g
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
+import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
+import parseGzipEncodeData from "@salesforce/apex/RI_VDocAPIService.parseGzipEncodeData";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -84,19 +86,42 @@ export default class DocumentList extends LightningElement {
 
 	handleDownload(row) {
 		this.isLoading = true;
-		getPrecisBaseUrl()
-				.then(url=>{
-					const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + row.fileName;
-					this.triggerDownload(downloadUrl, row.fileName);
-				})
-				.catch(error=>{
-					console.log("Error while fetching Precis Base url before downloading the file: ",error);
-					this.showToast("Error", `Document Download Failed error: {$error}`, "error");
+		downloadDocument({ docId: row.docId })
+			.then((result) => {
+				const downloadUrl = this.createDownloadLink(result.fileData);
+				this.triggerDownload(downloadUrl, row.fileName);
+				this.showToast("Success", "Document downloaded successfully", "success");
+			})
+			.catch((error) => {
+
+			parseGzipEncodeData({ docId: row.docId })
+			.then((result) => {
+				const downloadUrl = this.createDownloadLink(result.fileData);
+				this.triggerDownload(downloadUrl, row.fileName);
+				this.showToast("Success", "Document downloaded successfully", "success");
+			})
+			.catch((error) => {
+
+						//this.isLoading = true;
+						getPrecisBaseUrl()
+								.then(url=>{
+									const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + row.fileName;
+									this.triggerDownload(downloadUrl, row.fileName);
+								})
+								.catch(error=>{
+									console.log("Error while fetching Precis Base url before downloading the file: ",error);
+									this.showToast("Error", `Document Download Failed error: {$error}`, "error");
+								 })
+								 //.finally(()=> {
+								// 	setTimeout(() => {
+								// 		this.isLoading = false;
+								// 	},1500);
+								// });
+					})
 				}).finally(()=> {
 					setTimeout(() => {
 						this.isLoading = false;
-					},1500);
-					
+					},2000);
 				});
 	}
 
@@ -143,19 +168,58 @@ export default class DocumentList extends LightningElement {
 					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					this.isLoading = true;
-					getPrecisBaseUrl()
-					.then(url=>{
-						this.isLoading = true;
-						const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + row.fileName;
-						window.open(downloadUrl, "_blank");
-					})
-					.catch(error=>{
-						console.log("Error while fetching Precis Base url before Previewing the file: ",error);
-						this.showToast("Error", `Document Preview Failed error: {$error}`, "error");
+				}
+		downloadDocument({ docId: row.docId })
+			.then((result) => {
+				const base64Data = result.fileData;
+				this.fileName = row.fileName;
+				const downloadUrl = this.createDownloadLink(base64Data);
+				const extension = this.fileName.split(".").pop().toLowerCase();
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+				}else{
+					this.isLoading = true;
+					window.open(downloadUrl, "_blank");
+				}
+			})
+			.catch((error) => {
+
+			parseGzipEncodeData({ docId: row.docId })
+			.then((result) => {
+				const base64Data = result.fileData;
+				this.fileName = row.fileName;
+				const downloadUrl = this.createDownloadLink(base64Data);
+				const extension = this.fileName.split(".").pop().toLowerCase();
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+				}else{
+					this.isLoading = true;
+					window.open(downloadUrl, "_blank");
+				}
+			})
+			.catch((error) => {
+					const extension = row.fileName.split(".").pop().toLowerCase();
+							if(!ENABLE_PREVIEW_LIST.includes(extension)){
+								this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+							}else{
+								this.isLoading = true;
+								getPrecisBaseUrl()
+								.then(url=>{
+									this.isLoading = true;
+									const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + row.fileName;
+									window.open(downloadUrl, "_blank");
+								})
+								.catch((errorA)=>{
+									console.log("Error while fetching Precis Base url before Previewing the file: ",errorA);
+									this.showToast("Error", `Document Preview Failed error: {$errorA}`, "error");
+								}).finally(()=> {
+									this.isLoading = false;
+								});
+							}
+						})
 					}).finally(()=> {
 						this.isLoading = false;
 					});
-				}
 	}
 
 	createDownloadLink(base64Data) {
