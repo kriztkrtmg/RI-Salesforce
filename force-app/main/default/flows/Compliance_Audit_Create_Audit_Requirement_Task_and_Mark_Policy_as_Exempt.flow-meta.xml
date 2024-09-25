@@ -420,7 +420,7 @@
         <connector>
             <targetReference>Get_Audit_Mailbox</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -433,6 +433,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
