@@ -121,7 +121,7 @@
                 <field>VRNA__Expiration_Date__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Account_Manager__c</field>
             </layoutItems>
             <layoutItems>
@@ -165,7 +165,7 @@
                 <field>VRNA__House__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Primary_Producer__c</field>
             </layoutItems>
         </layoutColumns>
