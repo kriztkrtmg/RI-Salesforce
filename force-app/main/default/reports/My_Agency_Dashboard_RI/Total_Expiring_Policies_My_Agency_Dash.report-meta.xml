@@ -104,7 +104,7 @@
         <scale>2</scale>
     </customDetailFormulas>
     <filter>
-        <booleanFilter>(1 AND 3 AND 4 AND 5 AND 2) AND 6</booleanFilter>
+        <booleanFilter>(1 AND 3 AND 4 AND 5 AND 2) AND 6 AND 7</booleanFilter>
         <criteriaItems>
             <column>VRNA__Policy__c.VRNA__Package_Type__c</column>
             <columnToColumn>false</columnToColumn>
@@ -144,8 +144,15 @@
             <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>THIS_MONTH</value>
+            <operator>greaterOrEqual</operator>
+            <value>LAST_N_DAYS:45</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>lessOrEqual</operator>
+            <value>NEXT_N_DAYS:45</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
