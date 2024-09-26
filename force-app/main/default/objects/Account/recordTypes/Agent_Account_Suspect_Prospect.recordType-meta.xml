@@ -251,36 +251,8 @@
     <picklistValues>
         <picklist>Type</picklist>
         <values>
-            <fullName>Carrier%2FBroker%2FBilling Company</fullName>
+            <fullName>Agent Suspect%2FProspect</fullName>
             <default>true</default>
-        </values>
-        <values>
-            <fullName>Customer</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Employee</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Former Customer</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Prospect</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Referral Partner</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Suspect</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Vendor</fullName>
-            <default>false</default>
         </values>
     </picklistValues>
 </RecordType>
