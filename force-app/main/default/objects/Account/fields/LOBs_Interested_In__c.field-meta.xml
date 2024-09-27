@@ -10,11 +10,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Homeowners</fullName>
-                <default>false</default>
-                <label>Homeowners</label>
-            </value>
-            <value>
                 <fullName>Personal</fullName>
                 <default>false</default>
                 <label>Personal</label>
