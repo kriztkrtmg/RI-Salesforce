@@ -276,6 +276,9 @@
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.RI_Send_Email</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -1887,6 +1890,12 @@
                         <rightValue>Remarket</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
