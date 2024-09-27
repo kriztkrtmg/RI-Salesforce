@@ -611,8 +611,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Lost_Reason_Description__c</fieldItem>
-                <identifier>RecordLost_Reason_Description_cField</identifier>
+                <fieldItem>Record.Loss_Reason__c</fieldItem>
+                <identifier>RecordLoss_Reason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
