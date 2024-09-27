@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList' )
 public with sharing class RI_EmailController {
 
     @AuraEnabled(cacheable=true)
