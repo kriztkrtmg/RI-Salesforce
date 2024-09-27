@@ -495,8 +495,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Payment_Link__c</fieldItem>
-                <identifier>RecordPayment_Link_cField</identifier>
+                <fieldItem>Record.Agent_Payment_Link__c</fieldItem>
+                <identifier>RecordAgent_Payment_Link_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-99b4977e-7dc6-4bd3-8929-9557e86f8f93</name>
