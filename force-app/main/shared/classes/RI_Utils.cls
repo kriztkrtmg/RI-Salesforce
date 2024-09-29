@@ -1,3 +1,9 @@
+/**
+ * @description       : 
+ * @author            : Binod M
+ * @group             : 
+ * @last modified on  : 09-29-2024
+**/
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
     //Matches 0000-00-00 00:00:00
@@ -134,5 +140,21 @@ public with sharing class RI_Utils {
             
         return decryptedData.toString();
     } 
+
+    // Helper method to get the next working day, skipping weekends
+    public static DateTime getNextWorkingDay(Date currentDate) {
+        Date nextDate = currentDate.addDays(1);
+        while (isWeekend(nextDate)) {
+            nextDate = nextDate.addDays(1);
+        }
+        return DateTime.newInstance(nextDate, Time.newInstance(0, 0, 0, 0));
+    }
+
+    // Helper method to check if a date is on a weekend
+    public static Boolean isWeekend(Date currentDate) {
+        Integer dayOfWeek = currentDate.toStartOfWeek().daysBetween(currentDate) + 1;
+        // Saturday = 6, Sunday = 7
+        return dayOfWeek == 6 || dayOfWeek == 7;
+    }
 
 }
