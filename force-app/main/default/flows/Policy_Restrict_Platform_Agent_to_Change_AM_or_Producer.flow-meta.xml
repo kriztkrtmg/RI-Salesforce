@@ -7,7 +7,7 @@
         <locationX>182</locationX>
         <locationY>647</locationY>
         <customErrorMessages>
-            <errorMessage>You don&apos;t have Permission to Change Account Manager or  Primary Producer.</errorMessage>
+            <errorMessage>You don&apos;t have permission to change Account Manager or Primary Producer.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
@@ -17,7 +17,7 @@
         <locationX>446</locationX>
         <locationY>539</locationY>
         <customErrorMessages>
-            <errorMessage>Contact to System Admin to setup Account Manager or Producer.</errorMessage>
+            <errorMessage>Contact System Admin to Setup Account Manager or Producer.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
@@ -34,28 +34,28 @@
             <name>Account_AM_Producer_equal_Policy_AM_producer</name>
             <conditionLogic>(1 OR 3) AND (2 OR 4)</conditionLogic>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.VRNA__Primary_Producer__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Primary_Producer__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Primary_Producer__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.CL_Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__House_Account__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -77,21 +77,21 @@
             <name>AM_Producer_Prefilled</name>
             <conditionLogic>(1 OR 3) AND 2</conditionLogic>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.VRNA__Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.VRNA__Primary_Producer__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Primary_Producer__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>AM_and_producer_of_Account.CL_Account_Manager__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -132,32 +132,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>AM_and_producer_of_Account</name>
-        <label>AM and Producer of Account</label>
-        <locationX>248</locationX>
-        <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>AM_and_Producer_Prefill_on_Account</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.VRNA__Account__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
         <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>AM_and_producer_of_Account</targetReference>
+            <targetReference>AM_and_Producer_Prefill_on_Account</targetReference>
         </connector>
         <filterFormula> AND ({!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
           {!$User.VRNA__Branch__c} = &quot;Platform&quot;)</filterFormula>
