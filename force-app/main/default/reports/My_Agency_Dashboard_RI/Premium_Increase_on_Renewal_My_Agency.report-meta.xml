@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Report xmlns="http://soap.sforce.com/2006/04/metadata">
     <columns>
         <field>VRNA__Policy__c.VRNA__Account__c</field>
@@ -44,7 +44,8 @@
         <field>FK_$VRNA__Policy__c.VRNA__Status__c</field>
     </columns>
     <customDetailFormulas>
-        <calculatedFormula>((FK_VRNA__Policy__c.VRNA__Initial_Premium_Amount__c-VRNA__Policy__c.VRNA__Initial_Premium_Amount__c)/FK_VRNA__Policy__c.VRNA__Initial_Premium_Amount__c)*100</calculatedFormula>
+        <calculatedFormula
+		>((FK_VRNA__Policy__c.VRNA__Initial_Premium_Amount__c-VRNA__Policy__c.VRNA__Initial_Premium_Amount__c)/FK_VRNA__Policy__c.VRNA__Initial_Premium_Amount__c)*100</calculatedFormula>
         <dataType>Double</dataType>
         <developerName>CDF1</developerName>
         <label>Premium Increase</label>
@@ -52,7 +53,7 @@
     </customDetailFormulas>
     <description>My Agency Dashboard</description>
     <filter>
-        <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7 AND 8</booleanFilter>
+        <booleanFilter>1 AND 2 AND 3 AND 4 AND 5 AND 6 AND 7 AND 8 AND 9</booleanFilter>
         <criteriaItems>
             <column>CDF1</column>
             <columnToColumn>false</columnToColumn>
@@ -96,18 +97,25 @@
             <value>0</value>
         </criteriaItems>
         <criteriaItems>
-            <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
-            <columnToColumn>false</columnToColumn>
-            <isUnlocked>false</isUnlocked>
-            <operator>equals</operator>
-            <value>THIS_MONTH</value>
-        </criteriaItems>
-        <criteriaItems>
             <column>CUST_OWNER_NAME</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>notContain</operator>
             <value>Unclaimed Account</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>greaterOrEqual</operator>
+            <value>LAST_N_DAYS:45</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>VRNA__Policy__c.VRNA__Expiration_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>lessOrEqual</operator>
+            <value>NEXT_N_DAYS:45</value>
         </criteriaItems>
     </filter>
     <format>Summary</format>
