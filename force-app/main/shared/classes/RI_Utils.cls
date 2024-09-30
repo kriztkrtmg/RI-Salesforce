@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod M
  * @group             : 
- * @last modified on  : 09-29-2024
+ * @last modified on  : 09-30-2024
 **/
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
@@ -153,8 +153,8 @@ public with sharing class RI_Utils {
     // Helper method to check if a date is on a weekend
     public static Boolean isWeekend(Date currentDate) {
         Integer dayOfWeek = currentDate.toStartOfWeek().daysBetween(currentDate) + 1;
-        // Saturday = 6, Sunday = 7
-        return dayOfWeek == 6 || dayOfWeek == 7;
+        // Saturday = 7, Sunday = 1
+        return dayOfWeek == 1 || dayOfWeek == 7;
     }
 
 }

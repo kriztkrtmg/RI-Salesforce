@@ -2,8 +2,9 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 09-29-2024
+ * @last modified on  : 10-01-2024
 **/
+@SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
     private static final String PARTNER_PREFIX = Schema.SObjectType.Partner__c.getKeyPrefix();
     public static final Id IN_PERSON_MEETING = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('In_Person_Meeting').getRecordTypeId();
@@ -58,7 +59,7 @@ public with sharing class RI_Task{
         if (Trigger.isAfter){
             if (Trigger.isInsert){
                 updatePartnerOnTaskInsertOrDelete(this.newList);
-                updateSLA1ForTask(this.newList);
+                updateSLA1ForTaskOnInsert(this.newList);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
             }
@@ -146,7 +147,7 @@ public with sharing class RI_Task{
         return (String.isNotEmpty(whatId) && whatId.startsWith(PARTNER_PREFIX));
     }
 
-    private void updateSLA1ForTask(List<Task> taskToIterate){
+    private void updateSLA1ForTaskOnInsert(List<Task> taskToIterate){
         List<String> taskIds = new List<String>();
         for (Task task : taskToIterate){
             if (task.Service_Request_Type__c == null && task.type == null) {
@@ -193,66 +194,77 @@ public with sharing class RI_Task{
         // Define working hours: 9 AM to 5 PM
         Integer workDayStartHour = 9;
         Integer workDayEndHour = 17;
-
-        // Adjust for org's time zone
-        TimeZone orgTz = UserInfo.getTimeZone();
-        DateTime startDateTimeLocal = startDateTime.addSeconds(orgTz.getOffset(startDateTime) / 1000);
        
         // If startDateTime is before working hours, set to start of working day
-        if (startDateTimeLocal.hour() < workDayStartHour) {
-            startDateTimeLocal = DateTime.newInstance(startDateTimeLocal.date(), Time.newInstance(workDayStartHour, 0, 0, 0));
+        if (startDateTime.hour() < workDayStartHour) {
+            startDateTime = DateTime.newInstance(
+                startDateTime.date(), 
+                Time.newInstance(workDayStartHour, 0, 0, 0)
+            );
         }
-
+    
         // If startDateTime is after working hours, set to next working day's start
-        if (startDateTimeLocal.hour() >= workDayEndHour) {
-            startDateTimeLocal = RI_Utils.getNextWorkingDay(startDateTimeLocal.date()).addHours(workDayStartHour);
+        if (startDateTime.hour() >= workDayEndHour) {
+            Date nextWorkingDay = RI_Utils.getNextWorkingDay(startDateTime.date()).date();
+            startDateTime = DateTime.newInstance(
+                nextWorkingDay, 
+                Time.newInstance(workDayStartHour, 0, 0, 0)
+            );
         }
-
+    
         DateTime slaDueDateLocal;
-
-        if(isFivePMTask){
+    
+        if (isFivePMTask) {
             // Handle 5 PM tasks
-            if(startDateTimeLocal.hour() < 15){
+            if (startDateTime.hour() < 15) {
                 // Before 3 PM, due today at 5 PM
                 slaDueDateLocal = DateTime.newInstance(
-                                    startDateTimeLocal.date(), 
-                                    Time.newInstance(17, 0, 0, 0)
-                                );
+                    startDateTime.date(), 
+                    Time.newInstance(17, 0, 0, 0)
+                );
             } else {
                 // At or after 3 PM, due next working day at 5 PM
+                Date nextWorkingDay = RI_Utils.getNextWorkingDay(startDateTime.date()).date();
                 slaDueDateLocal = DateTime.newInstance(
-                                    RI_Utils.getNextWorkingDay(startDateTimeLocal.date()), 
-                                    Time.newInstance(17, 0, 0, 0)
-                                );
+                    nextWorkingDay, 
+                    Time.newInstance(17, 0, 0, 0)
+                );
             }
-        }
-        else {
+        } else {
             // Initialize remaining SLA time in minutes
             Long remainingMinutes = Math.round(slaHours * 60);
-            DateTime currentDateTime = startDateTimeLocal;
-
+            DateTime currentDateTime = startDateTime;
+    
             while (remainingMinutes > 0) {
                 // Calculate minutes left in the current working day
                 Integer minutesUntilEndOfDay = (workDayEndHour * 60) - (currentDateTime.hour() * 60 + currentDateTime.minute());
-
-                if ( minutesUntilEndOfDay >= remainingMinutes) {
+    
+                if (minutesUntilEndOfDay >= remainingMinutes) {
                     // SLA will be completed in the current day
                     currentDateTime = currentDateTime.addMinutes(remainingMinutes.intValue());
                     remainingMinutes = 0;
                 } else {
-                    // Add the remaining minutes of the day and move to next working day
+                    // Use up the rest of the day and move to next working day
                     currentDateTime = currentDateTime.addMinutes(minutesUntilEndOfDay);
                     remainingMinutes -= minutesUntilEndOfDay;
-
+    
                     // Move to the next working day at the start hour
-                    currentDateTime = RI_Utils.getNextWorkingDay(currentDateTime.date()).addHours(workDayStartHour);
+                    Date nextWorkingDay = RI_Utils.getNextWorkingDay(currentDateTime.date()).date();
+                    currentDateTime = DateTime.newInstance(
+                        nextWorkingDay, 
+                        Time.newInstance(workDayStartHour, 0, 0, 0)
+                    );
                 }
-            }    
+            }
+            if (RI_Utils.isWeekend(currentDateTime.date())){
+                currentDateTime = DateTime.newInstance(
+                    RI_Utils.getNextWorkingDay(currentDateTime.date()).date(), 
+                    currentDateTime.time()
+                    );
+            }
             slaDueDateLocal = currentDateTime;
         }
-        // Note: Not converting slaDueDateLocal back to GMT because storing local time in SLA_1__c is intentional.
-        // DateTime slaDueDateGMT = slaDueDateLocal.addSeconds(-orgTz.getOffset(slaDueDateLocal) / 1000);
-        // return slaDueDateGMT;
-        return slaDueDateLocal;    
+        return slaDueDateLocal;
     }
+    
 }
