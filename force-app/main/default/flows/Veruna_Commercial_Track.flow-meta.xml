@@ -736,6 +736,14 @@ IF(
         <expression>{!$User.Id}</expression>
     </formulas>
     <formulas>
+        <name>IsPlatformAgent</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    {!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
+    {!$User.VRNA__Branch__c} = &quot;Platform&quot;
+)</expression>
+    </formulas>
+    <formulas>
         <name>varBranding</name>
         <dataType>String</dataType>
         <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create CL Account and Policy&quot;, &quot;Create CL Policy&quot;)</expression>
@@ -2286,6 +2294,16 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>IsPlatformAgent</leftValueReference>
+                    <operator>NotEqualTo</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
