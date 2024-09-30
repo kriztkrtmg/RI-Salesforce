@@ -289,6 +289,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
+                <identifier>RecordVRNA_Primary_Producer_cField4</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -309,6 +339,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
                 <identifier>RecordVRNA_Account_Manager_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
+                <identifier>RecordVRNA_Account_Manager_cField4</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1725,6 +1785,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
                 <identifier>RecordVRNA_Account_Manager_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Account_Manager__c</fieldItem>
+                <identifier>RecordVRNA_Account_Manager_cField3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1735,6 +1825,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
+                <identifier>RecordVRNA_Primary_Producer_cField3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform_Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.VRNA__Branch__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Platform</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Go_To_Market_Strategy__c</fullName>
+    <externalId>false</externalId>
+    <label>Go To Market Strategy</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Referral (LO, Auto, Realtor, Financial Planner, Captive)</fullName>
+                <default>false</default>
+                <label>Referral (LO, Auto, Realtor, Financial Planner, Captive)</label>
+            </value>
+            <value>
+                <fullName>Referral (Community, B&amp;I Group, L&amp;G Agents, Previous BOB)</fullName>
+                <default>false</default>
+                <label>Referral (Community, B&amp;I Group, L&amp;G Agents, Previous BOB)</label>
+            </value>
+            <value>
+                <fullName>Purchase Leads</fullName>
+                <default>false</default>
+                <label>Purchase Leads</label>
+            </value>
+            <value>
+                <fullName>Direct Mail Campaigns</fullName>
+                <default>false</default>
+                <label>Direct Mail Campaigns</label>
+            </value>
+            <value>
+                <fullName>Social Media Marketing</fullName>
+                <default>false</default>
+                <label>Social Media Marketing</label>
+            </value>
+            <value>
+                <fullName>Community Events</fullName>
+                <default>false</default>
+                <label>Community Events</label>
+            </value>
+            <value>
+                <fullName>Online Ads / Radio Marketing Ads / Print Ads</fullName>
+                <default>false</default>
+                <label>Online Ads / Radio Marketing Ads / Print Ads</label>
+            </value>
+            <value>
+                <fullName>Cold Calling</fullName>
+                <default>false</default>
+                <label>Cold Calling</label>
+            </value>
+            <value>
+                <fullName>Referral (Community, BI Group, LG Agents, Previous BOB)</fullName>
+                <default>false</default>
+                <label>Referral (Community, BI Group, LG Agents, Previous BOB)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -41,4 +41,9 @@
         <default>false</default>
         <label>Referral Partner</label>
     </standardValue>
+    <standardValue>
+        <fullName>Agent Suspect/Prospect</fullName>
+        <default>false</default>
+        <label>Agent Suspect/Prospect</label>
+    </standardValue>
 </StandardValueSet>

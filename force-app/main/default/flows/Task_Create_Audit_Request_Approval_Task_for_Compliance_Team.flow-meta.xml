@@ -312,12 +312,19 @@
         <connector>
             <targetReference>Get_Policy</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
         <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <filters>
@@ -328,10 +335,10 @@
             </value>
         </filters>
         <filters>
-            <field>Status</field>
-            <operator>IsChanged</operator>
+            <field>Subject</field>
+            <operator>Contains</operator>
             <value>
-                <booleanValue>true</booleanValue>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
         <object>Task</object>

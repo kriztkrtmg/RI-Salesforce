@@ -27,46 +27,16 @@
                 <componentType>Image</componentType>
                 <dashboardComponentContents>
                     <additionalInfo
-					>{&quot;contentDocumentId&quot;:&quot;069Hn00000OGjs4IAD&quot;,&quot;fileAssetName&quot;:&quot;My_Agency_Dashboardjpg&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
-                    <fileName>My Agency Dashboard.jpg</fileName>
+					>{&quot;contentDocumentId&quot;:&quot;069PY00000DtyorYAB&quot;,&quot;fileAssetName&quot;:&quot;dashboard3jpg1&quot;,&quot;inlineWidgetStyle&quot;:{},&quot;namespacePrefix&quot;:&quot;&quot;}</additionalInfo>
+                    <fileName>dashboard3.jpg</fileName>
                     <fit>fitwidth</fit>
                     <horizontalAlignment>center</horizontalAlignment>
-                    <verticalAlignment>top</verticalAlignment>
+                    <verticalAlignment>center</verticalAlignment>
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
             <rowIndex>0</rowIndex>
-            <rowSpan>3</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>6</colSpan>
-            <columnIndex>0</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
-                <componentType>RichText</componentType>
-                <dashboardComponentContents>
-                    <richTextContent
-					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Sales Pipeline\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your business on your sales pipeline:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
-                </dashboardComponentContents>
-                <groupingSortProperties />
-            </dashboardComponent>
-            <rowIndex>3</rowIndex>
-            <rowSpan>2</rowSpan>
-        </dashboardGridComponents>
-        <dashboardGridComponents>
-            <colSpan>6</colSpan>
-            <columnIndex>6</columnIndex>
-            <dashboardComponent>
-                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
-                <componentType>RichText</componentType>
-                <dashboardComponentContents>
-                    <richTextContent
-					>[{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;28px\&amp;quot;,\&amp;quot;bold\&amp;quot;:true},\&amp;quot;insert\&amp;quot;:\&amp;quot;Written Business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;color\&amp;quot;:\&amp;quot;#091a3e\&amp;quot;,\&amp;quot;size\&amp;quot;:\&amp;quot;16px\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;Following are your written\/sold or submitted business:\&amp;quot;},{\&amp;quot;attributes\&amp;quot;:{\&amp;quot;align\&amp;quot;:\&amp;quot;left\&amp;quot;},\&amp;quot;insert\&amp;quot;:\&amp;quot;\\n\&amp;quot;}]</richTextContent>
-                </dashboardComponentContents>
-                <groupingSortProperties />
-            </dashboardComponent>
-            <rowIndex>3</rowIndex>
-            <rowSpan>2</rowSpan>
+            <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
             <colSpan>3</colSpan>
@@ -94,7 +64,7 @@
                 <report>My_Agency_Dashboard_RI/Policies_in_Pipeline_This_Month</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>5</rowIndex>
+            <rowIndex>4</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -123,7 +93,7 @@
                 <report>My_Agency_Dashboard_RI/Policies_in_Pipeline_This_Month</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>5</rowIndex>
+            <rowIndex>4</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -169,7 +139,7 @@
                 <title>Last 6 months</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>5</rowIndex>
+            <rowIndex>4</rowIndex>
             <rowSpan>8</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -209,7 +179,7 @@
                 <title>All Time</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>9</rowIndex>
+            <rowIndex>8</rowIndex>
             <rowSpan>15</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -238,7 +208,7 @@
                 <report>My_Agency_Dashboard_RI/Quality_Compliance</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>13</rowIndex>
+            <rowIndex>12</rowIndex>
             <rowSpan>6</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -281,7 +251,7 @@
                 <sortBy>RowLabelAscending</sortBy>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>19</rowIndex>
+            <rowIndex>18</rowIndex>
             <rowSpan>8</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -296,7 +266,7 @@
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
-            <rowIndex>24</rowIndex>
+            <rowIndex>23</rowIndex>
             <rowSpan>2</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -320,11 +290,11 @@
                 <indicatorHighColor>#C03439</indicatorHighColor>
                 <indicatorLowColor>#C23934</indicatorLowColor>
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
+                <metricLabel>Last 45 Days to Next 45 Days</metricLabel>
                 <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>26</rowIndex>
+            <rowIndex>25</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -349,11 +319,11 @@
                 <indicatorHighColor>#C03439</indicatorHighColor>
                 <indicatorLowColor>#C23934</indicatorLowColor>
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
+                <metricLabel>Last 45 Days to Next 45 Days</metricLabel>
                 <report>My_Agency_Dashboard_RI/Total_Expiring_Policies_My_Agency_Dash</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>26</rowIndex>
+            <rowIndex>25</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -398,7 +368,7 @@
                 <title>Next 6 Months</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>27</rowIndex>
+            <rowIndex>26</rowIndex>
             <rowSpan>7</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -423,11 +393,11 @@
                 <indicatorHighColor>#00716B</indicatorHighColor>
                 <indicatorLowColor>#C23934</indicatorLowColor>
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
+                <metricLabel>Last 45 Days to Next 45 Days</metricLabel>
                 <report>My_Agency_Dashboard_RI/Renewal_Report_My_Agency_Dashboard</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>30</rowIndex>
+            <rowIndex>29</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -452,11 +422,11 @@
                 <indicatorHighColor>#00716B</indicatorHighColor>
                 <indicatorLowColor>#C23934</indicatorLowColor>
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
+                <metricLabel>Last 45 Days to Next 45 Days</metricLabel>
                 <report>My_Agency_Dashboard_RI/Renewal_Report_My_Agency_Dashboard</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>30</rowIndex>
+            <rowIndex>29</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -480,11 +450,11 @@
                 <indicatorHighColor>#C03634</indicatorHighColor>
                 <indicatorLowColor>#C23934</indicatorLowColor>
                 <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
-                <metricLabel>This Month</metricLabel>
+                <metricLabel>Last 45 Days to Next 45 Days</metricLabel>
                 <report>My_Agency_Dashboard_RI/Premium_Increase_on_Renewal_My_Agency</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>34</rowIndex>
+            <rowIndex>33</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -512,11 +482,11 @@
                 <report>My_Agency_Dashboard_RI/Carrier_Non_Renewals_My_Agency_Dashboa</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>34</rowIndex>
+            <rowIndex>33</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
-            <colSpan>6</colSpan>
+            <colSpan>3</colSpan>
             <columnIndex>6</columnIndex>
             <dashboardComponent>
                 <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
@@ -540,7 +510,35 @@
                 <report>My_Agency_Dashboard_RI/NB_Flat_Cancelled_My_Agency_Dashboard</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>34</rowIndex>
+            <rowIndex>33</rowIndex>
+            <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>9</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartSummary>
+                    <column>RowCount</column>
+                </chartSummary>
+                <componentType>Metric</componentType>
+                <dashboardFilterColumns>
+                    <column>VRNA__Policy__c.VRNA__User_Producer__c</column>
+                </dashboardFilterColumns>
+                <decimalPrecision>-1</decimalPrecision>
+                <displayUnits>Auto</displayUnits>
+                <groupingSortProperties />
+                <header>Unclaimed Policies</header>
+                <indicatorBreakpoint1>0.0</indicatorBreakpoint1>
+                <indicatorBreakpoint2>1.0</indicatorBreakpoint2>
+                <indicatorHighColor>#C03934</indicatorHighColor>
+                <indicatorLowColor>#C23934</indicatorLowColor>
+                <indicatorMiddleColor>#FFB75D</indicatorMiddleColor>
+                <metricLabel>This Month</metricLabel>
+                <report>My_Agency_Dashboard_RI/Unclaimed_Accounts_My_Agency_Dashboard</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>33</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -578,10 +576,10 @@
                 <showPercentage>true</showPercentage>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
-                <title>This Month</title>
+                <title>Last 45 Days to Next 45 Days</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
-            <rowIndex>38</rowIndex>
+            <rowIndex>37</rowIndex>
             <rowSpan>16</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -634,7 +632,7 @@
                 <report>My_Agency_Dashboard_RI/Canceled_Policies_My_Agency_Dashboard</report>
                 <title>Last 45 Days</title>
             </dashboardComponent>
-            <rowIndex>38</rowIndex>
+            <rowIndex>37</rowIndex>
             <rowSpan>8</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -649,7 +647,7 @@
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
-            <rowIndex>46</rowIndex>
+            <rowIndex>45</rowIndex>
             <rowSpan>2</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -678,7 +676,7 @@
                 <report>My_Agency_Dashboard_RI/Active_Book_of_Business1</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>48</rowIndex>
+            <rowIndex>47</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -707,7 +705,7 @@
                 <report>My_Agency_Dashboard_RI/Active_Book_of_Business1</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>48</rowIndex>
+            <rowIndex>47</rowIndex>
             <rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -735,7 +733,7 @@
                 <report>My_Agency_Dashboard_RI/Policy_Density_Report_Sandbox</report>
                 <showRange>false</showRange>
             </dashboardComponent>
-            <rowIndex>52</rowIndex>
+            <rowIndex>51</rowIndex>
             <rowSpan>5</rowSpan>
         </dashboardGridComponents>
         <dashboardGridComponents>
@@ -750,7 +748,7 @@
                 </dashboardComponentContents>
                 <groupingSortProperties />
             </dashboardComponent>
-            <rowIndex>54</rowIndex>
+            <rowIndex>53</rowIndex>
             <rowSpan>6</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>
