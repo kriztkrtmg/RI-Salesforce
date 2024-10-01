@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Finance</name>
+    </customPermissions>
+    <description>Grants the Finance Team access to key financial data, including read and edit permissions across relevant objects, enabling effective financial management.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Ascend_id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Finance User</label>
+</PermissionSet>
