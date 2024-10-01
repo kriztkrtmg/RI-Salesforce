@@ -1,3 +1,9 @@
+/**
+ * @description       : Binod M
+ * @author            : 
+ * @group             : 
+ * @last modified on  : 09-30-2024
+**/
 @IsTest
 private class RI_Utils_TEST {
 	@isTest
@@ -179,5 +185,78 @@ private class RI_Utils_TEST {
 		String decryptedString = RI_Utils.decryptString(encryptedString);
 
 		System.assertEquals(plainText, decryptedString, 'The plain text should be equal to the decrypted text.');
+		}
+
+	@IsTest
+	private static void testGetNextWorkingDayWeekday() {
+		// Given
+		Date currentDate = Date.newInstance(2023, 1, 1); // Monday
+		Date expectedNextWorkingDay = Date.newInstance(2023, 1, 2); // Tuesday
+
+		// When
+		DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
+
+		// Then
+		System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
 	}
+
+	@isTest
+	static void testGetNextWorkingDaySkipsWeekends() {
+		// Given
+		Date currentDate = Date.newInstance(2024, 9, 7); // Saturday
+		Date expectedNextWorkingDay = Date.newInstance(2024, 9, 9); // Monday
+
+		// When
+		DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
+
+		// Then
+		System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
+	}
+
+	@isTest
+    static void testGetNextWorkingDaySkipsWeekdays() {
+        // Given
+        Date currentDate = Date.newInstance(2023, 1, 1); // Monday
+        Date expectedNextWorkingDay = Date.newInstance(2023, 1, 2); // Tuesday
+
+        // When
+        DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
+
+        // Then
+        System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
+    }
+
+    @isTest
+    static void testIsWeekendForWeekdays() {
+        // Given
+        Date monday = Date.newInstance(2024, 9, 2); // Monday
+        Date wednesday = Date.newInstance(2024, 9, 4); // Wednesday
+        Date friday = Date.newInstance(2024, 9, 6); // Friday
+
+        // When
+        Boolean isMondayWeekend = RI_Utils.isWeekend(monday);
+        Boolean isWednesdayWeekend = RI_Utils.isWeekend(wednesday);
+        Boolean isFridayWeekend = RI_Utils.isWeekend(friday);
+
+        // Then
+        System.assertEquals(false, isMondayWeekend, 'Monday should not be a weekend.');
+        System.assertEquals(false, isWednesdayWeekend, 'Wednesday should not be a weekend.');
+        System.assertEquals(false, isFridayWeekend, 'Friday should not be a weekend.');
+    }
+
+	@isTest
+    static void testIsWeekend() {
+        // Given
+        Date weekendDay = Date.newInstance(2024, 9, 7); // Saturday
+        Date weekday = Date.newInstance(2024, 9, 9); // Monday
+
+        // When
+        Boolean isWeekendSaturday = RI_Utils.isWeekend(weekendDay);
+        Boolean isWeekendMonday = RI_Utils.isWeekend(weekday);
+
+        // Then
+        System.assertEquals(true, isWeekendSaturday, 'Saturday should be identified as a weekend.');
+        System.assertEquals(false, isWeekendMonday, 'Monday should not be identified as a weekend.');
+    }
+
 }
