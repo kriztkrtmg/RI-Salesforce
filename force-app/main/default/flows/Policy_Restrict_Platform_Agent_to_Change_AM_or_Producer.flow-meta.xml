@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <customErrors>
+        <name>AM_and_Producer_Not_Equal</name>
+        <label>AM and Producer Not Equal</label>
+        <locationX>182</locationX>
+        <locationY>647</locationY>
+        <customErrorMessages>
+            <errorMessage>You don&apos;t have permission to change Account Manager or Primary Producer.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Contact_Admin_to_setup_AM_or_Producer</name>
+        <label>Contact Admin to setup AM or Producer</label>
+        <locationX>446</locationX>
+        <locationY>539</locationY>
+        <customErrorMessages>
+            <errorMessage>Contact System Admin to Setup Account Manager or Producer.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>AM_and_Producer_Equal</name>
+        <label>AM and Producer Equal ?</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <defaultConnector>
+            <targetReference>AM_and_Producer_Not_Equal</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Account_AM_Producer_equal_Policy_AM_producer</name>
+            <conditionLogic>(1 OR 3) AND (2 OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.VRNA__Primary_Producer__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.VRNA__Account_Manager__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__House_Account__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>AM_Producer_same</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>AM_and_Producer_Prefill_on_Account</name>
+        <label>AM  and Producer Prefilled on Account</label>
+        <locationX>248</locationX>
+        <locationY>431</locationY>
+        <defaultConnector>
+            <targetReference>Contact_Admin_to_setup_AM_or_Producer</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Prefilled</defaultConnectorLabel>
+        <rules>
+            <name>AM_Producer_Prefilled</name>
+            <conditionLogic>(1 OR 3) AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Account_Manager__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Primary_Producer__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Account__r.CL_Account_Manager__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>AM_and_Producer_Equal</targetReference>
+            </connector>
+            <label>AM_Producer_Prefilled</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <description>Check  user  role is  Platform agent and Branch is Platform or  not.</description>
+        <name>Check_user_role_and_Branch</name>
+        <dataType>Boolean</dataType>
+        <expression> AND ({!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
+          {!$User.VRNA__Branch__c} = &quot;Platform&quot;)</expression>
+    </formulas>
+    <interviewLabel>Policy_Restrict Platform Agent to Change AM or Producer {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy-Restrict Platform Agent to Change AM or Producer</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>122</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>AM_and_Producer_Prefill_on_Account</targetReference>
+        </connector>
+        <filterFormula> AND ({!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
+          {!$User.VRNA__Branch__c} = &quot;Platform&quot;)</filterFormula>
+        <object>VRNA__Policy__c</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
