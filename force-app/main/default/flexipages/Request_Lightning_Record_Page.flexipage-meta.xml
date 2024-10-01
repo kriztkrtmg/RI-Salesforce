@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -226,6 +226,40 @@
                 <identifier>RecordPriority_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent_Name__c</fieldItem>
+                <identifier>RecordAgent_Name_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Resident_State__c</fieldItem>
+                <identifier>RecordResident_State_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-45cf53e5-e9ee-411e-8206-e0b75c9f9eb5</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -397,7 +431,7 @@
                 <fieldItem>Record.Code__c</fieldItem>
                 <identifier>RecordCode_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -407,6 +441,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -420,7 +459,7 @@
                 <fieldItem>Record.Code_Type__c</fieldItem>
                 <identifier>RecordCode_Type_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -430,6 +469,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -443,10 +487,16 @@
                 <fieldItem>Record.Target_LOB__c</fieldItem>
                 <identifier>RecordTarget_LOB__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -477,10 +527,16 @@
                 <fieldItem>Record.Add_more_detail__c</fieldItem>
                 <identifier>RecordAdd_more_detail__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Areas__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Other</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -549,7 +605,7 @@
                 <fieldItem>Record.Carrier_Appointment_Status__c</fieldItem>
                 <identifier>RecordCarrier_Appointment_Status_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -559,6 +615,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -635,10 +696,16 @@
                 <fieldItem>Record.Why_do_you_need_this_carrier__c</fieldItem>
                 <identifier>RecordWhy_do_you_need_this_carrier__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -652,10 +719,16 @@
                 <fieldItem>Record.Type_of_target_client__c</fieldItem>
                 <identifier>RecordType_of_target_client__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -669,10 +742,16 @@
                 <fieldItem>Record.State_Applied_For__c</fieldItem>
                 <identifier>RecordState_Applied_For_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -686,10 +765,16 @@
                 <fieldItem>Record.Targeting_any_specific_area__c</fieldItem>
                 <identifier>RecordTargeting_any_particular_area_in_the_sta__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -719,58 +804,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-4d4857a7-a56f-4d5f-a0ef-9a2e4a0d7e9a</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Resident_State__c</fieldItem>
-                <identifier>RecordResident_State_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-084c7fcb-00b9-4ce9-b0bf-82a93392287f</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Name__c</fieldItem>
-                <identifier>RecordAgent_Name_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-cb7978db-4a12-4b9b-bb57-18c69ad307c0</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-084c7fcb-00b9-4ce9-b0bf-82a93392287f</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column9</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-cb7978db-4a12-4b9b-bb57-18c69ad307c0</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column10</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-1767d62c-3072-4ffb-8ee0-a698c8b9e9f5</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1007,31 +1040,6 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-1767d62c-3072-4ffb-8ee0-a698c8b9e9f5</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Agent Details</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection6</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Carrier Appointment</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
                     <value>Facet-a630203e-e26e-4e71-ac44-5a9792d53ddb</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -1177,6 +1185,24 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListContainer</componentName>
+                <identifier>force_relatedListContainer2</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
