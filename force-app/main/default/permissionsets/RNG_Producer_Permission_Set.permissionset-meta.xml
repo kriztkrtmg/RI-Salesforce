@@ -2870,7 +2870,7 @@
         <field>Carrier_Attribute__c.Sub_LOBs__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Commission_Statement_Details__c.AP_Disbursement_AP_Disbursement_Name__c</field>
         <readable>true</readable>
