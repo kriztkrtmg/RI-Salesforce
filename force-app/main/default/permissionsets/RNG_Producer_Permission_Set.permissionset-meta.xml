@@ -3766,6 +3766,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Event.SLA_Bucket__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Save_Cancelation_Task_Closure_Reason__c</field>
         <readable>true</readable>
@@ -5248,6 +5253,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.SLA_1__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.SLA_Bucket__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

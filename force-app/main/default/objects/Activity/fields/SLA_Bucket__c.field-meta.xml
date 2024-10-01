@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Bucket__c</fullName>
+    <description>SLA Bucket for reporting</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    NOT ISNULL (SLA_1__c),
+    IF(
+        (SLA_1__c - NOW())* 24 * 60 &gt; 30,
+        &apos;Within SLA&apos;,
+        IF(
+            AND (
+                 (SLA_1__c - NOW())* 24 * 60 &lt;= 30,
+                 (SLA_1__c - NOW())* 24 * 60 &gt;= 0
+            ),
+            &apos;Due Soon&apos;,
+            &apos;SLA-1 breached&apos;
+        )
+    ),
+    &apos;SLA-1 is not set&apos;
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>SLA Bucket</label>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
