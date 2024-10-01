@@ -368,94 +368,28 @@ private class RI_Task_TEST{
           'SLA is not set to 5pm of the next day');
     }
 
-    // @isTest
-    // static void testSLA1CalculationBeforeWorkingHours() {
-    //     // Given
-    //     DateTime taskCreatedDateTime = DateTime.newInstance(2024, 9, 29, 7, 30, 0); // 7:30 AM
-    //     Decimal slaHours = 8;
-    //     Boolean isFivePMTask = false;
+    @isTest
+    static void testTaskTypeUpdate() {
+        // Given: A task scheduled during a non-working hour
+        Task task = new Task(
+            Subject = 'Test Task',
+            Type = 'Billing',
+            CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 20, 0) // 6 PM on a working day
+        );
+        insert task;
 
-    //     // When
-    //     DateTime slaDueDate = RI_Task.calculateTaskSL1(taskCreatedDateTime, slaHours, isFivePMTask);
+        // When: The task is updated to a new type and retrieved
+        task.Type = 'Cross-Sell';
+        update task;
+        Task retrievedTask = [SELECT Id, SLA_1__c FROM Task WHERE Id = :task.Id];
 
-    //     // Then
-    //     DateTime expectedSLADueDate = DateTime.newInstance(2024, 9, 29, 17, 0, 0); // 5:00 PM
-    //     System.assertEquals(expectedSLADueDate, slaDueDate);
-    // }
-
-    // @isTest
-    // static void testSLA1CalculationForTaskScheduledAfter3PM() {
-    //     // Given
-    //     DateTime taskCreatedDateTime = DateTime.newInstance(2024, 9, 30, 16, 0, 0); // 5 PM on a working day
-    //     Decimal slaHours = 8;
-    //     Boolean isFivePMTask = true;
-
-    //     // When
-    //     DateTime slaDueDate = RI_Task.calculateTaskSL1(taskCreatedDateTime, slaHours, isFivePMTask);
-       
-    //     // Then        
-    //     DateTime expectedSLADueDateTime = DateTime.newInstance(2024, 10, 1, 17, 0, 0); // 5 PM on a working day
-    //     System.assertEquals(
-    //       expectedSLADueDateTime, 
-    //       slaDueDate, 
-    //       'SLA 1 due date should be set to the next working day at 5 PM');
-    // }
-
-    // @isTest
-    // static void testSLA1CalculationForFivePMTaskBefore3PM() {
-    //     // Given
-    //     DateTime taskCreatedDateTime = DateTime.newInstance(2024, 9, 30, 14, 0, 0); // 2:00 PM
-    //     Decimal slaHours = 0;
-    //     Boolean isFivePMTask = true;
-
-    //     // When
-    //     DateTime expectedSLADueDate = DateTime.newInstance(2024, 9, 30, 17, 0, 0); // 5:00 PM
-    //     DateTime calculatedSLADueDate = RI_Task.calculateTaskSL1(taskCreatedDateTime, slaHours, isFivePMTask);
-
-    //     // Then
-    //     System.assertEquals(
-    //       expectedSLADueDate, 
-    //       calculatedSLADueDate, 
-    //       'SLA 1 calculation is incorrect for a 5 PM task scheduled before 3 PM');
-    // }
-
-    // @isTest
-    // static void testSLA1CalculationForFivePMTaskAfterThreePM() {
-    //     // Given
-    //     DateTime taskCreatedDateTime = DateTime.newInstance(2024, 9, 30, 15, 31, 0); // 3:30 PM
-    //     Decimal slaHours = 0;
-    //     Boolean isFivePMTask = true;
-
-    //     // When
-    //     DateTime expectedSLADueDate = DateTime.newInstance(2024, 10, 1, 17, 0, 0); // Next Day 5:00 PM
-    //     DateTime calculatedSLADueDate = RI_Task.calculateTaskSL1(taskCreatedDateTime, slaHours, isFivePMTask);
-
-    //     // Then
-    //     System.assertEquals(
-    //       expectedSLADueDate, 
-    //       calculatedSLADueDate, 
-    //       'SLA 1 calculation is incorrect for a 5 PM task scheduled before 3 PM');
-    // }
-
-    // @isTest
-    // static void testSLA1CalculationAcrossMultipleDays() {
-    //     // Given
-    //     TimeZone orgTz = UserInfo.getTimeZone();
-    //     DateTime startDateTime = DateTime.newInstance(2024, 9, 30, 16, 0, 0);// 4 PM on a working day
-    //     Decimal slaHours = 8; // 8 hours of SLA
-    //     Boolean isFivePMTask = false;
-
-    //     // When
-    //     DateTime slaDueDate = RI_Task.calculateTaskSL1(startDateTime, slaHours, isFivePMTask);
-
-    //     // Then
-    //     DateTime expectedEndTime = DateTime.newInstance(2024, 10, 1, 16, 0, 0); // 4 PM on Next Day
-    //     System.assertEquals(
-    //       expectedEndTime, 
-    //       slaDueDate, 
-    //       'SLA due date calculation is incorrect');
-    // }
-
+        // Then: The SLA_1__c is set to new Type's SLA
+        DateTime expectedEndTime = DateTime.newInstance(2024, 10, 2, 16, 20, 0); 
+        System.assertEquals(
+          expectedEndTime, 
+          retrievedTask.SLA_1__c,
+          'SLA is not updated as per the new Task Type');
+    }
 
   // TODO: Veruna not allowing Task Delete so commenting this out
   // static testMethod void testAfterDelete() {

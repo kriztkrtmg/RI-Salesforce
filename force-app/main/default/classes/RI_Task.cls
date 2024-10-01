@@ -59,13 +59,18 @@ public with sharing class RI_Task{
         if (Trigger.isAfter){
             if (Trigger.isInsert){
                 updatePartnerOnTaskInsertOrDelete(this.newList);
-                updateSLA1ForTaskOnInsert(this.newList);
+                updateSLA1ForTask(this.newList, null);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
             }
             //  else if (Trigger.isDelete){
             //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
             // }
+        }
+        if (Trigger.isBefore){
+            if (Trigger.isUpdate){
+                updateSLA1ForTask(this.newList, this.oldMap);
+            }
         }
     }
 
@@ -147,22 +152,29 @@ public with sharing class RI_Task{
         return (String.isNotEmpty(whatId) && whatId.startsWith(PARTNER_PREFIX));
     }
 
-    private void updateSLA1ForTaskOnInsert(List<Task> taskToIterate){
-        List<String> taskIds = new List<String>();
+    /**
+     * Updates tasks with calculated SLA due dates.
+     *
+     * @param tasksToIterate List of tasks to update
+     * @param oldTasks Map of old tasks for comparison
+     */
+    private void updateSLA1ForTask(List<Task> taskToIterate, Map<Id, Task> oldTasks){
+        List<Task> tasksToSave = new List<Task>();
         for (Task task : taskToIterate){
             if (task.Service_Request_Type__c == null && task.type == null) {
                 continue;
             }
-            taskIds.add(task.Id);
-        }
-        List<Task> tasksToUpdate = [SELECT Id, created_date_time__c,  SLA_1__c, Service_Request_Type__c, type from Task  WHERE Id IN :taskIds];
-        List<Task> tasksToSave = new List<Task>();
-        for (Task task : tasksToUpdate){
             String taskType = task.Type != null ? task.Type.trim() : '';
             String srType = task.Service_Request_Type__c != null ? task.Service_Request_Type__c.trim() : '';
             
             DateTime slaDueDate;
             Boolean slaCalculated = false;
+
+            if (oldTasks != null && 
+                    (taskType == oldTasks.get(task.Id).type) && 
+                    (srType == oldTasks.get(task.Id).Service_Request_Type__c)){
+                    continue;
+            }
 
             if(MANUAL_TASKS_16.contains(taskType)){
                 slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 16, false);
@@ -180,16 +192,30 @@ public with sharing class RI_Task{
                 slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 0 , true);
                 slaCalculated = true;
             }
-            if(slaCalculated){
+            if(slaCalculated && oldTasks == null){
+                Task taskToUpdate = new Task(Id = task.Id);
+                taskToUpdate.SLA_1__c = slaDueDate;
+                tasksToSave.add(taskToUpdate);
+            }
+            else if (!slaCalculated && oldTasks != null && oldTasks.get(task.Id).SLA_1__c != null){
+                task.SLA_1__c = null;
+            }
+            else{
                 task.SLA_1__c = slaDueDate;
-                tasksToSave.add(task);
             }
         }
-        if(!tasksToSave.isEmpty()){
+        if(!tasksToSave.isEmpty() && oldTasks == null){
             update tasksToSave;
         }
     }
 
+    /**
+     * Calculates the SLA due time.
+     *
+     * @param startDateTime creation time of the task
+     * @param slaHours SLA hours for the particular task
+     * @param isFivePMTask boolean identifier for the sepcial 5PM SLA task
+     */
     public static DateTime calculateTaskSL1(DateTime startDateTime, Decimal slaHours, Boolean isFivePMTask) {
         // Define working hours: 9 AM to 5 PM
         Integer workDayStartHour = 9;
