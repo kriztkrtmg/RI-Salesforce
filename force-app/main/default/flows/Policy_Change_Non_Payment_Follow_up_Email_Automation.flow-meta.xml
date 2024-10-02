@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Non_pay_Follow_up_Email</name>
@@ -145,7 +145,8 @@
     <formulas>
         <name>accountManagerName</name>
         <dataType>String</dataType>
-        <expression>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot; + {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
+        <expression
+		>{!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.FirstName} + &quot; &quot; + {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
         <name>daysUntilCancellation</name>

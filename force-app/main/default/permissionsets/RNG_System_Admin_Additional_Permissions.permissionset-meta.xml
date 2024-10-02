@@ -1832,11 +1832,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Commission_Statement_Details__c.Cash_Disbursement_Payee__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Commission_Statement_Details__c.Cash_Disbursement_Payment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
