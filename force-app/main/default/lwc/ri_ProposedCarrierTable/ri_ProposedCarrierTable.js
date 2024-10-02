@@ -1,28 +1,28 @@
-import { LightningElement, api, wire } from 'lwc';
-import { getRelatedListRecords } from 'lightning/uiRelatedListApi';
+import { LightningElement, api, wire } from "lwc";
+import { getRelatedListRecords } from "lightning/uiRelatedListApi";
 
 export default class Ri_ProposedCarrierTable extends LightningElement {
-    @api recordId;
-    
-    error;
-    cardTitle
-    proposedCarriers;
+	@api recordId;
 
-    columns = [
-        {
-            label: 'Issuing Carrier',
-            fieldName: 'CarrierUrl',
-            type: 'url',
-            typeAttributes: {
-                label: { fieldName: 'CarrierName'},
-                target: '_self' 
-            }
-        },
-        { label: 'Premium', fieldName: 'Premium__c',},
-        { label: 'Status', fieldName: 'Status__c' },
-        { label: 'Competitive Quote Flag', fieldName: 'Competitive_Quote_Flag__c', type: 'boolean' },
-        { label: 'Comments', fieldName: 'Comments__c' }
-    ];
+	error;
+	cardTitle;
+	proposedCarriers;
+
+	columns = [
+		{
+			label: "Issuing Carrier",
+			fieldName: "CarrierUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "CarrierName" },
+				target: "_self"
+			}
+		},
+		{ label: "Premium", fieldName: "Premium__c" },
+		{ label: "Status", fieldName: "Status__c" },
+		{ label: "Competitive Quote Flag", fieldName: "Competitive_Quote_Flag__c", type: "boolean" },
+		{ label: "Comments", fieldName: "Comments__c" }
+	];
 
     @wire (getRelatedListRecords, {
         parentRecordId : "$recordId",
@@ -60,4 +60,3 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
         }
     }
 }
-

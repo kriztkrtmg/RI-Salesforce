@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Binod
- * @group             : 
+ * @group             :
  * @last modified on  : 07-29-2024
-**/
+ **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
 	@AuraEnabled

@@ -192,17 +192,17 @@ public with sharing class RI_Task{
                 slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 0 , true);
                 slaCalculated = true;
             }
+			Task taskToUpdate = new Task(Id = task.Id);
             if(slaCalculated && oldTasks == null){
-                Task taskToUpdate = new Task(Id = task.Id);
                 taskToUpdate.SLA_1__c = slaDueDate;
-                tasksToSave.add(taskToUpdate);
             }
             else if (!slaCalculated && oldTasks != null && oldTasks.get(task.Id).SLA_1__c != null){
-                task.SLA_1__c = null;
+                taskToUpdate.SLA_1__c = null;
             }
             else{
-                task.SLA_1__c = slaDueDate;
+                taskToUpdate.SLA_1__c = slaDueDate;
             }
+			tasksToSave.add(taskToUpdate);
         }
         if(!tasksToSave.isEmpty() && oldTasks == null){
             update tasksToSave;

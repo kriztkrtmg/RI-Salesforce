@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <description>When the task NB Info Request is completed within the 3 days time then crate a new Policy Approval for the AM.</description>
+        <description
+		>When the task NB Info Request is completed within the 3 days time then crate a new Policy Approval for the AM.</description>
         <name>Policy_Approval_to_AM</name>
         <label>Policy Approval to AM</label>
         <locationX>314</locationX>
@@ -38,7 +39,8 @@
         <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
-        <description>When the task NB Info Request is completed within the 3 days time then crate a new Policy Approval for the NB Audit Queue.</description>
+        <description
+		>When the task NB Info Request is completed within the 3 days time then crate a new Policy Approval for the NB Audit Queue.</description>
         <name>Policy_Approval_to_NB_Audit_Queue</name>
         <label>Policy Approval to NB Audit Queue</label>
         <locationX>50</locationX>
@@ -130,7 +132,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>This flow is triggered when the task whose subject is NB Info Request and which is completed within the due date</description>
+    <description
+	>This flow is triggered when the task whose subject is NB Info Request and which is completed within the due date</description>
     <environments>Default</environments>
     <interviewLabel>Task - NB Info Request Completed {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - NB Info Request Completed</label>
