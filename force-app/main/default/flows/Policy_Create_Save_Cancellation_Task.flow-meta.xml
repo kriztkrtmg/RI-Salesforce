@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>Send Save Cancelation Task notification to AM</description>
@@ -254,7 +254,8 @@
             <label>Send Notification to AM</label>
         </rules>
     </decisions>
-    <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
+    <description
+	>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
         <name>FinalComment</name>
@@ -270,7 +271,8 @@
 )</expression>
     </formulas>
     <formulas>
-        <description>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
+        <description
+		>Checking if the task is assigned to owner to decider wether a notification is to be sent.</description>
         <name>IsPrimaryProducerTaskOwner</name>
         <dataType>Boolean</dataType>
         <expression>{!TaskOwnerInString} = &quot;Primary Producer&quot;</expression>
@@ -289,7 +291,8 @@ TODAY() +1
         <description>Notification body for the AM</description>
         <name>NotificationBody</name>
         <dataType>String</dataType>
-        <expression>{!ProducerName}+&quot; has been assigned a Save Cancellation Task for the policy: &quot; + {!$Record.Name}+ &quot;.&quot;</expression>
+        <expression
+		>{!ProducerName}+&quot; has been assigned a Save Cancellation Task for the policy: &quot; + {!$Record.Name}+ &quot;.&quot;</expression>
     </formulas>
     <formulas>
         <description>Associated Primary Producer</description>
@@ -869,17 +872,20 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <textTemplates>
         <name>SaveCancellationComment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>We’ve received the final cancellation notice from the carrier. Please make a last attempt to reach the client and save the policy. Retaining this client is crucial for maintaining our ongoing relationship. Thank you for your prompt action.</text>
+        <text
+		>We’ve received the final cancellation notice from the carrier. Please make a last attempt to reach the client and save the policy. Retaining this client is crucial for maintaining our ongoing relationship. Thank you for your prompt action.</text>
     </textTemplates>
     <textTemplates>
         <name>SaveFlatCancellationComment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>We have received a flat cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.</text>
+        <text
+		>We have received a flat cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.</text>
     </textTemplates>
     <textTemplates>
         <name>SavePendingCancellationComment</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;We have received a pending cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.&lt;/p&gt;</text>
+        <text
+		>&lt;p&gt;We have received a pending cancellation notification for this policy. Please contact insured to save the policy. Thank you for your prompt action.&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <description>Get the AMs details for recipient</description>

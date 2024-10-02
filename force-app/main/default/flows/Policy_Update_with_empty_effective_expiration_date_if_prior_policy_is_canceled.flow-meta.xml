@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
@@ -54,7 +54,8 @@
     </decisions>
     <description>Update policy with empty effective/expiration date if prior policy is canceled.</description>
     <environments>Default</environments>
-    <interviewLabel>Policy - Update with empty effective/expiration date if prior policy is canceled {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel
+	>Policy - Update with empty effective/expiration date if prior policy is canceled {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Update with empty effective/expiration date if prior policy is canceled</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -95,7 +96,8 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
+        <description
+		>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
         <name>Update_triggered_policy</name>
         <label>Update triggered policy</label>
         <locationX>182</locationX>

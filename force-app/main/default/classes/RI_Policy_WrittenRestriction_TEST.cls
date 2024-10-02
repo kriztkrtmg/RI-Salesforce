@@ -3,7 +3,7 @@ public class RI_Policy_WrittenRestriction_TEST {
 	@isTest
 	public static void testPolicyWrittenRestriction() {
 		String billingMessage = RI_Policy_WrittenRestriction.billingMessage;
-        String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
+		String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
 		Account account = RI_TestUtility.createAccount('Test Account');
 		Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
 		List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
