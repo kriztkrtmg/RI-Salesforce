@@ -521,10 +521,10 @@
                     <name>parentFieldApiName</name>
                     <value>VRNA__Claims__c.Id</value>
                 </componentInstanceProperties>
-                <componentInstanceProperties>
+                <!-- <componentInstanceProperties>
                     <name>relatedListApiName</name>
                     <value>VRNA__Acord_Relationships__r</value>
-                </componentInstanceProperties>
+                </componentInstanceProperties> -->
                 <componentInstanceProperties>
                     <name>relatedListDisplayType</name>
                     <value>ADVGRID</value>
@@ -596,10 +596,10 @@
                     <name>parentFieldApiName</name>
                     <value>VRNA__Claims__c.Id</value>
                 </componentInstanceProperties>
-                <componentInstanceProperties>
+                <!-- <componentInstanceProperties>
                     <name>relatedListApiName</name>
                     <value>VRNA__Acord_Relationships__r</value>
-                </componentInstanceProperties>
+                </componentInstanceProperties> -->
                 <componentInstanceProperties>
                     <name>relatedListDisplayType</name>
                     <value>ADVGRID</value>
