@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Exempt_due_to_Late_Submission_Mail</name>
@@ -169,7 +169,8 @@
         <name>NoteContent</name>
         <dataType>String</dataType>
         <value>
-            <stringValue>Note: This policy has been marked ineligible for commission due to late submission. Per our commission guidelines, all policies must be submitted within 3 business days of the binding date to qualify. If this is your first notice, please contact us at audits@renegadeinsurance.com for further assistance.</stringValue>
+            <stringValue
+			>Note: This policy has been marked ineligible for commission due to late submission. Per our commission guidelines, all policies must be submitted within 3 business days of the binding date to qualify. If this is your first notice, please contact us at audits@renegadeinsurance.com for further assistance.</stringValue>
         </value>
     </constants>
     <constants>
@@ -180,7 +181,8 @@
         </value>
     </constants>
     <decisions>
-        <description>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
+        <description
+		>We want to check to see if we should populate the Agency and Branch on the Policy if it hasn&apos;t already been populated.</description>
         <name>Agency_and_Branch_Populated</name>
         <label>Agency and Branch Populated?</label>
         <locationX>611</locationX>
@@ -253,7 +255,8 @@
         </rules>
     </decisions>
     <decisions>
-        <description>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
+        <description
+		>This will check to see if the submission is past-due, and if we should omit commission. This will determine if we need to make it exempt.</description>
         <name>Submission_Past_Due</name>
         <label>Submission Past Due?</label>
         <locationX>611</locationX>
@@ -997,7 +1000,8 @@
     <textTemplates>
         <name>LateSubmissionExemptEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Commission Ineligibility Due to Late Submission - {!$Record.VRNA__Account__r.Name} - {!$Record.VRNA__Policy_Number__c}</text>
+        <text
+		>Commission Ineligibility Due to Late Submission - {!$Record.VRNA__Account__r.Name} - {!$Record.VRNA__Policy_Number__c}</text>
     </textTemplates>
     <variables>
         <name>updatePolicy</name>

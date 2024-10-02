@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <constants>
@@ -152,7 +152,8 @@
         <description>Percentage Change in the Initial Premium between Expiring and Superseding Policy</description>
         <name>PremiumChange</name>
         <dataType>Number</dataType>
-        <expression>(({!$Record.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c} - {!$Record.VRNA__Initial_Premium_Amount__c})/ {!$Record.VRNA__Initial_Premium_Amount__c})*100</expression>
+        <expression
+		>(({!$Record.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c} - {!$Record.VRNA__Initial_Premium_Amount__c})/ {!$Record.VRNA__Initial_Premium_Amount__c})*100</expression>
         <scale>2</scale>
     </formulas>
     <interviewLabel>Policy: Update At Risk Scheduled Flow {!$Flow.CurrentDateTime}</interviewLabel>

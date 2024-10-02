@@ -191,7 +191,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			Inbound_Lead_Form__c inboundLeadForm = RI_InboundLeadFormHelper.getInboundLeadFormById(insuredFormId);
 			if (inboundLeadForm != null) {
 				account.Inbound_Lead_Form__c = inboundLeadForm.Id;
-				if(String.isNotBlank(inboundLeadForm.Source__c)) {
+				if (String.isNotBlank(inboundLeadForm.Source__c)) {
 					account.VRNA__Referral_Source__c = inboundLeadForm.Source__c;
 				} else {
 					account.VRNA__Referral_Source__c = SOURCE_INSURED_CAMPAIGN;
@@ -212,7 +212,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		User agentUser;
 
 		if (inboundLeadForm != null && inboundLeadForm.Is_Marketing__c && !String.isBlank(contact.address.stateCode)) {
-			List<Website_Lead_Assignment__c> websiteLeadAssignmentSettings = RI_WebsiteLeadAssignmentSelector.getWebsiteLeadAssignmentByState(contact.address.stateCode);
+			List<Website_Lead_Assignment__c> websiteLeadAssignmentSettings = RI_WebsiteLeadAssignmentSelector.getWebsiteLeadAssignmentByState(
+				contact.address.stateCode
+			);
 			if (websiteLeadAssignmentSettings.size() > 0) {
 				agentUser = RI_UserHelper.getUserById(websiteLeadAssignmentSettings[0].Lead_Assignee__c);
 			} else {
