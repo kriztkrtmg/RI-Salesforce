@@ -171,8 +171,8 @@ public with sharing class RI_Task{
             Boolean slaCalculated = false;
 
             if (oldTasks != null && 
-                    (taskType == oldTasks.get(task.Id).type) && 
-                    (srType == oldTasks.get(task.Id).Service_Request_Type__c)){
+                    (task.Type == oldTasks.get(task.Id).type) && 
+                    (task.Service_Request_Type__c == oldTasks.get(task.Id).Service_Request_Type__c)){
                     continue;
             }
 
