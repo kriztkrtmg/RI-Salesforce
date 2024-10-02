@@ -842,6 +842,12 @@
                 <identifier>flexipage_visualforcePage2</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail2</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-90dc32fa-310a-4ea3-9f2a-fbcab1569456</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2539,6 +2545,12 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:visualforcePage</componentName>
                 <identifier>flexipage_visualforcePage8</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-d46f6a0c-fe35-4bee-ad9f-e673ce3dc908</name>

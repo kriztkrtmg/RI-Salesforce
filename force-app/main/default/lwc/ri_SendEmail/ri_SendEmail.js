@@ -1,0 +1,314 @@
+import { LightningElement, api, wire, track } from 'lwc';
+import getEmailTemplates from '@salesforce/apex/RI_EmailController.getEmailTemplates';
+import sendEmail from '@salesforce/apex/RI_EmailController.sendEmail';
+import getCurrentUserEmail from '@salesforce/apex/RI_EmailController.getCurrentUserEmail';
+import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getEmailTemplateContent from '@salesforce/apex/RI_EmailController.getEmailTemplateContent';
+import getEmailTemplateFolders from '@salesforce/apex/RI_EmailController.getEmailTemplateFolders';
+import removeFile from '@salesforce/apex/RI_EmailController.removeFile';
+import getEmailTemplateAlert from '@salesforce/apex/RI_EmailController.getEmailTemplateAlert';
+import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer"; // Static resource
+import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header"; // Static resource
+
+
+export default class EmailSender extends LightningElement {
+    @api recordId;
+    @track toAddress = '';
+    fromAddress = '';
+    bccAddress = '';
+    ccAddress = '';
+    subject = '';
+    emailBody = '';
+    selectedTemplateId = '';
+    fileIds = [];
+    fromOptions = [];
+    emailTemplateOptions = [];
+    contacts = [];
+    selectedContactId = '';
+    isTemplateNone = true;
+    @track emailBodyHtml = 'No preview available.';
+    @track uploadedFileNames = [];
+    isLoading = false;
+    @track selectedFolderId = '';
+    @track folderOptions = [];
+    @track isModalOpen = false;
+    emailTemplateAlert = '';
+
+    fetchTemplates() {
+        getEmailTemplates({ recordId: this.recordId, folderId: this.selectedFolderId })
+            .then(templates => {
+                this.emailTemplateOptions = [
+                    { label: 'None', value: '' },
+                    ...templates.map(template => ({
+                        label: template.Name,
+                        value: template.Id,
+                        subject: template.Subject,
+                        body: template.Body
+                    }))
+                ];
+                this.selectedTemplateId = '';
+                this.isTemplateNone = true;
+                this.subject = '';
+                this.emailBodyHtml = 'No preview available.';
+                this.renderEmailBodyPreview();
+            })
+            .catch(error => {
+                console.error('Error fetching email templates:', error);
+                this.emailTemplateOptions = [{ label: 'None', value: '' }];
+            });
+    }
+
+    mergeTemplate() {
+        this.emailBody = `
+        <div style="text-align: center;">
+            <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+            <br>
+            <div style="text-align: left; margin: 20px;">Start typing here.</div>
+            <br>
+            <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+        </div>`; 
+    }
+
+    fetchEmailFolders() {
+        getEmailTemplateFolders()
+            .then(folders => {
+                this.folderOptions = folders.map(folder => ({
+                    label: folder.Name,
+                    value: folder.Id
+                }));
+                this.selectedTemplateId = '';
+                this.isTemplateNone = true;
+                this.subject = '';
+                this.emailBodyHtml = 'No preview available.';
+                this.renderEmailBodyPreview();
+                this.emailTemplateOptions = [{ label: 'None', value: '' }];
+                this.emailTemplateAlert = '';
+            })
+            .catch(error => {
+                console.error('Error fetching email folders:', error);
+            });
+    }
+
+    handleFolderChange(event) {
+        this.selectedFolderId = event.detail.value;
+        this.fetchTemplates();
+        this.emailTemplateAlert = '';
+
+    }
+
+    connectedCallback() {
+        getCurrentUserEmail()
+            .then(email => {
+                this.fromOptions = [
+                    { label: email, value: email },
+                    { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadesystem.com' }
+                ];
+                this.fromAddress = email;
+            })
+            .catch(error => {
+                console.error('Error fetching current user email:', error);
+            });
+
+            this.fetchContacts();
+            this.fetchEmailFolders();
+            this.emailBodyHtml = 'No preview available.';
+            this.renderEmailBodyPreview();
+            this.mergeTemplate();
+    }
+
+    fetchContacts() {
+        getContactsForRecord({ recordId: this.recordId })
+            .then(contacts => {
+                this.contacts = contacts.map(contact => ({
+                    label: `${contact.Name} - ${contact.Email}`, 
+                    value: contact.Id
+                }));
+                
+                if (this.contacts.length === 1) {
+                    this.selectedContactId = this.contacts[0].value;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching contacts:', error);
+            });
+    }
+
+    handleInputChange(event) {
+        const field = event.target.dataset.id;
+        this[field] = event.target.value;
+    }
+
+    handleTemplateChange(event) {
+        this.selectedTemplateId = event.target.value;
+    
+        if (this.selectedTemplateId === '') {
+            this.isTemplateNone = true;
+            this.subject = '';
+            this.emailBodyHtml = 'No preview available.';
+            this.renderEmailBodyPreview();
+            this.emailTemplateAlert = '';
+        } else {
+            this.isTemplateNone = false;
+            getEmailTemplateAlert({ recordId: this.recordId, templateId: this.selectedTemplateId })
+                .then(alertMessage => {
+                    this.emailTemplateAlert = alertMessage;
+                    if (!alertMessage || alertMessage.trim() === '') {
+                        getEmailTemplateContent({
+                            templateId: this.selectedTemplateId,
+                            recordId: this.recordId,
+                            contactId: this.selectedContactId
+                        })
+                        .then(markupContent => {
+                            this.emailBodyHtml = markupContent;
+                            this.renderEmailBodyPreview();
+                        })
+                        .catch(error => {
+                            console.error('Error fetching template content:', error);
+                        });
+                    } else {
+                        this.selectedTemplateId = '';
+                        this.emailBodyHtml = 'No preview available.';
+                        this.renderEmailBodyPreview();
+                        this.isTemplateNone = true;
+
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching template alert:', error);
+                    getEmailTemplateContent({
+                        templateId: this.selectedTemplateId,
+                        recordId: this.recordId,
+                        contactId: this.selectedContactId
+                    })
+                    .then(markupContent => {
+                        this.emailBodyHtml = markupContent;
+                        this.renderEmailBodyPreview();
+                    })
+                    .catch(error => {
+                        console.error('Error fetching template content:', error);
+                    });
+                });
+        }
+    }
+    
+
+    handleFromChange(event) {
+        this.fromAddress = event.target.value;
+    }
+
+    handleContactChange(event) {
+        this.selectedContactId = event.target.value;
+    }
+
+    handleFileUpload(event) {
+        const uploadedFiles = event.detail.files;
+
+        uploadedFiles.forEach(file => {
+            this.uploadedFileNames = [...this.uploadedFileNames, { name: file.name, id: file.contentVersionId }];
+        });
+
+        this.fileIds = this.uploadedFileNames.map(file => file.id);
+    }
+
+    handleRemoveFile(event) {
+        const fileIdToRemove = event.target.dataset.id;
+    
+        this.uploadedFileNames = this.uploadedFileNames.filter(file => file.id !== fileIdToRemove);
+    
+        removeFile({ fileIds: [fileIdToRemove] })
+        .then(() => {
+            this.showToast('Success', 'File removed successfully.', 'success');
+        })
+        .catch(error => {
+            console.error('Error removing file:', error);
+            this.showToast('Error', 'File removal failed.', 'error');
+        });
+    }
+
+    _sendEmail() {
+        console.log('emailBody', this.emailBody);
+        if (!this.selectedTemplateId && (!this.subject || !this.emailBody)) {
+            this.showToast('Error', 'Either template or both subject and body are required.', 'error');
+            return;
+        }
+        if (!this.selectedContactId) {
+            this.showToast('Error', 'Recipient is required.', 'error');
+            return;
+        }
+        if (!this.fromAddress) {
+            this.showToast('Error', 'Sender is required.', 'error');
+            return;
+        }
+    
+        this.isLoading = true;
+        sendEmail({
+            toAddress: this.toAddress,
+            fromAddress: this.fromAddress,
+            bccAddress: this.bccAddress,
+            ccAddress: this.ccAddress,
+            subject: this.subject,
+            body: this.emailBody,
+            fileIds: this.fileIds,
+            templateId: this.selectedTemplateId,
+            whatId: this.recordId,
+            contactId: this.selectedContactId
+        })
+        .then(() => {
+            this.showToast('Success', 'Email sent successfully!', 'success');
+            this.clearForm();
+        })
+        .catch(error => {
+            console.error('Error sending email:', error);
+            this.showToast('Error', error.body.message, 'error');
+        })
+        .finally(() => {
+            this.isLoading = false;
+            this.closeModal();
+        });
+    }
+    
+    clearForm() {
+        this.toAddress = '';
+        this.bccAddress = '';
+        this.ccAddress = '';
+        this.subject = '';
+        this.mergeTemplate();
+        this.selectedTemplateId = '';
+        this.emailTemplateOptions = [{ label: 'None', value: '' }];
+        this.emailBodyHtml = 'No preview available.';
+        this.fileIds = [];
+        this.uploadedFileNames = [];
+        this.isTemplateNone = true;
+        this.renderEmailBodyPreview();
+        this.selectedFolderId = '';
+        this.emailTemplateAlert = '';
+
+    }
+
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant,
+        });
+        this.dispatchEvent(evt);
+    }
+
+    // Open modal
+    openModal() {
+        this.isModalOpen = true;
+    }
+
+    // Close modal
+    closeModal() {
+        this.isModalOpen = false;
+    }
+
+    renderEmailBodyPreview() {
+        const div = this.template.querySelector('.email-body-preview');
+        if (div) {
+            div.innerHTML = this.emailBodyHtml;
+        }
+    }
+}
