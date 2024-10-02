@@ -4,7 +4,7 @@
         <name>Audit_Request_task_due_date_Extended_Mail</name>
         <label>Audit Request task due date Extended Mail</label>
         <locationX>578</locationX>
-        <locationY>1008</locationY>
+        <locationY>1116</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -247,7 +247,7 @@
     <decisions>
         <name>Does_Audit_Request_Task_Pass_the_Due_Date</name>
         <label>Does Audit Request Task Pass the Due Date?</label>
-        <locationX>858</locationX>
+        <locationX>1073</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -289,12 +289,44 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Asignee_a_Producer_and_Is_Active</name>
+        <label>Is Asignee a Producer and Is Active?</label>
+        <locationX>710</locationX>
+        <locationY>900</locationY>
+        <defaultConnector>
+            <targetReference>Update_Asignee_To_AM</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Inactive</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.OwnerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Owner:User.IsActive</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Extend_due_date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_Due_Date_Extended_once</name>
         <label>Is Due Date Extended once?</label>
-        <locationX>380</locationX>
+        <locationX>446</locationX>
         <locationY>792</locationY>
         <defaultConnector>
-            <targetReference>Extend_due_date</targetReference>
+            <targetReference>Is_Asignee_a_Producer_and_Is_Active</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Not Extended</defaultConnectorLabel>
         <rules>
@@ -316,7 +348,7 @@
     <decisions>
         <name>Is_There_Policy_for_This_Task</name>
         <label>Is There Policy for This Task?</label>
-        <locationX>611</locationX>
+        <locationX>776</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -404,7 +436,7 @@
     <recordLookups>
         <name>Get_Audit_Org_wide_Email_Address</name>
         <label>Get Audit Org wide Email Address</label>
-        <locationX>380</locationX>
+        <locationX>446</locationX>
         <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -474,7 +506,7 @@
     <recordLookups>
         <name>Get_Email_Message_Record</name>
         <label>Get Email Message Record</label>
-        <locationX>380</locationX>
+        <locationX>446</locationX>
         <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -523,7 +555,7 @@
     <recordLookups>
         <name>Get_Policy_Related_to_this_Task</name>
         <label>Get Policy Related to this Task</label>
-        <locationX>611</locationX>
+        <locationX>776</locationX>
         <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -554,7 +586,7 @@
         <name>Extend_due_date</name>
         <label>Extend due date</label>
         <locationX>578</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <connector>
             <targetReference>Audit_Request_task_due_date_Extended_Mail</targetReference>
         </connector>
@@ -619,8 +651,29 @@
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
+    <recordUpdates>
+        <name>Update_Asignee_To_AM</name>
+        <label>Update Asignee To AM</label>
+        <locationX>842</locationX>
+        <locationY>1008</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
-        <locationX>732</locationX>
+        <locationX>947</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Does_Audit_Request_Task_Pass_the_Due_Date</targetReference>
