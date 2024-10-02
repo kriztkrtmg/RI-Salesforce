@@ -5,20 +5,20 @@
         <name>AOR_Date_On_Prior_Expired_Policy</name>
         <label>AOR Date On Prior Expired Policy?</label>
         <locationX>314</locationX>
-        <locationY>287</locationY>
+        <locationY>395</locationY>
         <defaultConnectorLabel>After Expiration Date</defaultConnectorLabel>
         <rules>
             <name>Between_Effective_Date_and_Expiration_Date</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>GreaterThanOrEqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>LessThanOrEqualTo</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c</elementReference>
@@ -33,7 +33,7 @@
             <name>Less_Than_Effective_Date</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.AOR_Date__c</leftValueReference>
+                <leftValueReference>$Record.AOR_Date__c</leftValueReference>
                 <operator>LessThan</operator>
                 <rightValue>
                     <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c</elementReference>
@@ -43,6 +43,35 @@
                 <targetReference>Update_ABT_to_Renewal</targetReference>
             </connector>
             <label>Less Than Effective Date</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_Date_Criteria_Met</name>
+        <label>Has Date Criteria Met?</label>
+        <locationX>578</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>AOR_Date_On_Prior_Expired_Policy</targetReference>
+            </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -71,7 +100,7 @@
         <name>Update_ABT_to_New</name>
         <label>Update ABT to New</label>
         <locationX>50</locationX>
-        <locationY>395</locationY>
+        <locationY>503</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>VRNA__Agency_Business_Type__c</field>
@@ -92,7 +121,7 @@
         <name>Update_ABT_to_Renewal</name>
         <label>Update ABT to Renewal</label>
         <locationX>314</locationX>
-        <locationY>395</locationY>
+        <locationY>503</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>VRNA__Agency_Business_Type__c</field>
@@ -110,10 +139,10 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>188</locationX>
+        <locationX>452</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>AOR_Date_On_Prior_Expired_Policy</targetReference>
+            <targetReference>Has_Date_Criteria_Met</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -124,14 +153,14 @@
             </value>
         </filters>
         <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
+            <field>AOR_Date__c</field>
+            <operator>IsNull</operator>
             <value>
-                <stringValue>Pre-Renewal</stringValue>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>

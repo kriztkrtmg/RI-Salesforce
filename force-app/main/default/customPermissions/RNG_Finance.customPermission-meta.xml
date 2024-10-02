@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Provides Finance users with necessary permissions to access financial-related fields, tabs, and objects, ensuring seamless operation for finance-related tasks.</description>
+    <isLicensed>false</isLicensed>
+    <label>RNG Finance</label>
+</CustomPermission>

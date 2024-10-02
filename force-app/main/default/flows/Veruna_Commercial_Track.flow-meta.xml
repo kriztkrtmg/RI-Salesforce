@@ -64,6 +64,13 @@
                 <elementReference>Get_Employee_Record.CL_Account_Manager__r.Id</elementReference>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCSRID</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Employee_Record.Customer_Service_Rep__c</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>QF_Policy_Create_Producer_and_AM</targetReference>
         </connector>
@@ -737,6 +744,14 @@ IF(
         <expression>{!$User.Id}</expression>
     </formulas>
     <formulas>
+        <name>IsPlatformAgent</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    {!$UserRole.DeveloperName} = &quot;Platform_Agent&quot;,
+    {!$User.VRNA__Branch__c} = &quot;Platform&quot;
+)</expression>
+    </formulas>
+    <formulas>
         <name>varBranding</name>
         <dataType>String</dataType>
         <expression
@@ -1311,6 +1326,12 @@ IF(
             <field>Creation_Source__c</field>
             <value>
                 <elementReference>trigger_source</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Customer_Service_Representative__c</field>
+            <value>
+                <elementReference>varCSRID</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -2297,6 +2318,16 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
             <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>IsPlatformAgent</leftValueReference>
+                    <operator>NotEqualTo</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
@@ -2380,6 +2411,13 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         <value>
             <stringValue />
         </value>
+    </variables>
+    <variables>
+        <name>varCSRID</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <name>varLOBRecordType</name>
