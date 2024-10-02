@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-01-2024
+ * @last modified on  : 10-02-2024
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -192,17 +192,21 @@ public with sharing class RI_Task{
                 slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 0 , true);
                 slaCalculated = true;
             }
+            //After Insert for a Task with an SLA
             if(slaCalculated && oldTasks == null){
                 Task taskToUpdate = new Task(Id = task.Id);
                 taskToUpdate.SLA_1__c = slaDueDate;
                 tasksToSave.add(taskToUpdate);
             }
+            //Before Update for a Task with an SLA
+            else if(slaCalculated && oldTasks != null){
+                task.SLA_1__c = slaDueDate;
+            } 
+            //Before Update for a Task without an SLA
             else if (!slaCalculated && oldTasks != null && oldTasks.get(task.Id).SLA_1__c != null){
                 task.SLA_1__c = null;
             }
-            else{
-                task.SLA_1__c = slaDueDate;
-            }
+            //Nothing to do in After Insert for a task without an SLA
         }
         if(!tasksToSave.isEmpty() && oldTasks == null){
             update tasksToSave;
