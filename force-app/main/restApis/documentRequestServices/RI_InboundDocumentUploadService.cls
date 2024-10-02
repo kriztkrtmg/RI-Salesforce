@@ -41,6 +41,8 @@ public with sharing class RI_InboundDocumentUploadService {
 			);
 		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
 			return createPolicyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
+		}else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
+			return createClaimUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
 
 		return null;
@@ -139,6 +141,65 @@ public with sharing class RI_InboundDocumentUploadService {
 			setErrorResponse('Policy not found with ID: ' + parentId);
 			return null;
 		}
+	}
+
+	private static RI_VDocUploadFileRequest createClaimUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType,
+		User user,
+		String documentTypeDesc
+	) {
+
+		List<VRNA__Claims__c> claims = RI_ClaimSelector.getClaimById(parentId);
+		if (claims != null && !claims.isEmpty()) {
+			VRNA__Claims__c claim = claims[0];
+		
+			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(claim.VRNA__Policy__c);
+			if (policies != null && !policies.isEmpty()) {
+				VRNA__Policy__c policy = policies[0];
+				Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
+				if (account != null) {
+					
+					String finalNotes = String.isNotBlank(notes)
+						? notes
+						: 'Document Name: ' + requestBody.attachmentLabel + ' for Claim: ' + claim.Name;
+					
+					return new RI_VDocUploadFileRequest(
+						account.Id,
+						account.Name,
+						user.Id,
+						user.FirstName + ' ' + user.LastName,
+						requestBody.attachmentType,
+						null,
+						claim.VRNA__Claim_Name__c + '-' + documentTypeDesc,
+						documentType,
+						requestBody.attachmentLabel,
+						requestBody.attachmentBlob,
+						policy.Id,
+						policy.Name,
+						claim.Id,
+						null,
+						null,
+						requestBody.documentRequestId,
+						finalNotes,
+						'Policy',
+						null
+					);
+
+				} else {
+					setErrorResponse('Account not found for policy with ID: ' + policy.Id);
+					return null;
+				}
+			} else {
+				setErrorResponse('Policy not found with ID: ' + parentId);
+				return null;
+			}
+		} else {
+				setErrorResponse('Claim not found with ID: ' + parentId);
+				return null;
+			}
 	}
 
 	/**
