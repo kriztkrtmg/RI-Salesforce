@@ -79,8 +79,7 @@ public with sharing class RI_EmailController {
 
 	@AuraEnabled(cacheable=true)
 	public static String getCurrentUserEmail() {
-		User currentUser = [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()];
-		return currentUser.Email;
+		return [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()].Email;
 	}
 
 	@AuraEnabled(cacheable=true)
@@ -165,7 +164,22 @@ public with sharing class RI_EmailController {
 		Id contactId
 	) {
 		Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-
+	
+		setFromAddress(mail, fromAddress);
+		setBccAddresses(mail, bccAddress);
+		setCcAddresses(mail, ccAddress);
+		setSubjectAndBody(mail, subject, body, templateId);
+		mail.setWhatId(whatId);
+		mail.setTargetObjectId(contactId);
+	
+		if (fileIds != null && !fileIds.isEmpty()) {
+			addAttachments(mail, fileIds);
+		}
+	
+		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+	}
+	
+	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
 		if (String.isNotBlank(fromAddress)) {
 			if (fromAddress == 'donotreply@renegadeinsurance.com') {
 				List<OrgWideEmailAddress> orgWideEmails = [
@@ -174,15 +188,17 @@ public with sharing class RI_EmailController {
 					WHERE Address = :fromAddress
 					LIMIT 1
 				];
-
-				if (null != orgWideEmails && !orgWideEmails.isEmpty()) {
+	
+				if (orgWideEmails != null && !orgWideEmails.isEmpty()) {
 					mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
 				}
 			} else {
 				mail.setReplyTo(fromAddress);
 			}
 		}
-
+	}
+	
+	private static void setBccAddresses(Messaging.SingleEmailMessage mail, String bccAddress) {
 		if (String.isNotBlank(bccAddress)) {
 			List<String> bccList = new List<String>();
 			for (String email : bccAddress.split(',')) {
@@ -190,40 +206,40 @@ public with sharing class RI_EmailController {
 			}
 			mail.setBccAddresses(bccList);
 		}
-
+	}
+	
+	private static void setCcAddresses(Messaging.SingleEmailMessage mail, String ccAddress) {
 		if (String.isNotBlank(ccAddress)) {
 			List<String> ccList = new List<String>();
 			for (String email : ccAddress.split(',')) {
 				ccList.add(email.trim());
 			}
-			mail.setccAddresses(ccList);
+			mail.setCcAddresses(ccList);
 		}
-
+	}
+	
+	private static void setSubjectAndBody(Messaging.SingleEmailMessage mail, String subject, String body, String templateId) {
 		if (templateId != null && !String.isEmpty(templateId)) {
 			mail.setTemplateId(templateId);
 		} else {
 			mail.setSubject(subject);
 			mail.setHtmlBody(mergeTemplate(body, subject));
 		}
-		mail.setWhatId(whatId);
-		mail.setTargetObjectId(contactId);
-
-		if (fileIds != null && !fileIds.isEmpty()) {
-			List<Messaging.EmailFileAttachment> attachments = new List<Messaging.EmailFileAttachment>();
-
-			List<ContentVersion> contentVersions = [SELECT VersionData, Title FROM ContentVersion WHERE Id IN :fileIds];
-
-			for (ContentVersion contentVersion : contentVersions) {
-				Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
-				attachment.setFileName(contentVersion.Title);
-				attachment.setBody(contentVersion.VersionData);
-				attachments.add(attachment);
-			}
-
-			mail.setFileAttachments(attachments);
+	}
+	
+	private static void addAttachments(Messaging.SingleEmailMessage mail, List<String> fileIds) {
+		List<Messaging.EmailFileAttachment> attachments = new List<Messaging.EmailFileAttachment>();
+	
+		List<ContentVersion> contentVersions = [SELECT VersionData, Title FROM ContentVersion WHERE Id IN :fileIds];
+	
+		for (ContentVersion contentVersion : contentVersions) {
+			Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
+			attachment.setFileName(contentVersion.Title);
+			attachment.setBody(contentVersion.VersionData);
+			attachments.add(attachment);
 		}
-
-		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+	
+		mail.setFileAttachments(attachments);
 	}
 
 	@AuraEnabled
