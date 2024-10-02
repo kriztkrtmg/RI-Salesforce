@@ -297,7 +297,11 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
     ),
     {!Get_Policy_for_Task.VRNA__Account_Manager__c},
-    {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
+    IF(
+        {!Get_Policy_for_Task.VRNA__Primary_Producer__r.IsActive} = False,
+        {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+        {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
+    )
 )</expression>
     </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
