@@ -2,7 +2,7 @@
  * @description       : Test class for RI_Task
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-01-2024
+ * @last modified on  : 10-02-2024
 **/
 @isTest
 private class RI_Task_TEST{
@@ -369,6 +369,46 @@ private class RI_Task_TEST{
     }
 
     @isTest
+    static void testTaskWithoutSLA() {
+        // Given: A task scheduled during a non-working hour
+        Task task = new Task(
+            Subject = 'Test Task',
+            Type = '',
+            CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 20, 0) // 6 PM on a working day
+        );
+        insert task;
+        Task retrievedTask = [SELECT Id, SLA_1__c FROM Task WHERE Id = :task.Id];
+
+        // Then: The SLA_1__c null
+        System.assertEquals(
+          null, 
+          retrievedTask.SLA_1__c,
+          'SLA is not not null');
+    }
+
+    @isTest
+    static void testTaskUpdateWithoutSLA() {
+        // Given: A task scheduled during a non-working hour
+        Task task = new Task(
+            Subject = 'Test Task',
+            Type = 'Billing',
+            CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 20, 0) // 6 PM on a working day
+        );
+        insert task;
+
+        // When: The task is updated
+        task.Type = 'Quote – New Coverage';
+        update task;
+        Task retrievedTask = [SELECT Id, SLA_1__c FROM Task WHERE Id = :task.Id];
+        
+        // Then: The SLA_1__c null
+        System.assertEquals(
+          null, 
+          retrievedTask.SLA_1__c,
+          'SLA is not null');
+    }
+
+    @isTest
     static void testTaskTypeUpdate() {
         // Given: A task scheduled during a non-working hour
         Task task = new Task(
@@ -385,6 +425,29 @@ private class RI_Task_TEST{
 
         // Then: The SLA_1__c is set to new Type's SLA
         DateTime expectedEndTime = DateTime.newInstance(2024, 10, 2, 16, 20, 0); 
+        System.assertEquals(
+          expectedEndTime, 
+          retrievedTask.SLA_1__c,
+          'SLA is not updated as per the new Task Type');
+    }
+
+    @isTest
+    static void testTaskUpdateWithoutTypeChange() {
+        // Given: A task scheduled during a non-working hour
+        Task task = new Task(
+            Subject = 'Test Task',
+            Type = 'Billing',
+            CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 20, 0) // 6 PM on a working day
+        );
+        insert task;
+
+        // When: The task is updated to a new type and retrieved
+        task.Priority = 'High';
+        update task;
+        Task retrievedTask = [SELECT Id, SLA_1__c FROM Task WHERE Id = :task.Id];
+
+        // Then: The SLA_1__c is set to new Type's SLA
+        DateTime expectedEndTime = DateTime.newInstance(2024, 10, 1, 17, 0, 0); 
         System.assertEquals(
           expectedEndTime, 
           retrievedTask.SLA_1__c,
