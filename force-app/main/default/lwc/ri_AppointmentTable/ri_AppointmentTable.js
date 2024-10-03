@@ -18,7 +18,8 @@ export default class Ri_AppointmentTable extends LightningElement {
 		{ label: "Carrier", fieldName: "CarrierName" },
 		{ label: "Code", fieldName: "Code__c" },
 		{ label: "Code Type", fieldName: "Code_Type__c" },
-		{ label: "State", fieldName: "State__c" }
+		{ label: "State", fieldName: "State__c" },
+		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c" }
 	];
 
 	@wire(getAppointmentsByAgent, { agentId: "$recordId" })
@@ -35,7 +36,8 @@ export default class Ri_AppointmentTable extends LightningElement {
 					CarrierName: appointment.Carrier__r.Name,
 					Code__c: appointment.Code__c,
 					Code_Type__c: appointment.Code_Type__c,
-					State__c: appointment.State__c
+					State__c: appointment.State__c,
+					Carrier_Appointment_Status__c: appointment.Carrier_Appointment_Status__c
 				}));
 			}
 			this.error = undefined;
