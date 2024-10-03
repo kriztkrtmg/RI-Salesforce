@@ -88,7 +88,7 @@ export default class DocumentList extends LightningElement {
 	
 		try {
 			const url = await getSynergyVDocsBaseUrl();
-			const downloadUrl = `${url}/download?docId=${row.docId}&fileName=${row.fileName}`;
+			const downloadUrl = `${url}/download?docId=${row.docId}`;
 			
 			const token = await getSynergyToken();
 			const headers = {
@@ -112,7 +112,7 @@ export default class DocumentList extends LightningElement {
 			// Ensure loading state is updated after all processes are complete
 			setTimeout(() => {
 				this.isLoading = false;
-			}, 1500);
+			}, 2000);
 		}
 	}
 
@@ -161,7 +161,7 @@ export default class DocumentList extends LightningElement {
 					this.isLoading = true;
 					try {
 						const url = await getSynergyVDocsBaseUrl();
-						const downloadUrl = `${url}/preview?docId=${row.docId}&fileName=${row.fileName}`;
+						const downloadUrl = `${url}/download?docId=${row.docId}`;
 						
 						const token = await getSynergyToken();
 						const headers = {
@@ -186,7 +186,7 @@ export default class DocumentList extends LightningElement {
 						// Ensure loading state is updated after all processes are complete
 						setTimeout(() => {
 							this.isLoading = false;
-						}, 1500);
+						}, 2000);
 					}
 				}
 	}
