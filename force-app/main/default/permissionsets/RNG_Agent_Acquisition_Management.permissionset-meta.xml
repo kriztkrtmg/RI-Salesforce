@@ -3,6 +3,11 @@
     <description>Use for agent acquisition team</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Agent_Payment_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Agent_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -59,6 +64,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Do_you_have_business_owner_experience__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Do_you_have_carrier_appointments__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -211,7 +221,28 @@
         <field>Account.Years_of_experience_selling_P_C__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <hasActivationRequired>true</hasActivationRequired>
+    <hasActivationRequired>false</hasActivationRequired>
     <label>Agent Acquisition Management</label>
-    <license>Salesforce Platform</license>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>Account</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>Contact</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>Account.Agent_Account_Suspect_Prospect</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
 </PermissionSet>

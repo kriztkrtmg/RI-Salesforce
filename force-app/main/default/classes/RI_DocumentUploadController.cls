@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Binod
- * @group             : 
+ * @group             :
  * @last modified on  : 07-29-2024
-**/
+ **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
 	@AuraEnabled
@@ -119,6 +119,8 @@ public with sharing class RI_DocumentUploadController {
 			request = new RI_VDocSearchRequest(recordId, null, null, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, genCode, keyword);
+		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
+			request = new RI_VDocSearchRequest(null, null, null, null, recordId, null, null, null, genCode, keyword);
 		}
 		if (request != null) {
 			RI_VDocFileSearchResponse response = RI_VDocAPIService.searchLinkedDocument(request);

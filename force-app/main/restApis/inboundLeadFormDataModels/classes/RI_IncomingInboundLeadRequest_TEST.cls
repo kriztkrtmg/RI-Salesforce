@@ -57,7 +57,11 @@ private class RI_IncomingInboundLeadRequest_TEST {
 			request.contact.firstName + ' ' + request.contact.lastName,
 			'Account Name should match with the contact first and last name'
 		);
-		System.assertEquals('Website - Facebook', createdAccount.VRNA__Referral_Source__c, 'Account Source not mapped properly.');
+		System.assertEquals(
+			'Website - Facebook',
+			createdAccount.VRNA__Referral_Source__c,
+			'Account Source not mapped properly.'
+		);
 	}
 
 	@IsTest

@@ -85,6 +85,12 @@
                 <identifier>flexipage_visualforcePage2</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-e9a55949-e098-4a80-94e1-21ec66ee2960</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -515,6 +521,12 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:visualforcePage</componentName>
                 <identifier>flexipage_visualforcePage5</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-90dc32fa-310a-4ea3-9f2a-fbcab1569456</name>
@@ -1065,6 +1077,12 @@
                 <identifier>flexipage_visualforcePage11</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail4</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-e1716c22-4995-49eb-9e69-4f5d18e557a6</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1341,6 +1359,12 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:visualforcePage</componentName>
                 <identifier>flexipage_visualforcePage14</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail5</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-d46f6a0c-fe35-4bee-ad9f-e673ce3dc908</name>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Welcome_Email_for_New_Customers</name>
@@ -52,7 +52,8 @@
     </actionCalls>
     <apiVersion>58.0</apiVersion>
     <decisions>
-        <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
+        <description
+		>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
         <locationX>1092</locationX>
@@ -201,7 +202,8 @@
             <name>Yes_we_found_prior_policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <leftValueReference
+				>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -372,7 +374,8 @@
             <label>No</label>
         </rules>
     </decisions>
-    <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
+    <description
+	>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
     <formulas>
         <description>Email address of the sender</description>
@@ -569,7 +572,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
+        <description
+		>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
         <locationX>512</locationX>

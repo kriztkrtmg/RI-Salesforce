@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This permission set provides users with the necessary access to create and manage Carrier/Broker/Billing account records</description>
+    <isLicensed>false</isLicensed>
+    <label>RNG Account Carrier/Broker/Billing</label>
+</CustomPermission>

@@ -1,16 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Reminder_Email_To_Task_Owner</name>
+        <label>Send Reminder Email To Task Owner</label>
+        <locationX>974</locationX>
+        <locationY>924</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>Get_Open_Audit_Request_Task.Owner:User.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <elementReference>Get_Audit_Org_Wide_Email_Address.Address</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>FailedAuditEmailSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>FailedAuditEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>Get_Related_Policy.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_Task</name>
         <label>Assign Task</label>
         <locationX>182</locationX>
-        <locationY>1187</locationY>
+        <locationY>924</locationY>
         <assignmentItems>
             <assignToReference>Record_Variable_Task.Subject</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -70,7 +129,7 @@
         <name>Does_Audit_Request_Task_exists</name>
         <label>Does Audit Request Task exists?</label>
         <locationX>50</locationX>
-        <locationY>971</locationY>
+        <locationY>708</locationY>
         <defaultConnector>
             <targetReference>Create_Compliance_Audit_Record</targetReference>
         </defaultConnector>
@@ -85,6 +144,47 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Does_Related_Policy_Exists</name>
+        <label>Does Related Policy Exists?</label>
+        <locationX>1304</locationX>
+        <locationY>384</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Policy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Auditor_User</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Eligible_for_Reminder</name>
+        <label>Is Eligible for Reminder</label>
+        <locationX>1106</locationX>
+        <locationY>816</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Eligible</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Open_Audit_Request_Task</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>Get_Audit_Org_Wide_Email_Address</leftValueReference>
                 <operator>IsNull</operator>
@@ -92,6 +192,16 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Auditor_User</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Reminder_Email_To_Task_Owner</targetReference>
+            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -99,7 +209,7 @@
         <name>Is_task_from_compliance</name>
         <label>Is task from compliance?</label>
         <locationX>479</locationX>
-        <locationY>431</locationY>
+        <locationY>276</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -121,7 +231,7 @@
         <name>Is_There_Policy_for_this_Task</name>
         <label>Is There Policy for this Task?</label>
         <locationX>248</locationX>
-        <locationY>647</locationY>
+        <locationY>492</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_there_is_policy</name>
@@ -141,7 +251,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Audit_Org_Wide_Email_Address</targetReference>
+                <targetReference>Get_Task</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -159,7 +269,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <formulas>
         <name>PolicyLink</name>
         <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Policy_for_Task.Id}</expression>
+        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Related_Policy.Id}</expression>
     </formulas>
     <formulas>
         <name>Task_Due_Date</name>
@@ -175,7 +285,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <formulas>
         <name>TaskLink</name>
         <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Record_Variable_Task.Id}</expression>
+        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Open_Audit_Request_Task.Id}</expression>
     </formulas>
     <formulas>
         <name>TaskOwnerId</name>
@@ -187,7 +297,11 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
     ),
     {!Get_Policy_for_Task.VRNA__Account_Manager__c},
-    {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
+    IF(
+        {!Get_Policy_for_Task.VRNA__Primary_Producer__r.IsActive} = False,
+        {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+        {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
+    )
 )</expression>
     </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
@@ -215,7 +329,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Compliance_Audit_Record</name>
         <label>Create Compliance Audit Record</label>
         <locationX>182</locationX>
-        <locationY>1079</locationY>
+        <locationY>816</locationY>
         <connector>
             <targetReference>Assign_Task</targetReference>
         </connector>
@@ -244,17 +358,17 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Task</name>
         <label>Create Task</label>
         <locationX>182</locationX>
-        <locationY>1295</locationY>
+        <locationY>1032</locationY>
         <inputReference>Record_Variable_Task</inputReference>
     </recordCreates>
     <recordLookups>
         <name>Get_Audit_Org_Wide_Email_Address</name>
         <label>Get Audit Org Wide Email Address</label>
-        <locationX>50</locationX>
-        <locationY>755</locationY>
+        <locationX>1106</locationX>
+        <locationY>600</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Task</targetReference>
+            <targetReference>Get_Open_Audit_Request_Task</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -271,11 +385,11 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Auditor_User</name>
         <label>Get Auditor User</label>
-        <locationX>479</locationX>
-        <locationY>323</locationY>
+        <locationX>1106</locationX>
+        <locationY>492</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_task_from_compliance</targetReference>
+            <targetReference>Get_Audit_Org_Wide_Email_Address</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -290,10 +404,52 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Open_Audit_Request_Task</name>
+        <label>Get Open Audit Request Task</label>
+        <locationX>1106</locationX>
+        <locationY>708</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Eligible_for_Reminder</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Related_Policy.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Policy_for_Task</name>
         <label>Get Policy for Task</label>
         <locationX>248</locationX>
-        <locationY>539</locationY>
+        <locationY>384</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_There_Policy_for_this_Task</targetReference>
@@ -311,22 +467,36 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Related_Policy</name>
+        <label>Get Related Policy</label>
+        <locationX>1304</locationX>
+        <locationY>276</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Does_Related_Policy_Exists</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Task</name>
         <label>Get Task</label>
         <locationX>50</locationX>
-        <locationY>863</locationY>
+        <locationY>600</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Audit_Request_Task_exists</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Subject</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Audit Request Task</stringValue>
-            </value>
-        </filters>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -348,16 +518,31 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                 <stringValue>Completed</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>353</locationX>
+        <locationX>765</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Auditor_User</targetReference>
+            <targetReference>Is_task_from_compliance</targetReference>
         </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Send_to_Producer__c</field>
@@ -375,6 +560,17 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         </filters>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
+        <scheduledPaths>
+            <name>Send_Reminder_Email_If_Open_Audit_Request_Task</name>
+            <connector>
+                <targetReference>Get_Related_Policy</targetReference>
+            </connector>
+            <label>Send Reminder Email If Open Audit Request Task</label>
+            <offsetNumber>1</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <recordField>CompletedDateTime</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
@@ -569,7 +765,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                                                     style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                                                     &lt;div
                                                         style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;&quot;&gt;
-                                                        Hi {!Record_Variable_Task.Owner:User.FirstName},
+                                                        Hi {!Get_Open_Audit_Request_Task.Owner:User.FirstName},
                                                     &lt;/div&gt;
                                                 &lt;/td&gt;
                                             &lt;/tr&gt;
@@ -582,7 +778,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                                                         &lt;p&gt;&lt;b&gt;Activity Description: &lt;/b&gt;&lt;a href=&quot;{!TaskLink}&quot;&gt;Action
                                                                 Required - Failed Policy Audit&lt;/a&gt;&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Policy: &lt;/b&gt;&lt;a
-                                                                href=&quot;{!PolicyLink}&quot;&gt;{!Get_Policy_for_Task.Name}&lt;/a&gt;&lt;/p&gt;
+                                                                href=&quot;{!PolicyLink}&quot;&gt;{!Get_Related_Policy.Name}&lt;/a&gt;&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Priority: &lt;/b&gt;High&lt;/p&gt;
                                                         &lt;p&gt;&lt;b&gt;Comments: &lt;/b&gt;&lt;/p&gt;
                                                         &lt;p&gt;Audits help to ensure policy quality and protect carrier
@@ -592,7 +788,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
                                                             to &lt;a
                                                                 href=&quot;mailto:audits@renegadeinsurance.com&quot;&gt;audits@renegadeinsurance.com&lt;/a&gt;.
                                                         &lt;/p&gt;
-                                                        &lt;p&gt;{!$Record.Description}&lt;/p&gt;
+                                                        &lt;p&gt;{!Get_Open_Audit_Request_Task.Description}&lt;/p&gt;
                                                         &lt;br /&gt;
                                                         &lt;p&gt;Regards,&lt;/p&gt;
                                                         &lt;p&gt;Audit Team&lt;/p&gt;
