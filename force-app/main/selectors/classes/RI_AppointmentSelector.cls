@@ -3,7 +3,7 @@ public with sharing class RI_AppointmentSelector {
 	public static List<Appointment__c> getAppointmentsByAgent(String agentId) {
 		System.debug('agentId: ' + agentId);
 		return [
-			SELECT Id, Name, Carrier__r.Name, Code__c, Code_Type__c, State__c
+			SELECT Id, Name, Carrier__r.Name, Code__c, Code_Type__c, State__c, Carrier_Appointment_Status__c
 			FROM Appointment__c
 			WHERE Agent__c = :agentId
 		];
