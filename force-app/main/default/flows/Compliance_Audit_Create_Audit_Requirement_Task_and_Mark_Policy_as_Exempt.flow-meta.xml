@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
         <locationX>50</locationX>
-        <locationY>1919</locationY>
+        <locationY>2111</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -44,69 +44,7 @@
     <actionCalls>
         <name>Send_Audit_Rejection_Email</name>
         <label>Send Audit Rejection Email</label>
-        <locationX>182</locationX>
-        <locationY>1487</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Assign_Notification_Recipient_Ids</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>emailAddresses</name>
-            <value>
-                <elementReference>Get_Policy.VRNA__Primary_Producer__r.Email</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderType</name>
-            <value>
-                <stringValue>OrgWideEmailAddress</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderAddress</name>
-            <value>
-                <elementReference>Get_Audit_Mailbox.Address</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailSubject</name>
-            <value>
-                <elementReference>AuditRejectionEmailSubject</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailBody</name>
-            <value>
-                <elementReference>AuditRejectionEmailBody</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>sendRichBody</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>relatedRecordId</name>
-            <value>
-                <elementReference>Get_Policy.Id</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>logEmailOnSend</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
-    </actionCalls>
-    <actionCalls>
-        <name>Send_Audit_Rejection_Email_House</name>
-        <label>Send Audit Rejection Email House</label>
-        <locationX>50</locationX>
+        <locationX>270</locationX>
         <locationY>1595</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
@@ -117,7 +55,7 @@
         <inputParameters>
             <name>emailAddresses</name>
             <value>
-                <elementReference>Get_Policy.VRNA__Account_Manager__r.Email</elementReference>
+                <elementReference>Get_Policy.VRNA__Primary_Producer__r.Email</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -186,7 +124,7 @@
         <name>Assign_Notification_Recipient_Ids</name>
         <label>Assign Notification Recipient Ids</label>
         <locationX>182</locationX>
-        <locationY>1595</locationY>
+        <locationY>1787</locationY>
         <assignmentItems>
             <assignToReference>AccountManagerIds</assignToReference>
             <operator>Add</operator>
@@ -202,7 +140,7 @@
         <name>Did_We_Find_Notification_Record</name>
         <label>Did We Find Notification Record?</label>
         <locationX>182</locationX>
-        <locationY>1811</locationY>
+        <locationY>2003</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Notification_Record</name>
@@ -301,13 +239,12 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Audit_Rejection_Email_House</targetReference>
+                <targetReference>Assign_Notification_Recipient_Ids</targetReference>
             </connector>
             <label>House Policy</label>
         </rules>
     </decisions>
-    <description
-	>If the Audit Request is rejected, create a New Task named “Audit Requirement Task” to AM. Notify AM on new task. Mark the policy as exempt.</description>
+    <description>If the Audit Request is rejected, create a New Task named “Audit Requirement Task” to AM. Notify AM on new task. Mark the policy as exempt.</description>
     <environments>Default</environments>
     <formulas>
         <name>FiveWorkDays</name>
@@ -327,8 +264,7 @@
     <formulas>
         <name>TaskLink</name>
         <dataType>String</dataType>
-        <expression
-		>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Audit_Request_Task.Id}</expression>
+        <expression>LEFT({!$Api.Partner_Server_URL_140},FIND(&apos;.com&apos;,{!$Api.Partner_Server_URL_140})+4)+{!Get_Audit_Request_Task.Id}</expression>
     </formulas>
     <interviewLabel>Compliance Audit - Create {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Compliance Audit - Create Audit Requirement Task and Mark Policy as Exempt</label>
@@ -454,7 +390,7 @@
         <name>Get_Notification_Record</name>
         <label>Get Notification Record</label>
         <locationX>182</locationX>
-        <locationY>1703</locationY>
+        <locationY>1895</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Notification_Record</targetReference>
@@ -1412,8 +1348,7 @@
     <textTemplates>
         <name>AuditRejectionEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Exempt of Commission - Audit Rejection - {!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c}</text>
+        <text>Exempt of Commission - Audit Rejection - {!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c}</text>
     </textTemplates>
     <variables>
         <name>AccountManagerIds</name>
