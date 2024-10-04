@@ -64,8 +64,8 @@ export default class EmailSender extends LightningElement {
         <div style="text-align: center;">
             <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
             <br>
-            <div style="text-align: left; margin: 20px;"></div>
-            <br><br><br>
+            <div style="text-align: left; margin: 20px;">Start typing here.</div>
+            <br>
             <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
         </div>`; 
     }

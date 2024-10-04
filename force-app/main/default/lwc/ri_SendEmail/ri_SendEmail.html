@@ -99,10 +99,8 @@
                         <span style="color: red;">{emailTemplateAlert}</span>
                     </template>
 
-                    <lightning-card title="Formatted Email Body">
-                        <div class="email-body-preview" lwc:dom="manual"></div>
-                    </lightning-card>  
-                    
+                    <div class="email-body-preview" lwc:dom="manual"></div>
+
                     <template if:true={isTemplateNone}>
                         <lightning-input
                             label="Subject:"

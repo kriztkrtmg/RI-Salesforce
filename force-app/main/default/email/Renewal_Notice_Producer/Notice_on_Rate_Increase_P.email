@@ -180,9 +180,7 @@ relatedTo.RecordType.Name != 'Remarket CL LOB')}">
                       <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                                   <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                    <div class="slds-text-heading_medium" style="font-weight: bold;">
-                                            The Selected Policy should be a Renewal, to use this template.
-                                    </div>
+                                    <h2>The Selected Policy should be a Renewal, to use this template.</h2> 
                                     <br/>
                                   </div>
                           </td>
