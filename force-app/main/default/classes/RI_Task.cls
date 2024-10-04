@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-02-2024
+ * @last modified on  : 10-04-2024
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -197,7 +197,7 @@ public with sharing class RI_Task{
                 Task taskToUpdate = new Task(Id = task.Id);
                 taskToUpdate.SLA_1__c = slaDueDate;
                 tasksToSave.add(taskToUpdate);
-            }
+               }
             //Before Update for a Task with an SLA
             else if(slaCalculated && oldTasks != null){
                 task.SLA_1__c = slaDueDate;
@@ -224,19 +224,19 @@ public with sharing class RI_Task{
         // Define working hours: 9 AM to 5 PM
         Integer workDayStartHour = 9;
         Integer workDayEndHour = 17;
-       
+
         // If startDateTime is before working hours, set to start of working day
-        if (startDateTime.hour() < workDayStartHour) {
-            startDateTime = DateTime.newInstance(
+        if (startDateTime.hourGmt() < workDayStartHour) {
+            startDateTime = DateTime.newInstanceGmt(
                 startDateTime.date(), 
                 Time.newInstance(workDayStartHour, 0, 0, 0)
             );
         }
-    
+ 
         // If startDateTime is after working hours, set to next working day's start
-        if (startDateTime.hour() >= workDayEndHour) {
+        if (startDateTime.hourGmt() >= workDayEndHour) {
             Date nextWorkingDay = RI_Utils.getNextWorkingDay(startDateTime.date()).date();
-            startDateTime = DateTime.newInstance(
+            startDateTime = DateTime.newInstanceGmt(
                 nextWorkingDay, 
                 Time.newInstance(workDayStartHour, 0, 0, 0)
             );
@@ -246,16 +246,16 @@ public with sharing class RI_Task{
     
         if (isFivePMTask) {
             // Handle 5 PM tasks
-            if (startDateTime.hour() < 15) {
+            if (startDateTime.hourGmt() < 15) {
                 // Before 3 PM, due today at 5 PM
-                slaDueDateLocal = DateTime.newInstance(
+                slaDueDateLocal = DateTime.newInstanceGmt(
                     startDateTime.date(), 
                     Time.newInstance(17, 0, 0, 0)
                 );
             } else {
                 // At or after 3 PM, due next working day at 5 PM
                 Date nextWorkingDay = RI_Utils.getNextWorkingDay(startDateTime.date()).date();
-                slaDueDateLocal = DateTime.newInstance(
+                slaDueDateLocal = DateTime.newInstanceGmt(
                     nextWorkingDay, 
                     Time.newInstance(17, 0, 0, 0)
                 );
@@ -267,7 +267,7 @@ public with sharing class RI_Task{
     
             while (remainingMinutes > 0) {
                 // Calculate minutes left in the current working day
-                Integer minutesUntilEndOfDay = (workDayEndHour * 60) - (currentDateTime.hour() * 60 + currentDateTime.minute());
+                Integer minutesUntilEndOfDay = (workDayEndHour * 60) - (currentDateTime.hourGmt() * 60 + currentDateTime.minuteGmt());
     
                 if (minutesUntilEndOfDay >= remainingMinutes) {
                     // SLA will be completed in the current day
@@ -280,14 +280,14 @@ public with sharing class RI_Task{
     
                     // Move to the next working day at the start hour
                     Date nextWorkingDay = RI_Utils.getNextWorkingDay(currentDateTime.date()).date();
-                    currentDateTime = DateTime.newInstance(
+                    currentDateTime = DateTime.newInstanceGmt(
                         nextWorkingDay, 
                         Time.newInstance(workDayStartHour, 0, 0, 0)
                     );
                 }
             }
             if (RI_Utils.isWeekend(currentDateTime.date())){
-                currentDateTime = DateTime.newInstance(
+                currentDateTime = DateTime.newInstanceGmt(
                     RI_Utils.getNextWorkingDay(currentDateTime.date()).date(), 
                     currentDateTime.time()
                     );
