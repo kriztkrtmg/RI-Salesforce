@@ -85,23 +85,9 @@ export default class DocumentList extends LightningElement {
 
 	async handleDownload(row) {
 		this.isLoading = true;
-	
+
 		try {
-			const url = await getSynergyVDocsBaseUrl();
-			const downloadUrl = `${url}/download?docId=${row.docId}`;
-			
-			const token = await getSynergyToken();
-			const headers = {
-				Authorization: `Bearer ${token}`,
-			};
-			
-			const response = await fetch(downloadUrl, { headers });
-			
-			if (!response.ok) {
-				throw new Error(`HTTP error! status: ${response.status}`);
-			}
-			
-			const blob = await response.blob();
+			const blob = await this.downloadVdocs(row);
 			const blobUrl = URL.createObjectURL(blob);
 			this.triggerDownload(blobUrl, row.fileName);
 			
@@ -160,25 +146,10 @@ export default class DocumentList extends LightningElement {
 				}else{
 					this.isLoading = true;
 					try {
-						const url = await getSynergyVDocsBaseUrl();
-						const downloadUrl = `${url}/download?docId=${row.docId}`;
-						
-						const token = await getSynergyToken();
-						const headers = {
-							Authorization: `Bearer ${token}`,
-						};
-						
-						const response = await fetch(downloadUrl, { headers });
-						
-						if (!response.ok) {
-							throw new Error(`HTTP error! status: ${response.status}`);
-						}
-						
-						const blob = await response.blob();
+						const blob = await this.downloadVdocs(row);
 						const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: this.getFileType(row.fileName) }));
 						window.open(`${previewBlobUrl}#filename=${row.fileName}`, "_blank");
-			
-						
+
 					} catch (error) {
 						console.log("Error while downloading file: ", error);
 						this.showToast("Error", `Document Preview Failed error: ${error}`, "error");
@@ -191,11 +162,22 @@ export default class DocumentList extends LightningElement {
 				}
 	}
 
-	createDownloadLink(base64Data) {
-		const byteCharacters = atob(base64Data);
-		const byteArray = new Uint8Array(byteCharacters.length).map((_, i) => byteCharacters.charCodeAt(i));
-		const blob = new Blob([byteArray], { type: this.getFileType(this.fileName) });
-		return URL.createObjectURL(blob);
+	async downloadVdocs(row){
+		const url = await getSynergyVDocsBaseUrl();
+			const downloadUrl = `${url}/download?docId=${row.docId}`;
+			
+			const token = await getSynergyToken();
+			const headers = {
+				Authorization: `Bearer ${token}`,
+			};
+			
+			const response = await fetch(downloadUrl, { headers });
+			
+			if (!response.ok) {
+				throw new Error(`HTTP error! status: ${response.status}`);
+			}
+			
+			return await response.blob();
 	}
 
 	getFileType(fileName) {
