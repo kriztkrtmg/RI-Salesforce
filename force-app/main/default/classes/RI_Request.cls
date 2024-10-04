@@ -41,8 +41,6 @@ public with sharing class RI_Request {
 			if (
 				request.Request_Type__c == 'Carrier Appointment' &&
 				request.Request_Subtype__c == 'Appointment' &&
-				request.Code__c != null &&
-				request.Code_Type__c != null &&
 				request.State_Applied_For__c != null &&
 				request.Carrier_Name__c != null
 			) {
