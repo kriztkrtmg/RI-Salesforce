@@ -175,8 +175,8 @@ export default class DocumentList extends LightningElement {
 						}
 						
 						const blob = await response.blob();
-						const blobUrl = URL.createObjectURL(blob);
-						window.open(blobUrl, "_blank");
+						const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: this.getFileType(row.fileName) }));
+						window.open(`${previewBlobUrl}#filename=${row.fileName}`, "_blank");
 			
 						
 					} catch (error) {
