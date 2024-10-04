@@ -128,26 +128,17 @@ public with sharing class RI_EmailController {
 
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateContent(Id templateId, Id recordId, Id contactId) {
-		EmailTemplate template = [
-			SELECT Id, Name, Markup, Body, HtmlValue, TemplateType
-			FROM EmailTemplate
-			WHERE Id = :templateId
-			LIMIT 1
-		];
+		try {
+            Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate(
+                templateId,
+                contactId,
+                recordId
+            );
+            return result.getHtmlBody();
 
-		if (template != null) {
-			String body;
-			List<Messaging.RenderEmailTemplateBodyResult> emails;
-			if (template.TemplateType.equals('visualforce')) {
-				emails = Messaging.renderEmailTemplate(contactId, recordId, new List<String>{ template.Markup });
-			} else if (template.TemplateType.equals('custom')) {
-				emails = Messaging.renderEmailTemplate(contactId, recordId, new List<String>{ template.HtmlValue });
-			} else {
-				emails = Messaging.renderEmailTemplate(contactId, recordId, new List<String>{ template.Body });
-			}
-			return emails[0].getMergedBody();
-		}
-		return null;
+        } catch (Exception ex) {
+            throw new AuraHandledException('Error rendering template: ' + ex.getMessage());
+        }
 	}
 
 	@AuraEnabled
