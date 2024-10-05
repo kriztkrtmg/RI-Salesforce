@@ -541,7 +541,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;strong style=&quot;color: rgb(19, 114, 221);&quot;&gt;Disclaimer: Please note that the information regarding Carriers like status and links are sourced from external sources and may be subject to change. &lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;strong style=&quot;color: rgb(19, 114, 221);&quot;&gt;If you come across any inaccuracies, kindly notify us at &lt;/strong&gt;&lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;color: rgb(19, 114, 221);&quot;&gt;&lt;u&gt;carrierpartners@renegadeinsurance.com&lt;/u&gt;&lt;/a&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -804,20 +804,6 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>decorate</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>richTextValue</name>
-                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;strong style=&quot;color: rgb(19, 114, 221);&quot;&gt;Disclaimer: Please note that the information regarding Carrier Contacts is sourced from external sources and may be subject to change. ﻿&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;strong style=&quot;color: rgb(19, 114, 221);&quot;&gt;If you come across any inaccuracies, kindly notify us at &lt;/strong&gt;&lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;color: rgb(19, 114, 221);&quot;&gt;&lt;u&gt;carrierpartners@renegadeinsurance.com&lt;/u&gt;&lt;/a&gt;&lt;/p&gt;</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:richText</componentName>
-                <identifier>flexipage_richText</identifier>
-            </componentInstance>
-        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
