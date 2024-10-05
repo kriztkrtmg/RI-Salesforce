@@ -321,4 +321,12 @@ public with sharing class RI_Task{
         return slaDueDateLocal;
     }
     
+    /**
+     * Update SLA1 due dates for a list of tasks
+     *
+     * @param taskToIterate List of tasks for which SLA1 needs to be updated.
+     */
+    public void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
+        updateSLA1ForTask(taskToIterate, null);
+    }
 }
