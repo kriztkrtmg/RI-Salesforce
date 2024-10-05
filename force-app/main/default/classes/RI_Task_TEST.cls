@@ -2,7 +2,7 @@
  * @description       : Test class for RI_Task
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-02-2024
+ * @last modified on  : 10-05-2024
 **/
 @isTest
 private class RI_Task_TEST{
@@ -452,6 +452,45 @@ private class RI_Task_TEST{
           expectedEndTime, 
           retrievedTask.SLA_1__c,
           'SLA is not updated as per the new Task Type');
+    }
+
+    @isTest
+    static void testTaskWithUserInPstTz() {
+        Profile p = [SELECT Id FROM Profile WHERE Name='RNG Producer'];
+        User u = new User(
+            Alias = 'standt',
+            Email = 'standarduser@testorg.com',
+            EmailEncodingKey = 'UTF-8',
+            LastName = 'Testing',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = p.Id,
+            TimeZoneSidKey = 'America/Los_Angeles',  // This sets the timezone to PST
+            UserName = 'standarduser' + DateTime.now().getTime() + '@testorg.com'
+        );
+        insert u;
+
+        System.runAs(u) {
+            // Given: A task scheduled during a non-working hour
+            Task task = new Task(
+                Subject = 'Test Task',
+                Type = 'Billing',
+                CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 20, 0) // 6 PM on a working day
+            );
+            insert task;
+
+            // When: The task is updated to a new type and retrieved
+            task.Priority = 'High';
+            update task;
+            Task retrievedTask = [SELECT Id, SLA_1__c FROM Task WHERE Id = :task.Id];
+
+            // Then: The SLA_1__c is set to new Type's SLA
+            DateTime expectedEndTime = DateTime.newInstance(2024, 10, 1, 17, 0, 0); 
+            System.assertEquals(
+            expectedEndTime, 
+            retrievedTask.SLA_1__c,
+            'SLA is not updated as per the new Task Type');
+        }
     }
 
   // TODO: Veruna not allowing Task Delete so commenting this out
