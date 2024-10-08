@@ -10,6 +10,11 @@
         <field>Account.Ascend_id__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.VRNA_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Finance User</label>
 </PermissionSet>

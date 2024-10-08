@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>This permission set grants the ability to perform higher-access functions within Commissions, which are locked down in most profiles.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.VRNA_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Commission Power User</label>
 </PermissionSet>

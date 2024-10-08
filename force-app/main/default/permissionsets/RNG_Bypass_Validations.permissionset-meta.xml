@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customPermissions>
         <enabled>true</enabled>
@@ -9,6 +9,11 @@
         <name>RNG_Service_ByPass_Object_Validation</name>
     </customPermissions>
     <description>This permission set will allow the user to bypass validations that have been configured.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.VRNA_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Renegade Bypass Validations</label>
 </PermissionSet>
