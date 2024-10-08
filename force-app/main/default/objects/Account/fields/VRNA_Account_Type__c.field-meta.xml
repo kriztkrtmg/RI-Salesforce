@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA_Account_Type__c</fullName>
+    <description>Type of Account for Search Layout</description>
+    <externalId>false</externalId>
+    <formula>IF(VRNA__Record_Type_Name__c = &apos;Business Account - Customer&apos;, &apos;Business Customer&apos;,
+    IF(VRNA__Record_Type_Name__c = &apos;Referral Partner&apos; , &apos;Partner&apos;, 
+       IF(VRNA__Record_Type_Name__c = &apos;Individual Account - Customer&apos; , &apos;Individual Customer&apos;, 
+          IF(VRNA__Record_Type_Name__c = &apos;Employee&apos; , &apos;Employee&apos;, 
+             IF(VRNA__Record_Type_Name__c = &apos;Vendor / Sub-Producer / Finance Company&apos;, &apos;Vendor&apos;,
+                IF(VRNA__Record_Type_Name__c = &apos;Individual Account - Suspect / Prospect&apos;, &apos;Individual Prospect&apos;,
+                   IF(VRNA__Record_Type_Name__c = &apos;Business Account - Suspect / Prospect&apos;, &apos;Business Prospect&apos;,
+                      IF(VRNA__Record_Type_Name__c = &apos;Agent Account - Suspect/Prospect&apos;, &apos;Agent Prospect&apos;,
+                         IF(VRNA__Record_Type_Name__c = &apos;Carrier/Broker/Billing Company&apos;, 
+                            IF(AND(VRNA__Issuing_Carrier__c,VRNA__Billing_Company__c), &apos;Issuing &amp; Billing Company&apos;, 
+                               IF(VRNA__Issuing_Carrier__c, &apos;Issuing Company&apos;, 
+                                  IF(VRNA__Billing_Company__c, &apos;Billing Company&apos;, 
+                                      IF(VRNA__MGA_Broker_Checkbox__c, &apos;MGA / Broker&apos;, 
+                                          IF(ParentId = NULL , &apos;Carrier Group&apos;, NULL 
+                                          )
+                                    )
+                                  )
+                               )
+                            ), NULL
+                         )
+                      )
+                   )
+                )
+             )
+          )
+       )
+    )
+)</formula>
+    <label>Account Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
