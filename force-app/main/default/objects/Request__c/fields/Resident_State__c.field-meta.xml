@@ -3,7 +3,7 @@
     <fullName>Resident_State__c</fullName>
     <description>Please verify your resident state</description>
     <externalId>false</externalId>
-    <inlineHelpText>Please verify your resident state</inlineHelpText>
+    <inlineHelpText>Please verify resident state of Agent</inlineHelpText>
     <label>Resident State</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
