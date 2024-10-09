@@ -34,6 +34,11 @@
     </customPermissions>
     <description>This permission set is used for the RNG Service User</description>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Agency__c</field>
         <readable>true</readable>
@@ -241,11 +246,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Underwriting__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

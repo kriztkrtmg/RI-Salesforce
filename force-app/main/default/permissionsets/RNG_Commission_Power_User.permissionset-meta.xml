@@ -3,7 +3,7 @@
     <description>This permission set grants the ability to perform higher-access functions within Commissions, which are locked down in most profiles.</description>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
+        <field>Account.Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

@@ -1040,6 +1040,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.AcctSeed__Account_Payable_Terms__c</field>
         <readable>true</readable>
@@ -1487,11 +1492,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.VRAS__Routing_Number_New__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

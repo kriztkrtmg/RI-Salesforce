@@ -242,7 +242,7 @@
         <fields>ACCOUNT.PHONE1</fields>
         <fields>ACCOUNT.RECORDTYPE</fields>
         <fields>VRNA__NAIC__c</fields>
-        <fields>VRNA_Account_Type__c</fields>
+        <fields>Account_Type__c</fields>
         <profileName>System Administrator</profileName>
     </profileSearchLayouts>
     <recordTypeTrackHistory>false</recordTypeTrackHistory>
@@ -281,7 +281,7 @@
         <searchResultsAdditionalFields>ACCOUNT.PHONE1</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>ACCOUNT.RECORDTYPE</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>VRNA__NAIC__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>VRNA_Account_Type__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Account_Type__c</searchResultsAdditionalFields>
     </searchLayouts>
     <sharingModel>Private</sharingModel>
 </CustomObject>

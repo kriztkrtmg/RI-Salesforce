@@ -3,7 +3,7 @@
     <description>To allow a user to create and customize the dashboard, manage dashboard, run reports.</description>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
+        <field>Account.Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

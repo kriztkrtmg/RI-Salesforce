@@ -7,12 +7,12 @@
     <description>Grants the Finance Team access to key financial data, including read and edit permissions across relevant objects, enabling effective financial management.</description>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Ascend_id__c</field>
+        <field>Account.Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
+        <field>Account.Ascend_id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

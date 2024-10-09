@@ -19,6 +19,11 @@
     <description>This permission set allow the user to manage the carrier appointments.</description>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Biller_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -105,11 +110,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Payment_Link__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.VRNA_Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
