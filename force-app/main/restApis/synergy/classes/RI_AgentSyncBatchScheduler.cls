@@ -1,4 +1,4 @@
-public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, Database.AllowsCallouts {
+public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, Database.AllowsCallouts, Schedulable {
 	public Database.QueryLocator start(Database.BatchableContext BC) {
 		return Database.getQueryLocator(
 			[
@@ -13,7 +13,7 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 		String token = 'Bearer ' + RI_SynergyHttpService.getToken();
 
 		List<RI_AgentSyncEntityRequest> agentSyncEntityRequests = new List<RI_AgentSyncEntityRequest>();
-
+		System.debug('agentSyncEntityRequests: ' + agentSyncEntityRequests);
 		for (Account account : scope) {
 			RI_AgentSyncEntityRequest agentSyncEntityRequest = new RI_AgentSyncEntityRequest();
 			agentSyncEntityRequest.agentId = account.Id;
@@ -48,5 +48,9 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 
 	public void finish(Database.BatchableContext BC) {
 		System.debug('RI_AgentSyncBatchScheduler Batch job finished.');
+	}
+
+	public void execute(SchedulableContext schedulableContext) {
+		Database.executeBatch(this);
 	}
 }
