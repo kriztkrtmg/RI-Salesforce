@@ -4,12 +4,12 @@ public class RI_AgentSyncEntityMapperBatch_TEST {
 	@testSetup
 	static void setupTestData() {
 		List<Account> accounts = new List<Account>();
+		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
 		for (Integer i = 0; i < 5; i++) {
 			Account acc = new Account(
 				Name = 'Test Account ' + i,
 				National_Producer_Number__c = '00000' + i,
-				RecordTypeId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1]
-				.Id,
+				RecordTypeId = recordId,
 				VRNA__Active__c = 'Yes',
 				VRNA__Termination_Date__c = Date.today().addDays(100)
 			);
