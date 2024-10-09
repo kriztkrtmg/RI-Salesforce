@@ -1,160 +1,203 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Binod M
- * @group             : 
+ * @group             :
  * @last modified on  : 09-30-2024
-**/
+ **/
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
-    //Matches 0000-00-00 00:00:00
-    public static final String DATE_TIME_REGEX_PATTERN = '^((?:([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2}(?:[0-9]+)?))(Z|[0-9]{2}:[0-9]{2})?)$';
-    
-    @TestVisible
-    public static String convertEpochStringToDatetimeString(String epochString) {
-        Long dateLong = Long.valueOf(epochString);
-        Datetime dt = Datetime.newInstance(dateLong);
-        return String.valueOf(dt);
-    }
+	//Matches 0000-00-00 00:00:00
+	public static final String DATE_TIME_REGEX_PATTERN = '^((?:([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2}(?:[0-9]+)?))(Z|[0-9]{2}:[0-9]{2})?)$';
 
-    @TestVisible
-    public static Date convertEpochStringToDate(String epochString) {
-        Long dateLong = (Long) Long.valueOf(epochString);
-        Datetime dt = Datetime.newInstance(dateLong);
-        Date dateToReturn = Date.newInstance(dt.year(), dt.month(), dt.day());
-        return dateToReturn;
-    }
+	@TestVisible
+	public static String convertEpochStringToDatetimeString(String epochString) {
+		Long dateLong = Long.valueOf(epochString);
+		Datetime dt = Datetime.newInstance(dateLong);
+		return String.valueOf(dt);
+	}
 
-    @TestVisible
-    public static Date convertEpochStringToDateWithTimeReset(String epochString) {
-        Long epochValue = Long.valueOf(epochString);
-        // since there is no Apex method to convert the millisSinceEpoch into a UTC Equivalent date
-        DateTime dt = DateTime.newInstance(epochValue);
-        Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dt);
-        //Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
-        DateTime dtWithOffset = dt.addSeconds( -timeZoneOffset / 1000);
-        Date dateToReturn = dtWithOffset.date();
-        return dateToReturn;
-    }
+	@TestVisible
+	public static Date convertEpochStringToDate(String epochString) {
+		Long dateLong = (Long) Long.valueOf(epochString);
+		Datetime dt = Datetime.newInstance(dateLong);
+		Date dateToReturn = Date.newInstance(dt.year(), dt.month(), dt.day());
+		return dateToReturn;
+	}
 
-    @TestVisible
-    public static Datetime convertEpochStringToDatetime(String epochString) {
-        Long dateLong = Long.valueOf(epochString);
-        Datetime dt = Datetime.newInstance(dateLong);
-        return dt;
-    }
+	@TestVisible
+	public static Date convertEpochStringToDateWithTimeReset(String epochString) {
+		Long epochValue = Long.valueOf(epochString);
+		// since there is no Apex method to convert the millisSinceEpoch into a UTC Equivalent date
+		DateTime dt = DateTime.newInstance(epochValue);
+		Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dt);
+		//Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
+		DateTime dtWithOffset = dt.addSeconds(-timeZoneOffset / 1000);
+		Date dateToReturn = dtWithOffset.date();
+		return dateToReturn;
+	}
 
-    @TestVisible
-    public static Datetime convertEpochLongToDatetime(Long epochLong) {
-        Datetime dt = Datetime.newInstance(epochLong);
-        return dt;
-    }
+	@TestVisible
+	public static Datetime convertEpochStringToDatetime(String epochString) {
+		Long dateLong = Long.valueOf(epochString);
+		Datetime dt = Datetime.newInstance(dateLong);
+		return dt;
+	}
 
-    @TestVisible
-    public static Long convertDatetimeToEpochLong(Datetime dt) {
-        Long epochLong = dt.getTime();
-        return epochLong;
-    }
-    
-    @TestVisible
-    public static Long convertDateStringToEpochLong(String formattedDate){
-        Date d = Date.valueOf(( String ) formattedDate);
-        return convertDatetimeToEpochLong(DateTime.newInstance(d, DateTime.now().time()));
-    }
+	@TestVisible
+	public static Datetime convertEpochLongToDatetime(Long epochLong) {
+		Datetime dt = Datetime.newInstance(epochLong);
+		return dt;
+	}
 
-    @TestVisible
-    //converts a given string to Title Case where the
-    //first letter of every word is capitalised and the rest are small
-    public static String toTitleCase(String phrase){
-        String titlePhrase = '';
-        //a set of words that should always (or at least, almost always) be in lower case when in Title Case
-        //eg The Day of the Jackal.  First and last word of a phrase should always be Capped though.
-        Set<String> forceLower = new Set<String>{'of', 'the', 'for', 'and', 'a', 'to', 'at' ,'an', 'but', 'if', 'or', 'nor'};
+	@TestVisible
+	public static Long convertDatetimeToEpochLong(Datetime dt) {
+		Long epochLong = dt.getTime();
+		return epochLong;
+	}
 
-        if(phrase != null && phrase.length() > 0){
-            String[] splitPhrase = phrase.trim().split(' ');
-            for(integer i = 0; i < splitPhrase.size(); i++){
-                if(!forceLower.contains(splitPhrase[i].toLowerCase()) || i == 0 || i == (splitPhrase.size()-1) ){
-                    titlePhrase += (splitPhrase[i].substring(0,1).toUpperCase())+(splitPhrase[i].substring(1).toLowerCase())+' ';
-                }else{
-                    titlePhrase += splitPhrase[i].toLowerCase()+' ';
-                }
-            }
-        }
-        return titlePhrase.trim();
-    }
-    
-     public static String convertDateAndTimeToDate(DateTime dateAndTime, String format){
-        if(dateAndTime == null) {
-            return null; 
-        }
-        Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dateAndTime);
-        //Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
-        DateTime dtWithOffset = dateAndTime.addSeconds( -timeZoneOffset / 1000);
-   		return DateTime.newInstance(dtWithOffset.year(), dtWithOffset.month(), dtWithOffset.day(), 0, 0, 0).format(format);
-    }
-    
-    public static Date convertYearToDate(Integer year){
-        if(year == null) {
-            return null; 
-        }
-        Integer month = 1;
+	@TestVisible
+	public static Long convertDateStringToEpochLong(String formattedDate) {
+		Date d = Date.valueOf((String) formattedDate);
+		return convertDatetimeToEpochLong(DateTime.newInstance(d, DateTime.now().time()));
+	}
+
+	@TestVisible
+	//converts a given string to Title Case where the
+	//first letter of every word is capitalised and the rest are small
+	public static String toTitleCase(String phrase) {
+		String titlePhrase = '';
+		//a set of words that should always (or at least, almost always) be in lower case when in Title Case
+		//eg The Day of the Jackal.  First and last word of a phrase should always be Capped though.
+		Set<String> forceLower = new Set<String>{
+			'of',
+			'the',
+			'for',
+			'and',
+			'a',
+			'to',
+			'at',
+			'an',
+			'but',
+			'if',
+			'or',
+			'nor'
+		};
+
+		if (phrase != null && phrase.length() > 0) {
+			String[] splitPhrase = phrase.trim().split(' ');
+			for (integer i = 0; i < splitPhrase.size(); i++) {
+				if (!forceLower.contains(splitPhrase[i].toLowerCase()) || i == 0 || i == (splitPhrase.size() - 1)) {
+					titlePhrase +=
+						(splitPhrase[i].substring(0, 1).toUpperCase()) +
+						(splitPhrase[i].substring(1).toLowerCase()) +
+						' ';
+				} else {
+					titlePhrase += splitPhrase[i].toLowerCase() + ' ';
+				}
+			}
+		}
+		return titlePhrase.trim();
+	}
+
+	public static String convertDateAndTimeToDate(DateTime dateAndTime, String format) {
+		if (dateAndTime == null) {
+			return null;
+		}
+		Integer timeZoneOffset = UserInfo.getTimeZone().getOffset(dateAndTime);
+		//Adjusts the DateTime object by subtracting the user's time zone offset to convert it to UTC.
+		DateTime dtWithOffset = dateAndTime.addSeconds(-timeZoneOffset / 1000);
+		return DateTime.newInstance(dtWithOffset.year(), dtWithOffset.month(), dtWithOffset.day(), 0, 0, 0)
+			.format(format);
+	}
+
+	public static Date convertYearToDate(Integer year) {
+		if (year == null) {
+			return null;
+		}
+		Integer month = 1;
 		Integer day = 1;
 		return Date.newInstance(year, month, day);
-    }
-    
-    public static String convertDateToStringMMYYYY(Date inputDate) {
-        return (inputDate != null) ? DateTime.newInstance(inputDate.year(), inputDate.month(), 1, 0, 0, 0).format('MM/yyyy') : null;
-    }
-    
-    public static String convertDateToStringDDMMYYYY(Date inputDate) {
-        if(inputDate != null){
-            Datetime dateTimeValue = Datetime.newInstance(inputDate.year(), inputDate.month(), inputDate.day());
-            return dateTimeValue.format('dd/MM/yyyy');
-        }
-        return null;
-    }  
-    
-    public static boolean isPastDate(Date inputDate){
-        return inputDate != null && inputDate < Date.today();
-    }
+	}
 
-    public static Long epochLongNow(){
-        return DateTime.now().getTime();
-    }  
-    
-    @AuraEnabled
-    public static String encryptString(String plainText) {
-        Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
-        Blob data = Blob.valueOf(plainText);
-        Blob encryptedData = Crypto.encryptWithManagedIV('AES256', key, data);
-            
-        return EncodingUtil.base64Encode(encryptedData);
-    }
+	public static String convertDateToStringMMYYYY(Date inputDate) {
+		return (inputDate != null)
+			? DateTime.newInstance(inputDate.year(), inputDate.month(), 1, 0, 0, 0).format('MM/yyyy')
+			: null;
+	}
 
-    @AuraEnabled
-    public static String decryptString(String encryptedBase64) {
-        RI_Crypto_Key__c setting;
-        Blob decodedData = EncodingUtil.base64Decode(encryptedBase64);
-        Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
-        Blob decryptedData = Crypto.decryptWithManagedIV('AES256', key, decodedData);
-            
-        return decryptedData.toString();
-    } 
+	public static String convertDateToStringDDMMYYYY(Date inputDate) {
+		if (inputDate != null) {
+			Datetime dateTimeValue = Datetime.newInstance(inputDate.year(), inputDate.month(), inputDate.day());
+			return dateTimeValue.format('dd/MM/yyyy');
+		}
+		return null;
+	}
 
-    // Helper method to get the next working day, skipping weekends
-    public static DateTime getNextWorkingDay(Date currentDate) {
-        Date nextDate = currentDate.addDays(1);
-        while (isWeekend(nextDate)) {
-            nextDate = nextDate.addDays(1);
-        }
-        return DateTime.newInstance(nextDate, Time.newInstance(0, 0, 0, 0));
-    }
+	public static boolean isPastDate(Date inputDate) {
+		return inputDate != null && inputDate < Date.today();
+	}
 
-    // Helper method to check if a date is on a weekend
-    public static Boolean isWeekend(Date currentDate) {
-        Integer dayOfWeek = currentDate.toStartOfWeek().daysBetween(currentDate) + 1;
-        // Saturday = 7, Sunday = 1
-        return dayOfWeek == 1 || dayOfWeek == 7;
-    }
+	public static Long epochLongNow() {
+		return DateTime.now().getTime();
+	}
 
+	@AuraEnabled
+	public static String encryptString(String plainText) {
+		Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
+		Blob data = Blob.valueOf(plainText);
+		Blob encryptedData = Crypto.encryptWithManagedIV('AES256', key, data);
+
+		return EncodingUtil.base64Encode(encryptedData);
+	}
+
+	@AuraEnabled
+	public static String decryptString(String encryptedBase64) {
+		RI_Crypto_Key__c setting;
+		Blob decodedData = EncodingUtil.base64Decode(encryptedBase64);
+		Blob key = EncodingUtil.base64Decode(RI_Crypto_Key__c.getOrgDefaults().Key__c);
+		Blob decryptedData = Crypto.decryptWithManagedIV('AES256', key, decodedData);
+
+		return decryptedData.toString();
+	}
+
+	// Helper method to get the next working day, skipping weekends
+	public static DateTime getNextWorkingDay(Date currentDate) {
+		Date nextDate = currentDate.addDays(1);
+		while (isWeekend(nextDate)) {
+			nextDate = nextDate.addDays(1);
+		}
+		return DateTime.newInstance(nextDate, Time.newInstance(0, 0, 0, 0));
+	}
+
+	// Helper method to check if a date is on a weekend
+	public static Boolean isWeekend(Date currentDate) {
+		Integer dayOfWeek = currentDate.toStartOfWeek().daysBetween(currentDate) + 1;
+		// Saturday = 7, Sunday = 1
+		return dayOfWeek == 1 || dayOfWeek == 7;
+	}
+
+	public static Date convertToSalesforceDate(String dateString) {
+		if (String.isBlank(dateString) || !dateString.contains('/')) {
+			return null;
+		}
+
+		try {
+			List<String> dateParts = dateString.split('/');
+
+			if (dateParts.size() != 3) {
+				System.debug('Date string does not have the correct format: ' + dateString);
+				return null;
+			}
+
+			Integer month = Integer.valueOf(dateParts[0]);
+			Integer day = Integer.valueOf(dateParts[1]);
+			Integer year = Integer.valueOf(dateParts[2]);
+
+			Date convertedDate = Date.newInstance(year, month, day);
+			return convertedDate;
+		} catch (Exception e) {
+			System.debug('Error while parsing date string: ' + e.getMessage());
+			return null;
+		}
+	}
 }
