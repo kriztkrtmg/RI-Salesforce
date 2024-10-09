@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.VariableNamingConventions')
 @isTest
 public class RI_AgentSyncEntityMapperBatch_TEST {
 	@testSetup

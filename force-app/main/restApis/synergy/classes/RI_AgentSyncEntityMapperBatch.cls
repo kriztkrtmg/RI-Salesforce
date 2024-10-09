@@ -1,3 +1,6 @@
+@SuppressWarnings(
+	'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.ExcessiveParameterList, PMD.VariableNamingConventions'
+)
 public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject>, Database.Stateful {
 	private List<RI_AgentSyncRequest> agentSyncDtos;
 	private Set<Id> accountIds = new Set<Id>();

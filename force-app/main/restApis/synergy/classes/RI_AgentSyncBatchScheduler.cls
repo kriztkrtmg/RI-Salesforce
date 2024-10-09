@@ -1,3 +1,6 @@
+@SuppressWarnings(
+	'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.ExcessiveParameterList, PMD.VariableNamingConventions'
+)
 public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, Database.AllowsCallouts, Schedulable {
 	public Database.QueryLocator start(Database.BatchableContext BC) {
 		return Database.getQueryLocator(
