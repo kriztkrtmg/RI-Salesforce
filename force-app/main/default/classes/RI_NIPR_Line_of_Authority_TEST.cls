@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 public class RI_NIPR_Line_of_Authority_TEST {
 	@IsTest
