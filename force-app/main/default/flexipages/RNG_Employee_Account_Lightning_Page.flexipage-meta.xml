@@ -1439,6 +1439,9 @@
                             <value>NAME</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>License__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>State_Code__c</value>
                         </valueListItems>
                         <valueListItems>
@@ -1504,6 +1507,9 @@
                     <valueList>
                         <valueListItems>
                             <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>License__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>State_Code__c</value>

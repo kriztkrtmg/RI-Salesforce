@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 public class RI_NIPR_Carrier_Appointment_TEST {
 	@IsTest

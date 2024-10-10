@@ -81,6 +81,26 @@
         <layoutColumns />
         <style>CustomLinks</style>
     </layoutSections>
+    <relatedLists>
+        <fields>NAME</fields>
+        <fields>State_Code__c</fields>
+        <fields>Line_of_Authority__c</fields>
+        <fields>Status__c</fields>
+        <fields>Effective_Date__c</fields>
+        <fields>Renewal_Date__c</fields>
+        <fields>Termination_Date__c</fields>
+        <fields>Termination_Reason__c</fields>
+        <relatedList>NIPR_Carrier_Appointment__c.License__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
+        <fields>State_Code__c</fields>
+        <fields>Issue_Date__c</fields>
+        <fields>Status__c</fields>
+        <fields>Status_Date__c</fields>
+        <fields>Status_Reason__c</fields>
+        <relatedList>NIPR_Line_of_Authority__c.License__c</relatedList>
+    </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>
     <showInteractionLogPanel>false</showInteractionLogPanel>
