@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.MethodNamingConventions')
-public class RI_NIPR_Line_of_Authority {
+public with sharing class RI_NIPR_Line_of_Authority {
 	public interface HandleTrigger {
 		void handle(NIPR_Line_of_Authority__c[] oldList, NIPR_Line_of_Authority__c[] newList);
 	}
