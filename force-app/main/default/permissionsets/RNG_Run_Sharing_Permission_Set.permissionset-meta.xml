@@ -5,6 +5,11 @@
         <name>RNG_Run_Sharing_Visibility</name>
     </customPermissions>
     <description>This permission set allow the user to execute a sharing batch within a agency.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Run Sharing Permission Set</label>
 </PermissionSet>
