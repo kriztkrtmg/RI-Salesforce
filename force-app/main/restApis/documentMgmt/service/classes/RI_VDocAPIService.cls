@@ -347,6 +347,49 @@ public with sharing class RI_VDocAPIService {
 		}
 	}
 
+	public static List<RI_SynergyDocumentSearchResponseDto> searchDocuments(RI_VDocSearchRequestDto searchRequest) {
+		String bearerToken = RI_SynergyHttpService.getToken();
+		if (bearerToken == null) {
+			Logger.error(
+				'Failed to generate synergy token before searching file');
+			throw new RI_SynergyException('Authentication failed to proceed');
+		}
+		
+		String body = JSON.serialize(searchRequest);
+
+		HttpResponse httpResponse = RI_SynergyHttpService.sendHttpRequest(
+			'POST',
+			RI_SynergyHttpService.getSynergyVDocsBaseUrl() + '/search',
+			bearerToken,
+			body,
+			JSON_CONTENT_TYPE
+		);
+
+		if (httpResponse.getStatusCode() == 200) {
+			try {
+				List<RI_SynergyDocumentSearchResponseDto> response = (List<RI_SynergyDocumentSearchResponseDto>) JSON.deserialize(
+					httpResponse.getBody(),
+					List<RI_SynergyDocumentSearchResponseDto>.class
+				);
+
+				return response;
+			} catch (Exception e) {
+				Logger.error('RI_VDocAPIService: Failed to deserialize response'+ e);
+				//throw new RI_SynergyException('Failed to deserialize response');
+				return new List<RI_SynergyDocumentSearchResponseDto>();
+			}
+		} else {
+			Logger.error(
+				'RI_VDocAPIService: Failed to search linked documents. Status: ' +
+					httpResponse.getStatusCode() +
+					' ' +
+					httpResponse.getStatus()
+			);
+			//throw new RI_SynergyException('Failed to search linked documents');
+			return new List<RI_SynergyDocumentSearchResponseDto>();
+		}
+	}
+
 	@AuraEnabled
 	public static RI_VDocFileResponse deleteDocument(String docId) {
 		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
