@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -124,17 +124,22 @@
     <formulas>
         <name>Is_Commercial_Auto</name>
         <dataType>Boolean</dataType>
-        <expression>AND(
-OR(
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Physical Damage&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Truck Cargo&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Non-Trucking Liability&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Carrier&quot;)
-),
-    ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Trucking&quot;)
+        <expression>OR(
+    AND(
+        ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Trucking&quot;),
+        OR(
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Physical Damage&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Truck Cargo&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Non-Trucking Liability&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motor Carrier&quot;)
+        )
+    ),
+    AND(
+        ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;)
+    )
 )</expression>
     </formulas>
     <formulas>
