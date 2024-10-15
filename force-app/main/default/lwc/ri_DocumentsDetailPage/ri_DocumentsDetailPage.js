@@ -1,5 +1,5 @@
 import { LightningElement, api, track, wire } from "lwc";
-import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.getUploadedDocuments";
+import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.searchDocuments";
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl";
