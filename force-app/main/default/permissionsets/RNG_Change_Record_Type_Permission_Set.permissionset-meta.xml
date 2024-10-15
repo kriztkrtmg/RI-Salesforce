@@ -5,6 +5,11 @@
         <name>RNG_Change_Record_Type</name>
     </customPermissions>
     <description>This permission set allow the user to change the Record Type of the Policy.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Change Record Type Permission Set</label>
 </PermissionSet>
