@@ -6,6 +6,25 @@
     </customPermissions>
     <description>This permission set provides &apos;Edit&apos; access on the Compliance Task.</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Failed_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Send_To__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Failed_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Send_To__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Account_Type__c</field>
         <readable>true</readable>

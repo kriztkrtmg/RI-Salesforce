@@ -2332,6 +2332,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.Failed_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.Failure_to_Pay__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2483,6 +2488,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Save_Cancelation_Task_Closure_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Send_To__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3622,6 +3632,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Failed_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Failure_to_Pay__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3773,6 +3788,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Save_Cancelation_Task_Closure_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Send_To__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
