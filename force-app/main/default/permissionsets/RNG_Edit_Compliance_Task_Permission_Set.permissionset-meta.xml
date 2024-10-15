@@ -5,6 +5,11 @@
         <name>RNG_Edit_Compliance_Task_Permission_Set</name>
     </customPermissions>
     <description>This permission set provides &apos;Edit&apos; access on the Compliance Task.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Edit Compliance Task Permission Set</label>
 </PermissionSet>

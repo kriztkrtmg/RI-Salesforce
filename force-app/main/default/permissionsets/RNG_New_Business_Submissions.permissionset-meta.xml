@@ -5,6 +5,11 @@
         <name>RNG_Submit_This_Policy_Button_Visibility</name>
     </customPermissions>
     <description>This Permission set allows the User to Submit the New Business</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG New Business Submissions</label>
 </PermissionSet>

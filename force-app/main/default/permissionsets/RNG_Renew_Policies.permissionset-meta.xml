@@ -4,6 +4,11 @@
         <enabled>true</enabled>
         <name>RNG_Renew_Rewrite_Button_Visibility</name>
     </customPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Renew Policies</label>
 </PermissionSet>
