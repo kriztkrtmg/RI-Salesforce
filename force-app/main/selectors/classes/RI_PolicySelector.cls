@@ -1,3 +1,9 @@
+/**
+ * @description       : 
+ * @author            : Binod
+ * @group             : 
+ * @last modified on  : 10-14-2024
+**/
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_PolicySelector {
 	@TestVisible
@@ -276,7 +282,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__FormEndorsement_LocationProducerIdent__c',
 		'VRNA__FormEndorsement_VehicleProducerIdent__c',
 		'VRNA__FormEndorsement_FormDate__c',
-		'VRNA__FormEndorsement_FormName__c'
+		'VRNA__FormEndorsement_FormName__c',
+		'VRNA__Rank__c'
 	};
 
 	static Set<String> fieldListToGetVehicleDetails = new Set<String>{
@@ -470,6 +477,24 @@ public with sharing class RI_PolicySelector {
 				'\'';
 			List<VRNA__PL_Coverage_Options__c> coverages = Database.query(coverageQuery);
 			policyDetailsResponse.coverages = coverages;
+
+			String additionalInterestQuery =
+            'SELECT ' +
+            'id, VRNA__PL_Schedule__c,  ' +
+			'VRNA__Related_Additional_Interest__r.VRNA__Full_Name__c, ' + 
+			'VRNA__Related_Additional_Interest__r.VRNA__Reference_Loan__c , ' +
+			'VRNA__Related_Additional_Interest__r.VRNA__Rank__c ' +
+            'FROM VRNA__Additional_Interest_PL_Schedule_Junction__c ' +
+            'WHERE VRNA__PL_Schedule__c IN (\'' +
+            String.join(new Map<Id, VRNA__PL_Schedule__c>(schedules).keySet(), '\', \'') +
+            '\')';
+
+			if (!schedules.isEmpty()) {
+				List<VRNA__Additional_Interest_PL_Schedule_Junction__c> additionalInterests = Database.query(additionalInterestQuery);
+				if (additionalInterests != null && !additionalInterests.isEmpty()){
+					policyDetailsResponse.additionalInterests = additionalInterests;
+				}
+			}
 		}
 
 		if (policies[0].VRNA__Policy_Type__c == 'Personal Auto') {
