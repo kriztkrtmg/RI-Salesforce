@@ -290,18 +290,37 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <formulas>
         <name>TaskOwnerId</name>
         <dataType>String</dataType>
-        <expression>IF(
-    AND(
-        {!Get_Policy_for_Task.VRNA__House__c} = True,
-        NOT(ISBLANK({!Get_Policy_for_Task.VRNA__Account_Manager__c})),
-        ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
-    ),
-    {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+        <expression>CASE( {!$Record.Send_To__c},
+    &quot;Producer&quot;,
     IF(
-        {!Get_Policy_for_Task.VRNA__Primary_Producer__r.IsActive} = False,
+        AND(
+            {!Get_Policy_for_Task.VRNA__House__c} = TRUE,
+            NOT(ISBLANK({!Get_Policy_for_Task.VRNA__Account_Manager__c})),
+            ISBLANK({!Get_Policy_for_Task.VRNA__Primary_Producer__c})
+        ),
         {!Get_Policy_for_Task.VRNA__Account_Manager__c},
-        {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
-    )
+        IF(
+            {!Get_Policy_for_Task.VRNA__Primary_Producer__r.IsActive} = FALSE,
+            {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+            {!Get_Policy_for_Task.VRNA__Primary_Producer__c}
+        )
+    ),
+    
+    &quot;CSR&quot;,
+    IF(
+        AND(
+            NOT(ISBLANK({!Get_Policy_for_Task.VRNA__Account_Manager__c})),
+            ISBLANK({!Get_Policy_for_Task.Customer_Service_Representative__c})
+        ),
+        {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+        IF(
+            {!Get_Policy_for_Task.Customer_Service_Representative__r.IsActive} = FALSE,
+            {!Get_Policy_for_Task.VRNA__Account_Manager__c},
+            {!Get_Policy_for_Task.Customer_Service_Representative__c}
+        )
+    ),
+    
+    {!Get_Policy_for_Task.VRNA__Account_Manager__c}
 )</expression>
     </formulas>
     <interviewLabel>Task - {!$Flow.CurrentDateTime}</interviewLabel>
@@ -545,17 +564,17 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>Send_to_Producer__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Completed</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Failed_Audit__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>Task</object>
