@@ -4,7 +4,7 @@ public with sharing class RI_PolicyHelper {
 	public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
 	public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
 	public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
-	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C';
+	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C_LOB';
 	public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
 	public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
 	public static final String WRITTEN_BENIFITS = 'Written_Benefits';
