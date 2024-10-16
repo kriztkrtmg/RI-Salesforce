@@ -1,5 +1,6 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import getEmailTemplates from '@salesforce/apex/RI_EmailController.getEmailTemplates';
+import getEmailFolders from '@salesforce/apex/RI_EmailController.getEmailFolders';
 import sendEmail from '@salesforce/apex/RI_EmailController.sendEmail';
 import getCurrentUserEmail from '@salesforce/apex/RI_EmailController.getCurrentUserEmail';
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
@@ -71,11 +72,12 @@ export default class EmailSender extends LightningElement {
     }
 
     fetchEmailFolders() {
-        getEmailTemplateFolders()
-            .then(folders => {
-                this.folderOptions = folders.map(folder => ({
-                    label: folder.Name,
-                    value: folder.Id
+        getEmailFolders()
+            .then(folderDtos => {
+                console.log("FolderDtos:"+JSON.stringify(folderDtos));
+                this.folderOptions = folderDtos.map(folderDto => ({
+                    label: folderDto.name,
+                    value: folderDto.id
                 }));
                 this.selectedTemplateId = '';
                 this.isTemplateNone = true;
