@@ -21,8 +21,60 @@ public with sharing class RI_EmailController {
 				folderMap.remove(folderId);
 			}
 		}
-
 		return folderMap.values();
+	}
+	
+	@AuraEnabled(cacheable=true)
+	public static List<RI_EmailFolderDto> getEmailFolders() {
+		Id userId = UserInfo.getUserId();
+
+		Map<Id, Folder> folderMap = new Map<Id, Folder>(
+			[SELECT Id, Name FROM Folder WHERE Type = 'Email' ORDER BY Name]
+		);
+
+		Map<Id, UserRecordAccess> folderAccessMap = new Map<Id, UserRecordAccess>(
+			[
+				SELECT RecordId, HasReadAccess
+				FROM UserRecordAccess
+				WHERE UserId = :userId AND RecordId IN :folderMap.keySet()
+			]
+		);
+
+		for (Id folderId : folderAccessMap.keySet()) {
+			if (!folderAccessMap.get(folderId).HasReadAccess) {
+				folderMap.remove(folderId);
+			}
+		}
+
+		List<EmailTemplate> emailTemplates = 
+		[
+			SELECT FolderId, FolderName 
+			FROM EmailTemplate WHERE CreatedById =:userId
+		];
+
+		Map<Id,String> emailFolderIdAndNameMap = new Map<Id,String>();
+
+		if(emailTemplates != null && emailTemplates.size() > 0){
+			
+			for (EmailTemplate template : emailTemplates) {
+				if (!emailFolderIdAndNameMap.containsKey(template.FolderId)) {
+					emailFolderIdAndNameMap.put(template.FolderId,template.FolderName);
+				}
+			}
+		}
+
+		List<RI_EmailFolderDto> emailFolderDtos = new List<RI_EmailFolderDto>();
+
+		for(Folder folder: folderMap.values()){
+			emailFolderDtos.add(new RI_EmailFolderDto(folder.Id,folder.Name));
+		}
+
+		
+		for(Id folderId: emailFolderIdAndNameMap.keySet()){
+			emailFolderDtos.add(new RI_EmailFolderDto(folderId,emailFolderIdAndNameMap.get(folderId)));
+		}
+
+		return emailFolderDtos;
 	}
 
 	@AuraEnabled(cacheable=true)
@@ -40,7 +92,7 @@ public with sharing class RI_EmailController {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
 
 		EmailTemplate template = [
-			SELECT Body, TemplateType, Markup, HtmlValue
+			SELECT Body, TemplateType, Markup, HtmlValue, RelatedEntityType
 			FROM EmailTemplate
 			WHERE Id = :templateId
 		];
@@ -62,6 +114,8 @@ public with sharing class RI_EmailController {
 				if (objectName == recordSObjectType) {
 					return null;
 				}
+			} else if ( template.RelatedEntityType == recordSObjectType) {
+				return null;
 			}
 		}
 
