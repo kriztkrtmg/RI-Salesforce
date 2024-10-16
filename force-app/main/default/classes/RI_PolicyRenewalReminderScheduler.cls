@@ -56,7 +56,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 		List<OrgWideEmailAddress> oweas = [
 			SELECT Id, Address
 			FROM OrgWideEmailAddress
-			WHERE Address IN :accountManagerEmailAddresses
+			WHERE Address IN :accountManagerEmailAddresses AND IsVerified = TRUE
 		];
 
 		for (OrgWideEmailAddress owea : oweas) {
