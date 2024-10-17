@@ -6,7 +6,6 @@ import getCurrentUserEmail from '@salesforce/apex/RI_EmailController.getCurrentU
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getEmailTemplateContent from '@salesforce/apex/RI_EmailController.getEmailTemplateContent';
-import getEmailTemplateFolders from '@salesforce/apex/RI_EmailController.getEmailTemplateFolders';
 import removeFile from '@salesforce/apex/RI_EmailController.removeFile';
 import getEmailTemplateAlert from '@salesforce/apex/RI_EmailController.getEmailTemplateAlert';
 import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer"; // Static resource
@@ -74,7 +73,6 @@ export default class EmailSender extends LightningElement {
     fetchEmailFolders() {
         getEmailFolders()
             .then(folderDtos => {
-                console.log("FolderDtos:"+JSON.stringify(folderDtos));
                 this.folderOptions = folderDtos.map(folderDto => ({
                     label: folderDto.name,
                     value: folderDto.id
