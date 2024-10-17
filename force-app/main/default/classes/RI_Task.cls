@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-05-2024
+ * @last modified on  : 10-07-2024
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -209,7 +209,7 @@ public with sharing class RI_Task{
             //Nothing to do in After Insert for a task without an SLA
         }
         if(!tasksToSave.isEmpty() && oldTasks == null){
-            update tasksToSave;
+            Database.update(tasksToSave,false);
         }
     }
 
@@ -321,4 +321,12 @@ public with sharing class RI_Task{
         return slaDueDateLocal;
     }
     
+    /**
+     * Update SLA1 due dates for a list of tasks
+     *
+     * @param taskToIterate List of tasks for which SLA1 needs to be updated.
+     */
+    public void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
+        updateSLA1ForTask(taskToIterate, null);
+    }
 }
