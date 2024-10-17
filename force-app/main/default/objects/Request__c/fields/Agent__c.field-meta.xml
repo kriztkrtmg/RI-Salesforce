@@ -4,6 +4,7 @@
     <businessStatus>Active</businessStatus>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
+    <inlineHelpText>Leave blank to auto-assign yourself, or select a different agent.</inlineHelpText>
     <label>Agent</label>
     <lookupFilter>
         <active>true</active>
