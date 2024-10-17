@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.VariableNamingConventions, PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SObject>, Schedulable {
 	Set<Id> notificationToAccountManagerIds = new Set<Id>();
 
