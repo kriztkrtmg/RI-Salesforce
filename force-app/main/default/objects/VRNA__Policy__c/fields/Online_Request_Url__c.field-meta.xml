@@ -2,8 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Online_Request_Url__c</fullName>
     <externalId>false</externalId>
-    <formula>IF(
-    OR( ISPICKVAL(VRNA__Department__c,&apos;Personal&apos;), ISPICKVAL(VRNA__Department__c,&apos;Benefits&apos;)),
+    <formula>IF(ISPICKVAL(VRNA__Department__c,&apos;Personal&apos;)),
     &quot;https://renegadeinsurance.com/support/personal-lines/&quot;,
     IF(
         OR(ISPICKVAL(VRNA__Department__c,&apos;Commercial&apos;), ISPICKVAL(VRNA__Department__c,&apos;Trucking&apos;)),

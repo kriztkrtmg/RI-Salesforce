@@ -15,8 +15,10 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 					VRNA__Department__c
 				FROM VRNA__Policy__c
 				WHERE
-					(VRNA__Expiration_Date__c = :Date.today().addDays(60)
-					OR VRNA__Expiration_Date__c = :Date.today().addDays(90))
+					((VRNA__Expiration_Date__c = :Date.today().addDays(60)
+					AND VRNA__Department__c = 'Personal')
+					OR (VRNA__Expiration_Date__c = :Date.today().addDays(90)
+					AND VRNA__Department__c = 'Commercial'))
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
 			]
 		);
@@ -64,21 +66,22 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 		}
 
 		for (VRNA__Policy__c policy : policyList) {
-			if (accountVsContactMap.containsKey(policy.VRNA__Account__c)) {
-				Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+			String templateDeveloperName = (policy.VRNA__Department__c.equals('Commercial') ||
+				policy.VRNA__Department__c.equals('Trucking'))
+				? 'Upcoming_CL_Renewal_Reminder_Template'
+				: 'Upcoming_PL_Renewal_Reminder_Template';
 
-				String templateDeveloperName = (policy.VRNA__Department__c.equals('Commercial') ||
-					policy.VRNA__Department__c.equals('Trucking'))
-					? 'Upcoming_CL_Renewal_Reminder_Template'
-					: 'Upcoming_PL_Renewal_Reminder_Template';
+			if (
+				accountVsContactMap.containsKey(policy.VRNA__Account__c) &&
+				templatesMap.containsKey(templateDeveloperName) &&
+				emailVsOWEAMap.containsKey(policy.VRNA__Account_Manager__r.Email)
+			) {
+				Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
 
 				email.setTemplateId(templatesMap.get(templateDeveloperName));
 				email.setTargetObjectId(accountVsContactMap.get(policy.VRNA__Account__c));
 				email.setWhatId(policy.Id);
-
-				if (emailVsOWEAMap.containsKey(policy.VRNA__Account_Manager__r.Email)) {
-					email.setOrgWideEmailAddressId(emailVsOWEAMap.get(policy.VRNA__Account_Manager__r.Email));
-				}
+				email.setOrgWideEmailAddressId(emailVsOWEAMap.get(policy.VRNA__Account_Manager__r.Email));
 
 				emails.add(email);
 			}
