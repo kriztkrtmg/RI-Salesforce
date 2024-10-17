@@ -4,7 +4,7 @@
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
         <locationX>116</locationX>
-        <locationY>2603</locationY>
+        <locationY>2711</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -45,7 +45,7 @@
         <name>Send_Audit_Rejection_Email</name>
         <label>Send Audit Rejection Email</label>
         <locationX>336</locationX>
-        <locationY>2087</locationY>
+        <locationY>2195</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -124,7 +124,7 @@
         <name>Assign_Notification_Recipient_Ids</name>
         <label>Assign Notification Recipient Ids</label>
         <locationX>248</locationX>
-        <locationY>2279</locationY>
+        <locationY>2387</locationY>
         <assignmentItems>
             <assignToReference>AccountManagerIds</assignToReference>
             <operator>Add</operator>
@@ -149,7 +149,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Audit_Requirement_Task</targetReference>
+            <targetReference>Create_Compliance_Audit_Record</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -165,7 +165,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Audit_Requirement_Task</targetReference>
+            <targetReference>Create_Compliance_Audit_Record</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -181,14 +181,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Audit_Requirement_Task</targetReference>
+            <targetReference>Create_Compliance_Audit_Record</targetReference>
         </connector>
     </assignments>
     <decisions>
         <name>Did_We_Find_Notification_Record</name>
         <label>Did We Find Notification Record?</label>
         <locationX>248</locationX>
-        <locationY>2495</locationY>
+        <locationY>2603</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Notification_Record</name>
@@ -271,7 +271,7 @@
         <name>House_Check</name>
         <label>House Check</label>
         <locationX>248</locationX>
-        <locationY>1979</locationY>
+        <locationY>2087</locationY>
         <defaultConnector>
             <targetReference>Send_Audit_Rejection_Email</targetReference>
         </defaultConnector>
@@ -369,6 +369,14 @@
 )</expression>
     </formulas>
     <formulas>
+        <name>Get_Compliance_Policy_Name</name>
+        <dataType>String</dataType>
+        <expression>LEFT(&apos;Compliance Audit Requirement Approval - &apos; + 
+{!Get_Policy.VRNA__First_Named_Insured__c} + &apos; &apos; +
+{!Get_Policy.VRNA__First_Named_Insured_Last_Name__c} + &apos; - &apos; + 
+TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
+    </formulas>
+    <formulas>
         <name>NotificationBody</name>
         <dataType>String</dataType>
         <expression>&apos;Audit Requirement Task is created for policy - &apos; + {!Get_Policy.Name}</expression>
@@ -403,7 +411,7 @@
         <name>Create_Audit_Requirement_Task</name>
         <label>Create Audit Requirement Task</label>
         <locationX>248</locationX>
-        <locationY>1655</locationY>
+        <locationY>1763</locationY>
         <connector>
             <targetReference>Update_Policy_Commission_Status_to_Exempt</targetReference>
         </connector>
@@ -411,6 +419,12 @@
             <field>ActivityDate</field>
             <value>
                 <elementReference>FiveWorkDays</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Compliance_Audit__c</field>
+            <value>
+                <elementReference>Create_Compliance_Audit_Record</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -440,11 +454,40 @@
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
+    <recordCreates>
+        <name>Create_Compliance_Audit_Record</name>
+        <label>Create Compliance Audit Record</label>
+        <locationX>248</locationX>
+        <locationY>1655</locationY>
+        <connector>
+            <targetReference>Create_Audit_Requirement_Task</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <elementReference>Get_Compliance_Policy_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>TaskOwner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>Get_Policy.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Compliance_Audit__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
     <recordLookups>
         <name>Get_Audit_Mailbox</name>
         <label>Get Audit Mailbox</label>
         <locationX>248</locationX>
-        <locationY>1871</locationY>
+        <locationY>1979</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>House_Check</targetReference>
@@ -530,7 +573,7 @@
         <name>Get_Notification_Record</name>
         <label>Get Notification Record</label>
         <locationX>248</locationX>
-        <locationY>2387</locationY>
+        <locationY>2495</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Notification_Record</targetReference>
@@ -616,7 +659,7 @@
         <name>Update_Policy_Commission_Status_to_Exempt</name>
         <label>Update Policy Commission Status to Exempt</label>
         <locationX>248</locationX>
-        <locationY>1763</locationY>
+        <locationY>1871</locationY>
         <connector>
             <targetReference>Get_Audit_Mailbox</targetReference>
         </connector>
