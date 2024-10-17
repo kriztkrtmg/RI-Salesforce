@@ -25,13 +25,10 @@ public with sharing class RI_NIPR_Carrier_Appointment {
 		Set<Id> accountIds = new Set<Id>();
 		Set<String> states = new Set<String>();
 
-		Map<Id, String> appointmentAccountStateMap = new Map<Id, String>();
-
 		for (NIPR_Carrier_Appointment__c appointment : carrierAppointments) {
 			if (appointment.Employee_Account__c != null && appointment.State_Code__c != null) {
 				accountIds.add(appointment.Employee_Account__c);
 				states.add(appointment.State_Code__c);
-				appointmentAccountStateMap.put(appointment.Employee_Account__c, appointment.State_Code__c);
 			}
 		}
 

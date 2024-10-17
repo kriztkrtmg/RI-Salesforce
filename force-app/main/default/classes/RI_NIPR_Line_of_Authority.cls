@@ -26,13 +26,10 @@ public with sharing class RI_NIPR_Line_of_Authority {
 		Set<Id> accountIds = new Set<Id>();
 		Set<String> states = new Set<String>();
 
-		Map<Id, String> loaAccountStateMap = new Map<Id, String>();
-
 		for (NIPR_Line_of_Authority__c loa : lineOfAuthorities) {
 			if (loa.Employee_Account__c != null && loa.State_Code__c != null) {
 				accountIds.add(loa.Employee_Account__c);
 				states.add(loa.State_Code__c);
-				loaAccountStateMap.put(loa.Employee_Account__c, loa.State_Code__c);
 			}
 		}
 
