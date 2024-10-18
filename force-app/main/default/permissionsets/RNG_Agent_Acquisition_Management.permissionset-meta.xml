@@ -33,6 +33,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Annual_Commission_Revenue__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.BDR_Opinion_on_likelihood_to_succeed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -204,6 +209,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Qualified_or_not__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Reason_for_Agency_Value_Check__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

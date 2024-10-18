@@ -9,16 +9,11 @@
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
-            <sorted>true</sorted>
+            <sorted>false</sorted>
             <value>
                 <fullName>$0K-$10K</fullName>
                 <default>false</default>
                 <label>$0K-$10K</label>
-            </value>
-            <value>
-                <fullName>$100k+</fullName>
-                <default>false</default>
-                <label>$100k+</label>
             </value>
             <value>
                 <fullName>$10K-$25K</fullName>
@@ -34,6 +29,11 @@
                 <fullName>$50K-$100K</fullName>
                 <default>false</default>
                 <label>$50K-$100K</label>
+            </value>
+            <value>
+                <fullName>$100k+</fullName>
+                <default>false</default>
+                <label>$100k+</label>
             </value>
         </valueSetDefinition>
     </valueSet>

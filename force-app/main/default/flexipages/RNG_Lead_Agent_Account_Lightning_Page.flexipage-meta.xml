@@ -115,6 +115,16 @@
                 <identifier>RecordLead_status_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Reason_for_Agency_Value_Check__c</fieldItem>
+                <identifier>RecordReason_for_Agency_Value_Check__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-33ff1c83-b711-4265-94ed-458a5c3b1bf5</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -323,6 +333,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Financing_needed__c</fieldItem>
                 <identifier>RecordFinancing_needed_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Annual_Commission_Revenue__c</fieldItem>
+                <identifier>RecordAnnual_Commission_Revenue__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-32a8f065-cf24-4e22-98ac-763ac34f5184</name>

@@ -262,6 +262,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Annual_Commission_Revenue__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -768,6 +773,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Rating</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Reason_for_Agency_Value_Check__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
