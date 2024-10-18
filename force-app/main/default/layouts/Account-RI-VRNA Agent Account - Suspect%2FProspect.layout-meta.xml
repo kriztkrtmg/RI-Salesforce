@@ -111,10 +111,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Available_Liquid_capital_to_invest__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>Financing_needed__c</field>
             </layoutItems>
             <layoutItems>
@@ -212,6 +208,18 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Agent_Payment_Link__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>City__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Phone</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>New_Available_Liquid_capital_to_invest__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

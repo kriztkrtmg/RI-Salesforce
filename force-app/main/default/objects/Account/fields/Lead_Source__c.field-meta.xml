@@ -165,6 +165,26 @@
                 <default>false</default>
                 <label>Agency Value Calculator</label>
             </value>
+            <value>
+                <fullName>Indeed Sponsored Job Post</fullName>
+                <default>false</default>
+                <label>Indeed Sponsored Job Post</label>
+            </value>
+            <value>
+                <fullName>LinkedIn Job Post</fullName>
+                <default>false</default>
+                <label>LinkedIn Job Post</label>
+            </value>
+            <value>
+                <fullName>Indeed Job Post</fullName>
+                <default>false</default>
+                <label>Indeed Job Post</label>
+            </value>
+            <value>
+                <fullName>Indeed Resume Search</fullName>
+                <default>false</default>
+                <label>Indeed Resume Search</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

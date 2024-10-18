@@ -33,11 +33,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Available_Liquid_capital_to_invest__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.BDR_Opinion_on_likelihood_to_succeed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -159,6 +154,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Lost_Reason_Description__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.New_Available_Liquid_capital_to_invest__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
