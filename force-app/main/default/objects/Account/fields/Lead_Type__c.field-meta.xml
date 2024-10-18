@@ -42,6 +42,11 @@
                 <default>false</default>
                 <label>Retail</label>
             </value>
+            <value>
+                <fullName>M&amp;A</fullName>
+                <default>false</default>
+                <label>M&amp;A</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

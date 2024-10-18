@@ -273,12 +273,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Appointment_Status__c</field>
+        <field>Account.Annual_Commission_Revenue__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Available_Liquid_capital_to_invest__c</field>
+        <field>Account.Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -668,6 +668,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.New_Available_Liquid_capital_to_invest__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Non_Compete_or_Non_Solicit__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -779,6 +784,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Rating</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Reason_for_Agency_Value_Check__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1844,6 +1854,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Commission_Statement_Details__c.Cash_Disbursement_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Commission_Statement_Details__c.Cash_Disbursement_Payee__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
