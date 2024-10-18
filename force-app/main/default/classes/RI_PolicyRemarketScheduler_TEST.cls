@@ -16,27 +16,14 @@ public class RI_PolicyRemarketScheduler_TEST {
 		user.VRNA__Account_Manager__c = true;
 		update user;
 		System.runAs(user) {
-			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
-			billingFormat.Name = 'Format Name';
-			billingFormat.AcctSeed__Type__c = 'Billing';
-			billingFormat.AcctSeed__Default_Email_Template__c = 'Billing_Email_Template';
-			billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingProductPDF';
+			AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
 			insert billingFormat;
 
-			AcctSeed__GL_Account__c bank = new AcctSeed__GL_Account__c();
-			bank.AcctSeed__Type__c = 'Balance Sheet';
-			bank.AcctSeed__Sub_Type_1__c = 'Assets';
-			bank.AcctSeed__Bank__c = true;
-			bank.AcctSeed__Active__c = true;
+			AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
 			insert bank;
 
-			AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+			AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
 			ledger.Name = 'Renegade Insurance LLC';
-			ledger.AcctSeed__Type__c = 'Transactional';
-			ledger.AcctSeed__Default_Bank_Account__c = bank.Id;
-			ledger.AcctSeed__Default_Billing_Format__c = billingFormat.Id;
-			ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat.Id;
-			ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat.Id;
 			insert ledger;
 
 			Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
@@ -61,11 +48,7 @@ public class RI_PolicyRemarketScheduler_TEST {
 			autoPolicy.VRNA__Department__c = 'Personal';
 			insert autoPolicy;
 
-			Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-			proposedCarrier.Carrier_Name__c = billingCompany.Id;
-			proposedCarrier.OwnerId = user.Id;
-			proposedCarrier.Policy__c = autoPolicy.Id;
-			proposedCarrier.Premium__c = 1;
+			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(billingCompany.Id, autoPolicy.Id);
 			proposedCarrier.Status__c = 'Won';
 			insert proposedCarrier;
 
@@ -109,27 +92,14 @@ public class RI_PolicyRemarketScheduler_TEST {
 		user.VRNA__Account_Manager__c = true;
 		update user;
 		System.runAs(user) {
-			AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
-			billingFormat.Name = 'Format Name';
-			billingFormat.AcctSeed__Type__c = 'Billing';
-			billingFormat.AcctSeed__Default_Email_Template__c = 'Billing_Email_Template';
-			billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingProductPDF';
+			AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
 			insert billingFormat;
 
-			AcctSeed__GL_Account__c bank = new AcctSeed__GL_Account__c();
-			bank.AcctSeed__Type__c = 'Balance Sheet';
-			bank.AcctSeed__Sub_Type_1__c = 'Assets';
-			bank.AcctSeed__Bank__c = true;
-			bank.AcctSeed__Active__c = true;
+			AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
 			insert bank;
 
-			AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+			AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
 			ledger.Name = 'Renegade Insurance LLC';
-			ledger.AcctSeed__Type__c = 'Transactional';
-			ledger.AcctSeed__Default_Bank_Account__c = bank.Id;
-			ledger.AcctSeed__Default_Billing_Format__c = billingFormat.Id;
-			ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat.Id;
-			ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat.Id;
 			insert ledger;
 
 			Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
@@ -182,11 +152,7 @@ public class RI_PolicyRemarketScheduler_TEST {
 			insert childPolicyEarthquake;
 			expiringPolicyIds.add(childPolicyEarthquake.Id);
 
-			Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-			proposedCarrier.Carrier_Name__c = billingCompany.Id;
-			proposedCarrier.OwnerId = user.Id;
-			proposedCarrier.Policy__c = packagePolicy.Id;
-			proposedCarrier.Premium__c = 1;
+			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(billingCompany.Id, packagePolicy.Id);
 			proposedCarrier.Status__c = 'Won';
 			insert proposedCarrier;
 
