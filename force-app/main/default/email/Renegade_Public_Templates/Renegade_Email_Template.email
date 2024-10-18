@@ -161,26 +161,14 @@
             <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
                 <tbody>
                     <tr>
-                        <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                            <div class="mj-column-per-100 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                    <tbody>
-                                        <tr>
-                                            <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                    body-here
-                                                    <br/>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                        <td align="left" style="padding:0px 25px;margin:0px;word-break:break-word;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;text-align:left;color:#000000;">
+                            body-here
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
 
         <!-- Footer Section -->
         <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
@@ -207,8 +195,7 @@
                                     <!-- Column for the address -->
                                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;width:80%;">
                                         <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">
-                                            9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008<br />
-                                            Renegade Insurance LLC
+                                            9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008<br /> Renegade Insurance LLC
                                         </div>
                                     </td>
                                 </tr>

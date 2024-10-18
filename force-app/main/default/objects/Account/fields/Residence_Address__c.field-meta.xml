@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Residence_Address__c</fullName>
+    <description>This address is used in Employee recordType.</description>
+    <externalId>false</externalId>
+    <label>Residence Address</label>
+    <trackHistory>false</trackHistory>
+    <type>Address</type>
+</CustomField>
