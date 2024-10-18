@@ -101,7 +101,7 @@ private class RI_Compliance_Audit_TEST {
 				WhatId = testPolicyNew.Id,
 				Type = 'Internal Audit',
 				Subject = 'Compliance Audit Task - Test',
-				Send_To_Producer__c = true
+				Failed_Audit__c = true
 			);
 			insert taskToUpdate;
 
@@ -113,13 +113,13 @@ private class RI_Compliance_Audit_TEST {
 
 			// Query updated task
 			Task updatedTask = [
-				SELECT Id, Send_To_Producer__c
+				SELECT Id, Failed_Audit__c
 				FROM Task
 				WHERE Id = :taskToUpdate.Id
 			];
 
 			// Assert that the task has been updated
-			System.assertEquals(false, updatedTask.Send_To_Producer__c, 'Task not updated');
+			System.assertEquals(false, updatedTask.Failed_Audit__c, 'Task not updated');
 		}
 	}
 }

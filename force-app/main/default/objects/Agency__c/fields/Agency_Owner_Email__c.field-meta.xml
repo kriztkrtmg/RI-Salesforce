@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agency_Owner_Email__c</fullName>
+    <description>Email of the agency owner</description>
+    <externalId>false</externalId>
+    <formula>Agency_Owner_Name__r.VRNA__Email__c</formula>
+    <label>Agency Owner - Email</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
