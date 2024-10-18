@@ -316,6 +316,9 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
 			if (loaDetails.statusReason != null && loaDetails.statusReason != '') {
 				loa.Status_Reason__c = loaDetails.statusReason;
 			}
+			if (loaDetails.renewalDate != null && loaDetails.renewalDate != '') {
+				loa.Renewal_Date__c = RI_Utils.convertToSalesforceDate(loaDetails.renewalDate);
+			}
 		}
 	}
 

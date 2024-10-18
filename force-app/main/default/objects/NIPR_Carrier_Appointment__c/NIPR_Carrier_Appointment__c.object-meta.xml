@@ -156,7 +156,7 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>Carrier Appointment NIPR</label>
     <nameField>
-        <label>NIPR Carrier Appointment Name</label>
+        <label>Carrier Name</label>
         <type>Text</type>
     </nameField>
     <pluralLabel>Carrier Appointments NIPR</pluralLabel>

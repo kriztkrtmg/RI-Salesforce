@@ -1523,6 +1523,9 @@
                         <valueListItems>
                             <value>Status_Reason__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Renewal_Date__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
