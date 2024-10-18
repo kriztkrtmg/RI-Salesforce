@@ -5,8 +5,14 @@
     <label>Carrier</label>
     <lookupFilter>
         <active>true</active>
+        <booleanFilter>1 OR 2</booleanFilter>
         <filterItems>
             <field>Account.VRNA__Billing_Company__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
             <operation>equals</operation>
             <value>True</value>
         </filterItems>
