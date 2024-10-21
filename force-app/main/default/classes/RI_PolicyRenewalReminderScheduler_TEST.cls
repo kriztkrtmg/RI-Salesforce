@@ -33,7 +33,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		accountManager1.VRNA__Account_Manager__c = true;
 		accountManager1.Id = null;
 
-		insert accountManager;
+		insert accountManager1;
 
 		User accountManager2 = RI_TestUtility.createUser('Test', 'User2', profileId);
 		accountManager2.Username = 'test.test2@renegadeinsurance.com.test';
@@ -181,7 +181,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		accountManager1.VRNA__Account_Manager__c = true;
 		accountManager1.Id = null;
 
-		insert accountManager;
+		insert accountManager1;
 
 		List<User> accountManagerUser = [SELECT Id, X18_Digit_ID__c FROM User WHERE ID = :accountManager1.Id LIMIT 1];
 
