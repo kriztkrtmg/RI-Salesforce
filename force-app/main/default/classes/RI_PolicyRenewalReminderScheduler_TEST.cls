@@ -3,7 +3,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
 	@IsTest
-	static void testFailed() {
+	static void testFailedTosendRenewalReminderEmail() {
 		List<VRNA__Policy__c> policiesToInsert = new List<VRNA__Policy__c>();
 		// Create Accounts
 		Account testAccount = RI_TestUtility.createAccount('Test Account');
@@ -27,11 +27,11 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		OrgWideEmailAddress[] addresses = [SELECT Id, Address FROM OrgWideEmailAddress LIMIT 1];
 
 		// Create an Account Manager (User)
-		User accountManager = RI_TestUtility.createUser('Test', 'User', profileId);
-		accountManager.Username = 'test.test@renegadeinsurance.com.test';
-		accountManager.Email = addresses[0].Address;
-		accountManager.VRNA__Account_Manager__c = true;
-		accountManager.Id = null;
+		User accountManager1 = RI_TestUtility.createUser('Test', 'User', profileId);
+		accountManager1.Username = 'test.test@renegadeinsurance.com.test';
+		accountManager1.Email = addresses[0].Address;
+		accountManager1.VRNA__Account_Manager__c = true;
+		accountManager1.Id = null;
 
 		insert accountManager;
 
@@ -64,11 +64,27 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 
 		insert employeeAccount;
 
+		// Failed email test: where commercial line missing contact
+		VRNA__Policy__c testPolicy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+		testPolicy1.VRNA__Expiration_Date__c = Date.today().addDays(90);
+		testPolicy1.VRNA__Account__c = testAccount2.Id;
+		testPolicy1.VRNA__Account_Manager__c = accountManager1.Id;
+		testPolicy1.VRNA__Agency__c = null;
+		testPolicy1.VRNA__Branch__c = null;
+		testPolicy1.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+			.get('Written_P_and_C')
+			.getRecordTypeId();
+		testPolicy1.VRNA__Department__c = 'Commercial';
+		testPolicy1.VRNA__Policy_Type__c = 'Commercial Fire';
+		testPolicy1.Id = null;
+
+		policiesToInsert.add(testPolicy1);
+
 		// Failed email test: where commercial line having 60 days expiration date instead 90 days
 		VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
 		testPolicy2.VRNA__Expiration_Date__c = Date.today().addDays(60);
 		testPolicy2.VRNA__Account__c = testAccount3.Id;
-		testPolicy2.VRNA__Account_Manager__c = accountManager.Id;
+		testPolicy2.VRNA__Account_Manager__c = accountManager1.Id;
 		testPolicy2.VRNA__Agency__c = null;
 		testPolicy2.VRNA__Branch__c = null;
 		testPolicy2.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
@@ -84,7 +100,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		VRNA__Policy__c testPolicy3 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
 		testPolicy3.VRNA__Expiration_Date__c = Date.today().addDays(60);
 		testPolicy3.VRNA__Account__c = testAccount.Id;
-		testPolicy3.VRNA__Account_Manager__c = accountManager.Id;
+		testPolicy3.VRNA__Account_Manager__c = accountManager1.Id;
 		testPolicy3.VRNA__Agency__c = null;
 		testPolicy3.VRNA__Branch__c = null;
 		testPolicy3.VRNA__Status__c = 'Cancelled';
@@ -120,22 +136,6 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 
 		policiesToInsert.add(testPolicy5);
 
-		// Failed email test: where commercial line missing contact
-		VRNA__Policy__c testPolicy6 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-		testPolicy6.VRNA__Expiration_Date__c = Date.today().addDays(90);
-		testPolicy6.VRNA__Account__c = testAccount2.Id;
-		testPolicy6.VRNA__Account_Manager__c = accountManager.Id;
-		testPolicy6.VRNA__Agency__c = null;
-		testPolicy6.VRNA__Branch__c = null;
-		testPolicy6.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-			.get('Written_P_and_C')
-			.getRecordTypeId();
-		testPolicy6.VRNA__Department__c = 'Commercial';
-		testPolicy6.VRNA__Policy_Type__c = 'Commercial Fire';
-		testPolicy6.Id = null;
-
-		policiesToInsert.add(testPolicy6);
-
 		insert policiesToInsert;
 
 		Test.startTest();
@@ -155,7 +155,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 	}
 
 	@IsTest
-	static void testSucess() {
+	static void testSeceedTosendRenewalReminderEmail() {
 		List<VRNA__Policy__c> policiesToInsert = new List<VRNA__Policy__c>();
 		// Create Accounts
 		Account testAccount = RI_TestUtility.createAccount('Test Account');
@@ -175,15 +175,15 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		OrgWideEmailAddress[] addresses = [SELECT Id, Address FROM OrgWideEmailAddress LIMIT 1];
 
 		// Create an Account Manager (User)
-		User accountManager = RI_TestUtility.createUser('Test', 'UserA', profileId);
-		accountManager.Username = 'test.test@renegadeinsurance.com.test';
-		accountManager.Email = addresses[0].Address;
-		accountManager.VRNA__Account_Manager__c = true;
-		accountManager.Id = null;
+		User accountManager1 = RI_TestUtility.createUser('Test', 'UserA', profileId);
+		accountManager1.Username = 'test.test@renegadeinsurance.com.test';
+		accountManager1.Email = addresses[0].Address;
+		accountManager1.VRNA__Account_Manager__c = true;
+		accountManager1.Id = null;
 
 		insert accountManager;
 
-		List<User> accountManagerUser = [SELECT Id, X18_Digit_ID__c FROM User WHERE ID = :accountManager.Id LIMIT 1];
+		List<User> accountManagerUser = [SELECT Id, X18_Digit_ID__c FROM User WHERE ID = :accountManager1.Id LIMIT 1];
 
 		employeeAccount.VRNA__Producers_User_Record__c = accountManagerUser[0].X18_Digit_ID__c;
 		update employeeAccount;
@@ -192,7 +192,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
 		testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(60);
 		testPolicy.VRNA__Account__c = testAccount.Id;
-		testPolicy.VRNA__Account_Manager__c = accountManager.Id;
+		testPolicy.VRNA__Account_Manager__c = accountManager1.Id;
 		testPolicy.VRNA__Agency__c = null;
 		testPolicy.VRNA__Branch__c = null;
 		testPolicy.VRNA__Department__c = 'Personal';
@@ -201,20 +201,20 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		policiesToInsert.add(testPolicy);
 
 		// Success email test: Email should be sent
-		VRNA__Policy__c testPolicy4 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-		testPolicy4.VRNA__Expiration_Date__c = Date.today().addDays(90);
-		testPolicy4.VRNA__Account__c = testAccount1.Id;
-		testPolicy4.VRNA__Account_Manager__c = accountManager.Id;
-		testPolicy4.VRNA__Agency__c = null;
-		testPolicy4.VRNA__Branch__c = null;
-		testPolicy4.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+		VRNA__Policy__c testPolicy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+		testPolicy2.VRNA__Expiration_Date__c = Date.today().addDays(90);
+		testPolicy2.VRNA__Account__c = testAccount1.Id;
+		testPolicy2.VRNA__Account_Manager__c = accountManager1.Id;
+		testPolicy2.VRNA__Agency__c = null;
+		testPolicy2.VRNA__Branch__c = null;
+		testPolicy2.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 			.get('Written_P_and_C')
 			.getRecordTypeId();
-		testPolicy4.VRNA__Department__c = 'Commercial';
-		testPolicy4.VRNA__Policy_Type__c = 'Commercial Fire';
-		testPolicy4.Id = null;
+		testPolicy2.VRNA__Department__c = 'Commercial';
+		testPolicy2.VRNA__Policy_Type__c = 'Commercial Fire';
+		testPolicy2.Id = null;
 
-		policiesToInsert.add(testPolicy4);
+		policiesToInsert.add(testPolicy2);
 
 		insert policiesToInsert;
 
