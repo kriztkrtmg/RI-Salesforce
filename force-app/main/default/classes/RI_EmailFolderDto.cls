@@ -1,4 +1,4 @@
-public without sharing class RI_EmailFolderDto implements Comparable {
+public with sharing class RI_EmailFolderDto implements Comparable {
 	@AuraEnabled
 	public String name { get; set; }
 	@AuraEnabled
