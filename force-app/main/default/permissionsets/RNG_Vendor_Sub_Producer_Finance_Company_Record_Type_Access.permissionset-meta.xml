@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Grants AM, CSR, and Back Office access to the Vendor/Sub-Producer/Finance Company record type for managing related records.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Available_on_MyCoverage_Com__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.NMLS_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.VRNA__Vendor_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Vendor/Sub-Producer/Finance Company Record Type Access</label>
+</PermissionSet>
