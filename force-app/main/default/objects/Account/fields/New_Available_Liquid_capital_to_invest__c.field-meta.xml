@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>New_Available_Liquid_capital_to_invest__c</fullName>
+    <externalId>false</externalId>
+    <label>Available Liquid capital to invest</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>$0K-$10K</fullName>
+                <default>false</default>
+                <label>$0K-$10K</label>
+            </value>
+            <value>
+                <fullName>$10K-$25K</fullName>
+                <default>false</default>
+                <label>$10K-$25K</label>
+            </value>
+            <value>
+                <fullName>$25K-$50K</fullName>
+                <default>false</default>
+                <label>$25K-$50K</label>
+            </value>
+            <value>
+                <fullName>$50K-$100K</fullName>
+                <default>false</default>
+                <label>$50K-$100K</label>
+            </value>
+            <value>
+                <fullName>$100k+</fullName>
+                <default>false</default>
+                <label>$100k+</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
