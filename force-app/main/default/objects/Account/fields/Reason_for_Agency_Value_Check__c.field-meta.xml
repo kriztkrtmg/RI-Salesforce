@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reason_for_Agency_Value_Check__c</fullName>
+    <externalId>false</externalId>
+    <label>Reason for Agency Value Check</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>I want to learn more</fullName>
+                <default>false</default>
+                <label>I want to learn more</label>
+            </value>
+            <value>
+                <fullName>Partnering with Renegade</fullName>
+                <default>false</default>
+                <label>Partnering with Renegade</label>
+            </value>
+            <value>
+                <fullName>Selling my agency</fullName>
+                <default>false</default>
+                <label>Selling my agency</label>
+            </value>
+            <value>
+                <fullName>Business Growth</fullName>
+                <default>false</default>
+                <label>Business Growth</label>
+            </value>
+            <value>
+                <fullName>Selling</fullName>
+                <default>false</default>
+                <label>Selling</label>
+            </value>
+            <value>
+                <fullName>Retirement</fullName>
+                <default>false</default>
+                <label>Retirement</label>
+            </value>
+            <value>
+                <fullName>Market Access</fullName>
+                <default>false</default>
+                <label>Market Access</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
