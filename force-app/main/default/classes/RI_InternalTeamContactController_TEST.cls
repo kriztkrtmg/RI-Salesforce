@@ -29,7 +29,7 @@ public class RI_InternalTeamContactController_TEST {
 				.getRecordTypeId();
 			insert contact;
 
-			List<Contact> contacts = RI_CarrierAccountAndContactController.getFilteredContacts(account.Id);
+			List<Contact> contacts = RI_InternalTeamContactController.getFilteredContacts(account.Id);
 
 			System.assertEquals(0, contacts.size());
 		}
@@ -66,7 +66,7 @@ public class RI_InternalTeamContactController_TEST {
 				.getRecordTypeId();
 			insert contact;
 
-			List<Contact> contacts = RI_CarrierAccountAndContactController.getFilteredContacts(account.Id);
+			List<Contact> contacts = RI_InternalTeamContactController.getFilteredContacts(account.Id);
 			System.assertEquals(1, contacts.size());
 		}
 
