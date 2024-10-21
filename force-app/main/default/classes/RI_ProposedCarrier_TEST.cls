@@ -203,5 +203,41 @@ public class RI_ProposedCarrier_TEST {
 			proposedCarrierOne.Premium__c,
 			'Premium amount of Won Proposal Carrier should be Initial Premium Amount of Policy'
 		);
+        
+        /*
+         	When Issuing Carrier or Premium is updated for a Won record, need to update on the policy.
+			This doesn't break the process because process will eventually take the values of the record
+			which is marked Won. This is nothing but needed to do just to reflect on UI.
+		*/
+        
+        proposedCarrierOne.Carrier_Name__c = carrierAccountTwo.Id;
+        update proposedCarrierOne;
+        
+        policy = [
+			SELECT Id, VRNA__Issuing_Carrier__c, VRNA__Initial_Premium_Amount__c
+			FROM VRNA__Policy__c
+			WHERE Id = :policy.Id
+		];
+
+		System.assertEquals(
+			policy.VRNA__Issuing_Carrier__c,
+			proposedCarrierOne.Carrier_Name__c,
+			'Won Proposal Carrier should be Issuing Carrier of Policy'
+		);
+        
+        proposedCarrierOne.Premium__c = 300;
+        update proposedCarrierOne;
+        
+        policy = [
+			SELECT Id, VRNA__Issuing_Carrier__c, VRNA__Initial_Premium_Amount__c
+			FROM VRNA__Policy__c
+			WHERE Id = :policy.Id
+		];
+        
+        System.assertEquals(
+			policy.VRNA__Initial_Premium_Amount__c,
+			proposedCarrierOne.Premium__c,
+			'Premium amount of Won Proposal Carrier should be Initial Premium Amount of Policy'
+		);
 	}
 }
