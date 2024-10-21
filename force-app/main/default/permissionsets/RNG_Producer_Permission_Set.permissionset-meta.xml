@@ -381,6 +381,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_InternalTeamContactController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_LOBCarrier</apexClass>
         <enabled>true</enabled>
     </classAccesses>
