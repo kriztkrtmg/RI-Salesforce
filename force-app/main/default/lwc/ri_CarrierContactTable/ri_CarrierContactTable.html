@@ -1,0 +1,11 @@
+<template>
+	<lightning-card title={cardTitle}>
+		<template if:true={contacts}>
+			<lightning-datatable key-field="Id" data={contacts} columns={columns} hide-checkbox-column>
+			</lightning-datatable>
+		</template>
+		<template if:false={contacts}>
+			<p>No contacts to display</p>
+		</template>
+	</lightning-card>
+</template>
