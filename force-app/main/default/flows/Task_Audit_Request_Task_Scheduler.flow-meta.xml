@@ -3,15 +3,15 @@
     <actionCalls>
         <name>Audit_Request_task_due_date_Extended_Mail</name>
         <label>Audit Request task due date Extended Mail</label>
-        <locationX>578</locationX>
-        <locationY>1116</locationY>
+        <locationX>1150</locationX>
+        <locationY>1200</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>emailAddresses</name>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Email</elementReference>
+                <elementReference>$Record.Owner:User.Email</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -64,7 +64,7 @@
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
         <locationX>50</locationX>
-        <locationY>1956</locationY>
+        <locationY>2064</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -106,7 +106,7 @@
         <name>Send_Audit_Non_Responsive_Notice</name>
         <label>Send Audit Non Responsive Notice</label>
         <locationX>182</locationX>
-        <locationY>1524</locationY>
+        <locationY>1632</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -169,7 +169,7 @@
         <name>Assign_Notification_Recipients</name>
         <label>Assign Notification Recipients</label>
         <locationX>50</locationX>
-        <locationY>1848</locationY>
+        <locationY>1956</locationY>
         <assignmentItems>
             <assignToReference>Get_Notification_recipients</assignToReference>
             <operator>Add</operator>
@@ -185,7 +185,7 @@
         <name>Assign_task_owner_to_Account_Manager</name>
         <label>Assign task owner to Account Manager</label>
         <locationX>314</locationX>
-        <locationY>1008</locationY>
+        <locationY>1116</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -201,7 +201,7 @@
         <name>Assign_task_owner_to_CL_Queue</name>
         <label>Assign task owner to CL Queue</label>
         <locationX>50</locationX>
-        <locationY>1116</locationY>
+        <locationY>1224</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -213,11 +213,27 @@
             <targetReference>Pass_Task_to_AM_Queue</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Assign_task_owner_to_CL_Queue_V2</name>
+        <label>Assign task owner to CL Queue</label>
+        <locationX>578</locationX>
+        <locationY>1224</locationY>
+        <assignmentItems>
+            <assignToReference>TaskOwner</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_CL_Platform_CSR_queue_V2.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Pass_Task_to_CL_Platform_Queue</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Check_for_Department_and_Branch</name>
         <label>Check for Department and Branch</label>
         <locationX>182</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <defaultConnector>
             <targetReference>Assign_task_owner_to_Account_Manager</targetReference>
         </defaultConnector>
@@ -246,9 +262,63 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Check_for_Department_and_Branch_V2</name>
+        <label>Check for Department and Branch</label>
+        <locationX>710</locationX>
+        <locationY>1008</locationY>
+        <defaultConnectorLabel>Other Policy</defaultConnectorLabel>
+        <rules>
+            <name>CL_Platform_Policy_V2</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Department__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Commercial</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Policy_Related_to_this_Task.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_CL_Platform_CSR_queue_V2</targetReference>
+            </connector>
+            <label>CL Platform Policy</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Current_Task_Owner_for_Other_Policy</name>
+        <label>Current Task Owner for Other Policy</label>
+        <locationX>446</locationX>
+        <locationY>900</locationY>
+        <defaultConnector>
+            <targetReference>Check_for_Department_and_Branch_V2</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>AM/CSR</defaultConnectorLabel>
+        <rules>
+            <name>Producer</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.OwnerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_for_Department_and_Branch</targetReference>
+            </connector>
+            <label>Producer</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Does_Audit_Request_Task_Pass_the_Due_Date</name>
         <label>Does Audit Request Task Pass the Due Date?</label>
-        <locationX>1073</locationX>
+        <locationX>1491</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -271,7 +341,7 @@
         <name>Does_custom_notification_for_Policy_commission_exempt_found</name>
         <label>Does custom notification for Policy commission exempt found?</label>
         <locationX>182</locationX>
-        <locationY>1740</locationY>
+        <locationY>1848</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_custom_notification_found</name>
@@ -290,22 +360,29 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_Asignee_a_Producer_and_Is_Active</name>
-        <label>Is Asignee a Producer and Is Active?</label>
-        <locationX>710</locationX>
+        <name>Is_Asignee_Active</name>
+        <label>Is Asignee Active?</label>
+        <locationX>1150</locationX>
         <locationY>900</locationY>
         <defaultConnector>
-            <targetReference>Update_Asignee_To_AM</targetReference>
+            <targetReference>Assign_to_AM_and_Extend_due_date</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_Active</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 OR 2) AND 3</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.OwnerId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.OwnerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Policy_Related_to_this_Task.Customer_Service_Representative__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
@@ -324,10 +401,10 @@
     <decisions>
         <name>Is_Due_Date_Extended_once</name>
         <label>Is Due Date Extended once?</label>
-        <locationX>446</locationX>
+        <locationX>798</locationX>
         <locationY>792</locationY>
         <defaultConnector>
-            <targetReference>Is_Asignee_a_Producer_and_Is_Active</targetReference>
+            <targetReference>Is_Asignee_Active</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Not Extended</defaultConnectorLabel>
         <rules>
@@ -341,7 +418,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_for_Department_and_Branch</targetReference>
+                <targetReference>Current_Task_Owner_for_Other_Policy</targetReference>
             </connector>
             <label>Extended</label>
         </rules>
@@ -349,7 +426,7 @@
     <decisions>
         <name>Is_There_Policy_for_This_Task</name>
         <label>Is There Policy for This Task?</label>
-        <locationX>776</locationX>
+        <locationX>1172</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -440,7 +517,7 @@
     <recordLookups>
         <name>Get_Audit_Org_wide_Email_Address</name>
         <label>Get Audit Org wide Email Address</label>
-        <locationX>446</locationX>
+        <locationX>798</locationX>
         <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -462,7 +539,7 @@
         <name>Get_CL_Platform_CSR_queue</name>
         <label>Get CL Platform CSR queue</label>
         <locationX>50</locationX>
-        <locationY>1008</locationY>
+        <locationY>1116</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_task_owner_to_CL_Queue</targetReference>
@@ -487,10 +564,38 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_CL_Platform_CSR_queue_V2</name>
+        <label>Get CL Platform CSR queue</label>
+        <locationX>578</locationX>
+        <locationY>1116</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_task_owner_to_CL_Queue_V2</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CL_Platform_CSR</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Custom_Notification</name>
         <label>Get Custom Notification Record</label>
         <locationX>182</locationX>
-        <locationY>1632</locationY>
+        <locationY>1740</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_custom_notification_for_Policy_commission_exempt_found</targetReference>
@@ -510,7 +615,7 @@
     <recordLookups>
         <name>Get_Email_Message_Record</name>
         <label>Get Email Message Record</label>
-        <locationX>446</locationX>
+        <locationX>798</locationX>
         <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -521,7 +626,7 @@
             <field>ToAddress</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.Email</elementReference>
+                <elementReference>$Record.Owner:User.Email</elementReference>
             </value>
         </filters>
         <filters>
@@ -559,7 +664,7 @@
     <recordLookups>
         <name>Get_Policy_Related_to_this_Task</name>
         <label>Get Policy Related to this Task</label>
-        <locationX>776</locationX>
+        <locationX>1172</locationX>
         <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -587,9 +692,37 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
+        <name>Assign_to_AM_and_Extend_due_date</name>
+        <label>Assign to AM and Extend due date</label>
+        <locationX>1282</locationX>
+        <locationY>1008</locationY>
+        <connector>
+            <targetReference>Audit_Request_task_due_date_Extended_Mail</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>ThreeWorkDays</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Policy__c</field>
+            <value>
+                <elementReference>Get_Policy_Related_to_this_Task.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <name>Extend_due_date</name>
         <label>Extend due date</label>
-        <locationX>578</locationX>
+        <locationX>1018</locationX>
         <locationY>1008</locationY>
         <connector>
             <targetReference>Audit_Request_task_due_date_Extended_Mail</targetReference>
@@ -613,7 +746,7 @@
         <name>Mark_the_Policy_Commission_as_Exempt</name>
         <label>Mark the Policy Commission as Exempt</label>
         <locationX>182</locationX>
-        <locationY>1416</locationY>
+        <locationY>1524</locationY>
         <connector>
             <targetReference>Send_Audit_Non_Responsive_Notice</targetReference>
         </connector>
@@ -637,7 +770,7 @@
         <name>Pass_Task_to_AM_Queue</name>
         <label>Pass Task to AM/Queue</label>
         <locationX>182</locationX>
-        <locationY>1308</locationY>
+        <locationY>1416</locationY>
         <connector>
             <targetReference>Mark_the_Policy_Commission_as_Exempt</targetReference>
         </connector>
@@ -656,28 +789,26 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <name>Update_Asignee_To_AM</name>
-        <label>Update Asignee To AM</label>
-        <locationX>842</locationX>
-        <locationY>1008</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>OwnerId</field>
-            <operator>NotEqualTo</operator>
+        <name>Pass_Task_to_CL_Platform_Queue</name>
+        <label>Pass Task to CL Platform Queue</label>
+        <locationX>578</locationX>
+        <locationY>1332</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Account_Manager__c</elementReference>
+                <elementReference>FiveWorkDays</elementReference>
             </value>
-        </filters>
+        </inputAssignments>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Get_Policy_Related_to_this_Task.VRNA__Account_Manager__c</elementReference>
+                <elementReference>TaskOwner</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>947</locationX>
+        <locationX>1365</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Does_Audit_Request_Task_Pass_the_Due_Date</targetReference>
@@ -1300,7 +1431,7 @@
                                                     &lt;div
                                                         style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;&quot;&gt;
                                                         Hi
-                                                        {!Get_Policy_Related_to_this_Task.VRNA__Primary_Producer__r.FirstName},
+                                                        {!$Record.Owner:User.FirstName},
                                                     &lt;/div&gt;
                                                 &lt;/td&gt;
                                             &lt;/tr&gt;
