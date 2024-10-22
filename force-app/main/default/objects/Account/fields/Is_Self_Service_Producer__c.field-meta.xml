@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Self_Service_Producer__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+	>Check if that flag is true on the policy’s producer in the scheduler and if true, don’t send the email.</description>
+    <externalId>false</externalId>
+    <label>Is Self Service Producer</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
