@@ -26,6 +26,8 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 
 		String jsonRequest = JSON.serialize(agentSyncEntityRequests);
 
+		Logger.info('Create agent sync request payload: ' + jsonRequest);
+
 		Http http = new Http();
 		HttpRequest request = new HttpRequest();
 
@@ -41,6 +43,7 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 			HttpResponse response = http.send(request);
 			if (response.getStatusCode() == 200) {
 				System.debug('Agent Sync Post succeeded: ' + response.getBody());
+				Logger.saveLog();
 			} else {
 				System.debug('Agent Sync Post failed: ' + response.getStatus() + ' - ' + response.getBody());
 			}
