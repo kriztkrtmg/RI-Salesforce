@@ -500,7 +500,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>TaskOwner</elementReference>
+                <elementReference>Get_Policy.VRNA__Account_Manager__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
