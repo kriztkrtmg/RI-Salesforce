@@ -3,8 +3,8 @@
     <fullName>Employee_Record_Account__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <inlineHelpText>The employee account record that corresponds to this user and Agency Member. This will be automatically populated if the User record and Employee record (Account) exist.</inlineHelpText>
-    <label>Agency Member</label>
+    <inlineHelpText>The employee account record that corresponds to this user (Agency Member).</inlineHelpText>
+    <label>Agency Member Employee Record</label>
     <lookupFilter>
         <active>true</active>
         <errorMessage>The Employee record must be an Account Record with the &quot;Employee&quot; Record Type.</errorMessage>

@@ -37,8 +37,8 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Agency_Member_Role__c</fieldItem>
-                <identifier>RecordAgency_Member_Role_cField</identifier>
+                <fieldItem>Record.Employee_Record_Account__c</fieldItem>
+                <identifier>RecordEmployee_Record_Account_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -47,8 +47,8 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Employee_Record_Account__c</fieldItem>
-                <identifier>RecordEmployee_Record_Account_cField</identifier>
+                <fieldItem>Record.Agency_Member_Role__c</fieldItem>
+                <identifier>RecordAgency_Member_Role_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

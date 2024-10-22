@@ -22,11 +22,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>Agency_Member_Role__c</field>
+                <field>Employee_Record_Account__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
-                <field>Employee_Record_Account__c</field>
+                <field>Agency_Member_Role__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
