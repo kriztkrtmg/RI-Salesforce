@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Vendor_Finance_Company_Record_Type</name>
+    </customPermissions>
     <description>Grants AM, CSR, and Back Office access to the Vendor/Sub-Producer/Finance Company record type for managing related records.</description>
     <fieldPermissions>
         <editable>true</editable>
@@ -854,6 +858,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Timeline_to_start__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Toll_Free_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
