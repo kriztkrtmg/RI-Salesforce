@@ -243,8 +243,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Mailing_Address__c</fieldItem>
-                <identifier>RecordMailing_Address_cField</identifier>
+                <fieldItem>Record.VRNA__NAIC__c</fieldItem>
+                <identifier>RecordVRNA_NAIC_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -253,8 +253,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Notes__c</fieldItem>
-                <identifier>RecordVRNA_Notes_cField</identifier>
+                <fieldItem>Record.VRNA__NAICS_Code__c</fieldItem>
+                <identifier>RecordVRNA_NAICS_Code_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__NAICS_Code_Description__c</fieldItem>
+                <identifier>RecordVRNA_NAICS_Code_Description_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c1cd2607-c129-4c8b-bd72-448167c86e42</name>
@@ -267,8 +277,28 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Mailing_Address_Overnight__c</fieldItem>
-                <identifier>RecordMailing_Address_Overnight_cField</identifier>
+                <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordVRNA_Issuing_Carrier_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
+                <identifier>RecordVRNA_Billing_Company_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__MGA_Broker_Checkbox__c</fieldItem>
+                <identifier>RecordVRNA_MGA_Broker_Checkbox_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1f639665-533f-453c-94ff-61fc65e2e34a</name>
@@ -296,6 +326,68 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-d645e10c-1a16-43ef-9168-71ec4787516d</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Mailing_Address__c</fieldItem>
+                <identifier>RecordMailing_Address_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Notes__c</fieldItem>
+                <identifier>RecordVRNA_Notes_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-a26n38qo2y</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Mailing_Address_Overnight__c</fieldItem>
+                <identifier>RecordMailing_Address_Overnight_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-6lywcpr9rcd</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-a26n38qo2y</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column6</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-6lywcpr9rcd</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column7</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-6h35ysxujmt</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -577,10 +669,41 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Mortgage Payment Mailing Address</value>
+                    <value>Carrier &amp; Broker Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection21</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Account_Carrier_Broker_Billing}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-6h35ysxujmt</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Mortgage Payment Mailing Address</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection3</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1003,7 +1126,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>
-                    <value>NONE</value>
+                    <value>ADVGRID</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>rowsToDisplay</name>
