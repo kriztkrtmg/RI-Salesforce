@@ -144,7 +144,7 @@ public class RI_ProposedCarrier_TEST {
 			WHERE Policy__c = :policy.Id AND Status__c = 'Won'
 		];
 
-		Assert.areEqual(
+		System.assertEquals(
 			1,
 			proposedCarrier.size(),
 			'Expected only one Proposed Carrier record with Won status for a policy'
@@ -184,7 +184,7 @@ public class RI_ProposedCarrier_TEST {
 			FROM Proposed_Carrier__c
 			WHERE Policy__c = :policy.Id AND Status__c = 'Won'
 		];
-		Assert.areEqual(
+		System.assertEquals(
 			1,
 			proposedCarriers.size(),
 			'Expected only one Proposed Carrier record with Won status for a policy'
