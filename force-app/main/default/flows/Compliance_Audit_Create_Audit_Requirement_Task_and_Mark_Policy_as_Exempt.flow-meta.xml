@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Notify_Account_Manager</name>
         <label>Notify Account Manager</label>
-        <locationX>126</locationX>
-        <locationY>2927</locationY>
+        <locationX>116</locationX>
+        <locationY>2711</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -44,8 +44,8 @@
     <actionCalls>
         <name>Send_Audit_Rejection_Email</name>
         <label>Send Audit Rejection Email</label>
-        <locationX>346</locationX>
-        <locationY>2411</locationY>
+        <locationX>336</locationX>
+        <locationY>2195</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -107,8 +107,8 @@
     <assignments>
         <name>Assign_Comment</name>
         <label>Assign Comment</label>
-        <locationX>126</locationX>
-        <locationY>1079</locationY>
+        <locationX>116</locationX>
+        <locationY>863</locationY>
         <assignmentItems>
             <assignToReference>Comment</assignToReference>
             <operator>Assign</operator>
@@ -123,8 +123,8 @@
     <assignments>
         <name>Assign_Notification_Recipient_Ids</name>
         <label>Assign Notification Recipient Ids</label>
-        <locationX>258</locationX>
-        <locationY>2603</locationY>
+        <locationX>248</locationX>
+        <locationY>2387</locationY>
         <assignmentItems>
             <assignToReference>AccountManagerIds</assignToReference>
             <operator>Add</operator>
@@ -139,8 +139,8 @@
     <assignments>
         <name>Assign_TaskOwner_to_AM</name>
         <label>Assign TaskOwner to AM</label>
-        <locationX>588</locationX>
-        <locationY>1595</locationY>
+        <locationX>578</locationX>
+        <locationY>1379</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -155,8 +155,8 @@
     <assignments>
         <name>Assign_TaskOwner_to_CL_Queue</name>
         <label>Assign TaskOwner to CL Queue</label>
-        <locationX>60</locationX>
-        <locationY>1595</locationY>
+        <locationX>50</locationX>
+        <locationY>1379</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -171,8 +171,8 @@
     <assignments>
         <name>Assign_TaskOwner_to_CSR</name>
         <label>Assign TaskOwner to CSR</label>
-        <locationX>324</locationX>
-        <locationY>1595</locationY>
+        <locationX>314</locationX>
+        <locationY>1379</locationY>
         <assignmentItems>
             <assignToReference>TaskOwner</assignToReference>
             <operator>Assign</operator>
@@ -187,8 +187,8 @@
     <decisions>
         <name>Did_We_Find_Notification_Record</name>
         <label>Did We Find Notification Record?</label>
-        <locationX>258</locationX>
-        <locationY>2819</locationY>
+        <locationX>248</locationX>
+        <locationY>2603</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Notification_Record</name>
@@ -209,8 +209,8 @@
     <decisions>
         <name>Did_we_find_Policy_and_Process_Instance_record</name>
         <label>Did we find Policy and Process Instance record?</label>
-        <locationX>555</locationX>
-        <locationY>755</locationY>
+        <locationX>545</locationX>
+        <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_found_policy_and_PI_record</name>
@@ -245,8 +245,8 @@
     <decisions>
         <name>Did_we_Find_Process_Instance_Step</name>
         <label>Did we Find Process Instance Step?</label>
-        <locationX>258</locationX>
-        <locationY>971</locationY>
+        <locationX>248</locationX>
+        <locationY>755</locationY>
         <defaultConnector>
             <targetReference>Get_Audit_Request_Task</targetReference>
         </defaultConnector>
@@ -270,8 +270,8 @@
     <decisions>
         <name>House_Check</name>
         <label>House Check</label>
-        <locationX>258</locationX>
-        <locationY>2303</locationY>
+        <locationX>248</locationX>
+        <locationY>2087</locationY>
         <defaultConnector>
             <targetReference>Send_Audit_Rejection_Email</targetReference>
         </defaultConnector>
@@ -293,39 +293,10 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_Audit_Requirement_Task_Already_Present</name>
-        <label>Is Audit Requirement Task Already Present?</label>
-        <locationX>176</locationX>
-        <locationY>539</locationY>
-        <defaultConnector>
-            <targetReference>Get_Process_Instance</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Audit_Requirement_Task</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_Policy</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Is_this_CL_Platform_Policy</name>
         <label>Is this CL Platform Policy?</label>
-        <locationX>258</locationX>
-        <locationY>1379</locationY>
+        <locationX>248</locationX>
+        <locationY>1163</locationY>
         <defaultConnector>
             <targetReference>Owner_Of_Audit_Request_Task</targetReference>
         </defaultConnector>
@@ -356,8 +327,8 @@
     <decisions>
         <name>Owner_Of_Audit_Request_Task</name>
         <label>Owner Of Audit Request Task</label>
-        <locationX>456</locationX>
-        <locationY>1487</locationY>
+        <locationX>446</locationX>
+        <locationY>1271</locationY>
         <defaultConnector>
             <targetReference>Assign_TaskOwner_to_AM</targetReference>
         </defaultConnector>
@@ -439,8 +410,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordCreates>
         <name>Create_Audit_Requirement_Task</name>
         <label>Create Audit Requirement Task</label>
-        <locationX>258</locationX>
-        <locationY>1979</locationY>
+        <locationX>248</locationX>
+        <locationY>1763</locationY>
         <connector>
             <targetReference>Update_Policy_Commission_Status_to_Exempt</targetReference>
         </connector>
@@ -486,8 +457,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordCreates>
         <name>Create_Compliance_Audit_Record</name>
         <label>Create Compliance Audit Record</label>
-        <locationX>258</locationX>
-        <locationY>1871</locationY>
+        <locationX>248</locationX>
+        <locationY>1655</locationY>
         <connector>
             <targetReference>Create_Audit_Requirement_Task</targetReference>
         </connector>
@@ -515,8 +486,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Audit_Mailbox</name>
         <label>Get Audit Mailbox</label>
-        <locationX>258</locationX>
-        <locationY>2195</locationY>
+        <locationX>248</locationX>
+        <locationY>1979</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>House_Check</targetReference>
@@ -536,8 +507,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Audit_Request_Task</name>
         <label>Get Audit Request Task</label>
-        <locationX>258</locationX>
-        <locationY>1271</locationY>
+        <locationX>248</locationX>
+        <locationY>1055</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_this_CL_Platform_Policy</targetReference>
@@ -571,45 +542,10 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Audit_Requirement_Task</name>
-        <label>Get Audit Requirement Task</label>
-        <locationX>176</locationX>
-        <locationY>431</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Is_Audit_Requirement_Task_Already_Present</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Compliance_Audit__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Subject</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Audit Requirement Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>WhatId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Policy.Id</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Task</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_CL_Platform_CSR_Queue</name>
         <label>Get CL Platform CSR Queue</label>
-        <locationX>60</locationX>
-        <locationY>1487</locationY>
+        <locationX>50</locationX>
+        <locationY>1271</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_TaskOwner_to_CL_Queue</targetReference>
@@ -636,8 +572,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Notification_Record</name>
         <label>Get Notification Record</label>
-        <locationX>258</locationX>
-        <locationY>2711</locationY>
+        <locationX>248</locationX>
+        <locationY>2495</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_We_Find_Notification_Record</targetReference>
@@ -657,11 +593,11 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Policy</name>
         <label>Get Policy</label>
-        <locationX>176</locationX>
+        <locationX>545</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Audit_Requirement_Task</targetReference>
+            <targetReference>Get_Process_Instance</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -678,8 +614,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Process_Instance</name>
         <label>Get Process Instance</label>
-        <locationX>555</locationX>
-        <locationY>647</locationY>
+        <locationX>545</locationX>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_Policy_and_Process_Instance_record</targetReference>
@@ -699,8 +635,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordLookups>
         <name>Get_Process_Instance_Step</name>
         <label>Get Process Instance Step</label>
-        <locationX>258</locationX>
-        <locationY>863</locationY>
+        <locationX>248</locationX>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_Find_Process_Instance_Step</targetReference>
@@ -722,8 +658,8 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
     <recordUpdates>
         <name>Update_Policy_Commission_Status_to_Exempt</name>
         <label>Update Policy Commission Status to Exempt</label>
-        <locationX>258</locationX>
-        <locationY>2087</locationY>
+        <locationX>248</locationX>
+        <locationY>1871</locationY>
         <connector>
             <targetReference>Get_Audit_Mailbox</targetReference>
         </connector>
@@ -744,7 +680,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>419</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Policy</targetReference>
@@ -769,6 +705,13 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Approval_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Request</stringValue>
             </value>
         </filters>
         <object>Compliance_Audit__c</object>
