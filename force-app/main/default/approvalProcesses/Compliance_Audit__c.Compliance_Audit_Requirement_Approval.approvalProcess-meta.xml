@@ -84,6 +84,10 @@
             <name>Update_Approval_Status_to_Rejected</name>
             <type>FieldUpdate</type>
         </action>
+        <action>
+            <name>Update_Approval_Type_To_Requirement</name>
+            <type>FieldUpdate</type>
+        </action>
     </finalRejectionActions>
     <finalRejectionRecordLock>false</finalRejectionRecordLock>
     <label>Compliance Audit Requirement Approval</label>
