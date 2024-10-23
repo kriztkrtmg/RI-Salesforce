@@ -2855,6 +2855,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Agency_Member__c.DBA_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Agency_Member__c.Employee_Record_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>

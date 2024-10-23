@@ -47,6 +47,16 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.DBA_Name__c</fieldItem>
+                <identifier>RecordDBA_Name__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Agency_Member_Role__c</fieldItem>
                 <identifier>RecordAgency_Member_Role_cField</identifier>
             </fieldInstance>
@@ -71,6 +81,10 @@
                 <identifier>RecordAgency_Manager_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <name>Facet-87bd9f0a-cf72-41a1-8b87-5b162c5ceefc</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -108,10 +122,6 @@
                 <identifier>RecordContract_Signing_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-87bd9f0a-cf72-41a1-8b87-5b162c5ceefc</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
