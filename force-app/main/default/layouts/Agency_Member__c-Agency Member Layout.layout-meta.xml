@@ -26,6 +26,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
+                <field>DBA_Name__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Required</behavior>
                 <field>Agency_Member_Role__c</field>
             </layoutItems>
             <layoutItems>

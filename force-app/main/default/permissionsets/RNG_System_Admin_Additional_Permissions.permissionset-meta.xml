@@ -1648,6 +1648,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Agency_Member__c.DBA_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Agency_Member__c.Employee_Record_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1729,11 +1734,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Agency__c.Agency_Owner_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Agency__c.DBA_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
