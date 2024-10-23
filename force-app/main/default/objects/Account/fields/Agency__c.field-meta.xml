@@ -23,6 +23,11 @@
                 <label>Renegade Insurance</label>
             </value>
             <value>
+                <fullName>Renegade Insurance Holdco, Inc</fullName>
+                <default>false</default>
+                <label>Renegade Insurance Holdco, Inc</label>
+            </value>
+            <value>
                 <fullName>Platform</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

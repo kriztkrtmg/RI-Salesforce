@@ -4,7 +4,7 @@
         <name>Audit_Requirement_Approval</name>
         <label>Audit Requirement Approval</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>1163</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <connector>
@@ -26,7 +26,7 @@
         <inputParameters>
             <name>submitterId</name>
             <value>
-                <elementReference>$Record.OwnerId</elementReference>
+                <elementReference>Submitter_Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -49,7 +49,7 @@
         <name>Notify_Compliance_About_Audit_Approval_Requirement</name>
         <label>Notify Compliance About Audit Approval Requirement</label>
         <locationX>50</locationX>
-        <locationY>1295</locationY>
+        <locationY>1703</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -88,6 +88,22 @@
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
+        <name>Assign_AM_as_Submitter</name>
+        <label>Assign AM as Submitter</label>
+        <locationX>50</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>Submitter_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy.VRNA__Account_Manager__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Audit_Requirement_Approval</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Assign_Approver_Ids</name>
         <label>Assign Approver Ids</label>
         <locationX>182</locationX>
@@ -100,14 +116,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Audit_Requirement_Approval</targetReference>
+            <targetReference>Get_CL_Platform_CSR_Queue</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_Audit_Requirement_Approval_Recipients</name>
         <label>Assign Audit Requirement Approval Recipients</label>
         <locationX>50</locationX>
-        <locationY>1187</locationY>
+        <locationY>1595</locationY>
         <assignmentItems>
             <assignToReference>Notification_Recipients</assignToReference>
             <operator>Add</operator>
@@ -119,11 +135,27 @@
             <targetReference>Notify_Compliance_About_Audit_Approval_Requirement</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Assign_Owner_as_Submitter</name>
+        <label>Assign Owner as Submitter</label>
+        <locationX>314</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>Submitter_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Audit_Requirement_Approval</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Did_we_find_Audit_Requirement_Approval_Notification_Type</name>
         <label>Did we find Audit Requirement Approval Notification Type?</label>
         <locationX>182</locationX>
-        <locationY>1079</locationY>
+        <locationY>1487</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Audit_Requirement_Approval_Notification_Type</name>
@@ -177,11 +209,40 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Is_the_task_owner_the_CL_Platform_CSR_Queue</name>
+        <label>Is the task owner the CL Platform CSR Queue?</label>
+        <locationX>182</locationX>
+        <locationY>863</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Owner_as_Submitter</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_CL_Platform_Queue</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.OwnerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_CL_Platform_CSR_Queue.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_AM_as_Submitter</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <formulas>
         <name>Notification_Body</name>
         <dataType>String</dataType>
-        <expression>{!$Record.Owner:User.FirstName} + &apos; &apos; + {!$Record.Owner:User.LastName} + &apos; has requested your approval for the compliance audit.&apos;</expression>
+        <expression>IF(
+    {!$Record.OwnerId} = {!Get_CL_Platform_CSR_Queue.Id},
+   &apos;CL Platform CSR Team has requested your approval for the compliance audit.&apos;,
+    {!$Record.Owner:User.FirstName} + &apos; &apos; + {!$Record.Owner:User.LastName} + &apos; has requested your approval for the compliance audit.&apos;
+)</expression>
     </formulas>
     <interviewLabel>Compliance Audit - Create Audit Requirement Task and Mark Policy as Exempt {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task - Create Audit Requirement Approval for Compliance Team</label>
@@ -208,7 +269,7 @@
         <name>Get_Approval_Requirement_Item</name>
         <label>Get Approval Requirement Item</label>
         <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationY>1379</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_Audit_Requirement_Approval_Notification_Type</targetReference>
@@ -229,7 +290,7 @@
         <name>Get_Audit_Requirement_Approval_Notification_Type</name>
         <label>Get Audit Requirement Approval Notification Type</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>1271</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Approval_Requirement_Item</targetReference>
@@ -244,6 +305,34 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_CL_Platform_CSR_Queue</name>
+        <label>Get CL Platform CSR Queue</label>
+        <locationX>182</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_the_task_owner_the_CL_Platform_CSR_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CL_Platform_CSR</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -339,6 +428,13 @@
         <name>Notification_Recipients</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Submitter_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
