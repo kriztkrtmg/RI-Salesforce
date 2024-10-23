@@ -34,6 +34,26 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			for (Agency_Member__c agencyMember : current) {
 				agencyMember.UserAgencyHash__c = (String) agencyMember.User__c + (String) agencyMember.Agency__c;
+				if (agencyMember.Mailing_Same_as_Office_Location__c == true) {
+					agencyMember.Mailing_Address__City__s = agencyMember.Office_Location__City__s;
+					agencyMember.Mailing_Address__CountryCode__s = agencyMember.Office_Location__CountryCode__s;
+					agencyMember.Mailing_Address__GeocodeAccuracy__s = agencyMember.Office_Location__GeocodeAccuracy__s;
+					agencyMember.Mailing_Address__Latitude__s = agencyMember.Office_Location__Latitude__s;
+					agencyMember.Mailing_Address__Longitude__s = agencyMember.Office_Location__Longitude__s;
+					agencyMember.Mailing_Address__PostalCode__s = agencyMember.Office_Location__PostalCode__s;
+					agencyMember.Mailing_Address__StateCode__s = agencyMember.Office_Location__StateCode__s;
+					agencyMember.Mailing_Address__Street__s = agencyMember.Office_Location__Street__s;
+				}
+				if (agencyMember.Billing_Address_Same_as_Mailing__c == true) {
+					agencyMember.Billing_Address__City__s = agencyMember.Mailing_Address__City__s;
+					agencyMember.Billing_Address__CountryCode__s = agencyMember.Mailing_Address__CountryCode__s;
+					agencyMember.Billing_Address__GeocodeAccuracy__s = agencyMember.Mailing_Address__GeocodeAccuracy__s;
+					agencyMember.Billing_Address__Latitude__s = agencyMember.Mailing_Address__Latitude__s;
+					agencyMember.Billing_Address__Longitude__s = agencyMember.Mailing_Address__Longitude__s;
+					agencyMember.Billing_Address__PostalCode__s = agencyMember.Mailing_Address__PostalCode__s;
+					agencyMember.Billing_Address__StateCode__s = agencyMember.Mailing_Address__StateCode__s;
+					agencyMember.Billing_Address__Street__s = agencyMember.Mailing_Address__Street__s;
+				}
 			}
 		}
 	}

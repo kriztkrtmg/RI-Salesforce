@@ -2,17 +2,21 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Employee_Record_Account__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
-    <description>The Account record that corresponds to this member, so that we can relate any additional details for tracking and reporting purposes. This should be added automatically if there is a User record and Employee record that already exist.</description>
     <externalId>false</externalId>
-    <inlineHelpText>This is the Employee record that corresponds to this user and Agency Member. This will be automatically populated if the User record and Employee record (Account) exist.</inlineHelpText>
-    <label>Employee Record (Account)</label>
+    <inlineHelpText>The employee account record that corresponds to this user (Agency Member).</inlineHelpText>
+    <label>Agency Member Employee Record</label>
     <lookupFilter>
         <active>true</active>
         <errorMessage>The Employee record must be an Account Record with the &quot;Employee&quot; Record Type.</errorMessage>
         <filterItems>
-            <field>Account.RecordType.DeveloperName</field>
+            <field>Account.VRNA__Record_Type_Name__c</field>
             <operation>equals</operation>
             <value>Employee</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__Active_Employee__c</field>
+            <operation>equals</operation>
+            <value>True</value>
         </filterItems>
         <isOptional>false</isOptional>
     </lookupFilter>
