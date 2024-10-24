@@ -26,7 +26,7 @@
         <inputParameters>
             <name>title</name>
             <value>
-                <elementReference>Get_Carrier_Update_record.Name</elementReference>
+                <stringValue>New Carrier Update</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -65,7 +65,7 @@
     <formulas>
         <name>Notification_Body</name>
         <dataType>String</dataType>
-        <expression>&apos;Carrier update for &apos; &amp; {!Get_Carrier_Update_record.Carrier_Name__r.Name}</expression>
+        <expression>&quot;There&apos;s a carrier update for &quot; &amp; {!Get_Carrier_Update_record.Carrier_Name__r.Name} &amp; &apos; as &apos; &amp;{!Get_Carrier_Update_record.Name}</expression>
     </formulas>
     <interviewLabel>Carrier Update - Send Update Notification {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Carrier Update - Send Update Notification</label>
