@@ -294,8 +294,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Carrier_Code__c.State__c</field>
         <field>Carrier_Updates__c.Carrier_Updates__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Carrier_Code__c.State__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
