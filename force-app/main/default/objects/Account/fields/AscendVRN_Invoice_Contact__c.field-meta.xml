@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AscendVRN_Invoice_Contact__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Ascend Invoice Contact that will be used for Insured</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Ascend Invoice Contact that will be used for Insured</inlineHelpText>
+    <label>Ascend Invoice Contact</label>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Accounts (Ascend Invoice Contact)</relationshipLabel>
+    <relationshipName>AscendVRN_Invoice_Accounts</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

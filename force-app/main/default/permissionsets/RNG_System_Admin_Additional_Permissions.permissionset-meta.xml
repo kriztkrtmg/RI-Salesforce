@@ -283,6 +283,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Available_on_MyCoverage_Com__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.BDR_Opinion_on_likelihood_to_succeed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -673,6 +678,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.NMLS_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.New_Available_Liquid_capital_to_invest__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -859,6 +869,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Timeline_to_start__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Toll_Free_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1577,7 +1592,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.VRNA__Vendor_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
