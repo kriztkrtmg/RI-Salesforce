@@ -140,7 +140,7 @@
     <picklistValues>
         <picklist>Code_Type__c</picklist>
         <values>
-            <fullName>Code</fullName>
+            <fullName>Independent Code</fullName>
             <default>false</default>
         </values>
         <values>
