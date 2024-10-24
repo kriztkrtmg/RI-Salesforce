@@ -84,15 +84,15 @@ public with sharing class RI_Compliance_Audit {
 
 		// Query tasks related to the error-free audits
 		for (Task t : [
-			SELECT Id, Send_To_Producer__c
+			SELECT Id, Failed_Audit__c
 			FROM Task
 			WHERE
 				WhatId IN :relatedPolicies
 				AND Type = 'Internal Audit'
 				AND Subject LIKE 'Compliance Audit Task%'
-				AND Send_To_Producer__c = TRUE
+				AND Failed_Audit__c = TRUE
 		]) {
-			t.Send_To_Producer__c = false;
+			t.Failed_Audit__c = false;
 			taskToUpdate.add(t);
 		}
 

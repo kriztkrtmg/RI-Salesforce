@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Franchise_Plan__c</fullName>
+    <description>Type of a franchise plan.</description>
+    <externalId>false</externalId>
+    <label>Franchise Plan</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Retail Agency</fullName>
+                <default>false</default>
+                <label>Retail Agency</label>
+            </value>
+            <value>
+                <fullName>Retail Agency - SS</fullName>
+                <default>false</default>
+                <label>Retail Agency - SS</label>
+            </value>
+            <value>
+                <fullName>Office Agency</fullName>
+                <default>false</default>
+                <label>Office Agency</label>
+            </value>
+            <value>
+                <fullName>Office Agency - SS</fullName>
+                <default>false</default>
+                <label>Office Agency - SS</label>
+            </value>
+            <value>
+                <fullName>Office Agency Enhanced</fullName>
+                <default>false</default>
+                <label>Office Agency Enhanced</label>
+            </value>
+            <value>
+                <fullName>Office Agency Enhanced - SS</fullName>
+                <default>false</default>
+                <label>Office Agency Enhanced - SS</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

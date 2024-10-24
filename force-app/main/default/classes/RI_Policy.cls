@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_Policy {
 	interface HandleTrigger {
 		void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current);
@@ -24,6 +24,7 @@ public with sharing class RI_Policy {
 	public with sharing class BeforeInsert implements HandleTrigger {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
+			updateParentPackageIdOnChildPolicies(current);
 		}
 	}
 
@@ -59,6 +60,35 @@ public with sharing class RI_Policy {
 			}
 			if (!ownerUpdatedPolicies.isEmpty()) {
 				RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
+			}
+		}
+	}
+
+	private static void updateParentPackageIdOnChildPolicies(VRNA__Policy__c[] policyListNew) {
+		List<String> uniqueIds = new List<String>();
+		Map<String, Id> parentPackageMap = new Map<String, Id>();
+		for (VRNA__Policy__c policy : policyListNew) {
+			if (policy.Parent_Child_Relation_Id__c != null && policy.VRNA__Package_Type__c == 'Package LOB') {
+				uniqueIds.add(policy.Parent_Child_Relation_Id__c);
+			}
+		}
+		if (!uniqueIds.isEmpty()) {
+			List<VRNA__Policy__c> parentPackage = [
+				SELECT Id, Parent_Child_Relation_Id__c
+				FROM VRNA__Policy__c
+				WHERE
+					VRNA__LOBs_Parent_Policy__c = NULL
+					AND VRNA__Package_Type__c = 'Package Parent'
+					AND Parent_Child_Relation_Id__c IN :uniqueIds
+			];
+
+			for (VRNA__Policy__c parent : parentPackage) {
+				parentPackageMap.put(parent.Parent_Child_Relation_Id__c, parent.Id);
+			}
+			for (VRNA__Policy__c policy : policyListNew) {
+				if (parentPackageMap.containsKey(policy.Parent_Child_Relation_Id__c)) {
+					policy.VRNA__LOBs_Parent_Policy__c = parentPackageMap.get(policy.Parent_Child_Relation_Id__c);
+				}
 			}
 		}
 	}

@@ -6,10 +6,9 @@
     <externalId>false</externalId>
     <inlineHelpText>National Producer Number</inlineHelpText>
     <label>National Producer Number (NPN)</label>
-    <precision>10</precision>
+    <length>255</length>
     <required>false</required>
-    <scale>0</scale>
     <trackHistory>false</trackHistory>
-    <type>Number</type>
+    <type>Text</type>
     <unique>false</unique>
 </CustomField>

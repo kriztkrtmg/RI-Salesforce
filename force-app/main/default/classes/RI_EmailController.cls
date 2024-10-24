@@ -1,28 +1,43 @@
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
 public with sharing class RI_EmailController {
+	
 	@AuraEnabled(cacheable=true)
-	public static List<Folder> getEmailTemplateFolders() {
+	public static List<RI_EmailFolderDto> getEmailFolders() {
 		Id userId = UserInfo.getUserId();
 
-		Map<Id, Folder> folderMap = new Map<Id, Folder>(
-			[SELECT Id, Name FROM Folder WHERE Type = 'Email' ORDER BY Name]
-		);
+		List<EmailTemplate> allEmailTemplates = 
+		[
+			SELECT FolderId, FolderName 
+			FROM EmailTemplate
+			WHERE IsActive = true
+			ORDER BY FolderName
+		];
+
+		Map<Id,String> folderIdAndNameMap = new Map<Id,String>();
+		for(EmailTemplate template: allEmailTemplates){
+			if(!folderIdAndNameMap.containsKey(template.FolderId)){
+				folderIdAndNameMap.put(template.FolderId,template.FolderName);
+			}
+		}
 
 		Map<Id, UserRecordAccess> folderAccessMap = new Map<Id, UserRecordAccess>(
 			[
 				SELECT RecordId, HasReadAccess
 				FROM UserRecordAccess
-				WHERE UserId = :userId AND RecordId IN :folderMap.keySet()
+				WHERE UserId = :userId AND RecordId IN :folderIdAndNameMap.keySet()
 			]
 		);
 
+		List<RI_EmailFolderDto> emailFolderDtos = new List<RI_EmailFolderDto>();
+
 		for (Id folderId : folderAccessMap.keySet()) {
-			if (!folderAccessMap.get(folderId).HasReadAccess) {
-				folderMap.remove(folderId);
+			if (folderAccessMap.get(folderId).HasReadAccess) {
+				emailFolderDtos.add(new RI_EmailFolderDto(folderId,folderIdAndNameMap.get(folderId)));	
 			}
 		}
 
-		return folderMap.values();
+		emailFolderDtos.sort();
+		return emailFolderDtos;
 	}
 
 	@AuraEnabled(cacheable=true)
@@ -40,7 +55,7 @@ public with sharing class RI_EmailController {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
 
 		EmailTemplate template = [
-			SELECT Body, TemplateType, Markup, HtmlValue
+			SELECT Body, TemplateType, Markup, HtmlValue, RelatedEntityType
 			FROM EmailTemplate
 			WHERE Id = :templateId
 		];
@@ -62,6 +77,8 @@ public with sharing class RI_EmailController {
 				if (objectName == recordSObjectType) {
 					return null;
 				}
+			} else if ( template.RelatedEntityType == recordSObjectType) {
+				return null;
 			}
 		}
 
@@ -91,33 +108,32 @@ public with sharing class RI_EmailController {
 				SELECT Id, Name, Email
 				FROM Contact
 				WHERE
-					AccountId IN (
+				Email != null
+				AND	AccountId IN (
 						SELECT VRNA__Account__c
 						FROM VRNA__Policy__c
 						WHERE Id = :recordId AND VRNA__Account__c != NULL
 					)
-				LIMIT 1
 			];
 		} else if (recordType == 'Account') {
-			return [SELECT Id, Name, Email FROM Contact WHERE AccountId = :recordId];
+			return [SELECT Id, Name, Email FROM Contact WHERE AccountId = :recordId AND Email != null];
 		} else if (recordType == 'Contact') {
-			return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId];
+			return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != null];
 		} else if (recordType == 'VRNA__Change_Request_Endorsement__c') {
 			VRNA__Change_Request_Endorsement__c policyChange = [
 				SELECT VRNA__Policy__r.VRNA__Account__c
 				FROM VRNA__Change_Request_Endorsement__c
 				WHERE Id = :recordId AND VRNA__Policy__r.VRNA__Account__c != NULL
-				LIMIT 1
 			];
 			if (policyChange != null) {
 				return [
 					SELECT Id, Name, Email
 					FROM Contact
-					WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c
+					WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != null
 				];
 			}
 		} else if (recordType == 'Task') {
-			Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL LIMIT 1];
+			Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL];
 			if (task != null) {
 				return getContactsForRecord(task.WhatId);
 			}
