@@ -16,7 +16,7 @@ public class RI_PolicyRemarketScheduler implements Database.Batchable<sObject>, 
 			'AND VRNA__Superseded_By__c = NULL ' +
 			'AND VRNA__Record_Type_Code__c = \'W\' ' +
 			'AND VRNA__Status__c NOT IN :EXCLUDED_STATUSES ' +
-			'AND VRNA__Days_Until_Expired__c <= 60 ' +
+			'AND VRNA__Days_Until_Expired__c IN (30, 45, 60) ' +
 			'AND CCV_Policy__c = false';
 
 		return Database.getQueryLocator(query);

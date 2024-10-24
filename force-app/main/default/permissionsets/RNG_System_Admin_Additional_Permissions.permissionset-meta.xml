@@ -283,6 +283,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Available_on_MyCoverage_Com__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.BDR_Opinion_on_likelihood_to_succeed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -673,6 +678,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.NMLS_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.New_Available_Liquid_capital_to_invest__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -689,6 +699,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Number_Of_Times_Contacted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Off_boarded_by__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -859,6 +874,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Timeline_to_start__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Toll_Free_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1577,7 +1597,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.VRNA__Vendor_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1644,6 +1664,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Agency_Member__c.Current_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Agency_Member__c.DBA_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1729,11 +1754,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Agency__c.Agency_Owner_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Agency__c.DBA_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2029,6 +2049,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Compliance_Audit__c.Approval_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Compliance_Audit__c.Approval_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <classAccesses>
         <apexClass>RI_CarrierAttributeController</apexClass>
@@ -105,6 +105,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.National_Producer_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Off_boarded_by__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
