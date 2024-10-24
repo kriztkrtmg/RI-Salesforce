@@ -627,7 +627,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
-        <viewAllRecords>false</viewAllRecords>
         <object>Carrier_Updates__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
@@ -637,7 +636,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
-        <viewAllRecords>false</viewAllRecords>
         <object>Carrier_Code__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
