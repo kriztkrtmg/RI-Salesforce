@@ -212,6 +212,41 @@
                 <default>false</default>
                 <label>Yatch</label>
             </value>
+            <value>
+                <fullName>ATV UTV</fullName>
+                <default>false</default>
+                <label>ATV UTV</label>
+            </value>
+            <value>
+                <fullName>Compact Tractors</fullName>
+                <default>false</default>
+                <label>Compact Tractors</label>
+            </value>
+            <value>
+                <fullName>Electric bicycles</fullName>
+                <default>false</default>
+                <label>Electric bicycles</label>
+            </value>
+            <value>
+                <fullName>Mechanical Breakdown</fullName>
+                <default>false</default>
+                <label>Mechanical Breakdown</label>
+            </value>
+            <value>
+                <fullName>PWC Insurance</fullName>
+                <default>false</default>
+                <label>PWC Insurance</label>
+            </value>
+            <value>
+                <fullName>RV Insurance</fullName>
+                <default>false</default>
+                <label>RV Insurance</label>
+            </value>
+            <value>
+                <fullName>Segway Insurance</fullName>
+                <default>false</default>
+                <label>Segway Insurance</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Motorcycle</controllingFieldValue>
@@ -294,6 +329,34 @@
         <valueSettings>
             <controllingFieldValue>Auto</controllingFieldValue>
             <valueName>Standard Auto</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>ATV UTV</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Compact Tractors</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Electric bicycles</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Mechanical Breakdown</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>PWC Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>RV Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Auto</controllingFieldValue>
+            <valueName>Segway Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renters</controllingFieldValue>
