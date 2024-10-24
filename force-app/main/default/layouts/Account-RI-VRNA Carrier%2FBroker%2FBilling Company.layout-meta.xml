@@ -433,7 +433,6 @@
         <relatedList>Carrier_Code__c.Carrier__c</relatedList>
     </relatedLists>
     <relatedLists>
-        <fields>NAME</fields>
         <excludeButtons>MassChangeOwner</excludeButtons>
         <fields>NAME</fields>
         <fields>Carrier_Updates__c</fields>
