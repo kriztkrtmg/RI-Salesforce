@@ -703,6 +703,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Off_boarded_by__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Onboarding_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
