@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Online_Request_Url__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(ISPICKVAL(VRNA__Department__c,&apos;Personal&apos;),
+    &quot;https://renegadeinsurance.com/support/personal-lines/&quot;,
+    IF(ISPICKVAL(VRNA__Department__c,&apos;Commercial&apos;),
+        &quot;https://renegadeinsurance.com/support/commercial-lines/&quot;,
+        &quot;&quot;
+    )
+)</formula>
+    <label>Online Request Url</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

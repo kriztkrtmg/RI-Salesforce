@@ -220,6 +220,7 @@ public class RI_TestUtility {
 	static Request__c createRequest(String code, String codeType, String state) {
 		Account carrierAccount = createAccount('Carrier 123');
 		carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
+		carrierAccount.VRNA__Billing_Company__c = true;
 		insert carrierAccount;
 
 		Request__c request = new Request__c();
