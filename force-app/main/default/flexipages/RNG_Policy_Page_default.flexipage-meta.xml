@@ -283,7 +283,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Notify_Agent_Fee</value>
+                            <value>VRNA__Policy__c.Send_Agent_Fee_Consent_Form</value>
                             <visibilityRule>
                                 <criteria>
                                     <leftValue>{!$User.VRNA__Producer__c}</leftValue>
