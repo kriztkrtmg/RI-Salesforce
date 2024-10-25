@@ -1,0 +1,80 @@
+<template>
+    <lightning-modal-header label="Confirm Agent Fee"> </lightning-modal-header>
+	
+	<lightning-modal-body class="modal-body">
+		<template if:true={isLoading}>
+			<div class="spinner-container">
+				<lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+				<h1>Preparing the Consent Form and Sending it.</h1>
+				<br/>
+				<br/>
+			</div>
+		</template>
+
+		<template if:false={isLoading}>
+			<template if:false={isEditingFee}>
+				<template if:true={agentFeeAvailable}>
+					<div>
+						<h1>
+							Sending Agent fee consent form of ${agentFee}. Please click confirm if the fee is correct or click Edit to update.
+						</h1>
+						<br/>
+						<lightning-button
+							class="slds-m-top_small"
+							variant="brand-outline"
+							label="Edit"
+							onclick={handleEditFee}
+						></lightning-button>
+					</div>
+				</template>
+
+				<template if:false={agentFeeAvailable}>
+					<div>
+						<h1>You do not have Agent fee. Please enter Agent fee to proceed.</h1>
+						<br/>
+						<lightning-input
+							type="number"
+							label="Agent Fee."
+							value={agentFee}
+							class="slds-input"
+							formatter="currency"
+							step="0.01"
+							onchange={handleSaveAgentFee}
+						></lightning-input>
+					</div>
+				</template>
+			</template>
+
+			<template if:true={isEditingFee}>
+				<div>
+					<h1>Updating Agent Fee.</h1>
+					<br/>
+					<lightning-input
+						type="number"
+						label="Agent Fee."
+						value={agentFee}
+						class="slds-input"
+						formatter="currency"
+						onchange={handleUpdateAgentFee}
+						step="0.01"
+					></lightning-input>
+				</div>
+			</template>
+
+			<template if:true={errorMessage}>
+				<div class="slds-text-color_error slds-m-bottom_small"><p>{errorMessage}</p></div>
+			</template>
+		</template>
+	</lightning-modal-body>
+
+	<lightning-modal-footer>
+		<lightning-button variant="neutral" label="Cancel" onclick={closeModal}></lightning-button>
+		<lightning-button
+			class="slds-m-left_small"
+			variant="brand"
+			label="Confirm"
+			onclick={handleConfirm}
+			disabled={isConfirmDisabled}
+		></lightning-button>
+	</lightning-modal-footer>
+</template>

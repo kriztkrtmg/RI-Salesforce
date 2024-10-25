@@ -1,0 +1,16 @@
+.modal-body {
+    display: flex;                /* Use flexbox for layout */
+    flex-direction: column;       /* Stack children vertically */
+    justify-content: center;      /* Center content vertically */
+    align-items: center;          /* Center content horizontally */
+    min-height: 200px;           /* Set a minimum height for the body */
+    position: relative;           /* Position relative for absolute children */
+}
+
+.spinner-container {
+    display: flex;                /* Use flexbox for centering */
+    justify-content: center;      /* Center horizontally */
+    align-items: center;          /* Center vertically */
+    height: 100%;                 /* Take full height of the modal body */
+    width: 100%;                  /* Take full width of the modal body */
+}
