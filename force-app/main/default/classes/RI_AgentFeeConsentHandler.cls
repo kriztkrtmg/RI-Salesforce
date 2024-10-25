@@ -116,17 +116,22 @@ public with sharing class RI_AgentFeeConsentHandler {
                 LIMIT 1
             ];
 
-            // Update the Agent Fee field with the new value
-            policy.Agent_Fee__c = agentFee;
+            if(agentFee != policy.Agent_Fee__c){
+                // Update the Agent Fee field with the new value
+                policy.Agent_Fee__c = agentFee;
 
-            try {
-                // Perform the update operation
-                update policy;
-                return 'Agent Fee is patched';
-            } catch (DmlException e) {
-                System.debug('Error updating record: ' + e.getMessage());
-                throw new AuraHandledException(e.getMessage());
+                try {
+                    // Perform the update operation
+                    update policy;
+                    return 'Agent Fee is patched';
+                } catch (DmlException e) {
+                    System.debug('Error updating record: ' + e.getMessage());
+                    throw new AuraHandledException(e.getMessage());
+                }
+            }else{
+                return 'No need to patch Agent Fee';
             }
+            
         } else {
             System.debug('Record ID or new Agent Fee is null or zero.');
             throw new AuraHandledException('Policy ID or new Agent Fee is null or zero.');
