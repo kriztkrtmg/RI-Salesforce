@@ -3050,6 +3050,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Carrier_Updates__c.Link_to_further_information__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Commission_Statement_Details__c.AP_Disbursement_AP_Disbursement_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
