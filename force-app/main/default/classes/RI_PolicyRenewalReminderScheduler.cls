@@ -72,7 +72,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 			FROM Account
 			WHERE
 				VRNA__Producers_User_Record__c IN :employeeAccountIds
-				AND VRNA__Active__c = 'Yes'
+				AND VRNA__Active_Employee__c = TRUE
 				AND RecordType.DeveloperName = 'Employee'
 		];
 
