@@ -58,7 +58,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 			.get('Employee')
 			.getRecordTypeId();
 		employeeAccount.VRNA__Termination_Date__c = Date.today().addDays(360);
-		employeeAccount.VRNA__Active__c = 'Yes';
+		employeeAccount.VRNA__Active_Employee__c = true;
 		employeeAccount.VRNA__Producers_User_Record__c = accountManagerUser[0].X18_Digit_ID__c;
 		employeeAccount.Is_Self_Service_Producer__c = true;
 
@@ -169,7 +169,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 			.get('Employee')
 			.getRecordTypeId();
 		employeeAccount.VRNA__Termination_Date__c = Date.today().addDays(360);
-		employeeAccount.VRNA__Active__c = 'Yes';
+		employeeAccount.VRNA__Active_Employee__c = true;
 		insert employeeAccount;
 
 		OrgWideEmailAddress[] addresses = [SELECT Id, Address FROM OrgWideEmailAddress LIMIT 1];

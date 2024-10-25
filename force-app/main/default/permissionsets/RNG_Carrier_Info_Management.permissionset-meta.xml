@@ -214,6 +214,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Carrier_Updates__c.Link_to_further_information__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>NIPR_Carrier_Appointment__c.Effective_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>

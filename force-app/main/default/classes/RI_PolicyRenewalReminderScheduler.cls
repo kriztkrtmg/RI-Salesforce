@@ -21,6 +21,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 					OR (VRNA__Expiration_Date__c = :Date.today().addDays(90)
 					AND VRNA__Department__c = 'Commercial'))
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
+					AND RecordType.DeveloperName IN ('Written_P_and_C', 'Written_PL')
 					AND VRNA__Account_Manager__c != NULL
 			]
 		);
@@ -72,7 +73,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 			FROM Account
 			WHERE
 				VRNA__Producers_User_Record__c IN :employeeAccountIds
-				AND VRNA__Active__c = 'Yes'
+				AND VRNA__Active_Employee__c = TRUE
 				AND RecordType.DeveloperName = 'Employee'
 		];
 
