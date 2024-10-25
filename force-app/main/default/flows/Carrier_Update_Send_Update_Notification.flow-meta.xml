@@ -4,7 +4,7 @@
         <name>Send_Carrier_Update_notification</name>
         <label>Send Carrier Update notification</label>
         <locationX>176</locationX>
-        <locationY>758</locationY>
+        <locationY>866</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
@@ -49,7 +49,7 @@
         <name>Add_User_Id_to_recipient_list</name>
         <label>Add User Id to recipient list</label>
         <locationX>264</locationX>
-        <locationY>566</locationY>
+        <locationY>674</locationY>
         <assignmentItems>
             <assignToReference>Notification_Recipients</assignToReference>
             <operator>Add</operator>
@@ -73,7 +73,7 @@
         <name>Assign_recipients_to_collection</name>
         <label>Assign recipients to collection</label>
         <locationX>176</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <collectionReference>Get_Recipient_Users</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
@@ -106,7 +106,7 @@
         <name>Get_Carrier_Update_Notification_Type</name>
         <label>Get Carrier Update Notification Type</label>
         <locationX>176</locationX>
-        <locationY>242</locationY>
+        <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Recipient_Users</targetReference>
@@ -127,7 +127,7 @@
         <name>Get_Carrier_Update_record</name>
         <label>Get Carrier Update record</label>
         <locationX>176</locationX>
-        <locationY>134</locationY>
+        <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Carrier_Update_Notification_Type</targetReference>
@@ -148,7 +148,7 @@
         <name>Get_Recipient_Users</name>
         <label>Get Recipient Users</label>
         <locationX>176</locationX>
-        <locationY>350</locationY>
+        <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_recipients_to_collection</targetReference>
@@ -188,10 +188,30 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <screens>
+        <name>Send_Update_Alert</name>
+        <label>Send Update Alert</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Carrier_Update_record</targetReference>
+        </connector>
+        <fields>
+            <name>Send_Update_Text</name>
+            <fieldText>&lt;p&gt;Are you sure you want to send this update?&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <nextOrFinishButtonLabel>Proceed</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <screens>
         <name>Status_Send_Carrier_Update</name>
         <label>Status: Send Carrier Update</label>
         <locationX>176</locationX>
-        <locationY>866</locationY>
+        <locationY>974</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -223,7 +243,7 @@
         <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Carrier_Update_record</targetReference>
+            <targetReference>Send_Update_Alert</targetReference>
         </connector>
     </start>
     <status>Active</status>
