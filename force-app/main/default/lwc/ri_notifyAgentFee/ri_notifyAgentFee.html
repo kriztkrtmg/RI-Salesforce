@@ -1,82 +1,135 @@
 <template>
-    <lightning-modal-header label="Confirm Agent Fee"> </lightning-modal-header>
-    
-    <lightning-modal-body class="modal-body">
-        <template if:true={isLoading}>
+    <!-- No Agent Fee Available Section -->
+    <template if:false={isLoading}>
+        <template if:false={isEditingFee}>
+            <template if:false={agentFeeAvailable}>
+                <lightning-modal-header label="Add Agent Fee"></lightning-modal-header>
+                <lightning-modal-body class="modal-body">
+                    <div class="input-container">
+                        <h1>The Policy does not have the Agent Fee. Please enter Agent fee below to proceed.</h1>
+                        <br/>
+                        <div class="agent-fee-container">
+                            <h2 class="required-field">Agent Fee</h2>
+                            <lightning-input
+                                type="number"
+                                label="Agent Fee"
+                                value={agentFee}
+                                formatter="currency"
+                                step="0.01"
+                                placeholder="Enter Agent Fee here"
+                                onchange={handleNoAgentFee}
+                                required="true"
+                                variant="label-hidden">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </lightning-modal-body>
+                <lightning-modal-footer>
+                    <lightning-button
+                        class="slds-m-left_small"
+                        variant="brand"
+                        label="Next"
+                        onclick={handleNext}
+                        disabled={isConfirmDisabled}>
+                    </lightning-button>
+                </lightning-modal-footer>
+            </template>
+        </template>
+    </template>
+
+    <!-- Agent Fee Available Section -->
+    <template if:false={isLoading}>
+        <template if:false={isEditingFee}>
+            <template if:true={agentFeeAvailable}>
+                <lightning-modal-header label="Confirm Agent Fee"></lightning-modal-header>
+                <lightning-modal-body class="modal-body">
+                    <div class="input-container">
+                        <div class="slds-m-top_medium slds-m-bottom_x-large">
+							<p class="notice-text">
+                                To send the Agent Fee Consent form to the customer for <strong>{formattedAgentFee}</strong>, please click "Confirm."
+								<br/>If you need to edit the fee amount, click "Back."
+                            </p>
+                        </div>
+                    </div>
+                </lightning-modal-body>
+                <lightning-modal-footer>
+                    <lightning-button 
+                        class="slds-m-left_small"
+                        variant="neutral" 
+                        label="Back" 
+                        onclick={handleEditFee}>
+                    </lightning-button>
+                    <lightning-button
+                        class="slds-m-left_small"
+                        variant="brand"
+                        label="Confirm"
+                        onclick={handleConfirm}
+                        disabled={isConfirmDisabled}>
+                    </lightning-button>
+                </lightning-modal-footer>
+            </template>
+        </template>
+    </template>
+
+    <!-- Edit Fee Section -->
+    <template if:false={isLoading}>
+        <template if:true={isEditingFee}>
+            <lightning-modal-header label="Update Agent Fee"></lightning-modal-header>
+            <lightning-modal-body class="modal-body">
+                <div class="input-container">
+                    <h1>Please enter the new Agent Fee below to update and click "Next" to continue.</h1>
+                    <br/>
+                    <div class="agent-fee-container">
+                        <h2 class="required-field">Agent Fee</h2>
+                        <lightning-input
+                            type="number"
+                            label="Agent Fee"
+                            value={agentFee}
+                            placeholder="Enter Agent Fee here"
+                            formatter="currency"
+                            onchange={handleUpdateAgentFee}
+                            required="true"
+                            step="0.01"
+                            variant="label-hidden">
+                        </lightning-input>
+                    </div>
+                </div>
+            </lightning-modal-body>
+            <lightning-modal-footer>
+                <lightning-button
+                    class="slds-m-left_small"
+                    variant="brand"
+                    label="Next"
+                    onclick={handleNext}
+                    disabled={isConfirmDisabled}>
+                </lightning-button>
+            </lightning-modal-footer>
+        </template>
+    </template>
+
+    <!-- Loading Section -->
+    <template if:true={isLoading}>
+        <lightning-modal-header label="Sending Consent Form"></lightning-modal-header>
+        <lightning-modal-body class="modal-body">    
             <div class="spinner-wrapper">
                 <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
                 <div class="spinner-text">
                     <h1>Preparing the Consent Form and Sending it.</h1>
                 </div>
             </div>
-        </template>
-
-        <template if:false={isLoading}>
-            <template if:false={isEditingFee}>
-                <template if:true={agentFeeAvailable}>
-                    <div>
-                        <h1>
-                            Sending Agent fee consent form of ${agentFee}. Please click confirm if the fee is correct or click Edit to update.
-                        </h1>
-                        <br/>
-                        <lightning-button
-                            class="slds-m-top_small"
-                            variant="brand-outline"
-                            label="Edit"
-                            onclick={handleEditFee}
-                        ></lightning-button>
-                    </div>
-                </template>
-
-                <template if:false={agentFeeAvailable}>
-                    <div class="input-container">
-                        <h1>You do not have Agent fee. Please enter Agent fee to proceed.</h1>
-                        <br/>
-                        <lightning-input
-                            type="number"
-                            label="Agent Fee."
-                            value={agentFee}
-                            class="slds-input"
-                            formatter="currency"
-                            step="0.01"
-                            onchange={handleSaveAgentFee}
-                        ></lightning-input>
-                    </div>
-                </template>
-            </template>
-
-            <template if:true={isEditingFee}>
-                <div class="input-container">
-                    <h1>Updating Agent Fee.</h1>
-                    <br/>
-                    <lightning-input
-                        type="number"
-                        label="Agent Fee."
-                        value={agentFee}
-                        class="slds-input"
-                        formatter="currency"
-                        onchange={handleUpdateAgentFee}
-                        step="0.01"
-                    ></lightning-input>
-                </div>
-            </template>
-
             <template if:true={errorMessage}>
                 <div class="slds-text-color_error slds-m-bottom_small">
                     <p>{errorMessage}</p>
                 </div>
             </template>
-        </template>
-    </lightning-modal-body>
-
-    <lightning-modal-footer>
-        <lightning-button variant="neutral" label="Cancel" onclick={closeModal}></lightning-button>
-        <lightning-button
-            class="slds-m-left_small"
-            variant="brand"
-            label="Confirm"
-            onclick={handleConfirm}
-            disabled={isConfirmDisabled}
-        ></lightning-button>
-    </lightning-modal-footer>
+        </lightning-modal-body>
+		<lightning-modal-footer>
+			<lightning-button
+				class="slds-m-left_small"
+				variant="brand"
+				label="Confirm"
+				disabled="true">
+			</lightning-button>
+		</lightning-modal-footer>
+    </template>
 </template>

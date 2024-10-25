@@ -13,9 +13,16 @@ export default class Ri_notifyAgentFee extends LightningElement {
 	@track agentFee = "";
 	@track isConfirmDisabled = false;
 	@track isEditingFee = false;
-	@track saveAgentFeeData = true;
+	@track agentFeeNeedPatch = true;
 	@track agentFeeAvailable = false;
 	@track isLoading = false;
+
+	get formattedAgentFee() {
+		return new Intl.NumberFormat('en-US', {
+			style: 'currency',
+			currency: 'USD'
+		}).format(this.agentFee);
+	}
 
 
 
@@ -23,12 +30,12 @@ export default class Ri_notifyAgentFee extends LightningElement {
 	wiredPolicy({ error, data }) {
 		if (data) {
 			if (data.fields.Agent_Fee__c.value){
-				this.saveAgentFeeData = false;
+				this.agentFeeNeedPatch = false;
 				this.agentFeeAvailable = true;
 				this.agentFee = data.fields.Agent_Fee__c.value;
 			}
 		}else if (error) {
-			this.saveAgentFeeData = false;
+			this.agentFeeNeedPatch = false;
 			this.showToast("Error", error.body.message, "error");
 		}
 	}
@@ -38,52 +45,60 @@ export default class Ri_notifyAgentFee extends LightningElement {
 	}
 
 
-	handleConfirm() {
-		if(this.saveAgentFeeData){
+	async handleConfirm() {
+		try {
 			this.isLoading = true; 
 			this.isConfirmDisabled = true;
-			patchAgentFee({
-				recordId: this.recordId,
-				agentFee: this.agentFee
-			})
-				.then(() => {
-					this.sendConsentForm();
-				})
-				.catch((error) => {
-					this.showToast("Error", error.body.message, "error");
-				})
-				.finally(() => {
-					this.isLoading = false; 
-					this.isConfirmDisabled = false; 
-				});
-		}else{
-			this.sendConsentForm();
+
+			if(this.agentFeeNeedPatch){
+				await this.patchAgentFeeHandler();
+			}
+
+			await this.sendConsentFormHandler();
+
+		} catch (error) {
+			this.showToast("Error", error.body?.message || error.message, "error");
 		}
-	
+		finally {
+			this.isLoading = false;
+			this.isConfirmDisabled = false;
+		}
 	}
 
-	sendConsentForm(){
+	async patchAgentFeeHandler() {
+        try {
+            await patchAgentFee({
+                recordId: this.recordId,
+                agentFee: this.agentFee
+            });
+        } catch (error) {
+            throw error;
+        }
+    }
+
+	async sendConsentFormHandler(){
+
 		if (this.agentFee == "" || this.agentFee == null) {
             this.isConfirmDisabled = true;
-			this.errorMessage = AGENT_FEE_NOT_AVAILABLE_ERROR_MESSAGE;
+			this.isLoading = false;
+			this.agentFeeAvailable = false;
+			this.isEditingFee = false;
+			this.showToast("Error", AGENT_FEE_NOT_AVAILABLE_ERROR_MESSAGE, "error");
 			return;
 		}
+
 		this.isLoading = true; 
 		this.isConfirmDisabled = true;
-		sendConsentForm({
-			recordId: this.recordId
-		})
-			.then(() => {
-				this.showToast("Success", `Agent Fee Consent Form sent Successfully.`, "success");
-				this.closeModal();
-			})
-			.catch((error) => {
-				this.showToast("Error", error.body.message, "error");
-			})
-			.finally(() => {
-				this.isLoading = false; 
-				this.isConfirmDisabled = false; 
-			});
+		try{
+			await sendConsentForm({ recordId: this.recordId });
+			this.showToast("Success", `Agent Fee Consent Form sent Successfully.`, "success");
+			this.closeModal();
+		}catch(error){
+			this.showToast("Error", error.body.message, "error");
+		}finally{
+			this.isLoading = false;
+			this.isConfirmDisabled = false;
+		}
 	}
 
 	showToast(title, message, variant) {
@@ -96,8 +111,8 @@ export default class Ri_notifyAgentFee extends LightningElement {
 	}
 
 	handleUpdateAgentFee(event) {
-		this.isEditingFee = true;
-		this.saveAgentFeeData = true;
+		this.agentFeeNeedPatch = true;
+		//this will be true only when clicking next
 		this.agentFeeAvailable = false;
 		this.agentFee = event.target.value;
 	}
@@ -106,10 +121,16 @@ export default class Ri_notifyAgentFee extends LightningElement {
 		this.isEditingFee = true;
 	}
 	
-	handleSaveAgentFee(event) {
+	handleNoAgentFee(event) {
 		this.isEditingFee = false;
-		this.saveAgentFeeData = true;
+		this.agentFeeNeedPatch = true;
+		//this will be true only when clicking next
 		this.agentFeeAvailable = false;
 		this.agentFee = event.target.value;
+	}
+
+	handleNext(){
+		this.isEditingFee = false;
+		this.agentFeeAvailable = true;
 	}
 }
