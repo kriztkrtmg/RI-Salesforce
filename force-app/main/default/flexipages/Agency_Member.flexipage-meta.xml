@@ -35,7 +35,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Employee_Record_Account__c</fieldItem>
                 <identifier>RecordEmployee_Record_Account_cField</identifier>
