@@ -3,11 +3,14 @@
     <fullName>Require_Code_Fields_Carrier_Appointment</fullName>
     <active>true</active>
     <description>This validation rule makes sure that for carrier appointments, either the Code or Code Type field must be filled in</description>
-    <errorConditionFormula>ISPICKVAL(Request_Type__c, &quot;Carrier Appointment&quot;) &amp;&amp;
-ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;) &amp;&amp;
-(
-    ISBLANK(Code__c) || ISPICKVAL(Code_Type__c, &quot;&quot;)
-) &amp;&amp;
-$Permission.RNG_Carrier_Appointment_Visibility = TRUE</errorConditionFormula>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Request_Type__c, &quot;Carrier Appointment&quot;),
+    ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),
+    OR(
+        ISBLANK(Code__c),
+        ISPICKVAL(Code_Type__c, &quot;&quot;)
+    ),
+    $Permission.RNG_Carrier_Appointment_Visibility = TRUE
+)</errorConditionFormula>
     <errorMessage>Both Code and Code Type are required fields for Carrier Appointment requests</errorMessage>
 </ValidationRule>

@@ -7,7 +7,7 @@
         <locationX>50</locationX>
         <locationY>431</locationY>
         <customErrorMessages>
-            <errorMessage>This record cannot be edited. Please contact the Appointment team for assistance.</errorMessage>
+            <errorMessage>This record is locked and cannot be edited. Please contact your Salesforce administrator for assistance.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
