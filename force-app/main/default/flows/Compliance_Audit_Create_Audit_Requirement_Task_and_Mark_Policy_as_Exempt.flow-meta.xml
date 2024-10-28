@@ -44,7 +44,7 @@
     <actionCalls>
         <name>Send_Audit_Rejection_Email</name>
         <label>Send Audit Rejection Email</label>
-        <locationX>336</locationX>
+        <locationX>116</locationX>
         <locationY>2195</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
@@ -268,28 +268,35 @@
         </rules>
     </decisions>
     <decisions>
-        <name>House_Check</name>
-        <label>House Check</label>
+        <name>Is_the_Audit_Request_Task_owner_the_Producer</name>
+        <label>Is the Audit Request Task owner the Producer?</label>
         <locationX>248</locationX>
         <locationY>2087</locationY>
         <defaultConnector>
-            <targetReference>Send_Audit_Rejection_Email</targetReference>
+            <targetReference>Assign_Notification_Recipient_Ids</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Not a House Policy</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>House_Policy</name>
+            <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Policy.VRNA__House__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Audit_Request_Task.OwnerId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Policy.VRNA__Primary_Producer__c</elementReference>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_Notification_Recipient_Ids</targetReference>
+                <targetReference>Send_Audit_Rejection_Email</targetReference>
             </connector>
-            <label>House Policy</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -490,7 +497,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <locationY>1979</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>House_Check</targetReference>
+            <targetReference>Is_the_Audit_Request_Task_owner_the_Producer</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
