@@ -195,6 +195,9 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		testPolicy.VRNA__Account_Manager__c = accountManager1.Id;
 		testPolicy.VRNA__Agency__c = null;
 		testPolicy.VRNA__Branch__c = null;
+		testPolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+			.get('Written_PL')
+			.getRecordTypeId();
 		testPolicy.VRNA__Department__c = 'Personal';
 		testPolicy.Id = null;
 
