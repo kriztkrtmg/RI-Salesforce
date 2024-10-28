@@ -4433,6 +4433,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Legacy_Prior_Expired_PolicyId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Loss_Runs_provided_with_the_quote__c</field>
         <readable>true</readable>
     </fieldPermissions>
