@@ -44,7 +44,7 @@ public with sharing class RI_AgentFeeConsentHandler {
             if (e instanceof AuraHandledException) {
                 throw e;
             }
-            throw new AuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
+            throw createAuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
         }
     }
 
@@ -58,12 +58,12 @@ public with sharing class RI_AgentFeeConsentHandler {
 private static String getFromAddress(VRNA__Policy__c policy) {
     // Validate if policy record exists
     if (policy == null) {
-        throw new AuraHandledException('Policy record cannot be null.');
+        throw createAuraHandledException('Policy record cannot be null.');
     }
 
     // Validate if Record Type exists
     if (policy.RecordType == null || String.isBlank(policy.RecordType.DeveloperName)) {
-        throw new AuraHandledException('Policy Record Type is missing or invalid.');
+        throw createAuraHandledException('Policy Record Type is missing or invalid.');
     }
 
     // Convert to lowercase once for efficiency
@@ -73,7 +73,7 @@ private static String getFromAddress(VRNA__Policy__c policy) {
     if (recordTypeName.contains('remarket')) {
         if (policy.VRNA__Account_Manager__r == null || 
             String.isBlank(policy.VRNA__Account_Manager__r.Email)) {
-            throw new AuraHandledException('Account Manager email is required for Remarket policies.');
+            throw createAuraHandledException('Account Manager email is required for Remarket policies.');
         }
         return policy.VRNA__Account_Manager__r.Email;
     } 
@@ -81,13 +81,13 @@ private static String getFromAddress(VRNA__Policy__c policy) {
     else if (recordTypeName.contains('prospective')) {
         if (policy.VRNA__Primary_Producer__r == null || 
             String.isBlank(policy.VRNA__Primary_Producer__r.Email)) {
-            throw new AuraHandledException('Primary Producer email is required for Prospective policies.');
+            throw createAuraHandledException('Primary Producer email is required for Prospective policies.');
         }
         return policy.VRNA__Primary_Producer__r.Email;
     } 
     // Invalid Record Type
     else {
-        throw new AuraHandledException('The mail can only be sent for Remarket and Prospective record type policies.');
+        throw createAuraHandledException('The mail can only be sent for Remarket and Prospective record type policies.');
     }
 }
 
@@ -98,7 +98,7 @@ private static String getFromAddress(VRNA__Policy__c policy) {
      */
     private static void validateRecordId(Id recordId) {
         if (String.isBlank(recordId)) {
-            throw new AuraHandledException('Policy Id is needed for sending Agent Fee Consent Fee');
+            throw createAuraHandledException('Policy Id is needed for sending Agent Fee Consent Fee');
         }
     }
 
@@ -115,13 +115,13 @@ private static Id getValidatedContactId(Id recordId) {
         
         // Check if contacts exist
         if (contacts == null || contacts.isEmpty()) {
-            throw new AuraHandledException('No contacts found for this policy. Please ensure there is at least one contact associated with an email address.');
+            throw createAuraHandledException('No contacts found for this policy. Please ensure there is at least one contact associated with an email address.');
         }
         
         Contact contact = contacts[0];
         // Validate that the contact has an ID
         if (contact == null || contact.Email == null) {
-            throw new AuraHandledException('Please ensure there is at least one contact associated with an email address.');
+            throw createAuraHandledException('Please ensure there is at least one contact associated with an email address.');
         }
         
         return contacts[0].Id;
@@ -132,7 +132,7 @@ private static Id getValidatedContactId(Id recordId) {
         if (e instanceof AuraHandledException) {
             throw e;
         }
-        throw new AuraHandledException('Error retrieving contact information: ' + e.getMessage());
+        throw createAuraHandledException('Error retrieving contact information: ' + e.getMessage());
     }
 }
 
@@ -151,11 +151,11 @@ private static Id getValidatedContactId(Id recordId) {
                 LIMIT 1
             ];
             if (policy == null) {
-                throw new AuraHandledException('Policy not found');
+                throw createAuraHandledException('Policy not found');
             }
             return policy;
         }catch(Exception e){
-            throw new AuraHandledException('Policy not found');
+            throw createAuraHandledException('Policy not found');
         }
     }
 
@@ -176,7 +176,7 @@ private static Id getValidatedContactId(Id recordId) {
         } catch (Exception e) {
             Logger.error('Error during sending Agent fee consent form: ' + e);
             Logger.saveLog();
-            throw new AuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
+            throw createAuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
         }
     }
 
@@ -204,8 +204,9 @@ private static Id getValidatedContactId(Id recordId) {
                     update policy;
                     return 'Agent Fee is patched';
                 } catch (DmlException e) {
-                    System.debug('Error updating record: ' + e.getMessage());
-                    throw new AuraHandledException(e.getMessage());
+                    Logger.error('Error updating record: ' + e.getMessage());
+                    Logger.saveLog();
+                    throw createAuraHandledException('Agent Fee value could not be patched.');
                 }
             }else{
                 return 'No need to patch Agent Fee';
@@ -213,7 +214,23 @@ private static Id getValidatedContactId(Id recordId) {
             
         } else {
             System.debug('Record ID or new Agent Fee is null or zero.');
-            throw new AuraHandledException('Policy ID or new Agent Fee is null or zero.');
+            throw createAuraHandledException('Policy ID or new Agent Fee is null or zero.');
         }
     }
+    /**
+     * Creates an AuraHandledException with a custom error message.
+     * 
+     * @param message The error message to be displayed.
+     * @return AuraHandledException with the provided message.
+     */
+    public static AuraHandledException createAuraHandledException(String message) {
+        if (String.isBlank(message)) {
+            message = 'An unexpected error occurred.';
+        }
+    
+        AuraHandledException auraEx = new AuraHandledException(message);
+        auraEx.setMessage(message);
+        return auraEx;
+    }
+
 }

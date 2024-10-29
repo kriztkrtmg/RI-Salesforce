@@ -1,94 +1,172 @@
+@SuppressWarnings('PMD.MethodNamingConventions,PMD.ApexAssertionsShouldIncludeMessage')
 @IsTest
-public class with sharing RI_AgentFeeConsentHandler_TEST {
+public class RI_AgentFeeConsentHandler_TEST {
+    // Create User Profile
+    private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
-    // @IsTest
-    // public static void testSendConsentForm_Success() {
-    //     // Setup test data
-    //     VRNA__Policy__c policy = new VRNA__Policy__c(
-    //         VRNA__Primary_Producer__r = new Contact(Email = 'producer@example.com')
-    //     );
-    //     insert policy;
+    private static User createTestUser (String firstName, String lastName, String email) {
+        User user = RI_TestUtility.createUser (firstName, lastName, profileId);
+        user.Username = email;
+        user.Email = email;
+        user.Id = null; // Resetting Id to ensure it's a new user
+        return user;
+    }
+    
+    private static User createTestUser (String firstName, String lastName, String email, Boolean producer) {
+        User user = RI_TestUtility.createUser (firstName, lastName, profileId);
+        user.Username = email;
+        user.Email = email;
+        user.Id = null; // Resetting Id to ensure it's a new user
+        if(producer){
+            user.VRNA__Producer__c = true;
+        }else{
+            user.VRNA__Account_Manager__c = true;
+        }
+        return user;
+    }
 
-    //     // Mock the method to return the policy
-    //     Test.startTest();
-    //     // Assuming RI_PolicySelector.getPolicyById is a static method that needs to be mocked
-    //     // You would need to implement a mock class or use a mocking framework
-    //     // For example:
-    //     // Test.setMock(RI_PolicySelector.class, new MockPolicySelector(policy.Id, policy));
 
-    //     // Create a contact to associate with the policy
-    //     Contact contact = new Contact(Email = 'contact@example.com');
-    //     insert contact;
+    private static VRNA__Policy__c createTestPolicy(Id producerId, Id accountId, Decimal agentFee) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Primary_Producer__c = producerId;
+        policy.VRNA__Account__c = accountId;
+        policy.Agent_Fee__c = agentFee;
+        return policy;
+    }
+    
+     private static VRNA__Policy__c createProspectiveTestPolicy(Id producerId, Id accountId, Decimal agentFee) {
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId,'Pending',false);
+        policy.VRNA__Primary_Producer__c = producerId;
+        policy.Agent_Fee__c = agentFee;
+        return policy;
+    }
 
-    //     // Call the method
-    //     String result = RI_AgentFeeConsentHandler.sendConsentForm(policy.Id);
-    //     Test.stopTest();
+    /*private static VRNA__Policy__c createRemarketTestPolicy(Id accountManager, Id accountId, Decimal agentFee) {
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId,'Pending',false);
+        policy.recordTypeId = RI_TestUtility.POLICY_REMARKET;
+        policy.VRNA__Account_Manager__c = accountManager;
+        policy.Agent_Fee__c = agentFee;
+        return policy;
+    }*/
 
-    //     // Verify the result
-    //     System.assertEquals('Consent Fee is sent successfully', result);
-    // }
+    private static void createTestContact(Id accountId, String lastName, String email) {
+        Contact contact = new Contact(LastName = lastName, Email = email, AccountId = accountId);
+        insert contact;
+    }
 
-    // @IsTest
-    // static void testSendConsentForm_NullRecordId() {
-    //     Test.startTest();
-    //     String result = RI_AgentFeeConsentHandler.sendConsentForm(null);
-    //     Test.stopTest();
+    @IsTest
+    static void testSendConsentForm_Success() {
+        User userA = createTestUser ('Test', 'User  A', 'test.user.a@yopmail.com');
+        insert userA;
 
-    //     // Verify that the method handles null gracefully
-    //     System.assertEquals(null, result);
-    // }
+        Account accountA = RI_TestUtility.createAccount('Rengade Test Account');
+        insert accountA;
 
-    // @IsTest
-    // static void testSendConsentForm_BlankRecordId() {
-    //     Test.startTest();
-    //     String result = RI_AgentFeeConsentHandler.sendConsentForm('');
-    //     Test.stopTest();
+        VRNA__Policy__c policy = createTestPolicy(userA.Id, accountA.Id, 100);
+        insert policy;
 
-    //     // Verify that the method handles blank record ID gracefully
-    //     System.assertEquals(null, result);
-    // }
+        createTestContact(accountA.Id, 'TestContact', 'contact@example.com');
 
-    // @IsTest
-    // static void testSendConsentForm_NoPoliciesFound() {
-    //     // Setup test data
-    //     Id recordId = '001XXXXXXXXXXXX'; // Use a dummy Id that doesn't correspond to any policy
+        Test.startTest();
+        String result = RI_AgentFeeConsentHandler.sendConsentForm(policy.Id);
+        Test.stopTest();
 
-    //     Test.startTest();
-    //     String result = RI_AgentFeeConsentHandler.sendConsentForm(recordId);
-    //     Test.stopTest();
+        System.assertEquals('Consent Form is sent successfully', result);
+    }
 
-    //     // Verify that the method handles no policies found gracefully
-    //     System.assertEquals(null, result);
-    // }
+    @IsTest
+    static void testSendConsentForm_NoContact() {
+        User userA = createTestUser ('Test', 'User  A', 'test.user.a@yopmail.com');
+        insert userA;
 
-    // @IsTest
-    // static void testGetAgentFeeConsentFormEmailTemplate_Success() {
-    //     // Setup test data
-    //     EmailTemplate emailTemplate = new EmailTemplate(
-    //         DeveloperName = 'Agent_Fee_Consent_Form_A',
-    //         Subject = 'Test Subject',
-    //         Body = 'Test Body',
-    //         IsActive = true
-    //     );
-    //     insert emailTemplate;
+        Account accountA = RI_TestUtility.createAccount('Rengade Test Account');
+        insert accountA;
 
-    //     // Call the method
-    //     Id templateId = RI_AgentFeeConsentHandler.getAgentFeeConsentFormEmailTemplate();
+        VRNA__Policy__c policy = createTestPolicy(userA.Id, accountA.Id, 100);
+        insert policy;
 
-    //     // Verify the result
-    //     System.assertNotEquals(null, templateId);
-    // }
+        Test.startTest();
+        delete [SELECT Id FROM Contact WHERE AccountId = :accountA.Id];
 
-    // @IsTest
-    // static void testGetAgentFeeConsentFormEmailTemplate_NoTemplateFound() {
-    //     // Test the scenario where no template is found
-    //     Test.startTest();
-    //     try {
-    //         Id templateId = RI_AgentFeeConsentHandler.getAgentFeeConsentFormEmailTemplate();
-    //         System.assert(false, 'Expected an exception to be thrown');
-    //     } catch (AuraHandledException e) {
-    //         System.assert(e.getMessage().contains('No rows found'));
-    //     }
-    //     Test.stopTest();
-    // }
+        try {
+            RI_AgentFeeConsentHandler.sendConsentForm(policy.Id);
+            System.assert(false, 'Expected AuraHandledException was not thrown');
+        } catch (AuraHandledException e) {
+            System.assertEquals('No contacts found for this policy. Please ensure there is at least one contact associated with an email address.', e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+
+    @IsTest
+    static void testSendConsentForm_PolicyNotFound() {
+        Test.startTest();
+        try {
+            RI_AgentFeeConsentHandler.sendConsentForm(null);
+            System.assert(false, 'Expected AuraHandledException was not thrown');
+        } catch (AuraHandledException e) {
+            System.assertEquals('Policy Id is needed for sending Agent Fee Consent Fee', e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testPatchAgentFee_Success() {
+        User userA = createTestUser ('Test', 'User  A', 'test.user.a@yopmail.com');
+        insert userA;
+
+        Account accountA = RI_TestUtility.createAccount('Rengade Test Account');
+        insert accountA;
+
+        VRNA__Policy__c policy = createTestPolicy(userA.Id, accountA.Id, 100);
+        insert policy;
+
+        Decimal originalFee = policy.Agent_Fee__c;
+        Decimal newFee = 150;
+
+        Test.startTest();
+        String result = RI_AgentFeeConsentHandler.patchAgentFee(policy.Id, newFee);
+        Test.stopTest();
+
+        System.assertEquals('Agent Fee is patched', result);
+
+        policy = [SELECT Agent_Fee__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+        System.assertNotEquals(originalFee, policy.Agent_Fee__c, 'Agent Fee should have changed');
+        System.assertEquals(newFee, policy.Agent_Fee__c, 'Agent Fee should be updated to the new value');
+    }
+
+
+   @IsTest
+    static void testPatchAgentFee_ZeroAgentFee() {
+        User userA = createTestUser  ('Test', 'User   A', 'test.user.a@yopmail.com');
+        insert userA;
+
+        Account accountA = RI_TestUtility.createAccount('Rengade Test Account');
+        insert accountA;
+
+        VRNA__Policy__c policy = createTestPolicy(userA.Id, accountA.Id, 100);
+        insert policy;
+
+        Test.startTest();
+        try {
+            RI_AgentFeeConsentHandler.patchAgentFee(policy.Id, 0);
+            System.assert(false, 'Expected AuraHandledException was not thrown');
+        } catch (AuraHandledException e) {
+            System.assertEquals('Policy ID or new Agent Fee is null or zero.', e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+    @IsTest
+static void testPatchAgentFee_PolicyNotFound() {
+    Test.startTest();
+    try {
+        RI_AgentFeeConsentHandler.patchAgentFee(null, 100);
+        System.assert(false, 'Expected AuraHandledException was not thrown');
+    } catch (AuraHandledException e) {
+        System.assertEquals('Policy ID or new Agent Fee is null or zero.', 
+            e.getMessage());
+    }
+    Test.stopTest();
+}
 }
