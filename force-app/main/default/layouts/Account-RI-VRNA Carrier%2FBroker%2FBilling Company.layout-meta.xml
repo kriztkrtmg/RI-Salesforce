@@ -436,6 +436,7 @@
         <excludeButtons>MassChangeOwner</excludeButtons>
         <fields>NAME</fields>
         <fields>Carrier_Updates__c</fields>
+        <fields>Link_to_further_information__c</fields>
         <fields>CREATEDBY_USER</fields>
         <fields>CREATED_DATE</fields>
         <relatedList>Carrier_Updates__c.Carrier_Name__c</relatedList>
