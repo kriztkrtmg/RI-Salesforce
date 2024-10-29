@@ -220,8 +220,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Name__c</fieldItem>
-                <identifier>RecordAgent_Name_cField</identifier>
+                <fieldItem>Record.Agent__c</fieldItem>
+                <identifier>RecordAgent_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
@@ -235,7 +235,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Resident_State__c</fieldItem>
                 <identifier>RecordResident_State_cField</identifier>
@@ -582,29 +582,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_Appointment_Status__c</fieldItem>
                 <identifier>RecordCarrier_Appointment_Status_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Carrier Appointment</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Appointment</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Agent__c</fieldItem>
-                <identifier>RecordAgent_cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
