@@ -21,15 +21,8 @@ public with sharing class RI_AgentFeeConsentHandler {
         try {
             VRNA__Policy__c policy = getPolicy(recordId);
             Id contactId = getValidatedContactId(recordId);
-            String fromAddress = policy.VRNA__Primary_Producer__r.Email;
+            String fromAddress = getFromAddress(policy);
             Id templateId = getAgentFeeConsentFormEmailTemplate();
-
-            if(String.isEmpty(fromAddress)){
-                throw new AuraHandledException('Please ensure Primary Producer email address is set.');
-            }
-            if(templateId == null){
-                throw new AuraHandledException('We cannot send the email right now due to a missing email template. Our team will resolve this issue. Thank you for your patience.');
-            }
 
             RI_EmailController.sendEmail(
                 null, 
@@ -46,12 +39,57 @@ public with sharing class RI_AgentFeeConsentHandler {
 
             return 'Consent Fee is sent successfully';
         } catch (Exception e) {
+            Logger.error('Error during sending Agent fee consent form: ' + e);
+            Logger.saveLog();
             if (e instanceof AuraHandledException) {
                 throw e;
             }
-            throw new AuraHandledException(e.getMessage());
+            throw new AuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
         }
     }
+
+/**
+ * Determines the appropriate 'From' email address based on the Policy record type.
+ *
+ * @param policy The Policy record containing Record Type and related email information
+ * @return String The email address to be used as the 'From' address
+ * @throws AuraHandledException if policy is null, record type is invalid, or required email is missing
+ */
+private static String getFromAddress(VRNA__Policy__c policy) {
+    // Validate if policy record exists
+    if (policy == null) {
+        throw new AuraHandledException('Policy record cannot be null.');
+    }
+
+    // Validate if Record Type exists
+    if (policy.RecordType == null || String.isBlank(policy.RecordType.DeveloperName)) {
+        throw new AuraHandledException('Policy Record Type is missing or invalid.');
+    }
+
+    // Convert to lowercase once for efficiency
+    String recordTypeName = policy.RecordType.DeveloperName.toLowerCase();
+
+    // Check for Remarket Record Type
+    if (recordTypeName.contains('remarket')) {
+        if (policy.VRNA__Account_Manager__r == null || 
+            String.isBlank(policy.VRNA__Account_Manager__r.Email)) {
+            throw new AuraHandledException('Account Manager email is required for Remarket policies.');
+        }
+        return policy.VRNA__Account_Manager__r.Email;
+    } 
+    // Check for Prospective Record Type
+    else if (recordTypeName.contains('prospective')) {
+        if (policy.VRNA__Primary_Producer__r == null || 
+            String.isBlank(policy.VRNA__Primary_Producer__r.Email)) {
+            throw new AuraHandledException('Primary Producer email is required for Prospective policies.');
+        }
+        return policy.VRNA__Primary_Producer__r.Email;
+    } 
+    // Invalid Record Type
+    else {
+        throw new AuraHandledException('The mail can only be sent for Remarket and Prospective record type policies.');
+    }
+}
 
     /**
      * Validates the record ID.
@@ -89,6 +127,8 @@ private static Id getValidatedContactId(Id recordId) {
         return contacts[0].Id;
         
     } catch (Exception e) {
+        Logger.error('Error while getting contact to send Agent fee consent form: ' + e);
+        Logger.saveLog();
         if (e instanceof AuraHandledException) {
             throw e;
         }
@@ -105,7 +145,7 @@ private static Id getValidatedContactId(Id recordId) {
     private static VRNA__Policy__c getPolicy(Id recordId) {
         try{
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Primary_Producer__r.Email
+                SELECT Id, VRNA__Primary_Producer__r.Email, VRNA__Account_Manager__r.Email, Agent_Fee__c, RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id =:recordId
                 LIMIT 1
@@ -134,7 +174,9 @@ private static Id getValidatedContactId(Id recordId) {
             ];
             return emailTemplate.Id;
         } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
+            Logger.error('Error during sending Agent fee consent form: ' + e);
+            Logger.saveLog();
+            throw new AuraHandledException('Sorry, we couldn\'t send the consent form at this time due to a technical issue. Our team has been notified and will fix this shortly. Please try again later.');
         }
     }
 
@@ -151,12 +193,7 @@ private static Id getValidatedContactId(Id recordId) {
         // Validate input parameters
         if (recordId != null && agentFee != null && agentFee != 0) {
             // Query the Policy record to update
-            VRNA__Policy__c policy = [
-                SELECT Id, Agent_Fee__c
-                FROM VRNA__Policy__c
-                WHERE Id = :recordId
-                LIMIT 1
-            ];
+            VRNA__Policy__c policy = getPolicy(recordId);
 
             if(agentFee != policy.Agent_Fee__c){
                 // Update the Agent Fee field with the new value
