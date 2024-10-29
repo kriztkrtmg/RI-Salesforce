@@ -1257,16 +1257,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>VRNA:defaultCommissionRules</componentName>
-                <identifier>defaultCommissionRules</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-5759b0da-093d-4ade-8911-aec930a793c0</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-9896f904-7fad-4751-b155-5d0cc8a24d60</value>
@@ -1323,20 +1313,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab22</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-5759b0da-093d-4ade-8911-aec930a793c0</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Producer Commission Defaults</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>customTab23</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-397a21ea-4d4f-4e5b-bbf9-211f30f9822f</name>
@@ -2388,7 +2364,7 @@
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset10</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND (2 OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
                         <operator>CONTAINS</operator>
@@ -2396,6 +2372,11 @@
                     </criteria>
                     <criteria>
                         <leftValue>{!$Permission.CustomPermission.RNG_Vendor_Finance_Company_Record_Type}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
                     </criteria>
