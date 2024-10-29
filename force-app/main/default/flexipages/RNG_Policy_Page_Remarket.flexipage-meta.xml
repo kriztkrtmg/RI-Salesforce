@@ -221,10 +221,21 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Send_Agent_Fee_Consent_Form</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Pending</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordTypeDeveloperName__c}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Remarket</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__User_Account_Mgr__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -1523,10 +1534,16 @@
                 <fieldItem>Record.Agent_Fee__c</fieldItem>
                 <identifier>RecordAgent_Fee_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__User_Account_Mgr__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4087,10 +4104,16 @@
                 <fieldItem>Record.Agent_Fee__c</fieldItem>
                 <identifier>RecordAgent_Fee_cField2</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__User_Account_Mgr__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
