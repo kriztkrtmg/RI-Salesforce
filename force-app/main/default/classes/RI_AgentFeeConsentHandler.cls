@@ -20,9 +20,16 @@ public with sharing class RI_AgentFeeConsentHandler {
 
         try {
             VRNA__Policy__c policy = getPolicy(recordId);
-            Id contactId = RI_EmailController.getContactsForRecord(recordId)[0].Id;
+            Id contactId = getValidatedContactId(recordId);
             String fromAddress = policy.VRNA__Primary_Producer__r.Email;
             Id templateId = getAgentFeeConsentFormEmailTemplate();
+
+            if(String.isEmpty(fromAddress)){
+                throw new AuraHandledException('Please ensure Primary Producer email address is set.');
+            }
+            if(templateId == null){
+                throw new AuraHandledException('We cannot send the email right now due to a missing email template. Our team will resolve this issue. Thank you for your patience.');
+            }
 
             RI_EmailController.sendEmail(
                 null, 
@@ -39,6 +46,9 @@ public with sharing class RI_AgentFeeConsentHandler {
 
             return 'Consent Fee is sent successfully';
         } catch (Exception e) {
+            if (e instanceof AuraHandledException) {
+                throw e;
+            }
             throw new AuraHandledException(e.getMessage());
         }
     }
@@ -53,6 +63,38 @@ public with sharing class RI_AgentFeeConsentHandler {
             throw new AuraHandledException('Policy Id is needed for sending Agent Fee Consent Fee');
         }
     }
+
+/**
+ * Retrieves and validates the contact ID for the given policy record.
+ * 
+ * @param recordId The ID of the policy record
+ * @return The validated contact ID
+ * @throws AuraHandledException if no contacts are found or if multiple contacts exist
+ */
+private static Id getValidatedContactId(Id recordId) {
+    try {
+        List<Contact> contacts = RI_EmailController.getContactsForRecord(recordId);
+        
+        // Check if contacts exist
+        if (contacts == null || contacts.isEmpty()) {
+            throw new AuraHandledException('No contacts found for this policy. Please ensure there is at least one contact associated with an email address.');
+        }
+        
+        Contact contact = contacts[0];
+        // Validate that the contact has an ID
+        if (contact == null || contact.Email == null) {
+            throw new AuraHandledException('Please ensure there is at least one contact associated with an email address.');
+        }
+        
+        return contacts[0].Id;
+        
+    } catch (Exception e) {
+        if (e instanceof AuraHandledException) {
+            throw e;
+        }
+        throw new AuraHandledException('Error retrieving contact information: ' + e.getMessage());
+    }
+}
 
     /**
      * Retrieves the policy record by ID.
