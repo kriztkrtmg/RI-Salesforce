@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.MethodNamingConventions,PMD.ApexAssertionsShouldIncludeMessage')
+@SuppressWarnings('PMD.MethodNamingConventions,PMD.ApexAssertionsShouldIncludeMessage,PMD.ExcessiveParameterList')
 @IsTest
 public class RI_AgentFeeConsentHandler_TEST {
     // Create User Profile
