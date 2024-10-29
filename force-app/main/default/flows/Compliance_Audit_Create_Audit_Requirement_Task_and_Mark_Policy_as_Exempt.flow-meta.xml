@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Notify_Account_Manager</name>
-        <label>Notify Account Manager</label>
+        <name>Notify_Audit_Requirement_Task_Owner</name>
+        <label>Notify Audit Requirement Task Owner</label>
         <locationX>116</locationX>
         <locationY>2711</locationY>
         <actionName>customNotificationAction</actionName>
@@ -17,7 +17,7 @@
         <inputParameters>
             <name>recipientIds</name>
             <value>
-                <elementReference>AccountManagerIds</elementReference>
+                <elementReference>Recipient_ids</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -126,10 +126,10 @@
         <locationX>248</locationX>
         <locationY>2387</locationY>
         <assignmentItems>
-            <assignToReference>AccountManagerIds</assignToReference>
+            <assignToReference>Recipient_ids</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Get_Policy.VRNA__Account_Manager__c</elementReference>
+                <elementReference>TaskOwner</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -201,7 +201,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Notify_Account_Manager</targetReference>
+                <targetReference>Notify_Audit_Requirement_Task_Owner</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -1548,7 +1548,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <text>Exempt of Commission - Audit Rejection - {!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c}</text>
     </textTemplates>
     <variables>
-        <name>AccountManagerIds</name>
+        <name>Recipient_ids</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
         <isInput>false</isInput>
