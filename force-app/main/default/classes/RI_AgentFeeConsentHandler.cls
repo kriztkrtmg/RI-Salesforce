@@ -37,7 +37,7 @@ public with sharing class RI_AgentFeeConsentHandler {
                 contactId
             );
 
-            return 'Consent Fee is sent successfully';
+            return 'Consent Form is sent successfully';
         } catch (Exception e) {
             Logger.error('Error during sending Agent fee consent form: ' + e);
             Logger.saveLog();
