@@ -32,6 +32,10 @@ public class RI_TestUtility {
 		.get('Prospective_PL')
 		.getRecordTypeId();
 	@TestVisible
+	public static final Id POLICY_REMARKET = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+		.get('Remarket_PL')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Written_PL')
 		.getRecordTypeId();

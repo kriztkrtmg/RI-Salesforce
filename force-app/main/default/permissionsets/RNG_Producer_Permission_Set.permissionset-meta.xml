@@ -9,6 +9,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_AgentFeeConsentHandler</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AccountHelper_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -6911,6 +6915,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.VRNA__Agency__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Agent_Fee__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
