@@ -53,8 +53,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -84,8 +83,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -115,8 +113,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -146,8 +143,7 @@
                                     <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -221,7 +217,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Send_Agent_Fee_Consent_Form</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -231,6 +227,11 @@
                                     <leftValue>{!Record.VRNA__User_Producer__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>TX</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -2526,8 +2527,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value
-					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
+                    <value>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
@@ -4929,8 +4929,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value
-					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
+                    <value>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
