@@ -4,7 +4,7 @@
         <name>Send_reminders_SMS</name>
         <label>Send reminders SMS</label>
         <locationX>50</locationX>
-        <locationY>360</locationY>
+        <locationY>468</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -28,7 +28,7 @@
         <name>Criteria_Fulfilled_to_send_Email</name>
         <label>Criteria Fulfilled to send Email?</label>
         <locationX>182</locationX>
-        <locationY>252</locationY>
+        <locationY>360</locationY>
         <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
         <rules>
             <name>Fulfilled</name>
@@ -50,6 +50,20 @@
             <conditions>
                 <leftValueReference>SMSBody</leftValueReference>
                 <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_employee_account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_employee_account.Is_Self_Service_Producer__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
@@ -109,6 +123,12 @@
         )
     )
 )</expression>
+    </formulas>
+    <formulas>
+        <name>EmployeeVsUserId</name>
+        <dataType>String</dataType>
+        <expression
+		>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <formulas>
         <name>PL_Auto_Reminder</name>
@@ -217,11 +237,32 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_employee_account</name>
+        <label>Get employee account</label>
+        <locationX>182</locationX>
+        <locationY>252</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
+        </connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>VRNA__Producers_User_Record__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>EmployeeVsUserId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
+            <targetReference>Get_employee_account</targetReference>
         </connector>
         <filterLogic>(1 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND (2 OR 3 OR 4 OR 5))</filterLogic>
         <filters>
