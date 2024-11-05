@@ -168,6 +168,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
+                <field>Agent_Fee__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Percent__c</field>
             </layoutItems>
             <layoutItems>
