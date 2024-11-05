@@ -532,16 +532,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.New_Appt_Workflow__c</fieldItem>
-                <identifier>RecordNew_Appt_Workflow_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.New_Appt_Workflow_Details__c</fieldItem>
                 <identifier>RecordNew_Appt_Workflow_Details_cField</identifier>
             </fieldInstance>
@@ -614,16 +604,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Additional_State_Appt_Workflow__c</fieldItem>
-                <identifier>RecordAdditional_State_Appt_Workflow_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Additional_State_Appt_Workflow_Details__c</fieldItem>
                 <identifier>RecordAdditional_State_Appt_Workflow_Details_cField</identifier>
             </fieldInstance>
@@ -688,16 +668,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Special_Notes_on_Appt_Term__c</fieldItem>
                 <identifier>RecordSpecial_Notes_on_Appt_Term_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Appt_Term_Workflow__c</fieldItem>
-                <identifier>RecordAppt_Term_Workflow_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -871,6 +841,9 @@
                         <valueListItems>
                             <value>State__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Carrier_Appointment_Status__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -955,6 +928,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>State__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Remarks__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
