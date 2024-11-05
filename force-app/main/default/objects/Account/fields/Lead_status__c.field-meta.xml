@@ -61,6 +61,16 @@
                 <default>false</default>
                 <label>Onboard</label>
             </value>
+            <value>
+                <fullName>Lost - Qualified</fullName>
+                <default>false</default>
+                <label>Lost - Qualified</label>
+            </value>
+            <value>
+                <fullName>Lost - Unqualified</fullName>
+                <default>false</default>
+                <label>Lost - Unqualified</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

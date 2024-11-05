@@ -1,0 +1,58 @@
+.modal-body {
+    position: relative;
+    padding: 1rem;
+    min-height: 150px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.spinner-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    z-index: 1000;
+}
+
+.spinner-text {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.input-container {
+    margin: 1rem 0;
+}
+
+.agent-fee-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem; /* Adjusts spacing between header and input */
+}
+
+.agent-fee-container h2 {
+    margin-bottom: 0;
+    white-space: nowrap; /* Prevents header from wrapping */
+}
+
+.required-field::after {
+    content: '*';
+    color: rgb(194, 57, 52);
+    margin-left: 0.125rem;
+}
+
+.agent-fee-container lightning-input {
+    flex: 0 0 50%;
+}
+
+.notice-text {
+    font-size: 16px !important; /*font size */
+    line-height: 1.5;
+    font-weight: 250;
+    color: rgb(62, 62, 60);
+}

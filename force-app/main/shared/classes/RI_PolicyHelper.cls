@@ -1,9 +1,10 @@
+@SuppressWarnings('PMD.ApexCRUDViolation')
 @TestVisible
 public with sharing class RI_PolicyHelper {
 	public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
 	public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
 	public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
-	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C';
+	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C_LOB';
 	public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
 	public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
 	public static final String WRITTEN_BENIFITS = 'Written_Benefits';
@@ -60,9 +61,7 @@ public with sharing class RI_PolicyHelper {
 		clonedPolicy.VRNA__Status__c = 'Pre-Renewal';
 		clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = null;
 		clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
-		clonedPolicy.VRNA__Producer_Commission_Rule_Ids__c = null;
-		clonedPolicy.VRNA__Producer_Commission_Type__c = null;
-		clonedPolicy.VRNA__Producer_Commission_Url_Id__c = null;
+		clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
 		clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
 		clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
 		clonedPolicy.VRNA__Billing_Company__c = null;
@@ -81,27 +80,27 @@ public with sharing class RI_PolicyHelper {
 		return originalExpirationDate.addMonths(totalMonths);
 	}
 
-	public static Long determineEffectiveDate(Quote_Request__c quoteRequest){
-        Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
-        if(RI_Utils.isPastDate(effectiveDate)){
-           System.debug('Effective Date is in Past Defaulting to Now for transactionId '+ quoteRequest.Id);
-           return RI_Utils.epochLongNow();
-        }
-        return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
-    }
-    
-    public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId){
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];
-        Date effectiveDate = policy.VRNA__Effective_Date__c;        
-        if(RI_Utils.isPastDate(effectiveDate)){
-           policy.VRNA__Effective_Date__c = Date.today();
-		   try{
-			update policy;
-			} catch( Exception e ) {
-            Logger.error(e.getMessage(), e);
-            Logger.saveLog();
-            throw new AuraHandledException(e.getMessage());
-        }
-        }
-    }
+	public static Long determineEffectiveDate(Quote_Request__c quoteRequest) {
+		Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
+		if (RI_Utils.isPastDate(effectiveDate)) {
+			System.debug('Effective Date is in Past Defaulting to Now for transactionId ' + quoteRequest.Id);
+			return RI_Utils.epochLongNow();
+		}
+		return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
+	}
+
+	public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId) {
+		VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policyId];
+		Date effectiveDate = policy.VRNA__Effective_Date__c;
+		if (RI_Utils.isPastDate(effectiveDate)) {
+			policy.VRNA__Effective_Date__c = Date.today();
+			try {
+				update policy;
+			} catch (Exception e) {
+				Logger.error(e.getMessage(), e);
+				Logger.saveLog();
+				throw new AuraHandledException(e.getMessage());
+			}
+		}
+	}
 }

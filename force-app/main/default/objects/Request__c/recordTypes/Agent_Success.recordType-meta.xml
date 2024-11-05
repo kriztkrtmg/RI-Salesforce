@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Agent_Success</fullName>
     <active>true</active>
@@ -114,7 +114,7 @@
         </values>
         <values>
             <fullName>Initiated</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
         <values>
             <fullName>Internal Error Received While Applying</fullName>
@@ -129,6 +129,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Not Started</fullName>
+            <default>true</default>
+        </values>
+        <values>
             <fullName>Rejected</fullName>
             <default>false</default>
         </values>
@@ -140,7 +144,7 @@
     <picklistValues>
         <picklist>Code_Type__c</picklist>
         <values>
-            <fullName>Code</fullName>
+            <fullName>Independent Code</fullName>
             <default>false</default>
         </values>
         <values>

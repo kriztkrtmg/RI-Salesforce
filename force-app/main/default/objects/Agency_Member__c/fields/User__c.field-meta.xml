@@ -5,7 +5,7 @@
     <description>The user record of the Agency Member. This is used to share Agency records with the user.</description>
     <externalId>false</externalId>
     <inlineHelpText>The User record of the Agency Member.</inlineHelpText>
-    <label>User</label>
+    <label>Agency Member</label>
     <referenceTo>User</referenceTo>
     <relationshipName>Agency_Members</relationshipName>
     <required>false</required>

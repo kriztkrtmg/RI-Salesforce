@@ -17,6 +17,7 @@ public with sharing class RI_ProposedCarrier {
 		Set<Id> policyIdsToCheck = new Set<Id>();
 		List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
 		Map<Id, Proposed_Carrier__c> oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
+        Map<Id, Proposed_Carrier__c> mapValuesToUpdatePolicy = new Map<Id, Proposed_Carrier__c>();
 
 		for (Proposed_Carrier__c pc : newPC) {
 			if (
@@ -27,12 +28,24 @@ public with sharing class RI_ProposedCarrier {
 			) {
 				policyIdsToCheck.add(pc.Policy__c);
 				wonPC.add(pc);
-			}
+			} else if (
+            	pc.Policy__c != null &&
+                pc.Status__c == 'Won' &&
+                (oldPCMap != null && pc.Status__c == oldPCMap.get(pc.Id)?.Status__c &&
+                (pc.Carrier_Name__c != oldPCMap.get(pc.Id)?.Carrier_Name__c ||
+                pc.Premium__c != oldPCMap.get(pc.Id)?.Premium__c))
+            ) {
+                mapValuesToUpdatePolicy.put(pc.Policy__c, pc);
+            }
 		}
 
 		if (!policyIdsToCheck.isEmpty()) {
 			validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
 		}
+        
+        if (!mapValuesToUpdatePolicy.isEmpty()) {
+            mapWonPCToPolicy(mapValuesToUpdatePolicy);
+        }
 	}
 
 	private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {

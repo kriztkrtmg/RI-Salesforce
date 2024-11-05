@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionSubtype>ScreenAction</actionSubtype>
+    <description>Interface to confirm the Agent fee and send the agent Fee consent form to insured</description>
+    <label>Send Agent Fee Consent Form</label>
+    <lightningWebComponent>ri_notifyAgentFee</lightningWebComponent>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>LightningWebComponent</type>
+</QuickAction>
