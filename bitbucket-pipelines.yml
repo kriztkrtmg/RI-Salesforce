@@ -37,7 +37,7 @@ pipelines:
                       else
                         cat test_output1.txt
                         # Validate changes in Val org
-                        sf project deploy start --target-org PR -d "force-app/main" --dry-run -w 30
+                        sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
                       fi
                     
     branches:
@@ -98,7 +98,7 @@ pipelines:
                       # Run Unit test UAT org
                       - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in QA org
-                      - sfdx force:source:deploy --target-org UAT -p "force-app/main" -w 30
+                      - sf project deploy start --target-org UAT -d "force-app/main" -w 30
                       
         master:
             - step:
