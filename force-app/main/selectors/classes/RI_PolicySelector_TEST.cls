@@ -1,5 +1,6 @@
 /**
- * @description       : 
+ * @description       : Test class for RI_PolicySelector class. 
+ *                      This class tests the functionality of retrieving policies, vehicles, and schedules based on a phone number.
  * @author            : Arijeet
  * @last modified on  : 11-06-2024
 **/

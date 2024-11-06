@@ -1,10 +1,16 @@
 /**
- * @description       : 
+ * @description       : This class handles REST API requests for retrieving account information based on phone number.
  * @author            : Arijeet
  * @last modified on  : 11-06-2024
 **/
 @RESTResource(urlMapping='/v1/accounts/phone/*')
 global with sharing class RI_AccountRequestAPI {
+    /**
+     * @description       : Handles HTTP GET requests for retrieving account information based on phone number.
+     * @author            : Arijeet
+     * @last modified on  : 11-06-2024
+     * @return            : void
+     */
     @HttpGet
     global static void doGet() {
         try {
@@ -30,6 +36,13 @@ global with sharing class RI_AccountRequestAPI {
         }
     }
 
+    /**
+     * @description       : Performs a policy search based on the provided phone number.
+     * @author            : Arijeet
+     * @last modified on  : 11-06-2024
+     * @param phoneNumber : The phone number to search for.
+     * @return            : void
+     */
     private static void handlePolicySearchByPhone(String phoneNumber) {
         Logger.info('Policy search request for phone number: ' + phoneNumber);
         RI_PolicyDetailsResponse policyResponse = RI_PolicySelector.getPoliciesByPhoneNumber(phoneNumber);
@@ -50,6 +63,14 @@ global with sharing class RI_AccountRequestAPI {
         RI_ApiResponseHelper.setResponse(resp);
     }
 
+    /**
+     * @description       : Sends an error response with the provided response code and message.
+     * @author            : Arijeet
+     * @last modified on  : 11-06-2024
+     * @param responseCode : The response code to send.
+     * @param message     : The error message to send.
+     * @return            : void
+     */
     private static void sendErrorResponse(RI_ResponseCode responseCode, String message) {
         Logger.error('Error response: ' + responseCode + ' - ' + message);
         RI_SuccessResponse resp = new RI_SuccessResponse(responseCode);
