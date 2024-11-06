@@ -37,7 +37,7 @@ pipelines:
                       else
                         cat test_output1.txt
                         # Validate changes in Val org
-                        sf project deploy start --target-org PR -p "force-app/main" -c -w 30
+                        sf project deploy start --target-org PR -d "force-app/main" --dry-run -w 30
                       fi
                     
     branches:
@@ -51,7 +51,7 @@ pipelines:
                       # JWT Authentication to Dev org
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -p "force-app/main" -w 30
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -w 30
         qa:
             - step:
                   name: Code Quality - PMD Check
@@ -75,7 +75,7 @@ pipelines:
                       # Run Unit test QA org
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -p "force-app/main" -w 30
+                      - sf project deploy start --target-org QA -d "force-app/main" -w 30
         uat:
             - step:
                   name: Code Quality - PMD Check
