@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Pending_Payment__c</fullName>
+    <fullName>Offboarding_Date__c</fullName>
     <externalId>false</externalId>
-    <label>Pending Payment</label>
-    <precision>12</precision>
+    <label>Offboarding Date</label>
     <required>false</required>
-    <scale>2</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Currency</type>
+    <type>Date</type>
 </CustomField>
