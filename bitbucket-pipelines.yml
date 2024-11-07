@@ -37,7 +37,7 @@ pipelines:
                       else
                         cat test_output1.txt
                         # Validate changes in Val org
-                        sfdx force:source:deploy --target-org PR -p "force-app/main" -c -w 30
+                        sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
                       fi
                     
     branches:
@@ -51,7 +51,7 @@ pipelines:
                       # JWT Authentication to Dev org
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
-                      - sfdx force:source:deploy --target-org DEVORG -p "force-app/main" -w 30
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 30
         qa:
             - step:
                   name: Code Quality - PMD Check
@@ -75,7 +75,7 @@ pipelines:
                       # Run Unit test QA org
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
-                      - sfdx force:source:deploy --target-org QA -p "force-app/main" -w 30
+                      - sf project deploy start --target-org QA -d "force-app/main" -w 30
         uat:
             - step:
                   name: Code Quality - PMD Check
@@ -98,7 +98,7 @@ pipelines:
                       # Run Unit test UAT org
                       - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in QA org
-                      - sfdx force:source:deploy --target-org UAT -p "force-app/main" -w 30
+                      - sf project deploy start --target-org UAT -d "force-app/main" -w 30
                       
         master:
             - step:
@@ -121,62 +121,6 @@ pipelines:
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
                       - sf start deploy project -o PROD -d "force-app/main"
-        # custom:
-        #     deploy-qa:
-        #         - step:
-        #               name: Deploy to QA
-        #               deployment: QA
-        #               trigger: manual
-        #               script:
-        #                   # Extract server key
-        #                   - base64 -d <<< $SERVER_KEY > server.key
-        #                   # JWT Authentication to QA Environment
-        #                   - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-        #                   # Run Unit test QA org
-        #                   - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
-        #                   # Deploy changes in QA org
-        #                   - sf start deploy project -o QA -d "force-app/main" -c
-        #     deploy-prod:
-        #         - step:
-        #               name: Deploy to Prod
-        #               deployment: Production
-        #               trigger: manual
-        #               script:
-        #                   # Extract server key
-        #                   - base64 -d <<< $SERVER_KEY > server.key
-        #                   # JWT Authentication to Production Environment
-        #                   - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-        #                   # Deploy changes in Prod org
-        #                   - sf start deploy project -o PROD -d "force-app/main"
-
-        create-scratch-org:
-            - variables:
-                  - name: ORGNAME
-                  - name: DEVHUB_USERNAME
-            - step:
-                  name: Create Scratch Org
-                  script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $DEVHUB_USERNAME --alias DevHub
-                      # Create Scratch Org
-                      - sf org create scratch -f ./config/project-scratch-def.json -a $ORGNAME -v DevHub -y 30
-                      # Generate password
-                      - sf force user password generate --target-org $ORGNAME
-                      # Display user info
-                      - sf org display user -o $ORGNAME
-                      # Open scratch org
-                      - sf org open -o $ORGNAME -r
-                      # Install Veruna Packages
-                      - sf package install --package 04t5Y0000015lmOQAQ -o $ORGNAME -w 60 -r
-                      - sf package install --package 04t2M000002egMyQAI -o $ORGNAME -w 60 -r
-                      - sf package install --package 04t3b000000yel5AAA -o $ORGNAME -w 60 -r
-                      - sf package install --package 04t4U000000xTrDQAU -o $ORGNAME -w 60 -r
-                      - sf package install --package 04t6g000008s783AAA -o $ORGNAME -w 60 -r
-                      # Deploy Renegade source to org
-                      - sfdx force:source:deploy --target-org $ORGNAME -p "prePkg/main, verunaUnpackaged/main"
-                      - sfdx force:source:push --target-org $ORGNAME -f
 
         run-unit-test:
             - step:
