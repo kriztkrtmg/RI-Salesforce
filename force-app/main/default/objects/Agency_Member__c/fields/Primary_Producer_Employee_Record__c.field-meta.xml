@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Agency_Manager__c</fullName>
+    <fullName>Primary_Producer_Employee_Record__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <label>Agency Manager</label>
+    <label>Primary Producer</label>
     <lookupFilter>
         <active>true</active>
         <filterItems>
@@ -19,8 +19,8 @@
         <isOptional>false</isOptional>
     </lookupFilter>
     <referenceTo>Account</referenceTo>
-    <relationshipLabel>Agency Members (Agency Manager)</relationshipLabel>
-    <relationshipName>Subordinate_Agency_Members</relationshipName>
+    <relationshipLabel>Agency Members (Primary Producer)</relationshipLabel>
+    <relationshipName>Primary_Producers</relationshipName>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
