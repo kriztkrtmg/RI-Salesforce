@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agency_Manager__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <externalId>false</externalId>
+    <label>Agency Manager</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Account.VRNA__Record_Type_Name__c</field>
+            <operation>equals</operation>
+            <value>Employee</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__Active_Employee__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Agencies (Agency Manager)</relationshipLabel>
+    <relationshipName>Agencies</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
