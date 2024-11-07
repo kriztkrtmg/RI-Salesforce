@@ -80,6 +80,8 @@ public with sharing class RI_DocumentUploadController {
 				throw new IllegalArgumentException('Missing required parameters.');
 			}
 
+			fileName = RI_Utils.getUrlEncodableString(fileName);
+
 			// Prepare request body
 			RI_IncomingDocumentUploadRequest requestBody = new RI_IncomingDocumentUploadRequest();
 			requestBody.parentId = recordId;
