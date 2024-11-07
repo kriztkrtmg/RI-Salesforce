@@ -51,7 +51,7 @@ pipelines:
                       # JWT Authentication to Dev org
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -d "force-app/main" -w 30
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 30
         qa:
             - step:
                   name: Code Quality - PMD Check
