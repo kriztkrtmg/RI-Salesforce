@@ -1,14 +1,14 @@
 /**
- * @description       : This class handles REST API requests for retrieving account information based on phone number.
+ * @description       : This class handles REST API requests for retrieving policies based on account linked to a phone number.
  * @author            : Arijeet
- * @last modified on  : 11-06-2024
+ * @last modified on  : 11-07-2024
 **/
 @RESTResource(urlMapping='/v1/accounts/phone/*')
 global with sharing class RI_AccountRequestAPI {
     /**
      * @description       : Handles HTTP GET requests for retrieving account information based on phone number.
      * @author            : Arijeet
-     * @last modified on  : 11-06-2024
+     * @last modified on  : 11-07-2024
      * @return            : void
      */
     @HttpGet
@@ -38,8 +38,7 @@ global with sharing class RI_AccountRequestAPI {
 
     /**
      * @description       : Performs a policy search based on the provided phone number.
-     * @author            : Arijeet
-     * @last modified on  : 11-06-2024
+    
      * @param phoneNumber : The phone number to search for.
      * @return            : void
      */
@@ -66,7 +65,7 @@ global with sharing class RI_AccountRequestAPI {
     /**
      * @description       : Sends an error response with the provided response code and message.
      * @author            : Arijeet
-     * @last modified on  : 11-06-2024
+     * @last modified on  : 11-07-2024
      * @param responseCode : The response code to send.
      * @param message     : The error message to send.
      * @return            : void
