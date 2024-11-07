@@ -202,13 +202,18 @@ public with sharing class RI_Utils {
 	}
 
 	/**
-     * Converts a string to a URL-encodable format by removing invalid characters.
-     * 
-     * @param inputString The string to be sanitized for URL encoding
-     * @return A sanitized string suitable for use in URLs, or null if the input is null
-     */
+     * @description Converts a string to a URL-encodable format by removing invalid characters.
+ 	 *              The method performs the following sanitization steps:
+ 	 *              1. Removes all characters except alphanumeric, hyphen, period, tilde, underscore, and forward slash
+ 	 *              2. Replaces invalid characters with spaces
+ 	 *              3. Trims leading and trailing whitespace
+ 	 *              4. Replaces multiple consecutive spaces with a single space
+ 	 * 
+ 	 * @param inputString The string to be sanitized for URL encoding
+ 	 * @return String A sanitized string suitable for use in URLs, or null if the input is null
+   */
 	@AuraEnabled
-	public static String getUrlEncodableString(String inputString) {
+	public static String getSanitizedFileName(String inputString) {
         if (inputString == null) {
 			return null;
 		}

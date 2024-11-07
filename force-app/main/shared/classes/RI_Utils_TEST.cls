@@ -261,60 +261,60 @@ private class RI_Utils_TEST {
     }
 
 	@isTest
-    static void testGetUrlEncodableString_NullInput() {
+    static void testGetSanitizedFileName_NullInput() {
         // Test with null input
-        String result = RI_Utils.getUrlEncodableString(null);
+        String result = RI_Utils.getSanitizedFileName(null);
         System.assertEquals(null, result, 'Null input should return null');
     }
     
     @isTest
-    static void testGetUrlEncodableString_EmptyString() {
+    static void testGetSanitizedFileName_EmptyString() {
         // Test with empty string
-        String result = RI_Utils.getUrlEncodableString('');
+        String result = RI_Utils.getSanitizedFileName('');
         System.assertEquals('', result, 'Empty string should return empty string');
     }
     
 	@isTest
-    static void testGetUrlEncodableString_ValidCharacters() {
+    static void testGetSanitizedFileName_ValidCharacters() {
         // Test with string containing only valid characters
         String input = 'abcABC123-._~/';
-        String result = RI_Utils.getUrlEncodableString(input);
+        String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(input, result, 'String with only valid characters should remain unchanged');
     }
     
     @isTest
-    static void testGetUrlEncodableString_InvalidCharacters() {
+    static void testGetSanitizedFileName_InvalidCharacters() {
         // Test with string containing invalid characters
         String input = 'Hello World! @#$%^&*()';
         String expected = 'Hello World';
-        String result = RI_Utils.getUrlEncodableString(input);
+        String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Invalid characters should be removed');
     }
     
     @isTest
-    static void testGetUrlEncodableString_MultipleSpaces() {
+    static void testGetSanitizedFileName_MultipleSpaces() {
         // Test with string containing multiple spaces
         String input = 'Hello   World   Test';
         String expected = 'Hello World Test';
-        String result = RI_Utils.getUrlEncodableString(input);
+        String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Multiple spaces should be condensed to single space');
     }
     
     @isTest
-    static void testGetUrlEncodableString_LeadingTrailingSpaces() {
+    static void testGetSanitizedFileName_LeadingTrailingSpaces() {
         // Test with string containing leading and trailing spaces
         String input = '  Hello World  ';
         String expected = 'Hello World';
-        String result = RI_Utils.getUrlEncodableString(input);
+        String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Leading and trailing spaces should be removed');
     }
     
     @isTest
-    static void testGetUrlEncodableString_MixedScenario() {
+    static void testGetSanitizedFileName_MixedScenario() {
         // Test with a mix of scenarios
         String input = '  Hello @#$% World!   123  ';
         String expected = 'Hello World 123';
-        String result = RI_Utils.getUrlEncodableString(input);
+        String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
     }
 

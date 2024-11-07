@@ -5,7 +5,7 @@ import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCod
 import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
 import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
 import parseGzipEncodeData from "@salesforce/apex/RI_VDocAPIService.parseGzipEncodeData";
-import getUrlEncodableString from "@salesforce/apex/RI_Utils.getUrlEncodableString";
+import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -78,7 +78,7 @@ export default class DocumentList extends LightningElement {
 		this.actionName = action.name;
 		console.log("row.fileName" + row.fileName);
 
-		getUrlEncodableString({ inputString: row.fileName })
+		getSanitizedFileName({ inputString: row.fileName })
 		.then((response) => {
 			console.log("response: " + response);
 			this.fileName = response;
