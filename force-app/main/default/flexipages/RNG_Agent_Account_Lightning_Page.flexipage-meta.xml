@@ -957,16 +957,6 @@
                 <identifier>RecordMailing_Address_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ShippingAddress</fieldItem>
-                <identifier>RecordShippingAddressField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-b8141e40-6162-4a6a-8adc-c691bae20190</name>
         <type>Facet</type>
     </flexiPageRegions>
