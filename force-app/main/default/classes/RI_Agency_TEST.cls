@@ -1,5 +1,6 @@
 @isTest
 private class RI_Agency_TEST {
+	// Positive Test Case
 	@isTest
 	private static void testAddressesPrefill() {
 		User adminUser = RI_TestUtility.createAdminUser();
@@ -8,7 +9,6 @@ private class RI_Agency_TEST {
 		System.runAs(adminUser) {
 			Agency__c agency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
 			agency.Name = 'PlatformTest';
-			agency.Id = null;
 			agency.Office_Location__City__s = 'Monroe';
 			agency.Office_Location__CountryCode__s = 'US';
 			agency.Office_Location__GeocodeAccuracy__s = 'NearAddress';
@@ -44,6 +44,8 @@ private class RI_Agency_TEST {
 				FROM Agency__c
 				WHERE Id = :agency.Id
 			];
+
+			// Assert that the mailing and billing address fields were updated correctly
 			System.assertEquals(
 				agency.Office_Location__City__s,
 				agencyToTest.Mailing_Address__City__s,
@@ -123,6 +125,90 @@ private class RI_Agency_TEST {
 				agency.Office_Location__Street__s,
 				agencyToTest.Billing_Address__Street__s,
 				'Billing: Street did not update successfully'
+			);
+		}
+	}
+
+	// Negative Test Case 1: Mailing_Same_as_Office_Location__c is false
+	@isTest
+	private static void testMailingSameAsOfficeLocationFalse() {
+		User adminUser = RI_TestUtility.createAdminUser();
+
+		System.runAs(adminUser) {
+			Agency__c agency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+			agency.Name = 'PlatformTest';
+			agency.Office_Location__City__s = 'Monroe';
+			agency.Office_Location__CountryCode__s = 'US';
+			agency.Mailing_Same_as_Office_Location__c = false; // Setting this flag to false
+			insert agency;
+
+			// Verify that mailing address fields were not updated
+			Agency__c agencyToTest = [
+				SELECT Mailing_Address__City__s
+				FROM Agency__c
+				WHERE Id = :agency.Id
+			];
+			System.assertNotEquals(
+				'Monroe',
+				agencyToTest.Mailing_Address__City__s,
+				'Mailing address should not be updated when Mailing_Same_as_Office_Location__c is false'
+			);
+		}
+	}
+
+	// Negative Test Case 2: Billing_Address_Same_as_Mailing__c is false
+	@isTest
+	private static void testBillingSameAsMailingFalse() {
+		User adminUser = RI_TestUtility.createAdminUser();
+
+		System.runAs(adminUser) {
+			Agency__c agency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+			agency.Name = 'PlatformTest';
+			agency.Mailing_Same_as_Office_Location__c = true;
+			agency.Billing_Address_Same_as_Mailing__c = false; // Setting this flag to false
+			insert agency;
+
+			// Verify that billing address fields were not updated
+			Agency__c agencyToTest = [
+				SELECT Billing_Address__City__s
+				FROM Agency__c
+				WHERE Id = :agency.Id
+			];
+			System.assertNotEquals(
+				'Monroe',
+				agencyToTest.Billing_Address__City__s,
+				'Billing address should not be updated when Billing_Address_Same_as_Mailing__c is false'
+			);
+		}
+	}
+
+	// Negative Test Case 3: Both flags are false
+	@isTest
+	private static void testBothFlagsFalse() {
+		User adminUser = RI_TestUtility.createAdminUser();
+
+		System.runAs(adminUser) {
+			Agency__c agency = new Agency__c(Agency_Type__c = 'Platform', Agency_Status__c = 'Active');
+			agency.Name = 'PlatformTest';
+			agency.Mailing_Same_as_Office_Location__c = false; // Setting both flags to false
+			agency.Billing_Address_Same_as_Mailing__c = false;
+			insert agency;
+
+			// Verify that neither address is updated
+			Agency__c agencyToTest = [
+				SELECT Mailing_Address__City__s, Billing_Address__City__s
+				FROM Agency__c
+				WHERE Id = :agency.Id
+			];
+			System.assertEquals(
+				null,
+				agencyToTest.Mailing_Address__City__s,
+				'Mailing address should not be updated when flag is false'
+			);
+			System.assertEquals(
+				null,
+				agencyToTest.Billing_Address__City__s,
+				'Billing address should not be updated when flag is false'
 			);
 		}
 	}
