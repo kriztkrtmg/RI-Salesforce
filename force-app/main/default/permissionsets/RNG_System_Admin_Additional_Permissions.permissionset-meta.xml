@@ -22,6 +22,10 @@
     </customPermissions>
     <customPermissions>
         <enabled>true</enabled>
+        <name>RNG_Proposal_Edit_Access</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>View_Admin_Debug_Fields</name>
     </customPermissions>
     <description>This permission set is used to grant additional permissions for the System Administrator that we can&apos;t assign with the standard profile.</description>
