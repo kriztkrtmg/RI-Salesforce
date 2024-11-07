@@ -5,6 +5,7 @@ import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCod
 import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
 import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
 import parseGzipEncodeData from "@salesforce/apex/RI_VDocAPIService.parseGzipEncodeData";
+import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -75,6 +76,19 @@ export default class DocumentList extends LightningElement {
 	handleRowAction(event) {
 		const { action, row } = event.detail;
 		this.actionName = action.name;
+		console.log("row.fileName" + row.fileName);
+
+		getSanitizedFileName({ inputString: row.fileName })
+		.then((response) => {
+			console.log("response: " + response);
+			this.fileName = response;
+			console.log("fileName: " + this.fileName);
+		})
+    	.catch((error) => {
+    	    console.log("Error while fetching the sanitized file name: ", error);
+    	    this.showToast("Error", error.body.message, "error");
+    	});
+		
 		if (action.name === "download") {
 			this.handleDownload(row);
 		} else if (action.name === "delete") {
@@ -89,7 +103,7 @@ export default class DocumentList extends LightningElement {
 		downloadDocument({ docId: row.docId })
 			.then((result) => {
 				const downloadUrl = this.createDownloadLink(result.fileData);
-				this.triggerDownload(downloadUrl, row.fileName);
+				this.triggerDownload(downloadUrl, this.fileName);
 				this.showToast("Success", "Document downloaded successfully", "success");
 			})
 			.catch((error) => {
@@ -97,7 +111,7 @@ export default class DocumentList extends LightningElement {
 			parseGzipEncodeData({ docId: row.docId })
 			.then((result) => {
 				const downloadUrl = this.createDownloadLink(result.fileData);
-				this.triggerDownload(downloadUrl, row.fileName);
+				this.triggerDownload(downloadUrl, this.fileName);
 				this.showToast("Success", "Document downloaded successfully", "success");
 			})
 			.catch((error) => {
@@ -105,8 +119,8 @@ export default class DocumentList extends LightningElement {
 						//this.isLoading = true;
 						getPrecisBaseUrl()
 								.then(url=>{
-									const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + row.fileName;
-									this.triggerDownload(downloadUrl, row.fileName);
+									const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + this.fileName;
+									this.triggerDownload(downloadUrl, this.fileName);
 								})
 								.catch(error=>{
 									console.log("Error while fetching Precis Base url before downloading the file: ",error);
@@ -131,7 +145,7 @@ export default class DocumentList extends LightningElement {
 				return refreshApex(this.wiredDocumentResult);
 			})
 			.then(() => {
-				this.showToast("Success", row.fileName + " deleted successfully", "success");
+				this.showToast("Success", this.fileName + " deleted successfully", "success");
 			})
 			.catch((error) => {
 				this.error = error;
@@ -165,14 +179,13 @@ export default class DocumentList extends LightningElement {
 	handlePreview(row) {
 		const extension = row.fileName.split(".").pop().toLowerCase();
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
-					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+					this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					this.isLoading = true;
 				}
 		downloadDocument({ docId: row.docId })
 			.then((result) => {
 				const base64Data = result.fileData;
-				this.fileName = row.fileName;
 				const downloadUrl = this.createDownloadLink(base64Data);
 				const extension = this.fileName.split(".").pop().toLowerCase();
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
@@ -187,26 +200,25 @@ export default class DocumentList extends LightningElement {
 			parseGzipEncodeData({ docId: row.docId })
 			.then((result) => {
 				const base64Data = result.fileData;
-				this.fileName = row.fileName;
 				const downloadUrl = this.createDownloadLink(base64Data);
 				const extension = this.fileName.split(".").pop().toLowerCase();
 				if(!ENABLE_PREVIEW_LIST.includes(extension)){
-					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+					this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
 				}else{
 					this.isLoading = true;
 					window.open(downloadUrl, "_blank");
 				}
 			})
 			.catch((error) => {
-					const extension = row.fileName.split(".").pop().toLowerCase();
+					const extension = this.fileName.split(".").pop().toLowerCase();
 							if(!ENABLE_PREVIEW_LIST.includes(extension)){
-								this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+								this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
 							}else{
 								this.isLoading = true;
 								getPrecisBaseUrl()
 								.then(url=>{
 									this.isLoading = true;
-									const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + row.fileName;
+									const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + this.fileName;
 									window.open(downloadUrl, "_blank");
 								})
 								.catch((errorA)=>{
