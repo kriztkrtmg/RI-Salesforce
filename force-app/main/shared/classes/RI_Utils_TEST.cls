@@ -4,6 +4,7 @@
  * @group             : 
  * @last modified on  : 09-30-2024
 **/
+@SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 private class RI_Utils_TEST {
 	@isTest
