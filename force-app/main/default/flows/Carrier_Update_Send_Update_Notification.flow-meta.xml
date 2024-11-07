@@ -243,6 +243,13 @@
                 <elementReference>Get_Carrier_Update_record.Carrier_Name__c</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Agent__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Appointment__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
