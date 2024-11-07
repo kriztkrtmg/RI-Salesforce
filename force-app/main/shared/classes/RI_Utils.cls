@@ -200,4 +200,29 @@ public with sharing class RI_Utils {
 			return null;
 		}
 	}
+
+	/**
+     * Converts a string to a URL-encodable format by removing invalid characters.
+     * 
+     * @param inputString The string to be sanitized for URL encoding
+     * @return A sanitized string suitable for use in URLs, or null if the input is null
+     */
+	@AuraEnabled
+	public static String getUrlEncodableString(String inputString) {
+        if (inputString == null) {
+			return null;
+		}
+        final String INVALID_URL_CHARS = '[^a-zA-Z0-9\\-\\.~_/]';
+        
+        // Replace invalid characters with whitespace
+        String sanitizedString = inputString.replaceAll(INVALID_URL_CHARS, ' ');
+        
+        // Trim leading and trailing whitespace
+        sanitizedString = sanitizedString.trim();
+        
+        // Replace multiple whitespace with single space
+        sanitizedString = sanitizedString.replaceAll('\\s+', ' ');
+        
+        return sanitizedString;
+    }
 }

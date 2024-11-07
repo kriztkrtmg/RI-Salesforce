@@ -259,4 +259,62 @@ private class RI_Utils_TEST {
         System.assertEquals(false, isWeekendMonday, 'Monday should not be identified as a weekend.');
     }
 
+	@isTest
+    static void testGetUrlEncodableString_NullInput() {
+        // Test with null input
+        String result = RI_Utils.getUrlEncodableString(null);
+        System.assertEquals(null, result, 'Null input should return null');
+    }
+    
+    @isTest
+    static void testGetUrlEncodableString_EmptyString() {
+        // Test with empty string
+        String result = RI_Utils.getUrlEncodableString('');
+        System.assertEquals('', result, 'Empty string should return empty string');
+    }
+    
+	@isTest
+    static void testGetUrlEncodableString_ValidCharacters() {
+        // Test with string containing only valid characters
+        String input = 'abcABC123-._~/';
+        String result = RI_Utils.getUrlEncodableString(input);
+        System.assertEquals(input, result, 'String with only valid characters should remain unchanged');
+    }
+    
+    @isTest
+    static void testGetUrlEncodableString_InvalidCharacters() {
+        // Test with string containing invalid characters
+        String input = 'Hello World! @#$%^&*()';
+        String expected = 'Hello World';
+        String result = RI_Utils.getUrlEncodableString(input);
+        System.assertEquals(expected, result, 'Invalid characters should be removed');
+    }
+    
+    @isTest
+    static void testGetUrlEncodableString_MultipleSpaces() {
+        // Test with string containing multiple spaces
+        String input = 'Hello   World   Test';
+        String expected = 'Hello World Test';
+        String result = RI_Utils.getUrlEncodableString(input);
+        System.assertEquals(expected, result, 'Multiple spaces should be condensed to single space');
+    }
+    
+    @isTest
+    static void testGetUrlEncodableString_LeadingTrailingSpaces() {
+        // Test with string containing leading and trailing spaces
+        String input = '  Hello World  ';
+        String expected = 'Hello World';
+        String result = RI_Utils.getUrlEncodableString(input);
+        System.assertEquals(expected, result, 'Leading and trailing spaces should be removed');
+    }
+    
+    @isTest
+    static void testGetUrlEncodableString_MixedScenario() {
+        // Test with a mix of scenarios
+        String input = '  Hello @#$% World!   123  ';
+        String expected = 'Hello World 123';
+        String result = RI_Utils.getUrlEncodableString(input);
+        System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
+    }
+
 }
