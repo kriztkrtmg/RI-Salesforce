@@ -292,7 +292,7 @@
             <assignToReference>$Record.Subject__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>{!$Record.Request_Type__c} Request for {!$User.FirstName} {!$User.LastName}</stringValue>
+                <stringValue>{!$Record.Request_Type__c} Request for {!$Record.Agent__r.Name}</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
