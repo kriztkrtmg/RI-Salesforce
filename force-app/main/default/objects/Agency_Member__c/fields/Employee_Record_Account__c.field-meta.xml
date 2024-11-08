@@ -4,7 +4,7 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
     <inlineHelpText>The employee account record that corresponds to this user (Agency Member).</inlineHelpText>
-    <label>Agency Member Employee Record</label>
+    <label>Agency Member</label>
     <lookupFilter>
         <active>true</active>
         <errorMessage>The Employee record must be an Account Record with the &quot;Employee&quot; Record Type.</errorMessage>
