@@ -634,7 +634,7 @@
                             <value>Agency_Member_Role__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>User__c</value>
+                            <value>Employee_Record_Account__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
