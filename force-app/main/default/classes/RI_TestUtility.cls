@@ -24,6 +24,10 @@ public class RI_TestUtility {
 		.get('Carrier_Broker_Billing_Company')
 		.getRecordTypeId();
 	@TestVisible
+	static final Id EMPLOYEE = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Employee')
+		.getRecordTypeId();
+	@TestVisible
 	static final Id CERTIFICATE_LIABILITY_INSURANCE = Schema.SObjectType.VRNA__Certificates_Evidence__c.getRecordTypeInfosByDeveloperName()
 		.get('Certificate')
 		.getRecordTypeId();
@@ -252,6 +256,24 @@ public class RI_TestUtility {
 		acc.VRNA__Email__c = EMAIL_VALUE + counter;
 		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
 		acc.Creation_Source__c = 'Manual';
+		return acc;
+	}
+
+	@TestVisible
+	static Account createEmployeeAccount(String name, Id userId) {
+		Account acc = new Account();
+		acc.RecordTypeId = EMPLOYEE;
+		acc.VRNA__First_Name__c = 'Employee';
+		acc.VRNA__Last_Name__c = 'Account';
+		acc.Name = name;
+		acc.BillingStreet = 'Street1';
+		acc.BillingCity = 'Urban';
+		acc.BillingState = 'Georgia';
+		acc.BillingStateCode = 'GA';
+		acc.BillingPostalCode = '10101';
+		acc.VRNA__Email__c = EMAIL_VALUE + counter;
+		acc.VRNA__Active_Employee__c = true;
+		acc.VRNA__Producers_User_Record__c = userId;
 		return acc;
 	}
 

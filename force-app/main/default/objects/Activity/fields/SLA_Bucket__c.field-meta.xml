@@ -6,17 +6,22 @@
     <formula>IF(
     NOT ISNULL (SLA_1__c),
     IF(
-        (SLA_1__c - NOW())* 24 * 60 &gt; 30,
-        &apos;Within SLA&apos;,
+        ISPICKVAL(Status, &apos;Completed&apos;),
         IF(
-            AND (
-                 (SLA_1__c - NOW())* 24 * 60 &lt;= 30,
-                 (SLA_1__c - NOW())* 24 * 60 &gt;= 0
-            ),
-            &apos;Due Soon&apos;,
-            &apos;SLA-1 breached&apos;
+            (SLA_1__c - CompletedDateTime)* 24 * 60 &gt;= 0,
+            &apos;Completed within SLA-1&apos;,
+            &apos;SLA-1 breached before completion&apos;
+        ),
+        IF(
+            (SLA_1__c - NOW())* 24 * 60 &gt; 30,
+            &apos;Within SLA&apos;,
+            IF(
+                (SLA_1__c - NOW())* 24 * 60 &gt;= 0,
+                &apos;Due Soon&apos;,
+                &apos;SLA-1 breached&apos;
+            )
         )
-    ),
+    ),  
     &apos;SLA-1 is not set&apos;
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>

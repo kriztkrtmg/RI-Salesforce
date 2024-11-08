@@ -195,7 +195,12 @@
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                         <apex:outputPanel rendered="true">
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Billing_Company__r.Payment_Link__c == '', NOT(relatedTo.VRNA__Billing_Type__c == 'Direct'))}">
                             Please pay the carrier per your renewal notice received or contact us to renew your policy to ensure continuous coverage for your Asset.
+                            </apex:outputPanel>
+                             <apex:outputPanel rendered="{!AND(NOT(relatedTo.VRNA__Billing_Company__r.Payment_Link__c == ''), relatedTo.VRNA__Billing_Type__c == 'Direct')}">
+                            Please make the payment to the carrier <a href="{!relatedTo.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank">here</a> or contact us to renew your policy to ensure continuous coverage for your Asset.
+                            </apex:outputPanel>
                             <br/>
                           </div>
                         </apex:outputPanel>
@@ -257,7 +262,7 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best Regards,</div>
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Name}</div>
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">Renegade Insurance CA License #6002454</div>
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">{!relatedTo.VRNA__Account_Manager__r.Email}</div>
