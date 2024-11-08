@@ -169,6 +169,10 @@
                 <behavior>Edit</behavior>
                 <field>Commission_Percentage__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Internal_Contact_Detail__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

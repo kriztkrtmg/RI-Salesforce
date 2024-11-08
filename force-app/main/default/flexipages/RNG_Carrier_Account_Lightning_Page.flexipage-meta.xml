@@ -508,6 +508,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Internal_Contact_Detail__c</fieldItem>
+                <identifier>RecordInternal_Contact_Detail_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-85fc750f-e2a2-4607-99ea-1f6286d437ff</name>
         <type>Facet</type>
     </flexiPageRegions>

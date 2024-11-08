@@ -521,6 +521,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Internal_Contact_Detail__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Go_To_Market_Strategy__c</field>
         <readable>true</readable>
     </fieldPermissions>
