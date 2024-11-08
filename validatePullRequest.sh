@@ -55,7 +55,7 @@ authenticate_and_run_tests() {
       
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sf project deploy start --target-org $targetAliasOrg -d "$FORCE_APP_PATH" --dry-run -w 30 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg -d "$FORCE_APP_PATH" -c --dry-run -w 30 > $deploy_output 2>&1
       # fail by default
       EXIT_CODE=1
       if grep -iq "Successfully validated the deployment." deploy_output$counter.txt; then

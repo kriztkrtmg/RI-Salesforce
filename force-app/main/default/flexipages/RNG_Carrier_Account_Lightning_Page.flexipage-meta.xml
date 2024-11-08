@@ -111,6 +111,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Short_Name__c</fieldItem>
+                <identifier>RecordCarrier_Short_Name__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.ParentId</fieldItem>
                 <identifier>RecordParentIdField4</identifier>
             </fieldInstance>
@@ -164,6 +174,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Payment_Link__c</fieldItem>
                 <identifier>RecordPayment_Link__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Insured_Short_Payment_Link__c</fieldItem>
+                <identifier>RecordInsured_Short_Payment_Link__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

@@ -4,7 +4,7 @@
         <name>Send_Carrier_Update_notification</name>
         <label>Send Carrier Update notification</label>
         <locationX>176</locationX>
-        <locationY>866</locationY>
+        <locationY>1682</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
@@ -44,21 +44,53 @@
         <nameSegment>customNotificationAction</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
-    <apiVersion>62.0</apiVersion>
+    <apiVersion>59.0</apiVersion>
     <assignments>
-        <name>Add_User_Id_to_recipient_list</name>
-        <label>Add User Id to recipient list</label>
+        <name>Add_agent_to_appointed_agent_list</name>
+        <label>Add agent to appointed agent list</label>
         <locationX>264</locationX>
-        <locationY>674</locationY>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>Agents_Appointed</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Collect_Appointed_Agents.Agent__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Collect_Appointed_Agents</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_agent_to_recipient_list</name>
+        <label>Add agent to recipient list</label>
+        <locationX>264</locationX>
+        <locationY>974</locationY>
         <assignmentItems>
             <assignToReference>Notification_Recipients</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Assign_recipients_to_collection.Id</elementReference>
+                <elementReference>Assign_active_agents_to_recipient.VRNA__Producers_User_Record__r.Id</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Assign_recipients_to_collection</targetReference>
+            <targetReference>Assign_active_agents_to_recipient</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_User_to_recipient_list</name>
+        <label>Add User to recipient list</label>
+        <locationX>264</locationX>
+        <locationY>1490</locationY>
+        <assignmentItems>
+            <assignToReference>Notification_Recipients</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Add_AM_and_CSR_to_recipient_list.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Add_AM_and_CSR_to_recipient_list</targetReference>
         </connector>
     </assignments>
     <environments>Default</environments>
@@ -70,17 +102,45 @@
     <interviewLabel>Carrier Update - Send Update Notification {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Carrier Update - Send Update Notification</label>
     <loops>
-        <name>Assign_recipients_to_collection</name>
-        <label>Assign recipients to collection</label>
+        <name>Add_AM_and_CSR_to_recipient_list</name>
+        <label>Add AM and CSR to recipient list</label>
         <locationX>176</locationX>
-        <locationY>566</locationY>
-        <collectionReference>Get_Recipient_Users</collectionReference>
+        <locationY>1382</locationY>
+        <collectionReference>Get_Active_AM_and_CSR</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
-            <targetReference>Add_User_Id_to_recipient_list</targetReference>
+            <targetReference>Add_User_to_recipient_list</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Send_Carrier_Update_notification</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Assign_active_agents_to_recipient</name>
+        <label>Assign active agents to recipient</label>
+        <locationX>176</locationX>
+        <locationY>866</locationY>
+        <collectionReference>Get_Active_Appointed_Agents</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Add_agent_to_recipient_list</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Carrier_Update_Notification_Type</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Collect_Appointed_Agents</name>
+        <label>Collect Appointed Agents</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <collectionReference>Get_Appointment_record</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Add_agent_to_appointed_agent_list</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Active_Appointed_Agents</targetReference>
         </noMoreValuesConnector>
     </loops>
     <processMetadataValues>
@@ -103,66 +163,17 @@
     </processMetadataValues>
     <processType>Flow</processType>
     <recordLookups>
-        <name>Get_Carrier_Update_Notification_Type</name>
-        <label>Get Carrier Update Notification Type</label>
+        <name>Get_Active_AM_and_CSR</name>
+        <label>Get Active AM and CSR</label>
         <locationX>176</locationX>
-        <locationY>350</locationY>
+        <locationY>1274</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Recipient_Users</targetReference>
+            <targetReference>Add_AM_and_CSR_to_recipient_list</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>CarrierUpdate</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>CustomNotificationType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Carrier_Update_record</name>
-        <label>Get Carrier Update record</label>
-        <locationX>176</locationX>
-        <locationY>242</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Carrier_Update_Notification_Type</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Carrier_Updates__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Recipient_Users</name>
-        <label>Get Recipient Users</label>
-        <locationX>176</locationX>
-        <locationY>458</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Assign_recipients_to_collection</targetReference>
-        </connector>
-        <filterLogic>1 AND ( 2 OR 3 OR 4 )</filterLogic>
+        <filterLogic>1 AND ( 2 OR 3 )</filterLogic>
         <filters>
             <field>IsActive</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Producer__c</field>
             <operator>EqualTo</operator>
             <value>
                 <booleanValue>true</booleanValue>
@@ -185,6 +196,104 @@
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>User</object>
         <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Active_Appointed_Agents</name>
+        <label>Get Active Appointed Agents</label>
+        <locationX>176</locationX>
+        <locationY>758</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_active_agents_to_recipient</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Active_Employee__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>Agents_Appointed</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Appointment_record</name>
+        <label>Get Appointment record</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Collect_Appointed_Agents</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Carrier__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Carrier_Update_record.Carrier_Name__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Agent__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Appointment__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Carrier_Update_Notification_Type</name>
+        <label>Get Carrier Update Notification Type</label>
+        <locationX>176</locationX>
+        <locationY>1166</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Active_AM_and_CSR</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>CarrierUpdate</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Carrier_Update_record</name>
+        <label>Get Carrier Update record</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Appointment_record</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Carrier_Updates__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <screens>
@@ -211,7 +320,7 @@
         <name>Status_Send_Carrier_Update</name>
         <label>Status: Send Carrier Update</label>
         <locationX>176</locationX>
-        <locationY>974</locationY>
+        <locationY>1790</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -247,6 +356,14 @@
         </connector>
     </start>
     <status>Active</status>
+    <variables>
+        <description>Stores a list of agents appointed to the specified carrier, regardless of their active status.</description>
+        <name>Agents_Appointed</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>Notification_Recipients</name>
         <dataType>String</dataType>
