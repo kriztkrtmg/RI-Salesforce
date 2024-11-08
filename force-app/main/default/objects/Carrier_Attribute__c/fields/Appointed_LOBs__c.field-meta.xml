@@ -22,6 +22,11 @@
                 <label>Agriculture Liability</label>
             </value>
             <value>
+                <fullName>Artisans</fullName>
+                <default>false</default>
+                <label>Artisans</label>
+            </value>
+            <value>
                 <fullName>Auto</fullName>
                 <default>false</default>
                 <label>Auto</label>

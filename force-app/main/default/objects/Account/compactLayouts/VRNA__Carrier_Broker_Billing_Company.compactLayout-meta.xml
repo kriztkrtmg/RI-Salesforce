@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Carrier_Broker_Billing_Company</fullName>
+    <fields>Name</fields>
+    <fields>Type</fields>
+    <fields>Service__c</fields>
+    <fields>VRNA__NAIC__c</fields>
+    <fields>VRNA__Issuing_Carrier__c</fields>
+    <fields>VRNA__Billing_Company__c</fields>
+    <fields>VRNA__MGA_Broker_Checkbox__c</fields>
+    <label>Carrier/Broker/Billing Company</label>
+</CompactLayout>

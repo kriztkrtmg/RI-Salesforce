@@ -122,6 +122,11 @@
                 <default>false</default>
                 <label>Paperless</label>
             </value>
+            <value>
+                <fullName>Multicar</fullName>
+                <default>false</default>
+                <label>Multicar</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
     <visibleLines>4</visibleLines>

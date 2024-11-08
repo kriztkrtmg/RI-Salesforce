@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Master_Agency_Mandatory</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(ISPICKVAL(Code_Type__c, &quot;Sub Code&quot;), Master_Agency_code__c = &quot;&quot;)</errorConditionFormula>
+    <errorDisplayField>Master_Agency_code__c</errorDisplayField>
+    <errorMessage>Master Agency is mandatory if &apos;Sub Code&apos; option is selected under Code Type.</errorMessage>
+</ValidationRule>

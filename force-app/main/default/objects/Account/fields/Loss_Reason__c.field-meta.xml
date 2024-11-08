@@ -100,6 +100,11 @@
                 <default>false</default>
                 <label>Inexperience</label>
             </value>
+            <value>
+                <fullName>Went with Competitor</fullName>
+                <default>false</default>
+                <label>Went with Competitor</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

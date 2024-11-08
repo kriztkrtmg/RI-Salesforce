@@ -245,6 +245,16 @@
                 <identifier>RecordCustomer_Service_Rep_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Is_Self_Service_Producer__c</fieldItem>
+                <identifier>RecordIs_Self_Service_Producer_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -535,6 +545,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Termination_Date__c</fieldItem>
                 <identifier>RecordVRNA_Termination_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Off_boarded_by__c</fieldItem>
+                <identifier>RecordOff_boarded_by_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

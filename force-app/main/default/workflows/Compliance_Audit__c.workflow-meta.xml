@@ -22,4 +22,24 @@
         <protected>false</protected>
         <reevaluateOnChange>false</reevaluateOnChange>
     </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_Type_To_Request</fullName>
+        <field>Approval_Type__c</field>
+        <literalValue>Request</literalValue>
+        <name>Update Approval Type To Request</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Approval_Type_To_Requirement</fullName>
+        <field>Approval_Type__c</field>
+        <literalValue>Requirement</literalValue>
+        <name>Update Approval Type To Requirement</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
 </Workflow>

@@ -167,7 +167,9 @@
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Commercial Fire&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;),
-        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Pollution Liability&quot;)
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Pollution Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Liability&quot;),
+       ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Flood&quot;)
     ),
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;)
     )</expression>

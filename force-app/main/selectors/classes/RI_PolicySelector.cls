@@ -1,4 +1,9 @@
-@SuppressWarnings('PMD.ApexSOQLInjection')
+/**
+ * @description       : This class handles REST API requests for retrieving policy.
+ * @author            : Arijeet
+ * @last modified on  : 11-06-2024
+**/
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicySelector {
 	@TestVisible
 	static List<VRNA__Policy__c> mockedData;
@@ -554,6 +559,54 @@ public with sharing class RI_PolicySelector {
 			if (vehicles != null && !vehicles.isEmpty()) {
 				policyDetailsResponse.vehicles = vehicles;
 			}
+		}
+
+		return policyDetailsResponse;
+	}
+
+	/**
+	* Retrieves policies based on the provided phone number
+	*
+	* @param phoneNumber The phone number to search for policies.//+
+	* @return A RI_PolicyDetailsResponse object containing the policies, vehicles, 
+	* and schedules associated with the phone number.
+	*/
+	public static RI_PolicyDetailsResponse getPoliciesByPhoneNumber(String phoneNumber) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
+		phoneNumber = String.escapeSingleQuotes(phoneNumber);
+
+		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
+		query += ' WHERE VRNA__Account__r.Phone = \'' + phoneNumber + '\'';
+		query += ' ORDER BY VRNA__Effective_Date__c DESC';
+
+		List<VRNA__Policy__c> policies = queryData(query);
+		policyDetailsResponse.policies = policies;
+
+		List<VRNA__PL_Vehicle__c> vehicles = [
+			SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+			FROM VRNA__PL_Vehicle__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+				AND VRNA__Vehicle_VINIdentifier__c != NULL
+		];
+
+		if (!vehicles.isEmpty()) {
+			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		List<VRNA__PL_Schedule__c> schedules = [
+			SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+			FROM VRNA__PL_Schedule__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+				AND VRNA__Reference_Loan__c != NULL
+		];
+
+		if (!schedules.isEmpty()) {
+			policyDetailsResponse.schedules = schedules;
 		}
 
 		return policyDetailsResponse;

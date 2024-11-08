@@ -3,11 +3,9 @@ public class RI_EmailController_TEST {
 
     @TestSetup
     public static void setupTestData() {
-        // Create Folder
-        Folder folder = [SELECT Id FROM Folder WHERE DeveloperName = 'Salesforce_Automation_Templates' LIMIT 1];
-
+        
         // Create EmailTemplate
-        EmailTemplate template = [SELECT Id FROM EmailTemplate WHERE FolderId = :folder.Id LIMIT 1];
+        EmailTemplate template = [SELECT Id FROM EmailTemplate LIMIT 1];
 
         // Create Test Account
         Account acc = RI_TestUtility.createAccount('Test Account');
@@ -16,9 +14,9 @@ public class RI_EmailController_TEST {
     }
 
     @IsTest
-    public static void testGetEmailTemplateFolders() {
+    public static void testGetEmailFolders() {
         Test.startTest();
-        List<Folder> folders = RI_EmailController.getEmailTemplateFolders();
+        List<RI_EmailFolderDto> folders = RI_EmailController.getEmailFolders();
         Test.stopTest();
         
         System.assertNotEquals(0, folders.size(), 'At least one folder should be returned');
