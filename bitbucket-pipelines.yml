@@ -35,9 +35,15 @@ pipelines:
                         #Pass other val org here. 
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
                       else
-                        cat test_output1.txt
-                        # Validate changes in Val org
-                        sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
+                        if grep -iq "Outcome              Failed" test_output1.txt; then
+                            echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
+                            cat test_output1.txt
+                            exit 1
+                        else
+                            cat test_output1.txt
+                            # Validate changes in Val org
+                            sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
+                        fi
                       fi
                     
     branches:
