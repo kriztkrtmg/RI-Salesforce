@@ -17,14 +17,14 @@
                 <label>Contract Signed</label>
             </value>
             <value>
-                <fullName>On-boarded</fullName>
+                <fullName>Onboarded</fullName>
                 <default>false</default>
-                <label>On-boarded</label>
+                <label>Onboarded</label>
             </value>
             <value>
-                <fullName>Off-boarded</fullName>
+                <fullName>Offboarded</fullName>
                 <default>false</default>
-                <label>Off-boarded</label>
+                <label>Offboarded</label>
             </value>
             <value>
                 <fullName>Retail Setup</fullName>
