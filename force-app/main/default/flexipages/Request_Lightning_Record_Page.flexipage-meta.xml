@@ -168,6 +168,16 @@
                 <identifier>RecordRequest_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Appointment_Status_Date__c</fieldItem>
+                <identifier>RecordCarrier_Appointment_Status_Date__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-ed82a418-166c-4450-bc5d-6f41a01e4bad</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -593,6 +603,34 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Appointment_Status_Date__c</fieldItem>
+                <identifier>RecordCarrier_Appointment_Status_Date_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Carrier_Appointment_Status__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Not Started</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
