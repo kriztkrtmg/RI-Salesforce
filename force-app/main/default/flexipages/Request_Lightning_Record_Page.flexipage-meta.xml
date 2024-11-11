@@ -168,16 +168,6 @@
                 <identifier>RecordRequest_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Carrier_Appointment_Status_Date__c</fieldItem>
-                <identifier>RecordCarrier_Appointment_Status_Date__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-ed82a418-166c-4450-bc5d-6f41a01e4bad</name>
         <type>Facet</type>
     </flexiPageRegions>
