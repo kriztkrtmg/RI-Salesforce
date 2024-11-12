@@ -1,5 +1,10 @@
 @IsTest
 public class RI_Request_TEST {
+	@testSetup 
+	static void setup() {
+		User adminUser = RI_TestUtility.createAdminUser();
+    }
+
 	@IsTest
 	static void testAfterInsertTrigger() {
 		// Start test context
@@ -30,33 +35,65 @@ public class RI_Request_TEST {
 		// Start test context
 		Test.startTest();
 
+		Id adminUserId = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1].Id;
 		// Insert initial Request record
 		Request__c req1 = RI_TestUtility.createRequest('003', 'Individual Code', 'NY');
 		insert req1;
 
 		// Fetch corresponding Appointment__c record
 		Appointment__c appointment = [
-			SELECT Id, Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			SELECT
+				Id,
+				OwnerId,
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req1.Id
 			LIMIT 1
 		];
 
 		// Update Request record
+		req1.OwnerId = adminUserId;
 		req1.Code__c = '004';
 		req1.State_Applied_For__c = 'NJ';
+		req1.Carrier_Appointment_Status__c = 'Initiated';
+		req1.Carrier_Appointment_Status_Date__c = Date.today();
 		update req1;
 
 		// Assert that the corresponding Appointment__c record was updated
 		Appointment__c updatedAppointment = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			SELECT
+				OwnerId,
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req1.Id
 			LIMIT 1
 		];
 
+		System.assertEquals(adminUserId, updatedAppointment.OwnerId, 'Owner should be updated.');
 		System.assertEquals('004', updatedAppointment.Code__c, 'Appointment code should be updated.');
 		System.assertEquals('NJ', updatedAppointment.State__c, 'Appointment state should be updated.');
+		System.assertEquals(
+			'Initiated',
+			updatedAppointment.Carrier_Appointment_Status__c,
+			'Appointment Status should be updated.'
+		);
+		System.assertEquals(
+			Date.today(),
+			updatedAppointment.Carrier_Appointment_Status_Date__c,
+			'Appointment Status Date should be updated.'
+		);
 
 		Test.stopTest();
 	}
