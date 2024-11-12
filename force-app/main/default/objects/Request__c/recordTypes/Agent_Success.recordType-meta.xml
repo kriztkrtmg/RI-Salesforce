@@ -89,6 +89,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Applied for Termination</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Completed%3B Appointed</fullName>
             <default>false</default>
         </values>
