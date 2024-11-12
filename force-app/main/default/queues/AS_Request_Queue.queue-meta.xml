@@ -3,6 +3,9 @@
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>AS Request Queue</name>
     <queueSobject>
+        <sobjectType>Appointment__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
         <sobjectType>Request__c</sobjectType>
     </queueSobject>
     <queueSobject>
