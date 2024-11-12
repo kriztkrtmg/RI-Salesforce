@@ -644,6 +644,12 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>OWNER.FIRST_NAME</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Agent__c</value>
                         </valueListItems>
                         <valueListItems>
@@ -657,6 +663,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>Carrier_Appointment_Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Carrier_Appointment_Status_Date__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
