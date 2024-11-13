@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_AS_Queue_Email</name>
@@ -319,6 +319,10 @@
         <label>Assignment Check</label>
         <locationX>644</locationX>
         <locationY>2621</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Request_Closed</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Skip Assignment</defaultConnectorLabel>
         <rules>
             <name>Product</name>
