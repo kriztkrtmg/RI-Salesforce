@@ -183,9 +183,9 @@
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                         
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                          I came across your profile on Zillow and wanted to reach out to you for a partnership that we both can benefit from.
+                          I came across your profile on Zillow and wanted to reach out to you for a partnership with potential benefits.
                             <br/>
-                            Do your deals fall through due to insurance issues and EOI request delays? Do you have to deal with unresponsive agents? I can help you out! 
+                            Do your deals fall through due to insurance issues and delays in EOI requests? Do you have to deal with unresponsive agents? I can help you out! 
                             <br/>
                           </div>
 
@@ -195,14 +195,14 @@
                      <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px 0px;word-break:break-word;">
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                              <strong>I simplify the Insurance process by providing:</strong>
+                              I simplify the Insurance process by providing:
                             <br/>
                             <ul>
                                 <li>
                                     Quick, bindable quotes from multiple carriers
                                 </li>
                                 <li>
-                                    Customized coverage options for the best price
+                                    Customized coverage options at the best price
                                 </li>
                                 <li>
                                     Expert advice to educate your borrower
@@ -221,7 +221,7 @@
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                           Please reach out to me at this <a href="mailto:{!relatedTo.Owner.Email}">{!relatedTo.Owner.Email}</a>, or at my number {!relatedTo.Owner.Phone}.
                             <br/>
-                            I can help you build more business and close your deals quicker.
+                            I can help you build more business and close your deals quickly.
                             <br/>
                           </div>
                       </td>
