@@ -1527,8 +1527,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Fee__c</fieldItem>
-                <identifier>RecordAgent_Fee_cField</identifier>
+                <fieldItem>Record.VRNA__Custom_Fee_2__c</fieldItem>
+                <identifier>RecordVRNA_Custom_Fee_2_cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
@@ -4097,7 +4097,7 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Fee__c</fieldItem>
+                <fieldItem>Record.VRNA__Custom_Fee_2__c</fieldItem>
                 <identifier>RecordAgent_Fee_cField2</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
