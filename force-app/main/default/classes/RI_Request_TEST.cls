@@ -133,7 +133,7 @@ public class RI_Request_TEST {
 
 		// Step 2: Capture the initial Appointment__c record
 		Appointment__c initialAppointment = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -145,7 +145,7 @@ public class RI_Request_TEST {
 
 		// Step 4: Fetch the Appointment__c record again and compare it with the initial values
 		Appointment__c unchangedAppointment = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -176,6 +176,11 @@ public class RI_Request_TEST {
 			initialAppointment.Carrier_Appointment_Status__c,
 			unchangedAppointment.Carrier_Appointment_Status__c,
 			'Carrier_Appointment_Status__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.Carrier_Appointment_Status_Date__c,
+			unchangedAppointment.Carrier_Appointment_Status_Date__c,
+			'Carrier_Appointment_Status_Date__c should remain unchanged.'
 		);
 		System.assertEquals(
 			initialAppointment.Agent__c,
