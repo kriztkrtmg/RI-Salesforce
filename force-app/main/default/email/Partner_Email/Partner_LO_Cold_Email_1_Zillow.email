@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Hello {!recipient.FirstName}. Reaching out for a potential partnership." recipientType="Contact" relatedToType="Partner__c">
+<messaging:emailTemplate subject="Tired of Insurance Headaches, {!recipient.FirstName}? Let's Simplify." recipientType="Contact" relatedToType="Partner__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -175,7 +175,7 @@
                   <tbody>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Greetings {!recipient.FirstName},</div>                        
+                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Greetings {!recipient.FirstName}!</div>                        
                       </td>
                     </tr>
                      
@@ -184,7 +184,7 @@
                         
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                           I came across your profile on Zillow and wanted to reach out to you for a partnership with potential benefits.
-                            <br/>
+                            <br/><br/>
                             Do your deals fall through due to insurance issues and delays in EOI requests? Do you have to deal with unresponsive agents? I can help you out! 
                             <br/>
                           </div>
@@ -195,9 +195,8 @@
                      <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px 0px;word-break:break-word;">
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                              I simplify the Insurance process by providing:
-                            <br/>
-                            <ul>
+                              We can simplify the Insurance needs by providing:
+                            <ul style="margin-top: 2px;">
                                 <li>
                                     Quick, bindable quotes from multiple carriers
                                 </li>
@@ -219,9 +218,13 @@
                          <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                         
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                          Please reach out to me at this <a href="mailto:{!relatedTo.Owner.Email}">{!relatedTo.Owner.Email}</a>, or at my number {!relatedTo.Owner.Phone}.
+                          Please reach out to me at this <a href="mailto:{!relatedTo.Owner.Email}">{!relatedTo.Owner.Email}</a>{!IF(
+    NOT(ISBLANK(relatedTo.Owner.Phone)),
+    ', or at my number ' + relatedTo.Owner.Phone + '.',
+    '.'
+)}
                             <br/>
-                            I can help you build more business and close your deals quickly.
+                            Lets accelerate your deal closures together.
                             <br/>
                           </div>
                       </td>
