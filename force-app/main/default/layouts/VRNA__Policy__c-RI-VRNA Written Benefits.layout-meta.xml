@@ -266,10 +266,7 @@
                 <behavior>Readonly</behavior>
                 <field>VRNA__Custom_Fee_2__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Agency_Fee__c</field>
-            </layoutItems>
+            
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
