@@ -145,7 +145,7 @@ private static Id getValidatedContactId(Id recordId) {
     private static VRNA__Policy__c getPolicy(Id recordId) {
         try{
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Primary_Producer__r.Email, VRNA__Account_Manager__r.Email, Agent_Fee__c, RecordType.DeveloperName
+                SELECT Id, VRNA__Primary_Producer__r.Email, VRNA__Account_Manager__r.Email, VRNA__Custom_Fee_2__c, RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id =:recordId
                 LIMIT 1
@@ -195,9 +195,9 @@ private static Id getValidatedContactId(Id recordId) {
             // Query the Policy record to update
             VRNA__Policy__c policy = getPolicy(recordId);
 
-            if(agentFee != policy.Agent_Fee__c){
+            if(agentFee != policy.VRNA__Custom_Fee_2__c){
                 // Update the Agent Fee field with the new value
-                policy.Agent_Fee__c = agentFee;
+                policy.VRNA__Custom_Fee_2__c = agentFee;
 
                 try {
                     // Perform the update operation

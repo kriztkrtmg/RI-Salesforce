@@ -357,7 +357,7 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Agent_Fee__c</field>
+                <field>VRNA__Custom_Fee_2__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
