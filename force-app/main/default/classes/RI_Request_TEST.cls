@@ -1,9 +1,9 @@
 @IsTest
 public class RI_Request_TEST {
-	@testSetup 
+	@testSetup
 	static void setup() {
 		User adminUser = RI_TestUtility.createAdminUser();
-    }
+	}
 
 	@IsTest
 	static void testAfterInsertTrigger() {
@@ -115,6 +115,72 @@ public class RI_Request_TEST {
 			0,
 			appointments.size(),
 			'No Appointment records should be created for a non-appointment request.'
+		);
+
+		Test.stopTest();
+	}
+
+	@IsTest
+	static void testNoDataUpdate() {
+		// Start test context
+		Test.startTest();
+
+		// Step 1: Insert a Request__c record and create the associated Appointment__c record
+		Request__c req = RI_TestUtility.createRequest('008', 'Individual Code', 'CA');
+		req.Carrier_Appointment_Status__c = 'Initiated';
+		req.Carrier_Appointment_Status_Date__c = Date.today();
+		insert req;
+
+		// Step 2: Capture the initial Appointment__c record
+		Appointment__c initialAppointment = [
+			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			FROM Appointment__c
+			WHERE Request__c = :req.Id
+			LIMIT 1
+		];
+
+		// Step 3: Update a non-related field in the Request__c record (this should not affect the Appointment__c)
+		req.Why_do_you_need_this_carrier__c = 'Test Reason';
+		update req;
+
+		// Step 4: Fetch the Appointment__c record again and compare it with the initial values
+		Appointment__c unchangedAppointment = [
+			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+			FROM Appointment__c
+			WHERE Request__c = :req.Id
+			LIMIT 1
+		];
+
+		// Step 5: Assert that the Appointment__c record remains unchanged
+		System.assertEquals(
+			initialAppointment.Code__c,
+			unchangedAppointment.Code__c,
+			'Code__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.Code_Type__c,
+			unchangedAppointment.Code_Type__c,
+			'Code_Type__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.State__c,
+			unchangedAppointment.State__c,
+			'State__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.Carrier__c,
+			unchangedAppointment.Carrier__c,
+			'Carrier__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.Carrier_Appointment_Status__c,
+			unchangedAppointment.Carrier_Appointment_Status__c,
+			'Carrier_Appointment_Status__c should remain unchanged.'
+		);
+		System.assertEquals(
+			initialAppointment.Agent__c,
+			unchangedAppointment.Agent__c,
+			'Agent__c should remain unchanged.'
 		);
 
 		Test.stopTest();
