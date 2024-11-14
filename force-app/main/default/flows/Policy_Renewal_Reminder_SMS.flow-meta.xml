@@ -81,20 +81,26 @@
         <name>All_Other_Reminder</name>
         <dataType>String</dataType>
         <expression>IF(
-    TEXT({!$Record.VRNA__Days_Until_Expired__c}) = &quot;30&quot;,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; (# &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;), renews in 30 days. Pay online to avoid hassle. Ignore if paid. - Renegade Insurance&quot;,
+    {!$Record.VRNA__Days_Until_Expired__c} = 30,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 30 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
-        TEXT({!$Record.VRNA__Days_Until_Expired__c}) = &quot;7&quot;,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, renew in the next 7 days to avoid higher premiums and a possible coverage lapse. Call 770-723-3933 or pay online for continuous protection.&quot;,
+        {!$Record.VRNA__Days_Until_Expired__c} = 7,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
-            TEXT({!$Record.VRNA__Days_Until_Expired__c}) = &quot;1&quot;,
-            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
+            {!$Record.VRNA__Days_Until_Expired__c} = 1,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
             null
         )
     )
 )</expression>
+    </formulas>
+    <formulas>
+        <name>Carrier_Name</name>
+        <dataType>String</dataType>
+        <expression
+		>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
     </formulas>
     <formulas>
         <name>ClientsName</name>
@@ -110,15 +116,15 @@
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 30,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your business insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; (# &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;), renews in 30 days. Pay online to avoid hassle. Ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; business insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 30 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, renew in the next 7 days to avoid higher premiums and a possible coverage lapse. Call 770-723-3933 or pay online for continuous protection.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; business insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
-            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; business insurance renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
             null
         )
     )
@@ -135,15 +141,15 @@
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 15,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your auto insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot;, Policy # &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay online to avoid hassle. Ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, renew in the next 7 days to avoid higher premiums and a possible coverage lapse. Call 770-723-3933 or pay online for continuous protection.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
-            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your auto insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
             null
         )
     )
@@ -154,15 +160,15 @@
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 15,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your home insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot;, Policy # &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay online to avoid hassle. Ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, renew in the next 7 days to avoid higher premiums and a possible coverage lapse. Call 770-723-3933 or pay online for continuous protection.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
-            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your home insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
             null
         )
     )
@@ -202,15 +208,15 @@
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 30,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your trucking insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; (# &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;), renews in 30 days. Pay online to avoid hassle. Ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; trucking insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 30 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, renew in the next 7 days to avoid higher premiums and a possible coverage lapse. Call 770-723-3933 or pay online for continuous protection.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; trucking insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
-            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your insurance with &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Name} &amp; &quot; renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; trucking insurance renews tomorrow. Please call 770-723-3933 to ensure your policy renews. Ignore if paid.&quot;,
             null
         )
     )
