@@ -4,7 +4,7 @@
     <description>This field holds the information about office timings with respect to agencies.</description>
     <externalId>false</externalId>
     <formula>IF(
-    ISPICKVAL(VRNA__Branch__c, &quot;JSI &amp; Associates, LLC&quot;),
+    ISPICKVAL(VRNA__Branch__c, &quot;JSI Associates, LLC&quot;),
     &quot;Mon-Fri, 10:00 AM - 6:00 PM EST&quot;,
     IF(
         ISPICKVAL(VRNA__Branch__c, &quot;Platform&quot;),
