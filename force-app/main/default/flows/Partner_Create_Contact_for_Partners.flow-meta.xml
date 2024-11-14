@@ -2,6 +2,38 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
+        <name>Assign_default_phone_number</name>
+        <label>Assign default phone number</label>
+        <locationX>578</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>phoneNumber</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>9999999999</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_contact_for_partner</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_phone_number</name>
+        <label>Assign phone number</label>
+        <locationX>314</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>phoneNumber</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Phone__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_contact_for_partner</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Get_existing_contact_Id</name>
         <label>Get existing contact Id</label>
         <locationX>50</locationX>
@@ -20,7 +52,7 @@
     <decisions>
         <name>Is_contact_already_present</name>
         <label>Is contact already present?</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_business_contact_recordtype</targetReference>
@@ -45,7 +77,7 @@
     <decisions>
         <name>Is_email_updated</name>
         <label>Is email updated?</label>
-        <locationX>864</locationX>
+        <locationX>1172</locationX>
         <locationY>431</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -72,10 +104,39 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_phone_number_present</name>
+        <label>Is phone number present?</label>
+        <locationX>446</locationX>
+        <locationY>755</locationY>
+        <defaultConnector>
+            <targetReference>Assign_default_phone_number</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Phone_Number_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Phone__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_phone_number</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_related_contact_found</name>
         <label>Is related contact found?</label>
-        <locationX>710</locationX>
+        <locationX>974</locationX>
         <locationY>647</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Get_business_contact_recordtype</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_Related_Contact_Found</name>
@@ -96,7 +157,7 @@
     <decisions>
         <name>Type_of_operation</name>
         <label>Type of operation</label>
-        <locationX>523</locationX>
+        <locationX>710</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Is_email_updated</targetReference>
@@ -171,8 +232,8 @@
     <recordCreates>
         <name>Create_contact_for_partner</name>
         <label>Create contact for partner</label>
-        <locationX>314</locationX>
-        <locationY>755</locationY>
+        <locationX>446</locationX>
+        <locationY>1055</locationY>
         <assignRecordIdToReference>contactIdForPartner</assignRecordIdToReference>
         <connector>
             <targetReference>Update_contact_on_partner</targetReference>
@@ -222,7 +283,7 @@
         <inputAssignments>
             <field>Phone</field>
             <value>
-                <elementReference>$Record.Phone__c</elementReference>
+                <elementReference>phoneNumber</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -236,11 +297,11 @@
     <recordLookups>
         <name>Get_business_contact_recordtype</name>
         <label>Get business contact recordtype</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_contact_for_partner</targetReference>
+            <targetReference>Is_phone_number_present</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -264,7 +325,7 @@
     <recordLookups>
         <name>Get_existing_contact</name>
         <label>Get existing contact</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -292,7 +353,7 @@
     <recordLookups>
         <name>Get_related_contact</name>
         <label>Get related contact</label>
-        <locationX>710</locationX>
+        <locationX>974</locationX>
         <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -313,8 +374,8 @@
     <recordUpdates>
         <name>Update_contact_on_partner</name>
         <label>Update contact on partner</label>
-        <locationX>182</locationX>
-        <locationY>947</locationY>
+        <locationX>248</locationX>
+        <locationY>1247</locationY>
         <inputAssignments>
             <field>Contact__c</field>
             <value>
@@ -326,7 +387,7 @@
     <recordUpdates>
         <name>Update_email_on_related_contact</name>
         <label>Update email on related contact</label>
-        <locationX>578</locationX>
+        <locationX>842</locationX>
         <locationY>755</locationY>
         <filterLogic>and</filterLogic>
         <filters>
@@ -345,7 +406,7 @@
         <object>Contact</object>
     </recordUpdates>
     <start>
-        <locationX>397</locationX>
+        <locationX>584</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Type_of_operation</targetReference>
@@ -369,5 +430,12 @@
         <isInput>false</isInput>
         <isOutput>false</isOutput>
         <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <name>phoneNumber</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>
