@@ -81,6 +81,7 @@
       </head>
       <body>
         <div class="container">
+          <apex:outputPanel rendered="{!relatedTo.VRNA__Billing_Type__c = 'Direct'}">
           <!-- Header Section -->
           <div class="header">
             <h2>
@@ -260,6 +261,12 @@
             </tbody>
           </table>
         </div>
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!relatedTo.VRNA__Billing_Type__c != 'Direct'}">
+            <div style="color: red; font-weight: bold; font-size: 20px; padding: 20px; text-align: center;">
+              The selected Policy should be 'Direct' billed to use this template.
+            </div>
+          </apex:outputPanel>
         </div>
       </body>
     </html>
