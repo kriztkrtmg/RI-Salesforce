@@ -4,7 +4,7 @@
         <name>Send_non_renewal_email</name>
         <label>Send non renewal email</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>971</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -60,7 +60,7 @@
         <name>Send_non_renewal_sms</name>
         <label>Send non renewal sms</label>
         <locationX>50</locationX>
-        <locationY>971</locationY>
+        <locationY>1187</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -84,7 +84,7 @@
         <name>Did_we_find_the_client_phone_number</name>
         <label>Did we find the client phone number?</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>1079</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_phone_found</name>
@@ -106,7 +106,7 @@
         <name>Did_we_find_the_non_renewal_email_template_sender_email_and_contact</name>
         <label>Did we find the non renewal email template, sender email and contact?</label>
         <locationX>380</locationX>
-        <locationY>647</locationY>
+        <locationY>863</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -138,8 +138,43 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Did_we_found_the_employee</name>
+        <label>Did we found the employee?</label>
+        <locationX>611</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes_we_found_employee</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_employee_account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_employee_account.Automated_Insured_Communication__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_non_renewal_email_template</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>When PCH is created with description as &apos;Non-Renewal&apos;.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>EmployeeVsUserId</name>
+        <dataType>String</dataType>
+        <expression
+		>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+    </formulas>
     <interviewLabel>Policy Change - Non-Renewal Email/SMS Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - Non-Renewal Email/SMS Automation</label>
     <processMetadataValues>
@@ -162,10 +197,33 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <name>Get_employee_account</name>
+        <label>Get employee account</label>
+        <locationX>611</locationX>
+        <locationY>323</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Did_we_found_the_employee</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Producers_User_Record__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>EmployeeVsUserId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_non_renewal_email_template</name>
         <label>Get non-renewal email template</label>
         <locationX>380</locationX>
-        <locationY>323</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_related_contact</targetReference>
@@ -189,7 +247,7 @@
         <name>Get_related_contact</name>
         <label>Get related contact</label>
         <locationX>380</locationX>
-        <locationY>431</locationY>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_sender_email_address</targetReference>
@@ -219,7 +277,7 @@
         <name>Get_sender_email_address</name>
         <label>Get sender email address</label>
         <locationX>380</locationX>
-        <locationY>539</locationY>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_the_non_renewal_email_template_sender_email_and_contact</targetReference>
@@ -248,10 +306,10 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>254</locationX>
+        <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_non_renewal_email_template</targetReference>
+            <targetReference>Get_employee_account</targetReference>
         </connector>
         <filterFormula>AND(
     ISPICKVAL({!$Record.VRNA__Type__c}, &quot;Non-Renewal&quot;),

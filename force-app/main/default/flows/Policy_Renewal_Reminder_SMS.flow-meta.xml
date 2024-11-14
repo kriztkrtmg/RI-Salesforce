@@ -62,10 +62,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_employee_account.Is_Self_Service_Producer__c</leftValueReference>
+                <leftValueReference>Get_employee_account.Automated_Insured_Communication__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -256,6 +256,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Account</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
@@ -264,7 +266,7 @@
         <connector>
             <targetReference>Get_employee_account</targetReference>
         </connector>
-        <filterLogic>(1 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND (2 OR 3 OR 4 OR 5))</filterLogic>
+        <filterLogic>(1 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND (2 OR 3 OR 4 OR 5))</filterLogic>
         <filters>
             <field>VRNA__Status__c</field>
             <operator>NotEqualTo</operator>
@@ -347,6 +349,13 @@
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Billing_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Direct</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
