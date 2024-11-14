@@ -2,8 +2,8 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
-        <name>Assign_default_contact_number</name>
-        <label>Assign default contact number</label>
+        <name>Assign_default_phone_number</name>
+        <label>Assign default phone number</label>
         <locationX>578</locationX>
         <locationY>863</locationY>
         <assignmentItems>
@@ -109,7 +109,7 @@
         <locationX>446</locationX>
         <locationY>755</locationY>
         <defaultConnector>
-            <targetReference>Assign_default_contact_number</targetReference>
+            <targetReference>Assign_default_phone_number</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
