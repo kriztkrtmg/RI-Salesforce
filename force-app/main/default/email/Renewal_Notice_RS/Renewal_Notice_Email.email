@@ -16,12 +16,12 @@
               AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'home',
+                ), 'Home',
                 IF(
                 AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'auto', relatedTo.VRNA__Policy_Type__c
+                ), 'Auto', relatedTo.VRNA__Policy_Type__c
                 )
               )} Insurance Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
   <messaging:htmlEmailBody >
@@ -103,12 +103,12 @@
               AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'home',
+                ), 'Home',
                 IF(
                 AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'auto', relatedTo.VRNA__Policy_Type__c
+                ), 'Auto', relatedTo.VRNA__Policy_Type__c
                 )
               )} Insurance Renews
             </h2>
@@ -123,12 +123,12 @@
               AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'home',
+                ), 'Home',
                 IF(
                 AND(
                   relatedTo.VRNA__Department__c == 'Personal', 
                   relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'auto', relatedTo.VRNA__Policy_Type__c
+                ), 'Auto', relatedTo.VRNA__Policy_Type__c
                 )
               )} insurance policy with policy number 
               {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!IF(
@@ -169,7 +169,7 @@
                   )
                 )
               )
-            )}, please complete your payment directly to the carrier per your renewal notice received. If you’d like assistance with the renewal process, you may also connect with us.</p>
+            )}, please complete your payment directly to the carrier as per your renewal notice. If you’d like assistance with the renewal process, you may also connect with us.</p>
 
             <!-- Primary CTA: Payment Link if Available -->
             <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Billing_Company__r.Payment_Link__c))}"><a href="{!relatedTo.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank" class="cta-button">Make a Payment</a></apex:outputPanel>
@@ -185,7 +185,7 @@
                 
                 <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
                    <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
-                </apex:outputPanel>
+                </apex:outputPanel> | 
                 <a href="tel:7707233933">Call Us: 770-723-3933</a> <br />
                 <span>({!relatedTo.Agency_Timings__c})</span>
               </p>
@@ -213,10 +213,6 @@
               <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
             </div>
 
-            <!-- Important Notice Section -->
-            <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">
-              Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee, you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.
-            </div>
           </div>
           <!-- Logo Section at the Bottom -->
         <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
