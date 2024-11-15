@@ -74,19 +74,18 @@
             <label>Fulfilled</label>
         </rules>
     </decisions>
-    <description
-	>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
+    <description>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
     <environments>Default</environments>
     <formulas>
         <name>All_Other_Reminder</name>
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 30,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 30 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 30 days. &quot; &amp; {!Payment_Text} &amp; &quot; or ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance renews in the next 7 days. &quot; &amp; {!Payment_Text} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
@@ -99,8 +98,7 @@
     <formulas>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
     </formulas>
     <formulas>
         <name>ClientsName</name>
@@ -133,19 +131,24 @@
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression
-		>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+    </formulas>
+    <formulas>
+        <description>The text to use for instructing on how to make a payment</description>
+        <name>Payment_Text</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Insured_Short_Payment_Link__c})), &apos;Pay via the this link &apos; &amp; {!$Record.VRNA__Issuing_Carrier__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
     </formulas>
     <formulas>
         <name>PL_Auto_Reminder</name>
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 15,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. &quot; &amp; {!Payment_Text} &amp; &quot; or ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; auto insurance renews in the next 7 days. &quot; &amp; {!Payment_Text} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
@@ -160,11 +163,11 @@
         <dataType>String</dataType>
         <expression>IF(
     {!$Record.VRNA__Days_Until_Expired__c} = 15,
-    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
+    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, renews in 15 days. &quot; &amp; {!Payment_Text} &amp; &quot; and ignore if paid. - Renegade Insurance&quot;,
     
     IF(
         {!$Record.VRNA__Days_Until_Expired__c} = 7,
-        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance renews in the next 7 days. Pay &quot; &amp; {!$Record.VRNA__Issuing_Carrier__r.Payment_Link__c} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; home insurance renews in the next 7 days. &quot; &amp; {!Payment_Text} &amp; &quot; or call us at 770-723-3933 to avoid a cancellation and coverage lapse.&quot;,
         
         IF(
             {!$Record.VRNA__Days_Until_Expired__c} = 1,
