@@ -30,14 +30,14 @@ public class RI_AgentFeeConsentHandler_TEST {
         VRNA__Policy__c policy = new VRNA__Policy__c();
         policy.VRNA__Primary_Producer__c = producerId;
         policy.VRNA__Account__c = accountId;
-        policy.Agent_Fee__c = agentFee;
+        policy.VRNA__Custom_Fee_2__c = agentFee;
         return policy;
     }
     
      private static VRNA__Policy__c createProspectiveTestPolicy(Id producerId, Id accountId, Decimal agentFee) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId,'Pending',false);
         policy.VRNA__Primary_Producer__c = producerId;
-        policy.Agent_Fee__c = agentFee;
+        policy.VRNA__Custom_Fee_2__c = agentFee;
         return policy;
     }
 
@@ -45,7 +45,7 @@ public class RI_AgentFeeConsentHandler_TEST {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId,'Pending',false);
         policy.recordTypeId = RI_TestUtility.POLICY_REMARKET;
         policy.VRNA__Account_Manager__c = accountManager;
-        policy.Agent_Fee__c = agentFee;
+        policy.VRNA__Custom_Fee_2__c = agentFee;
         return policy;
     }*/
 
@@ -121,7 +121,7 @@ public class RI_AgentFeeConsentHandler_TEST {
         VRNA__Policy__c policy = createTestPolicy(userA.Id, accountA.Id, 100);
         insert policy;
 
-        Decimal originalFee = policy.Agent_Fee__c;
+        Decimal originalFee = policy.VRNA__Custom_Fee_2__c;
         Decimal newFee = 150;
 
         Test.startTest();
@@ -130,9 +130,9 @@ public class RI_AgentFeeConsentHandler_TEST {
 
         System.assertEquals('Agent Fee is patched', result);
 
-        policy = [SELECT Agent_Fee__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
-        System.assertNotEquals(originalFee, policy.Agent_Fee__c, 'Agent Fee should have changed');
-        System.assertEquals(newFee, policy.Agent_Fee__c, 'Agent Fee should be updated to the new value');
+        policy = [SELECT VRNA__Custom_Fee_2__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+        System.assertNotEquals(originalFee, policy.VRNA__Custom_Fee_2__c, 'Agent Fee should have changed');
+        System.assertEquals(newFee, policy.VRNA__Custom_Fee_2__c, 'Agent Fee should be updated to the new value');
     }
 
 

@@ -145,12 +145,12 @@
                                 <tr>
                                     <td>Agent fee (in addition to commission)</td>
                                     <td>Charge levied by the agent in addition to the commission, for services the agent agrees to perform in connection with the sale or service of a particular policy</td>
-                                    <td>${!relatedTo.Agent_Fee__c}</td>
+                                    <td>${!relatedTo.VRNA__Custom_Fee_2__c}</td>
                                 </tr>
                                 <tr>
                                     <td>&nbsp;</td>
                                     <td><strong>Total fees</strong></td>
-                                    <td class="total-fees">${!relatedTo.Agent_Fee__c}</td>
+                                    <td class="total-fees">${!relatedTo.VRNA__Custom_Fee_2__c}</td>
                                 </tr>
                             </tbody>
                         </table>
