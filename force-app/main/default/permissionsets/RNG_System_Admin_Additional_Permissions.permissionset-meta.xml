@@ -1886,6 +1886,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Appointment__c.Carrier_Appointment_Status_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Appointment__c.Carrier_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3064,21 +3069,21 @@
         <field>NIPR_Line_of_Authority__c.Employee_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
-            <editable>true</editable>
+    <fieldPermissions>
+        <editable>true</editable>
             <field>NIPR_Line_of_Authority__c.License__c</field>
-            <readable>true</readable>
-        </fieldPermissions>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>NIPR_Line_of_Authority__c.Renewal_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-    <editable>true</editable>
+        <editable>true</editable>
     <field>NIPR_Line_of_Authority__c.Issue_Date__c</field>
-    <readable>true</readable>
-</fieldPermissions>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>NIPR_Line_of_Authority__c.State_Code__c</field>
@@ -3772,6 +3777,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Agent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Carrier_Appointment_Status_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5782,6 +5792,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Wind_Mitigation_discount__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Agency_Timings__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
