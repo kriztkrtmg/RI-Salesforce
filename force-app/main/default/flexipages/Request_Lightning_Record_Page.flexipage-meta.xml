@@ -93,6 +93,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_NotifyToUpdateField</componentName>
+                <identifier>c_ri_NotifyToUpdateField</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
                     <value>false</value>
