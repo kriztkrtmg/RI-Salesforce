@@ -5,6 +5,7 @@ import { getFieldValue } from "lightning/uiRecordApi";
 
 const OBJECT_FIELD_MAP = new Map([
 	["Appointment__c", "Show_Toast__c"],
+	["Request__c", "Show_Toast_On_Appointment_Update__c"]
 ]);
 
 export default class RI_NotifyToUpdateField extends LightningElement {
@@ -37,23 +38,23 @@ export default class RI_NotifyToUpdateField extends LightningElement {
 	}
 
 	handleFieldAction() {
-		if (this.objectApiName === "Appointment__c") {
+		if (this.objectApiName === "Appointment__c" || this.objectApiName === "Request__c") {
 			this.title = "Action Required: Update the 'Appointment Status Update Date'";
 			this.message =
 				"Please update the Appointment Status Update Date to ensure accurate tracking and effective communication. Thank you for your attention.";
 		}
 
-		this.showWarningToast(this.title, this.message);
+		this.showInfoToast(this.title, this.message);
 		this.updateWarningDisplayed();
 	}
 
-	showWarningToast(title, message) {
+	showInfoToast(title, message) {
 		this.dispatchEvent(
 			new ShowToastEvent({
 				title,
 				message,
-				variant: "warning",
-				mode: "sticky",
+				variant: "info",
+				mode: "sticky"
 			})
 		);
 	}
@@ -63,7 +64,7 @@ export default class RI_NotifyToUpdateField extends LightningElement {
 			new ShowToastEvent({
 				title,
 				message,
-				variant: "error",
+				variant: "error"
 			})
 		);
 	}
