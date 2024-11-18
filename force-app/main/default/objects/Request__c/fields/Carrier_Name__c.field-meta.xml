@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Carrier_Name__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
@@ -6,20 +6,14 @@
     <label>Carrier Name</label>
     <lookupFilter>
         <active>true</active>
-        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
-        <errorMessage>Provided value is not a valid Carrier Account.</errorMessage>
+        <errorMessage>Provided Carrier is not a valid Billing Company.</errorMessage>
         <filterItems>
-            <field>Account.RecordTypeId</field>
+            <field>Account.VRNA__Record_Type_Name__c</field>
             <operation>equals</operation>
             <value>Carrier/Broker/Billing Company</value>
         </filterItems>
         <filterItems>
             <field>Account.VRNA__Billing_Company__c</field>
-            <operation>equals</operation>
-            <value>True</value>
-        </filterItems>
-        <filterItems>
-            <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
             <operation>equals</operation>
             <value>True</value>
         </filterItems>
