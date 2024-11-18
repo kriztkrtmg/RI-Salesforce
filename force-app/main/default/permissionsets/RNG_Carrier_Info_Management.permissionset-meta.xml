@@ -249,6 +249,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Appointment__c.Show_Toast__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Carrier_Attribute__c.Accepting_Appointments__c</field>
         <readable>true</readable>
     </fieldPermissions>
