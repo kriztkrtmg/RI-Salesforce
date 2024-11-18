@@ -208,7 +208,15 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal &amp; Premises Liability&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Animal Liability&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Glass&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Inland Marine&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Liability&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Scheduled Property&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Small Farm/Ranch&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Travel&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Valuable Papers&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
@@ -241,7 +249,7 @@ OR(
             <targetReference>Check_Policy_Type</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <description>Record Type Name of Compliance Audit Task</description>
         <name>Compliance_Task_RT_DeveloperName</name>
