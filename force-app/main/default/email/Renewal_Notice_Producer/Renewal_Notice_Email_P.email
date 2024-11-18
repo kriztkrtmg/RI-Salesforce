@@ -1,29 +1,4 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, {!IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 
-                '45', 
-                IF(
-                  OR(
-                    relatedTo.VRNA__Department__c == 'Commercial', 
-                    relatedTo.VRNA__Department__c == 'Trucking'
-                  ), 
-                  '60', 
-                  '30'
-                )
-              )} Days Left Until Your {!IF(
-              AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'Home',
-                IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'Auto', relatedTo.VRNA__Policy_Type__c
-                )
-              )} Insurance Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Left Until Your {!relatedTo.VRNA__Policy_Type__c} Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
   <messaging:htmlEmailBody >
     <html>
       <head>
@@ -85,32 +60,7 @@
           <!-- Header Section -->
           <div class="header">
             <h2>
-              {!IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 
-                '45', 
-                IF(
-                  OR(
-                    relatedTo.VRNA__Department__c == 'Commercial', 
-                    relatedTo.VRNA__Department__c == 'Trucking'
-                  ), 
-                  '60', 
-                  '30'
-                )
-              )} Days Until Your {!IF(
-              AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'Home',
-                IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'Auto', relatedTo.VRNA__Policy_Type__c
-                )
-              )} Insurance Renews
+              {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews
             </h2>
           </div>
 
@@ -118,34 +68,7 @@
           <div class="content">
             <p>Dear {!recipient.FirstName},</p>
             <p>
-              This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s 
-              {!IF(
-              AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 'Home',
-                IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                ), 'Auto', relatedTo.VRNA__Policy_Type__c
-                )
-              )} insurance policy with policy number 
-              {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!IF(
-                AND(
-                  relatedTo.VRNA__Department__c == 'Personal', 
-                  relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                ), 
-                '45', 
-                IF(
-                  OR(
-                    relatedTo.VRNA__Department__c == 'Commercial', 
-                    relatedTo.VRNA__Department__c == 'Trucking'
-                  ), 
-                  '60', 
-                  '30'
-                )
-              )} days.
+              This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} days.
             </p>
             <p>To ensure continuous coverage{!IF(
               AND(
