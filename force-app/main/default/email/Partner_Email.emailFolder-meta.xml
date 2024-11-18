@@ -4,6 +4,6 @@
     <name>Partner Email</name>
     <publicFolderAccess>ReadOnly</publicFolderAccess>
     <sharedTo>
-        <role>Retail_Agencies</role>
+        <role>Agency_Staff</role>
     </sharedTo>
 </EmailFolder>
