@@ -4,7 +4,7 @@ public with sharing class RI_Appointment {
 	}
 
 	// Map of trigger handlers based on context
-	static Map<String, Type> handlerMap = new Map<String, Type>{ 'BEFORE_INSERT' => BeforeInsert.class };
+	static Map<String, Type> handlerMap = new Map<String, Type>{ 'BEFORE_UPDATE' => BeforeUpdate.class };
 
 	// Main execution method for trigger handling
 	public static void execute(Appointment__c[] history, Appointment__c[] current) {
@@ -17,8 +17,8 @@ public with sharing class RI_Appointment {
 		}
 	}
 
-	// BEFORE INSERT Handler
-	public with sharing class BeforeInsert implements HandleTrigger {
+	// BEFORE UPDATE Handler
+	public with sharing class BeforeUpdate implements HandleTrigger {
 		public void handle(Appointment__c[] history, Appointment__c[] current) {
 			Map<Id, Appointment__c> historyMap = new Map<Id, Appointment__c>(history);
 			for (Appointment__c appointment : current) {
