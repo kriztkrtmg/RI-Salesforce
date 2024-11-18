@@ -183,7 +183,8 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Watercraft&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Golf Cart&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Yacht&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
@@ -249,7 +250,7 @@ OR(
             <targetReference>Check_Policy_Type</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <description>Record Type Name of Compliance Audit Task</description>
         <name>Compliance_Task_RT_DeveloperName</name>
