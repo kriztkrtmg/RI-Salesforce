@@ -138,7 +138,10 @@
     ),
     AND(
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;),
-        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;)
+        OR(
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;)
+        )
     )
 )</expression>
     </formulas>
