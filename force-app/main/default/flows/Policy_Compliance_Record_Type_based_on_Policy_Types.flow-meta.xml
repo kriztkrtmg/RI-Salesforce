@@ -217,7 +217,8 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Scheduled Property&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Small Farm/Ranch&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Travel&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Valuable Papers&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Valuable Papers&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
