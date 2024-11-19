@@ -82,6 +82,11 @@
                 <default>false</default>
                 <label>Disregarded Request</label>
             </value>
+            <value>
+                <fullName>Applied for Termination</fullName>
+                <default>false</default>
+                <label>Applied for Termination</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -11,29 +11,29 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>$0K-$10K</fullName>
+                <fullName>$0K - $10K</fullName>
                 <default>false</default>
-                <label>$0K-$10K</label>
+                <label>$0K - $10K</label>
             </value>
             <value>
-                <fullName>$10K-$25K</fullName>
+                <fullName>$10K - $25K</fullName>
                 <default>false</default>
-                <label>$10K-$25K</label>
+                <label>$10K - $25K</label>
             </value>
             <value>
-                <fullName>$25K-$50K</fullName>
+                <fullName>$25K - $50K</fullName>
                 <default>false</default>
-                <label>$25K-$50K</label>
+                <label>$25K - $50K</label>
             </value>
             <value>
-                <fullName>$50K-$100K</fullName>
+                <fullName>$50K - $100K</fullName>
                 <default>false</default>
-                <label>$50K-$100K</label>
+                <label>$50K - $100K</label>
             </value>
             <value>
-                <fullName>$100k+</fullName>
+                <fullName>$100K+</fullName>
                 <default>false</default>
-                <label>$100k+</label>
+                <label>$100K+</label>
             </value>
         </valueSetDefinition>
     </valueSet>
