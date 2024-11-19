@@ -6,7 +6,8 @@
     <label>Carrier Name</label>
     <lookupFilter>
         <active>true</active>
-        <errorMessage>Provided Carrier is not a valid Billing Company.</errorMessage>
+        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <errorMessage>Provided Carrier is not a valid Billing Company or a MGA/Broker Company.</errorMessage>
         <filterItems>
             <field>Account.VRNA__Record_Type_Name__c</field>
             <operation>equals</operation>
@@ -14,6 +15,11 @@
         </filterItems>
         <filterItems>
             <field>Account.VRNA__Billing_Company__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
             <operation>equals</operation>
             <value>True</value>
         </filterItems>
