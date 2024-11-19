@@ -23,6 +23,7 @@ public with sharing class RI_Appointment {
 			Map<Id, Appointment__c> historyMap = new Map<Id, Appointment__c>(history);
 			for (Appointment__c appointment : current) {
 				if (
+					appointment.Carrier_Appointment_Status__c != 'Not Started' &&
 					appointment.Carrier_Appointment_Status__c !=
 					historyMap.get(appointment.Id).Carrier_Appointment_Status__c
 				) {

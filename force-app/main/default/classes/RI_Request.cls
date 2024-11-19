@@ -34,8 +34,8 @@ public with sharing class RI_Request {
 			Map<Id, Request__c> historyMap = new Map<Id, Request__c>(history);
 			for (Request__c request : current) {
 				if (
-					request.Carrier_Appointment_Status__c !=
-					historyMap.get(request.Id).Carrier_Appointment_Status__c
+					request.Carrier_Appointment_Status__c != 'Not Started' &&
+					request.Carrier_Appointment_Status__c != historyMap.get(request.Id).Carrier_Appointment_Status__c
 				) {
 					request.Show_Toast_On_Appointment_Update__c = true;
 				}
@@ -90,7 +90,17 @@ public with sharing class RI_Request {
 
 		// Fetch existing appointments linked to requests
 		List<Appointment__c> appointments = [
-			SELECT Id, OwnerId, Request__c, Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
+			SELECT
+				Id,
+				OwnerId,
+				Request__c,
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c IN :requestIds
 		];
