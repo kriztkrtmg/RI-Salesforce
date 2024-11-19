@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Left Until Your {!relatedTo.VRNA__Policy_Type__c} Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
   <messaging:htmlEmailBody >
     <html>
       <head>
@@ -100,39 +100,32 @@
 
             <!-- Alternative Options -->
             <div class="alt-options">
-              <p>Or choose a way to connect:</p>
-              <p>
+              Or choose a way to connect:<br/>
                 <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
                    <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
                 </apex:outputPanel>
-                
                 <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
                    <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
                 </apex:outputPanel> | 
                 <a href="tel:7707233933">Call Us: 770-723-3933</a> <br />
                 <span>({!relatedTo.Agency_Timings__c})</span>
-              </p>
             </div>
-          </div>
-
-          <!-- Footer Section -->
-          <div class="footer">
             <p>As a valued client, you’re also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage of these benefits to secure the best possible coverage and savings.</p>
             
             <!-- Signature Section -->
-            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+            <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
               Best Regards,
             </div>
-            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">
+            <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
               {!relatedTo.VRNA__Primary_Producer__r.Name}
             </div>
-            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">
+            <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
               Renegade Insurance CA License #6002454
             </div>
-            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">
+            <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
               {!relatedTo.VRNA__Primary_Producer__r.Email}
             </div>
-            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">
+            <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
               <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
             </div>
 
