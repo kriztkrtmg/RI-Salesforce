@@ -133,7 +133,14 @@ public class RI_Request_TEST {
 
 		// Step 2: Capture the initial Appointment__c record
 		Appointment__c initialAppointment = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
+			SELECT
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -145,7 +152,14 @@ public class RI_Request_TEST {
 
 		// Step 4: Fetch the Appointment__c record again and compare it with the initial values
 		Appointment__c unchangedAppointment = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
+			SELECT
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -188,6 +202,77 @@ public class RI_Request_TEST {
 			'Agent__c should remain unchanged.'
 		);
 
+		Test.stopTest();
+	}
+
+	static void testSetShowToastOnCarrierAppointmentStatusChange() {
+		Test.startTest();
+
+		// Create Request records
+		Request__c newRequest = RI_TestUtility.createRequest('001', 'Individual Code', 'CA');
+		newRequest.Carrier_Appointment_Status__c = 'Not Started';
+		insert newRequest;
+
+		// Fetch the Request__c record and update the Request
+		Request__c request = [
+			SELECT Id, Carrier_Appointment_Status__c
+			FROM Request__c
+			WHERE Id = :newRequest.Id
+			LIMIT 1
+		];
+		request.Carrier_Appointment_Status__c = 'Initiated';
+		update request;
+
+		// Fetch the updated record
+		Request__c updatedRequest = [
+			SELECT Id, Show_Toast_On_Appointment_Update__c
+			FROM Request__c
+			WHERE Id = :request.Id
+			LIMIT 1
+		];
+
+		// Assert
+		System.assertEquals(
+			true,
+			updatedRequest.Show_Toast_On_Appointment_Update__c,
+			'Show_Toast_On_Appointment_Update__c should be set to true when Carrier_Appointment_Status__c changes'
+		);
+
+		Test.stopTest();
+	}
+
+	@IsTest
+	static void testShowToastNotSetWhenStatusUnchanged() {
+		Test.startTest();
+
+		// Create Request records
+		Request__c newRequest = RI_TestUtility.createRequest('002', 'Individual Code', 'FL');
+		newRequest.Carrier_Appointment_Status__c = 'Initiated';
+		insert newRequest;
+		// Fetch the Request__c record and update the Request
+		Request__c request = [
+			SELECT Id, State_Applied_For__c
+			FROM Request__c
+			WHERE Id = :newRequest.Id
+			LIMIT 1
+		];
+		request.State_Applied_For__c = 'TX';
+		update request;
+
+		// Fetch the updated record
+		Request__c updatedRequest = [
+			SELECT Id, Show_Toast_On_Appointment_Update__c
+			FROM Request__c
+			WHERE Id = :request.Id
+			LIMIT 1
+		];
+
+		// Assert
+		System.assertEquals(
+			false,
+			updatedRequest.Show_Toast_On_Appointment_Update__c,
+			'Show_Toast_On_Appointment_Update__c should not be set when Carrier_Appointment_Status__c remains unchanged'
+		);
 		Test.stopTest();
 	}
 }
