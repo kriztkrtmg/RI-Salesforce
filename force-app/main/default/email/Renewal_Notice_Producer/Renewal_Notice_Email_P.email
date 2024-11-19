@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Left Until Your {!relatedTo.VRNA__Policy_Type__c} Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Left Until Your {!relatedTo.VRNA__Policy_Type__c} Renews" recipientType="Contact" relatedToType="VRNA__Policy__c">
   <messaging:htmlEmailBody >
     <html>
       <head>
@@ -60,7 +60,7 @@
           <!-- Header Section -->
           <div class="header">
             <h2>
-              {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews
+              {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews
             </h2>
           </div>
 
@@ -68,7 +68,7 @@
           <div class="content">
             <p>Dear {!recipient.FirstName},</p>
             <p>
-              This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} days.
+              This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} day(s).
             </p>
             <p>To ensure continuous coverage{!IF(
               AND(
