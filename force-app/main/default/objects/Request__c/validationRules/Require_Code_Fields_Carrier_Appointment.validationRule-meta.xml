@@ -2,15 +2,12 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Code_Fields_Carrier_Appointment</fullName>
     <active>true</active>
-    <description>This validation rule makes sure that for carrier appointments, either the Code or Code Type field must be filled in</description>
+    <description>This validation rule makes sure that for carrier appointment request, Carrier Code field must be filled in.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(Request_Type__c, &quot;Carrier Appointment&quot;),
-    ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),
-    OR(
-        ISBLANK(Code__c),
-        ISPICKVAL(Code_Type__c, &quot;&quot;)
-    ),
+    ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),        
+    ISBLANK(Carrier_Code__c),
     $Permission.RNG_Carrier_Appointment_Visibility = TRUE
 )</errorConditionFormula>
-    <errorMessage>Both Code and Code Type are required fields for Carrier Appointment requests</errorMessage>
+    <errorMessage>Carrier Code is a required field for Carrier Appointment request.</errorMessage>
 </ValidationRule>
