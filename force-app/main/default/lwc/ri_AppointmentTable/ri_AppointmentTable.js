@@ -16,8 +16,8 @@ export default class Ri_AppointmentTable extends LightningElement {
 			typeAttributes: { label: { fieldName: "AppointmentName" }, target: "_self" }
 		},
 		{ label: "Carrier", fieldName: "CarrierName" },
-		{ label: "Code", fieldName: "Code__c" },
-		{ label: "Code Type", fieldName: "Code_Type__c" },
+		{ label: "Carrier Code", fieldName: "Carrier_Code__c" },
+		{ label: "Carrier Code Type", fieldName: "Carrier_Code_Type__c" },
 		{ label: "State", fieldName: "State__c" },
 		{ label: "Carrier Appointment Status", fieldName: "Carrier_Appointment_Status__c" }
 	];
@@ -34,8 +34,8 @@ export default class Ri_AppointmentTable extends LightningElement {
 					AppointmentUrl: `/lightning/r/${appointment.Id}/view`,
 					AppointmentName: appointment.Name,
 					CarrierName: appointment.Carrier__r.Name,
-					Code__c: appointment.Code__c,
-					Code_Type__c: appointment.Code_Type__c,
+					Carrier_Code__c: appointment.Carrier_Code__c,
+					Carrier_Code_Type__c: appointment.Carrier_Code_Type__c,
 					State__c: appointment.State__c,
 					Carrier_Appointment_Status__c: appointment.Carrier_Appointment_Status__c
 				}));
