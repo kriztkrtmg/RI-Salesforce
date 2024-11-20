@@ -5,6 +5,7 @@ public with sharing class RI_Request {
 
 	// Map of trigger handlers based on context
 	static Map<String, Type> handlerMap = new Map<String, Type>{
+		'BEFORE_UPDATE' => BeforeUpdate.class,
 		'AFTER_INSERT' => AfterInsert.class,
 		'AFTER_UPDATE' => AfterUpdate.class
 	};
@@ -24,6 +25,21 @@ public with sharing class RI_Request {
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Request__c[] history, Request__c[] current) {
 			handleAppointmentInsert(current);
+		}
+	}
+
+	// BEFORE UPDATE handler
+	public with sharing class BeforeUpdate implements HandleTrigger {
+		public void handle(Request__c[] history, Request__c[] current) {
+			Map<Id, Request__c> historyMap = new Map<Id, Request__c>(history);
+			for (Request__c request : current) {
+				if (
+					request.Carrier_Appointment_Status__c != 'Not Started' &&
+					request.Carrier_Appointment_Status__c != historyMap.get(request.Id).Carrier_Appointment_Status__c
+				) {
+					request.Show_Toast_On_Appointment_Update__c = true;
+				}
+			}
 		}
 	}
 
@@ -74,7 +90,17 @@ public with sharing class RI_Request {
 
 		// Fetch existing appointments linked to requests
 		List<Appointment__c> appointments = [
-			SELECT Id, OwnerId, Request__c, Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
+			SELECT
+				Id,
+				OwnerId,
+				Request__c,
+				Code__c,
+				Code_Type__c,
+				State__c,
+				Carrier__c,
+				Carrier_Appointment_Status__c,
+				Carrier_Appointment_Status_Date__c,
+				Agent__c
 			FROM Appointment__c
 			WHERE Request__c IN :requestIds
 		];
