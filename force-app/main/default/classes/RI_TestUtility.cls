@@ -242,6 +242,20 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static Appointment__c createAppointment(String code, String codeType, String state){
+		Account carrierAccount = createCarrierAccount('Test Carrier');
+		insert carrierAccount;
+
+		Appointment__c appointment = new Appointment__c();
+		appointment.Code__c = code;
+		appointment.Code_Type__c = codeType;
+		appointment.State__c = state;
+		appointment.Carrier__c = carrierAccount.Id;
+		appointment.Carrier_Appointment_Status__c = 'Not Started';
+		return appointment;
+	}
+
+	@TestVisible
 	static Account createAccountCL(String name) {
 		Account acc = new Account();
 		acc.RecordTypeId = BUSINESS_ACCOUNT_SUSPECT_PROSPECT;

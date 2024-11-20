@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Carrier__c</fullName>
     <businessStatus>Active</businessStatus>
@@ -7,10 +7,21 @@
     <label>Carrier</label>
     <lookupFilter>
         <active>true</active>
+        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
         <filterItems>
-            <field>Account.Type</field>
+            <field>Account.VRNA__Record_Type_Name__c</field>
             <operation>equals</operation>
             <value>Carrier/Broker/Billing Company</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__Billing_Company__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
+            <operation>equals</operation>
+            <value>True</value>
         </filterItems>
         <isOptional>false</isOptional>
     </lookupFilter>
