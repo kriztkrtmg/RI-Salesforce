@@ -62,14 +62,14 @@ public with sharing class RI_Request {
 			) {
 				Appointment__c appointment = new Appointment__c(
 					OwnerId = request.OwnerId,
-					Code__c = request.Code__c,
-					Code_Type__c = request.Code_Type__c,
+					Carrier_Code__c = request.Carrier_Code__c,
 					State__c = request.State_Applied_For__c,
 					Carrier__c = request.Carrier_Name__c,
 					Carrier_Appointment_Status__c = request.Carrier_Appointment_Status__c,
 					Carrier_Appointment_Status_Date__c = request.Carrier_Appointment_Status_Date__c,
 					Agent__c = request.Agent__c,
-					Request__c = request.Id
+					Request__c = request.Id,
+					Due_Date__c = request.Due_Date__c
 				);
 				appointments.add(appointment);
 			}
@@ -94,12 +94,12 @@ public with sharing class RI_Request {
 				Id,
 				OwnerId,
 				Request__c,
-				Code__c,
-				Code_Type__c,
+				Carrier_Code__c,
 				State__c,
 				Carrier__c,
 				Carrier_Appointment_Status__c,
 				Carrier_Appointment_Status_Date__c,
+				Due_Date__c,
 				Agent__c
 			FROM Appointment__c
 			WHERE Request__c IN :requestIds
@@ -120,13 +120,13 @@ public with sharing class RI_Request {
 
 				// Update the existing appointment fields
 				existingAppointment.OwnerId = request.OwnerId;
-				existingAppointment.Code__c = request.Code__c;
-				existingAppointment.Code_Type__c = request.Code_Type__c;
+				existingAppointment.Carrier_Code__c = request.Carrier_Code__c;
 				existingAppointment.State__c = request.State_Applied_For__c;
 				existingAppointment.Carrier__c = request.Carrier_Name__c;
 				existingAppointment.Carrier_Appointment_Status__c = request.Carrier_Appointment_Status__c;
 				existingAppointment.Carrier_Appointment_Status_Date__c = request.Carrier_Appointment_Status_Date__c;
 				existingAppointment.Agent__c = request.Agent__c;
+				existingAppointment.Due_Date__c = request.Due_Date__c;
 
 				updatedAppointments.add(existingAppointment);
 			}
