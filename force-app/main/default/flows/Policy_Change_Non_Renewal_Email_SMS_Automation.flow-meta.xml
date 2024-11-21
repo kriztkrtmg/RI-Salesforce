@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_non_renewal_email</name>
@@ -173,12 +173,14 @@
         <description>Formula to check if Carrier Short Name exists and then use it</description>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name})</expression>
+        <expression
+		>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name})</expression>
     </formulas>
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression
+		>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <interviewLabel>Policy Change - Non-Renewal Email/SMS Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - Non-Renewal Email/SMS Automation</label>
@@ -333,7 +335,8 @@
     <status>Active</status>
     <textTemplates>
         <name>NonRenewalSMSBody</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c}, your {!Carrier_Name} &lt;span style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.VRNA__Policy__r.&lt;/span&gt;&lt;span style=&quot;background-color: rgb(243, 243, 243);&quot;&gt;VRNA__Coverage_Type__c&lt;/span&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;}, &lt;/span&gt;{!$Record.VRNA__Policy__r.VRNA__Policy_Number__c}&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif; font-size: 13.3333px; background-color: rgb(255, 255, 255);&quot;&gt;, has lapsed. Please call 770-723-3933 ASAP to reinstate your coverage and avoid a gap. Ignore if paid.&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: WordVisi_MSFontService, Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif; font-size: 13.3333px; background-color: rgba(0, 0, 0, 0);&quot;&gt;-Renegade Insurance&lt;/span&gt;&lt;/p&gt;</text>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!$Record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy__r.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
     </textTemplates>
 </Flow>

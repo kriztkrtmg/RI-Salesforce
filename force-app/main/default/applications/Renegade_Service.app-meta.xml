@@ -945,6 +945,7 @@
     <tabs>Agency__c</tabs>
     <tabs>standard-Dashboard</tabs>
     <tabs>standard-report</tabs>
+    <tabs>TwilioSF__Twilio_Inbox_Lightning</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Renegade_Service_UtilityBar</utilityBar>
 </CustomApplication>
