@@ -5,7 +5,7 @@ public class RI_Appointment_TEST {
 		Test.startTest();
 
 		// Initialize
-		Appointment__c newAppointment = RI_TestUtility.createAppointment('TEST1', 'Individual Code', 'GA');
+		Appointment__c newAppointment = RI_TestUtility.createAppointment('TEST1', 'Independent Code', 'GA');
 		insert newAppointment;
 
 		// Fetch the Appointment__c record and update the Appointment
@@ -40,7 +40,7 @@ public class RI_Appointment_TEST {
 		Test.startTest();
 
 		// Initialize
-		Appointment__c newAppointment = RI_TestUtility.createAppointment('TEST2', 'Individual Code', 'FL');
+		Appointment__c newAppointment = RI_TestUtility.createAppointment('TEST2', 'Independent Code', 'FL');
 		insert newAppointment;
 
 		// Fetch the Appointment__c record and update the Appointment
