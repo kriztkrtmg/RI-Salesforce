@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Remarket_PL_LOB</fullName>
     <active>true</active>
@@ -1582,6 +1582,10 @@
         </values>
         <values>
             <fullName>Identity Theft</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Installation %2F Builders Risk</fullName>
             <default>false</default>
         </values>
         <values>

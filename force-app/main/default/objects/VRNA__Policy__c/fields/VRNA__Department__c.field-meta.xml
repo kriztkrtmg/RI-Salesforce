@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Department__c</fullName>
     <deprecated>false</deprecated>
@@ -47,6 +47,7 @@
             <controllingFieldValue>Golf Cart</controllingFieldValue>
             <controllingFieldValue>Homeowners</controllingFieldValue>
             <controllingFieldValue>Identity Theft</controllingFieldValue>
+            <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
             <controllingFieldValue>Life</controllingFieldValue>
             <controllingFieldValue>Mobile Homeowners</controllingFieldValue>
             <controllingFieldValue>Motorcycle</controllingFieldValue>
