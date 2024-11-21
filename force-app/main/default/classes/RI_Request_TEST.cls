@@ -11,8 +11,8 @@ public class RI_Request_TEST {
 		Test.startTest();
 
 		// Create Request records
-		Request__c req1 = RI_TestUtility.createRequest('001', 'Individual Code', 'CA');
-		Request__c req2 = RI_TestUtility.createRequest('002', 'Individual Code', 'TX');
+		Request__c req1 = RI_TestUtility.createRequest('001', 'Independent Code', 'CA');
+		Request__c req2 = RI_TestUtility.createRequest('002', 'Independent Code', 'TX');
 
 		insert new List<Request__c>{ req1, req2 };
 
@@ -35,7 +35,7 @@ public class RI_Request_TEST {
 
 		Id adminUserId = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1].Id;
 		// Insert initial Request record
-		Request__c req1 = RI_TestUtility.createRequest('003', 'Individual Code', 'NY');
+		Request__c req1 = RI_TestUtility.createRequest('003', 'Independent Code', 'NY');
 		insert req1;
 
 		// Fetch corresponding Appointment__c record
@@ -118,19 +118,14 @@ public class RI_Request_TEST {
 		Test.startTest();
 
 		// Step 1: Insert a Request__c record and create the associated Appointment__c record
-		Request__c req = RI_TestUtility.createRequest('008', 'Individual Code', 'CA');
+		Request__c req = RI_TestUtility.createRequest('008', 'Independent Code', 'CA');
 		req.Carrier_Appointment_Status__c = 'Initiated';
 		req.Carrier_Appointment_Status_Date__c = Date.today();
 		insert req;
 
 		// Step 2: Capture the initial Appointment__c record
 		Appointment__c initialAppointment = [
-			SELECT
-				State__c,
-				Carrier__c,
-				Carrier_Appointment_Status__c,
-				Carrier_Appointment_Status_Date__c,
-				Agent__c
+			SELECT State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -142,12 +137,7 @@ public class RI_Request_TEST {
 
 		// Step 4: Fetch the Appointment__c record again and compare it with the initial values
 		Appointment__c unchangedAppointment = [
-			SELECT
-				State__c,
-				Carrier__c,
-				Carrier_Appointment_Status__c,
-				Carrier_Appointment_Status_Date__c,
-				Agent__c
+			SELECT State__c, Carrier__c, Carrier_Appointment_Status__c, Carrier_Appointment_Status_Date__c, Agent__c
 			FROM Appointment__c
 			WHERE Request__c = :req.Id
 			LIMIT 1
@@ -187,7 +177,7 @@ public class RI_Request_TEST {
 		Test.startTest();
 
 		// Create Request records
-		Request__c newRequest = RI_TestUtility.createRequest('001', 'Individual Code', 'CA');
+		Request__c newRequest = RI_TestUtility.createRequest('001', 'Independent Code', 'CA');
 		newRequest.Carrier_Appointment_Status__c = 'Not Started';
 		insert newRequest;
 
@@ -224,7 +214,7 @@ public class RI_Request_TEST {
 		Test.startTest();
 
 		// Create Request records
-		Request__c newRequest = RI_TestUtility.createRequest('002', 'Individual Code', 'FL');
+		Request__c newRequest = RI_TestUtility.createRequest('002', 'Independent Code', 'FL');
 		newRequest.Carrier_Appointment_Status__c = 'Initiated';
 		insert newRequest;
 		// Fetch the Request__c record and update the Request
