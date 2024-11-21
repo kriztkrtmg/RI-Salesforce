@@ -18,14 +18,12 @@ public class RI_Request_TEST {
 
 		// Assert that corresponding Appointment__c records were created
 		List<Appointment__c> appointments = [
-			SELECT Code__c, Code_Type__c, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c, Request__c
+			SELECT Id
 			FROM Appointment__c
 			WHERE Request__c IN :new Set<Id>{ req1.Id, req2.Id }
 		];
 
 		System.assertEquals(2, appointments.size(), 'Two Appointment records should be created.');
-		System.assertEquals('001', appointments[0].Code__c);
-		System.assertEquals('002', appointments[1].Code__c);
 
 		Test.stopTest();
 	}
@@ -45,8 +43,6 @@ public class RI_Request_TEST {
 			SELECT
 				Id,
 				OwnerId,
-				Code__c,
-				Code_Type__c,
 				State__c,
 				Carrier__c,
 				Carrier_Appointment_Status__c,
@@ -59,7 +55,6 @@ public class RI_Request_TEST {
 
 		// Update Request record
 		req1.OwnerId = adminUserId;
-		req1.Code__c = '004';
 		req1.State_Applied_For__c = 'NJ';
 		req1.Carrier_Appointment_Status__c = 'Initiated';
 		req1.Carrier_Appointment_Status_Date__c = Date.today();
@@ -69,8 +64,6 @@ public class RI_Request_TEST {
 		Appointment__c updatedAppointment = [
 			SELECT
 				OwnerId,
-				Code__c,
-				Code_Type__c,
 				State__c,
 				Carrier__c,
 				Carrier_Appointment_Status__c,
@@ -82,7 +75,6 @@ public class RI_Request_TEST {
 		];
 
 		System.assertEquals(adminUserId, updatedAppointment.OwnerId, 'Owner should be updated.');
-		System.assertEquals('004', updatedAppointment.Code__c, 'Appointment code should be updated.');
 		System.assertEquals('NJ', updatedAppointment.State__c, 'Appointment state should be updated.');
 		System.assertEquals(
 			'Initiated',
@@ -134,8 +126,6 @@ public class RI_Request_TEST {
 		// Step 2: Capture the initial Appointment__c record
 		Appointment__c initialAppointment = [
 			SELECT
-				Code__c,
-				Code_Type__c,
 				State__c,
 				Carrier__c,
 				Carrier_Appointment_Status__c,
@@ -153,8 +143,6 @@ public class RI_Request_TEST {
 		// Step 4: Fetch the Appointment__c record again and compare it with the initial values
 		Appointment__c unchangedAppointment = [
 			SELECT
-				Code__c,
-				Code_Type__c,
 				State__c,
 				Carrier__c,
 				Carrier_Appointment_Status__c,
@@ -166,16 +154,6 @@ public class RI_Request_TEST {
 		];
 
 		// Step 5: Assert that the Appointment__c record remains unchanged
-		System.assertEquals(
-			initialAppointment.Code__c,
-			unchangedAppointment.Code__c,
-			'Code__c should remain unchanged.'
-		);
-		System.assertEquals(
-			initialAppointment.Code_Type__c,
-			unchangedAppointment.Code_Type__c,
-			'Code_Type__c should remain unchanged.'
-		);
 		System.assertEquals(
 			initialAppointment.State__c,
 			unchangedAppointment.State__c,

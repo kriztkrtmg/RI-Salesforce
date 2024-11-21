@@ -108,6 +108,16 @@
                 <identifier>RecordAgent_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.State__c</fieldItem>
+                <identifier>RecordState_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-0044f1e2-5bbf-4b99-bc85-fc60dbb3cc19</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -116,20 +126,20 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Code__c</fieldItem>
-                <identifier>RecordCode_cField</identifier>
+                <fieldItem>Record.Carrier_Code__c</fieldItem>
+                <identifier>RecordCarrier_Code_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Code_Type__c</fieldItem>
-                <identifier>RecordCode_Type_cField</identifier>
+                <fieldItem>Record.Carrier_Code_Type__c</fieldItem>
+                <identifier>RecordCarrier_Code_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -146,20 +156,20 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.State__c</fieldItem>
-                <identifier>RecordState_cField</identifier>
+                <fieldItem>Record.Request__c</fieldItem>
+                <identifier>RecordRequest_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Request__c</fieldItem>
-                <identifier>RecordRequest_cField</identifier>
+                <fieldItem>Record.Due_Date__c</fieldItem>
+                <identifier>RecordDue_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-bed4f9d8-1e61-4bae-b09d-f78b30a49e1a</name>
