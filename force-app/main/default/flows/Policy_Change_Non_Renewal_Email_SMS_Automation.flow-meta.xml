@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_non_renewal_email</name>
@@ -173,14 +173,12 @@
         <description>Formula to check if Carrier Short Name exists and then use it</description>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression
-		>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <interviewLabel>Policy Change - Non-Renewal Email/SMS Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change - Non-Renewal Email/SMS Automation</label>
@@ -332,11 +330,10 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>NonRenewalSMSBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Hi {!$Record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy__r.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
+        <text>Hi {!$Record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy__r.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
     </textTemplates>
 </Flow>

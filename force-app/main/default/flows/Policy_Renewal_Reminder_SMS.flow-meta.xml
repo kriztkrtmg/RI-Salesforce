@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_reminders_SMS</name>
@@ -98,7 +98,7 @@
     <formulas>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>ClientsName</name>
@@ -137,7 +137,7 @@
         <description>The text to use for instructing on how to make a payment</description>
         <name>Payment_Text</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Insured_Short_Payment_Link__c})), &apos;Pay via the this link &apos; &amp; {!$Record.VRNA__Issuing_Carrier__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
     </formulas>
     <formulas>
         <name>PL_Auto_Reminder</name>
@@ -375,5 +375,5 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
