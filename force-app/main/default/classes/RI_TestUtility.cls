@@ -231,14 +231,50 @@ public class RI_TestUtility {
 		carrierAccount.VRNA__Billing_Company__c = true;
 		insert carrierAccount;
 
+		Agency__c agency = createAgency('Test Agency');
+		agency.Id = null;
+		insert agency;
+
+		Carrier_Code__c carrierCode = new Carrier_Code__c();
+		carrierCode.Carrier__c = carrierAccount.Id;
+		carrierCode.Name = code;
+		carrierCode.Code_Type__c = codeType;
+		carrierCode.State__c = state;
+		carrierCode.Agency_code__c = agency.Id;
+		insert carrierCode;
+
 		Request__c request = new Request__c();
 		request.Request_Type__c = 'Carrier Appointment';
 		request.Request_Subtype__c = 'Appointment';
-		request.Code__c = code;
-		request.Code_Type__c = codeType;
+		request.Carrier_Code__c = carrierCode.Id;
 		request.State_Applied_For__c = state;
 		request.Carrier_Name__c = carrierAccount.Id;
 		return request;
+	}
+
+	@TestVisible
+	static Appointment__c createAppointment(String code, String codeType, String state) {
+		Account carrierAccount = createCarrierAccount('Test Carrier');
+		insert carrierAccount;
+
+		Agency__c agency = createAgency('Test Agency');
+		agency.Id = null;
+		insert agency;
+
+		Carrier_Code__c carrierCode = new Carrier_Code__c();
+		carrierCode.Carrier__c = carrierAccount.Id;
+		carrierCode.Name = code;
+		carrierCode.Code_Type__c = codeType;
+		carrierCode.State__c = state;
+		carrierCode.Agency_code__c = agency.Id;
+		insert carrierCode;
+
+		Appointment__c appointment = new Appointment__c();
+		appointment.Carrier_Code__c = carrierCode.Id;
+		appointment.State__c = state;
+		appointment.Carrier__c = carrierAccount.Id;
+		appointment.Carrier_Appointment_Status__c = 'Not Started';
+		return appointment;
 	}
 
 	@TestVisible

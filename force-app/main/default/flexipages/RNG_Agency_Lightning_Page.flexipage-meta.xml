@@ -162,6 +162,16 @@
                 <identifier>RecordTeam_Photo_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Tier__c</fieldItem>
+                <identifier>RecordTier_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-7eeaac58-251f-40e6-9dd9-a5cc173ae891</name>
         <type>Facet</type>
     </flexiPageRegions>

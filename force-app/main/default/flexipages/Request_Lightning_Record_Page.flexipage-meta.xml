@@ -93,6 +93,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_NotifyToUpdateField</componentName>
+                <identifier>c_ri_NotifyToUpdateField</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>hideUpdateButton</name>
                     <value>false</value>
@@ -218,7 +224,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agent__c</fieldItem>
                 <identifier>RecordAgent_cField</identifier>
@@ -416,8 +422,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Code__c</fieldItem>
-                <identifier>RecordCode_cField</identifier>
+                <fieldItem>Record.Carrier_Code__c</fieldItem>
+                <identifier>RecordCarrier_Code_cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
@@ -439,8 +445,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Code_Type__c</fieldItem>
-                <identifier>RecordCode_Type_cField</identifier>
+                <fieldItem>Record.Carrier_Code_Type__c</fieldItem>
+                <identifier>RecordCarrier_Code_Type_cField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>

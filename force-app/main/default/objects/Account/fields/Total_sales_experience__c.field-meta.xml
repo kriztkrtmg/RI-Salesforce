@@ -16,24 +16,24 @@
                 <label>Less than 1 year</label>
             </value>
             <value>
-                <fullName>1-3 year</fullName>
+                <fullName>1-3 years</fullName>
                 <default>false</default>
-                <label>1-3 year</label>
+                <label>1-3 years</label>
             </value>
             <value>
-                <fullName>3-5 year</fullName>
+                <fullName>3-5 years</fullName>
                 <default>false</default>
-                <label>3-5 year</label>
+                <label>3-5 years</label>
             </value>
             <value>
-                <fullName>5-10 year</fullName>
+                <fullName>5-10 years</fullName>
                 <default>false</default>
-                <label>5-10 year</label>
+                <label>5-10 years</label>
             </value>
             <value>
-                <fullName>10+ year</fullName>
+                <fullName>10+ years</fullName>
                 <default>false</default>
-                <label>10+ year</label>
+                <label>10+ years</label>
             </value>
         </valueSetDefinition>
     </valueSet>

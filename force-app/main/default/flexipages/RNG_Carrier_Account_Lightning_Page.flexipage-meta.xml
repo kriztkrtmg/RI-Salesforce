@@ -756,10 +756,10 @@
                             <value>Agent__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Code__c</value>
+                            <value>Carrier_Code__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Code_Type__c</value>
+                            <value>Carrier_Code_Type__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>State__c</value>
