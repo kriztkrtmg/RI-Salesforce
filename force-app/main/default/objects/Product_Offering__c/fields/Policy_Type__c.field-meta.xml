@@ -15,6 +15,16 @@
                 <default>false</default>
                 <label>Personal Auto</label>
             </value>
+            <value>
+                <fullName>Homeowners</fullName>
+                <default>false</default>
+                <label>Homeowners</label>
+            </value>
+            <value>
+                <fullName>Flood</fullName>
+                <default>false</default>
+                <label>Flood</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
