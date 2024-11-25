@@ -301,8 +301,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Fax_Number__c</fieldItem>
-                <identifier>RecordFax_Number_cField</identifier>
+                <fieldItem>Record.Fax</fieldItem>
+                <identifier>RecordFaxField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-94eacc61-8264-48bf-9dc5-a6618449a8fc</name>
