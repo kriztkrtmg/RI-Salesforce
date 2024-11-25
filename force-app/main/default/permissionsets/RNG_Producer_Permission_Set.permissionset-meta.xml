@@ -5424,6 +5424,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Customer_Initiated__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Date_Bound__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5620,6 +5625,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Response_to_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

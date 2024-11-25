@@ -30,7 +30,8 @@ public with sharing class RI_Task{
         'Cancellation',
         'Certificates',
         'Mortgagee Change',
-        'Policy Related Query'
+        'Policy Related Query',
+        'Policy Payment Inquiry'
     };
     private static final Set<String> QUICK_SERVICE_TASKS_8 = new Set<String>{
         'Carrier Underwriting Memos',
@@ -46,6 +47,7 @@ public with sharing class RI_Task{
         'Certificates',
         'Mortgagee Change',
         'Policy Related Query',
+        'Policy Payment Inquiry',
         'Renewal Query'
     };
     private List<Task> newList;

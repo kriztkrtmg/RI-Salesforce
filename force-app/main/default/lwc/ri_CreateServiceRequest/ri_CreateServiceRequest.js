@@ -35,7 +35,8 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         { label: 'Policy Related Query', value: 'Policy Related Query' },
         { label: 'Renewal Query', value: 'Renewal Query' },
         { label: 'Remarket Request', value: 'Remarket Request' },
-        { label: 'Claim', value: 'Claim' }
+        { label: 'Claim', value: 'Claim' },
+        { label: 'Policy Payment Inquiry', value: 'Policy Payment Inquiry' }
     ];
 
     handlePolicyChange(event) {
