@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Judgment_bankruptcy_for_overdue_monies__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Has any demand been made or judgment rendered against you or any business in which you are or were an owner, partner, officer, or director, or member or manager of a limited liability company, for overdue monies by an insurer, insured, or producer, or have you ever been subject to a bankruptcy proceeding?</inlineHelpText>
+    <label>Judgment, bankruptcy for overdue monies?</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Yes</fullName>
+                <default>false</default>
+                <label>Yes</label>
+            </value>
+            <value>
+                <fullName>No</fullName>
+                <default>false</default>
+                <label>No</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

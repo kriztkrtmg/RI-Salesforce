@@ -1,5 +1,7 @@
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_Policy {
+	public static Boolean bypassOfferingCreationTrigger = false;
+
 	interface HandleTrigger {
 		void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current);
 	}
@@ -34,6 +36,10 @@ public with sharing class RI_Policy {
 				RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
 			}
 			RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
+
+			if (!RI_Policy.bypassOfferingCreationTrigger) {
+				createOfferings(current);
+			}
 		}
 	}
 
@@ -108,6 +114,97 @@ public with sharing class RI_Policy {
 			) {
 				policy.VRNA__Status__c = 'Flat Cancelled';
 			}
+		}
+	}
+
+	/**
+	 * Method to create product offerings for the current policy.
+	 */
+	private static void createOfferings(VRNA__Policy__c[] policyListNew) {
+		// Get accounts related to new policies
+		Set<Id> accountIds = new Set<Id>();
+		for (VRNA__Policy__c policy : policyListNew) {
+			accountIds.add(policy.VRNA__Account__c);
+		}
+
+		// Query existing policies and offerings
+		Map<Id, Set<String>> accountToPolicyTypes = new Map<Id, Set<String>>();
+		Map<Id, Set<String>> accountToOfferingTypes = new Map<Id, Set<String>>();
+
+		Set<String> existingPolicyTypes = new Set<String>();
+		Set<String> existingOfferingTypes = new Set<String>();
+
+		for (VRNA__Policy__c policy : [
+			SELECT VRNA__Account__c, VRNA__Policy_Type__c
+			FROM VRNA__Policy__c
+			WHERE VRNA__Account__c IN :accountIds
+		]) {
+			if (!accountToPolicyTypes.containsKey(policy.VRNA__Account__c)) {
+				accountToPolicyTypes.put(policy.VRNA__Account__c, new Set<String>());
+			}
+			accountToPolicyTypes.get(policy.VRNA__Account__c).add(policy.VRNA__Policy_Type__c);
+		}
+
+		for (Product_Offering__c offering : [
+			SELECT Master_Account__c, Policy_Type__c
+			FROM Product_Offering__c
+			WHERE Master_Account__c IN :accountIds
+		]) {
+			if (!accountToOfferingTypes.containsKey(offering.Master_Account__c)) {
+				accountToOfferingTypes.put(offering.Master_Account__c, new Set<String>());
+			}
+			accountToOfferingTypes.get(offering.Master_Account__c).add(offering.Policy_Type__c);
+		}
+
+		// Prepare new offerings
+		List<Product_Offering__c> newOfferings = new List<Product_Offering__c>();
+
+		for (VRNA__Policy__c policy : policyListNew) {
+			if (!accountToPolicyTypes.isEmpty() && accountToPolicyTypes.containsKey(policy.VRNA__Account__c)) {
+				existingPolicyTypes = accountToPolicyTypes.get(policy.VRNA__Account__c);
+			}
+
+			if (!accountToOfferingTypes.isEmpty() && accountToOfferingTypes.containsKey(policy.VRNA__Account__c)) {
+				existingOfferingTypes = accountToOfferingTypes.get(policy.VRNA__Account__c);
+			}
+
+			if (policy.VRNA__Policy_Type__c == 'Homeowners') {
+				if (
+					!existingPolicyTypes.contains('Personal Auto') && !existingOfferingTypes.contains('Personal Auto')
+				) {
+					newOfferings.add(
+						new Product_Offering__c(
+							Master_Account__c = policy.VRNA__Account__c,
+							Master_Policy__c = policy.Id,
+							Policy_Type__c = 'Personal Auto'
+						)
+					);
+				}
+				if (!existingPolicyTypes.contains('Flood') && !existingOfferingTypes.contains('Flood')) {
+					newOfferings.add(
+						new Product_Offering__c(
+							Master_Account__c = policy.VRNA__Account__c,
+							Master_Policy__c = policy.Id,
+							Policy_Type__c = 'Flood'
+						)
+					);
+				}
+			} else if (policy.VRNA__Policy_Type__c == 'Personal Auto') {
+				if (!existingPolicyTypes.contains('Homeowners') && !existingOfferingTypes.contains('Homeowners')) {
+					newOfferings.add(
+						new Product_Offering__c(
+							Master_Account__c = policy.VRNA__Account__c,
+							Master_Policy__c = policy.Id,
+							Policy_Type__c = 'Homeowners'
+						)
+					);
+				}
+			}
+		}
+
+		// Insert new offerings
+		if (!newOfferings.isEmpty()) {
+			insert newOfferings;
 		}
 	}
 }

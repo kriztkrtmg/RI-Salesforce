@@ -2,7 +2,7 @@
  * @description       : Test cases for the RI_ProductOfferingsController 
  * @author            : Arijeet
  * @group             : 
- * @last modified on  : 09-10-2024
+ * @last modified on  : 11-25-2024
 **/
 @isTest
 private class RI_ProductOfferingsController_TEST {
@@ -29,6 +29,7 @@ private class RI_ProductOfferingsController_TEST {
 
     @isTest
     static void testGetProductOfferingsOnAccount() {
+        RI_Policy.bypassOfferingCreationTrigger = true;
         // Given
         Account testAccount = RI_TestUtility.createAccount('testGetProductOfferingsOnAccount');
         insert testAccount;
@@ -57,6 +58,7 @@ private class RI_ProductOfferingsController_TEST {
 
     @isTest
     static void testGetProductOfferingsOnPolicy() {
+        RI_Policy.bypassOfferingCreationTrigger = true;
         // Given
         Account testAccount = RI_TestUtility.createAccount('testGetProductOfferingsOnPolicy');
         insert testAccount;
@@ -196,6 +198,7 @@ private class RI_ProductOfferingsController_TEST {
 
     @isTest
     static void testDeleteProductOffering() {
+        RI_Policy.bypassOfferingCreationTrigger = true;
         try{
             // Given
             Account testAccount = RI_TestUtility.createAccount('testDeleteProductOffering');
