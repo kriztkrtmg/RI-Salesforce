@@ -1,7 +1,7 @@
 /**
  * @description       : This class handles REST API requests for retrieving policy.
  * @author            : Arijeet
- * @last modified on  : 11-06-2024
+ * @last modified on  : 11-27-2024
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicySelector {
@@ -68,6 +68,7 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__City__s',
+		'VRNA__Billing_Company__r.Payment_Link__c',
 		'RecordType.Name',
 		'RecordType.DeveloperName'
 	};
