@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Response_to_Insured__c</fullName>
+    <description>Response message for Insured Service Requests. Required while closing the SR tasks.</description>
+    <externalId>false</externalId>
+    <label>Response to Insured</label>
+    <required>false</required>
+    <type>TextArea</type>
+</CustomField>

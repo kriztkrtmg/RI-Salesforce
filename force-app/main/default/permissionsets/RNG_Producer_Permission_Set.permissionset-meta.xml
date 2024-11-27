@@ -36,7 +36,7 @@
         <apexClass>RI_AddressHelpers_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <classAccesses>
+        <classAccesses>
         <apexClass>RI_ApiError</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -172,7 +172,7 @@
         <apexClass>RI_EmailController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <classAccesses>
+        <classAccesses>
         <apexClass>RI_EmailHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1222,7 +1222,7 @@
         <field>Account.Branch__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>false</editable>
         <field>Account.Bypass_Pending_Payment_on_Downloads__c</field>
         <readable>true</readable>
@@ -1467,7 +1467,7 @@
         <field>Account.Property_Lookup__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>true</editable>
         <field>Account.Service__c</field>
         <readable>true</readable>
@@ -3113,6 +3113,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Appetite_Guide__c.Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Appetite_Guide__c.Title__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Appointment__c.Agent__c</field>
         <readable>true</readable>
@@ -4354,6 +4364,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Marketing_Information__c.Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Marketing_Information__c.Title__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>NIPR_Carrier_Appointment__c.Effective_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5588,6 +5608,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.Customer_Initiated__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Date_Bound__c</field>
         <readable>true</readable>
@@ -5788,6 +5813,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Response_to_Insured__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Task.SLA_1__c</field>
         <readable>true</readable>
@@ -5895,6 +5925,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.of_Days_Past_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Training_Link__c.Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Training_Link__c.Title__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6662,7 +6702,7 @@
         <field>VRNA__Policy__c.Address_discrepancies__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Agent_of_Record__c</field>
         <readable>true</readable>
@@ -7297,7 +7337,7 @@
         <field>VRNA__Policy__c.VRNA__Current_Annual_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.VRNA__Date_First_Written__c</field>
         <readable>true</readable>

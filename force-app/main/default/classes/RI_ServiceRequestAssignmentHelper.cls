@@ -47,5 +47,6 @@ public class RI_ServiceRequestAssignmentHelper {
             addRule('Renewal Query', null, 'Medium', 'AM', 48);
             addRule('Remarket Request', null, 'High', 'AM', 48);
             addRule('Claim', null, 'Medium', 'CSR', 24);
+            addRule('Policy Payment Inquiry', null, 'Low', 'CSR', 6);
         }
     }
