@@ -64,6 +64,7 @@
             <valueName>AOR / BOR</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
             <controllingFieldValue>Mortgagee Change</controllingFieldValue>
             <controllingFieldValue>Billing Inquiry</controllingFieldValue>
             <controllingFieldValue>Change Request</controllingFieldValue>
