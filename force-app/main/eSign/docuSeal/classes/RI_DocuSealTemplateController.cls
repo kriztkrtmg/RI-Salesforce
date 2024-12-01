@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the Admin to create e-Sign templates
  * @author            : Arijeet
- * @last modified on  : 12-01-2024
+ * @last modified on  : 12-02-2024
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocuSealTemplateController {
@@ -110,7 +110,8 @@ public with sharing class RI_DocuSealTemplateController {
             'id' => String.valueOf(template.get('id')),
             'name' => String.valueOf(template.get('name')),
             'submitters' => formatSubmitters((List<Object>) template.get('submitters')),
-            'fields' => formatFields((List<Object>) template.get('fields'))
+            'fields' => formatFields((List<Object>) template.get('fields')),
+            'documents' => formatDocuments((List<Object>) template.get('documents'))
         };
         return formattedTemplate;
     }
@@ -140,6 +141,20 @@ public with sharing class RI_DocuSealTemplateController {
             });
         }
         return formattedFields;
+    }
+
+    private static List<Map<String, Object>> formatDocuments(List<Object> fieldsList) {
+        List<Map<String, Object>> formattedDocuments = new List<Map<String, Object>>();
+        for (Object fieldObj : fieldsList) {
+            Map<String, Object> field = (Map<String, Object>) fieldObj;
+            formattedDocuments.add(new Map<String, Object>{
+                'uuid' => String.valueOf(field.get('uuid')),
+                'preview_image_url' => String.valueOf(field.get('preview_image_url')),
+                'url' => String.valueOf(field.get('url')),
+                'filename' => Boolean.valueOf(field.get('filename'))
+            });
+        }
+        return formattedDocuments;
     }
 
     @AuraEnabled(cacheable=true)
