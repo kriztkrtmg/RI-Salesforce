@@ -73,7 +73,6 @@ public with sharing class RI_DocuSealSubmissionController {
                 }
                 processedSubmitters.add(submitterMap);
             }
-            System.debug('Submitters : ' + processedSubmitters);
             return processedSubmitters;
         } catch (Exception e) {
             System.debug('Error in processSubmitters: ' + e.getMessage());
@@ -97,7 +96,9 @@ public with sharing class RI_DocuSealSubmissionController {
                 },
                 'send_email' =>  true,
                 'send_sms' =>  true,
-                'order' => additionalConfig?.get('order') ?? 'preserved'
+                'order' => additionalConfig?.get('order') ?? 'preserved',
+                'bcc_completed' => additionalConfig?.get('bcc_completed') ?? '',
+                'reply_to' => additionalConfig?.get('reply_to') ?? ''
             };
             if (additionalConfig != null && additionalConfig?.containsKey('message')) {
                 submissionBody.put('message', additionalConfig.get('message'));
@@ -116,6 +117,7 @@ public with sharing class RI_DocuSealSubmissionController {
                 RI_DocuSealHelper.SUBMISSIONS_ENDPOINT, 
                 'POST'
             );
+            System.debug('@@eSignReq : ' + submissionBody);
             req.setBody(JSON.serialize(submissionBody));
             return RI_DocuSealHelper.executeApiRequest(req);
         } catch (Exception e) {

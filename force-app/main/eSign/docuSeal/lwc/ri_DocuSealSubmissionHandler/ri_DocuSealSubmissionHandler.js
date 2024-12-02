@@ -1,9 +1,11 @@
 import { LightningElement, track , wire} from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-
 import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
+import Id from '@salesforce/user/Id';
+import userEmailFIELD from '@salesforce/schema/User.Email';
 
 export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track selectedTemplate = null;
@@ -11,6 +13,19 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track submitters = [];
     @track submissionResponse = null
     @track disallowSubmission = true;
+    @track previewImageUrl = null;
+    @track previewPdfUrl = null;
+    currentUserEmail = '';
+
+    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD]}) 
+    currentUserInfo({error, data}) {
+        if (data) {
+            this.currentUserEmail = data.fields.Email.value;
+        } else if (error) {
+            this.error = error ;
+        }
+    }
+
     
     @wire(getTemplates, { folder: 'Renegade' })
     wiredTemplates({ error, data }) {
@@ -31,6 +46,11 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                       submitterId: submitter.uuid,
                       required: field.required
                     })) || []
+                  })) : [],
+                  documents: template.documents ? template.documents.map(documents =>({
+                    previewImageUrl: documents.preview_image_url,
+                    previewPdfUrl:  documents?.url,
+                    uuid: documents.uuid
                   })) : []
             }));
         } else if (error) {
@@ -49,6 +69,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         return !this.templateOptions || this.templateOptions.length === 0;
     }
 
+    handlePreview() {
+        this.showPreviewModal = true;
+    }
+
     updateSubmissionButtonState() {
         // Check if all required validations pass
         this.disallowSubmission = !this.validateInputs(false);
@@ -60,7 +84,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         const fullTemplateDetails = this.templateOptions.find(
             template => template.value === this.selectedTemplate
         );
-        
+        this.previewImageUrl = fullTemplateDetails.documents[0].previewImageUrl;
+        this.previewPdfUrl = fullTemplateDetails.documents[0].previewPdfUrl;
         // Reset and prepare submitters based on template
         if (fullTemplateDetails.submitters) {
             // Success case: process submitters as usual
@@ -139,7 +164,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             const result = await createSubmission({
                 templateId: this.selectedTemplate,
                 submitterDetails: submitterDetails,
-                additionalConfig: []
+                additionalConfig: { 
+                    bcc_completed: this.currentUserEmail,
+                    reply_to: this.currentUserEmail
+                }
             });
 
             const parsedResult = JSON.parse(result)[0];
