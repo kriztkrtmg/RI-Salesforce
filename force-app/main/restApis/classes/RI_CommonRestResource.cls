@@ -1,7 +1,7 @@
 @RestResource(urlMapping='/api/v1/query/records/*')
 global with sharing class RI_CommonRestResource {
     
-    @HttpGet
+    @HttpPost
     global static void getRecordDetails(){
         RestRequest req = RestContext.request;
         String requestBody = req.requestBody.toString();
@@ -12,6 +12,7 @@ global with sharing class RI_CommonRestResource {
         QueryResponseDTO result = RI_CommonRestApiHelper.executeQuery(queryDto);
         
 		RestContext.response.responseBody = Blob.valueOf(JSON.serialize(result));
+        RestContext.response.headers.put('Content-Type', 'application/json');
 		RestContext.response.statusCode = 200;
     }
     
