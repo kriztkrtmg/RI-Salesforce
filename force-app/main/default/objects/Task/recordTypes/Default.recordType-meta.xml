@@ -216,6 +216,10 @@
             <fullName>Win Back</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Agency Migration</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Goal_Activity__c</picklist>
