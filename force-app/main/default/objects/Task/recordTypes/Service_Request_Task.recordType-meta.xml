@@ -939,6 +939,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Policy Payment Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Policy Related Query</fullName>
             <default>false</default>
         </values>
