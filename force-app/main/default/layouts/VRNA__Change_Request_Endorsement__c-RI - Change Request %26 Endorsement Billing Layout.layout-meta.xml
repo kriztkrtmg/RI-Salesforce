@@ -49,10 +49,6 @@
                 <behavior>Edit</behavior>
                 <field>Lapse_in_Coverage__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRAS__Custom_Fee_2__c</field>
-            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
