@@ -5,6 +5,7 @@
     <excludeButtons>ChangeOwnerOne</excludeButtons>
     <excludeButtons>ChangeRecordType</excludeButtons>
     <excludeButtons>Clone</excludeButtons>
+    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>Submit</excludeButtons>
     <layoutSections>
         <customLabel>false</customLabel>
@@ -75,7 +76,7 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Custom_Fee_2__c</field>
+                <field>VRAS__Custom_Fee_2__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
