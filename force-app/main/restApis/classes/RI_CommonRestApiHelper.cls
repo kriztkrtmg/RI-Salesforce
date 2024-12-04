@@ -1,4 +1,4 @@
-public class RI_CommonRestApiHelper {
+public class with sharing RI_CommonRestApiHelper {
     
     public static RI_CommonRestResource.QueryResponseDTO executeQuery(RI_CommonRestResource.QueryDto queryDto) {
         try {
@@ -41,6 +41,7 @@ public class RI_CommonRestApiHelper {
         String limitClause = queryDto.limits != null ? ' LIMIT ' + queryDto.limits : '';
         
         // Combine all clauses
+        System.debug('final Query :'+ selectClause + fromClause + whereClause + limitClause);
         return selectClause + fromClause + whereClause + limitClause;
     }
     
@@ -65,7 +66,11 @@ public class RI_CommonRestApiHelper {
                     whereCondition = fieldName + ' LIKE \'%' + value + '%\'';
                 }
                 when 'EQUAL' {
-                    whereCondition = fieldName + ' = \'' + value + '\'';
+                    if (condition.valueType == 'BOOLEAN' || condition.valueType == 'NUMBER') {
+                        whereCondition = fieldName + ' = ' + value;
+                    } else {
+                        whereCondition = fieldName + ' = \'' + value + '\'';
+                    }
                 }
                 when 'GREATER_THAN' {
                     whereCondition = fieldName + ' > ' + value;

@@ -16,16 +16,97 @@ global with sharing class RI_CommonRestResource {
 		RestContext.response.statusCode = 200;
     }
     
+    /**
+    * Represents a Data Transfer Object (DTO) for querying records in Salesforce.
+    */
 	global class QueryDto {
+        /**
+         * The name of the Salesforce object to query.
+         * Example: "Task"
+         */
         public String sobjectName { get; set; }
+
+        /**
+         * The list of conditions to apply in the WHERE clause of the SOQL query.
+         * Each condition is represented by a ConditionDto object.
+         * Example:
+         * [
+         *     {
+         *         "field": "Policy__r.VRNA__Account__c",
+         *         "value": "exampleId",
+         *         "type": "EQUAL"
+         *     },
+         *     {
+         *         "field": "RecordType.DeveloperName",
+         *         "value": "Service_Request_Task",
+         *         "type": "EQUAL"
+         *     },
+         *     {
+         *         "field": "Customer_Initiated__c",
+         *         "value": "true",
+         *         "type": "EQUAL",
+         *         "valueType": "BOOLEAN"
+         *     }
+         * ]
+         */
         public List<ConditionDto> conditions { get; set; }
+
+        /**
+         * The list of fields to return in the query response.
+         * Example:
+         * [
+         *     "Id",
+         *     "Service_Request_Type__c",
+         *     "Status",
+         *     "Description",
+         *     "ActivityDate",
+         *     "Response_to_Insured__c",
+         *     "WhatId"
+         * ]
+         */
         public List<String> returnFields { get; set; }
+
+        /**
+         * The maximum number of records to return.
+         */
         public Integer limits { get; set; }
 	}
     
+
+    /**
+     * Represents a condition for building SOQL queries.
+     */
     global class ConditionDto{
+        /**
+         * The field to apply the condition on.
+         */
         public String field { get; set; }
+        
+        /**
+         * The value to compare against the field.
+         */
         public String value { get; set; }
+
+        /**
+         * The data type of the value being compared in the condition.
+         * Possible values:
+         * - 'BOOLEAN': Indicates that the value is a boolean.
+         * - 'NUMBER': Indicates that the value is a number.
+         * - Any other string value: Treated as a string for comparison.
+         */
+        public String valueType { get; set; }
+
+        /**
+         * The type of comparison to be made in the WHERE clause.
+         * Possible values:
+         * - 'LIKE': Used for pattern matching.
+         * - 'EQUAL': Checks for equality.
+         * - 'GREATER_THAN': Checks if the field is greater than the value.
+         * - 'LESS_THAN': Checks if the field is less than the value.
+         * - 'GREATER_EQUAL': Checks if the field is greater than or equal to the value.
+         * - 'LESS_EQUAL': Checks if the field is less than or equal to the value.
+         * - 'NOT_EQUAL': Checks if the field is not equal to the value.
+         */
         public String type { get; set; }
     }
 
