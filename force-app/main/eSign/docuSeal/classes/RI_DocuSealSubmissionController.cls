@@ -1,0 +1,129 @@
+/**
+ * @description       : Controller for the suers to submit e-Sign requests
+ * @author            : Arijeet
+ * @last modified on  : 12-02-2024
+**/
+public with sharing class RI_DocuSealSubmissionController {
+    /**
+     * Represents a submitter in the e-sign process
+     */
+    public class Submitter {
+        public String email;
+        public String name;
+        public String role;
+        public String phone;
+        public Map<String, Object> values;
+        public List<Object> fields;
+        public Boolean sendEmail;
+        public Boolean sendSms;
+        
+        public Submitter(Map<String, Object> submitterDetails) {
+            this.email = (String) submitterDetails.get('email');
+            this.name = (String) submitterDetails.get('name');
+            this.role = (String) submitterDetails.get('role');
+            this.phone = (String) submitterDetails.get('phone');
+            this.values = (Map<String, Object>) submitterDetails.get('values') ?? new Map<String, Object>();
+            this.fields = (List<Object>) submitterDetails.get('fields') ?? new List<Object>();
+            this.sendEmail = submitterDetails.containsKey('sendEmail') 
+                ? (Boolean) submitterDetails.get('sendEmail') 
+                : true;
+            this.sendSms = submitterDetails.containsKey('sendSms') 
+                ? (Boolean) submitterDetails.get('sendSms') 
+                : true;
+        }
+    }
+    
+    /**
+     * Create a new e-sign submission with flexible configuration
+     * @param templateId ID of the template
+     * @param submitters List of submitter details
+     * @param additionalConfig Additional configuration parameters
+     * @return Submission response
+     */
+    @AuraEnabled()
+    public static String createSubmission(
+        String templateId, 
+        List<Map<String, Object>> submitterDetails,
+        Map<String, Object> additionalConfig
+    ) {
+        List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails);
+        Map<String, Object> submissionBody = prepareSubmissionBody(templateId, processedSubmitters, additionalConfig);
+        return executeSubmission(submissionBody);
+    }
+
+    private static List<Map<String, Object>> prepareSubmitters(
+        List<Map<String, Object>> submitterDetails) 
+    {
+        try {
+            List<Map<String, Object>> processedSubmitters = new List<Map<String, Object>>();
+            for (Map<String, Object> submitterDetail : submitterDetails) {
+                Submitter submitter = new Submitter(submitterDetail);
+                Map<String, Object> submitterMap = new Map<String, Object>{
+                    'email' => submitter.email,
+                    'name' => submitter.name,
+                    'role' => submitter.role,
+                    'phone' => submitter.phone,
+                    'values' => submitter.values,
+                    'application_key' => RI_DocuSealHelper.getApiKey(),
+                    'send_email' => submitter.sendEmail,
+                    'send_sms' => submitter.sendSms
+                };
+                if (!submitter.fields.isEmpty()) {
+                    submitterMap.put('fields', submitter.fields);
+                }
+                processedSubmitters.add(submitterMap);
+            }
+            return processedSubmitters;
+        } catch (Exception e) {
+            System.debug('Error in processSubmitters: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new AuraHandledException('An error occurred while preparing the submitters: ' + e.getMessage());
+        }
+    }
+
+    private static Map<String, Object> prepareSubmissionBody(
+        String templateId, 
+        List<Map<String, Object>> processedSubmitters, 
+        Map<String, Object> additionalConfig) 
+    {
+        try {
+            Map<String, Object> submissionBody = new Map<String, Object>{
+                'template_id' => templateId,
+                'submission' => new List<Map<String, Object>>{
+                    new Map<String, Object>{
+                        'submitters' => processedSubmitters
+                    }
+                },
+                'send_email' =>  true,
+                'send_sms' =>  true,
+                'order' => additionalConfig?.get('order') ?? 'preserved',
+                'bcc_completed' => additionalConfig?.get('bcc_completed') ?? '',
+                'reply_to' => additionalConfig?.get('reply_to') ?? ''
+            };
+            if (additionalConfig != null && additionalConfig?.containsKey('message')) {
+                submissionBody.put('message', additionalConfig.get('message'));
+            }
+            return submissionBody;
+        } catch (Exception e) {
+            System.debug('Error in prepareSubmissionBody: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new AuraHandledException('An error occurred while preparing the body: ' + e.getMessage());
+        }
+    }
+
+    private static String executeSubmission(Map<String, Object> submissionBody) {
+        try {
+            HttpRequest req = RI_DocuSealHelper.prepareApiRequest(
+                RI_DocuSealHelper.SUBMISSIONS_ENDPOINT, 
+                'POST'
+            );
+            System.debug('@@eSignReq : ' + submissionBody);
+            req.setBody(JSON.serialize(submissionBody));
+            return RI_DocuSealHelper.executeApiRequest(req);
+        } catch (Exception e) {
+            System.debug('Error in executeSubmission: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new AuraHandledException('An error occurred while executing the submission: ' + e.getMessage());
+        }
+    }
+}

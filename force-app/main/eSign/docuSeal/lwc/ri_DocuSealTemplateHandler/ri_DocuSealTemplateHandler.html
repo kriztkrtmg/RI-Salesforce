@@ -1,0 +1,46 @@
+<!--
+  @description       : HTML Component to generate e-SignTemplates
+  @author            : Arijeet
+  @last modified on  : 11-28-2024
+-->
+<template>
+    <lightning-card title="Create E-Sign Template" icon-name="custom:custom54">
+        <div class="slds-p-around_medium">
+            <lightning-input 
+                label="Template Name" 
+                value={templateName}
+                onchange={handleTemplateNameChange}
+                required>
+            </lightning-input>
+
+            <lightning-input 
+                label="Folder Name (Optional)" 
+                value={folderName}
+                onchange={handleFolderNameChange}
+                class="slds-m-top_small">
+            </lightning-input>
+
+            <lightning-textarea 
+                label="HTML Content" 
+                value={htmlContent}
+                onchange={handleHtmlContentChange}
+                required
+                class="slds-m-top_small">
+            </lightning-textarea>
+
+            <lightning-button 
+                variant="brand" 
+                label="Create Template" 
+                onclick={createTemplate}
+                class="slds-m-top_medium">
+            </lightning-button>
+
+            <template if:true={templateResponse}>
+                <div class="slds-m-top_medium">
+                    <p><strong>Template Creation Result:</strong></p>
+                    <pre>{templateResponse}</pre>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
