@@ -51,7 +51,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Customer_Initiated__c</field>
+                <field>Additional_Details__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

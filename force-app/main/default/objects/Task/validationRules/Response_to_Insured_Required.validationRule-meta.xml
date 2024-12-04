@@ -6,7 +6,7 @@
     <errorConditionFormula>AND(
     ISPICKVAL(Status, &apos;Completed&apos;),
 				RecordType.DeveloperName = &apos;Service_Request_Task&apos;,
-				Customer_Initiated__c = TRUE,
+				NOT(ISBLANK(Additional_Details__c)),
 				ISBLANK(Response_to_Insured__c),
     OR(
         ISPICKVAL(Service_Request_Type__c, &apos;Policy Related Query&apos;),
