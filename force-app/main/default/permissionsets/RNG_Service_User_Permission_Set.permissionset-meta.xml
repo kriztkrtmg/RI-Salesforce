@@ -593,11 +593,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Send_to_Producer__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Service_Request_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1254,11 +1249,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Send_To__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

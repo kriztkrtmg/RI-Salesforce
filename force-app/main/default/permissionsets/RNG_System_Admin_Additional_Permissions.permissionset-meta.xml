@@ -2872,11 +2872,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Migration_Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Minimum_Earned_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2953,11 +2948,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Send_To__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Event.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4337,11 +4327,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Task.Migration_Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Task.Minimum_Earned_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4423,11 +4408,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Send_To__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

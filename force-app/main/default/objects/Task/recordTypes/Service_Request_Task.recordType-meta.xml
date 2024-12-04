@@ -500,17 +500,6 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Migration_Source__c</picklist>
-        <values>
-            <fullName>EPIC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>SALESFORCE</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Monitored_Alarm_Fire_or_Burglar_or_Spr__c</picklist>
         <values>
             <fullName>N%2FA</fullName>
@@ -947,6 +936,10 @@
         </values>
         <values>
             <fullName>Mortgagee Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Payment Inquiry</fullName>
             <default>false</default>
         </values>
         <values>

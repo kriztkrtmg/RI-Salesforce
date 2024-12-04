@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Send_to_Producer__c</fullName>
-    <defaultValue>false</defaultValue>
-    <description>“Send to Producer” Should be available in the Compliance Audit Task If the field is checked, then a New task with the title “Audit Request Task” should be created for the Producer with a Due date of 5 days from when the Compliance Audit Task is completed.</description>
-    <externalId>false</externalId>
-    <label>Send to Producer</label>
-    <type>Checkbox</type>
-</CustomField>
