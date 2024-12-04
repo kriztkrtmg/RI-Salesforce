@@ -130,8 +130,8 @@ export default class Ri_DocuSealPolicyESign extends LightningElement {
         let isValid = true;
         const account = this.policyRecord.fields.VRNA__Account__r.value;
 
-        if (!account.fields.VRNA__Email__c.value
-            || account.fields.VRNA__Email__c.value.length === 0) {
+        if (!account.fields.Name.value
+            || account.fields.Name.value.length === 0) {
             this.showToast('Validation Error', 'Name of the customer is required', 'error');
             isValid = false;
         }
@@ -140,7 +140,8 @@ export default class Ri_DocuSealPolicyESign extends LightningElement {
             this.showToast('Validation Error', 'Email of the customer is required', 'error');
             isValid = false;
         }
-        if (!this.policyRecord.fields.VRNA__Custom_Fee_2__c.value || this.policyRecord.fields.VRNA__Custom_Fee_2__c.value.length === 0) {
+        if (!this.policyRecord.fields.VRNA__Custom_Fee_2__c.value 
+            || this.policyRecord.fields.VRNA__Custom_Fee_2__c.value.length === 0) {
             this.showToast('Validation Error', 'Agent Fee is a required field on the Policy', 'error');
             isValid = false;
         }
