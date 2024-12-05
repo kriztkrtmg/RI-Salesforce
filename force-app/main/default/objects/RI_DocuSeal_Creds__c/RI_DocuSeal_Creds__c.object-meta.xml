@@ -4,5 +4,5 @@
     <description>Credentials for calling DocuSeal API</description>
     <enableFeeds>false</enableFeeds>
     <label>DocuSeal API Key</label>
-    <visibility>Protected</visibility>
+    <visibility>Public</visibility>
 </CustomObject>
