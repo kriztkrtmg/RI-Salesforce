@@ -1,8 +1,8 @@
 /**
  * @description       : This class handles REST API requests for retrieving policy.
  * @author            : Arijeet
- * @last modified on  : 11-06-2024
-**/
+ * @last modified on  : 11-27-2024
+ **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicySelector {
 	@TestVisible
@@ -68,8 +68,11 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__City__s',
+		'VRNA__Billing_Company__r.Payment_Link__c',
 		'RecordType.Name',
-		'RecordType.DeveloperName'
+		'RecordType.DeveloperName',
+		'Policy_Term__c',
+        'VRNA__Issuing_Carrier__r.Name'  
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -565,12 +568,12 @@ public with sharing class RI_PolicySelector {
 	}
 
 	/**
-	* Retrieves policies based on the provided phone number
-	*
-	* @param phoneNumber The phone number to search for policies.//+
-	* @return A RI_PolicyDetailsResponse object containing the policies, vehicles, 
-	* and schedules associated with the phone number.
-	*/
+	 * Retrieves policies based on the provided phone number
+	 *
+	 * @param phoneNumber The phone number to search for policies.//+
+	 * @return A RI_PolicyDetailsResponse object containing the policies, vehicles,
+	 * and schedules associated with the phone number.
+	 */
 	public static RI_PolicyDetailsResponse getPoliciesByPhoneNumber(String phoneNumber) {
 		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
 

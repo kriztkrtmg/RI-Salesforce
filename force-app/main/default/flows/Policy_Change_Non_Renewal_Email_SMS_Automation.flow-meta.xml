@@ -174,7 +174,7 @@
         <name>Carrier_Name</name>
         <dataType>String</dataType>
         <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name})</expression>
+		>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>EmployeeVsUserId</name>
@@ -332,7 +332,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>NonRenewalSMSBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
