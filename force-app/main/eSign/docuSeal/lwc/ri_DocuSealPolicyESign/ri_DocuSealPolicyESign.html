@@ -1,0 +1,100 @@
+<!--
+  @description       : HTML Component to submit e-SignTemplates from Policy
+  @author            : Arijeet
+  @last modified on  : 12-02-2024
+-->
+<template>
+    <lightning-card title="Send eSign request for Agent Fee Consent" icon-name="custom:custom55">
+        <div class="slds-p-around_medium">
+            <template if:true={selectedTemplate}>
+                <lightning-button 
+                    variant="brand" 
+                    label="Preview & Submit E-Sign" 
+                    onclick={handlePreview}
+                    class="slds-m-bottom_medium">
+                </lightning-button>
+            </template>
+            <template if:false={selectedTemplate}>
+                <lightning-spinner 
+                    alternative-text="Loading" 
+                    size="medium">
+                </lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Preview Modal -->
+    <template if:true={showPreviewModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium slds-hyphenate">
+                        {selectedTemplate.name} Preview
+                    </h2>
+                    <button 
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" 
+                        title="Close" 
+                        onclick={closeModal}>
+                        X
+                    </button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
+                    <div class="slds-col slds-size_4-of-12">
+                        <div class="slds-m-top_medium slds-text-align_left">
+                            <lightning-button variant="brand" label="View PDF" onclick={previewPDF}></lightning-button>
+                        </div>
+                        <div class="slds-m-top_medium">
+                            <h3 class="slds-text-heading_small slds-m-bottom_x-large">Submission Details</h3>
+                            <div class="slds-grid slds-m-small slds-m-bottom_x-large">
+                                <span>Recipient Name:<br/>{policyRecord.fields.VRNA__Account__r.value.fields.Name.value}</span>
+                            </div>
+                            <div class="slds-grid slds-m-small slds-m-bottom_large">
+                                <span>Recipient Email:<br/>{policyRecord.fields.VRNA__Account__r.value.fields.VRNA__Email__c.value}</span>
+                            </div>
+                            <div class="slds-grid slds-m-small slds-m-bottom_medium">
+                                <span>Agent Fee:<br/>${policyRecord.fields.VRNA__Custom_Fee_2__c.value}</span>
+                            </div>
+                            <div class="slds-grid slds-m-small">
+                                <span>Total Fee:<br/>${policyRecord.fields.VRNA__Custom_Fee_2__c.value}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_8-of-12">
+                        <template if:true={previewImageUrl}>
+                            <img 
+                                src={previewImageUrl} 
+                                alt="E-Sign Document Preview" >
+                        </template>
+                        <template if:false={previewImageUrl}>
+                            <lightning-spinner alternative-text="Preview Not available" size="medium"></lightning-spinner>
+                        </template>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <div class="slds-col slds-modal__footer_directional">
+                        <lightning-button 
+                            class="slds-button"
+                            variant="neutral" 
+                            label="Cancel" 
+                            onclick={closeModal}>
+                        </lightning-button>
+                        <lightning-button 
+                            class="slds-button"
+                            variant="brand" 
+                            label="Send Request" 
+                            onclick={handleSubmit}
+                            disabled={isLoading}>
+                            <template if:true={isLoading}>
+                                <lightning-spinner 
+                                    alternative-text="Submitting" 
+                                    size="small">
+                                </lightning-spinner>
+                            </template>
+                        </lightning-button>
+                    </div>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

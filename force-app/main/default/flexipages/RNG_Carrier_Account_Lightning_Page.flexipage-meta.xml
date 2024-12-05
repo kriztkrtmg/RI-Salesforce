@@ -1896,7 +1896,7 @@
                 <identifier>customTab40</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
                     </criteria>

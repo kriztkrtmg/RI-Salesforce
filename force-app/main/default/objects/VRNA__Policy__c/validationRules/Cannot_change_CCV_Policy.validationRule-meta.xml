@@ -1,26 +1,18 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cannot_change_CCV_Policy</fullName>
     <active>true</active>
-    <description
-	>Modifying or updating a policy flagged as CCV is prohibited for all users except system Admin</description>
+    <description>Modifying or updating a policy flagged as CCV is prohibited for all users except system Admin</description>
     <errorConditionFormula>AND(
-    NOT($Permission.RNG_Service_ByPass_Object_Validation),
+  NOT(
     OR(
-        CCV_Policy__c = TRUE,
-        ISCHANGED(CCV_Policy__c)
-    ),
-    NOT(
-        AND(
-            PRIORVALUE(CCV_Policy__c) = FALSE,
-            ISCHANGED(CCV_Policy__c),
-            OR(
-                $Permission.RNG_CCV_Edit_Access,
-                $Permission.RNG_CCV_View_Access
-            )
-        )
+      $Permission.Bypass_Object_Validation_Rules,
+      $Permission.RNG_Service_ByPass_Object_Validation,
+      $Permission.RNG_CCV_Edit_Access
     )
+  ),
+  CCV_Policy__c = TRUE,
+  ISCHANGED(CCV_Policy__c)
 )</errorConditionFormula>
-    <errorMessage
-	>Modifying or updating a policy flagged as Conversion Clean-up (CCV) is not permitted; please contact the Salesforce administrator</errorMessage>
+    <errorMessage>Modifying or updating a policy flagged as Conversion Clean-up (CCV) is not permitted; please contact the Salesforce administrator</errorMessage>
 </ValidationRule>

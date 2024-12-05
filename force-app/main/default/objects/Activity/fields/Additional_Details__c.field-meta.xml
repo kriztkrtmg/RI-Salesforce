@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Additional_Details__c</fullName>
+    <description>Hold the details regarding service request initiated by the insured</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Service request details from the insured</inlineHelpText>
+    <label>Customer Inquiry</label>
+    <required>false</required>
+    <type>TextArea</type>
+</CustomField>

@@ -192,11 +192,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Send_to_Producer__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Signed_Application__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -393,11 +388,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.Send_to_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

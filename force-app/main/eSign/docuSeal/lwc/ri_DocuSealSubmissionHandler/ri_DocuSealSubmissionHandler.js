@@ -1,0 +1,269 @@
+import { LightningElement, track , wire} from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
+import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
+import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
+import Id from '@salesforce/user/Id';
+import userEmailFIELD from '@salesforce/schema/User.Email';
+
+export default class Ri_DocuSealSubmissionHandler extends LightningElement {
+    @track selectedTemplate = null;
+    @track templateOptions = [];
+    @track submitters = [];
+    @track submissionResponse = null
+    @track disallowSubmission = true;
+    @track previewImageUrl = null;
+    @track previewPdfUrl = null;
+    currentUserEmail = '';
+
+    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD]}) 
+    currentUserInfo({error, data}) {
+        if (data) {
+            this.currentUserEmail = data.fields.Email.value;
+        } else if (error) {
+            this.error = error ;
+        }
+    }
+
+    
+    @wire(getTemplates, { folder: 'Renegade' })
+    wiredTemplates({ error, data }) {
+        if (data) {
+            this.templates = data;
+            
+            // Transform templates for the combobox
+            this.templateOptions = data.map(template => ({
+                label: template.name,
+                value: template.id,
+                submitters: template.submitters ? template.submitters.map(submitter => ({
+                    role: submitter.name,
+                    id: submitter.uuid,
+                    fields: template.fields?.filter(field => field.submitter_uuid === submitter.uuid && field.type === 'text').map(field => ({
+                      label: field.name,
+                      type: field.type,
+                      id: field.uuid,
+                      submitterId: submitter.uuid,
+                      required: field.required
+                    })) || []
+                  })) : [],
+                  documents: template.documents ? template.documents.map(documents =>({
+                    previewImageUrl: documents.preview_image_url,
+                    previewPdfUrl:  documents?.url,
+                    uuid: documents.uuid
+                  })) : []
+            }));
+        } else if (error) {
+            console.error('Error loading templates:', error);
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error Loading Templates',
+                    message: error.body ? error.body.message : 'Unknown error',
+                    variant: 'error'
+                })
+            );
+        }
+    }
+
+    get templateOptionsEmpty() {
+        return !this.templateOptions || this.templateOptions.length === 0;
+    }
+
+    handlePreview() {
+        this.showPreviewModal = true;
+    }
+
+    updateSubmissionButtonState() {
+        // Check if all required validations pass
+        this.disallowSubmission = !this.validateInputs(false);
+    }
+
+    handleTemplateChange(event) {
+        this.selectedTemplate = event.detail.value;        
+        // Get full template details
+        const fullTemplateDetails = this.templateOptions.find(
+            template => template.value === this.selectedTemplate
+        );
+        this.previewImageUrl = fullTemplateDetails.documents[0].previewImageUrl;
+        this.previewPdfUrl = fullTemplateDetails.documents[0].previewPdfUrl;
+        // Reset and prepare submitters based on template
+        if (fullTemplateDetails.submitters) {
+            // Success case: process submitters as usual
+            this.submitters = fullTemplateDetails.submitters.map(submitter => ({
+                uuid: submitter.uuid,
+                name: 'Arijeet',
+                email: 'Arijeet@yopmail.com',
+                phone: '+98194608770',
+                role: submitter.role,
+                fields: submitter.fields.map(field => ({
+                    label: field.label,
+                    id: field.id,
+                    submitterId: submitter.id,
+                    required: field.required
+                })) || []
+            }));
+        } else {
+            this.showToast('Loading Error'
+                , `No template found for selected value ${this.selectedTemplate}`
+                , 'error');
+        }
+        this.updateSubmissionButtonState();
+    }
+
+    handleSubmitterChange(event) {
+        const newValue = event.target.value;
+        const index = parseInt(event.target.dataset.index, 10);
+        const field = event.target.dataset.field;
+    
+        this.submitters = this.submitters.map((submitter, submitterIndex) => {
+            if (submitterIndex === index) {
+                // For top-level submitter fields (name, email, phone)
+                if (['name', 'email', 'phone'].includes(field)) {
+                    return {
+                        ...submitter,
+                        [field]: newValue
+                    };
+                }
+                // For nested fields
+                if (field === 'fieldValue') {
+                    const fieldIndex = parseInt(event.target.dataset.fieldIndex, 10);
+                    return {
+                        ...submitter,
+                        fields: submitter.fields.map((f, fIndex) => 
+                            fIndex === fieldIndex 
+                                ? { ...f, fieldValue: newValue }
+                                : f
+                        )
+                    };
+                }
+            }
+            return submitter;
+        });
+        this.updateSubmissionButtonState();
+    }
+
+    async createSubmission() {
+        if (!this.validateInputs(true)) return;
+
+        const submitterDetails = this.submitters.map(submitter => ({
+            email: submitter.email,
+            name: submitter.name,
+            role: submitter.role,
+            phone: submitter.phone,
+            send_email: true,
+            send_sms: true,
+            fields: submitter.fields.map(field => ({
+                name: field.label,
+                description: 'string',
+                default_value: field.fieldValue,
+                readonly: field.required
+            }))
+        }));
+
+        try {
+            const result = await createSubmission({
+                templateId: this.selectedTemplate,
+                submitterDetails: submitterDetails,
+                additionalConfig: { 
+                    bcc_completed: this.currentUserEmail,
+                    reply_to: this.currentUserEmail
+                }
+            });
+
+            const parsedResult = JSON.parse(result)[0];
+            this.resetForm();
+            this.handleMinimize();
+            this.showToast('Success', 
+                `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
+                'success'
+            );
+            
+        } catch (error) {
+            this.resetForm();
+            this.handleMinimize();
+            this.showToast('Error', error.body.message, 'error');
+        }
+    }
+
+    validateInputs(showToasts = true) {
+        let isValid = true;
+
+        if (!this.selectedTemplate) {
+            if (showToasts) {
+                this.showToast('Validation Error', 'Template ID is required', 'error');
+            }
+            isValid =  false;
+        }
+
+        if (!this.submitters || this.submitters.length === 0) {
+            if (showToasts) {
+                this.showToast('Validation Error', 'At least one submitter is required', 'error');
+            }
+            isValid = false;
+        }
+
+        for (let submitter of this.submitters) {
+            if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
+                if (showToasts) {
+                    this.showToast('Validation Error', 'Name and email of submitters are required', 'error');
+                }
+                isValid = false;
+            }
+
+            if (!submitter.email || !/\S+@\S+\.\S+/.test(submitter.email)) {
+                if (showToasts) {
+                    this.showToast('Validation Error', 'Invalid email address', 'error');
+                }
+                isValid = false;
+            }
+    
+            if (!submitter.phone || !/^\+?[1-9]\d{1,14}$/.test(submitter.phone)) {
+                if (showToasts) {
+                    this.showToast('Validation Error', 'Invalid phone number', 'error');
+                }
+                isValid = false;
+            }
+            for (let field of submitter.fields) {
+                if (field.required && (!field.fieldValue || field.fieldValue.trim() === '')) {
+                    if (showToasts) {
+                        this.showToast('Validation Error', `${field.label} is required`, 'error');
+                    }
+                    isValid = false;
+                }
+            }
+        }        
+        return isValid;
+    }
+
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(evt);
+    }
+
+    resetForm() {
+        this.selectedTemplate = null;
+        this.submitters = [];
+        this.submissionResponse = null;
+        this.template.querySelectorAll('lightning-input, lightning-combobox').forEach(element => {
+            element.value = '';
+        });
+    }
+
+    @wire(EnclosingUtilityId) utilityId;
+
+    async handleMinimize() {
+        try {
+            if (!this.utilityId) {
+                return;
+            }
+            const isMinimized = await minimize(this.utilityId);
+        }
+        catch (error) {
+            console.error('Error minimizing the Utility:', error);
+        }
+    }
+}

@@ -70,7 +70,9 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__City__s',
 		'VRNA__Billing_Company__r.Payment_Link__c',
 		'RecordType.Name',
-		'RecordType.DeveloperName'
+		'RecordType.DeveloperName',
+		'Policy_Term__c',
+        'VRNA__Issuing_Carrier__r.Name'  
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {

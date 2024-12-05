@@ -1658,11 +1658,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Event.Migration_Source__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Event.Monitored_Alarm_Fire_or_Burglar_or_Spr__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -1729,11 +1724,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Event.Radius__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Send_to_Producer__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2658,11 +2648,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Task.Migration_Source__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Task.Monitored_Alarm_Fire_or_Burglar_or_Spr__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -2729,11 +2714,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.Radius__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Send_to_Producer__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
