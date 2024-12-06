@@ -81,7 +81,7 @@ global with sharing class RI_CommonRestResource {
          * The field to apply the condition on.
          */
         public String field { get; set; }
-        
+
         /**
          * The value to compare against the field.
          */
@@ -97,16 +97,25 @@ global with sharing class RI_CommonRestResource {
         public String valueType { get; set; }
 
         /**
-         * The type of comparison to be made in the WHERE clause.
-         * Possible values:
-         * - 'LIKE': Used for pattern matching.
-         * - 'EQUAL': Checks for equality.
-         * - 'GREATER_THAN': Checks if the field is greater than the value.
-         * - 'LESS_THAN': Checks if the field is less than the value.
-         * - 'GREATER_EQUAL': Checks if the field is greater than or equal to the value.
-         * - 'LESS_EQUAL': Checks if the field is less than or equal to the value.
-         * - 'NOT_EQUAL': Checks if the field is not equal to the value.
-         */
+        * The type of comparison to be made in the WHERE clause.
+        * Possible values:
+        * - 'LIKE': Used for pattern matching. The value is wrapped with '%' for wildcard matching.
+        * - 'EQUAL': Checks for equality. If the valueType is 'BOOLEAN' or 'NUMBER', the value is used directly; otherwise, it is wrapped in quotes.
+        * - 'GREATER_THAN': Checks if the field is greater than the value.
+        * - 'LESS_THAN': Checks if the field is less than the value.
+        * - 'GREATER_EQUAL': Checks if the field is greater than or equal to the value.
+        * - 'LESS_EQUAL': Checks if the field is less than or equal to the value.
+        * - 'NOT_EQUAL': Checks if the field is not equal to the value, with the value wrapped in quotes.
+        * - 'NOT_EMPTY': Checks if the field is not an empty string (i.e., field != '').
+        * - 'NOT_NULL': Checks if the field is not null (i.e., field != null).
+        * - 'NOT_BLANK': Checks if the field is neither an empty string nor null (i.e., field != '' AND field != null).
+        * 
+        * Note: The behavior of these comparisons may depend on the implementation of the 
+        * RI_CommonRestApiHelper class. Ensure that the conditions are compatible with the 
+        * query execution logic defined in that helper. Additionally, conditions with empty values 
+        * for types other than 'NOT_BLANK', 'NOT_NULL', and 'NOT_EMPTY' will be skipped during 
+        * query construction.
+        */
         public String type { get; set; }
     }
 
