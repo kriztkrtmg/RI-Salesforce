@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>LenderDock Rejection Queue</name>
+    <queueMembers>
+        <users>
+            <user>saivenkata.bugatha@vrna.renegadeinsurance.com</user>
+            <user>subhankar.mukherjee@vrna.renegadeinsurance.com</user>
+            <user>vinod.wandre@vrna.renegadeinsurance.com</user>
+        </users>
+    </queueMembers>
+    <queueSobject>
+        <sobjectType>Task</sobjectType>
+    </queueSobject>
+</Queue>
