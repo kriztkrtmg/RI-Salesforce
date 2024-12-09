@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Select_items_which_comply__c</fullName>
+    <description>This field captures a list of compliance or audit-related actions that need to be addressed. Users can select multiple items from a predefined set to ensure all necessary tasks are tracked and completed for regulatory or operational purposes.</description>
+    <externalId>false</externalId>
+    <label>Select items which comply</label>
+    <required>false</required>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>Compliance_Audit_Items</valueSetName>
+    </valueSet>
+    <visibleLines>5</visibleLines>
+</CustomField>
