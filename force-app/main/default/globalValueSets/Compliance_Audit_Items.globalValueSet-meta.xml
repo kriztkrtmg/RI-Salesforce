@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>4 Point</fullName>
+        <default>false</default>
+        <label>4 Point</label>
+    </customValue>
+    <customValue>
+        <fullName>Agency Billed or Premium Financed</fullName>
+        <default>false</default>
+        <label>Agency Billed or Premium Financed</label>
+    </customValue>
+    <customValue>
+        <fullName>All Docs, Forms and Coverage Waivers Signed</fullName>
+        <default>false</default>
+        <label>All Docs, Forms and Coverage Waivers Signed</label>
+    </customValue>
+    <customValue>
+        <fullName>All Household Members Listed</fullName>
+        <default>false</default>
+        <label>All Household Members Listed</label>
+    </customValue>
+    <customValue>
+        <fullName>Annual Mileage</fullName>
+        <default>false</default>
+        <label>Annual Mileage</label>
+    </customValue>
+    <customValue>
+        <fullName>Appointed With Carrier</fullName>
+        <default>false</default>
+        <label>Appointed With Carrier</label>
+    </customValue>
+    <customValue>
+        <fullName>Auto Liability</fullName>
+        <default>false</default>
+        <label>Auto Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Autopay</fullName>
+        <default>false</default>
+        <label>Autopay</label>
+    </customValue>
+    <customValue>
+        <fullName>Autopay or Mortgage Billed</fullName>
+        <default>false</default>
+        <label>Autopay or Mortgage Billed</label>
+    </customValue>
+    <customValue>
+        <fullName>BI Coverage</fullName>
+        <default>false</default>
+        <label>BI Coverage</label>
+    </customValue>
+    <customValue>
+        <fullName>Carrier Notes/Task Completed</fullName>
+        <default>false</default>
+        <label>Carrier Notes/Task Completed</label>
+    </customValue>
+    <customValue>
+        <fullName>Changes Done After Bind</fullName>
+        <default>false</default>
+        <label>Changes Done After Bind</label>
+    </customValue>
+    <customValue>
+        <fullName>Class Code</fullName>
+        <default>false</default>
+        <label>Class Code</label>
+    </customValue>
+    <customValue>
+        <fullName>Correct Email &amp; Contact Number</fullName>
+        <default>false</default>
+        <label>Correct Email &amp; Contact Number</label>
+    </customValue>
+    <customValue>
+        <fullName>Correct Insured &amp; Co-Insured Name</fullName>
+        <default>false</default>
+        <label>Correct Insured &amp; Co-Insured Name</label>
+    </customValue>
+    <customValue>
+        <fullName>Correct Policy Term</fullName>
+        <default>false</default>
+        <label>Correct Policy Term</label>
+    </customValue>
+    <customValue>
+        <fullName>Coverage A</fullName>
+        <default>false</default>
+        <label>Coverage A</label>
+    </customValue>
+    <customValue>
+        <fullName>Coverage E</fullName>
+        <default>false</default>
+        <label>Coverage E</label>
+    </customValue>
+    <customValue>
+        <fullName>Coverages</fullName>
+        <default>false</default>
+        <label>Coverages</label>
+    </customValue>
+    <customValue>
+        <fullName>Discounts</fullName>
+        <default>false</default>
+        <label>Discounts</label>
+    </customValue>
+    <customValue>
+        <fullName>Driver Details</fullName>
+        <default>false</default>
+        <label>Driver Details</label>
+    </customValue>
+    <customValue>
+        <fullName>E&amp;S Documents</fullName>
+        <default>false</default>
+        <label>E&amp;S Documents</label>
+    </customValue>
+    <customValue>
+        <fullName>Exposure (Pool Trampoline)</fullName>
+        <default>false</default>
+        <label>Exposure (Pool Trampoline)</label>
+    </customValue>
+    <customValue>
+        <fullName>Failure to Pay</fullName>
+        <default>false</default>
+        <label>Failure to Pay</label>
+    </customValue>
+    <customValue>
+        <fullName>GL</fullName>
+        <default>false</default>
+        <label>GL</label>
+    </customValue>
+    <customValue>
+        <fullName>Loss Runs</fullName>
+        <default>false</default>
+        <label>Loss Runs</label>
+    </customValue>
+    <customValue>
+        <fullName>Mailing vs Garaging</fullName>
+        <default>false</default>
+        <label>Mailing vs Garaging</label>
+    </customValue>
+    <customValue>
+        <fullName>Monitored Alarm</fullName>
+        <default>false</default>
+        <label>Monitored Alarm</label>
+    </customValue>
+    <customValue>
+        <fullName>Monitored Alarm (fire/burglar/sprinkler)</fullName>
+        <default>false</default>
+        <label>Monitored Alarm (fire/burglar/sprinkler)</label>
+    </customValue>
+    <customValue>
+        <fullName>Mortgage Details</fullName>
+        <default>false</default>
+        <label>Mortgage Details</label>
+    </customValue>
+    <customValue>
+        <fullName>MVR</fullName>
+        <default>false</default>
+        <label>MVR</label>
+    </customValue>
+    <customValue>
+        <fullName>New Biz Submission</fullName>
+        <default>false</default>
+        <label>New Biz Submission</label>
+    </customValue>
+    <customValue>
+        <fullName>Prior Carrier / Lapse, Claims, Tickets?</fullName>
+        <default>false</default>
+        <label>Prior Carrier / Lapse, Claims, Tickets?</label>
+    </customValue>
+    <customValue>
+        <fullName>Radius</fullName>
+        <default>false</default>
+        <label>Radius</label>
+    </customValue>
+    <customValue>
+        <fullName>RCE Verification</fullName>
+        <default>false</default>
+        <label>RCE Verification</label>
+    </customValue>
+    <customValue>
+        <fullName>Signed Application</fullName>
+        <default>false</default>
+        <label>Signed Application</label>
+    </customValue>
+    <customValue>
+        <fullName>T-Docs / Coverage Waivers</fullName>
+        <default>false</default>
+        <label>T-Docs / Coverage Waivers</label>
+    </customValue>
+    <customValue>
+        <fullName>Wind MIT (FL)</fullName>
+        <default>false</default>
+        <label>Wind MIT (FL)</label>
+    </customValue>
+    <description>Action Items For Compliance Audit</description>
+    <masterLabel>Compliance Audit Items</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>
