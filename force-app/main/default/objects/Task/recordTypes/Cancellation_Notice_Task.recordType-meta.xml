@@ -5,17 +5,6 @@
     <description>Cancellation Notice Received from the policy change.</description>
     <label>Cancellation Notice Task</label>
     <picklistValues>
-        <picklist>Appointed_With_Carrier__c</picklist>
-        <values>
-            <fullName>No</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yes</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
         <picklist>Assign_Rewrite__c</picklist>
         <values>
             <fullName>Non-Renewal by Carrier</fullName>
@@ -49,17 +38,6 @@
         </values>
         <values>
             <fullName>Opportunity Owner</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>New_Biz_Submission__c</picklist>
-        <values>
-            <fullName>No</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yes</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -267,21 +245,6 @@
         </values>
         <values>
             <fullName>Written %28Sold%29</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>X4_Point__c</picklist>
-        <values>
-            <fullName>N%2FA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Yes</fullName>
             <default>false</default>
         </values>
     </picklistValues>
