@@ -296,8 +296,6 @@
     </dashboardGridLayout>
     <dashboardType>LoggedInUser</dashboardType>
     <isGridLayout>true</isGridLayout>
-    <owner>renegadesystem@vrna.renegadeinsurance.com</owner>
-    <runningUser>dl_product_qa@renegadeinsurance.com</runningUser>
     <textColor>#000000</textColor>
     <title>My Agency Dashboard</title>
     <titleColor>#000000</titleColor>
