@@ -3946,19 +3946,19 @@
         <layout>Quote_Field_Definition__mdt-Quote Field Definition Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Task-Compliance Audit Task Commercial Layout</layout>
+        <layout>Task-Compliance Audit Task Layout</layout>
         <recordType>Task.Compliance_Audit_Commercial</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Task-Compliance Audit Task Personal Auto Layout</layout>
+        <layout>Task-Compliance Audit Task Layout</layout>
         <recordType>Task.Compliance_Audit_Personal_Auto</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Task-Compliance Audit Task Personal Homeowners Layout</layout>
+        <layout>Task-Compliance Audit Task Layout</layout>
         <recordType>Task.Compliance_Audit_Personal_Homeowners</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Task-Compliance Audit Task Trucking Layout</layout>
+        <layout>Task-Compliance Audit Task Layout</layout>
         <recordType>Task.Compliance_Audit_Trucking</recordType>
     </layoutAssignments>
     <layoutAssignments>
