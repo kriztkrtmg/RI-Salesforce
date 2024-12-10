@@ -1,10 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Twilio_SMS_visibility</name>
     </customPermissions>
-    <description>Grants access to the custom Twilio SMS tab and components, allowing licensed users to view and interact with SMS messaging features</description>
+    <description
+	>Grants access to the custom Twilio SMS tab and components, allowing licensed users to view and interact with SMS messaging features</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Twilio SMS Access</label>
 </PermissionSet>
