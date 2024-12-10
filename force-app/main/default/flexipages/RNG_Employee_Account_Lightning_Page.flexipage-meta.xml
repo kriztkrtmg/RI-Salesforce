@@ -289,7 +289,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Home_Phone_Number__c</fieldItem>
                 <identifier>RecordHome_Phone_Number_cField</identifier>
@@ -337,7 +337,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Do_you_have_more_work_experience_in_the__c</fieldItem>
                 <identifier>RecordDo_you_have_more_work_experience_in_the_cField</identifier>
@@ -347,7 +347,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.From__c</fieldItem>
                 <identifier>RecordFrom_cField</identifier>
@@ -364,7 +364,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Till__c</fieldItem>
                 <identifier>RecordTill_cField</identifier>
@@ -381,7 +381,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Employer_Name__c</fieldItem>
                 <identifier>RecordEmployer_Name_cField</identifier>
@@ -402,7 +402,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
@@ -419,7 +419,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.City__c</fieldItem>
                 <identifier>RecordCity_cField</identifier>
@@ -436,7 +436,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.State__c</fieldItem>
                 <identifier>RecordState_cField</identifier>
@@ -453,7 +453,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Country__c</fieldItem>
                 <identifier>RecordCountry_cField</identifier>
@@ -1417,7 +1417,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Citizenship__c</fieldItem>
                 <identifier>RecordCitizenship_cField</identifier>
@@ -1427,7 +1427,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Country_If_Other__c</fieldItem>
                 <identifier>RecordCountry_If_Other_cField</identifier>
@@ -1526,7 +1526,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.License_outside_your_resident_state__c</fieldItem>
                 <identifier>RecordLicense_outside_your_resident_state_cField</identifier>
@@ -1536,7 +1536,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Misdemeanor_conviction_or_charge_status__c</fieldItem>
                 <identifier>RecordMisdemeanor_conviction_or_charge_status_cField</identifier>
@@ -1546,7 +1546,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Involved_in_administrative_proceeding__c</fieldItem>
                 <identifier>RecordInvolved_in_administrative_proceeding_cField</identifier>
@@ -1556,7 +1556,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Insurance_contract_ended_for_misconduct__c</fieldItem>
                 <identifier>RecordInsurance_contract_ended_for_misconduct_cField</identifier>
@@ -1566,7 +1566,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Notified_of_delinquent_tax_obligation__c</fieldItem>
                 <identifier>RecordNotified_of_delinquent_tax_obligation_cField</identifier>
@@ -1580,7 +1580,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Felony_conviction_deferral_or_charge__c</fieldItem>
                 <identifier>RecordFelony_conviction_deferral_or_charge_cField</identifier>
@@ -1590,7 +1590,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Convicted_charged_with_military_offense__c</fieldItem>
                 <identifier>RecordConvicted_charged_with_military_offense_cField</identifier>
@@ -1600,7 +1600,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Judgment_bankruptcy_for_overdue_monies__c</fieldItem>
                 <identifier>RecordJudgment_bankruptcy_for_overdue_monies_cField</identifier>
@@ -1610,7 +1610,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Liable_in_lawsuit_or_proceeding_fraud__c</fieldItem>
                 <identifier>RecordLiable_in_lawsuit_or_proceeding_fraud_cField</identifier>
