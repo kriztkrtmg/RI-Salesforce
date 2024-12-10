@@ -1,8 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Liable_in_lawsuit_or_proceeding_fraud__c</fullName>
     <externalId>false</externalId>
-    <inlineHelpText>Are you currently a party to, or have you ever been found liable in, any lawsuit, arbitration, or mediation proceeding involving allegations of fraud, misappropriation or conversion of funds, misrepresentation or breach of fiduciary duty?</inlineHelpText>
+    <inlineHelpText
+	>Are you currently a party to, or have you ever been found liable in, any lawsuit, arbitration, or mediation proceeding involving allegations of fraud, misappropriation or conversion of funds, misrepresentation or breach of fiduciary duty?</inlineHelpText>
     <label>Liable in lawsuit or proceeding fraud?</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
