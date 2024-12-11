@@ -97,6 +97,11 @@
                 <default>false</default>
                 <label>Savannah</label>
             </value>
+            <value>
+                <fullName>Durbin Creek Insurance</fullName>
+                <default>false</default>
+                <label>Durbin Creek Insurance</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -161,6 +166,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Savannah</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Durbin Creek Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
