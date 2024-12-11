@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NMLS_Id_Max_5_Digits</fullName>
+    <active>true</active>
+    <description>NMLS Id for Vendor, Sub-Producer, and Finance Company account types does not exceed 5 digits</description>
+    <errorConditionFormula>AND(
+    LEN(TEXT(NMLS_ID__c)) &gt; 5,
+    RecordType.Name = &quot;Vendor / Sub-Producer / Finance Company&quot;
+
+)</errorConditionFormula>
+    <errorDisplayField>NMLS_ID__c</errorDisplayField>
+    <errorMessage>The NMLS Id cannot be more than 5 digits</errorMessage>
+</ValidationRule>
