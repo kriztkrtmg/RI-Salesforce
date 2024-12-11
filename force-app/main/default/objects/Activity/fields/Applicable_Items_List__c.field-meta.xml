@@ -3,7 +3,7 @@
     <fullName>Applicable_Items_List__c</fullName>
     <description>This field captures a list of compliance or audit-related actions that need to be addressed. Users can select multiple items from a predefined set to ensure all necessary tasks are tracked and completed for regulatory or operational purposes.</description>
     <externalId>false</externalId>
-    <label>Select items which comply</label>
+    <label>Select items which do not comply</label>
     <required>false</required>
     <type>MultiselectPicklist</type>
     <valueSet>
