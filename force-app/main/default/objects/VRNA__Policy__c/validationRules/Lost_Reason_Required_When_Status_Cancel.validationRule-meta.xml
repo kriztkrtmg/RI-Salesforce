@@ -8,5 +8,5 @@
     ISBLANK(TEXT(Lost_Reason__c))
 )</errorConditionFormula>
     <errorDisplayField>Lost_Reason__c</errorDisplayField>
-    <errorMessage>The Lost Reason is required when the policy status is &apos;Cancelled.</errorMessage>
+    <errorMessage>The Lost Reason is required when the policy status is Cancelled.</errorMessage>
 </ValidationRule>
