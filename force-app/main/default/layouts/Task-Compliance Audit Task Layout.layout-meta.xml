@@ -99,13 +99,13 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Select_items_which_comply__c</field>
+                <field>Applicable_Items_List__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Select_items_which_are_not_applicable__c</field>
+                <field>Inapplicable_Items_List__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>

@@ -3,25 +3,25 @@
     <fullName>Cannot_include_same_item_in_compliance_2</fullName>
     <active>true</active>
     <errorConditionFormula>OR(
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Driver Details&quot;), INCLUDES(Select_items_which_comply__c, &quot;Driver Details&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;E&amp;S Documents&quot;), INCLUDES(Select_items_which_comply__c, &quot;E&amp;S Documents&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Exposure (Pool Trampoline)&quot;), INCLUDES(Select_items_which_comply__c, &quot;Exposure (Pool Trampoline)&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Failure to Pay&quot;), INCLUDES(Select_items_which_comply__c, &quot;Failure to Pay&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;GL&quot;), INCLUDES(Select_items_which_comply__c, &quot;GL&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Loss Runs&quot;), INCLUDES(Select_items_which_comply__c, &quot;Loss Runs&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Mailing vs Garaging&quot;), INCLUDES(Select_items_which_comply__c, &quot;Mailing vs Garaging&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Monitored Alarm&quot;), INCLUDES(Select_items_which_comply__c, &quot;Monitored Alarm&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Monitored Alarm (fire/burglar/sprinkler)&quot;), INCLUDES(Select_items_which_comply__c, &quot;Monitored Alarm (fire/burglar/sprinkler)&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Mortgage Details&quot;), INCLUDES(Select_items_which_comply__c, &quot;Mortgage Details&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;MVR&quot;), INCLUDES(Select_items_which_comply__c, &quot;MVR&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;New Biz Submission&quot;), INCLUDES(Select_items_which_comply__c, &quot;New Biz Submission&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Prior Carrier / Lapse, Claims, Tickets?&quot;), INCLUDES(Select_items_which_comply__c, &quot;Prior Carrier / Lapse, Claims, Tickets?&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Radius&quot;), INCLUDES(Select_items_which_comply__c, &quot;Radius&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;RCE Verification&quot;), INCLUDES(Select_items_which_comply__c, &quot;RCE Verification&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Signed Application&quot;), INCLUDES(Select_items_which_comply__c, &quot;Signed Application&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;T-Docs / Coverage Waivers&quot;), INCLUDES(Select_items_which_comply__c, &quot;T-Docs / Coverage Waivers&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Wind MIT (FL)&quot;), INCLUDES(Select_items_which_comply__c, &quot;Wind MIT (FL)&quot;))
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Driver Details&quot;), INCLUDES(Applicable_Items_List__c, &quot;Driver Details&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;E&amp;S Documents&quot;), INCLUDES(Applicable_Items_List__c, &quot;E&amp;S Documents&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Exposure (Pool Trampoline)&quot;), INCLUDES(Applicable_Items_List__c, &quot;Exposure (Pool Trampoline)&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Failure to Pay&quot;), INCLUDES(Applicable_Items_List__c, &quot;Failure to Pay&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;GL&quot;), INCLUDES(Applicable_Items_List__c, &quot;GL&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Loss Runs&quot;), INCLUDES(Applicable_Items_List__c, &quot;Loss Runs&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Mailing vs Garaging&quot;), INCLUDES(Applicable_Items_List__c, &quot;Mailing vs Garaging&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Monitored Alarm&quot;), INCLUDES(Applicable_Items_List__c, &quot;Monitored Alarm&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Monitored Alarm (fire/burglar/sprinkler)&quot;), INCLUDES(Applicable_Items_List__c, &quot;Monitored Alarm (fire/burglar/sprinkler)&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Mortgage Details&quot;), INCLUDES(Applicable_Items_List__c, &quot;Mortgage Details&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;MVR&quot;), INCLUDES(Applicable_Items_List__c, &quot;MVR&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;New Biz Submission&quot;), INCLUDES(Applicable_Items_List__c, &quot;New Biz Submission&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Prior Carrier / Lapse, Claims, Tickets?&quot;), INCLUDES(Applicable_Items_List__c, &quot;Prior Carrier / Lapse, Claims, Tickets?&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Radius&quot;), INCLUDES(Applicable_Items_List__c, &quot;Radius&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;RCE Verification&quot;), INCLUDES(Applicable_Items_List__c, &quot;RCE Verification&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Signed Application&quot;), INCLUDES(Applicable_Items_List__c, &quot;Signed Application&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;T-Docs / Coverage Waivers&quot;), INCLUDES(Applicable_Items_List__c, &quot;T-Docs / Coverage Waivers&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Wind MIT (FL)&quot;), INCLUDES(Applicable_Items_List__c, &quot;Wind MIT (FL)&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>Select_items_which_are_not_applicable__c</errorDisplayField>
+    <errorDisplayField>Inapplicable_Items_List__c</errorDisplayField>
     <errorMessage>The same compliance action item cannot be selected as both required and not required. Please adjust your selection.</errorMessage>
 </ValidationRule>

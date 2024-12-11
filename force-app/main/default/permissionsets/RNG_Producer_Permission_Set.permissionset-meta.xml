@@ -5336,12 +5336,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Task.Select_items_which_are_not_applicable__c</field>
+        <field>Task.Inapplicable_Items_List__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Task.Select_items_which_comply__c</field>
+        <field>Task.Applicable_Items_List__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

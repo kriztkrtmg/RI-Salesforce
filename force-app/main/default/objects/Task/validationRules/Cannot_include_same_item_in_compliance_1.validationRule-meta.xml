@@ -3,27 +3,27 @@
     <fullName>Cannot_include_same_item_in_compliance_1</fullName>
     <active>true</active>
     <errorConditionFormula>OR(
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;4 Point&quot;), INCLUDES(Select_items_which_comply__c, &quot;4 Point&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Agency Billed or Premium Financed&quot;), INCLUDES(Select_items_which_comply__c, &quot;Agency Billed or Premium Financed&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;All Docs, Forms and Coverage Waivers Signed&quot;), INCLUDES(Select_items_which_comply__c, &quot;All Docs, Forms and Coverage Waivers Signed&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;All Household Members Listed&quot;), INCLUDES(Select_items_which_comply__c, &quot;All Household Members Listed&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Annual Mileage&quot;), INCLUDES(Select_items_which_comply__c, &quot;Annual Mileage&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Appointed With Carrier&quot;), INCLUDES(Select_items_which_comply__c, &quot;Appointed With Carrier&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Auto Liability&quot;), INCLUDES(Select_items_which_comply__c, &quot;Auto Liability&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Autopay&quot;), INCLUDES(Select_items_which_comply__c, &quot;Autopay&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Autopay or Mortgage Billed&quot;), INCLUDES(Select_items_which_comply__c, &quot;Autopay or Mortgage Billed&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;BI Coverage&quot;), INCLUDES(Select_items_which_comply__c, &quot;BI Coverage&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Carrier Notes/Task Completed&quot;), INCLUDES(Select_items_which_comply__c, &quot;Carrier Notes/Task Completed&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Changes Done After Bind&quot;), INCLUDES(Select_items_which_comply__c, &quot;Changes Done After Bind&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Class Code&quot;), INCLUDES(Select_items_which_comply__c, &quot;Class Code&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Correct Email &amp; Contact Number&quot;), INCLUDES(Select_items_which_comply__c, &quot;Correct Email &amp; Contact Number&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Correct Insured &amp; Co-Insured Name&quot;), INCLUDES(Select_items_which_comply__c, &quot;Correct Insured &amp; Co-Insured Name&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Correct Policy Term&quot;), INCLUDES(Select_items_which_comply__c, &quot;Correct Policy Term&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Coverage A&quot;), INCLUDES(Select_items_which_comply__c, &quot;Coverage A&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Coverage E&quot;), INCLUDES(Select_items_which_comply__c, &quot;Coverage E&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Coverages&quot;), INCLUDES(Select_items_which_comply__c, &quot;Coverages&quot;)),
-    AND(INCLUDES(Select_items_which_are_not_applicable__c, &quot;Discounts&quot;), INCLUDES(Select_items_which_comply__c, &quot;Discounts&quot;))
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;4 Point&quot;), INCLUDES(Applicable_Items_List__c, &quot;4 Point&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Agency Billed or Premium Financed&quot;), INCLUDES(Applicable_Items_List__c, &quot;Agency Billed or Premium Financed&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;All Docs, Forms and Coverage Waivers Signed&quot;), INCLUDES(Applicable_Items_List__c, &quot;All Docs, Forms and Coverage Waivers Signed&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;All Household Members Listed&quot;), INCLUDES(Applicable_Items_List__c, &quot;All Household Members Listed&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Annual Mileage&quot;), INCLUDES(Applicable_Items_List__c, &quot;Annual Mileage&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Appointed With Carrier&quot;), INCLUDES(Applicable_Items_List__c, &quot;Appointed With Carrier&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Auto Liability&quot;), INCLUDES(Applicable_Items_List__c, &quot;Auto Liability&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Autopay&quot;), INCLUDES(Applicable_Items_List__c, &quot;Autopay&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Autopay or Mortgage Billed&quot;), INCLUDES(Applicable_Items_List__c, &quot;Autopay or Mortgage Billed&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;BI Coverage&quot;), INCLUDES(Applicable_Items_List__c, &quot;BI Coverage&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Carrier Notes/Task Completed&quot;), INCLUDES(Applicable_Items_List__c, &quot;Carrier Notes/Task Completed&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Changes Done After Bind&quot;), INCLUDES(Applicable_Items_List__c, &quot;Changes Done After Bind&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Class Code&quot;), INCLUDES(Applicable_Items_List__c, &quot;Class Code&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Correct Email &amp; Contact Number&quot;), INCLUDES(Applicable_Items_List__c, &quot;Correct Email &amp; Contact Number&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Correct Insured &amp; Co-Insured Name&quot;), INCLUDES(Applicable_Items_List__c, &quot;Correct Insured &amp; Co-Insured Name&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Correct Policy Term&quot;), INCLUDES(Applicable_Items_List__c, &quot;Correct Policy Term&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Coverage A&quot;), INCLUDES(Applicable_Items_List__c, &quot;Coverage A&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Coverage E&quot;), INCLUDES(Applicable_Items_List__c, &quot;Coverage E&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Coverages&quot;), INCLUDES(Applicable_Items_List__c, &quot;Coverages&quot;)),
+    AND(INCLUDES(Inapplicable_Items_List__c, &quot;Discounts&quot;), INCLUDES(Applicable_Items_List__c, &quot;Discounts&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>Select_items_which_are_not_applicable__c</errorDisplayField>
+    <errorDisplayField>Inapplicable_Items_List__c</errorDisplayField>
     <errorMessage>The same compliance action item cannot be selected as both required and not required. Please adjust your selection.</errorMessage>
 </ValidationRule>

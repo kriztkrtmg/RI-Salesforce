@@ -20,7 +20,7 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Select_items_which_are_not_applicable__c</picklist>
+        <picklist>Inapplicable_Items_List__c</picklist>
         <values>
             <fullName>Agency Billed or Premium Financed</fullName>
             <default>false</default>
@@ -99,7 +99,7 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Select_items_which_comply__c</picklist>
+        <picklist>Applicable_Items_List__c</picklist>
         <values>
             <fullName>Agency Billed or Premium Financed</fullName>
             <default>false</default>
