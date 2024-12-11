@@ -5,8 +5,7 @@
     <description>NMLS Id for Vendor, Sub-Producer, and Finance Company account types does not exceed 5 digits</description>
     <errorConditionFormula>AND(
     LEN(TEXT(NMLS_ID__c)) &gt; 5,
-    RecordType.Name = &quot;Vendor / Sub-Producer / Finance Company&quot;
-
+    RecordType.DeveloperName = &quot;Vendor&quot;
 )</errorConditionFormula>
     <errorDisplayField>NMLS_ID__c</errorDisplayField>
     <errorMessage>The NMLS Id cannot be more than 5 digits</errorMessage>
