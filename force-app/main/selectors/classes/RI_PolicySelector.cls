@@ -23,6 +23,7 @@ public with sharing class RI_PolicySelector {
 	}
 
 	static Set<String> fieldListForPolicyNumber = new Set<String>{
+		'VRNA__Account__c',
 		'VRNA__Status__c',
 		'VRNA__Policy_Number__c',
 		'VRNA__Account__r.VRNA__First_Name__c',
@@ -72,7 +73,7 @@ public with sharing class RI_PolicySelector {
 		'RecordType.Name',
 		'RecordType.DeveloperName',
 		'Policy_Term__c',
-        'VRNA__Issuing_Carrier__r.Name'  
+		'VRNA__Issuing_Carrier__r.Name'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
