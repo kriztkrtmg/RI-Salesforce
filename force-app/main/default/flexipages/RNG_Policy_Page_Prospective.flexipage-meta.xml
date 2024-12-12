@@ -5943,7 +5943,7 @@
                 <componentName>ri_DocuSealPolicyESign</componentName>
                 <identifier>c_ri_DocuSealPolicyESign</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 AND 2) OR 3</booleanFilter>
+                    <booleanFilter>(1 AND 2 AND 4) OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -5958,6 +5958,11 @@
                         <leftValue>{!$Permission.CustomPermission.View_Admin_Debug_Fields}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>TX</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

@@ -43,6 +43,11 @@
     <description>This permission set is used for the RNG Service User</description>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Account_18_Digit_SF_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Account_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -144,6 +149,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.E_O_Policy_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Employee_Account_Visibility__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1789,6 +1799,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Please_provide_more_detail__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Policy_18_Digit_SF_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
