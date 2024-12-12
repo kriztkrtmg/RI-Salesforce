@@ -767,6 +767,81 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>VRNA__Branch__c</picklist>
+        <values>
+            <fullName>Active Auto Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>All-Star Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Durbin Creek Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>First Avenue Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Florida United Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gary L Harrington Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance Holding Co%2E</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Janus Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>JSI %26 Associates%2C LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Leon Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mckenzie Insurance Services LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Morning Star Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Peacock Insurance Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Platform</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>VRNA__Broker_Commission_Basis__c</picklist>
         <values>
             <fullName>Agency Commission</fullName>
