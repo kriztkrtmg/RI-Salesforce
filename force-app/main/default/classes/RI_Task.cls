@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-07-2024
+ * @last modified on  : 12-12-2024
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -70,12 +70,35 @@ public with sharing class RI_Task{
             // }
         }
         if (Trigger.isBefore){
-            if (Trigger.isUpdate){
+            if (Trigger.isInsert){
+                validateComplianceActionItems(this.newList);
+            } else if (Trigger.isUpdate){
                 updateSLA1ForTask(this.newList, this.oldMap);
+                validateComplianceActionItems(this.newList);
             }
         }
     }
 
+    public void validateComplianceActionItems(List<Task> taskRecords) {
+        for (Task taskRecord : taskRecords) {
+            if (String.isNotBlank(taskRecord.Applicable_Items_List__c) && 
+                String.isNotBlank(taskRecord.Inapplicable_Items_List__c)) {
+                
+                // Convert multi-select picklists into sets
+                Set<String> applicableItems = new Set<String>(taskRecord.Applicable_Items_List__c.split(';'));
+                Set<String> inapplicableItems = new Set<String>(taskRecord.Inapplicable_Items_List__c.split(';'));
+                
+                // Check for overlap
+                applicableItems.retainAll(inapplicableItems);
+                
+                if (!applicableItems.isEmpty()) {
+                    taskRecord.addError('The same compliance action item cannot be selected as both applicable and inapplicable. Overlap: ' + 
+                                        String.join(new List<String>(applicableItems), ', '));
+                }
+            }
+        }
+    }
+    
     /**
      * Finds if any task status has been marked completed, then update the respective partner with the latest visit date and outcome
      */
