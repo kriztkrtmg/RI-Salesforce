@@ -100,6 +100,10 @@
                 <field>Partner__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Customer_Name__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>Summary_Download_Link__c</field>
             </layoutItems>
