@@ -2,7 +2,7 @@
  * @description       : Test class for RI_Task
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 10-05-2024
+ * @last modified on  : 12-12-2024
 **/
 @isTest
 private class RI_Task_TEST{
@@ -491,6 +491,64 @@ private class RI_Task_TEST{
             retrievedTask.SLA_1__c,
             'SLA is not updated as per the new Task Type');
         }
+    }
+
+    @isTest
+    static void testValidateComplianceActionItemsWithOverlap() {
+        // Create a Task with overlapping items in Applicable and Inapplicable lists
+        Task task = new Task(
+            Applicable_Items_List__c = 'Item1;Item2;Item3',
+            Inapplicable_Items_List__c = 'Item3;Item4;Item5'
+        );
+
+        List<Task> tasks = new List<Task>{ task };
+
+        Test.startTest();
+        RI_Task taskHandler = new RI_Task(tasks, null);
+        taskHandler.validateComplianceActionItems(tasks);
+        Test.stopTest();
+
+        // Assert that an error is added due to overlapping items
+        System.assertEquals(1, task.getErrors().size(), 'Task should have one error');
+        System.assert(task.getErrors()[0].getMessage().contains('The same compliance action item cannot be selected as both applicable and inapplicable. Overlap: Item3'), 'Task error message should indicate overlap for Item3');
+    }
+
+    @isTest
+    static void testValidateComplianceActionItemsEmptyLists() {
+        // Create a task with empty Applicable_Items_List__c and Inapplicable_Items_List__c
+        Task task = new Task(
+            Applicable_Items_List__c = '',
+            Inapplicable_Items_List__c = ''
+        );
+
+        List<Task> tasks = new List<Task>{ task };
+
+        Test.startTest();
+        RI_Task riTask = new RI_Task(tasks, null);
+        riTask.validateComplianceActionItems(tasks);
+        Test.stopTest();
+
+        // Assert that no error is added to the task
+        System.assertEquals(0, task.getErrors().size(), 'No error should be added when both lists are empty');
+    }
+
+    @isTest
+    static void testValidateComplianceActionItemsNoOverlapMultipleItems() {
+        // Create a task with multiple items in Applicable_Items_List__c and no overlap with Inapplicable_Items_List__c
+        Task task = new Task(
+            Applicable_Items_List__c = 'Item1;Item2;Item3',
+            Inapplicable_Items_List__c = 'Item4;Item5'
+        );
+
+        List<Task> tasks = new List<Task>{ task };
+
+        Test.startTest();
+        RI_Task riTask = new RI_Task(tasks, null);
+        riTask.validateComplianceActionItems(tasks);
+        Test.stopTest();
+
+        // Assert that no error is added to the task
+        System.assertEquals(0, task.getErrors().size(), 'No error should be added when there is no overlap between the lists');
     }
 
   // TODO: Veruna not allowing Task Delete so commenting this out

@@ -39,8 +39,10 @@ export default class Ri_AppointmentTable extends LightningElement {
 					AppointmentUrl: `/lightning/r/${appointment.Id}/view`,
 					AppointmentName: appointment.Name,
 					CarrierName: appointment.Carrier__r.Name,
-					CarrierCodeUrl: appointment.Carrier_Code__c ? `/lightning/r/${appointment.Carrier_Code__c}/view` : '',
-					CarrierCodeName: appointment.Carrier_Code__c ? appointment.Carrier_Code__r.Name : '',
+					CarrierCodeUrl: appointment.Carrier_Code__c
+						? `/lightning/r/${appointment.Carrier_Code__c}/view`
+						: "",
+					CarrierCodeName: appointment.Carrier_Code__c ? appointment.Carrier_Code__r.Name : "",
 					Carrier_Code_Type__c: appointment.Carrier_Code_Type__c,
 					State__c: appointment.State__c,
 					Carrier_Appointment_Status__c: appointment.Carrier_Appointment_Status__c

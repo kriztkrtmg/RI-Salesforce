@@ -34,6 +34,11 @@
                 <label>Charleston</label>
             </value>
             <value>
+                <fullName>Durbin Creek Insurance</fullName>
+                <default>false</default>
+                <label>Durbin Creek Insurance</label>
+            </value>
+            <value>
                 <fullName>First Avenue Insurance</fullName>
                 <default>false</default>
                 <label>First Avenue Insurance</label>
@@ -110,6 +115,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Charleston</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Durbin Creek Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
