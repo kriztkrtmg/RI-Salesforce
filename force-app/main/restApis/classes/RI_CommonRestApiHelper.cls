@@ -48,77 +48,55 @@ public with sharing class RI_CommonRestApiHelper {
         return selectClause + fromClause + whereClause + limitClause;
     }
     
-    private static String buildWhereClause(List<RI_CommonRestResource.ConditionDto> conditions) {    
-        if(conditions == null || conditions.isEmpty()) {
+    private static String buildWhereClause(List<RI_CommonRestResource.ConditionDto> conditions) {
+        if (conditions == null || conditions.isEmpty()) {
             return '';
         }
         
         List<String> whereConditions = new List<String>();
         
-        for(RI_CommonRestResource.ConditionDto condition : conditions) {
-            
-            String fieldName;
-            String value;
-            
-            
-            if(String.isEmpty(condition.field)) {
-                continue;
-            }else{
-                fieldName = String.escapeSingleQuotes(condition.field);
+        for (RI_CommonRestResource.ConditionDto condition : conditions) {
+            String whereCondition = createWhereCondition(condition);
+            if (whereCondition != null) {
+                whereConditions.add(whereCondition);
             }
-            
-            if (!EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) && String.isEmpty(condition.value)) {
-                continue; // Skip this condition if the value is empty
-            } else if (!EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase())){
-                value = String.escapeSingleQuotes(condition.value);
-            }
-            
-            
-            String whereCondition;
-            switch on condition.type?.toUpperCase() {
-                when 'LIKE' {
-                    whereCondition = fieldName + ' LIKE \'%' + value + '%\'';
-                }
-                when 'EQUAL' {
-                    if (condition.valueType == 'BOOLEAN' || condition.valueType == 'NUMBER') {
-        				whereCondition = fieldName + ' = ' + value;
-                    } else {
-                        whereCondition = fieldName + ' = \'' + value + '\''; // Quotes for string
-                    }
-                }
-                when 'GREATER_THAN' {
-                    whereCondition = fieldName + ' > ' + value;
-                }
-                when 'LESS_THAN' {
-                    whereCondition = fieldName + ' < ' + value;
-                }
-                when 'GREATER_EQUAL' {
-                    whereCondition = fieldName + ' >= ' + value;
-                }
-                when 'LESS_EQUAL' {
-                    whereCondition = fieldName + ' <= ' + value;
-                }
-                when 'NOT_EQUAL' {
-                    whereCondition = fieldName + ' != \'' + value + '\'';
-                }
-                when 'NOT_EMPTY' {
-                    whereCondition = fieldName + ' != \'\''; // Check for not empty string
-                }
-                when 'NOT_NULL' {
-                    whereCondition = fieldName + ' != null'; // Check for not null
-                }
-                when 'NOT_BLANK' {
-                    whereCondition = fieldName + ' != \'\' AND ' + fieldName + ' != null'; // Check for not empty and not null
-                }
-                when else {
-                    whereCondition = fieldName + ' = \'' + value + '\'';
-                }
-            }
-            
-            whereConditions.add(whereCondition);
         }
         
         return whereConditions.isEmpty() ? '' : ' WHERE ' + String.join(whereConditions, ' AND ');
+    }
+
+    private static String createWhereCondition(RI_CommonRestResource.ConditionDto condition) {
+        if (String.isEmpty(condition.field)) {
+            return null; // Skip if field is empty
+        }
+        
+        String fieldName = String.escapeSingleQuotes(condition.field);
+        
+        // Handle empty value types
+        if (!EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) && String.isEmpty(condition.value)) {
+            return null; // Skip if the value is empty
+        }
+        
+        String value = !EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) ? String.escapeSingleQuotes(condition.value) : null;
+        
+        // Use a map to handle condition types
+        Map<String, String> conditionMap = new Map<String, String>{
+            'LIKE' => fieldName + ' LIKE \'%' + value + '%\'',
+            'EQUAL' => (condition.valueType == 'BOOLEAN' || condition.valueType == 'NUMBER') ? 
+                        fieldName + ' = ' + value : 
+                        fieldName + ' = \'' + value + '\'',
+            'GREATER_THAN' => fieldName + ' > ' + value,
+            'LESS_THAN' => fieldName + ' < ' + value,
+            'GREATER_EQUAL' => fieldName + ' >= ' + value,
+            'LESS_EQUAL' => fieldName + ' <= ' + value,
+            'NOT_EQUAL' => fieldName + ' != \'' + value + '\'',
+            'NOT_EMPTY' => fieldName + ' != \'\'',
+            'NOT_NULL' => fieldName + ' != null',
+            'NOT_BLANK' => fieldName + ' != \'\' AND ' + fieldName + ' != null'
+        };
+        
+        // Return the condition if it exists in the map, otherwise return a default condition
+        return conditionMap.get(condition.type?.toUpperCase()) != null ? conditionMap.get(condition.type?.toUpperCase()) : fieldName + ' = \'' + value + '\'';
     }
     
     public class QueryBuilderException extends Exception {}
