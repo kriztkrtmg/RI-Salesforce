@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 @RestResource(urlMapping='/api/v1/query/records/*')
 global with sharing class RI_CommonRestResource {
     
@@ -70,6 +71,19 @@ global with sharing class RI_CommonRestResource {
          * The maximum number of records to return.
          */
         public Integer limits { get; set; }
+        
+        // Default constructor
+        public QueryDto() {
+            this.conditions = new List<ConditionDto>();
+            this.returnFields = new List<String>();
+        }
+        // Parameterized constructor
+        public QueryDto(String sobjectName, List<ConditionDto> conditions, List<String> returnFields, Integer limits) {
+            this.sobjectName = sobjectName;
+            this.conditions = conditions != null ? conditions : new List<ConditionDto>();
+            this.returnFields = returnFields != null ? returnFields : new List<String>();
+            this.limits = limits;
+        }
 	}
     
 
@@ -117,6 +131,18 @@ global with sharing class RI_CommonRestResource {
         * query construction.
         */
         public String type { get; set; }
+
+        // Default constructor
+        public ConditionDto() {
+        }
+        
+        // Parameterized constructor
+        public ConditionDto(String field, String value, String valueType, String type) {
+            this.field = field;
+            this.value = value;
+            this.valueType = valueType;
+            this.type = type;
+        }
     }
 
 	global class QueryResponseDTO {
