@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 @RestResource(urlMapping='/api/v1/query/records/*')
 global with sharing class RI_CommonRestResource {
     
@@ -134,6 +134,10 @@ global with sharing class RI_CommonRestResource {
 
         // Default constructor
         public ConditionDto() {
+            this.field = null;
+            this.value = null;
+            this.valueType = null;
+            this.type = null;
         }
         
         // Parameterized constructor
