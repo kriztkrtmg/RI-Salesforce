@@ -232,11 +232,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Save_Cancelation_Task_Closure_Reason__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Finance_Audit__c.Approval_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
