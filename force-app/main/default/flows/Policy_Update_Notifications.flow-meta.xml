@@ -43,9 +43,9 @@
     </actionCalls>
     <apiVersion>62.0</apiVersion>
     <assignments>
-        <description>Assign the primary producer as the receipent</description>
-        <name>Assign_Receipents</name>
-        <label>Assign Receipents</label>
+        <description>Assign the primary producer as the recipients</description>
+        <name>Assign_Recipients</name>
+        <label>Assign Recipients</label>
         <locationX>50</locationX>
         <locationY>539</locationY>
         <assignmentItems>
@@ -90,7 +90,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_Receipents</targetReference>
+                <targetReference>Assign_Recipients</targetReference>
             </connector>
             <label>Cancelled</label>
         </rules>
@@ -157,8 +157,6 @@ IF(
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>CustomNotificationType</object>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
