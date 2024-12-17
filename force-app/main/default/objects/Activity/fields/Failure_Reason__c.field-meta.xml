@@ -7,28 +7,6 @@
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>false</sorted>
-            <value>
-                <fullName>Actual Error by Producer</fullName>
-                <default>false</default>
-                <label>Actual Error by Producer</label>
-            </value>
-            <value>
-                <fullName>Learning Opportunity for Auditor</fullName>
-                <default>false</default>
-                <label>Learning Opportunity for Auditor</label>
-            </value>
-            <value>
-                <fullName>Incorrectly Marked by Auditor</fullName>
-                <default>false</default>
-                <label>Incorrectly Marked by Auditor</label>
-            </value>
-            <value>
-                <fullName>Not Attributable to Auditor or Producer</fullName>
-                <default>false</default>
-                <label>Not Attributable to Auditor or Producer</label>
-            </value>
-        </valueSetDefinition>
+        <valueSetName>Failure_Reason</valueSetName>
     </valueSet>
 </CustomField>

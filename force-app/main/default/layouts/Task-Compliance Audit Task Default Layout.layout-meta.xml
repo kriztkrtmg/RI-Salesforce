@@ -63,7 +63,7 @@
                 <field>Send_To__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>Failure_Reason__c</field>
             </layoutItems>
         </layoutColumns>
