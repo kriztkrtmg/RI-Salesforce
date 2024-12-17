@@ -110,11 +110,6 @@ IF(
     ISBLANK({!$Record.VRNA__Policy_Number__c}),
     &quot;&quot;,
     {!$Record.VRNA__Policy_Number__c} &amp; &quot;-&quot;
-) &amp; 
-IF(
-    ISBLANK(TEXT({!$Record.VRNA__Expiration_Date__c})),
-    &quot;&quot;,
-    TEXT({!$Record.VRNA__Expiration_Date__c})
 )</expression>
     </formulas>
     <interviewLabel>Policy - Notification Related to Policy Updates {!$Flow.CurrentDateTime}</interviewLabel>
