@@ -17,7 +17,7 @@
         <inputParameters>
             <name>recipientIds</name>
             <value>
-                <elementReference>NotificationReceipents</elementReference>
+                <elementReference>NotificationRecipients</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -49,7 +49,7 @@
         <locationX>50</locationX>
         <locationY>539</locationY>
         <assignmentItems>
-            <assignToReference>NotificationReceipents</assignToReference>
+            <assignToReference>NotificationRecipients</assignToReference>
             <operator>Add</operator>
             <value>
                 <elementReference>$Record.VRNA__Primary_Producer__c</elementReference>
@@ -174,7 +174,7 @@ IF(
     </start>
     <status>Active</status>
     <variables>
-        <name>NotificationReceipents</name>
+        <name>NotificationRecipients</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
         <isInput>false</isInput>
