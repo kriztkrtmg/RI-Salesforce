@@ -1,5 +1,5 @@
 @isTest
-private class RI_CommonRestApiHelper_Test {
+private class RI_CommonRestApiHelper_TEST {
     
     // Test data setup method
     @testSetup
