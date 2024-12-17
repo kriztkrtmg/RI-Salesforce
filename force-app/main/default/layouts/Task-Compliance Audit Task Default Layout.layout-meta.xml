@@ -29,6 +29,10 @@
                 <field>Type</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Required</behavior>
+                <field>Priority</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>SLA_1__c</field>
             </layoutItems>
@@ -41,10 +45,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>ActivityDate</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Required</behavior>
-                <field>Priority</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
@@ -61,6 +61,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Send_To__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Failure_Reason__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>

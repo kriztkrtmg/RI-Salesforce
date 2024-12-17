@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Failure_Reason__c</fullName>
+    <externalId>false</externalId>
+    <label>Failure Reason</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Actual Error by Producer</fullName>
+                <default>false</default>
+                <label>Actual Error by Producer</label>
+            </value>
+            <value>
+                <fullName>Learning Opportunity for Auditor</fullName>
+                <default>false</default>
+                <label>Learning Opportunity for Auditor</label>
+            </value>
+            <value>
+                <fullName>Incorrectly Marked by Auditor</fullName>
+                <default>false</default>
+                <label>Incorrectly Marked by Auditor</label>
+            </value>
+            <value>
+                <fullName>Not Attributable to Auditor or Producer</fullName>
+                <default>false</default>
+                <label>Not Attributable to Auditor or Producer</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
