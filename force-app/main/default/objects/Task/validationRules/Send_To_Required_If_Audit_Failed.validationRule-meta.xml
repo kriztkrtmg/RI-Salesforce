@@ -4,18 +4,12 @@
     <active>true</active>
     <description>Send To picklist field is required if Failed Audit is checked.</description>
     <errorConditionFormula>AND(
-  BEGINS( RecordType.Name, &quot;Compliance Audit&quot;),
-  Failed_Audit__c = TRUE,
-  ISPICKVAL(Status, &quot;Completed&quot;),
-  ISBLANK(TEXT(Send_To__c)),
-  NOT(
+    BEGINS(RecordType.DeveloperName, &quot;Compliance_Audit&quot;),
+    ISPICKVAL(Status, &quot;Completed&quot;),
     OR(
-      ISPICKVAL(Send_To__c,&quot;Producer&quot;),
-      ISPICKVAL(Send_To__c,&quot;AM&quot;),
-      ISPICKVAL(Send_To__c,&quot;CSR&quot;)
+        AND(Failed_Audit__c = TRUE, ISBLANK(TEXT(Send_To__c))),
+        AND(Failed_Audit__c = FALSE, NOT(ISBLANK(TEXT(Send_To__c))))
     )
-  )
 )</errorConditionFormula>
-    <errorDisplayField>Send_To__c</errorDisplayField>
-    <errorMessage>Send To is required if audit is failed.</errorMessage>
+    <errorMessage>Ensure 'Send To' is filled when 'Failed Audit' is checked, and blank when unchecked.</errorMessage>
 </ValidationRule>
