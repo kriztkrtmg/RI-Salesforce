@@ -9,11 +9,11 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>RI_EmailController</apexClass>
+        <apexClass>RI_AgentFeeConsentHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_AgentFeeConsentHandler</apexClass>
+        <apexClass>RI_EmailController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -41,6 +41,11 @@
         <name>RNG_Service_User_Permission_Set</name>
     </customPermissions>
     <description>This permission set is used for the RNG Service User</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Access_Level_c__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Account_Type__c</field>
@@ -154,6 +159,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Incumbent_Carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Is_Current_User__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -309,6 +319,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Contact.Legacy_OwnerId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ESign_Submission__c.Completed_At__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Event.Additional_Details__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -569,6 +589,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Received_Non_Renewal_on_Current_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Response_to_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -962,6 +987,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Agency_Billed_Premium_Financed__c</field>
         <readable>true</readable>
@@ -1074,11 +1104,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Coverages__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Additional_Details__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1543,11 +1568,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.VRNA__Custom_Fee_2__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.Any_excluded_drivers__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1879,6 +1899,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.VRNA__Custom_Fee_2__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
