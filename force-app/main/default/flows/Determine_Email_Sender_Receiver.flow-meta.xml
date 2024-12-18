@@ -5,7 +5,7 @@
         <name>Allow_receiver</name>
         <label>Allow receiver</label>
         <locationX>248</locationX>
-        <locationY>458</locationY>
+        <locationY>350</locationY>
         <assignmentItems>
             <assignToReference>isReceiverAllowed</assignToReference>
             <operator>Assign</operator>
@@ -18,55 +18,42 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Assign_email_of_the_final_sender</name>
-        <label>Assign email of the final sender</label>
-        <locationX>116</locationX>
-        <locationY>1274</locationY>
-        <assignmentItems>
-            <assignToReference>finalSenderEmail</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Org_Wide_AM_email_address.Address</elementReference>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
         <name>Assign_Primary_Producer_as_the_sender</name>
         <label>Assign Primary Producer as the sender</label>
         <locationX>314</locationX>
-        <locationY>782</locationY>
+        <locationY>674</locationY>
         <assignmentItems>
-            <assignToReference>finalSender</assignToReference>
+            <assignToReference>UserId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Primary Producer</stringValue>
+                <elementReference>PolicyRecord.VRNA__Primary_Producer__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Org_Wide_AM_email_address</targetReference>
+            <targetReference>Get_User_details</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Bypass_Sender_assignment</name>
         <label>Bypass Sender assignment</label>
         <locationX>50</locationX>
-        <locationY>674</locationY>
+        <locationY>566</locationY>
         <assignmentItems>
-            <assignToReference>finalSender</assignToReference>
+            <assignToReference>UserId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Other</stringValue>
+                <elementReference>PolicyRecord.VRNA__Account_Manager__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Org_Wide_AM_email_address</targetReference>
+            <targetReference>Get_User_details</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Deny_receiver</name>
         <label>Deny receiver</label>
         <locationX>842</locationX>
-        <locationY>458</locationY>
+        <locationY>350</locationY>
         <assignmentItems>
             <assignToReference>isReceiverAllowed</assignToReference>
             <operator>Assign</operator>
@@ -79,23 +66,36 @@
         <name>Retain_the_current_sender</name>
         <label>Retain the current sender</label>
         <locationX>578</locationX>
-        <locationY>782</locationY>
+        <locationY>674</locationY>
         <assignmentItems>
-            <assignToReference>finalSender</assignToReference>
+            <assignToReference>UserId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Other</stringValue>
+                <elementReference>PolicyRecord.VRNA__Account_Manager__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Org_Wide_AM_email_address</targetReference>
+            <targetReference>Get_User_details</targetReference>
         </connector>
+    </assignments>
+    <assignments>
+        <name>Return_Sender_User</name>
+        <label>Return Sender User</label>
+        <locationX>248</locationX>
+        <locationY>1058</locationY>
+        <assignmentItems>
+            <assignToReference>finalSenderUser</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_User_details</elementReference>
+            </value>
+        </assignmentItems>
     </assignments>
     <decisions>
         <name>Check_for_House_Policy</name>
         <label>Check for House Policy</label>
         <locationX>248</locationX>
-        <locationY>566</locationY>
+        <locationY>458</locationY>
         <defaultConnector>
             <targetReference>Check_for_Self_Service_flag</targetReference>
         </defaultConnector>
@@ -120,7 +120,7 @@
         <name>Check_for_Self_Service_flag</name>
         <label>Check for Self Service flag</label>
         <locationX>446</locationX>
-        <locationY>674</locationY>
+        <locationY>566</locationY>
         <defaultConnector>
             <targetReference>Retain_the_current_sender</targetReference>
         </defaultConnector>
@@ -145,7 +145,7 @@
         <name>Is_Insured_Eligible_to_Receive</name>
         <label>Is Insured Eligible to Receive?</label>
         <locationX>545</locationX>
-        <locationY>350</locationY>
+        <locationY>242</locationY>
         <defaultConnector>
             <targetReference>Deny_receiver</targetReference>
         </defaultConnector>
@@ -161,7 +161,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Fetch_the_Customer_Account_details.Automated_Insured_Communication__c</leftValueReference>
+                <leftValueReference>PolicyRecord.VRNA__Account__r.Automated_Insured_Communication__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -173,48 +173,15 @@
             <label>Eligible</label>
         </rules>
     </decisions>
-    <decisions>
-        <name>Records_found_on_Org_Wide_Email</name>
-        <label>Records found on Org Wide Email?</label>
-        <locationX>248</locationX>
-        <locationY>1166</locationY>
-        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
-        <rules>
-            <name>Found</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Org_Wide_AM_email_address</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_email_of_the_final_sender</targetReference>
-            </connector>
-            <label>Found</label>
-        </rules>
-    </decisions>
-    <description>A subflow to determine the sender and receiver for automated email/SMS.</description>
+    <description>A subflow to determine the sender and receiver eligibility for automated email/SMS.</description>
     <environments>Default</environments>
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
         <expression>IF({!PolicyRecord.VRNA__House__c}, {!PolicyRecord.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!PolicyRecord.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
-    <formulas>
-        <name>finalSenderName</name>
-        <dataType>String</dataType>
-        <expression>IF(
-    {!finalSender} = &apos;Primary Producer&apos;,
-    {!PolicyRecord.VRNA__Primary_Producer__r.FirstName} &amp; &quot; &quot; &amp; 
-    {!PolicyRecord.VRNA__Primary_Producer__r.LastName},
-    {!PolicyRecord.VRNA__Account_Manager__r.FirstName} &amp; &quot; &quot; &amp; 
-    {!PolicyRecord.VRNA__Account_Manager__r.LastName}
-)</expression>
-    </formulas>
     <interviewLabel>Determine_Email_Sender_Receiver {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Determine_Email_Sender_Receiver</label>
+    <label>Determine_Sender_Receiver_Eligibility</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -235,36 +202,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Fetch_the_Customer_Account_details</name>
-        <label>Fetch the Customer Account details.</label>
-        <locationX>545</locationX>
-        <locationY>242</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Is_Insured_Eligible_to_Receive</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>PolicyRecord.VRNA__Account__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <queriedFields>Id</queriedFields>
-        <queriedFields>Automated_Insured_Communication__c</queriedFields>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Fetch_the_Primary_Producer_s_Employee_Account_details</name>
         <label>Fetch the Primary Producer’s Employee Account details.</label>
         <locationX>545</locationX>
         <locationY>134</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Fetch_the_Customer_Account_details</targetReference>
+            <targetReference>Is_Insured_Eligible_to_Receive</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -291,31 +235,24 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Org_Wide_AM_email_address</name>
-        <label>Get Org Wide AM email address</label>
+        <name>Get_User_details</name>
+        <label>Get User details</label>
         <locationX>248</locationX>
-        <locationY>1058</locationY>
+        <locationY>950</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Records_found_on_Org_Wide_Email</targetReference>
+            <targetReference>Return_Sender_User</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>DisplayName</field>
+            <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>finalSenderName</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>IsVerified</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
+                <elementReference>UserId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>OrgWideEmailAddress</object>
+        <object>User</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
@@ -325,20 +262,22 @@
             <targetReference>Fetch_the_Primary_Producer_s_Employee_Account_details</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
-        <name>finalSender</name>
-        <dataType>String</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>finalSenderEmail</name>
-        <dataType>String</dataType>
+        <name>Account</name>
+        <dataType>SObject</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>true</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>finalSenderUser</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <objectType>User</objectType>
     </variables>
     <variables>
         <name>isReceiverAllowed</name>
@@ -354,5 +293,12 @@
         <isInput>true</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <name>UserId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>
