@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -77,6 +77,40 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner__c</fieldItem>
+                <identifier>RecordPartner_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Referral Partner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Name__c</fieldItem>
+                <identifier>RecordCustomer_Name_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Customer Referral</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
@@ -96,23 +130,6 @@
                         <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Others</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField2</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Referral Partner</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2015,6 +2032,40 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner__c</fieldItem>
+                <identifier>RecordPartner_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Referral Partner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Name__c</fieldItem>
+                <identifier>RecordCustomer_Name_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Customer Referral</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
@@ -2034,23 +2085,6 @@
                         <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Others</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Referral Partner</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
