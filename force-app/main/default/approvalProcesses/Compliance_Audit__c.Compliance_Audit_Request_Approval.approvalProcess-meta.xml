@@ -59,6 +59,7 @@
         <field>Policy__c</field>
         <field>LastModifiedBy</field>
         <field>CreatedBy</field>
+        <field>Failure_Reason__c</field>
     </approvalPageFields>
     <approvalStep>
         <allowDelegate>true</allowDelegate>
