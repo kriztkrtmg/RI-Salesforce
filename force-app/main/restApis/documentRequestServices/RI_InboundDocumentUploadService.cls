@@ -41,9 +41,12 @@ public with sharing class RI_InboundDocumentUploadService {
 			);
 		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
 			return createPolicyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
-		}else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
+		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
 			return createClaimUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
+		} else if (sObjectType.equals(Task.SObjectType)) {
+			return createTaskUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
+
 
 		return null;
 	}
@@ -214,46 +217,91 @@ public with sharing class RI_InboundDocumentUploadService {
 		List<Task> tasks = RI_TaskSelector.getTaskById(parentId);
 		if (tasks != null && !tasks.isEmpty()) {
 			Task selectedTask = tasks[0];
-		
-			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(selectedTask.Policy__c);
-			if (policies != null && !policies.isEmpty()) {
-				VRNA__Policy__c policy = policies[0];
-				Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
-				if (account != null) {					
-					String finalNotes = String.isNotBlank(notes)
-						? notes
-						: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Name;
-					
-					return new RI_VDocUploadFileRequest(
-						account.Id,
-						account.Name,
-						user.Id,
-						user.FirstName + ' ' + user.LastName,
-						requestBody.attachmentType,
-						null,
-						selectedTask.Name + '-' + documentTypeDesc,
-						documentType,
-						requestBody.attachmentLabel,
-						requestBody.attachmentBlob,
-						policy.Id,
-						policy.Name,
-						null,
-						null,
-						selectedTask.Id,
-						requestBody.documentRequestId,
-						finalNotes,
-						'Policy',
-						null
-					);
 
-				} else {
-					setErrorResponse('Account not found for policy with ID: ' + policy.Id);
-					return null;
+			VRNA__Policy__c policy;
+			Account account;
+
+			Id relatedId = selectedTask.WhatId;
+			String objectPrefix = relatedId.getSObjectType().getDescribe().getKeyPrefix();
+
+			switch on objectPrefix {
+			    when '001' {
+                    account = RI_AccountHelper.getAccountByAccountId(relatedId);
+                } when 'a0W' {
+                    List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(relatedId);
+					if (policies!= null && !policies.isEmpty()) {
+                        policy = policies[0];
+						account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);	
+						if (account == null) {
+							setErrorResponse('Account not found for task with ID: ' + parentId);
+							return null;
+						}						
+					}
+					else{
+						setErrorResponse('Policy not found for Task with Id: ' + parentId);
+						return null;
+					}
+                } when '00C' {
+                    List<Contact> contacts = RI_ContactSelector.getContactsById(relatedId);
+					if(contacts!=null && !contacts.isEmpty()) {
+					    account = RI_AccountHelper.getAccountByAccountId(contacts[0].AccountId);
+						if (account == null) {
+							setErrorResponse('Account not found for task with ID: ' + parentId);
+							return null;
+						}
+                    }
+                } when 'a0F'{
+					List<VRNA__Change_Request_Endorsement__c> changeRequests = [
+						SELECT Id, VRNA__Policy__c  from VRNA__Change_Request_Endorsement__c 
+						WHERE  Id = :relatedId
+						LIMIT 1
+						];
+					if (changeRequests != null && changeRequests.isEmpty()) {
+						List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(changeRequests[0].VRNA__Policy__c);
+						if (policies!= null && !policies.isEmpty()) {
+							policy = policies[0];
+							account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);	
+							if (account == null) {
+								setErrorResponse('Account not found for task with ID: ' + parentId);
+								return null;
+							}
+						} else{
+							setErrorResponse('Policy not found for Task with Id: ' + parentId);
+							return null;
+						}
+					} else{
+					    setErrorResponse('Change Request Endorsement not found for Task with ID: ' + parentId);
+                        return null;
+                    }					
 				}
-			} else {
-				setErrorResponse('Policy not found with ID: ' + parentId);
-				return null;
-			}
+            }
+						
+			String finalNotes = String.isNotBlank(notes)
+				? notes
+				: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Type;
+			
+			return new RI_VDocUploadFileRequest(
+				account.Id,
+				account.Name,
+				user.Id,
+				user.FirstName + ' ' + user.LastName,
+				requestBody.attachmentType,
+				null,
+				selectedTask.Type + '-' + documentTypeDesc,
+				documentType,
+				requestBody.attachmentLabel,
+				requestBody.attachmentBlob,
+				policy.Id,
+				policy.Name,
+				null,
+				null,
+				selectedTask.Id,
+				requestBody.documentRequestId,
+				finalNotes,
+				'Policy',
+				null
+			);
+			
 		} else {
 				setErrorResponse('Task not found with ID: ' + parentId);
 				return null;

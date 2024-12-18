@@ -15,7 +15,8 @@ public with sharing class RI_TaskSelector {
 		'WhatId',
         'Owner.Id',
         'Created_Date_Time__c',
-        'ActivityDate'
+        'ActivityDate',
+		'Type'
 		};
 
 	public static List<Task> getTaskById(Id taskId) {
