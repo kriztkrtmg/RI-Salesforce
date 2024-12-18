@@ -1,8 +1,8 @@
 /**
- * @description       :
+ * @description       : Service class for handling document upload operations
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-26-2024
+ * @last modified on  : 12-18-2024
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
@@ -201,6 +201,65 @@ public with sharing class RI_InboundDocumentUploadService {
 				return null;
 			}
 	}
+
+	private static RI_VDocUploadFileRequest createTaskUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType,
+		User user,
+		String documentTypeDesc
+	) {
+
+		List<Task> tasks = RI_TaskSelector.getTaskById(parentId);
+		if (tasks != null && !tasks.isEmpty()) {
+			Task selectedTask = tasks[0];
+		
+			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(selectedTask.Policy__c);
+			if (policies != null && !policies.isEmpty()) {
+				VRNA__Policy__c policy = policies[0];
+				Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
+				if (account != null) {					
+					String finalNotes = String.isNotBlank(notes)
+						? notes
+						: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Name;
+					
+					return new RI_VDocUploadFileRequest(
+						account.Id,
+						account.Name,
+						user.Id,
+						user.FirstName + ' ' + user.LastName,
+						requestBody.attachmentType,
+						null,
+						selectedTask.Name + '-' + documentTypeDesc,
+						documentType,
+						requestBody.attachmentLabel,
+						requestBody.attachmentBlob,
+						policy.Id,
+						policy.Name,
+						null,
+						null,
+						selectedTask.Id,
+						requestBody.documentRequestId,
+						finalNotes,
+						'Policy',
+						null
+					);
+
+				} else {
+					setErrorResponse('Account not found for policy with ID: ' + policy.Id);
+					return null;
+				}
+			} else {
+				setErrorResponse('Policy not found with ID: ' + parentId);
+				return null;
+			}
+		} else {
+				setErrorResponse('Task not found with ID: ' + parentId);
+				return null;
+			}
+	}
+
 
 	/**
 	 * Processes the upload request.
