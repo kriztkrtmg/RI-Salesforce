@@ -61,7 +61,7 @@
         <inputParameters>
             <name>message</name>
             <value>
-                <elementReference>PolicyExpiredMessage</elementReference>
+                <elementReference>Expired_Policy_SMS</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -165,6 +165,13 @@
     {!$Record.VRNA__Account__r.VRNA__First_Name__c},
     {!$Record.VRNA__Account__r.VRNA__Last_Name__c}
 )</expression>
+    </formulas>
+    <formulas>
+        <name>Expired_Policy_SMS</name>
+        <dataType>String</dataType>
+        <expression>&quot;Hi &quot; &amp; {!clientname} &amp; &quot;, your &quot; &amp; {!CarrierShortName} &amp; &quot; &quot; &amp; 
+TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; 
+&quot; has lapsed. Please call 770-723-3933 ASAP to reinstate your coverage and avoid a gap. Ignore if paid.&quot;</expression>
     </formulas>
     <interviewLabel>Policy - Expired Policy Email Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Expired Policy Email Automation</label>
@@ -346,9 +353,4 @@
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
-    <textTemplates>
-        <name>PolicyExpiredMessage</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi,{!clientname}, your {!CarrierShortName} {!$Record.VRNA__Policy_Type__c}, {!$Record.VRNA__Policy_Number__c}, has lapsed.  Please&lt;span style=&quot;font-size: 13px;&quot;&gt; call 770-723-3933 ASAP to reinstate your coverage and avoid a gap. Ignore if paid.&lt;/span&gt;&lt;/p&gt;</text>
-    </textTemplates>
 </Flow>
