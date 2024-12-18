@@ -1,0 +1,169 @@
+<messaging:emailTemplate subject="Action Required: Your {!relatedTo.VRNA__Policy_Type__c} Insurance Coverage Has Lapsed" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody >
+        <html>
+
+        <head>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    color: #333333;
+                    line-height: 1.6;
+                }
+
+                .container {
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 20px;
+                    border: 1px solid #ddd;
+                }
+
+                .header {
+                    text-align: center;
+                    padding: 10px 0;
+                }
+
+                .header h2 {
+                    color: #2b6cb0;
+                }
+
+                .content {
+                    padding: 20px 0;
+                }
+
+                .cta-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    background-color: #2b6cb0;
+                    color: #ffffff;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+
+                .alt-options {
+                    padding-top: 20px;
+                    font-size: 0.9em;
+                    text-align: center;
+                    color: #555555;
+                }
+
+                .alt-options a {
+                    color: #2b6cb0;
+                    text-decoration: none;
+                }
+
+                .footer {
+                    padding: 0;
+                    font-size: 0.9em;
+                    text-align: left;
+                }
+
+                .center-text {
+                    text-align: center;
+                    margin-top: 10px;
+                }
+            </style>
+        </head>
+
+        <body>
+            <div class="container">
+                <!-- Header Section -->
+                <div class="header">
+                    <h2>Your Policy Expired: Needs Attention</h2>
+                </div>
+
+                <!-- Main Content Section -->
+                <div class="content">
+                    <p>Dear {!recipient.FirstName},</p>
+                    <p>
+                        We noticed that your {!relatedTo.VRNA__Policy_Type__c} insurance policy with {!relatedTo.VRNA__Billing_Company__c} having policy number {!relatedTo.VRNA__Policy_Number__c} did not renew as scheduled. Your coverage is our priority, and we’re here to make the renewal process as smooth as possible. To avoid a potential lapse in coverage {!IF( AND( relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy_Type__c == 'Homeowners' ), 'and protection for your home', IF( AND( relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy_Type__c == 'Personal Auto' ), 'and protection for your vehicle', IF( relatedTo.VRNA__Department__c == 'Commercial', 'and protection for your business', IF( relatedTo.VRNA__Department__c == 'Trucking', 'and protection for your vehicle', '' ) ) ) )}, please contact us as soon as possible.
+                    </p>
+
+                    <a href="tel:7707233933" target="_blank" class="cta-button">Call Us 770-723-3933</a>
+                    <div class="center-text">
+                        <span>({!relatedTo.Agency_Timings__c})</span>
+                    </div>
+                    <hr />
+                    <div class="alt-options">
+                        Or
+                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                            <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
+                        </apex:outputPanel>
+                        <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                            <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
+                        </apex:outputPanel>
+                    </div>
+                    <p>As a valued client, you’re also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage of these benefits to secure the best possible coverage and savings.</p>
+
+                    <!-- Signature Section -->
+                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
+                        Best Regards,
+                    </div>
+                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
+                        {!relatedTo.VRNA__Account_Manager__r.Name}
+                    </div>
+                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
+                        Renegade Insurance CA License #6002454
+                    </div>
+                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
+                        {!relatedTo.VRNA__Account_Manager__r.Email}
+                    </div>
+                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
+                        <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
+                    </div>
+                </div>
+                <!-- Logo Section at the Bottom -->
+                <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
+                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#CBEBFB;background-color:#CBEBFB;width:100%;">
+                        <tbody>
+                            <tr>
+                                <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:left;">
+                                    <!-- Logo Column -->
+                                    <div class="mj-column-per-20 mj-outlook-group-fix" style="display:inline-block;vertical-align:top;width:20%;">
+                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
+                                            <tbody>
+                                                <tr>
+                                                    <td align="left" style="font-size:0px;padding:8px 15px 0 30px;word-break:break-word;">
+                                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td style="width:65px;">
+                                                                        <img alt="Renegade" height="auto" src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="65" />
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- Address Column -->
+                                    <div class="mj-column-per-80 mj-outlook-group-fix" style="display:inline-block;vertical-align:top;width:75%;">
+                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
+                                            <tbody>
+                                                <tr>
+                                                    <td align="left" style="font-size:0px;padding:10px 15px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">
+                                                            9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
