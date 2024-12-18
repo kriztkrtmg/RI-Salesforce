@@ -641,10 +641,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Save Cancellation</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Statement of Values</fullName>
             <default>false</default>
         </values>
