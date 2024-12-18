@@ -4,7 +4,7 @@
     <active>true</active>
     <description>Send To picklist field is required if Failed Audit is checked.</description>
     <errorConditionFormula>AND(
-    BEGINS(RecordType.Name, &quot;Compliance Audit&quot;),
+    BEGINS(RecordType.DeveloperName, &quot;Compliance_Audit&quot;),
     ISPICKVAL(Status, &quot;Completed&quot;),
     OR(
         AND(Failed_Audit__c = TRUE, ISBLANK(TEXT(Send_To__c))),
