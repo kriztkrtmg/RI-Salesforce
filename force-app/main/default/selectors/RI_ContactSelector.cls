@@ -25,7 +25,7 @@ public with sharing class RI_ContactSelector {
         return queryData(query);
     }
 
-    public static List<Contact> getContactsById( String contactId){
+    public static List<Contact> getContactsById( Id contactId){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';
         query += ' WHERE ID = \'' + contactId + '\' LIMIT 1';
         return queryData(query);

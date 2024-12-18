@@ -218,24 +218,28 @@ public with sharing class RI_InboundDocumentUploadService {
 		if (tasks != null && !tasks.isEmpty()) {
 			Task selectedTask = tasks[0];
 
-			VRNA__Policy__c policy;
-			Account account;
+			String accountId;
+			String accountName;
+			String policyId;
+			String policyName;
 
 			Id relatedId = selectedTask.WhatId;
 			String objectPrefix = relatedId.getSObjectType().getDescribe().getKeyPrefix();
 
 			switch on objectPrefix {
 			    when '001' {
-                    account = RI_AccountHelper.getAccountByAccountId(relatedId);
+                    Account account = RI_AccountHelper.getAccountByAccountId(relatedId);
+					accountId = account.Id;
+					accountName = account.Name;
                 } when 'a0W' {
                     List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(relatedId);
 					if (policies!= null && !policies.isEmpty()) {
-                        policy = policies[0];
-						account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);	
-						if (account == null) {
-							setErrorResponse('Account not found for task with ID: ' + parentId);
-							return null;
-						}						
+                        VRNA__Policy__c policy = policies[0];
+						policyId = policy.Id;
+                        policyName = policy.Name;    
+                        accountId = policy.VRNA__Account__c;
+						accountId = policy.VRNA__Account__c;		
+						accountName = policy.VRNA__Account__r.Name;
 					}
 					else{
 						setErrorResponse('Policy not found for Task with Id: ' + parentId);
@@ -243,32 +247,27 @@ public with sharing class RI_InboundDocumentUploadService {
 					}
                 } when '00C' {
                     List<Contact> contacts = RI_ContactSelector.getContactsById(relatedId);
-					if(contacts!=null && !contacts.isEmpty()) {
-					    account = RI_AccountHelper.getAccountByAccountId(contacts[0].AccountId);
-						if (account == null) {
-							setErrorResponse('Account not found for task with ID: ' + parentId);
-							return null;
-						}
+					if(contacts!=null && !contacts.isEmpty()) {						
+					    accountId = contacts[0].AccountId;
+						accountName = contacts[0].Account.Name;
+						policyId = null;
+                        policyName = null;
                     }
                 } when 'a0F'{
 					List<VRNA__Change_Request_Endorsement__c> changeRequests = [
-						SELECT Id, VRNA__Policy__c  from VRNA__Change_Request_Endorsement__c 
+						SELECT 	Id, VRNA__Policy__r.Id,
+								VRNA__Policy__r.Name, 
+								VRNA__Policy__r.VRNA__Account__r.Id, 
+								VRNA__Policy__r.VRNA__Account__r.Name 
+						FROM VRNA__Change_Request_Endorsement__c 
 						WHERE  Id = :relatedId
 						LIMIT 1
 						];
 					if (changeRequests != null && changeRequests.isEmpty()) {
-						List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(changeRequests[0].VRNA__Policy__c);
-						if (policies!= null && !policies.isEmpty()) {
-							policy = policies[0];
-							account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);	
-							if (account == null) {
-								setErrorResponse('Account not found for task with ID: ' + parentId);
-								return null;
-							}
-						} else{
-							setErrorResponse('Policy not found for Task with Id: ' + parentId);
-							return null;
-						}
+						policyId = changeRequests[0].VRNA__Policy__r.Id;
+						policyName = changeRequests[0].VRNA__Policy__r.Name;
+						accountId = changeRequests[0].VRNA__Policy__r.VRNA__Account__r.Id;
+						accountName = changeRequests[0].VRNA__Policy__r.VRNA__Account__r.Name ;
 					} else{
 					    setErrorResponse('Change Request Endorsement not found for Task with ID: ' + parentId);
                         return null;
@@ -281,8 +280,8 @@ public with sharing class RI_InboundDocumentUploadService {
 				: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Type;
 			
 			return new RI_VDocUploadFileRequest(
-				account.Id,
-				account.Name,
+				accountId,
+				accountName,
 				user.Id,
 				user.FirstName + ' ' + user.LastName,
 				requestBody.attachmentType,
@@ -291,8 +290,8 @@ public with sharing class RI_InboundDocumentUploadService {
 				documentType,
 				requestBody.attachmentLabel,
 				requestBody.attachmentBlob,
-				policy.Id,
-				policy.Name,
+				policyId,
+				policyName,
 				null,
 				null,
 				selectedTask.Id,
