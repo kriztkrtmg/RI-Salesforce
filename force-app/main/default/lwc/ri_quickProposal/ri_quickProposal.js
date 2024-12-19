@@ -1,21 +1,39 @@
 import { LightningElement, track, wire, api } from "lwc";
 import { getPicklistValuesByRecordType } from "lightning/uiObjectInfoApi";
+import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
+import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
 import ACCOUNT_OBJECT from "@salesforce/schema/Account";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeIdForLOB";
+import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
+import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocIds";
 import { getRecord } from "lightning/uiRecordApi";
 import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
 import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
 import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
-import createAccount from "@salesforce/apex/RI_QuickProposal.createAccount";
+import createAccount from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
 import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
+import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
 import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
 import { refreshApex } from "@salesforce/apex";
-
+import generateEmailPreview from "@salesforce/apex/RI_EmailHelper.generateEmailPreview";
+import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
+import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
+import sendEmail from "@salesforce/apex/RI_EmailController.sendEmail";
+import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl";
+import { getObjectInfo } from "lightning/uiObjectInfoApi";
+import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
+import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
+import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
+import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
+import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
+import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
 export default class QuickProposal extends LightningElement {
 	@api recordId;
+	@track isOpenedInRecord = false;
 	@track isCreatingNewAccount = false;
 	@track selectedLOB = "";
 	@track firstName = "";
@@ -46,15 +64,17 @@ export default class QuickProposal extends LightningElement {
 	@track premiumAmount = "";
 	@track quotePremiumAmount = "";
 	@track policyTerm = "";
+	@track comments = "";
 	@track recommendedQuote = false;
 	@track isDocumentUploadVisible = false;
 	@track isAddQuote = false;
 	@track policyRecordTypeId;
 	@track accountRecordTypeId;
+	@track proposalRecordTypeId;
 	addedQuotes = [];
 	@track proposalPage = false;
 	@track proposals = [];
-	@track selectedProposal;
+	@track selectedProposal = [];
 	accountId;
 	isLoading = false;
 	street;
@@ -62,32 +82,131 @@ export default class QuickProposal extends LightningElement {
 	state;
 	county;
 	zip;
-	@track fileData;
+	fileData;
 	@track fileName;
-	@track fileExtension;
+	fileExtension;
 	uploadDocument;
 	@track isSelectedPolicy;
 	@track proposalExists = false;
 	wiredProposal;
+	wiredContact;
 	wiredPolicyRecordType;
 	wiredPolicyTypePicklistValues;
 	@track selectedPartnerId = "";
 	@track isSelectedPartner = false;
-
+	@track isPreviewModalOpen = false;
+	@track isDisabledPreview = true;
+	@track isDisabledSend = false;
+	@track emailBodyHtml = "";
+	contacts = [];
+	@track selectedContactId = "";
+	@track subject = "";
+	isProposalWon = false;
+	docIds = [];
+	base64Files = [];
+	isCoveragePreviewModalOpen = false;
+	@track proposedCoverageRecordTypeId = "";
+	@track coverageTypeOptions = [];
+	@track proposalStatusOptions = [];
+	@track coverageType = "";
+	@track coverageValue = "";
+	@track coverageDetail = [];
+	@track additionalParams = [];
+	@track introductoryComment = "";
+	@track recommendationText = "";
+	@track isEditModalOpen = false;
+	@track currentProposal = "";
+	@track selectedCoverageOption = "isCoverage";
+	@track isDeductible = false;
+	@track isOptional = false;
+	@track isExclusion = false;
+	proposalId = "";
+	templateName;
+	proposalHtmlContent;
+	templateResponse = "";
 	quoteColumns = [
-		{ label: "Carrier", fieldName: "carrierName" },
+		{ label: "Issuing Carrier", fieldName: "carrierName" },
 		{ label: "Premium", fieldName: "premiumAmount" },
-		{ label: "Term", fieldName: "policyTerm" },
-		{ label: "File", fieldName: "fileName" },
-		{ label: "Recommended?", fieldName: "recommendedQuote" }
+		{ label: "Term (in months)", fieldName: "policyTerm" },
+		{ label: "File", fieldName: "fileName" }
 	];
-
 	proposalColumns = [
-		{ label: "Carrier", fieldName: "CarrierName" },
+		{
+			label: "Issuing Carrier",
+			fieldName: "IssuingCarrierUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "CarrierName" },
+				target: "_self"
+			}
+		},
 		{ label: "Premium", fieldName: "Premium__c" },
-		{ label: "Status", fieldName: "Status__c" }
+		{ label: "Status", fieldName: "Status__c" },
+		{ label: "Comments", fieldName: "Comments__c" },
+		{
+			type: "action",
+			typeAttributes: {
+				rowActions: [
+					{ label: "Edit", iconName: "utility:edit", name: "edit" },
+					{ label: "Delete", iconName: "utility:delete", name: "delete" }
+				]
+			}
+		}
 	];
-
+	coverageColumns = [
+		{ label: "Coverage Type", fieldName: "Coverage_Type__c" },
+		{ label: "Coverage Value", fieldName: "Coverage_Value__c" }
+	];
+	carrierAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Issuing_Carrier__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND 2"
+	};
+	insuredAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "ne",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "ne",
+				value: "Employee"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "ne",
+				value: "Referral_Partner"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "ne",
+				value: "Vendor"
+			}
+		],
+		filterLogic: "1 AND 2 AND 3 AND 4"
+	};
+	accountManagerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "VRNA__Account_Manager__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1"
+	};
 	@wire(getRecord, { recordId: "$selectedPolicyId", fields: [NAME_FIELD] })
 	wiredPolicy({ error, data }) {
 		if (data) {
@@ -96,42 +215,42 @@ export default class QuickProposal extends LightningElement {
 			this.showToast("Error", error.body.message, "error");
 		}
 	}
-
 	connectedCallback() {
 		if (this.recordId) {
 			this.selectedPolicyId = this.recordId;
+			this.isOpenedInRecord = true;
+			this.updatePolicyField();
+		} else {
+			this.selectedPolicyId = "";
+			this.isOpenedInRecord = false;
+			this.updatePolicyField();
 		}
 	}
-
-	// Wire to get carrier account name by account ID
 	@wire(getRecord, { recordId: "$selectedCarrierAccountId", fields: [ACCOUNT_NAME_FIELD] })
 	wiredCarrierAccount({ error, data }) {
 		if (data) {
 			this.carrierName = data.fields.Name.value;
-			console.log("this.carrierName:", this.carrierName);
 		} else if (error) {
 			this.showToast("Error", error.body.message, "error");
 		}
 	}
-
 	get lobOptions() {
 		return [
 			{ label: "Personal", value: "Personal" },
 			{ label: "Commercial", value: "Commercial" }
 		];
 	}
-
 	@wire(getPolicyRecordTypeId, { lob: "$selectedLOB", selectedAccountId: "$selectedAccountId" })
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;
 		this.wiredPolicyRecordType = wireResult;
+		console.log("this.wiredPolicyRecordType:", this.wiredPolicyRecordType);
 		if (data) {
 			this.policyRecordTypeId = data;
 		} else if (error) {
 			this.error = error.body.message;
 		}
 	}
-
 	@wire(getAccountRecordTypeId, { lob: "$selectedLOB" })
 	wiredAccountRecordTypeId({ error, data }) {
 		if (data) {
@@ -140,39 +259,101 @@ export default class QuickProposal extends LightningElement {
 			this.error = error.body.message;
 		}
 	}
-
 	@wire(getProposals, { policyId: "$selectedPolicyId" })
 	wiredProposedCarriers(wireResult) {
 		this.isLoading = true;
+		let isProposalWon = false;
+		try {
+			const { data, error } = wireResult;
+			this.wiredProposal = wireResult;
+			if (data && data.length > 0) {
+				this.proposalExists = true;
+				this.proposals = data.map((record) => {
+					if (record.Status__c === "Won") {
+						isProposalWon = true;
+					}
+					return {
+						Name: record.Name,
+						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
+						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
+						Premium__c: "$" + record.Premium__c,
+						Status__c: record.Status__c,
+						Comments__c: record.Comments__c,
+						Policy_Term__c: record.Policy_Term__c,
+						Id: record.Id,
+						selected: false
+					};
+				});
+			} else if (error) {
+				this.error = error;
+				this.proposalExists = false;
+				this.proposals = [];
+			} else {
+				this.proposalExists = false;
+				this.proposals = [];
+			}
+		} finally {
+			this.isProposalWon = isProposalWon;
+			this.isLoading = false;
+		}
+	}
+	@wire(getContactsForRecord, { recordId: "$selectedPolicyId" })
+	wiredGetContactsForRecord(wireResult) {
+		this.isLoading = true;
 		const { data, error } = wireResult;
-		this.wiredProposal = wireResult;
+		this.wiredContact = wireResult;
 		if (data && data.length > 0) {
-			this.proposalExists = true;
-			this.proposals = data.map((record) => ({
-				CarrierName: record.Carrier_Name__r.Name,
-				Premium__c: record.Premium__c,
-				Status__c: record.Status__c,
-				Id: record.Id,
-				selected: false
+			this.contacts = data.map((contact) => ({
+				label: `${contact.Name} - ${contact.Email}`,
+				value: contact.Id
 			}));
+			this.selectedContactId = this.contacts[0].value;
 		} else if (error) {
+			this.contacts = [];
 			this.error = error;
-			this.proposalExists = false;
-			this.proposals = [];
+			this.selectedContactId = "";
+			this.isDisabledSend = true;
 		}
 		this.isLoading = false;
 	}
-
 	handleProposalRowSelection(event) {
 		const selectedRows = event.detail.selectedRows; // This contains the selected rows
 		if (selectedRows.length > 0) {
-			this.selectedProposal = selectedRows; // Store the selected proposals
-			console.log("selectedProposal:", this.selectedProposal);
+			this.selectedProposal = selectedRows;
+			this.isDisabledPreview = false;
 		} else {
+			this.isDisabledPreview = true;
 			this.selectedProposal = null; // Reset if no rows are selected
 		}
 	}
-
+	handleProposalRowAction(event) {
+		const actionName = event.detail.action.name;
+		const row = event.detail.row;
+		switch (actionName) {
+			case "edit":
+				this.openEditModal(row);
+				this.proposalId = row.Id;
+				break;
+			case "delete":
+				this.handleDeleteProposal({ detail: { row } });
+				break;
+			default:
+		}
+	}
+	// Open edit modal
+	openEditModal(proposal) {
+		this.currentProposal = { ...proposal };
+		this.isEditModalOpen = true;
+		this.proposalEditPremium = this.currentProposal.Premium__c;
+		this.proposalEditComments = this.currentProposal.Comments__c;
+		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
+		this.proposalEditStatus = this.currentProposal.Status__c;
+	}
+	// Close edit modal
+	closeEditModal() {
+		this.isEditModalOpen = false;
+		this.currentProposal = {};
+	}
 	@wire(getPicklistValuesByRecordType, {
 		objectApiName: POLICY_OBJECT,
 		recordTypeId: "$policyRecordTypeId"
@@ -180,6 +361,7 @@ export default class QuickProposal extends LightningElement {
 	wiredPicklistValues(wireResult) {
 		const { data, error } = wireResult;
 		this.wiredPolicyTypePicklistValues = wireResult;
+		console.log("this.wiredPolicyTypePicklistValues:", this.wiredPolicyTypePicklistValues);
 		if (data) {
 			const policyTypeField = data.picklistFieldValues?.VRNA__Policy_Type__c;
 			if (policyTypeField && policyTypeField.values) {
@@ -189,10 +371,9 @@ export default class QuickProposal extends LightningElement {
 				}));
 			}
 		} else if (error) {
-			console.error("Error fetching picklist values:", error);
+			console.error("Error fetching picklist values for policyCoverageOptions:", error);
 		}
 	}
-
 	@wire(getPicklistValuesByRecordType, {
 		objectApiName: ACCOUNT_OBJECT,
 		recordTypeId: "$accountRecordTypeId"
@@ -207,15 +388,86 @@ export default class QuickProposal extends LightningElement {
 				}));
 			}
 		} else if (error) {
-			console.error("Error fetching picklist values:", error);
+			console.error("Error fetching picklist values for referralSourceField:", error);
 		}
 	}
-
+	// Fetch Object Metadata to get Record Type ID
+	@wire(getObjectInfo, { objectApiName: PROPOSED_COVERAGE_OBJECT })
+	proposalCoverageResults({ error, data }) {
+		if (data) {
+			this.proposedCoverageRecordTypeId = data.defaultRecordTypeId;
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching object info for PROPOSED_COVERAGE_OBJECT:", error);
+			this.error = error;
+			this.proposedCoverageRecordTypeId = "";
+		}
+	}
+	// Fetch Object Metadata to get Record Type ID
+	@wire(getObjectInfo, { objectApiName: PROPOSAL_OBJECT })
+	proposalTypeResults({ error, data }) {
+		if (data) {
+			this.proposalRecordTypeId = data.defaultRecordTypeId;
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching object info for PROPOSAL_OBJECT:", error);
+			this.error = error;
+			this.proposalRecordTypeId = "";
+		}
+	}
+	// Fetch Picklist Values for Coverage_Type__c
+	@wire(getPicklistValues, {
+		recordTypeId: "$proposedCoverageRecordTypeId",
+		fieldApiName: COVERAGE_TYPE_FIELD
+	})
+	coverageTypePickListResults({ error, data }) {
+		if (data) {
+			this.coverageTypeOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching picklist values for coverageTypeOptions:", error);
+			this.error = error;
+			this.coverageTypeOptions = [];
+		}
+	}
+	@wire(getPicklistValues, {
+		recordTypeId: "$proposalRecordTypeId",
+		fieldApiName: PROPOSAL_STATUS_TYPE_FIELD
+	})
+	proposalStatusPickListResults({ error, data }) {
+		if (data) {
+			this.proposalStatusOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching picklist values for proposalStatusOptions:", error);
+			this.error = error;
+			this.proposalStatusOptions = [];
+		}
+	}
+	get coverageOptionValues() {
+		return [
+			{ label: "Coverage", value: "isCoverage" },
+			{ label: "Deductible", value: "isDeductible" },
+			{ label: "Optional", value: "isOptional" },
+			{ label: "Exclusion", value: "isExclusion" }
+		];
+	}
 	handleLOBChange(event) {
 		this.selectedLOB = event.detail.value;
+		this.policyCoverageOptions = [];
+		this.selectedAccountId = null;
+		Promise.resolve().then(() => {
+			refreshApex(this.wiredPolicyRecordType);
+			refreshApex(this.wiredPolicyTypePicklistValues);
+		});
 		this.toggleLOBFields();
 	}
-
 	toggleLOBFields() {
 		this.policyCoverageType = "";
 		this.selectedAccountId = "";
@@ -227,11 +479,22 @@ export default class QuickProposal extends LightningElement {
 			this.isCommercial = true;
 		}
 	}
-
 	handlePolicySelectChange(event) {
-		this.isLoading = true;
 		this.selectedPolicyId = event.detail.recordId;
+		this.updatePolicyField();
+	}
+	updatePolicyField() {
+		this.isLoading = true;
 		this.selectedAccountId = null;
+		this.isDisabledPreview = true;
+		this.selectedContactId = "";
+		this.contacts = [];
+		this.subject = "";
+		this.isProposalWon = false;
+		this.displayQuoteDetail = [];
+		this.resetQuoteDetailsForm();
+		refreshApex(this.wiredProposal);
+		refreshApex(this.wiredContact);
 		if (this.selectedPolicyId) {
 			this.isSelectedPolicy = true;
 		} else {
@@ -239,7 +502,6 @@ export default class QuickProposal extends LightningElement {
 		}
 		this.isLoading = false;
 	}
-
 	handlePartnerSelectChange(event) {
 		this.isLoading = true;
 		this.selectedPartnerId = event.detail.recordId;
@@ -251,11 +513,9 @@ export default class QuickProposal extends LightningElement {
 		}
 		this.isLoading = false;
 	}
-
 	handleAccountSelectChange(event) {
 		this.isLoading = true;
 		this.selectedAccountId = event.detail.recordId;
-		console.log("this.selectedAccountId:", this.selectedAccountId);
 		if (this.selectedAccountId) {
 			this.isSelectedAccount = true;
 			Promise.resolve().then(() => {
@@ -267,15 +527,12 @@ export default class QuickProposal extends LightningElement {
 		}
 		this.isLoading = false;
 	}
-
 	handleAccountManagerSelectChange(event) {
 		this.selectedAccountManagerId = event.detail.recordId;
 	}
-
 	handleCarrierSelectChange(event) {
 		this.selectedCarrierAccountId = event.detail.recordId;
 	}
-
 	handleAddQuotes() {
 		this.resetAll();
 		this.isCreatingNewAccount = false;
@@ -286,7 +543,6 @@ export default class QuickProposal extends LightningElement {
 			this.showToast("Error", "Please select a policy", "error");
 		}
 	}
-
 	handleSendProposalWithSelectedPolicy() {
 		this.isCreatingNewAccount = false;
 		if (this.selectedPolicyId) {
@@ -296,18 +552,123 @@ export default class QuickProposal extends LightningElement {
 			this.showToast("Error", "Please select a policy", "error");
 		}
 	}
-
+	handlePreviewProposal() {
+		this.isLoading = true;
+		if (this.selectedProposal.length > 0) {
+			this.isPreviewModalOpen = true;
+			// Initialize docIds as an empty list
+			this.docIds = [];
+			// Fetch docIds based on selected proposals
+			getSelectedDocIds({
+				quoteDetails: this.selectedProposal
+			})
+				.then((result) => {
+					this.docIds = result;
+				})
+				.catch((error) => {
+					console.warn("No Doc IDs found for the selected proposal, continuing without Doc IDs:", error);
+				})
+				.finally(() => {
+					// Generate email preview regardless of the docIds result
+					generateEmailPreview({
+						selectedProposals: this.selectedProposal,
+						additionalParams: this.additionalParams,
+						policyId: this.selectedPolicyId,
+						contactId: this.selectedContactId,
+						docIds: this.docIds
+					})
+						.then((result) => {
+							this.isDisabledSend = false;
+							this.emailBodyHtml = result.body;
+							this.subject = result.subject;
+							this.renderEmailBodyPreview();
+						})
+						.catch((error) => {
+							this.isDisabledSend = true;
+							this.showToast("Error", "No contact found for the selected account.", "error");
+							console.error("Error generating email preview:", error);
+						})
+						.finally(() => {
+							this.isLoading = false;
+						});
+				});
+		} else {
+			this.showToast("Error", "No proposals selected.", "error");
+			this.isLoading = false;
+		}
+	}
+	handleCoverageAdd() {
+		if (this.validateQuote()) {
+			this.isCoveragePreviewModalOpen = true;
+		}
+	}
+	handleCloseModal() {
+		// Close the modal and reset its state
+		this.isPreviewModalOpen = false;
+		this.isCoveragePreviewModalOpen = false;
+	}
+	async handleSendProposal() {
+		try {
+			this.isLoading = true;
+			// Check if the proposal is already won
+			if (this.isProposalWon) {
+				this.showToast("Failed to send email", "The selected policy already has one proposal won.", "error");
+				this.isLoading = false;
+				return;
+			}
+			try {
+				await this.createTemplate();
+				const templateResult = await createTemplate({
+					templateName: this.templateName,
+					htmlContent: this.proposalHtmlContent,
+					folderName: "Renegade Proposals",
+					additionalConfig: null
+				});
+				console.log("Template created:", templateResult);
+				this.templateResponse = templateResult;
+				await sendEmail({
+					toAddress: null,
+					fromAddress: "donotreply@renegadeinsurance.com",
+					bccAddress: null,
+					ccAddress: null,
+					subject: this.subject,
+					body: this.emailBodyHtml,
+					fileIds: null,
+					templateId: null,
+					whatId: this.selectedPolicyId,
+					contactId: this.selectedContactId
+				})
+					.then(() => {
+						this.showToast("Success", "Proposal sent successfully!", "success");
+					})
+					.catch((error) => {
+						console.error("Error sending email:", error);
+						this.showToast("Error", error.body.message, "error");
+					})
+					.finally(() => {
+						this.isLoading = false;
+					});
+			} catch (error) {
+				console.error("Error sending email:", error);
+			}
+		} catch (error) {
+			console.error("Error while sending proposal:", error.message);
+			this.showToast("Error", `Error sending proposal: ${error.message || "Unknown error"}`, "error");
+		} finally {
+			this.isLoading = false;
+			this.handleCloseModal(); // Close the modal after the process
+		}
+	}
 	handleFieldChange(event) {
 		const field = event.target.name;
 		const value = event.target.value;
-
 		// Use field names to update specific properties
 		if (field === "quotePremiumAmount") {
 			this.quotePremiumAmount = value;
 		} else if (field === "policyTerm") {
 			this.policyTerm = value;
-		} else if (field === "recommendedQuote") {
-			this.recommendedQuote = event.target.checked;
+		} else if (field === "comments") {
+			this.comments = value;
 		} else if (field === "firstName") {
 			this.firstName = value;
 		} else if (field === "lastName") {
@@ -332,8 +693,13 @@ export default class QuickProposal extends LightningElement {
 			this.effectiveDate = value;
 		} else if (field === "selectedAccountManagerId") {
 			this.selectedAccountManagerId = value;
+		} else if (field === "selectedContactId") {
+			this.selectedContactId = value;
+			this.handlePreviewProposal();
 		} else if (field === "currentPremium") {
 			this.currentPremium = value;
+		} else if (field === "subject") {
+			this.subject = value;
 		} else if (field === "referralSource") {
 			this.referralSource = value;
 			if (this.referralSource === "Referral Partner") {
@@ -341,9 +707,61 @@ export default class QuickProposal extends LightningElement {
 			} else {
 				this.isSelectedPartner = false;
 			}
+		} else if (field === "coverageType") {
+			this.coverageType = value;
+		} else if (field === "coverageValue") {
+			this.coverageValue = value;
+		} else if (field === "introductoryComment") {
+			this.introductoryComment = value.replace(/^<p>|<\/p>$/g, "");
+			this.additionalParams = [
+				{ introductoryComment: this.introductoryComment },
+				{ recommendationText: this.recommendationText }
+			];
+			this.handlePreviewProposal();
+		} else if (field === "recommendationText") {
+			this.recommendationText = value.replace(/^<p>|<\/p>$/g, "");
+			this.additionalParams = [
+				{ introductoryComment: this.introductoryComment },
+				{ recommendationText: this.recommendationText }
+			];
+			this.handlePreviewProposal();
+		} else if (field === "proposalEditPremium") {
+			this.proposalEditPremium = value;
+		} else if (field === "proposalEditTerm") {
+			this.proposalEditTerm = value;
+		} else if (field === "proposalEditComments") {
+			this.proposalEditComments = value;
+		} else if (field === "proposalEditStatus") {
+			this.proposalEditStatus = value;
+		} else if (field === "coverageOption") {
+			this.selectedCoverageOption = event.detail.value;
+			this.validateNewOption(event.detail.name, event.detail.value);
 		}
 	}
-
+	validateNewOption(name, value) {
+		switch (name) {
+			case "isDeductible":
+				this.isDeductible = value === "isDeductible";
+				this.isOptional = false;
+				this.isExclusion = false;
+				break;
+			case "isOptional":
+				this.isOptional = value === "isOptional";
+				this.isDeductible = false;
+				this.isExclusion = false;
+				break;
+			case "isExclusion":
+				this.isExclusion = value === "isExclusion";
+				this.isDeductible = false;
+				this.isOptional = false;
+				break;
+			default:
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				break;
+		}
+	}
 	addressInputChange(event) {
 		this.street = event.target.street;
 		this.city = event.target.city;
@@ -351,13 +769,11 @@ export default class QuickProposal extends LightningElement {
 		this.county = event.target.county;
 		this.zip = event.target.postalCode;
 	}
-
 	handleAddQuote() {
 		if (this.addedQuotes.length > 0) {
 			this.addedQuotes = [];
 		}
 	}
-
 	toggleCreateNewAccount() {
 		this.isCreatingNewAccount = !this.isCreatingNewAccount;
 		this.isAddQuote = false;
@@ -366,14 +782,11 @@ export default class QuickProposal extends LightningElement {
 		this.isCommercial = false;
 		this.selectedAccountId = "";
 	}
-
 	validateFields() {
 		let isValid = true;
 		let missingFields = [];
-
 		// Reset the error messages for all fields before validation
 		this.resetFieldErrors();
-
 		if (!this.selectedAccountId) {
 			// Personal validation
 			if (!this.firstName) {
@@ -398,10 +811,35 @@ export default class QuickProposal extends LightningElement {
 			}
 			if (!this.referralSource) {
 				isValid = false;
-				missingFields.push("Referral Partner");
+				missingFields.push("Referral Source");
 				this.showErrorMessage("referralSource", "Referral Source is required");
+			} else {
+				if (this.referralSource === "Referral Partner" && !this.selectedPartnerId) {
+					isValid = false;
+					missingFields.push("Referral Partner");
+					this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
+				}
 			}
-
+			if (!this.street) {
+				isValid = false;
+				missingFields.push("Street");
+				this.showErrorMessage("street", "Street is required");
+			}
+			if (!this.city) {
+				isValid = false;
+				missingFields.push("City");
+				this.showErrorMessage("city", "City is required");
+			}
+			if (!this.state) {
+				isValid = false;
+				missingFields.push("State");
+				this.showErrorMessage("state", "State is required");
+			}
+			if (!this.zip) {
+				isValid = false;
+				missingFields.push("Zip Code");
+				this.showErrorMessage("zip", "Zip Code is required");
+			}
 			// Commercial validation
 			if (this.isCommercial) {
 				if (!this.companyName) {
@@ -409,19 +847,8 @@ export default class QuickProposal extends LightningElement {
 					missingFields.push("Company Name");
 					this.showErrorMessage("companyName", "Company Name is required");
 				}
-				if (!this.fein) {
-					isValid = false;
-					missingFields.push("FEIN/SS");
-					this.showErrorMessage("fein", "FEIN/SS is required");
-				}
-				if (!this.businessStartDate) {
-					isValid = false;
-					missingFields.push("Business Start Date");
-					this.showErrorMessage("businessStartDate", "Business Start Date is required");
-				}
 			}
 		}
-
 		// Common validation
 		if (!this.policyCoverageType) {
 			isValid = false;
@@ -433,16 +860,13 @@ export default class QuickProposal extends LightningElement {
 			missingFields.push("Effective Date");
 			this.showErrorMessage("effectiveDate", "Effective Date is required");
 		}
-
 		// If validation fails, show a toast and return false
 		if (!isValid) {
 			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
 			return false;
 		}
-
 		return true;
 	}
-
 	// Method to reset the error messages for all fields
 	resetFieldErrors() {
 		const fields = this.template.querySelectorAll("lightning-input");
@@ -451,7 +875,6 @@ export default class QuickProposal extends LightningElement {
 			field.reportValidity(); // Reset field validity
 		});
 	}
-
 	// Method to show error message next to the field
 	showErrorMessage(fieldName, message) {
 		const inputField = this.template.querySelector(`[name=${fieldName}]`);
@@ -460,105 +883,137 @@ export default class QuickProposal extends LightningElement {
 			inputField.reportValidity(); // Trigger display of error message
 		}
 	}
-
 	validateQuote() {
 		let isValid = true;
 		let missingFields = [];
-
 		if (!this.quotePremiumAmount) {
 			isValid = false;
-			missingFields.push("Premium Amount");
+			missingFields.push("Premium");
 		}
 		if (!this.selectedCarrierAccountId) {
 			isValid = false;
-			missingFields.push("Carrier Name");
+			missingFields.push("Issuing Carrier");
 		}
-
+		if (!this.policyTerm) {
+			isValid = false;
+			missingFields.push("Term");
+		}
 		if (!isValid) {
 			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
 		}
-
 		return isValid;
 	}
-
-	handleAddMore() {
-		this.isLoading = true;
-		if (this.validateQuote()) {
-			// Create the new quote detail object
-			const displayQuoteDetail = {
-				carrierName: this.carrierName,
-				premiumAmount: this.quotePremiumAmount,
-				policyTerm: this.policyTerm,
-				recommendedQuote: this.recommendedQuote,
-				fileName: this.fileName
-			};
-
-			const createQuoteData = {
-				Carrier_Name__c: this.selectedCarrierAccountId,
-				Premium__c: this.quotePremiumAmount,
-				Policy_Term__c: this.policyTerm,
-				Competitive_Quote_Flag__c: this.recommendedQuote,
-				Policy__c: this.selectedPolicyId
-			};
-
-			console.log("createQuoteData:", createQuoteData.Carrier_Name__c);
-			createQuote({ quoteData: createQuoteData })
-				.then((result) => {
-					refreshApex(this.wiredProposal);
-					this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
-					if (this.fileData) {
-						const file = this.fileData;
-						prepareUploadRequest({
-							fileName: this.fileName,
-							fileExtension: this.fileExtension,
-							recordId: result,
-							documentType: "OTH",
-							notes: "Notes",
-							customDocumentTypeName: null
-						})
-							.then((uploadRequest) => {
-								this.uploadDocument.handleFileUpload(file, uploadRequest);
-							})
-							.catch((error) => {
-								this.showToast("Error", error.body.message, "error");
-							});
-					}
-
-					this.showToast("Success", `Quote created successfully: ${result}`, "success");
-					this.resetQuoteDetailsForm();
-				})
-				.catch((error) => {
-					this.showToast("Error", error.body.message, "error");
-				});
-
-			// Reset the form after adding a new quote
-			this.resetQuoteDetailsForm();
-		} else {
-			// Show error toast if validation fails
-			this.showToast("Error", "Please fill in all required fields correctly.", "error");
+	validateCoverage() {
+		let isValid = true;
+		let missingFields = [];
+		if (!this.coverageType) {
+			isValid = false;
+			missingFields.push("Coverage Type");
 		}
-		this.isLoading = false;
+		if (!this.coverageValue) {
+			isValid = false;
+			missingFields.push("Coverage Value");
+		}
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+		}
+		return isValid;
 	}
-
+	handleAddMore() {
+		try {
+			if (this.validateQuote()) {
+				this.isLoading = true;
+				// Create the new quote detail object
+				const displayQuoteDetail = {
+					carrierName: this.carrierName,
+					premiumAmount: "$" + this.quotePremiumAmount,
+					policyTerm: this.policyTerm,
+					recommendedQuote: this.recommendedQuote,
+					fileName: this.fileName
+				};
+				const createQuoteData = {
+					Carrier_Name__c: this.selectedCarrierAccountId,
+					Premium__c: this.quotePremiumAmount,
+					Policy_Term__c: this.policyTerm,
+					Comments__c: this.comments,
+					Competitive_Quote_Flag__c: this.recommendedQuote,
+					Policy__c: this.selectedPolicyId
+				};
+				createQuote({ quoteData: createQuoteData })
+					.then((result) => {
+						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
+						if (this.fileData) {
+							const file = this.fileData;
+							prepareUploadRequest({
+								fileName: this.fileName,
+								fileExtension: this.fileExtension,
+								recordId: result,
+								documentType: "QUOTE",
+								comments: this.comments,
+								customDocumentTypeName: "Custom"
+							})
+								.then((uploadFileRequestMeta) => {
+									console.debug("uploadRequest:", uploadFileRequestMeta);
+									this.handleFileUpload(file, uploadFileRequestMeta);
+								})
+								.catch((error) => {
+									this.showToast("Error", error.body.message, "error");
+								});
+						}
+						if (this.coverageDetail) {
+							createCoverages({ coverages: this.coverageDetail, quoteId: result }).then(
+								(coverageResult) => {
+									console.debug("coverageResult:", coverageResult);
+								}
+							);
+						}
+						refreshApex(this.wiredProposal);
+						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
+					})
+					.catch((error) => {
+						this.showToast("Error", error.body.message, "error");
+					})
+					.finally(() => {
+						this.resetQuoteDetailsForm(); // Resets the form after processing
+					});
+			}
+		} catch (error) {
+			console.error("Error in handleAddMore:", error);
+			this.showToast("Error", "An unexpected error occurred.", "error");
+		}
+	}
+	handleCoverageAddMore() {
+		if (this.validateCoverage()) {
+			const coverageDetail = {
+				Coverage_Type__c: this.coverageType,
+				Coverage_Value__c: this.coverageValue,
+				isExclusion: this.isExclusion,
+				isOptional: this.isOptional,
+				isDeductible: this.isDeductible
+			};
+			this.coverageDetail = [...this.coverageDetail, coverageDetail];
+			this.resetCoverageDetail();
+		}
+	}
+	resetCoverageDetail() {
+		this.coverageType = "";
+		this.coverageValue = "";
+	}
 	handleCreateAccount() {
 		if (this.validateFields()) {
 			const accountData = {};
 			this.isLoading = true;
-			console.log("this.isLoading:", this.isLoading);
-
 			accountData.VRNA__First_Name__c = this.firstName;
 			accountData.VRNA__Last_Name__c = this.lastName;
 			accountData.Phone = this.homePhone;
 			accountData.VRNA__Cell_Phone__c = this.mobilePhone;
 			accountData.VRNA__Email__c = this.email;
 			accountData.Name = this.firstName + " " + this.lastName;
-
 			if (this.isCommercial) {
 				accountData.Name = this.companyName;
 				accountData.VRNA__Federal_TaxID__c = this.fein;
 				accountData.VRNA__Date_Business_Started__c = this.businessStartDate;
 			}
-
 			accountData.VRNA__Account_Manager__c = this.selectedAccountManagerId;
 			accountData.Lob = this.selectedLOB;
 			accountData.VRNA__Effective_Date__c = this.effectiveDate;
@@ -572,18 +1027,19 @@ export default class QuickProposal extends LightningElement {
 			accountData.Mailing_County__c = this.county;
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Partner__c = this.selectedPartnerId;
-
-			console.log("accountData:", accountData);
-
 			createAccount({ accountData })
 				.then((result) => {
 					this.selectedPolicyId = result;
+					if (this.isSelectedAccount) {
+						this.showToast("Success", "Policy created successfully", "success");
+					} else {
+						this.showToast("Success", "Account and Policy created successfully", "success");
+					}
 					this.isSelectedPolicy = true;
 					this.selectedAccountId = "";
 					this.isSelectedAccount = false;
-					this.showToast("Success", "Record created successfully", "success");
+					this.selectedLOB = "";
 					this.resetAll();
-					console.log("this.selectedPolicyId:", this.selectedPolicyId);
 					this.handleAddQuotes();
 				})
 				.catch((error) => {
@@ -594,7 +1050,6 @@ export default class QuickProposal extends LightningElement {
 				});
 		}
 	}
-
 	cancleQuote() {
 		this.isAddQuote = false;
 		this.isCreatingNewAccount = false;
@@ -602,8 +1057,9 @@ export default class QuickProposal extends LightningElement {
 		this.selectedAccountId = null;
 		this.quoteDetails = [];
 		this.resetAll();
+		this.isRecommended = false;
+		this.emailBodyHtml = "";
 	}
-
 	handleHome() {
 		this.isAddQuote = false;
 		this.isCreatingNewAccount = false;
@@ -613,23 +1069,24 @@ export default class QuickProposal extends LightningElement {
 		this.quoteDetails = [];
 		this.isSelectedPolicy = false;
 		this.isSelectedAccount = false;
-		this.selectedProposal = false;
+		this.selectedProposal = "";
 		this.selectedLOB = "";
+		this.emailBodyHtml = "";
 		this.resetAll();
 		const recordPicker = this.template.querySelector("lightning-record-picker");
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
 	}
-
 	resetAll() {
 		this.quoteDetails = [];
-		this.selectedProposal = false;
+		this.selectedProposal = "";
 		refreshApex(this.wiredProposal);
 		this.resetAccountFields();
 		this.resetQuoteDetailsForm();
+		this.selectedAccountId = "";
+		this.emailBodyHtml = "";
 	}
-
 	cancleProposal() {
 		if (this.quoteDetails.length > 0) {
 			this.isAddQuote = true;
@@ -639,17 +1096,25 @@ export default class QuickProposal extends LightningElement {
 		this.isCreatingNewAccount = false;
 		this.proposalPage = false;
 	}
-
 	resetQuoteDetailsForm() {
 		this.quotePremiumAmount = "";
 		this.policyTerm = "";
+		this.comments = "";
 		this.recommendedQuote = false;
 		this.selectedCarrierAccountId = "";
+		this.selectedAccountId = "";
+		this.isRecommended = false;
+		this.emailBodyHtml = "";
 		this.fileName = "";
 		this.fileData = null;
-		this.selectedAccountId = "";
+		this.fileExtension = "";
+		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrierPicker']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
+		this.coverageDetail = [];
+		this.resetCoverageDetail();
 	}
-
 	resetAccountFields() {
 		this.firstName = "";
 		this.lastName = "";
@@ -670,31 +1135,166 @@ export default class QuickProposal extends LightningElement {
 		this.state = "";
 		this.zip = "";
 		this.county = "";
-		this.selectedAccountId = "";
 		this.selectedPartnerId = "";
+		this.emailBodyHtml = "";
+		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
 	}
-
 	handleProposalPage() {
 		if (this.carrierName && this.quotePremiumAmount) {
 			this.handleAddMore();
 		}
 		this.proposalPage = true;
+		this.isDisabledPreview = true;
 		this.isCreatingNewAccount = false;
 		this.isAddQuote = false;
 		this.resetQuoteDetailsForm();
 		this.quoteDetails = [];
 		this.clearAccountForm();
 	}
-
 	handleFileChange(event) {
 		const file = event.target.files[0];
+		console.log("file:", file);
 		if (file) {
 			this.fileName = file.name;
 			this.fileData = file;
 			this.fileExtension = file.name.split(".").pop();
 		}
 	}
-
+	async handleFileUpload(file, uploadFileRequestMeta) {
+		if (!file || !uploadFileRequestMeta) {
+			console.error("File or meta data is missing");
+			this.showToast("Error", "File or meta data is missing", "error");
+			this.isError = true;
+			return;
+		}
+		try {
+			const token = await getSynergyToken();
+			console.debug("Got Synergy Token: ", token != null);
+			const myHeaders = new Headers();
+			myHeaders.append("Authorization", "Bearer " + token);
+			const formData = new FormData();
+			formData.append("file", file);
+			formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
+			const requestOptions = {
+				method: "POST",
+				headers: myHeaders,
+				body: formData,
+				redirect: "follow"
+			};
+			const url = await getUploadUrl();
+			console.debug("About to make fetch request to:", url);
+			const response = await fetch(url, requestOptions);
+			console.debug("Fetch request completed");
+			console.debug("Response:", response);
+			//response status and success status checking
+			if (!response.ok) {
+				this.isError = true;
+				throw new Error(`Upload Failed HTTP status : ${response.status}`);
+			} else {
+				const result = await response.json();
+				if (response.ok && !Object.values(result).includes("Successfully linked file")) {
+					console.debug("uploadFileRequestMeta :", uploadFileRequestMeta);
+					console.debug("Error uploading the result is: ", result);
+					this.isError = true;
+					throw new Error(`Upload Failed due to error result: ${result}`);
+				}
+			}
+		} catch (error) {
+			console.error("Error during file upload:", error);
+			this.isError = true;
+			this.showToast("Error", "File upload failed: " + error.message, "error");
+		} finally {
+			this.fileName = "";
+			this.fileData = null;
+			this.fileExtension = "";
+			this.isLoading = false;
+			this.resetQuoteDetailsForm();
+		}
+	}
+	async downloadVdocs() {
+		const url = await getSynergyVDocsBaseUrl();
+		const downloadUrl = `${url}/download-multiple`;
+		const token = await getSynergyToken();
+		const headers = {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json"
+		};
+		const body = JSON.stringify({
+			docIds: this.docIds
+		});
+		const response = await fetch(downloadUrl, {
+			method: "POST",
+			headers,
+			body
+		});
+		if (!response.ok) {
+			throw new Error(`HTTP error! Status: ${response.status}`);
+		}
+		// Get byte[] (binary data)
+		const byteArray = await response.arrayBuffer();
+		const currentDate = new Date().toISOString();
+		// Assign a default name with .zip extension
+		const fileName = `proposal_document_${currentDate}.zip`;
+		return { byteArray, fileName };
+	}
+	async handlePreviewPDF() {
+		this.isLoading = true;
+		try {
+			if (this.selectedProposal.length > 0) {
+				await this.createTemplate();
+				const vfPageUrl =
+					"/apex/Proposal_Page?contactId=" +
+					this.selectedContactId +
+					"&policyId=" +
+					this.selectedPolicyId +
+					"&proposalIds=" +
+					this.selectedProposal.map((row) => row.Id).join(",");
+				window.open(vfPageUrl, "_blank");
+			} else {
+				this.showToast("Error", "No proposals selected.", "error");
+			}
+		} catch (error) {
+			console.error("Error in handlePreviewPDF:", error);
+			this.showToast("Error", error?.message || "An unknown error occurred.", "error");
+		} finally {
+			this.isLoading = false;
+		}
+	}
+	async createTemplate() {
+		try {
+			console.log("Generating preview...");
+			// Generate preview
+			const result = await generatePagePreview({
+				selectedProposals: this.selectedProposal,
+				additionalParams: this.additionalParams,
+				policyId: this.selectedPolicyId,
+				contactId: this.selectedContactId,
+				docIds: this.docIds
+			});
+			if (!result) {
+				throw new Error("Failed to generate preview content.");
+			}
+			// Handle the result
+			this.proposalHtmlContent = result;
+			console.log("Preview content generated:", result);
+		} catch (error) {
+			console.error("Error in createTemplate:", error);
+			this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+		}
+	}
+	// Function to convert byte[] (ArrayBuffer) to Base64
+	byteArrayToBase64(byteArray) {
+		let binary = "";
+		const chunkSize = 8192;
+		const bytes = new Uint8Array(byteArray);
+		for (let i = 0; i < bytes.length; i += chunkSize) {
+			binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+		}
+		return window.btoa(binary);
+	}
 	showToast(title, message, variant) {
 		const event = new ShowToastEvent({
 			title: title,
@@ -702,5 +1302,53 @@ export default class QuickProposal extends LightningElement {
 			variant: variant
 		});
 		this.dispatchEvent(event);
+	}
+	renderEmailBodyPreview() {
+		const div = this.template.querySelector(".email-preview");
+		if (div) {
+			div.innerHTML = this.emailBodyHtml;
+		}
+	}
+	// Delete Method
+	handleDeleteProposal(event) {
+		const row = event.detail.row;
+		deleteProposal({ proposalId: row.Id })
+			.then(() => {
+				// Remove the deleted proposal from the list
+				this.proposals = this.proposals.filter((proposal) => proposal.Id !== row.Id);
+				// Show success toast
+				this.showToast("Success", "Proposal deleted successfully", "success");
+			})
+			.catch((error) => {
+				console.error("Error during deleting proposal:", error);
+				this.showToast("Error", "Error deleting proposal: " + error.body.message, "error");
+			});
+	}
+	// Edit Method
+	handleEditProposal(event) {
+		const row = event.detail.row;
+		const editRecord = {
+			Id: this.proposalId,
+			Premium__c: this.proposalEditPremium.replace("$", ""),
+			Policy_Term__c: this.proposalEditTerm,
+			Comments__c: this.proposalEditComments,
+			Status__c: this.proposalEditStatus
+		};
+		updateProposal({ quoteData: editRecord })
+			.then((result) => {
+				// Update the local list with the edited proposal
+				this.proposals = this.proposals.map((proposal) =>
+					proposal.Id === result
+						? { ...proposal, ...editRecord, Premium__c: "$" + editRecord.Premium__c }
+						: proposal
+				);
+				// Show success toast
+				this.showToast("Success", "Proposal updated successfully", "success");
+				this.closeEditModal();
+			})
+			.catch((error) => {
+				console.error("Error during updating proposal:", error);
+				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
+			});
 	}
 }

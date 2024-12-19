@@ -1,35 +1,45 @@
+<!--
+  @description       : HTML for the quick proposal component
+  @author            : Binod
+  @last modified on  : 12-14-2024
+-->
 <template>
 	<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
 	<lightning-card>
 		<div class="slds-m-around_medium">
-			<template if:false={isSelectedAccount}>
-				<template if:false={selectedLOB}>
-					<div class="slds-text-align_left slds-m-top_medium">
-						<strong
-							><lightning-formatted-text
-								value="Select an existing policy and send a proposal."
-							></lightning-formatted-text
-						></strong>
-					</div>
-					<lightning-record-picker
-						label="Search for a policy"
-						placeholder="Enter the name of the existing policy to search"
-						object-api-name="VRNA__Policy__c"
-						onchange={handlePolicySelectChange}
-						value={selectedPolicyId}
-					></lightning-record-picker>
+			<template if:false={isOpenedInRecord}>
+				<template if:false={isSelectedAccount}>
+					<template if:false={selectedLOB}>
+						<div class="slds-text-align_left slds-m-top_medium">
+							<strong
+								><lightning-formatted-text
+									value="Select an existing policy and send a proposal."
+								></lightning-formatted-text
+							></strong>
+						</div>
+						<lightning-record-picker
+							label="Search for a policy:"
+							placeholder="Enter the name of the existing policy to search"
+							object-api-name="VRNA__Policy__c"
+							onchange={handlePolicySelectChange}
+							value={selectedPolicyId}
+						></lightning-record-picker>
+					</template>
 				</template>
 			</template>
 			<br />
 			<template if:false={isAddQuote}>
 				<template if:true={isSelectedPolicy}>
 					<template if:true={proposalExists}>
-						<div class="slds-m-bottom_medium"><strong>Available Proposals</strong></div>
+						<div class="slds-m-bottom_medium">
+							<strong>Available Proposals:</strong>
+						</div>
 						<lightning-datatable
 							key-field="id"
 							data={proposals}
 							columns={proposalColumns}
 							onrowselection={handleProposalRowSelection}
+							onrowaction={handleProposalRowAction}
 						></lightning-datatable>
 					</template>
 					<template if:false={proposalExists}>
@@ -37,34 +47,82 @@
 							<strong>No Proposal Available. Please add quotes.</strong>
 						</div>
 					</template>
-
+					<template if:true={isEditModalOpen}>
+						<section
+							role="dialog"
+							tabindex="-1"
+							aria-modal="true"
+							aria-labelledby="modal-heading-01"
+							class="slds-modal slds-fade-in-open"
+						>
+							<div class="slds-modal__container">
+								<header class="slds-modal__header">
+									<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
+								</header>
+								<div class="slds-modal__content slds-p-around_medium">
+									<lightning-input
+										name="proposalEditPremium"
+										label="Premium"
+										value={currentProposal.Premium__c}
+										onblur={handleFieldChange}
+									></lightning-input>
+									<lightning-input
+										name="proposalEditTerm"
+										label="Term (in months)"
+										value={currentProposal.Policy_Term__c}
+										onblur={handleFieldChange}
+									></lightning-input>
+									<lightning-textarea
+										name="proposalEditComments"
+										label="Comments"
+										value={currentProposal.Comments__c}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+									<lightning-combobox
+										name="proposalEditStatus"
+										label="Status"
+										value={currentProposal.Status__c}
+										options={proposalStatusOptions}
+										onblur={handleFieldChange}
+									></lightning-combobox>
+								</div>
+								<footer class="slds-modal__footer">
+									<button class="slds-button slds-button_neutral" onclick={closeEditModal}>
+										Cancel
+									</button>
+									<button class="slds-button slds-button_brand" onclick={handleEditProposal}>
+										Save
+									</button>
+								</footer>
+							</div>
+						</section>
+						<div class="slds-backdrop slds-backdrop_open"></div>
+					</template>
 					<br />
 					<div class="slds-col slds-text-align_right">
-						<lightning-button
-							label="Home"
-							onclick={handleHome}
-							variant="neutral"
-							class="slds-m-right_medium"
-						></lightning-button>
+						<template if:false={isOpenedInRecord}>
+							<lightning-button
+								label="Home"
+								onclick={handleHome}
+								variant="neutral"
+								class="slds-m-right_medium"
+							></lightning-button>
+						</template>
 						<lightning-button
 							label="Add Quotes"
 							onclick={handleAddQuotes}
 							variant="brand"
 							class="slds-m-right_medium"
 						></lightning-button>
-						<template if:true={selectedProposal}>
-							<lightning-button
-								label="Preview"
-								onclick={handleSendProposal}
-								variant="brand"
-								class="slds-m-right_medium"
-							></lightning-button>
-							<lightning-button
-								label="Send"
-								onclick={handleSendProposal}
-								variant="brand"
-							></lightning-button>
-						</template>
+						<lightning-button
+							label="Preview and Send"
+							onclick={handlePreviewProposal}
+							variant="brand"
+							class="slds-m-right_medium"
+							disabled={isDisabledPreview}
+						>
+							></lightning-button
+						>
 					</div>
 				</template>
 				<template if:false={isSelectedPolicy}>
@@ -77,14 +135,14 @@
 							></strong>
 						</div>
 						<lightning-record-picker
-							label="Search for an account"
+							label="Search for an account:"
 							placeholder="Enter the name of the existing account to search"
 							object-api-name="Account"
 							onchange={handleAccountSelectChange}
 							value={selectedAccountId}
+							filter={insuredAccountFilterCriteria}
 						></lightning-record-picker>
 					</template>
-
 					<template if:true={isSelectedAccount}>
 						<template if:false={selectedLOB}>
 							<div class="slds-text-align_left slds-m-top_medium">
@@ -93,7 +151,7 @@
 								></strong>
 							</div>
 							<lightning-combobox
-								label="Policy Coverage Type"
+								label="Policy Coverage Type:"
 								name="policyCoverageType"
 								value={policyCoverageType}
 								options={policyCoverageOptions}
@@ -101,7 +159,7 @@
 								required
 							></lightning-combobox>
 							<lightning-input
-								label="Effective Date"
+								label="Effective Date:"
 								value={effectiveDate}
 								name="effectiveDate"
 								onchange={handleFieldChange}
@@ -110,7 +168,7 @@
 								required
 							></lightning-input>
 							<lightning-input
-								label="Current Premium"
+								label="Premium (in $)"
 								value={currentPremium}
 								name="currentPremium"
 								onchange={handleFieldChange}
@@ -118,10 +176,12 @@
 								data-id="currentPremium"
 							></lightning-input>
 							<lightning-record-picker
-								label="Account Manager"
+								label="Account Manager:"
 								placeholder="Search Account Manager..."
 								object-api-name="User"
 								onchange={handleAccountManagerSelectChange}
+								filter={accountManagerFilterCriteria}
+								data-id="accountManagerPicker"
 							></lightning-record-picker>
 							<br />
 							<div class="slds-col slds-text-align_right">
@@ -138,14 +198,14 @@
 									class="slds-m-right_medium"
 								></lightning-button>
 								<lightning-button
-									label="Save New Policy"
+									label="Save"
 									onclick={handleCreateAccount}
 									variant="brand"
 								></lightning-button>
 							</div>
 						</template>
 					</template>
-
+					<br />
 					<template if:false={isSelectedAccount}>
 						<div class="slds-text-align_left slds-m-top_medium">
 							<strong
@@ -155,7 +215,7 @@
 							></strong>
 						</div>
 						<lightning-radio-group
-							label="Select Line of Business"
+							label="Select the line of business:"
 							options={lobOptions}
 							value={selectedLOB}
 							onchange={handleLOBChange}
@@ -168,21 +228,21 @@
 									></strong>
 								</div>
 								<lightning-input
-									label="First Name"
+									label="First Name:"
 									name="firstName"
 									value={firstName}
 									onchange={handleFieldChange}
 									required
 								></lightning-input>
 								<lightning-input
-									label="Last Name"
+									label="Last Name:"
 									name="lastName"
 									value={lastName}
 									onchange={handleFieldChange}
 									required
 								></lightning-input>
 								<lightning-input
-									label="Home Phone"
+									label="Home Phone:"
 									name="homePhone"
 									value={homePhone}
 									onchange={handleFieldChange}
@@ -190,14 +250,14 @@
 									required
 								></lightning-input>
 								<lightning-input
-									label="Mobile Phone"
+									label="Mobile Phone:"
 									name="mobilePhone"
 									value={mobilePhone}
 									onchange={handleFieldChange}
 									type="phone"
 								></lightning-input>
 								<lightning-input
-									label="Email"
+									label="Email:"
 									name="email"
 									value={email}
 									onchange={handleFieldChange}
@@ -212,26 +272,24 @@
 									></strong>
 								</div>
 								<lightning-input
-									label="Company Name"
+									label="Company Name:"
 									name="companyName"
 									value={companyName}
 									onchange={handleFieldChange}
 									required
 								></lightning-input>
 								<lightning-input
-									label="FEIN/SS"
+									label="FEIN/SS:"
 									name="fein"
 									value={fein}
 									onchange={handleFieldChange}
-									required
 								></lightning-input>
 								<lightning-input
-									label="Date Business Started"
+									label="Date Business Started:"
 									name="businessStartDate"
 									value={businessStartDate}
 									type="date"
 									onchange={handleFieldChange}
-									required
 								></lightning-input>
 								<div class="slds-text-align_left slds-m-top_medium">
 									<strong
@@ -239,21 +297,21 @@
 									></strong>
 								</div>
 								<lightning-input
-									label="First Name"
+									label="First Name:"
 									name="firstName"
 									value={firstName}
 									onchange={handleFieldChange}
 									required
 								></lightning-input>
 								<lightning-input
-									label="Last Name"
+									label="Last Name:"
 									name="lastName"
 									value={lastName}
 									onchange={handleFieldChange}
 									required
 								></lightning-input>
 								<lightning-input
-									label="Business Phone"
+									label="Business Phone:"
 									name="homePhone"
 									value={homePhone}
 									onchange={handleFieldChange}
@@ -261,14 +319,14 @@
 									required
 								></lightning-input>
 								<lightning-input
-									label="Mobile Phone"
+									label="Mobile Phone:"
 									name="mobilePhone"
 									value={mobilePhone}
 									onchange={handleFieldChange}
 									type="phone"
 								></lightning-input>
 								<lightning-input
-									label="Email"
+									label="Email:"
 									name="email"
 									value={email}
 									onchange={handleFieldChange}
@@ -277,7 +335,7 @@
 								></lightning-input>
 							</template>
 							<lightning-combobox
-								label="Referral Source"
+								label="Referral Source:"
 								name="referralSource"
 								value={referralSource}
 								options={referralSourceOptions}
@@ -286,15 +344,16 @@
 							></lightning-combobox>
 							<template if:true={isSelectedPartner}>
 								<lightning-record-picker
-									label="Referral Partner"
+									label="Referral Partner:"
 									placeholder="Search Referral Partner.."
 									object-api-name="Partner__c"
 									onchange={handlePartnerSelectChange}
 									value={selectedPartnerId}
+									required
 								></lightning-record-picker>
 							</template>
 							<lightning-input-address
-								address-label="Address"
+								address-label="Address:"
 								street-label="Street"
 								city-label="City"
 								country-label="Country"
@@ -302,6 +361,7 @@
 								postal-code-label="Zip/Postal Code"
 								onchange={addressInputChange}
 								show-address-lookup
+								required
 							></lightning-input-address>
 							<div class="slds-text-align_left slds-m-top_medium">
 								<strong
@@ -309,7 +369,7 @@
 								></strong>
 							</div>
 							<lightning-combobox
-								label="Policy Coverage Type"
+								label="Policy Coverage Type:"
 								name="policyCoverageType"
 								value={policyCoverageType}
 								options={policyCoverageOptions}
@@ -317,7 +377,7 @@
 								required
 							></lightning-combobox>
 							<lightning-input
-								label="Effective Date"
+								label="Effective Date:"
 								value={effectiveDate}
 								name="effectiveDate"
 								onchange={handleFieldChange}
@@ -326,7 +386,7 @@
 								required
 							></lightning-input>
 							<lightning-input
-								label="Current Premium"
+								label="Premium:"
 								value={currentPremium}
 								name="currentPremium"
 								onchange={handleFieldChange}
@@ -334,10 +394,11 @@
 								data-id="currentPremium"
 							></lightning-input>
 							<lightning-record-picker
-								label="Account Manager"
+								label="Account Manager:"
 								placeholder="Search Account Manager..."
 								object-api-name="User"
 								onchange={handleAccountManagerSelectChange}
+								filter={accountManagerFilterCriteria}
 							></lightning-record-picker>
 						</template>
 						<br />
@@ -356,7 +417,7 @@
 									class="slds-m-right_medium"
 								></lightning-button>
 								<lightning-button
-									label="Save New Account"
+									label="Save"
 									onclick={handleCreateAccount}
 									variant="brand"
 								></lightning-button>
@@ -371,17 +432,19 @@
 				</div>
 				<lightning-record-picker
 					key={selectedCarrierAccountId}
-					label="Choose a Carrier"
+					label="Issuing Carrier:"
 					placeholder="Search Carrier Account..."
 					object-api-name="Account"
 					value={selectedCarrierAccountId}
 					onchange={handleCarrierSelectChange}
+					filter={carrierAccountFilterCriteria}
 					required
+					data-id="carrierPicker"
 				></lightning-record-picker>
 				<lightning-input
 					type="currency"
 					name="quotePremiumAmount"
-					label="Premium Amount"
+					label="Premium (in $):"
 					value={quotePremiumAmount}
 					onchange={handleFieldChange}
 					required
@@ -389,30 +452,53 @@
 				<lightning-input
 					type="text"
 					name="policyTerm"
-					label="Policy Term"
+					label="Term (in months):"
 					value={policyTerm}
 					onchange={handleFieldChange}
+					required
 				></lightning-input>
-				<lightning-input
-					type="checkbox"
-					label="Recommended Quote?"
-					checked={recommendedQuote}
-					name="recommendedQuote"
-					onchange={handleFieldChange}
-				></lightning-input>
-				<div class="slds-grid slds-grid_align-start slds-grid_vertical-align-center slds-m-bottom_xx-small">
+				<lightning-layout-item>
+					<!-- <p>Comments:</p> -->
+					<lightning-textarea
+						class="long-textarea"
+						type="text"
+						name="comments"
+						label="Comments:"
+						placeholder="Add the highlights for this quote here..."
+						value={comments}
+						onblur={handleFieldChange}
+					>
+					</lightning-textarea>
+				</lightning-layout-item>
+				<div class="slds-grid slds-align-items-center slds-p-around_xx-small">
 					<lightning-input
 						type="file"
-						label="Upload File"
 						accept={fileAccept}
 						onchange={handleFileChange}
 						disabled={isFileUploadDisabled}
-						class="slds-m-right_small"
+						class="slds-p_small"
 					></lightning-input>
-					<template if:true={fileName}><p>{fileName}</p></template>
+					<template if:true={fileName}>
+						<p class="slds-m-left_small slds-m-top_medium">{fileName}</p>
+					</template>
+				</div>
+				<div
+					class="slds-modal__content slds-p-around_xx-small slds-align-items_center slds-wrap slds-size_1-of-1"
+				>
+					<lightning-button
+						label="Add Coverages / Deductibles / Optionals / Exclusions"
+						onclick={handleCoverageAdd}
+						variant="brand"
+						class="slds-p_small slds-button_stretch"
+					></lightning-button>
 				</div>
 				<br />
-				<lightning-datatable key-field="id" data={quoteDetails} columns={quoteColumns}></lightning-datatable>
+				<lightning-datatable
+					hide-checkbox-column="true"
+					key-field="id"
+					data={quoteDetails}
+					columns={quoteColumns}
+				></lightning-datatable>
 				<br />
 				<div class="slds-col slds-text-align_right">
 					<lightning-button
@@ -438,4 +524,223 @@
 			</template>
 		</div>
 	</lightning-card>
+	<template if:true={isPreviewModalOpen}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="modal-heading-01"
+			class="slds-modal slds-fade-in-open slds-modal_full"
+		>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+					<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Email Preview</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
+					<br />
+					<div class="slds-col slds-size_5-of-12">
+						<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+							<lightning-card>
+								<lightning-combobox
+									label="To:"
+									options={contacts}
+									value={selectedContactId}
+									name="selectedContactId"
+									onchange={handleFieldChange}
+									placeholder="Select a Recipient"
+									required
+								></lightning-combobox>
+								<lightning-input
+									type="text"
+									name="subject"
+									label="Subject:"
+									value={subject}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="introductoryComment"
+										label="Introduction:"
+										placeholder="Add a brief summary for client to understand email’s content at a glance..."
+										value={introductoryComment}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="recommendationText"
+										placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
+										label="Recommendation Summary:"
+										value={recommendationText}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+							</lightning-card>
+						</div>
+					</div>
+					<div class="slds-col slds-size_7-of-12">
+						<div class="email-preview" lwc:dom="manual"></div>
+					</div>
+					<div class="slds-col slds-size_5-of-12">
+						<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+							<lightning-card>
+								<lightning-combobox
+									label="To:"
+									options={contacts}
+									value={selectedContactId}
+									name="selectedContactId"
+									onchange={handleFieldChange}
+									placeholder="Select a Recipient"
+									required
+								></lightning-combobox>
+								<lightning-input
+									type="text"
+									name="subject"
+									label="Subject:"
+									value={subject}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="introductoryComment"
+										label="Introduction:"
+										placeholder="Add a brief summary for client to understand email’s content at a glance..."
+										value={introductoryComment}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+								<br />
+								<lightning-layout-item>
+									<lightning-textarea
+										class="long-textarea"
+										type="text"
+										name="recommendationText"
+										placeholder="Add a brief summary for client to compare quotes or pick the recommended quote."
+										label="Recommendation Summary:"
+										value={recommendationText}
+										onblur={handleFieldChange}
+									></lightning-textarea>
+								</lightning-layout-item>
+							</lightning-card>
+						</div>
+					</div>
+					<div class="slds-col slds-size_7-of-12">
+						<div class="email-preview" lwc:dom="manual"></div>
+					</div>
+				</div>
+				<!-- Correct Footer with Right-Aligned Buttons -->
+				<div class="slds-modal__footer">
+					<div class="slds-col slds-text-align_right">
+						<lightning-button
+							variant="neutral"
+							label="Close"
+							onclick={handleCloseModal}
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Preview PDF"
+							onclick={handlePreviewPDF}
+							variant="brand"
+							class="slds-m-right_medium"
+							disabled={isDisabledPreview}
+						></lightning-button>
+						<lightning-button
+							label="Send"
+							onclick={handleSendProposal}
+							variant="brand"
+							disabled={isDisabledSend}
+						></lightning-button>
+					</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
+	<template if:true={isCoveragePreviewModalOpen}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="modal-heading-02"
+			class="slds-modal slds-fade-in-open slds-modal_small"
+		>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+					<h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate" tabindex="-1">
+						Coverages / Deductibles / Optionals / Exclusions
+					</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+					<lightning-card>
+						<lightning-radio-group
+							name="coverageOption"
+							options={coverageOptionValues}
+							value={selectedCoverageOption}
+							onchange={handleFieldChange}
+							label-hidden
+						></lightning-radio-group>
+						<lightning-combobox
+							label="Type:"
+							name="coverageType"
+							value={coverageType}
+							options={coverageTypeOptions}
+							onchange={handleFieldChange}
+							required
+						></lightning-combobox>
+						<lightning-input
+							type="text"
+							name="coverageValue"
+							label="Value:"
+							value={coverageValue}
+							onchange={handleFieldChange}
+							required
+						></lightning-input>
+						<br />
+						<lightning-datatable
+							hide-checkbox-column="true"
+							key-field="id"
+							data={coverageDetail}
+							columns={coverageColumns}
+						></lightning-datatable>
+						<br />
+					</lightning-card>
+				</div>
+				<div class="slds-modal__footer">
+					<div class="slds-col slds-text-align_right">
+						<lightning-button
+							variant="neutral"
+							label="Close"
+							onclick={handleCloseModal}
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Clear"
+							onclick={resetCoverageDetailsForm}
+							variant="neutral"
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Add"
+							onclick={handleCoverageAddMore}
+							variant="brand"
+							class="slds-m-right_medium"
+						></lightning-button>
+					</div>
+				</div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
 </template>

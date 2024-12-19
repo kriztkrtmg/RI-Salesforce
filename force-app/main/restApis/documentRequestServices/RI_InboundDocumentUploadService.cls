@@ -352,6 +352,7 @@ public with sharing class RI_InboundDocumentUploadService {
 				null,
 				selectedTask.Id,
 				requestBody.documentRequestId,
+				null,
 				finalNotes,
 				'Policy',
 				null
