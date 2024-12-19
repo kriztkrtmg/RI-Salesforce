@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Coverage_Type__c</fullName>
+    <externalId>false</externalId>
+    <label>Coverage Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Annual Hurricane Deductible</fullName>
+                <default>false</default>
+                <label>Annual Hurricane Deductible</label>
+            </value>
+            <value>
+                <fullName>Base Deductible</fullName>
+                <default>false</default>
+                <label>Base Deductible</label>
+            </value>
+            <value>
+                <fullName>Bodily Injury Liability Each Accident Limit</fullName>
+                <default>false</default>
+                <label>Bodily Injury Liability Each Accident Limit</label>
+            </value>
+            <value>
+                <fullName>Bodily Injury Liability Each Person Limit</fullName>
+                <default>false</default>
+                <label>Bodily Injury Liability Each Person Limit</label>
+            </value>
+            <value>
+                <fullName>Dwelling Limit</fullName>
+                <default>false</default>
+                <label>Dwelling Limit</label>
+            </value>
+            <value>
+                <fullName>Loss of Use Included Limit</fullName>
+                <default>false</default>
+                <label>Loss of Use Included Limit</label>
+            </value>
+            <value>
+                <fullName>Loss of Use Limit</fullName>
+                <default>false</default>
+                <label>Loss of Use Limit</label>
+            </value>
+            <value>
+                <fullName>Medical Expenses Each Person Limit</fullName>
+                <default>false</default>
+                <label>Medical Expenses Each Person Limit</label>
+            </value>
+            <value>
+                <fullName>Medical Payment Each Person Limit</fullName>
+                <default>false</default>
+                <label>Medical Payment Each Person Limit</label>
+            </value>
+            <value>
+                <fullName>Named Hurricane Deductible</fullName>
+                <default>false</default>
+                <label>Named Hurricane Deductible</label>
+            </value>
+            <value>
+                <fullName>Other Structures Limit</fullName>
+                <default>false</default>
+                <label>Other Structures Limit</label>
+            </value>
+            <value>
+                <fullName>Personal Liability Each Occurrence Limit</fullName>
+                <default>false</default>
+                <label>Personal Liability Each Occurrence Limit</label>
+            </value>
+            <value>
+                <fullName>Personal Property Limit</fullName>
+                <default>false</default>
+                <label>Personal Property Limit</label>
+            </value>
+            <value>
+                <fullName>Property Damage Liability Limit</fullName>
+                <default>false</default>
+                <label>Property Damage Liability Limit</label>
+            </value>
+            <value>
+                <fullName>Replacement Cost Contents Limit</fullName>
+                <default>false</default>
+                <label>Replacement Cost Contents Limit</label>
+            </value>
+            <value>
+                <fullName>Replacement Cost Dwelling Limit</fullName>
+                <default>false</default>
+                <label>Replacement Cost Dwelling Limit</label>
+            </value>
+            <value>
+                <fullName>Replacement Cost Full Value Limit</fullName>
+                <default>false</default>
+                <label>Replacement Cost Full Value Limit</label>
+            </value>
+            <value>
+                <fullName>Replacement Cost Max Percent Limit</fullName>
+                <default>false</default>
+                <label>Replacement Cost Max Percent Limit</label>
+            </value>
+            <value>
+                <fullName>Single Limit Liability</fullName>
+                <default>false</default>
+                <label>Single Limit Liability</label>
+            </value>
+            <value>
+                <fullName>Theft Deductible</fullName>
+                <default>false</default>
+                <label>Theft Deductible</label>
+            </value>
+            <value>
+                <fullName>Vehicle Auto Loan Limit Amount</fullName>
+                <default>false</default>
+                <label>Vehicle Auto Loan Limit Amount</label>
+            </value>
+            <value>
+                <fullName>vehicle B Collision Deductible Amount</fullName>
+                <default>false</default>
+                <label>vehicle B Collision Deductible Amount</label>
+            </value>
+            <value>
+                <fullName>vehicle Collision Deductible Amount</fullName>
+                <default>false</default>
+                <label>vehicle Collision Deductible Amount</label>
+            </value>
+            <value>
+                <fullName>Vehicle Collision Stated Limit Amount</fullName>
+                <default>false</default>
+                <label>Vehicle Collision Stated Limit Amount</label>
+            </value>
+            <value>
+                <fullName>vehicle Comprehensive Deductible Amount</fullName>
+                <default>false</default>
+                <label>vehicle Comprehensive Deductible Amount</label>
+            </value>
+            <value>
+                <fullName>Vehicle Cost New Amount</fullName>
+                <default>false</default>
+                <label>Vehicle Cost New Amount</label>
+            </value>
+            <value>
+                <fullName>vehicle L Collision Deductible Amount</fullName>
+                <default>false</default>
+                <label>vehicle L Collision Deductible Amount</label>
+            </value>
+            <value>
+                <fullName>Vehicle Towing and Labor Limit</fullName>
+                <default>false</default>
+                <label>Vehicle Towing and Labor Limit</label>
+            </value>
+            <value>
+                <fullName>Vehicle Transportation Expense Maximum Limit</fullName>
+                <default>false</default>
+                <label>Vehicle Transportation Expense Maximum Limit</label>
+            </value>
+            <value>
+                <fullName>Vehicle Transportation Expense per Day Limit</fullName>
+                <default>false</default>
+                <label>Vehicle Transportation Expense per Day Limit</label>
+            </value>
+            <value>
+                <fullName>Vehicle Uninsured Motorist Prop DMG PA Limit</fullName>
+                <default>false</default>
+                <label>Vehicle Uninsured Motorist Prop DMG PA Limit</label>
+            </value>
+            <value>
+                <fullName>Wind Hail Deductible</fullName>
+                <default>false</default>
+                <label>Wind Hail Deductible</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
