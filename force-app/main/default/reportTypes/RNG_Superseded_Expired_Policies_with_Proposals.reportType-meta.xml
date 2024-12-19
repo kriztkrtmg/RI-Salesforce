@@ -1082,11 +1082,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>PCH_Agent_Fee__c</field>
-            <table>VRNA__Policy__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>PIP_rejected__c</field>
             <table>VRNA__Policy__c</table>
         </columns>
