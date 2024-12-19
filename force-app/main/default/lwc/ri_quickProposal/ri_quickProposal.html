@@ -1,0 +1,441 @@
+<template>
+	<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
+	<lightning-card>
+		<div class="slds-m-around_medium">
+			<template if:false={isSelectedAccount}>
+				<template if:false={selectedLOB}>
+					<div class="slds-text-align_left slds-m-top_medium">
+						<strong
+							><lightning-formatted-text
+								value="Select an existing policy and send a proposal."
+							></lightning-formatted-text
+						></strong>
+					</div>
+					<lightning-record-picker
+						label="Search for a policy"
+						placeholder="Enter the name of the existing policy to search"
+						object-api-name="VRNA__Policy__c"
+						onchange={handlePolicySelectChange}
+						value={selectedPolicyId}
+					></lightning-record-picker>
+				</template>
+			</template>
+			<br />
+			<template if:false={isAddQuote}>
+				<template if:true={isSelectedPolicy}>
+					<template if:true={proposalExists}>
+						<div class="slds-m-bottom_medium"><strong>Available Proposals</strong></div>
+						<lightning-datatable
+							key-field="id"
+							data={proposals}
+							columns={proposalColumns}
+							onrowselection={handleProposalRowSelection}
+						></lightning-datatable>
+					</template>
+					<template if:false={proposalExists}>
+						<div class="slds-m-bottom_medium slds-text-align_left">
+							<strong>No Proposal Available. Please add quotes.</strong>
+						</div>
+					</template>
+
+					<br />
+					<div class="slds-col slds-text-align_right">
+						<lightning-button
+							label="Home"
+							onclick={handleHome}
+							variant="neutral"
+							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							label="Add Quotes"
+							onclick={handleAddQuotes}
+							variant="brand"
+							class="slds-m-right_medium"
+						></lightning-button>
+						<template if:true={selectedProposal}>
+							<lightning-button
+								label="Preview"
+								onclick={handleSendProposal}
+								variant="brand"
+								class="slds-m-right_medium"
+							></lightning-button>
+							<lightning-button
+								label="Send"
+								onclick={handleSendProposal}
+								variant="brand"
+							></lightning-button>
+						</template>
+					</div>
+				</template>
+				<template if:false={isSelectedPolicy}>
+					<template if:false={selectedLOB}>
+						<div class="slds-text-align_left slds-m-top_medium">
+							<strong
+								><lightning-formatted-text
+									value="Or select an existing account, add a policy and then send a proposal."
+								></lightning-formatted-text
+							></strong>
+						</div>
+						<lightning-record-picker
+							label="Search for an account"
+							placeholder="Enter the name of the existing account to search"
+							object-api-name="Account"
+							onchange={handleAccountSelectChange}
+							value={selectedAccountId}
+						></lightning-record-picker>
+					</template>
+
+					<template if:true={isSelectedAccount}>
+						<template if:false={selectedLOB}>
+							<div class="slds-text-align_left slds-m-top_medium">
+								<strong
+									><lightning-formatted-text value="Policy Detail"></lightning-formatted-text
+								></strong>
+							</div>
+							<lightning-combobox
+								label="Policy Coverage Type"
+								name="policyCoverageType"
+								value={policyCoverageType}
+								options={policyCoverageOptions}
+								onchange={handleFieldChange}
+								required
+							></lightning-combobox>
+							<lightning-input
+								label="Effective Date"
+								value={effectiveDate}
+								name="effectiveDate"
+								onchange={handleFieldChange}
+								type="date"
+								data-id="effectiveDate"
+								required
+							></lightning-input>
+							<lightning-input
+								label="Current Premium"
+								value={currentPremium}
+								name="currentPremium"
+								onchange={handleFieldChange}
+								type="number"
+								data-id="currentPremium"
+							></lightning-input>
+							<lightning-record-picker
+								label="Account Manager"
+								placeholder="Search Account Manager..."
+								object-api-name="User"
+								onchange={handleAccountManagerSelectChange}
+							></lightning-record-picker>
+							<br />
+							<div class="slds-col slds-text-align_right">
+								<lightning-button
+									label="Home"
+									onclick={handleHome}
+									variant="neutral"
+									class="slds-m-right_medium"
+								></lightning-button>
+								<lightning-button
+									label="Clear"
+									onclick={resetAccountFields}
+									variant="neutral"
+									class="slds-m-right_medium"
+								></lightning-button>
+								<lightning-button
+									label="Save New Policy"
+									onclick={handleCreateAccount}
+									variant="brand"
+								></lightning-button>
+							</div>
+						</template>
+					</template>
+
+					<template if:false={isSelectedAccount}>
+						<div class="slds-text-align_left slds-m-top_medium">
+							<strong
+								><lightning-formatted-text
+									value="Or create a new account, and a policy, and then send a proposal."
+								></lightning-formatted-text
+							></strong>
+						</div>
+						<lightning-radio-group
+							label="Select Line of Business"
+							options={lobOptions}
+							value={selectedLOB}
+							onchange={handleLOBChange}
+						></lightning-radio-group>
+						<template if:true={selectedLOB}>
+							<template if:true={isPersonal}>
+								<div class="slds-text-align_left slds-m-top_medium">
+									<strong
+										><lightning-formatted-text value="Contact Detail"></lightning-formatted-text
+									></strong>
+								</div>
+								<lightning-input
+									label="First Name"
+									name="firstName"
+									value={firstName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Last Name"
+									name="lastName"
+									value={lastName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Home Phone"
+									name="homePhone"
+									value={homePhone}
+									onchange={handleFieldChange}
+									type="phone"
+									required
+								></lightning-input>
+								<lightning-input
+									label="Mobile Phone"
+									name="mobilePhone"
+									value={mobilePhone}
+									onchange={handleFieldChange}
+									type="phone"
+								></lightning-input>
+								<lightning-input
+									label="Email"
+									name="email"
+									value={email}
+									onchange={handleFieldChange}
+									type="email"
+									required
+								></lightning-input>
+							</template>
+							<template if:true={isCommercial}>
+								<div class="slds-text-align_left slds-m-top_medium">
+									<strong
+										><lightning-formatted-text value="Business Detail"></lightning-formatted-text
+									></strong>
+								</div>
+								<lightning-input
+									label="Company Name"
+									name="companyName"
+									value={companyName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="FEIN/SS"
+									name="fein"
+									value={fein}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Date Business Started"
+									name="businessStartDate"
+									value={businessStartDate}
+									type="date"
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<div class="slds-text-align_left slds-m-top_medium">
+									<strong
+										><lightning-formatted-text value="Contact Detail"></lightning-formatted-text
+									></strong>
+								</div>
+								<lightning-input
+									label="First Name"
+									name="firstName"
+									value={firstName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Last Name"
+									name="lastName"
+									value={lastName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Business Phone"
+									name="homePhone"
+									value={homePhone}
+									onchange={handleFieldChange}
+									type="phone"
+									required
+								></lightning-input>
+								<lightning-input
+									label="Mobile Phone"
+									name="mobilePhone"
+									value={mobilePhone}
+									onchange={handleFieldChange}
+									type="phone"
+								></lightning-input>
+								<lightning-input
+									label="Email"
+									name="email"
+									value={email}
+									onchange={handleFieldChange}
+									type="email"
+									required
+								></lightning-input>
+							</template>
+							<lightning-combobox
+								label="Referral Source"
+								name="referralSource"
+								value={referralSource}
+								options={referralSourceOptions}
+								onchange={handleFieldChange}
+								required
+							></lightning-combobox>
+							<template if:true={isSelectedPartner}>
+								<lightning-record-picker
+									label="Referral Partner"
+									placeholder="Search Referral Partner.."
+									object-api-name="Partner__c"
+									onchange={handlePartnerSelectChange}
+									value={selectedPartnerId}
+								></lightning-record-picker>
+							</template>
+							<lightning-input-address
+								address-label="Address"
+								street-label="Street"
+								city-label="City"
+								country-label="Country"
+								province-label="State/Province"
+								postal-code-label="Zip/Postal Code"
+								onchange={addressInputChange}
+								show-address-lookup
+							></lightning-input-address>
+							<div class="slds-text-align_left slds-m-top_medium">
+								<strong
+									><lightning-formatted-text value="Policy Detail"></lightning-formatted-text
+								></strong>
+							</div>
+							<lightning-combobox
+								label="Policy Coverage Type"
+								name="policyCoverageType"
+								value={policyCoverageType}
+								options={policyCoverageOptions}
+								onchange={handleFieldChange}
+								required
+							></lightning-combobox>
+							<lightning-input
+								label="Effective Date"
+								value={effectiveDate}
+								name="effectiveDate"
+								onchange={handleFieldChange}
+								type="date"
+								data-id="effectiveDate"
+								required
+							></lightning-input>
+							<lightning-input
+								label="Current Premium"
+								value={currentPremium}
+								name="currentPremium"
+								onchange={handleFieldChange}
+								type="number"
+								data-id="currentPremium"
+							></lightning-input>
+							<lightning-record-picker
+								label="Account Manager"
+								placeholder="Search Account Manager..."
+								object-api-name="User"
+								onchange={handleAccountManagerSelectChange}
+							></lightning-record-picker>
+						</template>
+						<br />
+						<div class="slds-col slds-text-align_right">
+							<template if:true={selectedLOB}>
+								<lightning-button
+									label="Home"
+									onclick={handleHome}
+									variant="neutral"
+									class="slds-m-right_medium"
+								></lightning-button>
+								<lightning-button
+									label="Clear"
+									onclick={resetAccountFields}
+									variant="neutral"
+									class="slds-m-right_medium"
+								></lightning-button>
+								<lightning-button
+									label="Save New Account"
+									onclick={handleCreateAccount}
+									variant="brand"
+								></lightning-button>
+							</template>
+						</div>
+					</template>
+				</template>
+			</template>
+			<template if:true={isAddQuote}>
+				<div class="slds-text-align_left slds-m-top_medium">
+					<strong><lightning-formatted-text value="Add Quote"></lightning-formatted-text></strong>
+				</div>
+				<lightning-record-picker
+					key={selectedCarrierAccountId}
+					label="Choose a Carrier"
+					placeholder="Search Carrier Account..."
+					object-api-name="Account"
+					value={selectedCarrierAccountId}
+					onchange={handleCarrierSelectChange}
+					required
+				></lightning-record-picker>
+				<lightning-input
+					type="currency"
+					name="quotePremiumAmount"
+					label="Premium Amount"
+					value={quotePremiumAmount}
+					onchange={handleFieldChange}
+					required
+				></lightning-input>
+				<lightning-input
+					type="text"
+					name="policyTerm"
+					label="Policy Term"
+					value={policyTerm}
+					onchange={handleFieldChange}
+				></lightning-input>
+				<lightning-input
+					type="checkbox"
+					label="Recommended Quote?"
+					checked={recommendedQuote}
+					name="recommendedQuote"
+					onchange={handleFieldChange}
+				></lightning-input>
+				<div class="slds-grid slds-grid_align-start slds-grid_vertical-align-center slds-m-bottom_xx-small">
+					<lightning-input
+						type="file"
+						label="Upload File"
+						accept={fileAccept}
+						onchange={handleFileChange}
+						disabled={isFileUploadDisabled}
+						class="slds-m-right_small"
+					></lightning-input>
+					<template if:true={fileName}><p>{fileName}</p></template>
+				</div>
+				<br />
+				<lightning-datatable key-field="id" data={quoteDetails} columns={quoteColumns}></lightning-datatable>
+				<br />
+				<div class="slds-col slds-text-align_right">
+					<lightning-button
+						label="Back"
+						onclick={cancleQuote}
+						variant="neutral"
+						class="slds-m-right_medium"
+					></lightning-button>
+					<lightning-button
+						label="Clear"
+						onclick={resetQuoteDetailsForm}
+						variant="neutral"
+						class="slds-m-right_medium"
+					></lightning-button>
+					<lightning-button
+						label="Add"
+						onclick={handleAddMore}
+						variant="brand"
+						class="slds-m-right_medium"
+					></lightning-button>
+					<lightning-button label="Next" onclick={handleProposalPage} variant="brand"></lightning-button>
+				</div>
+			</template>
+		</div>
+	</lightning-card>
+</template>
