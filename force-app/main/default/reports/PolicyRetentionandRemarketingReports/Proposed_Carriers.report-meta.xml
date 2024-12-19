@@ -99,7 +99,7 @@
             <value>Package LOB</value>
         </criteriaItems>
         <criteriaItems>
-            <column>VRNA__Policy__c$Prior_AT_Risk__c</column>
+            <column>VRNA__Policy__c$Prior_At_Risk__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>
             <operator>equals</operator>

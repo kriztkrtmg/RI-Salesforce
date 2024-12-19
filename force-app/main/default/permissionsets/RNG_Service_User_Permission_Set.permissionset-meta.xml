@@ -1458,7 +1458,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.Prior_AT_Risk__c</field>
+        <field>VRNA__Policy__c.Prior_At_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -1637,7 +1637,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Prior_AT_Risk__c</field>
+            <field>Prior_At_Risk__c</field>
             <table>VRNA__Policy__c</table>
         </columns>
         <masterLabel>Policies</masterLabel>
