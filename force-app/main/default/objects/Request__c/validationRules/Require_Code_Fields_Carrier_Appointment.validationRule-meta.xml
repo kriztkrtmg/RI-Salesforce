@@ -3,6 +3,9 @@
     <fullName>Require_Code_Fields_Carrier_Appointment</fullName>
     <active>false</active>
     <description>This validation rule makes sure that for carrier appointment request, Carrier Code field must be filled in.</description>
+    <active>false</active>
+    <description
+	>This validation rule makes sure that for carrier appointment request, Carrier Code field must be filled in.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(Request_Type__c, &quot;Carrier Appointment&quot;),
     ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),        
