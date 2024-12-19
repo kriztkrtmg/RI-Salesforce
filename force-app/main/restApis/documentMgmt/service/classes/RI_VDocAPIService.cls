@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 07-29-2024
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity, PMD.ApexSuggestUsingNamedCred')
 public with sharing class RI_VDocAPIService {
 	private static final String DOC_ROOT_ENDPOINT = 'https://vrdataservice.officescope.com/api';
 	private static final String FILE_ROOT_ENDPOINT = 'https://vrfileservice.officescope.com/api';
@@ -320,7 +320,9 @@ public with sharing class RI_VDocAPIService {
 							(searchRequest.Data5 != null &&
 							doc.data5 == searchRequest.Data5) ||
 							(searchRequest.Data11 != null &&
-							doc.data11 == searchRequest.Data11)
+							doc.data11 == searchRequest.Data11) ||
+							(searchRequest.Data12 != null &&
+							doc.data12 == searchRequest.Data12)
 						) {
 							filteredDocs.add(doc);
 						}

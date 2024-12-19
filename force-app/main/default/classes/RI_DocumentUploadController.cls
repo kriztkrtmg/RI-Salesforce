@@ -115,15 +115,17 @@ public with sharing class RI_DocumentUploadController {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
 		RI_VDocSearchRequest request;
 		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequest(null, null, null, recordId, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Account.SObjectType)) {
-			request = new RI_VDocSearchRequest(recordId, null, null, null, null, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequest(recordId, null, null, null, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, genCode, keyword);
+			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, null, genCode, keyword);
 		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, null, recordId, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequest(null, null, null, null, recordId, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Task.SObjectType)) {
-			request = new RI_VDocSearchRequest(null, null, null, null, null, recordId, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequest(null, null, null, null, null, recordId, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Proposed_Carrier__c.SObjectType)) {
+			request = new RI_VDocSearchRequest( null, null, null, null, null, null, null, null, recordId, genCode, keyword);
 		}
 		if (request != null) {
 			RI_VDocFileSearchResponse response = RI_VDocAPIService.searchLinkedDocument(request);
