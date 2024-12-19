@@ -20,7 +20,7 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
 		},
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Status", fieldName: "Status__c" },
-		{ label: "Competitive Quote Flag", fieldName: "Competitive_Quote_Flag__c", type: "boolean" },
+		{ label: "Recommended?", fieldName: "Competitive_Quote_Flag__c", type: "boolean" },
 		{ label: "Comments", fieldName: "Comments__c" }
 	];
 
