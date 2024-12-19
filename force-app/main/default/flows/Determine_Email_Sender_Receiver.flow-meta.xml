@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>62.0</apiVersion>
     <assignments>
@@ -129,7 +129,8 @@
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Fetch_the_Primary_Producer_s_Employee_Account_details.Is_Self_Service_Producer__c</leftValueReference>
+                <leftValueReference
+				>Fetch_the_Primary_Producer_s_Employee_Account_details.Is_Self_Service_Producer__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -154,14 +155,16 @@
             <name>Eligible</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Fetch_the_Primary_Producer_s_Employee_Account_details.Automated_Insured_Communication__c</leftValueReference>
+                <leftValueReference
+				>Fetch_the_Primary_Producer_s_Employee_Account_details.Automated_Insured_Communication__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>PolicyRecord.VRNA__Account__r.Automated_Insured_Communication__c</leftValueReference>
+                <leftValueReference
+				>PolicyRecord.VRNA__Account__r.Automated_Insured_Communication__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -178,7 +181,8 @@
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression>IF({!PolicyRecord.VRNA__House__c}, {!PolicyRecord.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!PolicyRecord.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression
+		>IF({!PolicyRecord.VRNA__House__c}, {!PolicyRecord.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!PolicyRecord.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <interviewLabel>Determine_Email_Sender_Receiver {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Determine_Sender_Receiver_Eligibility</label>
@@ -262,7 +266,7 @@
             <targetReference>Fetch_the_Primary_Producer_s_Employee_Account_details</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>Account</name>
         <dataType>SObject</dataType>

@@ -816,6 +816,12 @@ IF(
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Customer_Name__c</field>
+            <value>
+                <elementReference>QF_Customer_Name.recordId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Learn_About_Us_Source__c</field>
             <value>
                 <elementReference>QCF_How_did_you_learn_about_us</elementReference>
@@ -1963,6 +1969,55 @@ IF(
             <isRequired>true</isRequired>
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>varAccountRecord.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>true</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>QF_Customer_Name</name>
+            <extensionName>flowruntime:lookup</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>fieldApiName</name>
+                <value>
+                    <stringValue>Customer_Name__c</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Customer Name</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>objectApiName</name>
+                <value>
+                    <stringValue>Account</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>required</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>QF_Referral_Source</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>Customer Referral</stringValue>
+                    </rightValue>
+                </conditions>
                 <conditions>
                     <leftValueReference>varAccountRecord.Id</leftValueReference>
                     <operator>IsNull</operator>
