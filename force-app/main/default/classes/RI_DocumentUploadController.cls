@@ -1,8 +1,7 @@
 /**
- * @description       :
+ * @description       : Controller class for handling document upload operations in Salesforce
  * @author            : Binod
- * @group             :
- * @last modified on  : 07-29-2024
+ * @last modified on  : 12-18-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
@@ -123,6 +122,8 @@ public with sharing class RI_DocumentUploadController {
 			request = new RI_VDocSearchRequest(null, null, null, null, null, null, null, recordId, genCode, keyword);
 		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(null, null, null, null, recordId, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Task.SObjectType)) {
+			request = new RI_VDocSearchRequest(null, null, null, null, null, recordId, null, null, genCode, keyword);
 		}
 		if (request != null) {
 			RI_VDocFileSearchResponse response = RI_VDocAPIService.searchLinkedDocument(request);
