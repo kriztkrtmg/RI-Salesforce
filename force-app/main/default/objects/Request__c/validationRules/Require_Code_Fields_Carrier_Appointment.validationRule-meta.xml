@@ -1,8 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Code_Fields_Carrier_Appointment</fullName>
     <active>false</active>
-    <description>This validation rule makes sure that for carrier appointment request, Carrier Code field must be filled in.</description>
+    <description
+	>This validation rule makes sure that for carrier appointment request, Carrier Code field must be filled in.</description>
     <errorConditionFormula>AND(
     ISPICKVAL(Request_Type__c, &quot;Carrier Appointment&quot;),
     ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),        
