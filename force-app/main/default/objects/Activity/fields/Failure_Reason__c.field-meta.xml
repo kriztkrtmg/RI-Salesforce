@@ -1,12 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Discounts__c</fullName>
+    <fullName>Failure_Reason__c</fullName>
     <externalId>false</externalId>
-    <label>Discounts</label>
+    <label>Failure Reason</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetName>Yes_No</valueSetName>
+        <valueSetName>Failure_Reason</valueSetName>
     </valueSet>
 </CustomField>

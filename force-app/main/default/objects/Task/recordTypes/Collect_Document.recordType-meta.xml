@@ -383,10 +383,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Save Cancellation</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Submission Verification</fullName>
             <default>false</default>
         </values>
