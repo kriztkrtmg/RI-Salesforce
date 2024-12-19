@@ -211,8 +211,17 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
                 <elementReference>$Record.VRNA__Account__c</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -318,6 +327,7 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
         <locationY>0</locationY>
         <filterFormula>AND(
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Expired&quot;),
+    ISCHANGED({!$Record.VRNA__Status__c}),
     BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),
     NOT(ISBLANK({!$Record.VRNA__Expiration_Date__c})))</filterFormula>
         <object>VRNA__Policy__c</object>
@@ -328,9 +338,9 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
                 <targetReference>Determine_Sender_Receiver</targetReference>
             </connector>
             <label>Send Expiration Email</label>
-            <offsetNumber>2</offsetNumber>
-            <offsetUnit>Days</offsetUnit>
-            <recordField>VRNA__Expiration_Date__c</recordField>
+            <offsetNumber>1</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>LastModifiedDate</recordField>
             <timeSource>RecordField</timeSource>
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
