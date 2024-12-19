@@ -1458,6 +1458,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Prior_AT_Risk__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Prior_Risk_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>

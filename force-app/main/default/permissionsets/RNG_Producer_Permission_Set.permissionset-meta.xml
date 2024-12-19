@@ -5368,7 +5368,7 @@
         <editable>false</editable>
         <field>Task.Failure_Reason__c</field>
         <readable>true</readable>
-    </fieldPermissions> 
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.Additional_Details__c</field>
@@ -6602,6 +6602,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Policy_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Prior_AT_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
