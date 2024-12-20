@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Audit_Request_Approval</name>
@@ -80,7 +80,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>Get_Approval_Request_Item.Id</elementReference>
+                <elementReference>$Record.Compliance_Audit__c</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -234,7 +234,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
+    <description
+	>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>Notification_Body</name>
