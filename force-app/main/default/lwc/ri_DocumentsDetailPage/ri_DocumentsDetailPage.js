@@ -178,60 +178,49 @@ export default class DocumentList extends LightningElement {
 
 	handlePreview(row) {
 		const extension = row.fileName.split(".").pop().toLowerCase();
-				if(!ENABLE_PREVIEW_LIST.includes(extension)){
-					this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
-				}else{
-					this.isLoading = true;
-				}
+	
+		if (!ENABLE_PREVIEW_LIST.includes(extension)) {
+			this.showToast(
+				"Warning",
+				`${row.fileName} cannot be previewed. Please download the file.`,
+				"warning"
+			);
+			return; // No need to proceed further
+		}
+	
+		this.isLoading = true;
+	
 		downloadDocument({ docId: row.docId })
 			.then((result) => {
-				const base64Data = result.fileData;
-				const downloadUrl = this.createDownloadLink(base64Data);
-				const extension = this.fileName.split(".").pop().toLowerCase();
-				if(!ENABLE_PREVIEW_LIST.includes(extension)){
-					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
-				}else{
-					this.isLoading = true;
-					window.open(downloadUrl, "_blank");
-				}
+				this.processFilePreview(row, result.fileData);
 			})
-			.catch((error) => {
-
-			parseGzipEncodeData({ docId: row.docId })
+			.catch(() => {
+				return parseGzipEncodeData({ docId: row.docId });
+			})
 			.then((result) => {
-				const base64Data = result.fileData;
-				const downloadUrl = this.createDownloadLink(base64Data);
-				const extension = this.fileName.split(".").pop().toLowerCase();
-				if(!ENABLE_PREVIEW_LIST.includes(extension)){
-					this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
-				}else{
-					this.isLoading = true;
-					window.open(downloadUrl, "_blank");
+				if (result) {
+					this.processFilePreview(row, result.fileData);
 				}
 			})
+			.catch(() => {
+				return getPrecisBaseUrl().then((url) => {
+					const downloadUrl = `${url}/preview?docId=${row.docId}&fileName=${row.fileName}`;
+					window.open(downloadUrl, "_blank");
+				});
+			})
 			.catch((error) => {
-					const extension = this.fileName.split(".").pop().toLowerCase();
-							if(!ENABLE_PREVIEW_LIST.includes(extension)){
-								this.showToast("Warning", this.fileName + " cannot be previewed. Please download the file.", "warning");
-							}else{
-								this.isLoading = true;
-								getPrecisBaseUrl()
-								.then(url=>{
-									this.isLoading = true;
-									const downloadUrl = url + "/preview?docId="+row.docId+"&fileName=" + this.fileName;
-									window.open(downloadUrl, "_blank");
-								})
-								.catch((errorA)=>{
-									console.log("Error while fetching Precis Base url before Previewing the file: ",errorA);
-									this.showToast("Error", `Document Preview Failed error: {$errorA}`, "error");
-								}).finally(()=> {
-									this.isLoading = false;
-								});
-							}
-						})
-					}).finally(()=> {
-						this.isLoading = false;
-					});
+				console.error("Error during file preview: ", error);
+				this.showToast("Error", "Document Preview Failed.", "error");
+			})
+			.finally(() => {
+				this.isLoading = false;
+			});
+	}
+	
+	processFilePreview(row, base64Data) {
+		const downloadUrl = this.createDownloadLink(base64Data);
+		console.log("Download URL:", downloadUrl);
+		window.open(downloadUrl, "_blank");
 	}
 
 	createDownloadLink(base64Data) {
