@@ -22,7 +22,7 @@ import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelp
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
 import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
-import sendEmail from "@salesforce/apex/RI_EmailController.sendEmail";
+import sendEmailWithFiles from "@salesforce/apex/RI_EmailController.sendEmailWithFiles";
 import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl";
 import { getObjectInfo } from "lightning/uiObjectInfoApi";
 import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
@@ -31,6 +31,8 @@ import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverag
 import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
+import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+
 export default class QuickProposal extends LightningElement {
 	@api recordId;
 	@track isOpenedInRecord = false;
@@ -222,6 +224,8 @@ export default class QuickProposal extends LightningElement {
 			this.updatePolicyField();
 		} else {
 			this.selectedPolicyId = "";
+			this.templateResponse = "";
+			this.pdfFileName = "";
 			this.isOpenedInRecord = false;
 			this.updatePolicyField();
 		}
@@ -244,7 +248,6 @@ export default class QuickProposal extends LightningElement {
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;
 		this.wiredPolicyRecordType = wireResult;
-		console.log("this.wiredPolicyRecordType:", this.wiredPolicyRecordType);
 		if (data) {
 			this.policyRecordTypeId = data;
 		} else if (error) {
@@ -321,9 +324,13 @@ export default class QuickProposal extends LightningElement {
 		if (selectedRows.length > 0) {
 			this.selectedProposal = selectedRows;
 			this.isDisabledPreview = false;
+			this.templateResponse = "";
+			this.pdfFileName = "";
 		} else {
 			this.isDisabledPreview = true;
 			this.selectedProposal = null; // Reset if no rows are selected
+			this.templateResponse = "";
+			this.pdfFileName = "";
 		}
 	}
 	handleProposalRowAction(event) {
@@ -617,26 +624,32 @@ export default class QuickProposal extends LightningElement {
 				return;
 			}
 			try {
-				await this.createTemplate();
-				const templateResult = await createTemplate({
-					templateName: this.templateName,
-					htmlContent: this.proposalHtmlContent,
-					folderName: "Renegade Proposals",
-					additionalConfig: null
-				});
-				console.log("Template created:", templateResult);
-				this.templateResponse = templateResult;
-				await sendEmail({
+				if (!this.templateResponse) {
+					await this.handleGenerateProposalPDF();
+				}
+
+				await this.handleAttachPDF();
+
+				if (this.pdfBase64) {
+					this.base64Files = [
+						{
+							fileName: this.pdfFileName,
+							base64String: this.pdfBase64
+						}
+					];
+				}
+
+				await sendEmailWithFiles({
 					toAddress: null,
 					fromAddress: "donotreply@renegadeinsurance.com",
 					bccAddress: null,
 					ccAddress: null,
 					subject: this.subject,
 					body: this.emailBodyHtml,
-					fileIds: null,
 					templateId: null,
 					whatId: this.selectedPolicyId,
-					contactId: this.selectedContactId
+					contactId: this.selectedContactId,
+					base64Files: this.base64Files
 				})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
@@ -1066,6 +1079,8 @@ export default class QuickProposal extends LightningElement {
 		this.proposalPage = false;
 		this.selectedAccountId = "";
 		this.selectedPolicyId = "";
+		this.templateResponse = "";
+		this.pdfFileName = "";
 		this.quoteDetails = [];
 		this.isSelectedPolicy = false;
 		this.isSelectedAccount = false;
@@ -1214,6 +1229,41 @@ export default class QuickProposal extends LightningElement {
 			this.resetQuoteDetailsForm();
 		}
 	}
+
+	async handleGenerateProposalPDF() {
+		try {
+			if (!this.templateResponse) {
+				await this.createTemplate();
+
+				await createTemplate({
+					templateName: this.templateName,
+					htmlContent: this.proposalHtmlContent,
+					folderName: "Renegade Proposals",
+					additionalConfig: null
+				})
+					.then((templateResult) => {
+						console.log("Template created.");
+						const parsedResult = JSON.parse(templateResult);
+
+						if (parsedResult.documents && parsedResult.documents.length > 0) {
+							this.templateResponse = parsedResult.documents[0].url;
+							this.pdfFileName = parsedResult.documents[0].filename;
+						} else {
+							throw new Error("No documents found in the template result.");
+						}
+					})
+					.catch((error) => {
+						console.error("Error sending email:", error);
+					})
+					.finally(() => {
+						this.isLoading = false;
+					});
+			}
+		} catch (error) {
+			console.error("Error while generating proposal PDF:", error.message);
+		}
+	}
+
 	async downloadVdocs() {
 		const url = await getSynergyVDocsBaseUrl();
 		const downloadUrl = `${url}/download-multiple`;
@@ -1244,15 +1294,11 @@ export default class QuickProposal extends LightningElement {
 		this.isLoading = true;
 		try {
 			if (this.selectedProposal.length > 0) {
-				await this.createTemplate();
-				const vfPageUrl =
-					"/apex/Proposal_Page?contactId=" +
-					this.selectedContactId +
-					"&policyId=" +
-					this.selectedPolicyId +
-					"&proposalIds=" +
-					this.selectedProposal.map((row) => row.Id).join(",");
-				window.open(vfPageUrl, "_blank");
+				// Open the generated PDF URL in a new tab
+				if (!this.templateResponse) {
+					await this.handleGenerateProposalPDF();
+				}
+				window.open(this.templateResponse, "_blank");
 			} else {
 				this.showToast("Error", "No proposals selected.", "error");
 			}
@@ -1263,6 +1309,7 @@ export default class QuickProposal extends LightningElement {
 			this.isLoading = false;
 		}
 	}
+
 	async createTemplate() {
 		try {
 			console.log("Generating preview...");
@@ -1279,22 +1326,37 @@ export default class QuickProposal extends LightningElement {
 			}
 			// Handle the result
 			this.proposalHtmlContent = result;
-			console.log("Preview content generated:", result);
+			console.log("Preview content generated.");
 		} catch (error) {
 			console.error("Error in createTemplate:", error);
 			this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
 		}
 	}
-	// Function to convert byte[] (ArrayBuffer) to Base64
-	byteArrayToBase64(byteArray) {
-		let binary = "";
-		const chunkSize = 8192;
-		const bytes = new Uint8Array(byteArray);
-		for (let i = 0; i < bytes.length; i += chunkSize) {
-			binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+
+	async handleAttachPDF() {
+		try {
+			if (this.templateResponse) {
+				console.log("Downloading PDF...");
+	
+				this.pdfBase64 = await fetch({ url: this.templateResponse });
+				
+				console.log("Response for PDF...");
+			} else {
+				console.error("No template response found.");
+			}
+		} catch (error) {
+			console.error("Error fetching PDF:", error);
 		}
-		return window.btoa(binary);
 	}
+	
+
+	// Helper function to convert ArrayBuffer to Base64
+	async arrayBufferToBase64(buffer) {
+		const uint8Array = new Uint8Array(buffer);
+		const binaryString = uint8Array.reduce((data, byte) => data + String.fromCharCode(byte), "");
+		return window.btoa(binaryString);
+	}
+
 	showToast(title, message, variant) {
 		const event = new ShowToastEvent({
 			title: title,

@@ -11,7 +11,7 @@
                 <componentInstanceProperties>
                     <name>height</name>
                     <type>decorator</type>
-                    <value>900</value>
+                    <value>800</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>icon</name>
@@ -31,7 +31,7 @@
                 <componentInstanceProperties>
                     <name>width</name>
                     <type>decorator</type>
-                    <value>700</value>
+                    <value>800</value>
                 </componentInstanceProperties>
                 <componentName>ri_quickProposal</componentName>
                 <identifier>ri_quickProposal</identifier>
