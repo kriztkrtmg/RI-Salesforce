@@ -6,11 +6,18 @@
     <label>Customer Name</label>
     <lookupFilter>
         <active>true</active>
-        <errorMessage>The selected customer name must reference an account with customer type.</errorMessage>
+        <booleanFilter>1 OR 2</booleanFilter>
+        <errorMessage
+		>The selected customer name must reference an account with customer or former customer type.</errorMessage>
         <filterItems>
             <field>Account.Type</field>
             <operation>equals</operation>
             <value>Customer</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.Type</field>
+            <operation>equals</operation>
+            <value>Former Customer</value>
         </filterItems>
         <isOptional>false</isOptional>
     </lookupFilter>
