@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Save_Cancelation_Task_Closure_Reason__c</fullName>
     <description>Reasons for closing the Save Cancellation task.</description>
@@ -10,9 +10,209 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Voidance Due to Credit Card Error</fullName>
+                <fullName>Agent Licensing/Appointment Issue</fullName>
                 <default>false</default>
-                <label>Voidance Due to Credit Card Error</label>
+                <label>Agent Licensing/Appointment Issue</label>
+            </value>
+            <value>
+                <fullName>Agent Not Providing Docs</fullName>
+                <default>false</default>
+                <label>Agent Not Providing Docs</label>
+            </value>
+            <value>
+                <fullName>Business Structure Changes</fullName>
+                <default>false</default>
+                <label>Business Structure Changes</label>
+            </value>
+            <value>
+                <fullName>Cancellation on Behalf of Carrier/Lost Appointment</fullName>
+                <default>false</default>
+                <label>Cancellation on Behalf of Carrier/Lost Appointment</label>
+            </value>
+            <value>
+                <fullName>Change in Business Operations</fullName>
+                <default>false</default>
+                <label>Change in Business Operations</label>
+            </value>
+            <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
+            </value>
+            <value>
+                <fullName>Changes in Business Insurance Needs</fullName>
+                <default>false</default>
+                <label>Changes in Business Insurance Needs</label>
+            </value>
+            <value>
+                <fullName>Chargeback or Fraudulent Transaction</fullName>
+                <default>false</default>
+                <label>Chargeback or Fraudulent Transaction</label>
+            </value>
+            <value>
+                <fullName>Compliance Issues</fullName>
+                <default>false</default>
+                <label>Compliance Issues</label>
+            </value>
+            <value>
+                <fullName>Contents Sold/Out of Business/Risk Covered is Sold</fullName>
+                <default>false</default>
+                <label>Contents Sold/Out of Business/Risk Covered is Sold</label>
+            </value>
+            <value>
+                <fullName>Could Not Afford (Going Without Insurance)</fullName>
+                <default>false</default>
+                <label>Could Not Afford (Going Without Insurance)</label>
+            </value>
+            <value>
+                <fullName>Duplicate NFIP Policies</fullName>
+                <default>false</default>
+                <label>Duplicate NFIP Policies</label>
+            </value>
+            <value>
+                <fullName>Expired Payment Method</fullName>
+                <default>false</default>
+                <label>Expired Payment Method</label>
+            </value>
+            <value>
+                <fullName>Failed Inspection</fullName>
+                <default>false</default>
+                <label>Failed Inspection</label>
+            </value>
+            <value>
+                <fullName>Financial Instability of Business</fullName>
+                <default>false</default>
+                <label>Financial Instability of Business</label>
+            </value>
+            <value>
+                <fullName>Fraudulent Information Provided</fullName>
+                <default>false</default>
+                <label>Fraudulent Information Provided</label>
+            </value>
+            <value>
+                <fullName>High-Risk Location</fullName>
+                <default>false</default>
+                <label>High-Risk Location</label>
+            </value>
+            <value>
+                <fullName>Incomplete Application</fullName>
+                <default>false</default>
+                <label>Incomplete Application</label>
+            </value>
+            <value>
+                <fullName>Increased Risk Exposure</fullName>
+                <default>false</default>
+                <label>Increased Risk Exposure</label>
+            </value>
+            <value>
+                <fullName>Insufficient Funds</fullName>
+                <default>false</default>
+                <label>Insufficient Funds</label>
+            </value>
+            <value>
+                <fullName>Insurer&apos;s Business Strategy Changes</fullName>
+                <default>false</default>
+                <label>Insurer&apos;s Business Strategy Changes</label>
+            </value>
+            <value>
+                <fullName>Mergers &amp; Acquisitions</fullName>
+                <default>false</default>
+                <label>Mergers &amp; Acquisitions</label>
+            </value>
+            <value>
+                <fullName>Misrating</fullName>
+                <default>false</default>
+                <label>Misrating</label>
+            </value>
+            <value>
+                <fullName>Modifications Not Disclosed</fullName>
+                <default>false</default>
+                <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Mortgage Paid Off</fullName>
+                <default>false</default>
+                <label>Mortgage Paid Off</label>
+            </value>
+            <value>
+                <fullName>No Insurable Interest</fullName>
+                <default>false</default>
+                <label>No Insurable Interest</label>
+            </value>
+            <value>
+                <fullName>No Longer Required - Physical Map Revision</fullName>
+                <default>false</default>
+                <label>No Longer Required - Physical Map Revision</label>
+            </value>
+            <value>
+                <fullName>Non-Renewal Due to Risk Profile Changes</fullName>
+                <default>false</default>
+                <label>Non-Renewal Due to Risk Profile Changes</label>
+            </value>
+            <value>
+                <fullName>Not Taken</fullName>
+                <default>false</default>
+                <label>Not Taken</label>
+            </value>
+            <value>
+                <fullName>One Shot/Special Event</fullName>
+                <default>false</default>
+                <label>One Shot/Special Event</label>
+            </value>
+            <value>
+                <fullName>Photo Proofs Not Provided</fullName>
+                <default>false</default>
+                <label>Photo Proofs Not Provided</label>
+            </value>
+            <value>
+                <fullName>Policy Lapse Due to Missed Payments</fullName>
+                <default>false</default>
+                <label>Policy Lapse Due to Missed Payments</label>
+            </value>
+            <value>
+                <fullName>Policy Rewritten</fullName>
+                <default>false</default>
+                <label>Policy Rewritten</label>
+            </value>
+            <value>
+                <fullName>Policyholder Requested Payment Plan Termination</fullName>
+                <default>false</default>
+                <label>Policyholder Requested Payment Plan Termination</label>
+            </value>
+            <value>
+                <fullName>Policyholder Requested Termination</fullName>
+                <default>false</default>
+                <label>Policyholder Requested Termination</label>
+            </value>
+            <value>
+                <fullName>Previous Claims History Not Disclosed</fullName>
+                <default>false</default>
+                <label>Previous Claims History Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Price</fullName>
+                <default>false</default>
+                <label>Price</label>
+            </value>
+            <value>
+                <fullName>Proof of Garaging Address</fullName>
+                <default>false</default>
+                <label>Proof of Garaging Address</label>
+            </value>
+            <value>
+                <fullName>Regulatory Changes</fullName>
+                <default>false</default>
+                <label>Regulatory Changes</label>
+            </value>
+            <value>
+                <fullName>Signed Application Not Shared</fullName>
+                <default>false</default>
+                <label>Signed Application Not Shared</label>
+            </value>
+            <value>
+                <fullName>Unable to Contact Insured</fullName>
+                <default>false</default>
+                <label>Unable to Contact Insured</label>
             </value>
             <value>
                 <fullName>Unhappy with Agent</fullName>
@@ -25,209 +225,24 @@
                 <label>Unhappy with Carrier</label>
             </value>
             <value>
-                <fullName>Unhappy with Renegade / Service</fullName>
+                <fullName>Unhappy with Renegade/Service</fullName>
                 <default>false</default>
-                <label>Unhappy with Renegade / Service</label>
+                <label>Unhappy with Renegade/Service</label>
             </value>
             <value>
-                <fullName>Agent Errors</fullName>
+                <fullName>Unverifiable Information</fullName>
                 <default>false</default>
-                <label>Agent Errors</label>
+                <label>Unverifiable Information</label>
             </value>
             <value>
-                <fullName>Agent not providing docs</fullName>
+                <fullName>Voidance Due to Credit Card Error</fullName>
                 <default>false</default>
-                <label>Agent not providing docs</label>
-            </value>
-            <value>
-                <fullName>Agents applying unqualified discounts</fullName>
-                <default>false</default>
-                <label>Agents applying unqualified discounts</label>
-            </value>
-            <value>
-                <fullName>Improper UW</fullName>
-                <default>false</default>
-                <label>Improper UW</label>
-            </value>
-            <value>
-                <fullName>Photo proofs not provided</fullName>
-                <default>false</default>
-                <label>Photo proofs not provided</label>
-            </value>
-            <value>
-                <fullName>Loss Runs not provided</fullName>
-                <default>false</default>
-                <label>Loss Runs not provided</label>
-            </value>
-            <value>
-                <fullName>Misrating</fullName>
-                <default>false</default>
-                <label>Misrating</label>
-            </value>
-            <value>
-                <fullName>Policy Written to Wrong Facility</fullName>
-                <default>false</default>
-                <label>Policy Written to Wrong Facility</label>
-            </value>
-            <value>
-                <fullName>Signed app not shared</fullName>
-                <default>false</default>
-                <label>Signed app not shared</label>
-            </value>
-            <value>
-                <fullName>Failed Inspection</fullName>
-                <default>false</default>
-                <label>Failed Inspection</label>
-            </value>
-            <value>
-                <fullName>Previous claims history not disclosed</fullName>
-                <default>false</default>
-                <label>Previous claims history not disclosed</label>
-            </value>
-            <value>
-                <fullName>Proof of Garaging address</fullName>
-                <default>false</default>
-                <label>Proof of Garaging address</label>
-            </value>
-            <value>
-                <fullName>Modifications not disclosed</fullName>
-                <default>false</default>
-                <label>Modifications not disclosed</label>
-            </value>
-            <value>
-                <fullName>Could not afford (going without insurance)</fullName>
-                <default>false</default>
-                <label>Could not afford (going without insurance)</label>
-            </value>
-            <value>
-                <fullName>Insured&apos;s Request</fullName>
-                <default>false</default>
-                <label>Insured&apos;s Request</label>
-            </value>
-            <value>
-                <fullName>Price</fullName>
-                <default>false</default>
-                <label>Price</label>
-            </value>
-            <value>
-                <fullName>Broker of Record Change</fullName>
-                <default>false</default>
-                <label>Broker of Record Change</label>
-            </value>
-            <value>
-                <fullName>Not Taken</fullName>
-                <default>false</default>
-                <label>Not Taken</label>
-            </value>
-            <value>
-                <fullName>Mortgage Paid Off</fullName>
-                <default>false</default>
-                <label>Mortgage Paid Off</label>
-            </value>
-            <value>
-                <fullName>Agent/Company Termination (Non-Renewal)</fullName>
-                <default>false</default>
-                <label>Agent/Company Termination (Non-Renewal)</label>
-            </value>
-            <value>
-                <fullName>Underwriting Reasons</fullName>
-                <default>false</default>
-                <label>Underwriting Reasons</label>
-            </value>
-            <value>
-                <fullName>Agent No Longer Represents the Carrier</fullName>
-                <default>false</default>
-                <label>Agent No Longer Represents the Carrier</label>
-            </value>
-            <value>
-                <fullName>Voidance Prior to Effective Date</fullName>
-                <default>false</default>
-                <label>Voidance Prior to Effective Date</label>
-            </value>
-            <value>
-                <fullName>Risk Not Eligible for Coverage</fullName>
-                <default>false</default>
-                <label>Risk Not Eligible for Coverage</label>
+                <label>Voidance Due to Credit Card Error</label>
             </value>
             <value>
                 <fullName>Work Completed</fullName>
                 <default>false</default>
                 <label>Work Completed</label>
-            </value>
-            <value>
-                <fullName>No longer needed</fullName>
-                <default>false</default>
-                <label>No longer needed</label>
-            </value>
-            <value>
-                <fullName>Insured passed away</fullName>
-                <default>false</default>
-                <label>Insured passed away</label>
-            </value>
-            <value>
-                <fullName>No Insurable Interest</fullName>
-                <default>false</default>
-                <label>No Insurable Interest</label>
-            </value>
-            <value>
-                <fullName>No Longer Required - FEMA Review</fullName>
-                <default>false</default>
-                <label>No Longer Required - FEMA Review</label>
-            </value>
-            <value>
-                <fullName>Not SFHA</fullName>
-                <default>false</default>
-                <label>Not SFHA</label>
-            </value>
-            <value>
-                <fullName>No Longer Required - Physical Map Revision</fullName>
-                <default>false</default>
-                <label>No Longer Required - Physical Map Revision</label>
-            </value>
-            <value>
-                <fullName>No Longer Required - Removed from SFHA</fullName>
-                <default>false</default>
-                <label>No Longer Required - Removed from SFHA</label>
-            </value>
-            <value>
-                <fullName>Out of Business</fullName>
-                <default>false</default>
-                <label>Out of Business</label>
-            </value>
-            <value>
-                <fullName>Contents Sold</fullName>
-                <default>false</default>
-                <label>Contents Sold</label>
-            </value>
-            <value>
-                <fullName>Business Sold</fullName>
-                <default>false</default>
-                <label>Business Sold</label>
-            </value>
-            <value>
-                <fullName>One Shot / Special Event</fullName>
-                <default>false</default>
-                <label>One Shot / Special Event</label>
-            </value>
-            <value>
-                <fullName>Builders Risk - Construction Completed</fullName>
-                <default>false</default>
-                <label>Builders Risk - Construction Completed</label>
-            </value>
-            <value>
-                <fullName>Policy Rewritten</fullName>
-                <default>false</default>
-                <label>Policy Rewritten</label>
-            </value>
-            <value>
-                <fullName>Duplicate NFIP Policies</fullName>
-                <default>false</default>
-                <label>Duplicate NFIP Policies</label>
-            </value>
-            <value>
-                <fullName>Establish Common Expiration Date</fullName>
-                <default>false</default>
-                <label>Establish Common Expiration Date</label>
             </value>
         </valueSetDefinition>
     </valueSet>
