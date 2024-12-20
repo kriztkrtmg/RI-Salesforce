@@ -269,43 +269,43 @@
     <picklistValues>
         <picklist>Lost_Reason__c</picklist>
         <values>
-            <fullName>Agent Errors</fullName>
+            <fullName>Agent Not Providing Docs</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Agent No Longer Represents the Carrier</fullName>
+            <fullName>Business Structure Changes</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Agent not providing docs</fullName>
+            <fullName>Cancellation on Behalf of Carrier%2FLost Appointment</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Agent%2FCompany Termination %28Non-Renewal%29</fullName>
+            <fullName>Change in Business Operations</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Agents applying unqualified discounts</fullName>
+            <fullName>Change of Agent</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Broker of Record Change</fullName>
+            <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Builders Risk - Construction Completed</fullName>
+            <fullName>Chargeback or Fraudulent Transaction</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Business Sold</fullName>
+            <fullName>Compliance Issues</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Contents Sold</fullName>
+            <fullName>Contents Sold%2FOut of Business%2FRisk Covered is Sold</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Could not afford %28going without insurance%29</fullName>
+            <fullName>Could Not Afford %28Going Without Insurance%29</fullName>
             <default>false</default>
         </values>
         <values>
@@ -313,7 +313,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Establish Common Expiration Date</fullName>
+            <fullName>Expired Payment Method</fullName>
             <default>false</default>
         </values>
         <values>
@@ -321,19 +321,39 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Improper UW</fullName>
+            <fullName>Financial Instability of Business</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Insured passed away</fullName>
+            <fullName>Fraudulent Information Provided</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Insured%27s Request</fullName>
+            <fullName>High-Risk Location</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Loss Runs not provided</fullName>
+            <fullName>Incomplete Application</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Increased Risk Exposure</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insufficient Funds</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurer%27s Business Strategy Changes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Licensing Problems</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Mergers %26 Acquisitions</fullName>
             <default>false</default>
         </values>
         <values>
@@ -341,11 +361,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Modifications not disclosed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mortgage Paid Off</fullName>
+            <fullName>Modifications Not Disclosed</fullName>
             <default>false</default>
         </values>
         <values>
@@ -353,23 +369,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>No Longer Required - FEMA Review</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>No Longer Required - Physical Map Revision</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>No Longer Required - Removed from SFHA</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No longer needed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Not SFHA</fullName>
+            <fullName>Non-Renewal Due to Risk Profile Changes</fullName>
             <default>false</default>
         </values>
         <values>
@@ -377,15 +381,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>One Shot %2F Special Event</fullName>
+            <fullName>Photo Proofs Not Provided</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Out of Business</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Photo proofs not provided</fullName>
+            <fullName>Policy Lapse Due to Missed Payments</fullName>
             <default>false</default>
         </values>
         <values>
@@ -393,11 +393,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Policy Written to Wrong Facility</fullName>
+            <fullName>Policyholder Requested Payment Plan Termination</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Previous claims history not disclosed</fullName>
+            <fullName>Policyholder Requested Termination</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Previous Claims History Not Disclosed</fullName>
             <default>false</default>
         </values>
         <values>
@@ -405,19 +409,19 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Proof of Garaging address</fullName>
+            <fullName>Proof of Garaging Address</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Risk Not Eligible for Coverage</fullName>
+            <fullName>Regulatory Changes</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Signed app not shared</fullName>
+            <fullName>Signed Application Not Shared</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Underwriting Reasons</fullName>
+            <fullName>Unable to Contact Insured</fullName>
             <default>false</default>
         </values>
         <values>
@@ -429,15 +433,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Unhappy with Renegade %2F Service</fullName>
+            <fullName>Unhappy with Renegade%2FService</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unverifiable Information</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Voidance Due to Credit Card Error</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Voidance Prior to Effective Date</fullName>
             <default>false</default>
         </values>
         <values>
