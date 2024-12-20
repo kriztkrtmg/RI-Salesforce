@@ -10,6 +10,11 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
+                <fullName>Agent Licensing/Appointment Issue</fullName>
+                <default>false</default>
+                <label>Agent Licensing/Appointment Issue</label>
+            </value>
+            <value>
                 <fullName>Agent Not Providing Docs</fullName>
                 <default>false</default>
                 <label>Agent Not Providing Docs</label>
@@ -110,11 +115,6 @@
                 <label>Insurer&apos;s Business Strategy Changes</label>
             </value>
             <value>
-                <fullName>Licensing Problems</fullName>
-                <default>false</default>
-                <label>Licensing Problems</label>
-            </value>
-            <value>
                 <fullName>Mergers &amp; Acquisitions</fullName>
                 <default>false</default>
                 <label>Mergers &amp; Acquisitions</label>
@@ -128,6 +128,11 @@
                 <fullName>Modifications Not Disclosed</fullName>
                 <default>false</default>
                 <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Mortgage Paid Off</fullName>
+                <default>false</default>
+                <label>Mortgage Paid Off</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>
@@ -148,6 +153,11 @@
                 <fullName>Not Taken</fullName>
                 <default>false</default>
                 <label>Not Taken</label>
+            </value>
+            <value>
+                <fullName>One Shot/Special Event</fullName>
+                <default>false</default>
+                <label>One Shot/Special Event</label>
             </value>
             <value>
                 <fullName>Photo Proofs Not Provided</fullName>
