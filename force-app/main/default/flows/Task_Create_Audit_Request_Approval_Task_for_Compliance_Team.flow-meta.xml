@@ -80,7 +80,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>Get_Approval_Request_Item.Id</elementReference>
+                <elementReference>$Record.Compliance_Audit__c</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
