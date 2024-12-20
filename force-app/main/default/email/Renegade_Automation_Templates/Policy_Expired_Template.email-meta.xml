@@ -6,11 +6,6 @@
 	>This alert notifies that a policy has expired and requires immediate attention to renew or update, ensuring continued coverage or service.</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Policy Expiration Notice</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>804</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>Action Required: Your  Insurance Coverage Has Lapsed</subject>
     <type>visualforce</type>
