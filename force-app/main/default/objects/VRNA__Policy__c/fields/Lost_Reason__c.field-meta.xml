@@ -13,11 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Agent Licensing/Appointment Issue</fullName>
-                <default>false</default>
-                <label>Agent Licensing/Appointment Issue</label>
-            </value>
-            <value>
                 <fullName>Agent Not Providing Docs</fullName>
                 <default>false</default>
                 <label>Agent Not Providing Docs</label>
