@@ -353,10 +353,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Mortgage Paid Off</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>No Insurable Interest</fullName>
             <default>false</default>
         </values>

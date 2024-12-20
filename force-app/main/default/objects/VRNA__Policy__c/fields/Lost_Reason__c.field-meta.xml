@@ -128,11 +128,6 @@
                 <label>Modifications Not Disclosed</label>
             </value>
             <value>
-                <fullName>Mortgage Paid Off</fullName>
-                <default>false</default>
-                <label>Mortgage Paid Off</label>
-            </value>
-            <value>
                 <fullName>No Insurable Interest</fullName>
                 <default>false</default>
                 <label>No Insurable Interest</label>
