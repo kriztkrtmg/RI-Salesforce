@@ -113,6 +113,11 @@
                 <label>Insurer&apos;s Business Strategy Changes</label>
             </value>
             <value>
+                <fullName>Licensing Problems</fullName>
+                <default>false</default>
+                <label>Licensing Problems</label>
+            </value>
+            <value>
                 <fullName>Mergers &amp; Acquisitions</fullName>
                 <default>false</default>
                 <label>Mergers &amp; Acquisitions</label>
@@ -146,11 +151,6 @@
                 <fullName>Not Taken</fullName>
                 <default>false</default>
                 <label>Not Taken</label>
-            </value>
-            <value>
-                <fullName>One Shot/Special Event</fullName>
-                <default>false</default>
-                <label>One Shot/Special Event</label>
             </value>
             <value>
                 <fullName>Photo Proofs Not Provided</fullName>
