@@ -1236,7 +1236,7 @@ export default class QuickProposal extends LightningElement {
 				await this.createTemplate();
 
 				await createTemplate({
-					templateName: this.templateName,
+					templateName: this.selectedPolicyName,
 					htmlContent: this.proposalHtmlContent,
 					folderName: "Renegade Proposals",
 					additionalConfig: null
@@ -1338,7 +1338,7 @@ export default class QuickProposal extends LightningElement {
 			if (this.templateResponse) {
 				console.log("Downloading PDF...");
 	
-				this.pdfBase64 = await fetch({ url: this.templateResponse });
+				this.pdfBase64 = await fetchPDF({ url: this.templateResponse });
 				
 				console.log("Response for PDF...");
 			} else {
@@ -1347,14 +1347,6 @@ export default class QuickProposal extends LightningElement {
 		} catch (error) {
 			console.error("Error fetching PDF:", error);
 		}
-	}
-	
-
-	// Helper function to convert ArrayBuffer to Base64
-	async arrayBufferToBase64(buffer) {
-		const uint8Array = new Uint8Array(buffer);
-		const binaryString = uint8Array.reduce((data, byte) => data + String.fromCharCode(byte), "");
-		return window.btoa(binaryString);
 	}
 
 	showToast(title, message, variant) {
@@ -1365,6 +1357,7 @@ export default class QuickProposal extends LightningElement {
 		});
 		this.dispatchEvent(event);
 	}
+
 	renderEmailBodyPreview() {
 		const div = this.template.querySelector(".email-preview");
 		if (div) {

@@ -253,19 +253,28 @@ public with sharing class RI_EmailController {
 			List<Messaging.Emailfileattachment> attachments = new List<Messaging.Emailfileattachment>();
 
 			for (Map<String, Object> fileData : base64Files) {
-				String base64String = (String) fileData.get('base64String');
-				String fileName = (String) fileData.get('fileName');
+				if (
+					fileData.containsKey('base64String') &&
+					fileData.containsKey('fileName') &&
+					fileData.get('base64String') != null &&
+					fileData.get('fileName') != null
+				) {
+					String base64String = (String) fileData.get('base64String');
+					String fileName = (String) fileData.get('fileName');
 
-				// Decode the Base64 string to Blob
-				Blob fileBlob = EncodingUtil.base64Decode(base64String);
+					// Decode the Base64 string to Blob
+					Blob fileBlob = EncodingUtil.base64Decode(base64String);
 
-				Messaging.Emailfileattachment attachment = new Messaging.Emailfileattachment();
-				attachment.setBody(fileBlob);
-				attachment.setFileName(fileName);
-				attachments.add(attachment);
+					Messaging.Emailfileattachment attachment = new Messaging.Emailfileattachment();
+					attachment.setBody(fileBlob);
+					attachment.setFileName(fileName);
+					attachments.add(attachment);
+				}
 			}
 
-			mail.setFileAttachments(attachments);
+			if (!attachments.isEmpty()) {
+				mail.setFileAttachments(attachments);
+			}
 		}
 	}
 
