@@ -4000,11 +4000,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Save_Cancelation_Task_Closure_Reason__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Send_To__c</field>
         <readable>true</readable>
     </fieldPermissions>
