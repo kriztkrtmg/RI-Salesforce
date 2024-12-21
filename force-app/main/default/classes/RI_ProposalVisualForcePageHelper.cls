@@ -7,7 +7,7 @@ public class RI_ProposalVisualForcePageHelper {
 	public Contact contact { get; set; }
 	public VRNA__Policy__c policy { get; set; }
 	public List<Proposed_Carrier__c> proposals { get; set; }
-	public User user { get; set; }
+	public Account user { get; set; }
 	public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
 	public List<String> carrierNames { get; set; }
 	public Map<String, String> carrierNameVSdocIdsMap { get; set; }
@@ -43,8 +43,9 @@ public class RI_ProposalVisualForcePageHelper {
 						Id,
 						Name,
 						VRNA__Primary_Producer__c,
-						ownerId,
+						VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c,
 						VRNA__Account_Manager__c,
+						VRNA__Account_Manager__r.SF_18_Digit_User_ID__c,
 						VRNA__Policy_Type__c,
 						VRNA__Department__c
 					FROM VRNA__Policy__c
@@ -54,13 +55,13 @@ public class RI_ProposalVisualForcePageHelper {
 			: null;
 	}
 
-	private User fetchUserFromPolicy(VRNA__Policy__c policy) {
+	private Account fetchUserFromPolicy(VRNA__Policy__c policy) {
 		if (policy == null)
 			return null;
-		String userId = policy.VRNA__Primary_Producer__c != null
-			? policy.VRNA__Primary_Producer__c
-			: (policy.VRNA__Account_Manager__c != null ? policy.VRNA__Account_Manager__c : policy.ownerId);
-		return userId != null ? [SELECT Id, Name, Email, Phone FROM User WHERE Id = :userId LIMIT 1] : null;
+		String sfUserId = policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c != null
+			? policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c
+			: policy.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c;
+		return sfUserId != null ? [SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, LinkedIn_Profile_URL__c FROM Account WHERE VRNA__Producers_User_Record__c = :sfUserId LIMIT 1] : null;
 	}
 
 	private List<Proposed_Carrier__c> fetchProposals(String proposalIds) {

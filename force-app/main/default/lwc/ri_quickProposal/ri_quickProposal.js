@@ -326,6 +326,7 @@ export default class QuickProposal extends LightningElement {
 			this.isDisabledPreview = false;
 			this.templateResponse = "";
 			this.pdfFileName = "";
+			this.proposalHtmlContent = "";
 		} else {
 			this.isDisabledPreview = true;
 			this.selectedProposal = null; // Reset if no rows are selected
