@@ -86,7 +86,7 @@
                         ) ) ) )}, please contact us as soon as possible.
                     </p>
 
-                    <a href="tel:7707233933" target="_blank" class="cta-button">Call Us 770-723-3933</a>
+                    <a href="tel:7707233933" target="_blank" class="cta-button" style="color:#ffffff;">Call Us 770-723-3933</a>
                     <div class="center-text">
                         <span>({!relatedTo.Agency_Timings__c})</span>
                     </div>
@@ -108,13 +108,13 @@
                         Best Regards,
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Account_Manager__r.Name}
+                        {!relatedTo.VRNA__Primary_Producer__r.Name}
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
                         Renegade Insurance CA License #6002454
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Account_Manager__r.Email}
+                        {!relatedTo.VRNA__Primary_Producer__r.Email}
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
                         <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
