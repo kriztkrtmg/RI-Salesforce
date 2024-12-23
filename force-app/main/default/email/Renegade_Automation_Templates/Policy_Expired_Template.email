@@ -107,13 +107,13 @@
                         Best Regards,
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Primary_Producer__r.Name}
+                        {!relatedTo.VRNA__Account_Manager__r.Name}
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
                         Renegade Insurance CA License #6002454
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Primary_Producer__r.Email}
+                        {!relatedTo.VRNA__Account_Manager__r.Email}
                     </div>
                     <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
                         <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
