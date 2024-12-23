@@ -5180,7 +5180,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Request__c.Carrier_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6632,16 +6632,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Policy_Term__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Policy__c.Prior_AT_Risk__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Policy__c.Prior_Risk_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
