@@ -2265,11 +2265,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Do_you_have_more_work_experience_in_the__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Account.Employer_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>

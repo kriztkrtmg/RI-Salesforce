@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
@@ -269,10 +269,6 @@
     <picklistValues>
         <picklist>Lost_Reason__c</picklist>
         <values>
-            <fullName>Agent Licensing/Appointment Issue</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Agent Not Providing Docs</fullName>
             <default>false</default>
         </values>
@@ -353,6 +349,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Licensing Problems</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mergers %26 Acquisitions</fullName>
             <default>false</default>
         </values>
@@ -362,10 +362,6 @@
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mortgage Paid Off</fullName>
             <default>false</default>
         </values>
         <values>
@@ -382,10 +378,6 @@
         </values>
         <values>
             <fullName>Not Taken</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>One Shot/Special Event</fullName>
             <default>false</default>
         </values>
         <values>

@@ -339,25 +339,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Do_you_have_more_work_experience_in_the__c</fieldItem>
-                <identifier>RecordDo_you_have_more_work_experience_in_the_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.From__c</fieldItem>
                 <identifier>RecordFrom_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -368,13 +351,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Till__c</fieldItem>
                 <identifier>RecordTill_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -385,13 +361,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Employer_Name__c</fieldItem>
                 <identifier>RecordEmployer_Name_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ruxnnabvd2</name>
@@ -406,13 +375,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -423,13 +385,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.City__c</fieldItem>
                 <identifier>RecordCity_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -440,13 +395,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.State__c</fieldItem>
                 <identifier>RecordState_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -457,13 +405,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Country__c</fieldItem>
                 <identifier>RecordCountry_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-92chtiy73l5</name>
