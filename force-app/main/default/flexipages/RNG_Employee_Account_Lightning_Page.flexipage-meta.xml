@@ -586,6 +586,10 @@
                 <identifier>RecordVRNA_License_Exp_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
