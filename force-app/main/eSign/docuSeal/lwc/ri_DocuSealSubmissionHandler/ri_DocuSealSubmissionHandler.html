@@ -9,93 +9,95 @@
   @last modified on  : 12-02-2024
 -->
 <template>
-    <lightning-card title="Create an E-Sign Submission" icon-name="custom:custom55">
-        <div class="slds-p-around_medium">
-            <lightning-combobox
-                name="templateSelect"
-                label="Select Template"
-                value={selectedTemplateId}
-                placeholder="Choose a Template"
-                options={templateOptions}
-                onchange={handleTemplateChange}
-                disabled={templateOptionsEmpty}
-                required>
-            </lightning-combobox>
-            <div class="slds-grid slds-grid_align-space">
-                <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
-                    <template if:false={templateOptionsEmpty}>
-                        <!-- <lightning-button 
+	<lightning-card title="Create an E-Sign Submission" icon-name="custom:custom55">
+		<div class="slds-p-around_medium">
+			<lightning-combobox
+				name="templateSelect"
+				label="Select Template"
+				value={selectedTemplateId}
+				placeholder="Choose a Template"
+				options={templateOptions}
+				onchange={handleTemplateChange}
+				disabled={templateOptionsEmpty}
+				required
+			>
+			</lightning-combobox>
+			<div class="slds-grid slds-grid_align-space">
+				<div class="slds-col slds-size_1-of-2 slds-p-around_medium">
+					<template if:false={templateOptionsEmpty}>
+						<!-- <lightning-button 
                             variant="neutral" 
                             label="Preview" 
                             onclick={handlePreview}
                             class="slds-m-bottom_medium slds-m-right_medium">
                         </lightning-button> -->
-                        <template for:each={submitters} for:item="submitter" for:index="index">
-                            <div key={submitter.id} class="slds-box slds-m-bottom_small">
-                                <h3 class="slds-text-heading_small slds-m-bottom_medium">
-                                    {submitter.role} Details
-                                </h3>
-                                <lightning-input 
-                                    label="Name" 
-                                    value={submitter.name}
-                                    data-index={index}
-                                    data-field="name"
-                                    onblur={handleSubmitterChange}
-                                    required>
-                                </lightning-input>
-                                <lightning-input 
-                                    label="Email" 
-                                    value={submitter.email}
-                                    data-index={index}
-                                    data-field="email"
-                                    onblur={handleSubmitterChange}
-                                    type="email"
-                                    required>
-                                </lightning-input>
-                                <lightning-input 
-                                    label="Phone" 
-                                    value={submitter.phone}
-                                    data-index={index}
-                                    data-field="phone"
-                                    onblur={handleSubmitterChange}
-                                    type="tel"
-                                    required>
-                                </lightning-input>
-                                <template for:each={submitter.fields} for:item="field" for:index="fieldIndex">
-                                    <lightning-input 
-                                    key={field.id}  
-                                    label={field.label}    
-                                    data-index={index}
-                                    data-field-index={fieldIndex}
-                                    data-field="fieldValue"   
-                                    required={field.required}
-                                    onblur={handleSubmitterChange}>
-                                </lightning-input>
-                                </template>
-                            </div>
-                        </template>
-                        <br/>
+						<template for:each={submitters} for:item="submitter" for:index="index">
+							<div key={submitter.id} class="slds-box slds-m-bottom_small">
+								<h3 class="slds-text-heading_small slds-m-bottom_medium">{submitter.role} Details</h3>
+								<lightning-input
+									label="Name"
+									value={submitter.name}
+									data-index={index}
+									data-field="name"
+									onblur={handleSubmitterChange}
+									required
+								>
+								</lightning-input>
+								<lightning-input
+									label="Email"
+									value={submitter.email}
+									data-index={index}
+									data-field="email"
+									onblur={handleSubmitterChange}
+									type="email"
+									required
+								>
+								</lightning-input>
+								<lightning-input
+									label="Phone"
+									value={submitter.phone}
+									data-index={index}
+									data-field="phone"
+									onblur={handleSubmitterChange}
+									type="tel"
+									required
+								>
+								</lightning-input>
+								<template for:each={submitter.fields} for:item="field" for:index="fieldIndex">
+									<lightning-input
+										key={field.id}
+										label={field.label}
+										data-index={index}
+										data-field-index={fieldIndex}
+										data-field="fieldValue"
+										required={field.required}
+										onblur={handleSubmitterChange}
+									>
+									</lightning-input>
+								</template>
+							</div>
+						</template>
+						<br />
 
-                        <lightning-button 
-                            variant="brand" 
-                            label="Create Submission" 
-                            onclick={createSubmission}
-                            disabled={disallowSubmission}
-                            class="slds-m-top_medium">
-                        </lightning-button>
-                    </template>
-                </div>
+						<lightning-button
+							variant="brand"
+							label="Create Submission"
+							onclick={createSubmission}
+							disabled={disallowSubmission}
+							class="slds-m-top_medium"
+						>
+						</lightning-button>
+					</template>
+				</div>
 
-                <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
-                    <template if:false={templateOptionsEmpty}>
-                        <template if:true={previewImageUrl}>
-                            <img 
-                                src={previewImageUrl} 
-                                alt="E-Sign Document Preview" >
-                        </template>
-                    </template>
-                </div>
-            </div>
-        </div>
-    </lightning-card>
+				<div class="slds-col slds-size_1-of-2 slds-p-around_medium">
+					<template if:false={templateOptionsEmpty}>
+						<template if:true={previewImageUrl}>
+							<img src={previewImageUrl} alt="E-Sign Document Preview" />
+						</template>
+					</template>
+				</div>
+			</div>
+		</div>
+	</lightning-card>
 </template>
