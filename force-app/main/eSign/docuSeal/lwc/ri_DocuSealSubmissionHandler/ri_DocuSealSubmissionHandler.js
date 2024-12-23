@@ -1,4 +1,4 @@
-import { LightningElement, track , wire} from 'lwc';
+import { LightningElement, track , wire, api} from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
@@ -8,6 +8,10 @@ import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 
 export default class Ri_DocuSealSubmissionHandler extends LightningElement {
+    @api recordId;
+    @api objectApiName; // This will automatically get the current object's API name
+    @api folderName; // This corresponds to the property we added in meta.xml
+
     @track selectedTemplate = null;
     @track templateOptions = [];
     @track submitters = [];
@@ -15,23 +19,46 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track disallowSubmission = true;
     @track previewImageUrl = null;
     @track previewPdfUrl = null;
+    @track recipientName = '';
+    @track recipientEmail = '';
+    @track recipientPhone = '';
+
     currentUserEmail = '';
+    msgBody = '';
+    msgSubject = '';
+    msgReplyTo = '';
+    msgBccTo = '';
+
+    @wire(getRecord, { 
+        recordId: '$recordId', 
+        fields: ['Account.Name', 'Account.Phone', 'Account.VRNA__Email__c'] 
+    })
+    accountRecord({error, data}) {
+        if(data){
+            this.recipientEmail = data.fields.VRNA__Email__c.value;
+            this.recipientName = data.fields.Name.value;
+            this.recipientPhone = data.fields.Phone.value;
+        }
+        else{
+            this.error = error ;
+        }
+    }
 
     @wire(getRecord, { recordId: Id, fields: [userEmailFIELD]}) 
     currentUserInfo({error, data}) {
         if (data) {
             this.currentUserEmail = data.fields.Email.value;
+            this.msgReplyTo = this.currentUserEmail;
+            this.msgBccTo = this.currentUserEmail;
         } else if (error) {
             this.error = error ;
         }
     }
-
     
-    @wire(getTemplates, { folder: 'Renegade' })
+    @wire(getTemplates, { folder: '$folderName' })
     wiredTemplates({ error, data }) {
         if (data) {
             this.templates = data;
-            
             // Transform templates for the combobox
             this.templateOptions = data.map(template => ({
                 label: template.name,
@@ -39,7 +66,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 submitters: template.submitters ? template.submitters.map(submitter => ({
                     role: submitter.name,
                     id: submitter.uuid,
-                    fields: template.fields?.filter(field => field.submitter_uuid === submitter.uuid && field.type === 'text').map(field => ({
+                    fields: template.fields?.filter(field => field.submitter_uuid === submitter.uuid 
+                        && (field.type === 'text' || field.type === 'date') ).map(field => ({
                       label: field.name,
                       type: field.type,
                       id: field.uuid,
@@ -91,9 +119,9 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             // Success case: process submitters as usual
             this.submitters = fullTemplateDetails.submitters.map(submitter => ({
                 uuid: submitter.uuid,
-                name: 'Arijeet',
-                email: 'Arijeet@yopmail.com',
-                phone: '+98194608770',
+                name: this.recipientName,
+                email: this.recipientEmail,
+                phone: this.recipientPhone,
                 role: submitter.role,
                 fields: submitter.fields.map(field => ({
                     label: field.label,
@@ -108,6 +136,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 , 'error');
         }
         this.updateSubmissionButtonState();
+        this.overrideDetailsForAgency();
     }
 
     handleSubmitterChange(event) {
@@ -159,20 +188,22 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 readonly: field.required
             }))
         }));
-
         try {
             const result = await createSubmission({
                 templateId: this.selectedTemplate,
                 submitterDetails: submitterDetails,
                 additionalConfig: { 
-                    bcc_completed: this.currentUserEmail,
-                    reply_to: this.currentUserEmail
+                    bcc_completed: this.msgBccTo,
+                    reply_to: this.msgReplyTo,
+                    message: {
+                        subject: this.msgSubject,
+                        body: this.msgBody
+                    }
                 }
             });
 
             const parsedResult = JSON.parse(result)[0];
             this.resetForm();
-            this.handleMinimize();
             this.showToast('Success', 
                 `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
                 'success'
@@ -180,7 +211,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             
         } catch (error) {
             this.resetForm();
-            this.handleMinimize();
             this.showToast('Error', error.body.message, 'error');
         }
     }
@@ -233,6 +263,29 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
         }        
         return isValid;
+    }
+
+    overrideDetailsForAgency(){
+        if(this.folderName == 'Agency') {
+            this.msgReplyTo = 'franchises@renegadeinsurance.com';
+            this.msgBccTo = 'franchises@renegadeinsurance.com';
+            this.msgSubject = 'Renegade {template.name} Signning Request';
+            this.msgBody = 'Hey {{submitter.first_name}}, ' +
+                            '\n\nYou have been invited to sign the {template.name}.' +  
+                            '\nPlease check it [here]({{submitter.link}}).' + 
+                            '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
+                            '\n\nThanks,\n{{account.name}}';
+        }
+        this.submitters.forEach(submitter => {
+            submitter.fields.forEach(field => {
+                // Check if it's a date field and the value is empty
+                if (field.type === 'date' && (!field.fieldValue || field.fieldValue.trim() === '')) {
+                    field.fieldValue = '{{date}}';
+                    console.log('Field:' + field.fieldName );
+                    console.log('Field Value: ' + field.fieldValue);
+                }
+            });
+        });
     }
 
     showToast(title, message, variant) {
