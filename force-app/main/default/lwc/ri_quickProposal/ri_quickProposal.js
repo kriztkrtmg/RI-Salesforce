@@ -157,7 +157,14 @@ export default class QuickProposal extends LightningElement {
 	];
 	coverageColumns = [
 		{ label: "Coverage Type", fieldName: "Coverage_Type__c" },
-		{ label: "Coverage Value", fieldName: "Coverage_Value__c" }
+		{ label: "Coverage Value", fieldName: "Coverage_Value__c" },
+		{
+			label: "Action",
+			type: "action",
+			typeAttributes: {
+				rowActions: [{ label: "Remove", iconName: "utility:delete", name: "remove" }]
+			}
+		}
 	];
 	carrierAccountFilterCriteria = {
 		criteria: [
@@ -411,6 +418,16 @@ export default class QuickProposal extends LightningElement {
 			this.proposedCoverageRecordTypeId = "";
 		}
 	}
+
+	handleCoverageRowAction(event) {
+		const actionName = event.detail.action.name;
+		const row = event.detail.row;
+
+		if (actionName === "remove") {
+			this.coverageDetail = this.coverageDetail.filter((item) => item.id !== row.id);
+		}
+	}
+
 	// Fetch Object Metadata to get Record Type ID
 	@wire(getObjectInfo, { objectApiName: PROPOSAL_OBJECT })
 	proposalTypeResults({ error, data }) {
@@ -1003,7 +1020,8 @@ export default class QuickProposal extends LightningElement {
 				Coverage_Value__c: this.coverageValue,
 				isExclusion: this.isExclusion,
 				isOptional: this.isOptional,
-				isDeductible: this.isDeductible
+				isDeductible: this.isDeductible,
+				id: this.coverageDetail.length + 1
 			};
 			this.coverageDetail = [...this.coverageDetail, coverageDetail];
 			this.resetCoverageDetail();
