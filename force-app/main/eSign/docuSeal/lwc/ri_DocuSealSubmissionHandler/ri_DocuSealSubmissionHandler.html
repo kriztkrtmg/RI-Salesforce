@@ -1,12 +1,12 @@
 <!--
   @description       : HTML Component to submit e-SignTemplates
   @author            : Arijeet
-  @last modified on  : 12-02-2024
+  @last modified on  : 12-20-2024
 -->
 <!--
   @description       : HTML Component to submit e-SignTemplates
   @author            : Arijeet
-  @last modified on  : 12-02-2024
+  @last modified on  : 12-20-2024
 -->
 <template>
     <lightning-card title="Create an E-Sign Submission" icon-name="custom:custom55">
@@ -22,7 +22,7 @@
                 required>
             </lightning-combobox>
             <div class="slds-grid slds-grid_align-space">
-                <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
+                <div class="slds-col slds-size_1-of-1 slds-p-around_medium">
                     <template if:false={templateOptionsEmpty}>
                         <!-- <lightning-button 
                             variant="neutral" 
@@ -36,7 +36,7 @@
                                     {submitter.role} Details
                                 </h3>
                                 <lightning-input 
-                                    label="Name" 
+                                    label="Signer Name" 
                                     value={submitter.name}
                                     data-index={index}
                                     data-field="name"
@@ -44,7 +44,7 @@
                                     required>
                                 </lightning-input>
                                 <lightning-input 
-                                    label="Email" 
+                                    label="Signer Email" 
                                     value={submitter.email}
                                     data-index={index}
                                     data-field="email"
@@ -53,7 +53,7 @@
                                     required>
                                 </lightning-input>
                                 <lightning-input 
-                                    label="Phone" 
+                                    label="Signer Phone" 
                                     value={submitter.phone}
                                     data-index={index}
                                     data-field="phone"
@@ -64,7 +64,8 @@
                                 <template for:each={submitter.fields} for:item="field" for:index="fieldIndex">
                                     <lightning-input 
                                     key={field.id}  
-                                    label={field.label}    
+                                    label={field.label}  
+                                    type={field.type}  
                                     data-index={index}
                                     data-field-index={fieldIndex}
                                     data-field="fieldValue"   
@@ -85,8 +86,8 @@
                         </lightning-button>
                     </template>
                 </div>
-
-                <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
+                <!--As this component is removed from the utility, removing preview-->
+                <!-- <div class="slds-col slds-size_1-of-2 slds-p-around_medium">
                     <template if:false={templateOptionsEmpty}>
                         <template if:true={previewImageUrl}>
                             <img 
@@ -94,7 +95,7 @@
                                 alt="E-Sign Document Preview" >
                         </template>
                     </template>
-                </div>
+                </div> -->
             </div>
         </div>
     </lightning-card>
