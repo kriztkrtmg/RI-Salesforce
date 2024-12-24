@@ -208,7 +208,7 @@
                           <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                           A member of our team will reach out to you within 2 business days  to provide updates or request additional information, if necessary.
                           <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Account__r.Insured_App_Link__c))}">
-                            You can view details <a href="{!relatedTo.Policy__r.VRNA__Account__r.Insured_App_Link__c}" target="_blank" class="cta-button">here</a>.
+                            You can view details <a href="{!relatedTo.Policy__r.VRNA__Account__r.Insured_App_Link__c}?request={!relatedTo.Id}" target="_blank" class="cta-button">here</a>.
                           </apex:outputPanel>
                           </div>
                       </td>
