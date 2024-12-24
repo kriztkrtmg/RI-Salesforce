@@ -85,8 +85,7 @@
                         == 'Personal', relatedTo.VRNA__Policy_Type__c == 'Personal Auto'), 'vehicle', IF( relatedTo.VRNA__Department__c == 'Commercial', 'business', IF( relatedTo.VRNA__Department__c == 'Trucking', 'vehicle', 'risk'
                         ) ) ) )}, please contact us as soon as possible.
                     </p>
-
-                    <a href="tel:7707233933" target="_blank" class="cta-button">Call Us 770-723-3933</a>
+                  <a href="tel:7707233933" class="cta-button" style="color: white; background-color: #2b6cb0; text-decoration: none; display: block; width: 80%; max-width: 250px; margin: 20px auto; padding: 12px; font-weight: bold; border-radius: 5px;">Call Us 770-723-3933</a>
                     <div class="center-text">
                         <span>({!relatedTo.Agency_Timings__c})</span>
                     </div>
