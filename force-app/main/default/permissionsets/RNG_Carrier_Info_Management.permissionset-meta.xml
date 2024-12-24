@@ -114,11 +114,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Do_you_have_more_work_experience_in_the__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.E_O_COI__c</field>
         <readable>true</readable>
     </fieldPermissions>
