@@ -99,9 +99,9 @@ public with sharing class RI_DocumentUploadController {
 			);
 
 			if (uploadRequest != null) {
-				System.debug('uploadRequest :'+ JSON.serialize(uploadRequest));
+				System.debug('uploadRequest :' + JSON.serialize(uploadRequest));
 				return JSON.serialize(uploadRequest);
-			}else{
+			} else {
 				throw new AuraHandledException('Could not create Upload Request metdata');
 			}
 		} catch (Exception e) {
@@ -132,11 +132,11 @@ public with sharing class RI_DocumentUploadController {
 		return null;
 	}
 
-	@AuraEnabled()
+	@AuraEnabled
 	public static String getSynergyToken() {
-		try{
+		try {
 			return RI_SynergyHttpService.getToken();
-		}catch(Exception e){
+		} catch (Exception e) {
 			System.debug('Error in fetching Synergy token: ' + e.getMessage());
 			throw e;
 		}
@@ -144,14 +144,13 @@ public with sharing class RI_DocumentUploadController {
 
 	@AuraEnabled(cacheable=true)
 	public static String getUploadUrl() {
-		try{
+		try {
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-			if(settings != null){
+			if (settings != null) {
 				return settings.Renegade_Base_URL__c + '/synergy/api/v1/vdocs/file/upload';
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
-
-		}catch(Exception e){
+		} catch (Exception e) {
 			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
 			throw e;
 		}
@@ -159,14 +158,13 @@ public with sharing class RI_DocumentUploadController {
 
 	@AuraEnabled(cacheable=true)
 	public static String getPrecisBaseUrl() {
-		try{
+		try {
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-			if(settings != null){
+			if (settings != null) {
 				return settings.Renegade_Base_URL__c + '/precis/public/api/v1';
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
-
-		}catch(Exception e){
+		} catch (Exception e) {
 			System.debug('Error Creating Precis Base URL: ' + e.getMessage());
 			throw e;
 		}
