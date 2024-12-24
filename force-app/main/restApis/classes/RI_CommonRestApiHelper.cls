@@ -2,6 +2,22 @@ public with sharing class RI_CommonRestApiHelper {
     
     public static final List<String> EMPTY_VALUE_TYPES = new List<String>{'NOT_BLANK', 'NOT_NULL', 'NOT_EMPTY'};
 
+    // Static map for condition templates
+    private static final Map<String, String> CONDITION_TEMPLATES = new Map<String, String>();
+    
+    // Static initialization block
+    static {
+        CONDITION_TEMPLATES.put('LIKE', '{0} LIKE \'%{1}%\'');
+        CONDITION_TEMPLATES.put('EQUAL', '{0} = {1}');
+        CONDITION_TEMPLATES.put('GREATER_THAN', '{0} > {1}');
+        CONDITION_TEMPLATES.put('LESS_THAN', '{0} < {1}');
+        CONDITION_TEMPLATES.put('GREATER_EQUAL', '{0} >= {1}');
+        CONDITION_TEMPLATES.put('LESS_EQUAL', '{0} <= {1}');
+        CONDITION_TEMPLATES.put('NOT_EQUAL', '{0} != {1}');
+        CONDITION_TEMPLATES.put('NOT_EMPTY', '{0} != \'\'');
+        CONDITION_TEMPLATES.put('NOT_NULL', '{0} != null');
+        CONDITION_TEMPLATES.put('NOT_BLANK', '{0} != \'\' AND {0} != null');
+    }
     
     public static RI_CommonRestResource.QueryResponseDTO executeQuery(RI_CommonRestResource.QueryDto queryDto) {
         try {
@@ -19,6 +35,7 @@ public with sharing class RI_CommonRestApiHelper {
                 false, 
                 null
             );
+
         }
     }
     
@@ -66,39 +83,57 @@ public with sharing class RI_CommonRestApiHelper {
     }
 
     private static String createWhereCondition(RI_CommonRestResource.ConditionDto condition) {
+        // Early returns for invalid conditions
         if (String.isEmpty(condition.field)) {
             return null; // Skip if field is empty
         }
         
         String fieldName = String.escapeSingleQuotes(condition.field);
-        
+        String conditionType = condition.type?.toUpperCase();
+
         // Handle empty value types
-        if (!EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) && String.isEmpty(condition.value)) {
+        if (!EMPTY_VALUE_TYPES.contains(conditionType) && String.isEmpty(condition.value)) {
             return null; // Skip if the value is empty
         }
         
-        String value = !EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) ? String.escapeSingleQuotes(condition.value) : null;
+        String value = !EMPTY_VALUE_TYPES.contains(condition.type?.toUpperCase()) 
+            ? String.escapeSingleQuotes(condition.value) 
+            : null;
         
-        // Use a map to handle condition types
-        Map<String, String> conditionMap = new Map<String, String>{
-            'LIKE' => fieldName + ' LIKE \'%' + value + '%\'',
-            'EQUAL' => (condition.valueType == 'BOOLEAN' || condition.valueType == 'NUMBER') ? 
-                        fieldName + ' = ' + value : 
-                        fieldName + ' = \'' + value + '\'',
-            'GREATER_THAN' => fieldName + ' > ' + value,
-            'LESS_THAN' => fieldName + ' < ' + value,
-            'GREATER_EQUAL' => fieldName + ' >= ' + value,
-            'LESS_EQUAL' => fieldName + ' <= ' + value,
-            'NOT_EQUAL' => fieldName + ' != \'' + value + '\'',
-            'NOT_EMPTY' => fieldName + ' != \'\'',
-            'NOT_NULL' => fieldName + ' != null',
-            'NOT_BLANK' => fieldName + ' != \'\' AND ' + fieldName + ' != null'
-        };
+        // Get the template for the condition type
+        String template = CONDITION_TEMPLATES.get(conditionType);
+
+        // If no template exists, use default EQUAL condition
+        if (template == null) {
+            String formattedValue = formatValue(value, condition.valueType);
+            return String.format(CONDITION_TEMPLATES.get('EQUAL'), 
+                new List<Object>{fieldName, formattedValue});
+        }
+
+        // Special handling for conditions that don't need value parameter
+        if (EMPTY_VALUE_TYPES.contains(conditionType)) {
+            return template.replace('{0}', fieldName);
+        }
         
-        // Return the condition if it exists in the map, otherwise return a default condition
-        return conditionMap.get(condition.type?.toUpperCase()) != null ? conditionMap.get(condition.type?.toUpperCase()) : fieldName + ' = \'' + value + '\'';
+        // Sepecial handling for LIKE
+        if ('LIKE' == conditionType) {
+            return template
+                .replace('{0}', fieldName)
+                .replace('{1}', value);
+        }
+
+        // Format the condition using the template
+        String formattedValue = formatValue(value, condition.valueType);
+        return String.format(template, new List<Object>{fieldName, formattedValue});
     }
     
+    public static String formatValue(String value, String valueType) {
+        if (valueType == 'BOOLEAN' || valueType == 'NUMBER') {
+            return value;
+        }
+        return '\'' + value + '\''; // This handles adding quotes for string values
+    }
+
     public class QueryBuilderException extends Exception {}
 
 }
