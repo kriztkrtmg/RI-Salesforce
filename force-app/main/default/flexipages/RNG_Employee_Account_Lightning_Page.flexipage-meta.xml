@@ -337,10 +337,37 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Experience__c</fieldItem>
+                <identifier>RecordExperience_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.More_work_experience__c</fieldItem>
+                <identifier>RecordMore_work_experience_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.From__c</fieldItem>
                 <identifier>RecordFrom_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -351,6 +378,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Till__c</fieldItem>
                 <identifier>RecordTill_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -361,6 +395,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Employer_Name__c</fieldItem>
                 <identifier>RecordEmployer_Name_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ruxnnabvd2</name>
@@ -375,6 +416,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -385,6 +433,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.City__c</fieldItem>
                 <identifier>RecordCity_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -395,6 +450,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.State__c</fieldItem>
                 <identifier>RecordState_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.More_work_experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -405,6 +467,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Country__c</fieldItem>
                 <identifier>RecordCountry_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__FT_Employees__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Yes</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-92chtiy73l5</name>
@@ -517,10 +586,6 @@
                 <identifier>RecordVRNA_License_Exp_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -539,6 +604,50 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Allowed_LOBs__c</fieldItem>
                 <identifier>RecordAllowed_LOBs_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Certifications__c</fieldItem>
+                <identifier>RecordCertifications_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Expertise__c</fieldItem>
+                <identifier>RecordExpertise_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Community_Involvement__c</fieldItem>
+                <identifier>RecordCommunity_Involvement_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Approach__c</fieldItem>
+                <identifier>RecordApproach_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d71f4fe8-4a6d-4553-803d-48e757cb83f1</name>

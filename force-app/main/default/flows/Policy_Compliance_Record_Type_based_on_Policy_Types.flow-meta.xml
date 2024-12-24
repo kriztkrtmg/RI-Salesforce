@@ -190,7 +190,8 @@
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Agriculture Liability&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
-        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;)
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;)
         ),
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;)
     )</expression>

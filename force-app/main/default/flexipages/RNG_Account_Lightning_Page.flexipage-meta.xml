@@ -208,6 +208,16 @@
                 <identifier>RecordDescriptionField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
+                <identifier>RecordAutomated_Insured_Communication_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-3ce77227-20fc-47a0-8a50-4569c83e92f7</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2103,6 +2113,16 @@
                         <operator>NE</operator>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
+                <identifier>RecordAutomated_Insured_Communication_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2142467e-0d05-429c-a782-674974999826</name>
