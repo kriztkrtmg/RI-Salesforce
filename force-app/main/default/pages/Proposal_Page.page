@@ -132,7 +132,8 @@
 
         .quote-table,
         .agent-table,
-        .risk-table {
+        .risk-table,
+        .agent-table {
           width: 100%;
           border-collapse: collapse;
           margin-top: 20px;
@@ -140,7 +141,8 @@
 
         .agent-table td,
         .quote-table td,
-        .risk-table td {
+        .risk-table td
+        .agent-table td{
           border: 1px solid #ddd;
           padding: 10px;
           text-align: left;
@@ -151,6 +153,7 @@
         .risk-table th {
           background-color: #bee6fa;
           color: #000000;
+          padding: 10px;
         }
 
         ul {
@@ -288,7 +291,7 @@
         }
 
         .agent-details h2 {
-          font-size: 22px;
+          font-size: 24px;
           margin: 0;
           color: #333;
         }
@@ -311,26 +314,6 @@
           font-size: 18px;
           line-height: 1.5;
           margin-top: 10px;
-        }
-
-        .agent-info h3 {
-          font-size: 20px;
-          margin: 15px 0 5px;
-          color: #333;
-        }
-
-        .agent-info p {
-          font-size: 20px;
-          margin: 0 0 10px;
-          color: #555;
-        }
-
-        .contact-card {
-          background-color: #fffbea;
-          border-radius: 8px;
-          padding: 20px;
-          margin-bottom: 20px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .contact-card h3 {
@@ -509,24 +492,27 @@
           <div class="agent-bio">
             <em> I'm {!user.Name}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
           </div>
-          <div class="agent-info">
-            <h3>
-              <strong>Approach</strong>
-            </h3>
-            <p>A client-first mindset with clear, honest advice based on your needs.</p>
-            <h3>
-              <strong>Qualification</strong>
-            </h3>
-            <p>Insert any certifications related to Insurance Solutions</p>
-            <h3>
-              <strong>Community Involvement</strong>
-            </h3>
-            <p>Proudly supports the [City/Community Name] community through [specific efforts].</p>
-            <h3>
-              <strong>Expertise</strong>
-            </h3>
-            <p>Specializes in Homeowners, Auto, Renters, Personal Article Floater.</p>
-          </div>
+          <br/>
+          <table class="agent-table">
+            <tbody>
+              <tr>
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Approach </td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> A client-first mindset with clear, honest advice based on your needs. </td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Qualification </td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> Insert any certifications related to Insurance Solutions</td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Community Involvement </td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> Proudly supports the [City/Community Name] community through [specific efforts]. </td>
+              </tr>
+              <tr>
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Expertise</td>
+                <td style="border: 1px solid #ccc; padding: 8px;">Specializes in Homeowners, Auto, Renters, Personal Article Floater.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <div class="section">
