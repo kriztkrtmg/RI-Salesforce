@@ -4,6 +4,7 @@ import getEmailFolders from '@salesforce/apex/RI_EmailController.getEmailFolders
 import sendEmail from '@salesforce/apex/RI_EmailController.sendEmail';
 import getCurrentUserEmail from '@salesforce/apex/RI_EmailController.getCurrentUserEmail';
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
+import getMortgageContacts from '@salesforce/apex/RI_EmailController.getMortgageContacts';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getEmailTemplateContent from '@salesforce/apex/RI_EmailController.getEmailTemplateContent';
 import removeFile from '@salesforce/apex/RI_EmailController.removeFile';
@@ -34,6 +35,8 @@ export default class EmailSender extends LightningElement {
     @track folderOptions = [];
     @track isModalOpen = false;
     emailTemplateAlert = '';
+    @track isMortgageContactVisible = false;
+    @track selectedFolderLabel;
 
     fetchTemplates() {
         getEmailTemplates({ recordId: this.recordId, folderId: this.selectedFolderId })
@@ -92,6 +95,14 @@ export default class EmailSender extends LightningElement {
 
     handleFolderChange(event) {
         this.selectedFolderId = event.detail.value;
+        const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+        if(selectedFolderLabel.label === 'Mortgage Email Template'){
+            this.isMortgageContactVisible = true;
+            this.fetchMortgageContacts();
+        } else{
+            this.isMortgageContactVisible = false;
+            this.fetchContacts();
+        }
         this.fetchTemplates();
         this.emailTemplateAlert = '';
 
@@ -125,6 +136,22 @@ export default class EmailSender extends LightningElement {
                     value: contact.Id
                 }));
                 
+                if (this.contacts.length === 1) {
+                    this.selectedContactId = this.contacts[0].value;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching contacts:', error);
+            });
+    }
+
+    fetchMortgageContacts() {
+        getMortgageContacts()
+            .then(contacts => {
+                this.contacts = contacts.map(contact => ({
+                    label: `${contact.Name} - ${contact.Email}`, 
+                    value: contact.Id
+                }));
                 if (this.contacts.length === 1) {
                     this.selectedContactId = this.contacts[0].value;
                 }
