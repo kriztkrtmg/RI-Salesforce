@@ -173,45 +173,59 @@
                             <tbody>
                             <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear <b>{!Document_Request__c.Contact_First_Name__c}</b>,</div>
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">
+                                      Dear {!Document_Request__c.Contact_First_Name__c},
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
-                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">This is {!User.FirstName} from Renegade. To process your <b>{!Document_Request__c.Policy_Type__c}</b>  insurance policy, we need you to share some important documents.</div>
+                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:20px;word-break:break-word;">
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                      I hope you're doing well. My name is {!Document_Request__c.OwnerFirstName} from Renegade Insurance. To ensure we finalize your {!Document_Request__c.Policy_Type__c} insurance policy promptly, 
+                                      we need a few important documents from you. Providing these will help us secure your coverage without unnecessary delays.
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
-                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Please upload the below documents by clicking here: <a href="{!Document_Request__c.Document_Request_Link__c}">Click here</a></div>
+                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                      <a href="{!Document_Request__c.Document_Request_Link__c}"> 
+                                        <b> Please click here to securely upload the following documents: </b>
+                                      </a>
+                                      <br/>
+                                      {!Document_Request__c.Document_Types_for_Email_Template__c}
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
-								<tr>
-									<td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-										<div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">{!Document_Request__c.Document_Types_for_Email_Template__c}</div>
-									</td>
-								</tr>
-                            </tr>
-                            <tr>
-                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Our secure document upload page ensures the safety and privacy of your personal information. If you have any questions or concerns, don't hesitate to contact me.</div>
+                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                      Your privacy is our priority. We use a protected platform to ensure your personal information remains confidential and secure. 
+                                      If you have any questions or need assistance at any point, please feel free to reach out. 
+                                      I'm here to help make this process as smooth as possible.
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
-                              <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">I look forward to serving you.</div>
+                              <td align="left" style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                    Thank you for your prompt attention, and I look forward to finalizing your policy.
+                                  </div>
                               </td>
                             </tr>
                             <tr>
                               <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Best regards,</div>
+                                  <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                    Best regards,
+                                  </div>
                               </td>
                             </tr>
                             <tr>
                                 <td align="left" style="font-size:0px;padding:10px 25px;padding-top:0px;word-break:break-word;">
-                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;"><b>{!User.FirstName} {!User.LastName}</b><br />
-										                    Renegade Insurance
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">
+                                      {!Document_Request__c.OwnerFullName}<br/>
+                                      {!Document_Request__c.OwnerPhone}<br/>
+                                      {!Document_Request__c.OwnerEmail}
                                     </div>
                                     <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.</div>                                      
                                 </td>
