@@ -68,7 +68,7 @@ public class RI_ProposalVisualForcePageHelper {
 		if (String.isEmpty(proposalIds))
 			return new List<Proposed_Carrier__c>();
 		List<String> proposalListIds = proposalIds.split(',');
-		return [SELECT Id, Name FROM Proposed_Carrier__c WHERE Id IN :proposalListIds];
+		return [SELECT Id, Name, Carrier_Name__r.Name, Premium__c FROM Proposed_Carrier__c WHERE Id IN :proposalListIds];
 	}
 
 	private Map<String, String> fetchDocumentIds(String proposalIds) {

@@ -425,18 +425,15 @@
       <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
       <script>
         document.addEventListener('DOMContentLoaded', function() {
-          // Select all elements with the class 'phoneNumber'
           const phoneElements = document.querySelectorAll('.phoneNumber');
           phoneElements.forEach((element) => {
             let phoneNumber = element.innerText;
-            // Remove non-numeric characters
             phoneNumber = phoneNumber.replace(/\D/g, '');
-            // Ensure it's a 10-digit number
             if (phoneNumber.length === 10) {
               // Format to (XXX) XXX-XXXX
               const formatted = phoneNumber.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
               // Update the displayed phone number
-              element.innerText = formatted;
+              element.innerText = "+1 " + formatted;
             }
           });
         });
@@ -499,8 +496,8 @@
               <p class="agent-role">{!policy.VRNA__Department__c} Line Agent | 6 years of experience</p>
               <div class="contact-info">
                 <apex:outputPanel>
-                  <p class="phoneNumber">
-                    <strong>📞</strong>&nbsp;&nbsp; {!user.VRNA__Cell_Phone__c}
+                  <p>
+                    <strong>📞</strong>&nbsp;&nbsp; <span class="phoneNumber"> {!user.VRNA__Cell_Phone__c} </span>
                   </p>
                 </apex:outputPanel>
                 <p>
@@ -558,6 +555,42 @@
                     </apex:outputText>
                     <!-- Text 'N/A' when carrierNameVSdocIdsMap[carrier] is '-' -->
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier] == '-'}"> No document attached. </apex:outputText>
+                  </td>
+                </apex:repeat>
+              </tr>
+              <tr>
+                <!-- Coverage Name -->
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Carrier Rating</td>
+                <!-- Carrier Premiums -->
+                <apex:repeat value="{!carrierNames}" var="carrier">
+                  <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
+                    <!-- Iterate through proposals for matching carrier -->
+                    <apex:repeat value="{!proposals}" var="proposal">
+                      <!--
+                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}">
+                        <p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p>
+                        </apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}">
+                        <p>Ambest: - </p></apex:outputText>
+                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}">
+                        <p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p>
+                        </apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}">
+                        <p>Ambest: - </p>
+                        </apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText>
+-->
+                    </apex:repeat>
+                  </td>
+                </apex:repeat>
+              </tr>
+              <tr>
+                <!-- Coverage Name -->
+                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Semi/Annual Premium</td>
+                <!-- Carrier Premiums -->
+                <apex:repeat value="{!carrierNames}" var="carrier">
+                  <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
+                    <!-- Iterate through proposals for matching carrier -->
+                    <apex:repeat value="{!proposals}" var="proposal">
+                      <apex:outputText rendered="{!proposal.Carrier_Name__r.Name == carrier}"> <p>${!proposal.Premium__c}</p> </apex:outputText>
+                    </apex:repeat>
                   </td>
                 </apex:repeat>
               </tr>
@@ -958,8 +991,7 @@
           <h3>{!user.Name}</h3>
           <div class="contact-info">
             <apex:outputPanel>
-              <p class="phoneNumber">
-                <span class="icon">📞</span> {!user.VRNA__Cell_Phone__c}
+              <p class="icon">📞 &nbsp;&nbsp; <span class="phoneNumber">{!user.VRNA__Cell_Phone__c}</span>
               </p>
             </apex:outputPanel>
             <p>
