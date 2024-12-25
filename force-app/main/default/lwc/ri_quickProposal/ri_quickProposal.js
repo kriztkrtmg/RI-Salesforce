@@ -1184,7 +1184,6 @@ export default class QuickProposal extends LightningElement {
 		this.isDisabledPreview = true;
 		this.isCreatingNewAccount = false;
 		this.isAddQuote = false;
-		this.resetQuoteDetailsForm();
 		this.quoteDetails = [];
 		this.clearAccountForm();
 	}
@@ -1317,7 +1316,11 @@ export default class QuickProposal extends LightningElement {
 				if (!this.templateResponse) {
 					await this.handleGenerateProposalPDF();
 				}
-				window.open(this.templateResponse, "_blank");
+				if (this.templateResponse) {
+					window.open(this.templateResponse, "_blank");
+				} else {
+					this.showToast("Error", "Failed generating PDF preview.", "error");
+				}
 			} else {
 				this.showToast("Error", "No proposals selected.", "error");
 			}

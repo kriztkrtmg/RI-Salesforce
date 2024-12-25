@@ -9,7 +9,6 @@ public class RI_ProposalVisualForcePageHelper {
 	public List<Proposed_Carrier__c> proposals { get; set; }
 	public Account user { get; set; }
 	public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
-	public List<String> carrierNames { get; set; }
 	public Map<String, String> carrierNameVSdocIdsMap { get; set; }
 
 	public RI_ProposalVisualForcePageHelper() {
@@ -26,10 +25,10 @@ public class RI_ProposalVisualForcePageHelper {
 		user = fetchUserFromPolicy(policy);
 
 		proposals = fetchProposals(proposalIds);
-		Map<String, String> docIdsMap = fetchDocumentIds(proposalIds);
+		fetchDocumentIds(proposalIds);
 
 		List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
-		populateCoverageCarrierData(coverages, docIdsMap);
+		populateCoverageCarrierData(coverages, proposals);
 	}
 
 	private Contact fetchContact(String contactId) {
@@ -58,45 +57,71 @@ public class RI_ProposalVisualForcePageHelper {
 	private Account fetchUserFromPolicy(VRNA__Policy__c policy) {
 		if (policy == null)
 			return null;
-		String sfUserId = policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c != null
+		String sfUserId = policy.VRNA__Primary_Producer__c != null &&
+			policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c != null
 			? policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c
 			: policy.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c;
-		return sfUserId != null ? [SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, LinkedIn_Profile_URL__c FROM Account WHERE VRNA__Producers_User_Record__c = :sfUserId LIMIT 1] : null;
+		return sfUserId != null
+			? [
+					SELECT
+						Id,
+						Name,
+						VRNA__First_Name__c,
+						VRNA__Last_Name__c,
+						VRNA__Email__c,
+						Phone,
+						VRNA__Cell_Phone__c,
+						LinkedIn_Profile_URL__c,
+						Approach__c,
+						Certifications__c,
+						Community_Involvement__c,
+						Expertise__c,
+						Experience__c
+					FROM Account
+					WHERE VRNA__Producers_User_Record__c = :sfUserId
+					LIMIT 1
+			  ]
+			: null;
 	}
 
 	private List<Proposed_Carrier__c> fetchProposals(String proposalIds) {
 		if (String.isEmpty(proposalIds))
 			return new List<Proposed_Carrier__c>();
 		List<String> proposalListIds = proposalIds.split(',');
-		return [SELECT Id, Name, Carrier_Name__r.Name, Premium__c FROM Proposed_Carrier__c WHERE Id IN :proposalListIds];
+		return [
+			SELECT Id, Name, Carrier_Name__r.Name, Premium__c
+			FROM Proposed_Carrier__c
+			WHERE Id IN :proposalListIds
+		];
 	}
 
-	private Map<String, String> fetchDocumentIds(String proposalIds) {
-		Map<String, String> docIdsMap = new Map<String, String>();
-		if (String.isEmpty(proposalIds))
-			return docIdsMap;
-		List<String> proposalListIds = proposalIds.split(',');
+	private void fetchDocumentIds(String proposalIds) {
+		carrierNameVSdocIdsMap = new Map<String, String>();
+		if (!String.isEmpty(proposalIds)) {
+			List<String> proposalListIds = proposalIds.split(',');
 
-		for (String quoteId : proposalListIds) {
-			List<RI_VDocFileResponse> documentsResponses = RI_DocumentUploadController.getUploadedDocuments(
-				quoteId,
-				null,
-				null
-			);
-			if (documentsResponses != null && !documentsResponses.isEmpty()) {
-				docIdsMap.put(
+			for (String quoteId : proposalListIds) {
+				List<RI_VDocFileResponse> documentsResponses = RI_DocumentUploadController.getUploadedDocuments(
 					quoteId,
-					RI_EmailHelper.getDocumentDownloadUrl(
-						'{"docId":"' +
-							documentsResponses[0].docId +
-							'","fileName":"' +
-							documentsResponses[0].fileName +
-							'"}'
-					)
+					null,
+					null
 				);
+				if (documentsResponses != null && !documentsResponses.isEmpty()) {
+					carrierNameVSdocIdsMap.put(
+						quoteId,
+						RI_EmailHelper.getDocumentDownloadUrl(
+							'{"docId":"' +
+								documentsResponses[0].docId +
+								'","fileName":"' +
+								documentsResponses[0].fileName +
+								'"}'
+						)
+					);
+				} else {
+					carrierNameVSdocIdsMap.put(quoteId, '-');
+				}
 			}
 		}
-		return docIdsMap;
 	}
 
 	private List<Proposed_Coverage__c> fetchCoverages(String proposalIds) {
@@ -116,35 +141,31 @@ public class RI_ProposalVisualForcePageHelper {
 		];
 	}
 
-	private void populateCoverageCarrierData(List<Proposed_Coverage__c> coverages, Map<String, String> docIdsMap) {
-		Set<String> carrierSet = new Set<String>();
+	private void populateCoverageCarrierData(
+		List<Proposed_Coverage__c> coverages,
+		List<Proposed_Carrier__c> proposals
+	) {
 		coverageCarrierPremiumMap = new Map<String, Map<String, String>>();
-		carrierNameVSdocIdsMap = new Map<String, String>();
 
 		for (Proposed_Coverage__c coverage : coverages) {
-			String carrierName = coverage.Proposed_Carrier__r?.Carrier_Name__r?.Name;
+			String proposalId = coverage.Proposed_Carrier__c;
 			String coverageName = coverage.Coverage_Type__c;
 			String coverageValue = formatCoverageValue(coverage.Coverage_Value__c, coverage.Value_Type__c);
 
-			if (carrierName == null || coverageName == null)
+			if (proposalId == null || coverageName == null)
 				continue;
 
 			// Populate carrier document links
 			String carrierId = coverage.Proposed_Carrier__c;
-			carrierNameVSdocIdsMap.put(carrierName, docIdsMap.containsKey(carrierId) ? docIdsMap.get(carrierId) : '-');
-
-			carrierSet.add(carrierName);
 
 			// Populate coverage map
 			if (!coverageCarrierPremiumMap.containsKey(coverageName)) {
 				coverageCarrierPremiumMap.put(coverageName, new Map<String, String>());
 			}
-			coverageCarrierPremiumMap.get(coverageName).put(carrierName, coverageValue);
+			coverageCarrierPremiumMap.get(coverageName).put(proposalId, coverageValue);
 		}
 
-		normalizeCarrierPremiumData(carrierSet);
-		carrierNames = new List<String>(carrierSet);
-		carrierNames.sort();
+		normalizeCarrierPremiumData(proposals);
 	}
 
 	private String formatCoverageValue(String value, String valueType) {
@@ -155,12 +176,12 @@ public class RI_ProposalVisualForcePageHelper {
 			: (valueType.equalsIgnoreCase('Percentage') ? value + '%' : value);
 	}
 
-	private void normalizeCarrierPremiumData(Set<String> carrierSet) {
+	private void normalizeCarrierPremiumData(List<Proposed_Carrier__c> proposals) {
 		for (String coverageName : coverageCarrierPremiumMap.keySet()) {
 			Map<String, String> carrierPremiumMap = coverageCarrierPremiumMap.get(coverageName);
-			for (String carrierName : carrierSet) {
-				if (!carrierPremiumMap.containsKey(carrierName)) {
-					carrierPremiumMap.put(carrierName, '-');
+			for (Proposed_Carrier__c proposal : proposals) {
+				if (!carrierPremiumMap.containsKey(proposal.Id)) {
+					carrierPremiumMap.put(proposal.Id, '-');
 				}
 			}
 		}

@@ -42,6 +42,11 @@
           font-size: 22px;
         }
 
+        .risk-title {
+          font-family: "NoirNo1";
+          font-size: 28px;
+        }
+
         .section {
           margin-bottom: 50px;
           margin-top: 50px;
@@ -99,7 +104,7 @@
 
         td {
           font-family: "NoirNo1";
-          font-size: 18px;
+          font-size: 20px;
         }
 
         th {
@@ -131,7 +136,6 @@
         }
 
         .quote-table,
-        .agent-table,
         .risk-table,
         .agent-table {
           width: 100%;
@@ -139,9 +143,8 @@
           margin-top: 20px;
         }
 
-        .agent-table td,
         .quote-table td,
-        .risk-table td
+        .risk-table td,
         .agent-table td{
           border: 1px solid #ddd;
           padding: 10px;
@@ -154,6 +157,8 @@
           background-color: #bee6fa;
           color: #000000;
           padding: 10px;
+          border: 1px solid #ddd;
+          font-weight: bold
         }
 
         ul {
@@ -322,6 +327,14 @@
           color: #333;
           font-weight: bold;
         }
+        
+        .contact-card {
+          background-color: #fffbea;
+          border-radius: 8px;
+          padding: 20px;
+          margin-bottom: 20px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
 
         .contact-info p {
           margin: 5px 0;
@@ -470,13 +483,13 @@
         <div class="agent-card">
           <div class="agent-profile">
             <div class="agent-photo">
-              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!user.VRNA__First_Name__c}-{!user.VRNA__Last_Name__c}.jpeg" alt="Agent Image" onerror="this.onerror=null; this.src='https://qa-insured.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
+              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!LOWER(user.VRNA__First_Name__c)}-{!LOWER(user.VRNA__Last_Name__c)}.jpeg" alt="Agent Image" onerror="this.onerror=null; this.src='https://qa-insured.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
             </div>
             <div class="agent-details">
               <h2>
                 <strong>{!user.Name}</strong>
               </h2>
-              <p class="agent-role">{!policy.VRNA__Department__c} Line Agent | 6 years of experience</p>
+              <p class="agent-role">{!policy.VRNA__Department__c} Line Agent <apex:outputPanel rendered="{!NOT(ISBLANK(user.Experience__c))}">| {!user.Experience__c} years of experience</apex:outputPanel> </p>
               <div class="contact-info">
                 <apex:outputPanel>
                   <p>
@@ -493,65 +506,66 @@
             <em> I'm {!user.Name}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
           </div>
           <br/>
+          <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
           <table class="agent-table">
             <tbody>
+              <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
               <tr>
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Approach </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> A client-first mindset with clear, honest advice based on your needs. </td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Approach__c} </td>
               </tr>
+              </apex:outputPanel>
+              <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
               <tr>
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Qualification </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> Insert any certifications related to Insurance Solutions</td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Certifications__c}</td>
               </tr>
+              </apex:outputPanel>
+              <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
               <tr>
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Community Involvement </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> Proudly supports the [City/Community Name] community through [specific efforts]. </td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Community_Involvement__c} </td>
               </tr>
+              </apex:outputPanel>
+              <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
               <tr>
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Expertise</td>
-                <td style="border: 1px solid #ccc; padding: 8px;">Specializes in Homeowners, Auto, Renters, Personal Article Floater.</td>
+                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Expertise__C}</td>
               </tr>
+            </apex:outputPanel>
             </tbody>
           </table>
+        </apex:outputPanel>
         </div>
       </div>
       <div class="section">
         <h2>Quote Summary</h2>
-        <apex:outputPanel rendered="{!NOT(ISBLANK(carrierNames))}">
+        <apex:outputPanel rendered="{!NOT(ISBLANK(proposals))}">
           <table class="quote-table">
             <thead>
               <tr style="background: #f3f3f3">
                 <th style="border: 1px solid #ccc; padding: 8px">Coverage Name</th>
-                <apex:repeat value="{!carrierNames}" var="carrier">
-                  <th style="border: 1px solid #ccc; padding: 8px; text-align: center">{!carrier}</th>
+                <apex:repeat value="{!proposals}" var="carrier">
+                  <th style="border: 1px solid #ccc; padding: 8px; text-align: center">{!carrier.Carrier_Name__r.Name}</th>
                 </apex:repeat>
               </tr>
             </thead>
-            <!-- Table Rows: Coverage Name and Premiums -->
             <tbody>
               <tr>
-                <!-- Coverage Name -->
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Quote Details</td>
-                <!-- Carrier Premiums -->
-                <apex:repeat value="{!carrierNames}" var="carrier">
+                <apex:repeat value="{!proposals}" var="carrier">
                   <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                    <!-- Link when carrierNameVSdocIdsMap[carrier] is not '-' -->
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier] != '-'}">
-                      <a href="{!carrierNameVSdocIdsMap[carrier]}" target="_blank">View Details</a>
+                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
+                      <a href="{!carrierNameVSdocIdsMap[carrier.Id]}" target="_blank">View Details</a>
                     </apex:outputText>
-                    <!-- Text 'N/A' when carrierNameVSdocIdsMap[carrier] is '-' -->
-                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier] == '-'}"> No document attached. </apex:outputText>
+                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
                   </td>
                 </apex:repeat>
               </tr>
               <tr>
-                <!-- Coverage Name -->
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Carrier Rating</td>
-                <!-- Carrier Premiums -->
-                <apex:repeat value="{!carrierNames}" var="carrier">
+                <apex:repeat value="{!proposals}" var="proposal">
                   <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                    <!-- Iterate through proposals for matching carrier -->
-                    <apex:repeat value="{!proposals}" var="proposal">
                       <!--
                         <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}">
                         <p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p>
@@ -562,47 +576,38 @@
                         </apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}">
                         <p>Ambest: - </p>
                         </apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText>
--->
-                    </apex:repeat>
-                  </td>
+-->                   </td>
                 </apex:repeat>
               </tr>
               <tr>
-                <!-- Coverage Name -->
                 <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Semi/Annual Premium</td>
-                <!-- Carrier Premiums -->
-                <apex:repeat value="{!carrierNames}" var="carrier">
+                <apex:repeat value="{!proposals}" var="proposal">
                   <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                    <!-- Iterate through proposals for matching carrier -->
-                    <apex:repeat value="{!proposals}" var="proposal">
-                      <apex:outputText rendered="{!proposal.Carrier_Name__r.Name == carrier}"> <p>${!proposal.Premium__c}</p> </apex:outputText>
-                    </apex:repeat>
+                    ${!proposal.Premium__c}
                   </td>
                 </apex:repeat>
               </tr>
               <apex:repeat value="{!coverageCarrierPremiumMap}" var="coverageName">
                 <tr>
-                  <!-- Coverage Name -->
                   <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">{!coverageName}</td>
-                  <!-- Carrier Premiums -->
-                  <apex:repeat value="{!carrierNames}" var="carrier">
-                    <td style="border: 1px solid #ccc; padding: 8px; text-align: center"> {!coverageCarrierPremiumMap[coverageName][carrier]} </td>
+                  <apex:repeat value="{!proposals}" var="carrier">
+                    <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
+                      {!coverageCarrierPremiumMap[coverageName][carrier.Id]}
+                    </td>
                   </apex:repeat>
                 </tr>
               </apex:repeat>
             </tbody>
           </table>
-        </apex:outputpanel>
-        <apex:outputPanel rendered="{!ISBLANK(carrierNames)}">
-          <p>No coverage detail found.</p>
-        </apex:outputpanel>
+        </apex:outputPanel>
+        
       </div>
       <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commerical'}">
         <div class="section">
           <h2>Risk Overview</h2>
           <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>
           <br />
-          <p>
+          <p class="risk-title">
             <strong>{!policy.VRNA__Policy_Type__c} Insurance</strong>
           </p>
           <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto'}">
