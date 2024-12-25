@@ -232,6 +232,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             isValid = false;
         }
+
         for (let submitter of this.submitters) {
             if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
                 if (showToasts) {
@@ -274,7 +275,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                             '\n\nYou have been invited to sign the {template.name}.' +  
                             '\nPlease check it [here]({{submitter.link}}).' + 
                             '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
-                            '\n\nThanks,\n{{account.name}}';        
+                            '\n\nThanks,\n{{account.name}}';
 
             this.submitters.forEach(submitter => {
                 submitter.fields.forEach(field => {
