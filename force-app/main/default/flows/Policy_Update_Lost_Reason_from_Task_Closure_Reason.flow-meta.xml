@@ -123,6 +123,12 @@
             </value>
         </filters>
         <inputAssignments>
+            <field>Detailed_Lost_Reason__c</field>
+            <value>
+                <elementReference>$Record.Detailed_Closure_Reason__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Lost_Reason__c</field>
             <value>
                 <elementReference>$Record.Save_Cancelation_Task_Closure_Reason__c</elementReference>
