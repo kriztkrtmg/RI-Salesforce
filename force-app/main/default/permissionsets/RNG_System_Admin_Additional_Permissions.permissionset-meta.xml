@@ -1807,6 +1807,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Insured_App_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Involved_in_administrative_proceeding__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1853,6 +1858,36 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Till__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Approach__c</field>
+        <readable>true</readable>
+     </fieldPermissions>
+     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Certifications__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Community_Involvement__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Experience__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Expertise__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.More_work_experience__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3957,6 +3992,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Detailed_Closure_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Down_payment_Collected__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4297,6 +4337,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Detailed_Lost_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Different_carriers_for_base_policies__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4503,6 +4548,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Prior_Risk_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Prior_At_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
