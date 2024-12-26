@@ -73,7 +73,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                       id: field.uuid,
                       submitterId: submitter.uuid,
                       required: field.required,
-                      visible: (field.type === 'date')
+                      visible: (field.type != 'date')
                     })) || []
                   })) : [],
                   documents: template.documents ? template.documents.map(documents =>({
@@ -128,7 +128,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                     label: field.label,
                     id: field.id,
                     submitterId: submitter.id,
-                    required: field.required
+                    required: field.required,
+                    visible: field.visible
                 })) || []
             }));
         } else {
@@ -138,7 +139,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
         this.updateSubmissionButtonState();
     }
-
     handleSubmitterChange(event) {
         const newValue = event.target.value;
         const index = parseInt(event.target.dataset.index, 10);
@@ -169,6 +169,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             return submitter;
         });
         this.updateSubmissionButtonState();
+        this.overrideDetailsForAgency();
     }
 
     async createSubmission() {
@@ -184,8 +185,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             fields: submitter.fields.map(field => ({
                 name: field.label,
                 description: 'string',
-                default_value: field.defaultValue,
-                readonly: field.readonly
+                default_value: field.fieldValue,
+                readonly: true
             }))
         }));
         try {
@@ -231,7 +232,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             isValid = false;
         }
-
         for (let submitter of this.submitters) {
             if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
                 if (showToasts) {
@@ -282,10 +282,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                         if (field.label.startsWith('Doug')){
                             const today = new Date();
                             const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-                            field.defaultValue = today.toLocaleDateString('en-US', options);
+                            field.fieldValue = today.toLocaleDateString('en-US', options);
                         }
                         else{
-                            field.defaultValue = '{{date}}';
+                            field.fieldValue = '{{date}}';
                         }
                         field.readonly = true;
                     }
