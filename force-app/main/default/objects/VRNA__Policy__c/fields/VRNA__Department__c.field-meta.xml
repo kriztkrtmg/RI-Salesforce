@@ -83,6 +83,7 @@
             <controllingFieldValue>Boiler And Machinery</controllingFieldValue>
             <controllingFieldValue>BOP Liability</controllingFieldValue>
             <controllingFieldValue>BOP Property</controllingFieldValue>
+            <controllingFieldValue>Business Automobile</controllingFieldValue>
             <controllingFieldValue>Business Owners</controllingFieldValue>
             <controllingFieldValue>Commercial Articles</controllingFieldValue>
             <controllingFieldValue>Commercial Cyber And Privacy Liability</controllingFieldValue>
@@ -149,7 +150,6 @@
             <controllingFieldValue>Wind Policies</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
             <controllingFieldValue>Workplace Violence</controllingFieldValue>
-            <controllingFieldValue>Business Automobile</controllingFieldValue>
             <valueName>Commercial</valueName>
         </valueSettings>
         <valueSettings>
