@@ -3,7 +3,7 @@ public class RI_AppointmentRequestDataController_TEST {
     
     @isTest
     static void testGetRelatedTasksEventsAndFiles() {
-		Request__c request = RI_TestUtility.createRequest('TESTCODE', 'Independent Code	', 'AL');
+        Request__c request = RI_TestUtility.createRequest('TESTCODE', 'Independent Code', 'AL');
         insert request;
         
         Appointment__c appointment = RI_TestUtility.createAppointment('TESTCODE', 'Independent Code', 'AL');
