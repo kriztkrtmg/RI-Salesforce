@@ -12,6 +12,10 @@
         <apexClass>RI_CarrierAttributePicklistHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+        <classAccesses>
+        <apexClass>RI_AppointmentRequestDataController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Carrier_Appointment_Visibility</name>
