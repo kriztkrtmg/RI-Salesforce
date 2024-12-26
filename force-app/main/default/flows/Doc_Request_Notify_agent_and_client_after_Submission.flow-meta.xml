@@ -96,7 +96,14 @@
     <formulas>
         <name>DueDate</name>
         <dataType>Date</dataType>
-        <expression>TODAY() + 2</expression>
+        <expression>
+        CASE(
+            WEEKDAY(TODAY()),
+            6, TODAY() + 4, /* Friday: Add 4 days (Next Tuesday) */
+            7, TODAY() + 3, /* Saturday: Add 3 days (Next Tuesday) */
+            TODAY() + 2     /* Default: Add 2 days */
+        )
+        </expression>
     </formulas>
     <formulas>
         <name>TaskOwner</name>
