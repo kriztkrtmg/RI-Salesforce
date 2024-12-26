@@ -3,6 +3,11 @@
   @author            : Arijeet
   @last modified on  : 12-25-2024
 -->
+<!--
+  @description       : HTML Component to submit e-SignTemplates
+  @author            : Arijeet
+  @last modified on  : 12-25-2024
+-->
 <template>
     <lightning-card title="Create an E-Sign Submission" icon-name="custom:custom55">
         <div class="slds-p-around_medium">
@@ -58,13 +63,13 @@
                                 </lightning-input>
                                 <template for:each={submitter.fields} for:item="field" for:index="fieldIndex">
                                     <template if:true={field.visible}>
-                                        <lightning-input
-                                            key={field.id}
-                                            label={field.label}
-                                            type={field.type}
+                                        <lightning-input 
+                                            key={field.id}  
+                                            label={field.label}  
+                                            type={field.type}  
                                             data-index={index}
                                             data-field-index={fieldIndex}
-                                            data-field="fieldValue"
+                                            data-field="fieldValue"   
                                             required={field.required}
                                             onblur={handleSubmitterChange}>
                                         </lightning-input>
