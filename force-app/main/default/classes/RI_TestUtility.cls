@@ -1,989 +1,1023 @@
 @SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
 public class RI_TestUtility {
-	@TestVisible
-	static Integer counter = 1;
-	@TestVisible
-	static final String EMAIL_VALUE = 'test@country.com';
-	@TestVisible
-	static final String PHONE_VALUE = '9999999999';
-	@TestVisible
-	static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-		.get('Individual_Account_Suspect_Prospect')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id CARRIER_ACCOUNT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-		.get('Carrier_Broker_Billing_Company')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id BUSINESS_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-		.get('Business_Account_Suspect_Prospect')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id ACCOUNT_BILLING_COMPANY = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-		.get('Carrier_Broker_Billing_Company')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id EMPLOYEE = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-		.get('Employee')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id CERTIFICATE_LIABILITY_INSURANCE = Schema.SObjectType.VRNA__Certificates_Evidence__c.getRecordTypeInfosByDeveloperName()
-		.get('Certificate')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id POLICY_PERSONAL_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-		.get('Prospective_PL')
-		.getRecordTypeId();
-	@TestVisible
-	public static final Id POLICY_REMARKET = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-		.get('Remarket_PL')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-		.get('Written_PL')
-		.getRecordTypeId();
-	@TestVisible
-	static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
-		.get('Payment_Collection_Pending')
-		.getRecordTypeId();
-	/**
-	 * JSON Payloads
-	 */
-	@TestVisible
-	static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
-	@TestVisible
-	static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
-	static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
-	static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
-	static final String PRESENTATION_JSON =
-		'"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{' +
-		VALIDATION_JSON +
-		'},"category":"SAGE_DRIVER"';
-	@TestVisible
-	static final String QUESTION_PAYLOAD =
-		'[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{' +
-		CHOICE_JSON +
-		'},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":[' +
-		PROP_JSON +
-		'],"presentation":{' +
-		PRESENTATION_JSON +
-		'},"links":[]}]';
-	@TestVisible
-	static final String CARRIER_JSON = '[{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_3","carrierCode":"C3","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"C3_RATER"}]},{"carrierName":"CARRIER_4","carrierCode":"C4","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_5","carrierCode":"C5","enabled":false,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]}]';
-	@TestVisible
-	static User createAdminUser() {
-		List<Profile> adminProfiles = [
-			SELECT Id
-			FROM Profile
-			WHERE Name = 'System Administrator'
-		];
-
-		UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
-		insert role;
-
-		User adminUser = new User(
-			Username = 'unitTestUser@renegadeinsurance.com',
-			Email = 'unitTestUser@renegadeinsurance.com',
-			LastName = 'Admin',
-			Alias = 'admin',
-			TimeZoneSidKey = 'America/Los_Angeles',
-			EmailEncodingKey = 'UTF-8',
-			LanguageLocaleKey = 'en_US',
-			LocaleSidKey = 'en_US',
-			ProfileId = adminProfiles[0].Id,
-			UserRoleId = role.Id,
-			MobilePhone = '3035555555'
-		);
-		insert adminUser;
-
-		// Query for the required permission sets
-		List<PermissionSet> adminPermissionSets = [
-			SELECT Id
-			FROM PermissionSet
-			WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
-		];
-
-		// Initialize the list to hold permission set assignments
-		List<PermissionSetAssignment> permissionSetAssignments = new List<PermissionSetAssignment>();
-
-		// Loop through the permission sets and create assignments
-		for (PermissionSet ps : adminPermissionSets) {
-			permissionSetAssignments.add(
-				new PermissionSetAssignment(PermissionSetId = ps.Id, AssigneeId = adminUser.Id)
-			);
-		}
-
-		// Insert the permission set assignments with partial success allowed
-		Database.insert(permissionSetAssignments, false);
-
-		// Return the admin user
-		return adminUser;
-	}
-
-	@TestVisible
-	static UserMap__c createUserMap() {
-		UserMap__c usrMap = new UserMap__c();
-		//usr_map.Id = getFakeId(User.SObjectType);
-		//usrMap.New_UserId__c = '005Hn00000IFXBMIA5';
-		usrMap.New_Name__c = 'Test Updated User';
-		usrMap.Email__c = 'testupdateduser@renegadetest.com';
-		usrMap.New_Username__c = 'Test Updated User';
-		usrMap.New_IsActive__c = true;
-		//usrMap.Old_UserId__c = '0053t00000AbkZJAAZ';
-		usrMap.Old_Name__c = 'Test User';
-		usrMap.Old_Username__c = 'testupdateduser@renegadetest.com';
-		usrMap.Old_IsActive__c = true;
-		usrMap.Old_Environment__c = 'SF_PROD';
-		usrMap.New_Environment__c = 'VERUNA_QA';
-		return usrMap;
-	}
-
-	@TestVisible
-	static User createUser(String firstName, String lastName, Id profileId) {
-		User u = new User();
-		u.Id = getFakeId(User.SObjectType);
-		u.FirstName = firstName;
-		u.LastName = lastName;
-		u.email = EMAIL_VALUE + counter;
-		u.Username = EMAIL_VALUE + counter;
-		u.Alias = u.Username.substring(0, 8);
-		u.TimeZoneSidKey = 'America/New_York';
-		u.LocaleSidKey = 'en_US';
-		u.Alias = 'standt';
-		u.EmailEncodingKey = 'UTF-8';
-		u.ProfileId = profileId; //Sys Admin
-		u.LanguageLocaleKey = 'en_US';
-		return u;
-	}
-
-	@TestVisible
-	static Agency__c createAgency(String agencyName) {
-		Agency__c a = new Agency__c();
-		a.Id = getFakeId(Agency__c.SObjectType);
-		a.Name = agencyName;
-		a.Agency_Status__c = 'Active';
-		a.Agency_Type__c = 'Retail';
-		return a;
-	}
-
-	@TestVisible
-	static Agency_Member__c createAgencyMember(Id agencyId, Id userId, String agencyMemberRole) {
-		Agency_Member__c am = new Agency_Member__c();
-		am.Id = getFakeId(Agency_Member__c.SObjectType);
-		am.Agency__c = agencyId;
-		am.User__c = userId;
-		am.Agency_Member_Role__c = agencyMemberRole != null ? agencyMemberRole : 'Producer';
-		return am;
-	}
-
-	@TestVisible
-	static Goal__c createGoal(Id agencyMemberId) {
-		Goal__c testGoal = new Goal__c();
-		testGoal.Agency_Member__c = agencyMemberId;
-		testGoal.Close_Rate__c = 0.0;
-		testGoal.Goal_Date__c = Date.today();
-		return testGoal;
-	}
-
-	@TestVisible
-	static User createUser(String firstName, String lastName, Id profileId, boolean mock) {
-		if (mock) {
-			return createUser(firstName, lastName, profileId);
-		} else {
-			User u = new User();
-			u.FirstName = firstName;
-			u.LastName = lastName;
-			u.email = EMAIL_VALUE + counter;
-			u.Username = EMAIL_VALUE + counter;
-			u.Alias = u.Username.substring(0, 8);
-			u.TimeZoneSidKey = 'America/New_York';
-			u.LocaleSidKey = 'en_US';
-			u.EmailEncodingKey = 'UTF-8';
-			u.ProfileId = profileId; //Sys Admin
-			u.LanguageLocaleKey = 'en_US';
-			return u;
-		}
-	}
-
-	@TestVisible
-	static Account createAccount(String name) {
-		Account acc = new Account();
-		acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
-		acc.VRNA__First_Name__c = 'First Name';
-		acc.VRNA__Last_Name__c = 'Last Name';
-		acc.Name = name;
-		acc.BillingStreet = 'Street1';
-		acc.BillingCity = 'Urban';
-		acc.BillingState = 'Georgia';
-		acc.BillingStateCode = 'GA';
-		acc.BillingPostalCode = '10101';
-		acc.VRNA__Email__c = EMAIL_VALUE + counter;
-		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
-		acc.Creation_Source__c = 'Manual';
-		return acc;
-	}
-
-	@TestVisible
-	static Request__c createRequest(String code, String codeType, String state) {
-		Account carrierAccount = createAccount('Carrier 123');
-		carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
-		carrierAccount.VRNA__Billing_Company__c = true;
-		insert carrierAccount;
-
-		Agency__c agency = createAgency('Test Agency');
-		agency.Id = null;
-		insert agency;
-
-		Carrier_Code__c carrierCode = new Carrier_Code__c();
-		carrierCode.Carrier__c = carrierAccount.Id;
-		carrierCode.Name = code;
-		carrierCode.Code_Type__c = codeType;
-		carrierCode.State__c = state;
-		carrierCode.Agency_code__c = agency.Id;
-		insert carrierCode;
-
-		Request__c request = new Request__c();
-		request.Request_Type__c = 'Carrier Appointment';
-		request.Request_Subtype__c = 'Appointment';
-		request.Carrier_Code__c = carrierCode.Id;
-		request.State_Applied_For__c = state;
-		request.Carrier_Name__c = carrierAccount.Id;
-		return request;
-	}
-
-	@TestVisible
-	static Appointment__c createAppointment(String code, String codeType, String state) {
-		Account carrierAccount = createCarrierAccount('Test Carrier');
-		insert carrierAccount;
-
-		Agency__c agency = createAgency('Test Agency');
-		agency.Id = null;
-		insert agency;
-
-		Carrier_Code__c carrierCode = new Carrier_Code__c();
-		carrierCode.Carrier__c = carrierAccount.Id;
-		carrierCode.Name = code;
-		carrierCode.Code_Type__c = codeType;
-		carrierCode.State__c = state;
-		carrierCode.Agency_code__c = agency.Id;
-		insert carrierCode;
-
-		Appointment__c appointment = new Appointment__c();
-		appointment.Carrier_Code__c = carrierCode.Id;
-		appointment.State__c = state;
-		appointment.Carrier__c = carrierAccount.Id;
-		appointment.Carrier_Appointment_Status__c = 'Not Started';
-		return appointment;
-	}
-
-	@TestVisible
-	static Account createAccountCL(String name) {
-		Account acc = new Account();
-		acc.RecordTypeId = BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
-		acc.VRNA__First_Name__c = 'First Name';
-		acc.VRNA__Last_Name__c = 'Last Name';
-		acc.Name = name;
-		acc.BillingStreet = 'Street1';
-		acc.BillingCity = 'Urban';
-		acc.BillingState = 'Georgia';
-		acc.BillingStateCode = 'GA';
-		acc.BillingPostalCode = '10101';
-		acc.VRNA__Email__c = EMAIL_VALUE + counter;
-		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
-		acc.Creation_Source__c = 'Manual';
-		return acc;
-	}
-
-	@TestVisible
-	static Account createEmployeeAccount(String name, Id userId) {
-		Account acc = new Account();
-		acc.RecordTypeId = EMPLOYEE;
-		acc.VRNA__First_Name__c = 'Employee';
-		acc.VRNA__Last_Name__c = 'Account';
-		acc.Name = name;
-		acc.BillingStreet = 'Street1';
-		acc.BillingCity = 'Urban';
-		acc.BillingState = 'Georgia';
-		acc.BillingStateCode = 'GA';
-		acc.BillingPostalCode = '10101';
-		acc.VRNA__Email__c = EMAIL_VALUE + counter;
-		acc.VRNA__Active_Employee__c = true;
-		acc.VRNA__Producers_User_Record__c = userId;
-		return acc;
-	}
-
-	@TestVisible
-	static Account createCarrierAccount(String name) {
-		Account acc = new Account();
-		acc.RecordTypeId = ACCOUNT_BILLING_COMPANY;
-		acc.VRNA__First_Name__c = 'First Name';
-		acc.VRNA__Last_Name__c = 'Last Name';
-		acc.Name = name;
-		acc.BillingStreet = 'Street1';
-		acc.BillingCity = 'Urban';
-		acc.BillingState = 'Georgia';
-		acc.BillingStateCode = 'GA';
-		acc.BillingPostalCode = '10101';
-		acc.VRNA__Email__c = EMAIL_VALUE + counter;
-		acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
-		acc.Creation_Source__c = 'Manual';
-		acc.VRNA__Issuing_Carrier__c = true;
-		acc.VRNA__Billing_Company__c = true;
-		return acc;
-	}
-
-	@TestVisible
-	static Account createAccountWithPartner(String name, Id partnerId) {
-		Account acc = new Account();
-		acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
-		acc.VRNA__First_Name__c = 'First Name';
-		acc.VRNA__Last_Name__c = 'Last Name';
-		acc.Name = name;
-		acc.Partner__c = partnerId;
-		acc.VRNA__Email__c = name + EMAIL_VALUE;
-		acc.Phone = PHONE_VALUE;
-		acc.Creation_Source__c = 'Manual';
-		return acc;
-	}
-
-	@TestVisible
-	static VRNA__Certificates_Evidence__c createCertificate(Id accountId) {
-		VRNA__Certificates_Evidence__c certificate = new VRNA__Certificates_Evidence__c();
-		certificate.Name = 'Test Certificate';
-		certificate.RecordTypeId = CERTIFICATE_LIABILITY_INSURANCE;
-		certificate.VRNA__Account__c = accountId;
-		return certificate;
-	}
-
-	@TestVisible
-	static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId) {
-		VRNA__Policy__c policy = new VRNA__Policy__c();
-		if (setMockId) {
-			policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
-		} else {
-			policy.VRNA__Account__c = accountId;
-		}
-		policy.RecordTypeId = POLICY_PERSONAL_RT_ID;
-		policy.VRNA__Status__c = status;
-		policy.VRNA__Effective_Date__c = System.today();
-		policy.VRNA__Expiration_Date__c = System.today();
-		policy.VRNA__Target_Premium__c = 1200;
-		policy.VRNA__Annualized_Premium__c = 1200;
-		policy.VRNA__Initial_Premium_Amount__c = 1200;
-		policy.VRNA__Policy_Type__c = 'Homeowners';
-		return policy;
-	}
-
-	@TestVisible
-	static VRNA__Policy__c createWrittenPolicy(Id accountId, Boolean setMockId) {
-		VRNA__Policy__c policy = new VRNA__Policy__c();
-		if (setMockId) {
-			policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
-		} else {
-			policy.VRNA__Account__c = accountId;
-		}
-		policy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
-		policy.VRNA__Effective_Date__c = System.today();
-		policy.VRNA__Expiration_Date__c = System.today();
-		policy.VRNA__Agency__c = 'Renegade Insurance LLC';
-		policy.VRNA__Branch__c = 'Platform';
-		policy.VRNA__Target_Premium__c = 1200;
-		policy.VRNA__Annualized_Premium__c = 1200;
-		policy.VRNA__Initial_Premium_Amount__c = 1200;
-		policy.VRNA__Policy_Type__c = 'Homeowners';
-		return policy;
-	}
-
-	@TestVisible
-	static VRNA__Policy__c createPolicyWithRecordType(
-		Id accountId,
-		Id recordTypeId,
-		Date effectiveDate,
-		Date expirationDate
-	) {
-		VRNA__Policy__c policy = new VRNA__Policy__c();
-		policy.VRNA__Account__c = accountId;
-		policy.RecordTypeId = recordTypeId;
-		policy.VRNA__Status__c = 'New';
-		policy.VRNA__Effective_Date__c = effectiveDate;
-		policy.VRNA__Expiration_Date__c = expirationDate;
-		//policy.VRNA__Agency__c = 'Platform';
-		//policy.VRNA__Branch__c = 'Platform';
-		policy.VRNA__Target_Premium__c = 1200;
-		policy.VRNA__Annualized_Premium__c = 1200;
-		policy.VRNA__Policy_Type__c = 'Homeowners';
-		return policy;
-	}
-
-	@TestVisible
-	static Task createTask(Id policyId) {
-		Task task = new Task();
-		task.WhatId = policyId;
-		task.Status = 'Not Audited';
-		task.Subject = 'Test';
-		return task;
-	}
-
-	@TestVisible
-	static Task createPCPTask(Id policyId) {
-		Task task = new Task();
-		task.WhatId = policyId;
-		task.Status = 'Not Audited';
-		task.Subject = 'Test';
-		task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
-		return task;
-	}
-
-	@TestVisible
-	static AcctSeed__Accounting_Period__c createAccountingPeriod() {
-		AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
-		accountingPeriod.Name = '2024-01';
-		accountingPeriod.AcctSeed__Status__c = 'Open';
-		accountingPeriod.AcctSeed__Start_Date__c = Date.newInstance(2024, 1, 1);
-		accountingPeriod.AcctSeed__End_Date__c = Date.newInstance(2024, 1, 30);
-		return accountingPeriod;
-	}
-
-	@TestVisible
-	static AcctSeed__Billing_Format__c createBillingFormat() {
-		AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
-		billingFormat.Name = 'Billing Activity Statement';
-		billingFormat.AcctSeed__Default_Email_Template__c = 'Activity_Statement_Email_Template';
-		billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingActivityStatementPDF';
-		return billingFormat;
-	}
-
-	@TestVisible
-	static AcctSeed__GL_Account__c createBankAccount() {
-		AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
-		bankAccount.Name = 'Test Bank Account1';
-		bankAccount.AcctSeed__Type__c = 'Balance Sheet';
-		bankAccount.AcctSeed__Sub_Type_1__c = 'Assets';
-		bankAccount.AcctSeed__Sub_Type_2__c = 'Cash';
-		bankAccount.AcctSeed__Bank__c = true;
-		return bankAccount;
-	}
-
-	@TestVisible
-	static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
-		AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
-		ledger.Name = 'Test';
-		ledger.AcctSeed__Type__c = 'Transactional';
-		ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
-		ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
-		ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
-		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
-		return ledger;
-	}
-
-	@TestVisible
-	static AcctSeed__Billing__c createBilling(
-		Id accountId,
-		Id policyId,
-		Id accountingPeriod,
-		Id billingFormat,
-		Id ledger
-	) {
-		AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
-		billing.AcctSeed__Customer__c = accountId;
-		billing.VRAS__Policy__c = policyId;
-		billing.AcctSeed__Accounting_Period__c = accountingPeriod;
-		billing.AcctSeed__Status__c = 'Approved';
-		billing.AcctSeed__Billing_Format__c = billingFormat;
-		billing.AcctSeed__Ledger__c = ledger;
-		return billing;
-	}
-
-	@TestVisible
-	static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger) {
-		AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
-		payable.VRAS__Policy__c = policyId;
-		payable.AcctSeed__Status__c = 'Approved';
-		payable.AcctSeed__Payee_Reference__c = 'Test';
-		payable.AcctSeed__Vendor__c = accountId;
-		payable.AcctSeed__Accounting_Period__c = accountingPeriod;
-		payable.AcctSeed__Ledger__c = ledger;
-		return payable;
-	}
-
-	@TestVisible
-	static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId) {
-		Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-		proposedCarrier.Premium__c = 777;
-		proposedCarrier.Policy__c = policyId;
-		proposedCarrier.Carrier_Name__c = accountId;
-		proposedCarrier.Status__c = 'Received from Carrier';
-		return proposedCarrier;
-	}
-
-	@TestVisible
-	static Inbound_Lead_Form__c createInboundLeadForm(User user) {
-		Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
-		inboundLeadForm.OwnerId = user.Id;
-		return inboundLeadForm;
-	}
-
-	@TestVisible
-	static Inbound_Lead_Form__c createInboundLeadForm() {
-		Inbound_Lead_Form__c leadForm = new Inbound_Lead_Form__c();
-
-		leadForm.Name = 'Inbound Lead Form ' + String.valueOf(Math.random());
-		leadForm.Active__c = true;
-		leadForm.Source__c = 'Personal';
-		leadForm.Template__c = 'Home;Auto';
-		leadForm.UUID__c = 'External' + String.valueOf(Math.random());
-		leadForm.QR_Code__c = 'http://qrcode.com/' + String.valueOf(Math.random());
-		leadForm.Link__c = 'http://link.com/' + String.valueOf(Math.random());
-		leadForm.Type__c = 'PERSONAL';
-		leadForm.OwnerId = UserInfo.getUserId();
-
-		return leadForm;
-	}
-
-	@TestVisible
-	public static Partner__c createPartner() {
-		Partner__c partner = new Partner__c(
-			Name = 'UT Partner',
-			Email__c = 'unitTestPartner@renegadeinsurance.com',
-			Partner_Type__c = 'Contractor',
-			Phone__c = '9393939393'
-		);
-		return partner;
-	}
-
-	@TestVisible
-	static Driver__c createDriver(Id accountId) {
-		Driver__c driver = new Driver__c(Account__c = accountId, First_Name__c = 'Driver');
-		return driver;
-	}
-
-	@TestVisible
-	static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId) {
-		VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(
-			VRNA__Policy__c = policyId,
-			VRNA__Driver_GivenName__c = 'TestFirstName',
-			VRNA__Driver_Surname__c = 'TestLastName',
-			PL_Driver_Assets__c = assetsId
-		);
-		return driver;
-	}
-
-	@TestVisible
-	static Vehicle__c createVehicle(Id accountId) {
-		Vehicle__c vehicle = new Vehicle__c(
-			Multi_car_Discount__c = true,
-			Year__c = '2000',
-			Make__c = 'HONDA',
-			Account__c = accountId
-		);
-		return vehicle;
-	}
-
-	@TestVisible
-	static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId) {
-		VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
-			VRNA__Policy__c = policyId,
-			VRNA__Vehicle_ModelYear__c = '2000',
-			VRNA__Vehicle_ModelName__c = 'CBZ',
-			VRNA__Vehicle_ManufacturersName__c = 'HONDA',
-			PL_Vehicle_Assets__c = assetsId
-		);
-		return vehicle;
-	}
-
-	@TestVisible
-	static Property__c createProperty(Id accountId) {
-		Property__c property = new Property__c(Account__c = accountId, Property_State__c = 'GA');
-		return property;
-	}
-
-	@TestVisible
-	static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId) {
-		VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(
-			VRNA__Policy__c = policyId,
-			VRNA__Location_PhysicalAddress_CityName__c = 'Fitzgerald',
-			VRNA__Location_PhysicalAddress_LineOne__c = '367 Junkins Avenue',
-			VRNA__Location_PhysicalAddress_PostalCode__c = '31750',
-			VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA',
-			PL_Property_Assets__c = assetsId
-		);
-		return location;
-	}
-
-	@TestVisible
-	public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
-		List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();
-		if (objectType.equals('Driver')) {
-			Field_Pairing__mdt driverFieldPairing = new Field_Pairing__mdt(
-				Object_1__c = 'Driver',
-				Object_2__c = 'PL_Schedule',
-				Field_1__c = 'First_Name__c',
-				Field_2__c = 'VRNA__Driver_GivenName__c',
-				Format__c = 'None'
-			);
-			mockedData.add(driverFieldPairing);
-		} else if (objectType.equals('Vehicle')) {
-			Field_Pairing__mdt vehicleFieldPairing = new Field_Pairing__mdt(
-				Object_1__c = 'Vehicle',
-				Object_2__c = 'PL_Vehicle',
-				Field_1__c = 'Make__c',
-				Field_2__c = 'VRNA__Vehicle_ManufacturersName__c',
-				Format__c = 'None'
-			);
-			mockedData.add(vehicleFieldPairing);
-		} else if (objectType.equals('Property')) {
-			Field_Pairing__mdt propertyFieldPairing = new Field_Pairing__mdt(
-				Object_1__c = 'Property',
-				Object_2__c = 'PL_Schedule',
-				Field_1__c = 'Property_State__c',
-				Field_2__c = 'VRNA__Location_PhysicalAddress_StateOrProvince__c',
-				Format__c = 'None'
-			);
-			mockedData.add(propertyFieldPairing);
-		}
-
-		return mockedData;
-	}
-	@TestVisible
-	static Document_Request__c createDocumentRequest(Boolean isFakeId) {
-		Document_Request__c docRequest = new Document_Request__c();
-		if (isFakeId) {
-			docRequest.Id = getFakeId(Document_Request__c.SObjectType);
-		}
-		return docRequest;
-	}
-
-	@TestVisible
-	static Document_Request__c createDocumentRequest() {
-		Document_Request__c documentRequest = new Document_Request__c();
-		documentRequest.Status__c = 'New';
-		documentRequest.Type__c = 'Personal';
-		documentRequest.Product_Type__c = 'AUTO';
-		documentRequest.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
-		//documentRequest.Other_Documents__c = 'Other Doc, Birth Certificate';
-		return documentRequest;
-	}
-
-	@TestVisible
-	static ContentVersion createContentVersion(String encImage, Boolean isFakeId) {
-		ContentVersion cVersion = new ContentVersion();
-		cVersion.Title = 'Test Attachment';
-		cVersion.PathOnClient = 'Test Doc' + '.' + 'PNG';
-		cVersion.VersionData = EncodingUtil.base64Decode(encImage);
-		if (isFakeId) {
-			cVersion.Id = getFakeId(ContentVersion.SObjectType);
-		}
-		return cVersion;
-	}
-
-	@TestVisible
-	static ContentDocumentLink createContentVersionLink(
-		String linkedEntityId,
-		String contentDocumentId,
-		Boolean isFakeId
-	) {
-		ContentDocumentLink conDocLink = new ContentDocumentLink();
-		conDocLink.LinkedEntityId = linkedEntityId;
-		conDocLink.ContentDocumentId = contentDocumentId;
-		conDocLink.ShareType = 'V';
-		conDocLink.Visibility = 'AllUsers';
-		if (isFakeId) {
-			conDocLink.id = getFakeId(ContentDocumentLink.SObjectType);
-		}
-		return conDocLink;
-	}
-
-	@TestVisible
-	static Id getFakeId(Schema.SObjectType sObjectType) {
-		String result = String.valueOf(counter++);
-		return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - result.length()) + result;
-	}
-
-	@TestVisible
-	static Contact createContact() {
-		Contact contact = new Contact();
-		contact.FirstName = 'First';
-		contact.LastName = 'Last';
-		contact.Phone = '4443332222';
-		contact.MailingStreet = '10650 Culebra Rd';
-		contact.MailingCity = 'San Antonio';
-		contact.MailingStateCode = 'TX';
-		contact.MailingPostalCode = '1001';
-		contact.MailingCountry = 'United States';
-		contact.Email = 'unique@renegadeinsurance.com';
-		return contact;
-	}
-
-	@TestVisible
-	static Contact createContactFromAccount(Account account) {
-		Contact contact = new Contact();
-		contact.AccountId = account.Id;
-		contact.FirstName = account.VRNA__First_Name__c;
-		contact.MiddleName = account.VRNA__Middle_Name__c;
-		contact.LastName = account.VRNA__Last_Name__c;
-		contact.Email = account.VRNA__Email__c;
-		contact.Phone = account.Phone;
-		return contact;
-	}
-
-	@TestVisible
-	static Product2 createProduct(String productCode, String productName) {
-		Product2 product = new Product2();
-		product.ProductCode = productCode;
-		product.Name = productName;
-		return product;
-	}
-
-	@TestVisible
-	static Quote_Request__c createQuoteRequest() {
-		Quote_Request__c quoteRequest = new Quote_Request__c();
-		quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
-		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-		return quoteRequest;
-	}
-
-	@TestVisible
-	static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
-		RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
-		postalCode.types = new List<String>{ 'postal_code' };
-		postalCode.long_name = '00100';
-
-		RI_GoogleApiResponseClasses.AddressComponent country = new RI_GoogleApiResponseClasses.AddressComponent();
-		country.types = new List<String>{ 'country' };
-		country.short_name = 'USA';
-
-		RI_GoogleApiResponseClasses.AddressComponent stateCode = new RI_GoogleApiResponseClasses.AddressComponent();
-		stateCode.types = new List<String>{ 'administrative_area_level_1' };
-		stateCode.short_name = 'GA';
-
-		RI_GoogleApiResponseClasses.AddressComponent county = new RI_GoogleApiResponseClasses.AddressComponent();
-		county.types = new List<String>{ 'administrative_area_level_2' };
-		county.long_name = 'DANGEROUS Galli';
-
-		RI_GoogleApiResponseClasses.AddressComponent city = new RI_GoogleApiResponseClasses.AddressComponent();
-		city.types = new List<String>{ 'locality' };
-		city.long_name = 'Famous';
-
-		RI_GoogleApiResponseClasses.AddressComponent streetNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-		streetNumber.types = new List<String>{ 'street_number' };
-		streetNumber.long_name = '010';
-
-		RI_GoogleApiResponseClasses.AddressComponent aptNumber = new RI_GoogleApiResponseClasses.AddressComponent();
-		aptNumber.types = new List<String>{ 'subpremise' };
-		aptNumber.long_name = '420';
-
-		List<RI_GoogleApiResponseClasses.AddressComponent> addressComponents = new List<RI_GoogleApiResponseClasses.AddressComponent>();
-		addressComponents.add(postalCode);
-		addressComponents.add(country);
-		addressComponents.add(stateCode);
-		addressComponents.add(county);
-		addressComponents.add(city);
-		addressComponents.add(streetNumber);
-		addressComponents.add(aptNumber);
-
-		RI_GoogleApiResponseClasses.GoogleDetailsResponse response = new RI_GoogleApiResponseClasses.GoogleDetailsResponse();
-		response.result = new RI_GoogleApiResponseClasses.ResultObj();
-		response.result.address_components = addressComponents;
-		response.result.geometry = new RI_GoogleApiResponseClasses.Geometry();
-		response.result.geometry.location = new RI_GoogleApiResponseClasses.Location();
-		response.result.geometry.location.lat = 0.0;
-		response.result.geometry.location.lng = 0.0;
-
-		return response;
-	}
-
-	@TestVisible
-	static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse() {
-		RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
-
-		RI_GoogleApiResponseClasses.Candidate candidate = new RI_GoogleApiResponseClasses.Candidate();
-		candidate.formatted_address = 'Atlanta, GA';
-		candidate.place_id = 'ChIJjQmTaV0E9YgRC2MLmS_e_mY';
-		candidate.name = 'Atlanta';
-
-		response.results = new List<RI_GoogleApiResponseClasses.Candidate>{ candidate };
-
-		response.status = 'OK';
-
-		return response;
-	}
-
-	@TestVisible
-	static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType) {
-		if (objectType.contains('Driver__c')) {
-			Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
-			qfd3.Question_Id__c = 'SAGEPL0108';
-			qfd3.SF_Field__c = 'Date_of_Birth__c';
-			qfd3.sObject_Source__c = 'Driver__c';
-			qfd3.Quote_Type__c = 'AUTO';
-			qfd3.Category__c = 'Driver';
-			Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
-			qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
-			qfd4.SF_Field__c = 'First_Name__c';
-			qfd4.sObject_Source__c = 'Driver__c';
-			qfd4.Quote_Type__c = 'AUTO';
-			qfd4.Category__c = 'Driver';
-			Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
-			qfd5.Question_Id__c = 'SAGEPL0044';
-			qfd5.SF_Field__c = 'Good_Driver__c';
-			qfd5.sObject_Source__c = 'Driver__c';
-			qfd5.Quote_Type__c = 'AUTO';
-			qfd5.Category__c = 'Driver';
-			Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
-			qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
-			qfd6.SF_Field__c = 'Last_Name__c';
-			qfd6.sObject_Source__c = 'Driver__c';
-			qfd6.Quote_Type__c = 'AUTO';
-			qfd6.Category__c = 'Driver';
-			return new List<Quote_Field_Definition__mdt>{ qfd3, qfd4, qfd5, qfd6 };
-		} else if (objectType.contains('Vehicle__c')) {
-			Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
-			qfd.Question_Id__c = 'SAGEPL0040';
-			qfd.SF_Field__c = 'Annual_Mileage__c';
-			qfd.sObject_Source__c = 'Vehicle__c';
-			qfd.Quote_Type__c = 'AUTO';
-			qfd.Category__c = 'Vehicle';
-			Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
-			qfd2.Question_Id__c = 'SAGEPL0041';
-			qfd2.SF_Field__c = 'Anti_Lock_Brakes__c';
-			qfd2.sObject_Source__c = 'Vehicle__c';
-			qfd2.Quote_Type__c = 'AUTO';
-			qfd2.Category__c = 'Vehicle';
-			return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
-		} else if (objectType == 'Contact') {
-			Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
-			qfd.Question_Id__c = 'SAGEPL0040';
-			qfd.SF_Field__c = 'FirstName';
-			qfd.sObject_Source__c = 'Contact';
-			qfd.Quote_Type__c = 'AUTO';
-			qfd.Category__c = 'Parties';
-			Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
-			qfd2.Question_Id__c = 'SAGEPL0041';
-			qfd2.SF_Field__c = 'LastName';
-			qfd2.sObject_Source__c = 'Contact';
-			qfd2.Quote_Type__c = 'AUTO';
-			qfd2.Category__c = 'Parties';
-			return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
-		}
-		return new List<Quote_Field_Definition__mdt>();
-	}
-
-	@TestVisible
-	static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
-		List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
-		if (objectType.contains('Driver__c') || objectType == 'SAGE_DRIVER') {
-			RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-			questionWrapper.inputType = 'date';
-			questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
-			questionWrapper.sourceObjectType = 'Driver__c';
-			questionWrapper.questionId = 'SAGEPL0108';
-			questionWrapper.acordPath = 'drivers[0].dateOfBirth';
-			questionWrapper.hasFollowUp = false;
-			questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
-			questionWrappers.add(questionWrapper);
-			RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-			questionWrapper2.inputType = 'text';
-			questionWrapper2.sfObjectFieldSource = 'First_Name__c';
-			questionWrapper2.sourceObjectType = 'Driver__c';
-			questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
-			questionWrapper2.acordPath = 'drivers[0].firstName';
-			questionWrapper2.hasFollowUp = false;
-			questionWrapper2.answer = 'TestFirst';
-			questionWrappers.add(questionWrapper2);
-			RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
-			questionWrapper3.inputType = 'boolean';
-			questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
-			questionWrapper3.sourceObjectType = 'Driver__c';
-			questionWrapper3.questionId = 'SAGEPL0044';
-			questionWrapper3.acordPath = 'drivers[0].isGoodDriver';
-			questionWrapper3.hasFollowUp = true;
-			questionWrapper3.answer = 'YES';
-			questionWrappers.add(questionWrapper3);
-			RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
-			questionWrapper4.inputType = 'text';
-			questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
-			questionWrapper4.sourceObjectType = 'Driver__c';
-			questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
-			questionWrapper4.acordPath = 'drivers[0].lastName';
-			questionWrapper4.hasFollowUp = false;
-			questionWrapper4.answer = 'TestLast';
-			questionWrappers.add(questionWrapper4);
-		} else if (objectType.contains('Vehicle__c') || objectType == 'SAGE_VEHICLE') {
-			RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
-			questionWrapper.inputType = 'integer';
-			questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
-			questionWrapper.sourceObjectType = 'Vehicle__c';
-			questionWrapper.questionId = 'SAGEPL0040';
-			questionWrapper.acordPath = 'vehicles[0].annualMileage';
-			questionWrapper.hasFollowUp = false;
-			questionWrapper.answer = 123;
-			questionWrappers.add(questionWrapper);
-			RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
-			questionWrapper2.inputType = 'boolean';
-			questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
-			questionWrapper2.sourceObjectType = 'Vehicle__c';
-			questionWrapper2.questionId = 'SAGEPL0041';
-			questionWrapper2.acordPath = 'vehicles[0].hasAntiLockBrakes';
-			questionWrapper2.hasFollowUp = false;
-			questionWrapper2.answer = 'NO';
-			questionWrappers.add(questionWrapper2);
-		}
-
-		return questionWrappers;
-	}
-
-	@TestVisible
-	public static Carrier_Library__c buildCarrierLibrary(String state, String lob, String carrier, Boolean doInsert) {
-		Carrier_Library__c cLib = new Carrier_Library__c(
-			State__c = state,
-			LOB__c = lob,
-			Carrier__c = carrier,
-			Renegade_Appointment__c = 'YES',
-			Rater_Availability__c = 'Enabled',
-			Remarks__c = 'some remarks',
-			Link__c = 'some link'
-		);
-
-		if (doInsert) {
-			insert cLib;
-		}
-		return cLib;
-	}
-
-	@TestVisible
-	static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(
-		String quoteRequestId,
-		String assetId,
-		String assetType,
-		String category
-	) {
-		RI_QuestionRequestWrapper requestWrapper = new RI_QuestionRequestWrapper();
-		requestWrapper.quoteRequestId = quoteRequestId;
-		requestWrapper.assetType = assetType;
-		requestWrapper.questionCategory = category;
-		requestWrapper.questions = getQuestionWrappers(category);
-		requestWrapper.selectedAssetId = assetId;
-		return requestWrapper;
-	}
-
-	@TestVisible
-	static Outreach__c createOutreach() {
-		return new Outreach__c(
-			Name = 'Outreach' + String.valueOf(Math.random()),
-			Product_Type__c = 'Home;Auto',
-			Insurance_Type__c = 'PERSONAL'
-		);
-	}
-
-	@TestVisible
-	static Carrier_Library__c createCarrierLibrary() {
-		return new Carrier_Library__c(
-			Carrier__c = 'Test' + String.valueOf(Math.random()),
-			LOB__c = 'AUTO',
-			Rater_Availability__c = 'Yes',
-			Renegade_Appointment__c = 'Yes',
-			State__c = 'GA'
-		);
-	}
+    @TestVisible
+    static Integer counter = 1;
+    @TestVisible
+    static final String EMAIL_VALUE = 'test@country.com';
+    @TestVisible
+    static final String PHONE_VALUE = '9999999999';
+    @TestVisible
+    static final Id INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Individual_Account_Suspect_Prospect')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id CARRIER_ACCOUNT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Carrier_Broker_Billing_Company')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id BUSINESS_ACCOUNT_SUSPECT_PROSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Business_Account_Suspect_Prospect')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id ACCOUNT_BILLING_COMPANY = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Carrier_Broker_Billing_Company')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id EMPLOYEE = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Employee')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id CERTIFICATE_LIABILITY_INSURANCE = Schema.SObjectType.VRNA__Certificates_Evidence__c.getRecordTypeInfosByDeveloperName()
+        .get('Certificate')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id POLICY_PERSONAL_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+        .get('Prospective_PL')
+        .getRecordTypeId();
+    @TestVisible
+    public static final Id POLICY_REMARKET = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+        .get('Remarket_PL')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+        .get('Written_PL')
+        .getRecordTypeId();
+    @TestVisible
+    static final Id TASK_PAYMENT_COLLECTION_PENDING_RT_ID = Schema.SobjectType.Task.getRecordTypeInfosByDeveloperName()
+        .get('Payment_Collection_Pending')
+        .getRecordTypeId();
+    /**
+     * JSON Payloads
+     */
+    @TestVisible
+    static final String ERROR_JSON = '{"status":400,"message":"Invalid value","subErrors":[{"fieldName":"carriers","message":"must not be null"}]}';
+    @TestVisible
+    static final String CHOICE_JSON = '"choices":[{"name":"Valid","code":"VALID","priority":1,"selected":false,"neglectsOther":false},{"name":"Permit","code":"PERMIT","priority":2,"selected":false,"neglectsOther":false}]';
+    static final String PROP_JSON = '{"propagationCondition":{"operator":"EQUAL","constantValue":["SUSPENDED","ACCWITHPEDESTRIAN"]}}';
+    static final String VALIDATION_JSON = '"operator":"LESS_THAN","constantValue":"100"';
+    static final String PRESENTATION_JSON =
+        '"priority":1,"row":1,"column":1,"label":"License Status","inputType":"SEARCHABLE_LIST","validate":false,"mandatory":true,"validationCondition":{' +
+        VALIDATION_JSON +
+        '},"category":"SAGE_DRIVER"';
+    @TestVisible
+    static final String QUESTION_PAYLOAD =
+        '[{"id":"SAGEPL0040", "category":"SAGE_DRIVER", "acordPath":"driver.firstName", "hasFormQuestions":false, "choiceDetail":{' +
+        CHOICE_JSON +
+        '},"type":"SIMPLE","elementName":"driverLicense","defaultAnswer":{},"propagation":[' +
+        PROP_JSON +
+        '],"presentation":{' +
+        PRESENTATION_JSON +
+        '},"links":[]}]';
+    @TestVisible
+    static final String CARRIER_JSON = '[{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_3","carrierCode":"C3","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"C3_RATER"}]},{"carrierName":"CARRIER_4","carrierCode":"C4","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_5","carrierCode":"C5","enabled":false,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]}]';
+    @TestVisible
+    static User createAdminUser() {
+        List<Profile> adminProfiles = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'System Administrator'
+        ];
+
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
+        insert role;
+
+        User adminUser = new User(
+            Username = 'unitTestUser@renegadeinsurance.com',
+            Email = 'unitTestUser@renegadeinsurance.com',
+            LastName = 'Admin',
+            Alias = 'admin',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = adminProfiles[0].Id,
+            UserRoleId = role.Id,
+            MobilePhone = '3035555555'
+        );
+        insert adminUser;
+
+        // Query for the required permission sets
+        List<PermissionSet> adminPermissionSets = [
+            SELECT Id
+            FROM PermissionSet
+            WHERE Name IN ('RNG_Bypass_Validations', 'RNG_System_Admin_Additional_Permissions')
+        ];
+
+        // Initialize the list to hold permission set assignments
+        List<PermissionSetAssignment> permissionSetAssignments = new List<PermissionSetAssignment>();
+
+        // Loop through the permission sets and create assignments
+        for (PermissionSet ps : adminPermissionSets) {
+            permissionSetAssignments.add(
+                new PermissionSetAssignment(PermissionSetId = ps.Id, AssigneeId = adminUser.Id)
+            );
+        }
+
+        // Insert the permission set assignments with partial success allowed
+        Database.insert(permissionSetAssignments, false);
+
+        // Return the admin user
+        return adminUser;
+    }
+
+    @TestVisible
+    static UserMap__c createUserMap() {
+        UserMap__c usrMap = new UserMap__c();
+        //usr_map.Id = getFakeId(User.SObjectType);
+        //usrMap.New_UserId__c = '005Hn00000IFXBMIA5';
+        usrMap.New_Name__c = 'Test Updated User';
+        usrMap.Email__c = 'testupdateduser@renegadetest.com';
+        usrMap.New_Username__c = 'Test Updated User';
+        usrMap.New_IsActive__c = true;
+        //usrMap.Old_UserId__c = '0053t00000AbkZJAAZ';
+        usrMap.Old_Name__c = 'Test User';
+        usrMap.Old_Username__c = 'testupdateduser@renegadetest.com';
+        usrMap.Old_IsActive__c = true;
+        usrMap.Old_Environment__c = 'SF_PROD';
+        usrMap.New_Environment__c = 'VERUNA_QA';
+        return usrMap;
+    }
+
+    @TestVisible
+    static User createUser(String firstName, String lastName, Id profileId) {
+        User u = new User();
+        u.Id = getFakeId(User.SObjectType);
+        u.FirstName = firstName;
+        u.LastName = lastName;
+        u.email = EMAIL_VALUE + counter;
+        u.Username = EMAIL_VALUE + counter;
+        u.Alias = u.Username.substring(0, 8);
+        u.TimeZoneSidKey = 'America/New_York';
+        u.LocaleSidKey = 'en_US';
+        u.Alias = 'standt';
+        u.EmailEncodingKey = 'UTF-8';
+        u.ProfileId = profileId; //Sys Admin
+        u.LanguageLocaleKey = 'en_US';
+        return u;
+    }
+
+    @TestVisible
+    static Agency__c createAgency(String agencyName) {
+        Agency__c a = new Agency__c();
+        a.Id = getFakeId(Agency__c.SObjectType);
+        a.Name = agencyName;
+        a.Agency_Status__c = 'Active';
+        a.Agency_Type__c = 'Retail';
+        return a;
+    }
+
+    @TestVisible
+    static Agency_Member__c createAgencyMember(Id agencyId, Id userId, String agencyMemberRole) {
+        Agency_Member__c am = new Agency_Member__c();
+        am.Id = getFakeId(Agency_Member__c.SObjectType);
+        am.Agency__c = agencyId;
+        am.User__c = userId;
+        am.Agency_Member_Role__c = agencyMemberRole != null ? agencyMemberRole : 'Producer';
+        return am;
+    }
+
+    @TestVisible
+    static Goal__c createGoal(Id agencyMemberId) {
+        Goal__c testGoal = new Goal__c();
+        testGoal.Agency_Member__c = agencyMemberId;
+        testGoal.Close_Rate__c = 0.0;
+        testGoal.Goal_Date__c = Date.today();
+        return testGoal;
+    }
+
+    @TestVisible
+    static User createUser(String firstName, String lastName, Id profileId, boolean mock) {
+        if (mock) {
+            return createUser(firstName, lastName, profileId);
+        } else {
+            User u = new User();
+            u.FirstName = firstName;
+            u.LastName = lastName;
+            u.email = EMAIL_VALUE + counter;
+            u.Username = EMAIL_VALUE + counter;
+            u.Alias = u.Username.substring(0, 8);
+            u.TimeZoneSidKey = 'America/New_York';
+            u.LocaleSidKey = 'en_US';
+            u.EmailEncodingKey = 'UTF-8';
+            u.ProfileId = profileId; //Sys Admin
+            u.LanguageLocaleKey = 'en_US';
+            return u;
+        }
+    }
+
+    @TestVisible
+    static Account createAccount(String name) {
+        Account acc = new Account();
+        acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.BillingStreet = 'Street1';
+        acc.BillingCity = 'Urban';
+        acc.BillingState = 'Georgia';
+        acc.BillingStateCode = 'GA';
+        acc.BillingPostalCode = '10101';
+        acc.VRNA__Email__c = EMAIL_VALUE + counter;
+        acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+        acc.Creation_Source__c = 'Manual';
+        return acc;
+    }
+
+    @TestVisible
+    static Request__c createRequest(String code, String codeType, String state) {
+        Account carrierAccount = createAccount('Carrier 123');
+        carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
+        carrierAccount.VRNA__Billing_Company__c = true;
+        insert carrierAccount;
+
+        Agency__c agency = createAgency('Test Agency');
+        agency.Id = null;
+        insert agency;
+
+        Carrier_Code__c carrierCode = new Carrier_Code__c();
+        carrierCode.Carrier__c = carrierAccount.Id;
+        carrierCode.Name = code;
+        carrierCode.Code_Type__c = codeType;
+        carrierCode.State__c = state;
+        carrierCode.Agency_code__c = agency.Id;
+        insert carrierCode;
+
+        Request__c request = new Request__c();
+        request.Request_Type__c = 'Carrier Appointment';
+        request.Request_Subtype__c = 'Appointment';
+        request.Carrier_Code__c = carrierCode.Id;
+        request.State_Applied_For__c = state;
+        request.Carrier_Name__c = carrierAccount.Id;
+        return request;
+    }
+
+    @TestVisible
+    static Appointment__c createAppointment(String code, String codeType, String state) {
+        Account carrierAccount = createCarrierAccount('Test Carrier');
+        insert carrierAccount;
+
+        Agency__c agency = createAgency('Test Agency');
+        agency.Id = null;
+        insert agency;
+
+        Carrier_Code__c carrierCode = new Carrier_Code__c();
+        carrierCode.Carrier__c = carrierAccount.Id;
+        carrierCode.Name = code;
+        carrierCode.Code_Type__c = codeType;
+        carrierCode.State__c = state;
+        carrierCode.Agency_code__c = agency.Id;
+        insert carrierCode;
+
+        Appointment__c appointment = new Appointment__c();
+        appointment.Carrier_Code__c = carrierCode.Id;
+        appointment.State__c = state;
+        appointment.Carrier__c = carrierAccount.Id;
+        appointment.Carrier_Appointment_Status__c = 'Not Started';
+        return appointment;
+    }
+
+    @TestVisible
+    static Account createAccountCL(String name) {
+        Account acc = new Account();
+        acc.RecordTypeId = BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.BillingStreet = 'Street1';
+        acc.BillingCity = 'Urban';
+        acc.BillingState = 'Georgia';
+        acc.BillingStateCode = 'GA';
+        acc.BillingPostalCode = '10101';
+        acc.VRNA__Email__c = EMAIL_VALUE + counter;
+        acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+        acc.Creation_Source__c = 'Manual';
+        return acc;
+    }
+
+    @TestVisible
+    static Account createEmployeeAccount(String name, Id userId) {
+        Account acc = new Account();
+        acc.RecordTypeId = EMPLOYEE;
+        acc.VRNA__First_Name__c = 'Employee';
+        acc.VRNA__Last_Name__c = 'Account';
+        acc.Name = name;
+        acc.BillingStreet = 'Street1';
+        acc.BillingCity = 'Urban';
+        acc.BillingState = 'Georgia';
+        acc.BillingStateCode = 'GA';
+        acc.BillingPostalCode = '10101';
+        acc.VRNA__Email__c = EMAIL_VALUE + counter;
+        acc.VRNA__Active_Employee__c = true;
+        acc.VRNA__Producers_User_Record__c = userId;
+        return acc;
+    }
+
+    @TestVisible
+    static Account createCarrierAccount(String name) {
+        Account acc = new Account();
+        acc.RecordTypeId = ACCOUNT_BILLING_COMPANY;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.BillingStreet = 'Street1';
+        acc.BillingCity = 'Urban';
+        acc.BillingState = 'Georgia';
+        acc.BillingStateCode = 'GA';
+        acc.BillingPostalCode = '10101';
+        acc.VRNA__Email__c = EMAIL_VALUE + counter;
+        acc.Phone = PHONE_VALUE.replaceFirst('9', counter.format());
+        acc.Creation_Source__c = 'Manual';
+        acc.VRNA__Issuing_Carrier__c = true;
+        acc.VRNA__Billing_Company__c = true;
+        return acc;
+    }
+
+    @TestVisible
+    static Account createAccountWithPartner(String name, Id partnerId) {
+        Account acc = new Account();
+        acc.RecordTypeId = INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+        acc.VRNA__First_Name__c = 'First Name';
+        acc.VRNA__Last_Name__c = 'Last Name';
+        acc.Name = name;
+        acc.Partner__c = partnerId;
+        acc.VRNA__Email__c = name + EMAIL_VALUE;
+        acc.Phone = PHONE_VALUE;
+        acc.Creation_Source__c = 'Manual';
+        return acc;
+    }
+
+    @TestVisible
+    static VRNA__Certificates_Evidence__c createCertificate(Id accountId) {
+        VRNA__Certificates_Evidence__c certificate = new VRNA__Certificates_Evidence__c();
+        certificate.Name = 'Test Certificate';
+        certificate.RecordTypeId = CERTIFICATE_LIABILITY_INSURANCE;
+        certificate.VRNA__Account__c = accountId;
+        return certificate;
+    }
+
+    @TestVisible
+    static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        if (setMockId) {
+            policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+        } else {
+            policy.VRNA__Account__c = accountId;
+        }
+        policy.RecordTypeId = POLICY_PERSONAL_RT_ID;
+        policy.VRNA__Status__c = status;
+        policy.VRNA__Effective_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today();
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        return policy;
+    }
+
+    @TestVisible
+    static VRNA__Policy__c createWrittenPolicy(Id accountId, Boolean setMockId) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        if (setMockId) {
+            policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+        } else {
+            policy.VRNA__Account__c = accountId;
+        }
+        policy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
+        policy.VRNA__Effective_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today();
+        policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+        policy.VRNA__Branch__c = 'Platform';
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        return policy;
+    }
+
+    @TestVisible
+    static VRNA__Policy__c createPolicyWithRecordType(
+        Id accountId,
+        Id recordTypeId,
+        Date effectiveDate,
+        Date expirationDate
+    ) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = accountId;
+        policy.RecordTypeId = recordTypeId;
+        policy.VRNA__Status__c = 'New';
+        policy.VRNA__Effective_Date__c = effectiveDate;
+        policy.VRNA__Expiration_Date__c = expirationDate;
+        //policy.VRNA__Agency__c = 'Platform';
+        //policy.VRNA__Branch__c = 'Platform';
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        return policy;
+    }
+
+    @TestVisible
+    static Task createTask(Id whatId) {
+        Task task = new Task();
+        task.WhatId = whatId;
+        task.Status = 'Not Audited';
+        task.Subject = 'Test';
+        return task;
+    }
+    
+    @TestVisible
+    static Event createEvent(Id whatId) {
+        Event event = new Event();
+        event.WhatId = whatId;
+        event.Subject = 'Call';
+        event.StartDateTime = System.now();
+        event.EndDateTime = System.now().addMinutes(30);
+        event.Description = 'Call with Client';
+        event.Location = 'Manila';
+        return event;
+    }
+    
+    @TestVisible
+    public static ContentDocumentLink createFile(Id linkedEntityId) {
+        // Create the ContentVersion record (this uploads the file)
+        ContentVersion contentVersion = new ContentVersion(
+            Title = 'test.txt', // Name of the file
+            PathOnClient = 'test.txt', // File name as it would appear on the client system
+            VersionData = Blob.valueOf('This is the content of the test file.') // File content as Blob
+        );
+        insert contentVersion;
+    
+        // Retrieve the ContentDocumentId from the ContentVersion record
+        ContentVersion insertedContentVersion = [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id = :contentVersion.Id LIMIT 1];
+    
+        // Link the ContentDocument to a record using ContentDocumentLink
+        ContentDocumentLink contentDocumentLink = new ContentDocumentLink(
+            LinkedEntityId = linkedEntityId, // Record to which the file is linked
+            ContentDocumentId = insertedContentVersion.ContentDocumentId,
+            ShareType = 'V' // Viewer access
+        );    
+        return contentDocumentLink;
+}
+
+    @TestVisible
+    static Task createPCPTask(Id policyId) {
+        Task task = new Task();
+        task.WhatId = policyId;
+        task.Status = 'Not Audited';
+        task.Subject = 'Test';
+        task.RecordTypeId = TASK_PAYMENT_COLLECTION_PENDING_RT_ID;
+        return task;
+    }
+
+    @TestVisible
+    static AcctSeed__Accounting_Period__c createAccountingPeriod() {
+        AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
+        accountingPeriod.Name = '2024-01';
+        accountingPeriod.AcctSeed__Status__c = 'Open';
+        accountingPeriod.AcctSeed__Start_Date__c = Date.newInstance(2024, 1, 1);
+        accountingPeriod.AcctSeed__End_Date__c = Date.newInstance(2024, 1, 30);
+        return accountingPeriod;
+    }
+
+    @TestVisible
+    static AcctSeed__Billing_Format__c createBillingFormat() {
+        AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
+        billingFormat.Name = 'Billing Activity Statement';
+        billingFormat.AcctSeed__Default_Email_Template__c = 'Activity_Statement_Email_Template';
+        billingFormat.AcctSeed__Visualforce_PDF_Page__c = 'BillingActivityStatementPDF';
+        return billingFormat;
+    }
+
+    @TestVisible
+    static AcctSeed__GL_Account__c createBankAccount() {
+        AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
+        bankAccount.Name = 'Test Bank Account1';
+        bankAccount.AcctSeed__Type__c = 'Balance Sheet';
+        bankAccount.AcctSeed__Sub_Type_1__c = 'Assets';
+        bankAccount.AcctSeed__Sub_Type_2__c = 'Cash';
+        bankAccount.AcctSeed__Bank__c = true;
+        return bankAccount;
+    }
+
+    @TestVisible
+    static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
+        AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+        ledger.Name = 'Test';
+        ledger.AcctSeed__Type__c = 'Transactional';
+        ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
+        ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
+        ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
+        ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
+        return ledger;
+    }
+
+    @TestVisible
+    static AcctSeed__Billing__c createBilling(
+        Id accountId,
+        Id policyId,
+        Id accountingPeriod,
+        Id billingFormat,
+        Id ledger
+    ) {
+        AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
+        billing.AcctSeed__Customer__c = accountId;
+        billing.VRAS__Policy__c = policyId;
+        billing.AcctSeed__Accounting_Period__c = accountingPeriod;
+        billing.AcctSeed__Status__c = 'Approved';
+        billing.AcctSeed__Billing_Format__c = billingFormat;
+        billing.AcctSeed__Ledger__c = ledger;
+        return billing;
+    }
+
+    @TestVisible
+    static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger) {
+        AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
+        payable.VRAS__Policy__c = policyId;
+        payable.AcctSeed__Status__c = 'Approved';
+        payable.AcctSeed__Payee_Reference__c = 'Test';
+        payable.AcctSeed__Vendor__c = accountId;
+        payable.AcctSeed__Accounting_Period__c = accountingPeriod;
+        payable.AcctSeed__Ledger__c = ledger;
+        return payable;
+    }
+
+    @TestVisible
+    static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId) {
+        Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+        proposedCarrier.Premium__c = 777;
+        proposedCarrier.Policy__c = policyId;
+        proposedCarrier.Carrier_Name__c = accountId;
+        proposedCarrier.Status__c = 'Received from Carrier';
+        return proposedCarrier;
+    }
+
+    @TestVisible
+    static Inbound_Lead_Form__c createInboundLeadForm(User user) {
+        Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
+        inboundLeadForm.OwnerId = user.Id;
+        return inboundLeadForm;
+    }
+
+    @TestVisible
+    static Inbound_Lead_Form__c createInboundLeadForm() {
+        Inbound_Lead_Form__c leadForm = new Inbound_Lead_Form__c();
+
+        leadForm.Name = 'Inbound Lead Form ' + String.valueOf(Math.random());
+        leadForm.Active__c = true;
+        leadForm.Source__c = 'Personal';
+        leadForm.Template__c = 'Home;Auto';
+        leadForm.UUID__c = 'External' + String.valueOf(Math.random());
+        leadForm.QR_Code__c = 'http://qrcode.com/' + String.valueOf(Math.random());
+        leadForm.Link__c = 'http://link.com/' + String.valueOf(Math.random());
+        leadForm.Type__c = 'PERSONAL';
+        leadForm.OwnerId = UserInfo.getUserId();
+
+        return leadForm;
+    }
+
+    @TestVisible
+    public static Partner__c createPartner() {
+        Partner__c partner = new Partner__c(
+            Name = 'UT Partner',
+            Email__c = 'unitTestPartner@renegadeinsurance.com',
+            Partner_Type__c = 'Contractor',
+            Phone__c = '9393939393'
+        );
+        return partner;
+    }
+
+    @TestVisible
+    static Driver__c createDriver(Id accountId) {
+        Driver__c driver = new Driver__c(Account__c = accountId, First_Name__c = 'Driver');
+        return driver;
+    }
+
+    @TestVisible
+    static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Driver_GivenName__c = 'TestFirstName',
+            VRNA__Driver_Surname__c = 'TestLastName',
+            PL_Driver_Assets__c = assetsId
+        );
+        return driver;
+    }
+
+    @TestVisible
+    static Vehicle__c createVehicle(Id accountId) {
+        Vehicle__c vehicle = new Vehicle__c(
+            Multi_car_Discount__c = true,
+            Year__c = '2000',
+            Make__c = 'HONDA',
+            Account__c = accountId
+        );
+        return vehicle;
+    }
+
+    @TestVisible
+    static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Vehicle_ModelYear__c = '2000',
+            VRNA__Vehicle_ModelName__c = 'CBZ',
+            VRNA__Vehicle_ManufacturersName__c = 'HONDA',
+            PL_Vehicle_Assets__c = assetsId
+        );
+        return vehicle;
+    }
+
+    @TestVisible
+    static Property__c createProperty(Id accountId) {
+        Property__c property = new Property__c(Account__c = accountId, Property_State__c = 'GA');
+        return property;
+    }
+
+    @TestVisible
+    static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId) {
+        VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyId,
+            VRNA__Location_PhysicalAddress_CityName__c = 'Fitzgerald',
+            VRNA__Location_PhysicalAddress_LineOne__c = '367 Junkins Avenue',
+            VRNA__Location_PhysicalAddress_PostalCode__c = '31750',
+            VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA',
+            PL_Property_Assets__c = assetsId
+        );
+        return location;
+    }
+
+    @TestVisible
+    public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
+        List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();
+        if (objectType.equals('Driver')) {
+            Field_Pairing__mdt driverFieldPairing = new Field_Pairing__mdt(
+                Object_1__c = 'Driver',
+                Object_2__c = 'PL_Schedule',
+                Field_1__c = 'First_Name__c',
+                Field_2__c = 'VRNA__Driver_GivenName__c',
+                Format__c = 'None'
+            );
+            mockedData.add(driverFieldPairing);
+        } else if (objectType.equals('Vehicle')) {
+            Field_Pairing__mdt vehicleFieldPairing = new Field_Pairing__mdt(
+                Object_1__c = 'Vehicle',
+                Object_2__c = 'PL_Vehicle',
+                Field_1__c = 'Make__c',
+                Field_2__c = 'VRNA__Vehicle_ManufacturersName__c',
+                Format__c = 'None'
+            );
+            mockedData.add(vehicleFieldPairing);
+        } else if (objectType.equals('Property')) {
+            Field_Pairing__mdt propertyFieldPairing = new Field_Pairing__mdt(
+                Object_1__c = 'Property',
+                Object_2__c = 'PL_Schedule',
+                Field_1__c = 'Property_State__c',
+                Field_2__c = 'VRNA__Location_PhysicalAddress_StateOrProvince__c',
+                Format__c = 'None'
+            );
+            mockedData.add(propertyFieldPairing);
+        }
+
+        return mockedData;
+    }
+    @TestVisible
+    static Document_Request__c createDocumentRequest(Boolean isFakeId) {
+        Document_Request__c docRequest = new Document_Request__c();
+        if (isFakeId) {
+            docRequest.Id = getFakeId(Document_Request__c.SObjectType);
+        }
+        return docRequest;
+    }
+
+    @TestVisible
+    static Document_Request__c createDocumentRequest() {
+        Document_Request__c documentRequest = new Document_Request__c();
+        documentRequest.Status__c = 'New';
+        documentRequest.Type__c = 'Personal';
+        documentRequest.Product_Type__c = 'AUTO';
+        documentRequest.Document_Types__c = 'DRIVERS_LICENSE;POLICY_DOCUMENT';
+        //documentRequest.Other_Documents__c = 'Other Doc, Birth Certificate';
+        return documentRequest;
+    }
+
+    @TestVisible
+    static ContentVersion createContentVersion(String encImage, Boolean isFakeId) {
+        ContentVersion cVersion = new ContentVersion();
+        cVersion.Title = 'Test Attachment';
+        cVersion.PathOnClient = 'Test Doc' + '.' + 'PNG';
+        cVersion.VersionData = EncodingUtil.base64Decode(encImage);
+        if (isFakeId) {
+            cVersion.Id = getFakeId(ContentVersion.SObjectType);
+        }
+        return cVersion;
+    }
+
+    @TestVisible
+    static ContentDocumentLink createContentVersionLink(
+        String linkedEntityId,
+        String contentDocumentId,
+        Boolean isFakeId
+    ) {
+        ContentDocumentLink conDocLink = new ContentDocumentLink();
+        conDocLink.LinkedEntityId = linkedEntityId;
+        conDocLink.ContentDocumentId = contentDocumentId;
+        conDocLink.ShareType = 'V';
+        conDocLink.Visibility = 'AllUsers';
+        if (isFakeId) {
+            conDocLink.id = getFakeId(ContentDocumentLink.SObjectType);
+        }
+        return conDocLink;
+    }
+
+    @TestVisible
+    static Id getFakeId(Schema.SObjectType sObjectType) {
+        String result = String.valueOf(counter++);
+        return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - result.length()) + result;
+    }
+
+    @TestVisible
+    static Contact createContact() {
+        Contact contact = new Contact();
+        contact.FirstName = 'First';
+        contact.LastName = 'Last';
+        contact.Phone = '4443332222';
+        contact.MailingStreet = '10650 Culebra Rd';
+        contact.MailingCity = 'San Antonio';
+        contact.MailingStateCode = 'TX';
+        contact.MailingPostalCode = '1001';
+        contact.MailingCountry = 'United States';
+        contact.Email = 'unique@renegadeinsurance.com';
+        return contact;
+    }
+
+    @TestVisible
+    static Contact createContactFromAccount(Account account) {
+        Contact contact = new Contact();
+        contact.AccountId = account.Id;
+        contact.FirstName = account.VRNA__First_Name__c;
+        contact.MiddleName = account.VRNA__Middle_Name__c;
+        contact.LastName = account.VRNA__Last_Name__c;
+        contact.Email = account.VRNA__Email__c;
+        contact.Phone = account.Phone;
+        return contact;
+    }
+
+    @TestVisible
+    static Product2 createProduct(String productCode, String productName) {
+        Product2 product = new Product2();
+        product.ProductCode = productCode;
+        product.Name = productName;
+        return product;
+    }
+
+    @TestVisible
+    static Quote_Request__c createQuoteRequest() {
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
+        quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+        return quoteRequest;
+    }
+
+    @TestVisible
+    static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
+        RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
+        postalCode.types = new List<String>{ 'postal_code' };
+        postalCode.long_name = '00100';
+
+        RI_GoogleApiResponseClasses.AddressComponent country = new RI_GoogleApiResponseClasses.AddressComponent();
+        country.types = new List<String>{ 'country' };
+        country.short_name = 'USA';
+
+        RI_GoogleApiResponseClasses.AddressComponent stateCode = new RI_GoogleApiResponseClasses.AddressComponent();
+        stateCode.types = new List<String>{ 'administrative_area_level_1' };
+        stateCode.short_name = 'GA';
+
+        RI_GoogleApiResponseClasses.AddressComponent county = new RI_GoogleApiResponseClasses.AddressComponent();
+        county.types = new List<String>{ 'administrative_area_level_2' };
+        county.long_name = 'DANGEROUS Galli';
+
+        RI_GoogleApiResponseClasses.AddressComponent city = new RI_GoogleApiResponseClasses.AddressComponent();
+        city.types = new List<String>{ 'locality' };
+        city.long_name = 'Famous';
+
+        RI_GoogleApiResponseClasses.AddressComponent streetNumber = new RI_GoogleApiResponseClasses.AddressComponent();
+        streetNumber.types = new List<String>{ 'street_number' };
+        streetNumber.long_name = '010';
+
+        RI_GoogleApiResponseClasses.AddressComponent aptNumber = new RI_GoogleApiResponseClasses.AddressComponent();
+        aptNumber.types = new List<String>{ 'subpremise' };
+        aptNumber.long_name = '420';
+
+        List<RI_GoogleApiResponseClasses.AddressComponent> addressComponents = new List<RI_GoogleApiResponseClasses.AddressComponent>();
+        addressComponents.add(postalCode);
+        addressComponents.add(country);
+        addressComponents.add(stateCode);
+        addressComponents.add(county);
+        addressComponents.add(city);
+        addressComponents.add(streetNumber);
+        addressComponents.add(aptNumber);
+
+        RI_GoogleApiResponseClasses.GoogleDetailsResponse response = new RI_GoogleApiResponseClasses.GoogleDetailsResponse();
+        response.result = new RI_GoogleApiResponseClasses.ResultObj();
+        response.result.address_components = addressComponents;
+        response.result.geometry = new RI_GoogleApiResponseClasses.Geometry();
+        response.result.geometry.location = new RI_GoogleApiResponseClasses.Location();
+        response.result.geometry.location.lat = 0.0;
+        response.result.geometry.location.lng = 0.0;
+
+        return response;
+    }
+
+    @TestVisible
+    static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse() {
+        RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
+
+        RI_GoogleApiResponseClasses.Candidate candidate = new RI_GoogleApiResponseClasses.Candidate();
+        candidate.formatted_address = 'Atlanta, GA';
+        candidate.place_id = 'ChIJjQmTaV0E9YgRC2MLmS_e_mY';
+        candidate.name = 'Atlanta';
+
+        response.results = new List<RI_GoogleApiResponseClasses.Candidate>{ candidate };
+
+        response.status = 'OK';
+
+        return response;
+    }
+
+    @TestVisible
+    static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType) {
+        if (objectType.contains('Driver__c')) {
+            Quote_Field_Definition__mdt qfd3 = new Quote_Field_Definition__mdt();
+            qfd3.Question_Id__c = 'SAGEPL0108';
+            qfd3.SF_Field__c = 'Date_of_Birth__c';
+            qfd3.sObject_Source__c = 'Driver__c';
+            qfd3.Quote_Type__c = 'AUTO';
+            qfd3.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd4 = new Quote_Field_Definition__mdt();
+            qfd4.Question_Id__c = 'SAGE_PLAUTO_00010';
+            qfd4.SF_Field__c = 'First_Name__c';
+            qfd4.sObject_Source__c = 'Driver__c';
+            qfd4.Quote_Type__c = 'AUTO';
+            qfd4.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd5 = new Quote_Field_Definition__mdt();
+            qfd5.Question_Id__c = 'SAGEPL0044';
+            qfd5.SF_Field__c = 'Good_Driver__c';
+            qfd5.sObject_Source__c = 'Driver__c';
+            qfd5.Quote_Type__c = 'AUTO';
+            qfd5.Category__c = 'Driver';
+            Quote_Field_Definition__mdt qfd6 = new Quote_Field_Definition__mdt();
+            qfd6.Question_Id__c = 'SAGE_PLAUTO_00012';
+            qfd6.SF_Field__c = 'Last_Name__c';
+            qfd6.sObject_Source__c = 'Driver__c';
+            qfd6.Quote_Type__c = 'AUTO';
+            qfd6.Category__c = 'Driver';
+            return new List<Quote_Field_Definition__mdt>{ qfd3, qfd4, qfd5, qfd6 };
+        } else if (objectType.contains('Vehicle__c')) {
+            Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
+            qfd.Question_Id__c = 'SAGEPL0040';
+            qfd.SF_Field__c = 'Annual_Mileage__c';
+            qfd.sObject_Source__c = 'Vehicle__c';
+            qfd.Quote_Type__c = 'AUTO';
+            qfd.Category__c = 'Vehicle';
+            Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
+            qfd2.Question_Id__c = 'SAGEPL0041';
+            qfd2.SF_Field__c = 'Anti_Lock_Brakes__c';
+            qfd2.sObject_Source__c = 'Vehicle__c';
+            qfd2.Quote_Type__c = 'AUTO';
+            qfd2.Category__c = 'Vehicle';
+            return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
+        } else if (objectType == 'Contact') {
+            Quote_Field_Definition__mdt qfd = new Quote_Field_Definition__mdt();
+            qfd.Question_Id__c = 'SAGEPL0040';
+            qfd.SF_Field__c = 'FirstName';
+            qfd.sObject_Source__c = 'Contact';
+            qfd.Quote_Type__c = 'AUTO';
+            qfd.Category__c = 'Parties';
+            Quote_Field_Definition__mdt qfd2 = new Quote_Field_Definition__mdt();
+            qfd2.Question_Id__c = 'SAGEPL0041';
+            qfd2.SF_Field__c = 'LastName';
+            qfd2.sObject_Source__c = 'Contact';
+            qfd2.Quote_Type__c = 'AUTO';
+            qfd2.Category__c = 'Parties';
+            return new List<Quote_Field_Definition__mdt>{ qfd, qfd2 };
+        }
+        return new List<Quote_Field_Definition__mdt>();
+    }
+
+    @TestVisible
+    static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
+        List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
+        if (objectType.contains('Driver__c') || objectType == 'SAGE_DRIVER') {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'date';
+            questionWrapper.sfObjectFieldSource = 'Date_of_Birth__c';
+            questionWrapper.sourceObjectType = 'Driver__c';
+            questionWrapper.questionId = 'SAGEPL0108';
+            questionWrapper.acordPath = 'drivers[0].dateOfBirth';
+            questionWrapper.hasFollowUp = false;
+            questionWrapper.answer = String.valueOf(Date.today().addDays(-15));
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'text';
+            questionWrapper2.sfObjectFieldSource = 'First_Name__c';
+            questionWrapper2.sourceObjectType = 'Driver__c';
+            questionWrapper2.questionId = 'SAGE_PLAUTO_00010';
+            questionWrapper2.acordPath = 'drivers[0].firstName';
+            questionWrapper2.hasFollowUp = false;
+            questionWrapper2.answer = 'TestFirst';
+            questionWrappers.add(questionWrapper2);
+            RI_QuestionWrapper questionWrapper3 = new RI_QuestionWrapper();
+            questionWrapper3.inputType = 'boolean';
+            questionWrapper3.sfObjectFieldSource = 'Good_Driver__c';
+            questionWrapper3.sourceObjectType = 'Driver__c';
+            questionWrapper3.questionId = 'SAGEPL0044';
+            questionWrapper3.acordPath = 'drivers[0].isGoodDriver';
+            questionWrapper3.hasFollowUp = true;
+            questionWrapper3.answer = 'YES';
+            questionWrappers.add(questionWrapper3);
+            RI_QuestionWrapper questionWrapper4 = new RI_QuestionWrapper();
+            questionWrapper4.inputType = 'text';
+            questionWrapper4.sfObjectFieldSource = 'Last_Name__c';
+            questionWrapper4.sourceObjectType = 'Driver__c';
+            questionWrapper4.questionId = 'SAGE_PLAUTO_00012';
+            questionWrapper4.acordPath = 'drivers[0].lastName';
+            questionWrapper4.hasFollowUp = false;
+            questionWrapper4.answer = 'TestLast';
+            questionWrappers.add(questionWrapper4);
+        } else if (objectType.contains('Vehicle__c') || objectType == 'SAGE_VEHICLE') {
+            RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
+            questionWrapper.inputType = 'integer';
+            questionWrapper.sfObjectFieldSource = 'Annual_Mileage__c';
+            questionWrapper.sourceObjectType = 'Vehicle__c';
+            questionWrapper.questionId = 'SAGEPL0040';
+            questionWrapper.acordPath = 'vehicles[0].annualMileage';
+            questionWrapper.hasFollowUp = false;
+            questionWrapper.answer = 123;
+            questionWrappers.add(questionWrapper);
+            RI_QuestionWrapper questionWrapper2 = new RI_QuestionWrapper();
+            questionWrapper2.inputType = 'boolean';
+            questionWrapper2.sfObjectFieldSource = 'Anti_Lock_Brakes__c';
+            questionWrapper2.sourceObjectType = 'Vehicle__c';
+            questionWrapper2.questionId = 'SAGEPL0041';
+            questionWrapper2.acordPath = 'vehicles[0].hasAntiLockBrakes';
+            questionWrapper2.hasFollowUp = false;
+            questionWrapper2.answer = 'NO';
+            questionWrappers.add(questionWrapper2);
+        }
+
+        return questionWrappers;
+    }
+
+    @TestVisible
+    public static Carrier_Library__c buildCarrierLibrary(String state, String lob, String carrier, Boolean doInsert) {
+        Carrier_Library__c cLib = new Carrier_Library__c(
+            State__c = state,
+            LOB__c = lob,
+            Carrier__c = carrier,
+            Renegade_Appointment__c = 'YES',
+            Rater_Availability__c = 'Enabled',
+            Remarks__c = 'some remarks',
+            Link__c = 'some link'
+        );
+
+        if (doInsert) {
+            insert cLib;
+        }
+        return cLib;
+    }
+
+    @TestVisible
+    static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(
+        String quoteRequestId,
+        String assetId,
+        String assetType,
+        String category
+    ) {
+        RI_QuestionRequestWrapper requestWrapper = new RI_QuestionRequestWrapper();
+        requestWrapper.quoteRequestId = quoteRequestId;
+        requestWrapper.assetType = assetType;
+        requestWrapper.questionCategory = category;
+        requestWrapper.questions = getQuestionWrappers(category);
+        requestWrapper.selectedAssetId = assetId;
+        return requestWrapper;
+    }
+
+    @TestVisible
+    static Outreach__c createOutreach() {
+        return new Outreach__c(
+            Name = 'Outreach' + String.valueOf(Math.random()),
+            Product_Type__c = 'Home;Auto',
+            Insurance_Type__c = 'PERSONAL'
+        );
+    }
+
+    @TestVisible
+    static Carrier_Library__c createCarrierLibrary() {
+        return new Carrier_Library__c(
+            Carrier__c = 'Test' + String.valueOf(Math.random()),
+            LOB__c = 'AUTO',
+            Rater_Availability__c = 'Yes',
+            Renegade_Appointment__c = 'Yes',
+            State__c = 'GA'
+        );
+    }
 }
