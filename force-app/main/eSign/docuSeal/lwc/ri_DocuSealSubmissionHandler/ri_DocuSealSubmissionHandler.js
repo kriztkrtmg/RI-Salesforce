@@ -232,7 +232,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             isValid = false;
         }
-
         for (let submitter of this.submitters) {
             if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
                 if (showToasts) {
