@@ -577,6 +577,12 @@ export default class QuickProposal extends LightningElement {
 			this.showToast("Error", "Please select a policy", "error");
 		}
 	}
+
+	handlePreviewProposalWrapper() {
+		this.handlePreviewProposal();
+		this.handlePreviewPDF();
+	}
+
 	handlePreviewProposal() {
 		this.isLoading = true;
 		if (this.selectedProposal.length > 0) {
@@ -1027,6 +1033,23 @@ export default class QuickProposal extends LightningElement {
 			this.resetCoverageDetail();
 		}
 	}
+
+	handleSaveCoverage() {
+		if (this.coverageType && this.coverageValue) {
+			const coverageDetail = {
+				Coverage_Type__c: this.coverageType,
+				Coverage_Value__c: this.coverageValue,
+				isExclusion: this.isExclusion,
+				isOptional: this.isOptional,
+				isDeductible: this.isDeductible,
+				id: this.coverageDetail.length + 1
+			};
+			this.coverageDetail = [...this.coverageDetail, coverageDetail];
+		}
+		this.resetCoverageDetail();
+		this.handleCloseModal();
+	}
+
 	resetCoverageDetail() {
 		this.coverageType = "";
 		this.coverageValue = "";
@@ -1309,10 +1332,14 @@ export default class QuickProposal extends LightningElement {
 		return { byteArray, fileName };
 	}
 	async handlePreviewPDF() {
-		this.isLoading = true;
 		try {
 			if (this.selectedProposal.length > 0) {
 				// Open the generated PDF URL in a new tab
+				this.showToast(
+					"Success",
+					"The proposal PDF will download shortly in a new tab or in your browser's download directory.",
+					"success"
+				);
 				if (!this.templateResponse) {
 					await this.handleGenerateProposalPDF();
 				}
@@ -1327,8 +1354,6 @@ export default class QuickProposal extends LightningElement {
 		} catch (error) {
 			console.error("Error in handlePreviewPDF:", error);
 			this.showToast("Error", error?.message || "An unknown error occurred.", "error");
-		} finally {
-			this.isLoading = false;
 		}
 	}
 
@@ -1359,9 +1384,9 @@ export default class QuickProposal extends LightningElement {
 		try {
 			if (this.templateResponse) {
 				console.log("Downloading PDF...");
-	
+
 				this.pdfBase64 = await fetchPDF({ url: this.templateResponse });
-				
+
 				console.log("Response for PDF...");
 			} else {
 				console.error("No template response found.");

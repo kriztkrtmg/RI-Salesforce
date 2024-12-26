@@ -32,7 +32,7 @@
 				<template if:true={isSelectedPolicy}>
 					<template if:true={proposalExists}>
 						<div class="slds-m-bottom_medium">
-							<strong>Available Proposals:</strong>
+							<strong>Please select Proposals to preview and send the email:</strong>
 						</div>
 						<lightning-datatable
 							key-field="id"
@@ -115,8 +115,8 @@
 							class="slds-m-right_medium"
 						></lightning-button>
 						<lightning-button
-							label="Preview and Send"
-							onclick={handlePreviewProposal}
+							label="Preview"
+							onclick={handlePreviewProposalWrapper}
 							variant="brand"
 							class="slds-m-right_medium"
 							disabled={isDisabledPreview}
@@ -514,7 +514,7 @@
 						class="slds-m-right_medium"
 					></lightning-button>
 					<lightning-button
-						label="Add"
+						label="Add More"
 						onclick={handleAddMore}
 						variant="brand"
 						class="slds-m-right_medium"
@@ -649,13 +649,6 @@
 							class="slds-m-right_medium"
 						></lightning-button>
 						<lightning-button
-							label="Preview PDF"
-							onclick={handlePreviewPDF}
-							variant="brand"
-							class="slds-m-right_medium"
-							disabled={isDisabledPreview}
-						></lightning-button>
-						<lightning-button
 							label="Send"
 							onclick={handleSendProposal}
 							variant="brand"
@@ -733,10 +726,15 @@
 							class="slds-m-right_medium"
 						></lightning-button>
 						<lightning-button
-							label="Add"
+							label="Add More"
 							onclick={handleCoverageAddMore}
 							variant="brand"
 							class="slds-m-right_medium"
+						></lightning-button>
+						<lightning-button
+							variant="brand"
+							label="Save"
+							onclick={handleSaveCoverage}
 						></lightning-button>
 					</div>
 				</div>
