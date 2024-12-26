@@ -16,6 +16,10 @@
         <enabled>true</enabled>
         <name>RNG_Carrier_Appointment_Visibility</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Carrier_Info_Management</name>
+    </customPermissions>
     <description>This permission set allow the user to manage the carrier appointments.</description>
     <fieldPermissions>
         <editable>false</editable>
