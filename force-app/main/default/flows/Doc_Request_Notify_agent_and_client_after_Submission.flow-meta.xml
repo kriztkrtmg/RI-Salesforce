@@ -99,9 +99,10 @@
         <expression>
         CASE(
             WEEKDAY(TODAY()),
+            1, TODAY() + 2, /* Sunday: Add 2 days (Next Tuesday) */
             6, TODAY() + 4, /* Friday: Add 4 days (Next Tuesday) */
             7, TODAY() + 3, /* Saturday: Add 3 days (Next Tuesday) */
-            TODAY() + 2     /* Default: Add 2 days */
+            TODAY() + 1     /* Default: Add 1 extra day */
         )
         </expression>
     </formulas>
