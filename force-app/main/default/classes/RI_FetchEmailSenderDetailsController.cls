@@ -1,4 +1,5 @@
-public class RI_FetchEmailSenderDetailsController {
+@SuppressWarnings('PMD.EmptyStatementBlock')
+public with sharing class RI_FetchEmailSenderDetailsController {
     public Id policyId { get; set; }
     
     public String senderName {
