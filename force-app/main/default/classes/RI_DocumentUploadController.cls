@@ -110,6 +110,8 @@ public with sharing class RI_DocumentUploadController {
 		}
 	}
 
+	//@Deprecated
+	//use searchDocuments(..) method instead.
 	@AuraEnabled(cacheable=true)
 	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
@@ -132,6 +134,7 @@ public with sharing class RI_DocumentUploadController {
 		return null;
 	}
 
+	
 	@AuraEnabled(cacheable=true)
 	public static List<RI_SynergyDocumentSearchResponseDto> searchDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
@@ -144,6 +147,8 @@ public with sharing class RI_DocumentUploadController {
 			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, genCode, keyword);
 		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
 			request = new RI_VDocSearchRequestDto(null, null, null, null, recordId, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Task.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, genCode, keyword);
 		}
 		if (request != null) {
 			return RI_VDocAPIService.searchDocuments(request);
