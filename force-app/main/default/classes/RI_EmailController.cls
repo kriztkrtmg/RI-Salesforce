@@ -146,6 +146,17 @@ public with sharing class RI_EmailController {
 		return new List<Contact>();
 	}
 
+	@AuraEnabled
+	public static List<Contact> getMortgageContacts() {
+			return [
+				SELECT Id, Name, Email
+				FROM Contact
+				WHERE
+				Email != null
+				AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
+			];
+		}
+
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateContent(Id templateId, Id recordId, Id contactId) {
 		try {

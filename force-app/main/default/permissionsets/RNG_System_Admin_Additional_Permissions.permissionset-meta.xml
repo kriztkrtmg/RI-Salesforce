@@ -1807,6 +1807,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Insured_App_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Involved_in_administrative_proceeding__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3998,6 +4003,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Description</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Detailed_Closure_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
