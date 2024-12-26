@@ -153,6 +153,9 @@
             <field>Date_Bound__c</field>
         </inputAssignments>
         <inputAssignments>
+            <field>Detailed_Lost_Reason__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>Lost_Reason__c</field>
         </inputAssignments>
         <inputAssignments>

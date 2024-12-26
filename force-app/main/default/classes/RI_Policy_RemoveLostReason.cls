@@ -19,6 +19,7 @@ public class RI_Policy_RemoveLostReason implements Database.Batchable<sObject>, 
 					policy.VRNA__Change_Requests_Endorsements__r[0].VRNA__Type__c == 'Reinstatement'
 				) {
 					policy.Lost_Reason__c = null;
+					policy.Detailed_Lost_Reason__c = null;
 					policiesToUpdate.add(policy);
 				}
 			}
