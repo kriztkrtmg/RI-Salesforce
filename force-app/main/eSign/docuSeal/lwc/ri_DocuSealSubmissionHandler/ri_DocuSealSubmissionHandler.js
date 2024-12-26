@@ -72,7 +72,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                       type: field.type,
                       id: field.uuid,
                       submitterId: submitter.uuid,
-                      required: field.required
+                      required: field.required,
+                      visible: (field.type != 'date')
                     })) || []
                   })) : [],
                   documents: template.documents ? template.documents.map(documents =>({
@@ -127,7 +128,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                     label: field.label,
                     id: field.id,
                     submitterId: submitter.id,
-                    required: field.required
+                    required: field.required,
+                    visible: field.visible
                 })) || []
             }));
         } else {
@@ -136,9 +138,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 , 'error');
         }
         this.updateSubmissionButtonState();
-        this.overrideDetailsForAgency();
     }
-
     handleSubmitterChange(event) {
         const newValue = event.target.value;
         const index = parseInt(event.target.dataset.index, 10);
@@ -169,11 +169,12 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             return submitter;
         });
         this.updateSubmissionButtonState();
+        this.overrideDetailsForAgency();
     }
 
     async createSubmission() {
         if (!this.validateInputs(true)) return;
-
+        this.overrideDetailsForAgency();
         const submitterDetails = this.submitters.map(submitter => ({
             email: submitter.email,
             name: submitter.name,
@@ -185,7 +186,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 name: field.label,
                 description: 'string',
                 default_value: field.fieldValue,
-                readonly: field.required
+                readonly: true
             }))
         }));
         try {
@@ -231,7 +232,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             isValid = false;
         }
-
         for (let submitter of this.submitters) {
             if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
                 if (showToasts) {
@@ -269,23 +269,29 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         if(this.folderName == 'Agency') {
             this.msgReplyTo = 'franchises@renegadeinsurance.com';
             this.msgBccTo = 'franchises@renegadeinsurance.com';
-            this.msgSubject = 'Renegade {template.name} Signning Request';
+            this.msgSubject = 'Renegade {template.name} Signing Request';
             this.msgBody = 'Hey {{submitter.first_name}}, ' +
                             '\n\nYou have been invited to sign the {template.name}.' +  
                             '\nPlease check it [here]({{submitter.link}}).' + 
                             '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
-                            '\n\nThanks,\n{{account.name}}';
-        }
-        this.submitters.forEach(submitter => {
-            submitter.fields.forEach(field => {
-                // Check if it's a date field and the value is empty
-                if (field.type === 'date' && (!field.fieldValue || field.fieldValue.trim() === '')) {
-                    field.fieldValue = '{{date}}';
-                    console.log('Field:' + field.fieldName );
-                    console.log('Field Value: ' + field.fieldValue);
-                }
+                            '\n\nThanks,\n{{account.name}}';        
+
+            this.submitters.forEach(submitter => {
+                submitter.fields.forEach(field => {
+                    if (field.label.includes('Date')){
+                        if (field.label.startsWith('Doug')){
+                            const today = new Date();
+                            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                            field.fieldValue = today.toLocaleDateString('en-US', options);
+                        }
+                        else{
+                            field.fieldValue = '{{date}}';
+                        }
+                        field.readonly = true;
+                    }
+                });
             });
-        });
+        }
     }
 
     showToast(title, message, variant) {
