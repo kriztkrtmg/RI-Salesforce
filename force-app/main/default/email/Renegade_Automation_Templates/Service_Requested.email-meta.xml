@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <available>true</available>
+    <description>When a new service is requested via insured app.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Service Requested</name>
+    <style>none</style>
+    <subject>Request Received Successfully</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

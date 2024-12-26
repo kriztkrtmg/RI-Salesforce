@@ -4,18 +4,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Confirmation of Successful Document Upload</name>
     <style>none</style>
-    <subject>Confirmation of Successful Document Upload for Your Insurance</subject>
-    <textOnly>Confirmation of Successful Document Upload for Your Insurance
-
-Dear {!Contact.FirstName},
-Thank you for sending your {!Document_Request__c.Formatted_Uploaded_Docs__c} on {!NOW()}. We have successfully received your document and it is currently being processed.
-If we require any additional information from you, we will be in touch with you via your preferred contact method. Please ensure that your contact details are up-to-date in our records.
-Thank you for choosing our insurance services. If you have any questions or concerns, please do not hesitate to contact us.
-Best regards,
-{!Document_Request__c.OwnerFullName}
-
-4961 Babcock St NE STE 7, Palm Bay, FL 32905
-Renegade Insurance, LLC</textOnly>
+    <subject>Confirmation of Documents Received for Your {!Document_Request__c.Policy_Type__c} Policy</subject>
     <type>custom</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
