@@ -118,10 +118,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Agency_Fee__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>VRNA__Policy_Number__c</field>
             </layoutItems>
             <layoutItems>

@@ -7,7 +7,10 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 			[
 				SELECT Id, National_Producer_Number__c
 				FROM Account
-				WHERE RecordType.DeveloperName = 'Employee' AND National_Producer_Number__c != NULL
+				WHERE
+					RecordType.DeveloperName = 'Employee'
+					AND National_Producer_Number__c != NULL
+					AND VRNA__Active_Employee__c = TRUE
 			]
 		);
 	}

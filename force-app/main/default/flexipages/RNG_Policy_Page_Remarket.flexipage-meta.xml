@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -1066,7 +1066,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cFiel9</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1090,32 +1090,17 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent Errors</rightValue>
+                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent not providing docs</rightValue>
+                        <rightValue>Agent Not Providing Docs</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agents applying unqualified discounts</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Improper UW</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Photo proofs not provided</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Loss Runs not provided</rightValue>
+                        <rightValue>Photo Proofs Not Provided</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1129,7 +1114,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField1</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1148,12 +1133,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Policy Written to Wrong Facility</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Signed app not shared</rightValue>
+                        <rightValue>Signed Application Not Shared</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1163,22 +1143,17 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Previous claims history not disclosed</rightValue>
+                        <rightValue>Previous Claims History Not Disclosed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Proof of Garaging address</rightValue>
+                        <rightValue>Proof of Garaging Address</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Modifications not disclosed</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Insured&apos;s Request</rightValue>
+                        <rightValue>Modifications Not Disclosed</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1192,7 +1167,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1211,7 +1186,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Broker of Record Change</rightValue>
+                        <rightValue>Unhappy with Agent</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1221,27 +1196,12 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent/Company Termination (Non-Renewal)</rightValue>
+                        <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Underwriting Reasons</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Agent No Longer Represents the Carrier</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Voidance Prior to Effective Date</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Risk Not Eligible for Coverage</rightValue>
+                        <rightValue>Misrating</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1274,7 +1234,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Builders Risk - Construction Completed</rightValue>
+                        <rightValue>Work Completed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1289,7 +1249,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Establish Common Expiration Date</rightValue>
+                        <rightValue>Not Taken</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1517,52 +1477,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Fee__c</fieldItem>
-                <identifier>RecordAgent_Fee_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__User_Account_Mgr__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Agency_Fee__c</fieldItem>
-                <identifier>RecordVRNA_Agency_Fee_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Agency</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3696,7 +3610,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField5</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3720,32 +3634,17 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent Errors</rightValue>
+                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent not providing docs</rightValue>
+                        <rightValue>Agent Not Providing Docs</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agents applying unqualified discounts</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Improper UW</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Photo proofs not provided</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Loss Runs not provided</rightValue>
+                        <rightValue>Photo Proofs Not Provided</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3759,7 +3658,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField6</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3778,12 +3677,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Policy Written to Wrong Facility</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Signed app not shared</rightValue>
+                        <rightValue>Signed Application Not Shared</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -3793,22 +3687,17 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Previous claims history not disclosed</rightValue>
+                        <rightValue>Previous Claims History Not Disclosed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Proof of Garaging address</rightValue>
+                        <rightValue>Proof of Garaging Address</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Modifications not disclosed</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Insured&apos;s Request</rightValue>
+                        <rightValue>Modifications Not Disclosed</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3822,7 +3711,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField7</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9 OR 10)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3841,7 +3730,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Broker of Record Change</rightValue>
+                        <rightValue>Unhappy with Agent</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -3851,27 +3740,12 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Agent/Company Termination (Non-Renewal)</rightValue>
+                        <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Underwriting Reasons</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Agent No Longer Represents the Carrier</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Voidance Prior to Effective Date</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Risk Not Eligible for Coverage</rightValue>
+                        <rightValue>Misrating</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3904,7 +3778,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Builders Risk - Construction Completed</rightValue>
+                        <rightValue>Work Completed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -3919,7 +3793,7 @@
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Establish Common Expiration Date</rightValue>
+                        <rightValue>Not Taken</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -4087,52 +3961,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Agent_Fee__c</fieldItem>
-                <identifier>RecordAgent_Fee_cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__User_Account_Mgr__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Agency_Fee__c</fieldItem>
-                <identifier>RecordVRNA_Agency_Fee_cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Billing_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Agency</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -5681,13 +5509,93 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_ProposedCarrierTable</componentName>
-                <identifier>c_ri_ProposedCarrierTable</identifier>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Proposed_Carriers__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Carrier_Name__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Premium__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Competitive_Quote_Flag__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Comments__c</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Proposal</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>CREATED_DATE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Descending</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList2</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Proposal_Edit_Access}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_ProposedCarrierTable</componentName>
+                <identifier>c_ri_ProposedCarrierTable</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Proposal_Edit_Access}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

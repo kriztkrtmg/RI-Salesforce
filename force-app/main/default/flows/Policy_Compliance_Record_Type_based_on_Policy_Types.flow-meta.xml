@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -138,7 +138,10 @@
     ),
     AND(
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;),
-        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;)
+        OR(
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Garage And Dealers&quot;),
+            ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Truckers&quot;)
+        )
     )
 )</expression>
     </formulas>
@@ -168,8 +171,28 @@
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Surety&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Accident&quot;),
         ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Pollution Liability&quot;),
-        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Liability&quot;)
-    ),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Flood&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Special Event&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;BOP Property&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Boiler And Machinery&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Employers Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Miscellaneous Professional Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Directors And Officers&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Contractors Special Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Pet Insurance&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Electronic Data Processing&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fiduciary&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Crime&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Ocean Marine&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Aviation&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Agriculture Liability&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;),
+        ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;)
+        ),
         ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Commercial&quot;)
     )</expression>
     </formulas>
@@ -182,7 +205,8 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Watercraft&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Golf Cart&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Motorcycle&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Recreational Vehicles&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Yacht&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
@@ -207,7 +231,16 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Wind Policies&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Excess Flood&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal &amp; Premises Liability&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Earthquake&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Animal Liability&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Glass&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Inland Marine&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Personal Liability&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Scheduled Property&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Small Farm/Ranch&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Travel&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Valuable Papers&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>

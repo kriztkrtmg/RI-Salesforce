@@ -105,6 +105,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
 		testPolicy3.VRNA__Branch__c = null;
 		testPolicy3.VRNA__Status__c = 'Cancelled';
 		testPolicy3.VRNA__Department__c = 'Personal';
+		testPolicy3.Lost_Reason__c = 'Not Taken';
 		testPolicy3.Id = null;
 
 		policiesToInsert.add(testPolicy3);

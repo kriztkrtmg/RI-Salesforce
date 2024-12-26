@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Response_to_Insured_Required</fullName>
+    <active>true</active>
+    <description>Response to Insured should be filled in to complete Service Request task</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Status, &apos;Completed&apos;),
+				RecordType.DeveloperName = &apos;Service_Request_Task&apos;,
+				NOT(ISBLANK(Additional_Details__c)),
+				ISBLANK(Response_to_Insured__c),
+    OR(
+        ISPICKVAL(Service_Request_Type__c, &apos;Policy Related Query&apos;),
+        ISPICKVAL(Service_Request_Type__c, &apos;Change Request&apos;),
+								ISPICKVAL(Service_Request_Type__c, &apos;Policy Payment Inquiry&apos;)
+    )
+				)</errorConditionFormula>
+    <errorDisplayField>Response_to_Insured__c</errorDisplayField>
+    <errorMessage>Please provide a response to the insured before completing this task.</errorMessage>
+</ValidationRule>

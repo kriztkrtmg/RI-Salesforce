@@ -4,6 +4,7 @@ import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl";
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 
@@ -74,6 +75,19 @@ export default class DocumentList extends LightningElement {
 	handleRowAction(event) {
 		const { action, row } = event.detail;
 		this.actionName = action.name;
+		console.log("row.fileName" + row.fileName);
+
+		getSanitizedFileName({ inputString: row.fileName })
+		.then((response) => {
+			console.log("response: " + response);
+			this.fileName = response;
+			console.log("fileName: " + this.fileName);
+		})
+    	.catch((error) => {
+    	    console.log("Error while fetching the sanitized file name: ", error);
+    	    this.showToast("Error", error.body.message, "error");
+    	});
+		
 		if (action.name === "download") {
 			this.handleDownload(row);
 		} else if (action.name === "delete") {
@@ -108,7 +122,7 @@ export default class DocumentList extends LightningElement {
 				return refreshApex(this.wiredDocumentResult);
 			})
 			.then(() => {
-				this.showToast("Success", row.fileName + " deleted successfully", "success");
+				this.showToast("Success", this.fileName + " deleted successfully", "success");
 			})
 			.catch((error) => {
 				this.error = error;

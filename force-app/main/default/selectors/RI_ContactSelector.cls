@@ -1,3 +1,8 @@
+/**
+ * @description       : Helper for getting Contacts
+ * @author            : Binod
+ * @last modified on  : 12-18-2024
+**/
 @SuppressWarnings( 'PMD.ApexSOQLInjection')
 public with sharing class RI_ContactSelector {
     @TestVisible
@@ -17,6 +22,12 @@ public with sharing class RI_ContactSelector {
     public static List<Contact> getContactsByAccountIds( List<Id> accountIds){
         String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';
         query += ' WHERE AccountId IN (\'' + String.join(accountIds, '\',\'') + '\')';
+        return queryData(query);
+    }
+
+    public static List<Contact> getContactsById( Id contactId){
+        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Contact';
+        query += ' WHERE ID = \'' + contactId + '\' LIMIT 1';
         return queryData(query);
     }
 

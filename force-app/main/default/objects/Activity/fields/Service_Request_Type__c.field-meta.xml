@@ -60,6 +60,11 @@
                 <default>false</default>
                 <label>Claim</label>
             </value>
+            <value>
+                <fullName>Policy Payment Inquiry</fullName>
+                <default>false</default>
+                <label>Policy Payment Inquiry</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

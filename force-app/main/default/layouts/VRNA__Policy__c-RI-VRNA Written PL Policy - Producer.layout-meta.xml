@@ -156,6 +156,10 @@
                 <field>VRNA__Status__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Lost_Reason__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Required</behavior>
                 <field>VRNA__Agency_Business_Type__c</field>
             </layoutItems>
@@ -184,6 +188,10 @@
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>VRNA__Initial_Premium_Amount__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>VRNA__Custom_Fee_2__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
@@ -349,6 +357,10 @@
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Submitted_Date__c</field>
+            </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>At_Risk__c</field>

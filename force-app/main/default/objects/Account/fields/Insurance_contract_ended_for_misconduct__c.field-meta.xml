@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Insurance_contract_ended_for_misconduct__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText
+	>Have you or any business in which you are or were an owner, partner, officer or director, or member or manager of a limited liability company, ever had an insurance agency contract or any other business relationship with an insurance company terminated for any alleged misconduct?</inlineHelpText>
+    <label>Insurance contract ended for misconduct?</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Yes</fullName>
+                <default>false</default>
+                <label>Yes</label>
+            </value>
+            <value>
+                <fullName>No</fullName>
+                <default>false</default>
+                <label>No</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

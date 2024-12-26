@@ -80,7 +80,7 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>lessOrEqual</operator>
-            <value>THIS_MONTH</value>
+            <value>NEXT_MONTH</value>
         </criteriaItems>
         <criteriaItems>
             <column>Account.VRNA__Policies1__r$Owner</column>

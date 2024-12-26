@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Automated_Insured_Communication__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description
+	>With the Automated Email and SMS Communication feature released. There are some agents who do not want/need automated emails and SMS triggered to insured.</description>
+    <externalId>false</externalId>
+    <label>Automated Insured Communication</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

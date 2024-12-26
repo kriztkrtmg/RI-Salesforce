@@ -26,13 +26,13 @@ export default class Ri_notifyAgentFee extends LightningElement {
 
 
 
-	@wire(getRecord, { recordId: "$recordId", fields: "VRNA__Policy__c.Agent_Fee__c" })
+	@wire(getRecord, { recordId: "$recordId", fields: "VRNA__Policy__c.VRNA__Custom_Fee_2__c" })
 	wiredPolicy({ error, data }) {
 		if (data) {
-			if (data.fields.Agent_Fee__c.value){
+			if (data.fields.VRNA__Custom_Fee_2__c.value){
 				this.agentFeeNeedPatch = false;
 				this.agentFeeAvailable = true;
-				this.agentFee = data.fields.Agent_Fee__c.value;
+				this.agentFee = data.fields.VRNA__Custom_Fee_2__c.value;
 			}
 		}else if (error) {
 			this.agentFeeNeedPatch = false;

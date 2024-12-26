@@ -1,4 +1,9 @@
-@SuppressWarnings('PMD.ApexSOQLInjection')
+/**
+ * @description       : This class handles REST API requests for retrieving policy.
+ * @author            : Arijeet
+ * @last modified on  : 12-18-2024
+ **/
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicySelector {
 	@TestVisible
 	static List<VRNA__Policy__c> mockedData;
@@ -8,7 +13,8 @@ public with sharing class RI_PolicySelector {
 		'Name',
 		'VRNA__Department__c',
 		'VRNA__Policy_Type__c',
-		'VRNA__Effective_Date__c'
+		'VRNA__Effective_Date__c',
+		'VRNA__Account__r.Name'
 	};
 
 	public static List<VRNA__Policy__c> getPolicyById(Id policyId) {
@@ -18,6 +24,7 @@ public with sharing class RI_PolicySelector {
 	}
 
 	static Set<String> fieldListForPolicyNumber = new Set<String>{
+		'VRNA__Account__c',
 		'VRNA__Status__c',
 		'VRNA__Policy_Number__c',
 		'VRNA__Account__r.VRNA__First_Name__c',
@@ -63,8 +70,17 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Billing_Company__r.Mailing_Address__PostalCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__StateCode__s',
 		'VRNA__Billing_Company__r.Mailing_Address__City__s',
+		'VRNA__Billing_Company__r.Payment_Link__c',
 		'RecordType.Name',
-		'RecordType.DeveloperName'
+		'RecordType.DeveloperName',
+		'Policy_Term__c',
+		'VRNA__Issuing_Carrier__r.Name',
+		'VRNA__Address_1__c',
+		'VRNA__Address_2__c',
+		'VRNA__City__c',
+		'VRNA__State_txt__c',
+		'VRNA__Postal_Code__c',
+		'VRNA__Annualized_Premium__c'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -554,6 +570,54 @@ public with sharing class RI_PolicySelector {
 			if (vehicles != null && !vehicles.isEmpty()) {
 				policyDetailsResponse.vehicles = vehicles;
 			}
+		}
+
+		return policyDetailsResponse;
+	}
+
+	/**
+	 * Retrieves policies based on the provided phone number
+	 *
+	 * @param phoneNumber The phone number to search for policies.//+
+	 * @return A RI_PolicyDetailsResponse object containing the policies, vehicles,
+	 * and schedules associated with the phone number.
+	 */
+	public static RI_PolicyDetailsResponse getPoliciesByPhoneNumber(String phoneNumber) {
+		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
+		phoneNumber = String.escapeSingleQuotes(phoneNumber);
+
+		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
+		query += ' WHERE VRNA__Account__r.Phone = \'' + phoneNumber + '\'';
+		query += ' ORDER BY VRNA__Effective_Date__c DESC';
+
+		List<VRNA__Policy__c> policies = queryData(query);
+		policyDetailsResponse.policies = policies;
+
+		List<VRNA__PL_Vehicle__c> vehicles = [
+			SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+			FROM VRNA__PL_Vehicle__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+				AND VRNA__Vehicle_VINIdentifier__c != NULL
+		];
+
+		if (!vehicles.isEmpty()) {
+			policyDetailsResponse.vehicles = vehicles;
+		}
+
+		List<VRNA__PL_Schedule__c> schedules = [
+			SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+			FROM VRNA__PL_Schedule__c
+			WHERE
+				VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
+				AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+				AND VRNA__Reference_Loan__c != NULL
+		];
+
+		if (!schedules.isEmpty()) {
+			policyDetailsResponse.schedules = schedules;
 		}
 
 		return policyDetailsResponse;

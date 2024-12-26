@@ -7,9 +7,9 @@
     <lookupFilter>
         <active>true</active>
         <booleanFilter>1 AND (2 OR 3)</booleanFilter>
-        <errorMessage>Provided value is not a valid Carrier Account.</errorMessage>
+        <errorMessage>Provided Carrier is not a valid Billing Company or a MGA/Broker Company.</errorMessage>
         <filterItems>
-            <field>Account.RecordTypeId</field>
+            <field>Account.VRNA__Record_Type_Name__c</field>
             <operation>equals</operation>
             <value>Carrier/Broker/Billing Company</value>
         </filterItems>

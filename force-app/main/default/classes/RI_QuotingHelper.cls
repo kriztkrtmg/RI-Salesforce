@@ -104,7 +104,9 @@ public without sharing class RI_QuotingHelper {
                 if(payloadValue != null){
                     if (RI_QuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(currentQuestion.questionId)) {
                         Double dwellingLimit = Double.valueOf(RI_QuoteSubmissionPayloadHelper.getValueFromPayload(policyData, 'dwell.coverages.DWELL'));
-                        payloadValue = Double.valueOf(payloadValue) / dwellingLimit * 100;
+                        if(payloadValue != null && dwellingLimit != null){
+                            payloadValue = Double.valueOf(payloadValue) / dwellingLimit * 100;
+                        }
                     }
                     questionIdToValue.put(currentQuestion.questionId, convertValueByType(currentQuestion.inputType, payloadValue));
                     //Move to next question, we have what we need.
