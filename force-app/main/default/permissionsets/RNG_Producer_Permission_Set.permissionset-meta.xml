@@ -5410,6 +5410,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Detailed_Closure_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Down_payment_Collected__c</field>
         <readable>true</readable>
     </fieldPermissions>
