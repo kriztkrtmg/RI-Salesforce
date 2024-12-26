@@ -25,7 +25,8 @@ public class RI_Policy_RemoveLostReason_TEST {
 			testPolicy.VRNA__Status__c = 'Non-Renewed';
 			testPolicy.Approval_Status__c = 'Submitted';
 			testPolicy.Signed_Application_provided__c = 'Yes';
-			testPolicy.Lost_Reason__c = 'Work Completed';
+			testPolicy.Lost_Reason__c = 'Not Taken';
+			testPolicy.Detailed_Lost_Reason__c = 'Not Taken Detailed Reason';
 			insert testPolicy;
 
 			VRNA__Change_Request_Endorsement__c testPolicyChange = new VRNA__Change_Request_Endorsement__c(
@@ -46,11 +47,12 @@ public class RI_Policy_RemoveLostReason_TEST {
 
 			// Assertion for case 1
 			VRNA__Policy__c updatedPolicy = [
-				SELECT Id, Lost_Reason__c
+				SELECT Id, Lost_Reason__c, Detailed_Lost_Reason__c
 				FROM VRNA__Policy__c
 				WHERE Id = :testPolicy.Id
 			];
 			System.assertEquals(updatedPolicy.Lost_Reason__c, null, 'Lost Reason Should Be Empty.');
+			System.assertEquals(updatedPolicy.Detailed_Lost_Reason__c, null, 'Detailed Lost Reason Should Be Empty.');
 		}
 	}
 }
