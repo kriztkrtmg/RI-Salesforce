@@ -572,16 +572,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Fax</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Fax_Number__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Felony_conviction_deferral_or_charge__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1638,11 +1628,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.VRNA__NumberofLocations__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.VRNA__Occupation__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
