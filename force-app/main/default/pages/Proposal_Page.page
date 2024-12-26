@@ -5,28 +5,6 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
       <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
-      <style type="text/css">
-        @import url(https://insured.renegadeinsurance.com/fonts/index.css);
-      </style>
-      <style type="text/css">
-        @font-face {
-          font-family: "NoirNo1";
-          src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-            url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-            url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
-          font-weight: 400;
-          font-style: normal;
-          font-display: swap;
-        }
-
-        .content {
-          padding: 0 0 10px 0;
-        }
-
-        .header {
-          margin-bottom: -15px;
-        }
-      </style>
       <title>Proposal Coverpage</title>
       <style>
         body {
@@ -57,11 +35,11 @@
         .section h2,
         .section-heading h2 {
           color: #24293f;
-          border-bottom: 2px solid #ecf0f1;
           padding-bottom: 10px;
           margin-bottom: 20px;
           font-family: "NoirNo1";
           font-weight: bold;
+          font-size: 45px;
         }
 
         .agent-card {
@@ -112,11 +90,6 @@
           font-size: 22px;
         }
 
-        h2 {
-          font-family: "NoirNo1";
-          font-size: 45px;
-        }
-
         .agent-image {
           width: 200px;
           height: 200px;
@@ -145,9 +118,9 @@
 
         .quote-table td,
         .risk-table td,
-        .agent-table td{
+        .agent-table td {
           border: 1px solid #ddd;
-          padding: 10px;
+          padding: 15px;
           text-align: left;
         }
 
@@ -156,9 +129,10 @@
         .risk-table th {
           background-color: #bee6fa;
           color: #000000;
-          padding: 10px;
+          padding: 20px;
           border: 1px solid #ddd;
-          font-weight: bold
+          font-weight: bold;
+          text-align: left;
         }
 
         ul {
@@ -225,6 +199,7 @@
 
         .details {
           flex: 1;
+          padding: 25px;
         }
 
         .border-top {
@@ -254,8 +229,8 @@
 
         .badge-shadow {
           position: absolute;
-          right: 0;
-          bottom: -8px;
+          right: -1;
+          bottom: -9px;
           border-style: solid;
           border-right-width: 8px;
           border-left-width: 0px;
@@ -291,6 +266,12 @@
           object-fit: cover;
         }
 
+        .cross-selling-icon {
+          display: inline-block;
+          background-color: #bee6fb;
+          padding: 35px;
+        }
+
         .agent-details {
           flex: 1;
         }
@@ -299,12 +280,14 @@
           font-size: 24px;
           margin: 0;
           color: #333;
+          margin-left: 20px;
         }
 
         .agent-role {
-          font-size: 20px;
+          font-size: 22px;
           color: #b36b00;
           margin: 5px 0 10px;
+          margin-left: 20px;
         }
 
         .contact-info p {
@@ -314,7 +297,7 @@
 
         .agent-bio {
           background-color: #fff7e6;
-          padding: 10px;
+          padding: 20px;
           border-radius: 5px;
           font-size: 18px;
           line-height: 1.5;
@@ -326,8 +309,9 @@
           font-size: 22px;
           color: #333;
           font-weight: bold;
+          margin-left: 20px;
         }
-        
+
         .contact-card {
           background-color: #fffbea;
           border-radius: 8px;
@@ -341,6 +325,7 @@
           display: flex;
           align-items: center;
           color: #555;
+          margin-left: 20px;
         }
 
         .contact-info .icon {
@@ -376,13 +361,15 @@
           font-family: "NoirNo1";
           font-size: 45pt;
           font-weight: 600;
+          margin-bottom: 250px;
+
         }
 
         .presentation-details {
           font-family: "NoirNo1";
           color: white;
           margin-top: 80px;
-          margin-bottom: 300px;
+          margin-bottom: 100px;
           display: flex;
           flex-direction: row;
           justify-content: space-between;
@@ -489,7 +476,8 @@
               <h2>
                 <strong>{!user.Name}</strong>
               </h2>
-              <p class="agent-role">{!policy.VRNA__Department__c} Line Agent <apex:outputPanel rendered="{!NOT(ISBLANK(user.Experience__c))}">| {!user.Experience__c} years of experience</apex:outputPanel> </p>
+              <p class="agent-role">{!policy.VRNA__Department__c} Line Agent <apex:outputPanel rendered="{!NOT(ISBLANK(user.Experience__c))}">| {!user.Experience__c} years of experience</apex:outputPanel>
+              </p>
               <div class="contact-info">
                 <apex:outputPanel>
                   <p>
@@ -505,37 +493,37 @@
           <div class="agent-bio">
             <em> I'm {!user.Name}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
           </div>
-          <br/>
+          <br />
           <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
-          <table class="agent-table">
-            <tbody>
-              <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
-              <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Approach </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Approach__c} </td>
-              </tr>
-              </apex:outputPanel>
-              <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
-              <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Qualification </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Certifications__c}</td>
-              </tr>
-              </apex:outputPanel>
-              <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
-              <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Community Involvement </td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Community_Involvement__c} </td>
-              </tr>
-              </apex:outputPanel>
-              <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
-              <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Expertise</td>
-                <td style="border: 1px solid #ccc; padding: 8px;"> {!user.Expertise__C}</td>
-              </tr>
-            </apex:outputPanel>
-            </tbody>
-          </table>
-        </apex:outputPanel>
+            <table class="agent-table">
+              <tbody>
+                <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
+                  <tr>
+                    <td style="font-weight: bold"> Approach </td>
+                    <td> {!user.Approach__c} </td>
+                  </tr>
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
+                  <tr>
+                    <td style="font-weight: bold"> Qualification </td>
+                    <td> {!user.Certifications__c}</td>
+                  </tr>
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
+                  <tr>
+                    <td style="font-weight: bold"> Community Involvement </td>
+                    <td> {!user.Community_Involvement__c} </td>
+                  </tr>
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
+                  <tr>
+                    <td style="font-weight: bold"> Expertise</td>
+                    <td> {!user.Expertise__C}</td>
+                  </tr>
+                </apex:outputPanel>
+              </tbody>
+            </table>
+          </apex:outputPanel>
         </div>
       </div>
       <div class="section">
@@ -544,17 +532,17 @@
           <table class="quote-table">
             <thead>
               <tr style="background: #f3f3f3">
-                <th style="border: 1px solid #ccc; padding: 8px">Coverage Name</th>
+                <th>Coverage Name</th>
                 <apex:repeat value="{!proposals}" var="carrier">
-                  <th style="border: 1px solid #ccc; padding: 8px; text-align: center">{!carrier.Carrier_Name__r.Name}</th>
+                  <th>{!carrier.Carrier_Name__r.Name}</th>
                 </apex:repeat>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Quote Details</td>
+                <td style="font-weight: bold">Quote Details</td>
                 <apex:repeat value="{!proposals}" var="carrier">
-                  <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
+                  <td>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
                       <a href="{!carrierNameVSdocIdsMap[carrier.Id]}" target="_blank">View Details</a>
                     </apex:outputText>
@@ -563,44 +551,32 @@
                 </apex:repeat>
               </tr>
               <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Carrier Rating</td>
+                <td style="font-weight: bold">Carrier Rating</td>
                 <apex:repeat value="{!proposals}" var="proposal">
-                  <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                      <!--
-                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}">
-                        <p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p>
-                        </apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}">
-                        <p>Ambest: - </p></apex:outputText>
-                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}">
-                        <p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p>
-                        </apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}">
-                        <p>Ambest: - </p>
-                        </apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText>
--->                   </td>
+                  <td>
+                    <!--
+                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText>
+-->
+                  </td>
                 </apex:repeat>
               </tr>
               <tr>
-                <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Semi/Annual Premium</td>
+                <td style="font-weight: bold">Semi/Annual Premium</td>
                 <apex:repeat value="{!proposals}" var="proposal">
-                  <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                    ${!proposal.Premium__c}
-                  </td>
+                  <td> ${!proposal.Premium__c} </td>
                 </apex:repeat>
               </tr>
               <apex:repeat value="{!coverageCarrierPremiumMap}" var="coverageName">
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">{!coverageName}</td>
+                  <td style="font-weight: bold">{!coverageName}</td>
                   <apex:repeat value="{!proposals}" var="carrier">
-                    <td style="border: 1px solid #ccc; padding: 8px; text-align: center">
-                      {!coverageCarrierPremiumMap[coverageName][carrier.Id]}
-                    </td>
+                    <td> {!coverageCarrierPremiumMap[coverageName][carrier.Id]} </td>
                   </apex:repeat>
                 </tr>
               </apex:repeat>
             </tbody>
           </table>
         </apex:outputPanel>
-        
       </div>
       <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commerical'}">
         <div class="section">
@@ -621,27 +597,27 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Liability Coverage </td>
+                  <td style="font-weight: bold"> Liability Coverage </td>
                   <td> Pays for damages or injuries to others if the insured driver is at fault in an accident. </td>
                   <td>Legal requirements in most states and protects against lawsuits.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Collision Coverage </td>
+                  <td style="font-weight: bold"> Collision Coverage </td>
                   <td> Covers damage to the insured’s vehicle resulting from an accident, regardless of fault. </td>
                   <td>Helps repair or replace the vehicle without significant financial burden.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Comprehensive Coverage </td>
+                  <td style="font-weight: bold"> Comprehensive Coverage </td>
                   <td> Protects against non-collision-related damages like theft, vandalism, or natural disasters. </td>
                   <td>Covers a wide range of unexpected events that can damage the vehicle.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Uninsured/Underinsured Motorist </td>
+                  <td style="font-weight: bold"> Uninsured/Underinsured Motorist </td>
                   <td>Covers damages if the at-fault driver has insufficient or no insurance.</td>
                   <td>Protects against drivers who may not carry adequate liability coverage.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Medical Payments/PIP </td>
+                  <td style="font-weight: bold"> Medical Payments/PIP </td>
                   <td>Covers medical expenses for the driver and passengers, regardless of fault.</td>
                   <td>Provides immediate financial support for injury-related costs.</td>
                 </tr>
@@ -661,27 +637,27 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Property Damage</td>
+                  <td style="font-weight: bold">Property Damage</td>
                   <td> Protects against structural damage to the home caused by perils like fire, windstorms, hail, or vandalism. </td>
                   <td> Property damage can result in significant repair costs that exceed a homeowner’s budget. </td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Liability Protection </td>
+                  <td style="font-weight: bold"> Liability Protection </td>
                   <td>Covers legal and medical expenses if someone is injured on the property.</td>
                   <td> Prevents out-of-pocket expenses for lawsuits, which can be financially devastating. </td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Personal Property Coverage </td>
+                  <td style="font-weight: bold"> Personal Property Coverage </td>
                   <td> Protects belongings inside the home, such as furniture, electronics, and clothing, against theft or damage. </td>
                   <td> Replacement costs for personal property can add up quickly, especially for high-value items. </td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Loss of Use</td>
+                  <td style="font-weight: bold">Loss of Use</td>
                   <td> Covers temporary living expenses if the home becomes uninhabitable due to a covered peril. </td>
                   <td>Ensures financial support during home repairs or rebuilding.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Optional Coverages </td>
+                  <td style="font-weight: bold"> Optional Coverages </td>
                   <td>Flood, Earthquake, or High-Value Item endorsements to extend protection.</td>
                   <td>Protects against risks not covered under standard policies.</td>
                 </tr>
@@ -700,22 +676,22 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Excess Liability Protection </td>
+                  <td style="font-weight: bold"> Excess Liability Protection </td>
                   <td> Provides additional liability coverage beyond the limits of standard home and auto policies. </td>
                   <td>Shields personal assets from high-cost lawsuits.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Broader Coverage </td>
+                  <td style="font-weight: bold"> Broader Coverage </td>
                   <td> Covers claims that standard policies may exclude, such as libel, slander, or false arrest. </td>
                   <td>Protects against less common but potentially costly liability risks.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Worldwide Coverage </td>
+                  <td style="font-weight: bold"> Worldwide Coverage </td>
                   <td>Extends liability protection to incidents occurring outside the U.S.</td>
                   <td>Ideal for clients who travel frequently and face liability risks abroad.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> High-Cost Liability Scenarios </td>
+                  <td style="font-weight: bold"> High-Cost Liability Scenarios </td>
                   <td> Covers catastrophic claims, such as major accidents involving multiple injuries or fatalities. </td>
                   <td>Protects clients from financial ruin in extreme situations.</td>
                 </tr>
@@ -734,52 +710,52 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Commercial General Liability </td>
+                  <td style="font-weight: bold"> Commercial General Liability </td>
                   <td> Covers claims of bodily injury or property damage arising from business operations. </td>
                   <td>Protects against common risks that could result in lawsuits.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Business Property </td>
+                  <td style="font-weight: bold"> Business Property </td>
                   <td> Protects business-owned buildings, equipment, and inventory from damage or loss. </td>
                   <td>Ensures financial recovery after damage to essential assets.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Business Interruption </td>
+                  <td style="font-weight: bold"> Business Interruption </td>
                   <td> Replaces lost income if the business is unable to operate due to a covered event. </td>
                   <td>Maintains cash flow during disruptions, preventing financial instability.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold">Cyber Liability</td>
+                  <td style="font-weight: bold">Cyber Liability</td>
                   <td> Covers costs associated with data breaches, cyber-attacks, or customer information theft. </td>
                   <td>Essential for businesses relying on digital operations and data storage.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Professional Liability </td>
+                  <td style="font-weight: bold"> Professional Liability </td>
                   <td> Protects against claims of negligence, errors, or omissions in professional services. </td>
                   <td>Shields service providers from lawsuits due to mistakes or perceived failures.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Employment Practices Liability (EPLI) </td>
+                  <td style="font-weight: bold"> Employment Practices Liability (EPLI) </td>
                   <td> Covers claims of wrongful employment practices such as discrimination, harassment, or wrongful termination. </td>
                   <td>Reduces financial exposure for employment-related lawsuits.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Directors &amp; Officers (D&amp;O) </td>
+                  <td style="font-weight: bold"> Directors &amp; Officers (D&amp;O) </td>
                   <td> Protects directors and officers of a company against claims of mismanagement or fiduciary breaches. </td>
                   <td>Protects leadership from personal liability in business decisions.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Product Liability </td>
+                  <td style="font-weight: bold"> Product Liability </td>
                   <td>Covers legal costs and damages if a product causes injury or damage.</td>
                   <td>Essential for businesses manufacturing or selling products.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Errors &amp; Omissions (E&amp;O) </td>
+                  <td style="font-weight: bold"> Errors &amp; Omissions (E&amp;O) </td>
                   <td> Protects service providers against claims of errors or omissions in their professional work. </td>
                   <td>Vital for consultants or professional service providers.</td>
                 </tr>
                 <tr>
-                  <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold"> Workers' Compensation </td>
+                  <td style="font-weight: bold"> Workers' Compensation </td>
                   <td>Covers medical expenses and lost wages for employees injured on the job.</td>
                   <td>Required by law in most states and ensures employee protection.</td>
                 </tr>
@@ -927,12 +903,13 @@
           <p>
             <strong>Below are the recommendations according to your risk profile</strong>
           </p>
+          <br />
           <!-- Personal Auto Section -->
           <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' && policy.VRNA__Department__c == 'Personal'}">
             <div class="card high-risk">
               <div class="card-content">
-                <div class="icon">
-                  <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Flood.svg" style="width: 80px; height: auto; margin-right: 20px" />
+                <div class="cross-selling-icon">
+                  <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Flood.svg" style="width: 90px; height: auto;" />
                 </div>
                 <div class="details">
                   <h3 class="card-heading">
@@ -958,7 +935,9 @@
             <div class="card recommended">
               <div class="card-content">
                 <div class="icon">
-                  <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Home.svg" style="width: 80px; height: auto; margin-right: 20px" />
+                  <div class="cross-selling-icon">
+                    <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Home.svg" style="width: 80px; height: auto" />
+                  </div>
                 </div>
                 <div class="details">
                   <h3 class="card-heading">
