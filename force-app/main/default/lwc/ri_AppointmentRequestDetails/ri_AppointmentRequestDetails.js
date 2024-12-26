@@ -65,23 +65,30 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
 
     processFiles(items) {
         if (!Array.isArray(items)) return [];
-
-        return items.map(item => ({
-            ...item,
-            RequestName: item.LinkedEntity ? item.LinkedEntity.Name : null,
-            requestUrl: item.LinkedEntityId
-                ? `/lightning/r/Request__c/${item.LinkedEntityId}/view`
-                : null,
-            fileUrl: item.ContentDocument
-                ? `/lightning/r/ContentDocument/${item.ContentDocument.Id}/view`
-                : null,
-            FileName: item.ContentDocument
-                ? `${item.ContentDocument.Title}.${item.ContentDocument.FileExtension}`
-                : 'Unknown File',
-            FileType: item.ContentDocument ? item.ContentDocument.FileType : 'Unknown',
-            OwnerName: item.ContentDocument && item.ContentDocument.Owner
-                ? item.ContentDocument.Owner.Name
-                : 'Unknown'
-        }));
+    
+        return items.map(item => {
+            const isSNote = item.ContentDocument && item.ContentDocument.FileType === 'SNOTE';
+            return {
+                ...item,
+                RequestName: item.LinkedEntity ? item.LinkedEntity.Name : null,
+                requestUrl: item.LinkedEntityId
+                    ? `/lightning/r/Request__c/${item.LinkedEntityId}/view`
+                    : null,
+                fileUrl: item.ContentDocument
+                    ? isSNote
+                        ? `/lightning/o/ContentNote/home?recordId=${item.ContentDocument.Id}`
+                        : `/lightning/r/ContentDocument/${item.ContentDocument.Id}/view`
+                    : null,
+                FileName: item.ContentDocument
+                    ? `${item.ContentDocument.Title}.${item.ContentDocument.FileType ? item.ContentDocument.FileType.toLowerCase() : ''}`
+                    : 'Unknown File',
+                FileType: item.ContentDocument ? item.ContentDocument.FileType : 'Unknown',
+                OwnerName: item.ContentDocument && item.ContentDocument.Owner
+                    ? item.ContentDocument.Owner.Name
+                    : 'Unknown'
+            };
+        });
     }
+    
+    
 }
