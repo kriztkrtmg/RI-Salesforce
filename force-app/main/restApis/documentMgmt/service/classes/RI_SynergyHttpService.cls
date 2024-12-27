@@ -76,25 +76,12 @@ public static final String ERROR_MESSAGE ='Token could not be generated';
 		return http.send(httpRequest);
 	}
 
-	@AuraEnabled(cacheable=true)
-	public static String getSynergyVDocsBaseUrl() {
-		try{
-			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
-			if(settings != null){
-				return settings.Renegade_Base_URL__c + '/synergy/api/v1/vdocs/file';
-			}
-			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
-		}catch(Exception e){
-			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
-			throw e;
-		}
-	}
-
     public class SynergyAuthResponse {
 		public String accessToken;
 		public String accessUrl;
 	}
 
+	@AuraEnabled(cacheable=true)
 	public static String getSynergyVDocsBaseUrl() {
 		try{
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();

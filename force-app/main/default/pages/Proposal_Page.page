@@ -362,7 +362,6 @@
           font-size: 45pt;
           font-weight: 600;
           margin-bottom: 250px;
-
         }
 
         .presentation-details {
@@ -430,16 +429,16 @@
               <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade logo" width="40%" />
             </div>
             <div class="bottom-content-container">
-              <h1 class="doc-title"> {!policy.VRNA__Policy_Type__c} Insurance Quote Proposal for {!contact.Name} </h1>
+              <h1 class="doc-title"> {!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance Quote Proposal for {!JSENCODE(contact.Name)} </h1>
               <div class="presentation-details">
                 <div class="left">
                   <div class="presentation-title">Presented by</div>
                   <div class="presentation-names">
-                    <div>{!user.Name}</div>
-                    <div>{!user.VRNA__Email__c}</div>
+                    <div>{!JSENCODE(user.Name)}</div>
+                    <div>{!JSENCODE(user.VRNA__Email__c)}</div>
                     <div>
                       <apex:outputPanel>
-                        <p class="phoneNumber">{!user.VRNA__Cell_Phone__c}</p>
+                        <p class="phoneNumber">{!JSENCODE(user.VRNA__Cell_Phone__c)}</p>
                       </apex:outputPanel>
                     </div>
                   </div>
@@ -474,24 +473,24 @@
             </div>
             <div class="agent-details">
               <h2>
-                <strong>{!user.Name}</strong>
+                <strong>{!JSENCODE(user.Name)}</strong>
               </h2>
-              <p class="agent-role">{!policy.VRNA__Department__c} Line Agent <apex:outputPanel rendered="{!NOT(ISBLANK(user.Experience__c))}">| {!user.Experience__c} years of experience</apex:outputPanel>
+              <p class="agent-role">{!JSENCODE(policy.VRNA__Department__c)} Line Agent <apex:outputPanel rendered="{!NOT(ISBLANK(user.Experience__c))}">| {!JSENCODE(user.Experience__c)} years of experience</apex:outputPanel>
               </p>
               <div class="contact-info">
                 <apex:outputPanel>
                   <p>
-                    <strong>📞</strong>&nbsp;&nbsp; <span class="phoneNumber"> {!user.VRNA__Cell_Phone__c} </span>
+                    <strong>📞</strong>&nbsp;&nbsp; <span class="phoneNumber"> {!JSENCODE(user.VRNA__Cell_Phone__c)} </span>
                   </p>
                 </apex:outputPanel>
                 <p>
-                  <strong>✉️</strong>&nbsp;&nbsp; {!user.VRNA__Email__c}
+                  <strong>✉️</strong>&nbsp;&nbsp; {!JSENCODE(user.VRNA__Email__c)}
                 </p>
               </div>
             </div>
           </div>
           <div class="agent-bio">
-            <em> I'm {!user.Name}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
+            <em> I'm {!JSENCODE(user.Name)}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
           </div>
           <br />
           <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
@@ -500,25 +499,25 @@
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
                   <tr>
                     <td style="font-weight: bold"> Approach </td>
-                    <td> {!user.Approach__c} </td>
+                    <td> {!JSENCODE(user.Approach__c)} </td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
                   <tr>
                     <td style="font-weight: bold"> Qualification </td>
-                    <td> {!user.Certifications__c}</td>
+                    <td> {!JSENCODE(user.Certifications__c)}</td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
                   <tr>
                     <td style="font-weight: bold"> Community Involvement </td>
-                    <td> {!user.Community_Involvement__c} </td>
+                    <td> {!JSENCODE(user.Community_Involvement__c)} </td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
                   <tr>
                     <td style="font-weight: bold"> Expertise</td>
-                    <td> {!user.Expertise__C}</td>
+                    <td> {!JSENCODE(user.Expertise__c)}</td>
                   </tr>
                 </apex:outputPanel>
               </tbody>
@@ -534,7 +533,7 @@
               <tr style="background: #f3f3f3">
                 <th>Coverage Name</th>
                 <apex:repeat value="{!proposals}" var="carrier">
-                  <th>{!carrier.Carrier_Name__r.Name}</th>
+                  <th>{!JSENCODE(carrier.Carrier_Name__r.Name)}</th>
                 </apex:repeat>
               </tr>
             </thead>
@@ -550,16 +549,9 @@
                   </td>
                 </apex:repeat>
               </tr>
-              <tr>
-                <td style="font-weight: bold">Carrier Rating</td>
-                <apex:repeat value="{!proposals}" var="proposal">
-                  <td>
-                    <!--
-                        <apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText>
--->
-                  </td>
-                </apex:repeat>
-              </tr>
+              <!--
+              <tr><td style="font-weight: bold">Carrier Rating</td><apex:repeat value="{!proposals}" var="proposal"><td><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText></td></apex:repeat></tr>
+              -->
               <tr>
                 <td style="font-weight: bold">Semi/Annual Premium</td>
                 <apex:repeat value="{!proposals}" var="proposal">
@@ -584,7 +576,7 @@
           <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>
           <br />
           <p class="risk-title">
-            <strong>{!policy.VRNA__Policy_Type__c} Insurance</strong>
+            <strong>{!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance</strong>
           </p>
           <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto'}">
             <table class="risk-table">
@@ -956,16 +948,16 @@
       </apex:outputPanel>
       <div class="section">
         <h2>Thank You For Choosing Us!</h2>
-        <p> Thank you for trusting <strong>{!user.Name}</strong> and <strong>Renegade Insurance</strong> to help protect what matters most. We’re here for you every step of the way. We value the trust you have placed in us and look forward to serving your insurance needs. Please reach out with any questions. </p>
+        <p> Thank you for trusting <strong>{!JSENCODE(user.Name)}</strong> and <strong>Renegade Insurance</strong> to help protect what matters most. We’re here for you every step of the way. We value the trust you have placed in us and look forward to serving your insurance needs. Please reach out with any questions. </p>
         <div class="contact-card">
-          <h3>{!user.Name}</h3>
+          <h3>{!JSENCODE(user.Name)}</h3>
           <div class="contact-info">
             <apex:outputPanel>
-              <p class="icon">📞 &nbsp;&nbsp; <span class="phoneNumber">{!user.VRNA__Cell_Phone__c}</span>
+              <p class="icon">📞 &nbsp;&nbsp; <span class="phoneNumber">{!JSENCODE(user.VRNA__Cell_Phone__c)}</span>
               </p>
             </apex:outputPanel>
             <p>
-              <span class="icon">✉️</span>{!user.VRNA__Email__c}
+              <span class="icon">✉️</span>{!JSENCODE(user.VRNA__Email__c)}
             </p>
           </div>
         </div>
