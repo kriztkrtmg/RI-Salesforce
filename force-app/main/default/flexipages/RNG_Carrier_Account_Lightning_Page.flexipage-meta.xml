@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -10,7 +10,8 @@
                             <value>CustomButton.Account.VRNA__Policy_Download_Preferences</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -20,7 +21,8 @@
                             <value>Account.VRNA__New_Business_Contact</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -30,7 +32,8 @@
                             <value>FeedItem.ContentNote</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -40,7 +43,8 @@
                             <value>CustomButton.Account.VRNA__New_Task</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                                    <leftValue
+									>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -626,7 +630,8 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
+                    <value
+					>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -798,7 +803,7 @@
                         <rightValue>true</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
                     </criteria>

@@ -1,8 +1,8 @@
 /**
  * @description       : This class handles REST API requests for retrieving policy.
  * @author            : Arijeet
- * @last modified on  : 11-27-2024
-**/
+ * @last modified on  : 12-18-2024
+ **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicySelector {
 	@TestVisible
@@ -13,7 +13,8 @@ public with sharing class RI_PolicySelector {
 		'Name',
 		'VRNA__Department__c',
 		'VRNA__Policy_Type__c',
-		'VRNA__Effective_Date__c'
+		'VRNA__Effective_Date__c',
+		'VRNA__Account__r.Name'
 	};
 
 	public static List<VRNA__Policy__c> getPolicyById(Id policyId) {
@@ -23,6 +24,7 @@ public with sharing class RI_PolicySelector {
 	}
 
 	static Set<String> fieldListForPolicyNumber = new Set<String>{
+		'VRNA__Account__c',
 		'VRNA__Status__c',
 		'VRNA__Policy_Number__c',
 		'VRNA__Account__r.VRNA__First_Name__c',
@@ -72,7 +74,13 @@ public with sharing class RI_PolicySelector {
 		'RecordType.Name',
 		'RecordType.DeveloperName',
 		'Policy_Term__c',
-        'VRNA__Issuing_Carrier__r.Name'  
+		'VRNA__Issuing_Carrier__r.Name',
+		'VRNA__Address_1__c',
+		'VRNA__Address_2__c',
+		'VRNA__City__c',
+		'VRNA__State_txt__c',
+		'VRNA__Postal_Code__c',
+		'VRNA__Annualized_Premium__c'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -568,12 +576,12 @@ public with sharing class RI_PolicySelector {
 	}
 
 	/**
-	* Retrieves policies based on the provided phone number
-	*
-	* @param phoneNumber The phone number to search for policies.//+
-	* @return A RI_PolicyDetailsResponse object containing the policies, vehicles, 
-	* and schedules associated with the phone number.
-	*/
+	 * Retrieves policies based on the provided phone number
+	 *
+	 * @param phoneNumber The phone number to search for policies.//+
+	 * @return A RI_PolicyDetailsResponse object containing the policies, vehicles,
+	 * and schedules associated with the phone number.
+	 */
 	public static RI_PolicyDetailsResponse getPoliciesByPhoneNumber(String phoneNumber) {
 		RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
 

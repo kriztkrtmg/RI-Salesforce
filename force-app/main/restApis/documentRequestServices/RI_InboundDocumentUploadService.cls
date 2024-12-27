@@ -1,8 +1,8 @@
 /**
- * @description       :
+ * @description       : Service class for handling document upload operations
  * @author            : Binod
  * @group             :
- * @last modified on  : 07-26-2024
+ * @last modified on  : 12-18-2024
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,  PMD.ExcessiveParameterList')
 public with sharing class RI_InboundDocumentUploadService {
@@ -41,9 +41,12 @@ public with sharing class RI_InboundDocumentUploadService {
 			);
 		} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
 			return createPolicyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
-		}else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
+		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
 			return createClaimUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
+		} else if (sObjectType.equals(Task.SObjectType)) {
+			return createTaskUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
+
 
 		return null;
 	}
@@ -202,6 +205,109 @@ public with sharing class RI_InboundDocumentUploadService {
 			}
 	}
 
+	private static RI_VDocUploadFileRequest createTaskUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType,
+		User user,
+		String documentTypeDesc
+	) {
+
+		List<Task> tasks = RI_TaskSelector.getTaskById(parentId);
+		if (tasks != null && !tasks.isEmpty()) {
+			Task selectedTask = tasks[0];
+
+			String accountId;
+			String accountName;
+			String policyId;
+			String policyName;
+
+			Id relatedId = selectedTask.WhatId;
+			String objectPrefix = relatedId.getSObjectType().getDescribe().getKeyPrefix();
+
+			switch on objectPrefix {
+			    when '001' {
+                    Account account = RI_AccountHelper.getAccountByAccountId(relatedId);
+					accountId = account.Id;
+					accountName = account.Name;
+                } when 'a0W' {
+                    List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(relatedId);
+					if (policies!= null && !policies.isEmpty()) {
+                        VRNA__Policy__c policy = policies[0];
+						policyId = policy.Id;
+                        policyName = policy.Name;    
+                        accountId = policy.VRNA__Account__c;
+						accountId = policy.VRNA__Account__c;		
+						accountName = policy.VRNA__Account__r.Name;
+					}
+					else{
+						setErrorResponse('Policy not found for Task with Id: ' + parentId);
+						return null;
+					}
+                } when '00C' {
+                    List<Contact> contacts = RI_ContactSelector.getContactsById(relatedId);
+					if(contacts!=null && !contacts.isEmpty()) {						
+					    accountId = contacts[0].AccountId;
+						accountName = contacts[0].Account.Name;
+						policyId = null;
+                        policyName = null;
+                    }
+                } when 'a0F'{
+					List<VRNA__Change_Request_Endorsement__c> changeRequests = [
+						SELECT 	Id, VRNA__Policy__r.Id,
+								VRNA__Policy__r.Name, 
+								VRNA__Policy__r.VRNA__Account__r.Id, 
+								VRNA__Policy__r.VRNA__Account__r.Name 
+						FROM VRNA__Change_Request_Endorsement__c 
+						WHERE  Id = :relatedId
+						LIMIT 1
+						];
+					if (changeRequests != null && changeRequests.isEmpty()) {
+						policyId = changeRequests[0].VRNA__Policy__r.Id;
+						policyName = changeRequests[0].VRNA__Policy__r.Name;
+						accountId = changeRequests[0].VRNA__Policy__r.VRNA__Account__r.Id;
+						accountName = changeRequests[0].VRNA__Policy__r.VRNA__Account__r.Name ;
+					} else{
+					    setErrorResponse('Change Request Endorsement not found for Task with ID: ' + parentId);
+                        return null;
+                    }					
+				}
+            }
+						
+			String finalNotes = String.isNotBlank(notes)
+				? notes
+				: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Type;
+			
+			return new RI_VDocUploadFileRequest(
+				accountId,
+				accountName,
+				user.Id,
+				user.FirstName + ' ' + user.LastName,
+				requestBody.attachmentType,
+				null,
+				selectedTask.Type + '-' + documentTypeDesc,
+				documentType,
+				requestBody.attachmentLabel,
+				requestBody.attachmentBlob,
+				policyId,
+				policyName,
+				null,
+				null,
+				selectedTask.Id,
+				requestBody.documentRequestId,
+				finalNotes,
+				'Policy',
+				null
+			);
+			
+		} else {
+				setErrorResponse('Task not found with ID: ' + parentId);
+				return null;
+			}
+	}
+
+
 	/**
 	 * Processes the upload request.
 	 */
@@ -271,7 +377,6 @@ public with sharing class RI_InboundDocumentUploadService {
 	public static boolean isValidRequest(RI_IncomingDocumentUploadRequest requestBody) {
 		return String.isNotBlank(requestBody.attachmentLabel) &&
 			String.isNotBlank(requestBody.attachmentType) &&
-			String.isNotBlank(requestBody.attachmentBlob) &&
 			String.isNotBlank(requestBody.documentTypeCode);
 	}
 

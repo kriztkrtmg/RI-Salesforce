@@ -77,6 +77,40 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner__c</fieldItem>
+                <identifier>RecordPartner_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Referral Partner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Name__c</fieldItem>
+                <identifier>RecordCustomer_Name_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Customer Referral</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
@@ -96,23 +130,6 @@
                         <leftValue>{!Record.Learn_About_Us_Source__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Others</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField2</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Referral Partner</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -189,6 +206,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
+                <identifier>RecordAutomated_Insured_Communication_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3ce77227-20fc-47a0-8a50-4569c83e92f7</name>
@@ -2015,6 +2042,40 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Partner__c</fieldItem>
+                <identifier>RecordPartner_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Referral Partner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Name__c</fieldItem>
+                <identifier>RecordCustomer_Name_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Customer Referral</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
@@ -2042,23 +2103,6 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner__c</fieldItem>
-                <identifier>RecordPartner_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Referral_Source__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Referral Partner</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Summary_Download_Link__c</fieldItem>
@@ -2069,6 +2113,16 @@
                         <operator>NE</operator>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
+                <identifier>RecordAutomated_Insured_Communication_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2142467e-0d05-429c-a782-674974999826</name>

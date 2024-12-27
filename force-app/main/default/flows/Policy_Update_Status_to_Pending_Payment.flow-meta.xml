@@ -2,6 +2,28 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
     <decisions>
+        <name>Is_Policy</name>
+        <label>Is Policy Reinstated?</label>
+        <locationX>50</locationX>
+        <locationY>911</locationY>
+        <defaultConnector>
+            <targetReference>Update_Policy_Status_and_Record_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Policy_Reinstated</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Policy_change.VRNA__Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Reinstatement</stringValue>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Checks two options:
 1. if the flow is triggered by the Update operation and the policy status is changed during that update.
 2. if the flow is for Before Insert case.</description>
@@ -143,6 +165,29 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <name>Get_Policy_change</name>
+        <label>Get Policy change record</label>
+        <locationX>50</locationX>
+        <locationY>803</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Policy</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <description>Gets the Remarket Record type from the Written Record type</description>
         <name>Get_Remarket_record_type</name>
         <label>Get Remarket record type</label>
@@ -150,7 +195,7 @@
         <locationY>695</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Policy_Status_and_Record_Type</targetReference>
+            <targetReference>Get_Policy_change</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -181,8 +226,8 @@
     <recordUpdates>
         <name>Update_Policy_Status_and_Record_Type</name>
         <label>Update Policy Status and Record Type</label>
-        <locationX>50</locationX>
-        <locationY>803</locationY>
+        <locationX>182</locationX>
+        <locationY>1019</locationY>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
