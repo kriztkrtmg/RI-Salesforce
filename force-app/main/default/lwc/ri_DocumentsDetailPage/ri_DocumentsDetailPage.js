@@ -1,10 +1,9 @@
 import { LightningElement, api, track, wire } from "lwc";
-import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.getUploadedDocuments";
+import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.searchDocuments";
 import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
-import getPrecisBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getPrecisBaseUrl";
-import downloadDocument from "@salesforce/apex/RI_VDocAPIService.downloadDocument";
-import parseGzipEncodeData from "@salesforce/apex/RI_VDocAPIService.parseGzipEncodeData";
+import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
@@ -98,45 +97,23 @@ export default class DocumentList extends LightningElement {
 		}
 	}
 
-	handleDownload(row) {
+	async handleDownload(row) {
 		this.isLoading = true;
-		downloadDocument({ docId: row.docId })
-			.then((result) => {
-				const downloadUrl = this.createDownloadLink(result.fileData);
-				this.triggerDownload(downloadUrl, this.fileName);
-				this.showToast("Success", "Document downloaded successfully", "success");
-			})
-			.catch((error) => {
 
-			parseGzipEncodeData({ docId: row.docId })
-			.then((result) => {
-				const downloadUrl = this.createDownloadLink(result.fileData);
-				this.triggerDownload(downloadUrl, this.fileName);
-				this.showToast("Success", "Document downloaded successfully", "success");
-			})
-			.catch((error) => {
-
-						//this.isLoading = true;
-						getPrecisBaseUrl()
-								.then(url=>{
-									const downloadUrl = url + "/download?docId="+row.docId+"&fileName=" + this.fileName;
-									this.triggerDownload(downloadUrl, this.fileName);
-								})
-								.catch(error=>{
-									console.log("Error while fetching Precis Base url before downloading the file: ",error);
-									this.showToast("Error", `Document Download Failed error: {$error}`, "error");
-								 })
-								 //.finally(()=> {
-								// 	setTimeout(() => {
-								// 		this.isLoading = false;
-								// 	},1500);
-								// });
-					})
-				}).finally(()=> {
-					setTimeout(() => {
-						this.isLoading = false;
-					},2000);
-				});
+		try {
+			const blob = await this.downloadVdocs(row);
+			const blobUrl = URL.createObjectURL(blob);
+			this.triggerDownload(blobUrl, row.fileName);
+			
+		} catch (error) {
+			console.log("Error while downloading file: ", error);
+			this.showToast("Error", `Document Download Failed error: ${error}`, "error");
+		} finally {
+			// Ensure loading state is updated after all processes are complete
+			setTimeout(() => {
+				this.isLoading = false;
+			}, 2000);
+		}
 	}
 
 	handleDelete(row) {
@@ -176,58 +153,45 @@ export default class DocumentList extends LightningElement {
 	}
 
 
-	handlePreview(row) {
+	async handlePreview(row) {
 		const extension = row.fileName.split(".").pop().toLowerCase();
-	
-		if (!ENABLE_PREVIEW_LIST.includes(extension)) {
-			this.showToast(
-				"Warning",
-				`${row.fileName} cannot be previewed. Please download the file.`,
-				"warning"
-			);
-			return; // No need to proceed further
-		}
-	
-		this.isLoading = true;
-	
-		downloadDocument({ docId: row.docId })
-			.then((result) => {
-				this.processFilePreview(row, result.fileData);
-			})
-			.catch(() => {
-				return parseGzipEncodeData({ docId: row.docId });
-			})
-			.then((result) => {
-				if (result) {
-					this.processFilePreview(row, result.fileData);
+				if(!ENABLE_PREVIEW_LIST.includes(extension)){
+					this.showToast("Warning", row.fileName + " cannot be previewed. Please download the file.", "warning");
+				}else{
+					this.isLoading = true;
+					try {
+						const blob = await this.downloadVdocs(row);
+						const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: this.getFileType(row.fileName) }));
+						window.open(`${previewBlobUrl}#filename=${row.fileName}`, "_blank");
+
+					} catch (error) {
+						console.log("Error while downloading file: ", error);
+						this.showToast("Error", `Document Preview Failed error: ${error}`, "error");
+					} finally {
+						// Ensure loading state is updated after all processes are complete
+						setTimeout(() => {
+							this.isLoading = false;
+						}, 2000);
+					}
 				}
-			})
-			.catch(() => {
-				return getPrecisBaseUrl().then((url) => {
-					const downloadUrl = `${url}/preview?docId=${row.docId}&fileName=${row.fileName}`;
-					window.open(downloadUrl, "_blank");
-				});
-			})
-			.catch((error) => {
-				console.error("Error during file preview: ", error);
-				this.showToast("Error", "Document Preview Failed.", "error");
-			})
-			.finally(() => {
-				this.isLoading = false;
-			});
-	}
-	
-	processFilePreview(row, base64Data) {
-		const downloadUrl = this.createDownloadLink(base64Data);
-		console.log("Download URL:", downloadUrl);
-		window.open(downloadUrl, "_blank");
 	}
 
-	createDownloadLink(base64Data) {
-		const byteCharacters = atob(base64Data);
-		const byteArray = new Uint8Array(byteCharacters.length).map((_, i) => byteCharacters.charCodeAt(i));
-		const blob = new Blob([byteArray], { type: this.getFileType(this.fileName) });
-		return URL.createObjectURL(blob);
+	async downloadVdocs(row){
+		const url = await getSynergyVDocsBaseUrl();
+			const downloadUrl = `${url}/download?docId=${row.docId}`;
+			
+			const token = await getSynergyToken();
+			const headers = {
+				Authorization: `Bearer ${token}`,
+			};
+			
+			const response = await fetch(downloadUrl, { headers });
+			
+			if (!response.ok) {
+				throw new Error(`HTTP error! status: ${response.status}`);
+			}
+			
+			return await response.blob();
 	}
 
 	getFileType(fileName) {

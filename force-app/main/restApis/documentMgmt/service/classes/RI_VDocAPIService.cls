@@ -347,25 +347,78 @@ public with sharing class RI_VDocAPIService {
 		}
 	}
 
+	public static List<RI_SynergyDocumentSearchResponseDto> searchDocuments(RI_VDocSearchRequestDto searchRequest) {
+		String bearerToken = RI_SynergyHttpService.getToken();
+		if (bearerToken == null) {
+			Logger.error(
+				'Failed to generate synergy token before searching file');
+			throw new RI_SynergyException('Authentication failed to proceed');
+		}
+		
+		String body = JSON.serialize(searchRequest);
+
+		HttpResponse httpResponse = RI_SynergyHttpService.sendHttpRequest(
+			'POST',
+			RI_SynergyHttpService.getSynergyVDocsBaseUrl() + '/search',
+			bearerToken,
+			body,
+			JSON_CONTENT_TYPE
+		);
+
+		if (httpResponse.getStatusCode() == 200) {
+			try {
+				List<RI_SynergyDocumentSearchResponseDto> response = (List<RI_SynergyDocumentSearchResponseDto>) JSON.deserialize(
+					httpResponse.getBody(),
+					List<RI_SynergyDocumentSearchResponseDto>.class
+				);
+
+				return response;
+			} catch (Exception e) {
+				Logger.error('RI_VDocAPIService: Failed to deserialize response'+ e);
+				//throw new RI_SynergyException('Failed to deserialize response');
+				return new List<RI_SynergyDocumentSearchResponseDto>();
+			}
+		} else {
+			Logger.error(
+				'RI_VDocAPIService: Failed to search linked documents. Status: ' +
+					httpResponse.getStatusCode() +
+					' ' +
+					httpResponse.getStatus()
+			);
+			//throw new RI_SynergyException('Failed to search linked documents');
+			return new List<RI_SynergyDocumentSearchResponseDto>();
+		}
+	}
+
 	@AuraEnabled
 	public static RI_VDocFileResponse deleteDocument(String docId) {
-		RI_VDocAuthTokenResponse tokenResponse = RI_VDocHTTPUtilService.getToken();
-		if (tokenResponse.access_token == null) {
-			return new RI_VDocFileResponse('Token not available', 500);
+		String bearerToken = RI_SynergyHttpService.getToken();
+		if (bearerToken == null) {
+			Logger.error(
+				'Failed to generate synergy token before searching file');
+			throw new RI_SynergyException('Authentication failed to proceed');
 		}
-		HttpResponse httpResponse = RI_VDocHTTPUtilService.sendHttpRequest(
+		
+		HttpResponse httpResponse = RI_SynergyHttpService.sendHttpRequest(
 			'DELETE',
-			DOC_ROOT_ENDPOINT + DELETE_FILE_ENDPOINT + docId,
-			tokenResponse.access_token,
+			RI_SynergyHttpService.getSynergyVDocsBaseUrl() + '/delete?docId=' + docId,
+			bearerToken,
 			null,
-			null,
-			null,
-			null
+			JSON_CONTENT_TYPE
 		);
+
 		if (httpResponse.getStatusCode() == 200) {
-			RI_VDocFileResponse response = new RI_VDocFileResponse(RI_VDocHTTPUtilService.SUCCESS, 200);
-			response.docId = docId;
-			return response;
+			try {
+				RI_VDocFileResponse response = (RI_VDocFileResponse) JSON.deserialize(
+					httpResponse.getBody(),
+					RI_VDocFileResponse.class
+				);
+				response.docId = docId;
+				return response;
+			} catch (Exception e) {
+				Logger.error('RI_VDocAPIService: Failed to deserialize response'+ e);
+				return new RI_VDocFileResponse('Failed to delete file '+e.getMessage(), 500);
+			}
 		} else {
 			Logger.error(
 				'RI_VDocAPIService: Failed to delete file. Status:' +
