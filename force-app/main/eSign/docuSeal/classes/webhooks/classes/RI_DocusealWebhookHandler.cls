@@ -1,12 +1,13 @@
 /**
  * @description       : 
  * @author            : Arijeet
- * @last modified on  : 12-18-2024
+ * @last modified on  : 12-27-2024
 **/
 @SuppressWarnings('PMD.FieldNamingConventions')
 @RestResource(urlMapping='/docuseal/webhooks')
 global with sharing class RI_DocusealWebhookHandler {
-    
+    private static final String SLUG_HOST = 'https://docuseal.com/s/';
+
     // Inner class to match the webhook payload structure
     global class WebhookPayload {
         global String event_type;
@@ -15,8 +16,7 @@ global with sharing class RI_DocusealWebhookHandler {
     }
     
     global class WebhookData {
-        global Integer id;
-        global String submission_id;
+        global String id;
         global String email;
         global String status;
         global DateTime sent_at;
@@ -26,22 +26,26 @@ global with sharing class RI_DocusealWebhookHandler {
         global String name;
         global String phone;
         global String role;
-        global SubmissionDetails submission;
+        global List<SubmissionDetails> submitters;
         global TemplateDetails template;
-        //global List<FieldValue> values;
-        //global Map<String, Object> metadata;
         global String submission_url;
-    }
-    
-    global class SubmissionDetails {
-        global Integer id;
+    }    
+    global class SubmissionDetails {        
+        global String id;
+        global String external_id;
+        global String name;
+        global String email;
+        global String phone;
+        global String role;
         global String status;
-        global String url;
         global DateTime created_at;
+        global String slug;
+        global List<FieldValue> values;
+        global Map<String, Object> metadata;
     }
     
     global class TemplateDetails {
-        global Integer id;
+        global String id;
         global String name;
         global String folder_name;
     }
@@ -57,13 +61,12 @@ global with sharing class RI_DocusealWebhookHandler {
         RestResponse res = RestContext.response;
         
         try {
-            System.debug('handleWebhook triggered: '+ req.requestBody.toString());
             // Parse the incoming JSON payload
             WebhookPayload payload = (WebhookPayload)JSON.deserialize(
                 req.requestBody.toString(), 
                 WebhookPayload.class
             );
-            System.debug('Event: ' + payload.event_type);
+            System.debug('@@Event: ' + payload.event_type);
 
             // Process based on event type
             switch on payload.event_type {
@@ -102,25 +105,46 @@ global with sharing class RI_DocusealWebhookHandler {
     }
     
     private static void handleSubmissionCreatedEvent(WebhookPayload payload) {
-        Logger.info('handleSubmissionCreatedEvent triggered');
+        Logger.info('@@handleSubmissionCreatedEvent triggered');
         Logger.saveLog();
 
-        try{
-            ESign_Submission__c submission = new ESign_Submission__c();
-        
-            // Map payload data to custom object fields
-            submission.External_ID__c = payload.data.submission_id;
-            submission.Recipient_Email__c = payload.data.email;
-            submission.Status__c = payload.data.status;
-            submission.Sent_At__c = payload.data.sent_at;
-            submission.Submission_URL__c = payload.data.submission.url;
-            submission.Template_Name__c = payload.data.template.name;
-            
-            // Insert the submission record
-            insert submission;
-        }
-        catch(Exception e){
-            Logger.error('Error in handleSubmissionCreatedEvent: '+ e.getMessage());
+        String templateName = payload.data.template.name;
+        try {
+            List<ESign_Submission__c> submissionsToInsert = new List<ESign_Submission__c>();
+
+            for (SubmissionDetails submission : payload.data.submitters) {
+                ESign_Submission__c newSubmission = new ESign_Submission__c();
+
+                String objectPrefix = submission.external_id.left(3);
+
+                if (objectPrefix == '001' || templateName =='FDD' || templateName == 'NDA') {
+                        newSubmission.Linked_Account__c = submission.external_id;
+                }
+                else if (objectPrefix == 'a0W' || templateName =='Agent Fee Consent Form'){
+                        newSubmission.Linked_Policy__c = submission.external_id;
+                }
+
+                newSubmission.Recipient_Name__c = submission.name;
+                newSubmission.Recipient_Email__c = submission.email;
+                newSubmission.Recipient_Phone__c = submission.phone;
+                newSubmission.Role__c = submission.role;
+                newSubmission.Status__c = submission.status;
+                newSubmission.Sent_At__c = submission.created_at;
+                newSubmission.Submission_URL__c = SLUG_HOST + submission.slug;
+                newSubmission.Template_Name__c = templateName;
+
+                submissionsToInsert.add(newSubmission);
+            }
+
+            if (!submissionsToInsert.isEmpty()) {
+                if (Schema.sObjectType.ESign_Submission__c.isCreateable()) {
+                    insert submissionsToInsert;
+                } else {
+                    System.debug('Insufficient permissions to create records in ESign_Submission__c');
+                }
+            }
+        } catch (Exception e) {
+            Logger.error('Error in handleSubmissionCreatedEvent: ' + e.getMessage());
             Logger.saveLog();
         }
     }
@@ -133,7 +157,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [
                 SELECT Id, Opened_At__c
                 FROM ESign_Submission__c
-                WHERE External_ID__c = :payload.data.submission_id
+                WHERE External_ID__c = :payload.data.id
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
@@ -157,7 +181,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [
                 SELECT Id, Status__c
                 FROM ESign_Submission__c
-                WHERE External_ID__c = :payload.data.submission_id
+                WHERE External_ID__c = :payload.data.id
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
@@ -179,7 +203,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [ 
                 SELECT id , Declined_At__c, Completed_At__c, CreatedDate
                 FROM ESign_Submission__c 
-                WHERE External_ID__c = :payload.data.submission_id
+                WHERE External_ID__c = :payload.data.id
                 ORDER BY CreatedDate desc 
                 LIMIT 1
             ];
@@ -204,7 +228,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [ 
                 SELECT id , Declined_At__c, Completed_At__c, CreatedDate
                 FROM ESign_Submission__c 
-                WHERE External_ID__c = :payload.data.submission_id
+                WHERE External_ID__c = :payload.data.id
                 ORDER BY CreatedDate desc 
                 LIMIT 1
             ];
