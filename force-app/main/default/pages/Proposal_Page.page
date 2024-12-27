@@ -191,10 +191,13 @@
           padding: 20px 24px;
         }
 
-        .icon img {
-          width: 50px;
-          height: 50px;
-          margin-right: 20px;
+        .contact-icon {
+          width: 5%;
+          margin-left: 20px;
+        }
+
+        .agent-contact-icon {
+          width: 5%;
         }
 
         .details {
@@ -429,7 +432,7 @@
               <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade logo" width="40%" />
             </div>
             <div class="bottom-content-container">
-              <h1 class="doc-title"> {!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance Quote Proposal for {!JSENCODE(contact.Name)} </h1>
+              <h1 class="doc-title"> {!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance Proposal for {!JSENCODE(contact.Name)} </h1>
               <div class="presentation-details">
                 <div class="left">
                   <div class="presentation-title">Presented by</div>
@@ -480,11 +483,11 @@
               <div class="contact-info">
                 <apex:outputPanel>
                   <p>
-                    <strong>📞</strong>&nbsp;&nbsp; <span class="phoneNumber"> {!JSENCODE(user.VRNA__Cell_Phone__c)} </span>
+                    <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="agent-contact-icon" />&nbsp;&nbsp; <span class="phoneNumber"> {!JSENCODE(user.VRNA__Cell_Phone__c)} </span>
                   </p>
                 </apex:outputPanel>
                 <p>
-                  <strong>✉️</strong>&nbsp;&nbsp; {!JSENCODE(user.VRNA__Email__c)}
+                  <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="agent-contact-icon" />&nbsp;&nbsp; {!JSENCODE(user.VRNA__Email__c)}
                 </p>
               </div>
             </div>
@@ -887,17 +890,94 @@
       </div>
       <apex:outputPanel rendered="{!NOT(ISNULL(policy.VRNA__Policy_Type__c)) && NOT(ISNULL(policy.VRNA__Department__c))}">
         <div class="section">
-          <h2>Policies You Should Be Adding</h2>
-          <p> Based on your current needs, we recommend the following additional coverages to ensure comprehensive protection: </p>
-          <p> Thank you for choosing us to safeguard your home, auto, and family. Based on our assessment of your current coverage and unique needs, we have identified opportunities to strengthen your protection. From bundling policies for additional savings to ensuring you’re covered for unexpected events like floods, accidents, or cyber threats, we aim to provide complete peace of mind. </p>
-          <p> Below, you’ll find tailored recommendations designed to enhance your protection and address potential gaps in your coverage. Together, we can ensure you have the right solutions in place for whatever life may bring to you and your family. </p>
+          <h2>More Ways to Protect What Matters </h2>
+          <p> Coverage tailored to your needs, helping you stay secure—all while maximizing eligible discounts or savings. </p>
           <br />
-          <p>
-            <strong>Below are the recommendations according to your risk profile</strong>
-          </p>
-          <br />
-          <!-- Personal Auto Section -->
+          <!-- Other Policy Type Section -->
+          <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
+            <div class="card recommended">
+              <div class="card-content">
+                <div class="icon">
+                  <div class="cross-selling-icon">
+                    <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/home%2Bauto.png" style="width: 80px; height: auto" />
+                  </div>
+                </div>
+                <div class="details">
+                  <h3 class="card-heading">
+                    <strong>Home + Auto</strong>
+                  </h3>
+                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don’t worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
+                </div>
+              </div>
+              <div class="badge recommended-badge">
+                <span class="badge-content">Recommended</span>
+                <span class="badge-shadow" />
+              </div>
+            </div>
+          </apex:outputPanel>
+          <!-- Renters -->
           <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' && policy.VRNA__Department__c == 'Personal'}">
+            <div class="card recommended">
+              <div class="card-content">
+                <div class="icon">
+                  <div class="cross-selling-icon">
+                    <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Renters.svg" style="width: 80px; height: auto" />
+                  </div>
+                </div>
+                <div class="details">
+                  <h3 class="card-heading">
+                    <strong>Renters Insurance</strong>
+                  </h3>
+                  <p> If you're renting, renters insurance protects your belongings from risks like theft, fire, and water damage, and provides liability coverage if someone is injured in your rental home. </p>
+                </div>
+              </div>
+              <div class="badge recommended-badge">
+                <span class="badge-content">Recommended</span>
+                <span class="badge-shadow" />
+              </div>
+            </div>
+          </apex:outputPanel>
+          <!-- Personal Umbrella -->
+          <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
+            <div class="card high-risk">
+              <div class="card-content">
+                <div class="cross-selling-icon">
+                  <img src="https://insured.s3.amazonaws.com/factfinder/common/images/plain-icons/Umbrella%20ins.png" style="width: 90px; height: auto;" />
+                </div>
+                <div class="details">
+                  <h3 class="card-heading">
+                    <strong>Umbrella Insurance</strong>
+                  </h3>
+                  <p>An umbrella policy provides added protection for costs exceeding standard coverage limits. </p>
+                </div>
+              </div>
+              <div class="badge recommended-badge">
+                <span class="badge-content">Recommended</span>
+                <span class="badge-shadow" />
+              </div>
+            </div>
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' && policy.VRNA__Department__c == 'Personal'}">
+            <div class="card high-risk">
+              <div class="card-content">
+                <div class="cross-selling-icon">
+                  <img src="https://insured.s3.amazonaws.com/factfinder/common/images/plain-icons/Auto.png" style="width: 90px; height: auto;" />
+                </div>
+                <div class="details">
+                  <h3 class="card-heading">
+                    <strong>Uninsured/Underinsured Motorist</strong>
+                  </h3>
+                  <p>One in seven motorists in the United States lack insurance coverage (Il.org). This coverage protects drivers from financial losses caused by uninsured or underinsured motorists. </p>
+                </div>
+              </div>
+              <div class="badge recommended-badge">
+                <span class="badge-content">Recommended</span>
+                <span class="badge-shadow" />
+              </div>
+            </div>
+          </apex:outputPanel>
+          <!-- Personal Auto Section -->
+          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Homeowners' && policy.VRNA__Department__c == 'Personal'}">
             <div class="card high-risk">
               <div class="card-content">
                 <div class="cross-selling-icon">
@@ -905,7 +985,7 @@
                 </div>
                 <div class="details">
                   <h3 class="card-heading">
-                    <strong>Home + Flood</strong>
+                    <strong>Flood Insurance</strong>
                   </h3>
                   <p> Flooding can happen anywhere, with 1 inch of water causing over $25,000 in damage. 90% of U.S. natural disasters involve flooding. (FEMA) </p>
                 </div>
@@ -922,54 +1002,27 @@
               </div>
             </div>
           </apex:outputPanel>
-          <!-- Other Policy Type Section -->
-          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c != 'Personal Auto' && policy.VRNA__Department__c == 'Personal'}">
-            <div class="card recommended">
-              <div class="card-content">
-                <div class="icon">
-                  <div class="cross-selling-icon">
-                    <img src="https://insured.s3.amazonaws.com/factfinder/common/images/Home.svg" style="width: 80px; height: auto" />
-                  </div>
-                </div>
-                <div class="details">
-                  <h3 class="card-heading">
-                    <strong>Home + Auto</strong>
-                  </h3>
-                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don’t worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
-                </div>
-              </div>
-              <div class="badge recommended-badge">
-                <span class="badge-content">Recommended</span>
-                <span class="badge-shadow" />
-              </div>
-            </div>
-          </apex:outputPanel>
         </div>
       </apex:outputPanel>
       <div class="section">
         <h2>Thank You For Choosing Us!</h2>
         <p> Thank you for trusting <strong>{!JSENCODE(user.Name)}</strong> and <strong>Renegade Insurance</strong> to help protect what matters most. We’re here for you every step of the way. We value the trust you have placed in us and look forward to serving your insurance needs. Please reach out with any questions. </p>
+        <br />
         <div class="contact-card">
           <h3>{!JSENCODE(user.Name)}</h3>
           <div class="contact-info">
             <apex:outputPanel>
-              <p class="icon">📞 &nbsp;&nbsp; <span class="phoneNumber">{!JSENCODE(user.VRNA__Cell_Phone__c)}</span>
-              </p>
+              <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; <span class="phoneNumber">{!JSENCODE(user.VRNA__Cell_Phone__c)}</span>
+              <br />
             </apex:outputPanel>
-            <p>
-              <span class="icon">✉️</span>{!JSENCODE(user.VRNA__Email__c)}
-            </p>
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp;{!JSENCODE(user.VRNA__Email__c)}
           </div>
         </div>
         <div class="contact-card">
           <h3>Renegade Support</h3>
           <div class="contact-info">
-            <p>
-              <span class="icon">📞</span> +1 (888) 926-9471
-            </p>
-            <p>
-              <span class="icon">✉️</span> support@renegadeinsurance.com
-            </p>
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; +1 (888) 926-9471 <br />
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp; support@renegadeinsurance.com
           </div>
         </div>
         <div class="disclaimer-container">

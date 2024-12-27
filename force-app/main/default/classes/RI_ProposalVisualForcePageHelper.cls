@@ -3,7 +3,7 @@
  * @author            : Binod
  * @last modified on  : 12-15-2024
  **/
-@SuppressWarnings('ApexSharingViolations, ApexXSSFromURLParam, IfStmtsMustUseBraces, IfElseStmtsMustUseBraces, ExcessiveParameterList, VfUnescapeEl')
+@SuppressWarnings('PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl')
  public class RI_ProposalVisualForcePageHelper {
 	public Contact contact { get; set; }
 	public VRNA__Policy__c policy { get; set; }
