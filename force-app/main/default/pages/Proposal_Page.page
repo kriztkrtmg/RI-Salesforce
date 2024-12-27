@@ -546,7 +546,9 @@
                 <apex:repeat value="{!proposals}" var="carrier">
                   <td>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
-                      <a href="#{JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">View Details</a>                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
+                      <a href="#{JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">View Details</a>  
+                    </apex:outputText>
+                    <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
                   </td>
                 </apex:repeat>
               </tr>
