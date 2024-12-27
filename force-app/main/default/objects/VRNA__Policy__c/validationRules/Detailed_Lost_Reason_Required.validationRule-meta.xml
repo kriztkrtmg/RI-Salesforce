@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Detailed_Lost_Reason_Required</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISPICKVAL(VRNA__Status__c, &apos;Not Written (Not Sold)&apos;),
+    OR(
+        ISPICKVAL(Lost_Reason__c, &apos;Agent Not Providing Docs&apos;),
+        ISPICKVAL(Lost_Reason__c, &apos;Signed Application Not Shared&apos;),
+        ISPICKVAL(Lost_Reason__c, &apos;Price&apos;),
+        ISPICKVAL(Lost_Reason__c, &apos;Not Taken&apos;),
+        ISPICKVAL(Lost_Reason__c, &apos;Unhappy with Carrier&apos;),
+        ISPICKVAL(Lost_Reason__c, &apos;Unhappy with Agent&apos;)
+    ),
+    ISBLANK(Detailed_Lost_Reason__c)
+)</errorConditionFormula>
+    <errorDisplayField>Detailed_Lost_Reason__c</errorDisplayField>
+    <errorMessage>Detailed Lost Reason is required when the status is Not Written (Not Sold) and the selected Lost Reason is Agent Not Providing Docs, Signed Application Not Shared, Price, Not Taken, Unhappy with Carrier, or Unhappy with Agent.</errorMessage>
+</ValidationRule>

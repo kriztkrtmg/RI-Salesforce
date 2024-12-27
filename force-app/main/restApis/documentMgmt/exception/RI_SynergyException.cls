@@ -1,0 +1,1 @@
+public with sharing class RI_SynergyException extends Exception {}

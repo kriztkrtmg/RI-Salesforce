@@ -1,0 +1,49 @@
+<template>
+    <lightning-card title="Related Request Details">
+        <!-- Check if any related data exists -->
+        <template if:true={allRecordsNonEmpty}>
+            <div class="slds-p-around_medium">
+                <!-- Tasks Section -->
+                <template if:true={taskNonEmpty}>
+                    <h3 class="slds-text-heading_small">Tasks</h3>
+                    <lightning-datatable
+                        data={relatedData.Tasks}
+                        columns={taskColumns}
+                        key-field="Id"
+                    ></lightning-datatable>
+                    <div class="slds-m-top_medium"></div>
+                </template>
+
+                <!-- Events Section -->
+                <template if:true={eventNonEmpty}>
+                    <h3 class="slds-text-heading_small">Events</h3>
+                    <lightning-datatable
+                        data={relatedData.Events}
+                        columns={eventColumns}
+                        key-field="Id"
+                    ></lightning-datatable>
+                    <div class="slds-m-top_medium"></div>
+                </template>
+
+                <!-- Files Section -->
+                <template if:true={fileNonEmpty}>
+                    <h3 class="slds-text-heading_small">Notes And Files</h3>
+                    <lightning-datatable
+                        data={relatedData.Files}
+                        columns={fileColumns}
+                        key-field="Id"
+                    ></lightning-datatable>
+                </template>
+            </div>
+        </template>
+
+        <!-- If no related data exists (all arrays are empty) -->
+        <template if:false={allRecordsNonEmpty}>
+            <div class="slds-box slds-theme_default slds-text-align_center slds-p-around_medium">
+                <h3 class="slds-text-heading_small">
+                    No Tasks, Events, Files, or Notes found for the related Request.
+                </h3>
+            </div>
+        </template>
+    </lightning-card>
+</template>

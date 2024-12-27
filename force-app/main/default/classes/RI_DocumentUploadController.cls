@@ -110,6 +110,8 @@ public with sharing class RI_DocumentUploadController {
 		}
 	}
 
+	//@Deprecated
+	//use searchDocuments(..) method instead.
 	@AuraEnabled(cacheable=true)
 	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
@@ -134,6 +136,28 @@ public with sharing class RI_DocumentUploadController {
 		return null;
 	}
 
+	
+	@AuraEnabled(cacheable=true)
+	public static List<RI_SynergyDocumentSearchResponseDto> searchDocuments(Id recordId, String genCode, String keyword) {
+		Schema.SObjectType sObjectType = recordId.getSObjectType();
+		RI_VDocSearchRequestDto request;
+		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(null, null, null, recordId, null, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Account.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(recordId, null, null, null, null, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, genCode, keyword);
+		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(null, null, null, null, recordId, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Task.SObjectType)) {
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, genCode, keyword);
+		}
+		if (request != null) {
+			return RI_VDocAPIService.searchDocuments(request);
+		}
+		return null;
+	}
+
 	@AuraEnabled
 	public static String getSynergyToken() {
 		try {
@@ -153,6 +177,21 @@ public with sharing class RI_DocumentUploadController {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
+			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			throw e;
+		}
+	}
+
+	@AuraEnabled(cacheable=true)
+	public static String getSynergyVDocsBaseUrl() {
+		try{
+			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+			if(settings != null){
+				return settings.Renegade_Base_URL__c + '/synergy/api/v1/vdocs/file';
+			}
+			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
+
+		}catch(Exception e){
 			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
 			throw e;
 		}
