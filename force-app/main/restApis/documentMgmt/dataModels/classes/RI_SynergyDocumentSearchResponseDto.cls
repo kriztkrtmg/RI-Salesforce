@@ -1,11 +1,17 @@
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
-public class RI_SynergyDocumentSearchResponseDto {
-    private String fileName { get; set; }
-    private String description { get; set; }
-    private String addWho { get; set; }
-    private String addDate { get; set; }
-    private String notes { get; set; }
-    private String docId { get; set; }
+public without sharing class RI_SynergyDocumentSearchResponseDto {
+    @AuraEnabled
+    public String fileName { get; set; }
+    @AuraEnabled
+    public String description { get; set; }
+    @AuraEnabled
+    public String addWho { get; set; }
+    @AuraEnabled
+    public String addDate { get; set; }
+    @AuraEnabled
+    public String notes { get; set; }
+    @AuraEnabled
+    public String docId { get; set; }
 
     // All Args Constructor
     public RI_SynergyDocumentSearchResponseDto(String fileName, String description, String addWho, String addDate, String notes, String docId) {
