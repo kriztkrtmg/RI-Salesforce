@@ -1,0 +1,21 @@
+<apex:component controller="RI_FetchEmailSenderDetailsController" access="global">
+    <!-- Accepting a Policy ID -->
+    <apex:attribute name="policyIdentifier" description="Policy ID" type="Id" assignTo="{!policyId}" />
+    
+    <!-- Displaying sender details -->
+    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+        Best Regards,
+    </div>
+    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+        {!senderName}
+    </div>
+    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+        Renegade Insurance CA License #6002454
+    </div>
+    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+        {!senderEmail}
+    </div>
+    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+        <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
+    </div>
+</apex:component>

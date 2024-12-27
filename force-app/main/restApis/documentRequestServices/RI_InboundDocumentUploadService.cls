@@ -377,7 +377,6 @@ public with sharing class RI_InboundDocumentUploadService {
 	public static boolean isValidRequest(RI_IncomingDocumentUploadRequest requestBody) {
 		return String.isNotBlank(requestBody.attachmentLabel) &&
 			String.isNotBlank(requestBody.attachmentType) &&
-			String.isNotBlank(requestBody.attachmentBlob) &&
 			String.isNotBlank(requestBody.documentTypeCode);
 	}
 

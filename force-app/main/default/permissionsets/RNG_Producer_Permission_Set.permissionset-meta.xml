@@ -897,6 +897,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_VDocSearchRequestDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SynergyDocumentSearchResponseDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SynergyException</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_VDocUploadFileRequest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1051,6 +1063,10 @@
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Producer_Permission</name>
     </customPermissions>
     <description>Permission set for Renegade Agent</description>
     <fieldPermissions>
@@ -5179,7 +5195,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Request__c.Carrier_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7706,6 +7722,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Agency_Timings__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Remarketing_Specialist__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Rs_updated__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
