@@ -484,7 +484,7 @@
             1,TODAY()+3,
             5,TODAY()+4,
             6,TODAY()+4,
-            7,TODAY()+5,
+            7,TODAY()+4,
             TODAY()+2
             )</expression>
     </formulas>
