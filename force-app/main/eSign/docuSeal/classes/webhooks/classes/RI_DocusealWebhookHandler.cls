@@ -109,6 +109,7 @@ global with sharing class RI_DocusealWebhookHandler {
         Logger.saveLog();
 
         String templateName = payload.data.template.name;
+        String externalId = payload.data.id;
         try {
             List<ESign_Submission__c> submissionsToInsert = new List<ESign_Submission__c>();
 
@@ -123,7 +124,7 @@ global with sharing class RI_DocusealWebhookHandler {
                 else if (objectPrefix == 'a0W' || templateName =='Agent Fee Consent Form'){
                         newSubmission.Linked_Policy__c = submission.external_id;
                 }
-
+                newSubmission.Submission_ID__c = externalId;
                 newSubmission.Recipient_Name__c = submission.name;
                 newSubmission.Recipient_Email__c = submission.email;
                 newSubmission.Recipient_Phone__c = submission.phone;
@@ -157,7 +158,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [
                 SELECT Id, Opened_At__c
                 FROM ESign_Submission__c
-                WHERE External_ID__c = :payload.data.id
+                WHERE Submission_ID__c = :payload.data.id
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
@@ -181,7 +182,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [
                 SELECT Id, Status__c
                 FROM ESign_Submission__c
-                WHERE External_ID__c = :payload.data.id
+                WHERE Submission_ID__c = :payload.data.id
                 ORDER BY CreatedDate DESC
                 LIMIT 1
             ];
@@ -203,7 +204,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [ 
                 SELECT id , Declined_At__c, Completed_At__c, CreatedDate
                 FROM ESign_Submission__c 
-                WHERE External_ID__c = :payload.data.id
+                WHERE Submission_ID__c = :payload.data.id
                 ORDER BY CreatedDate desc 
                 LIMIT 1
             ];
@@ -228,7 +229,7 @@ global with sharing class RI_DocusealWebhookHandler {
             List<ESign_Submission__c> submissions = [ 
                 SELECT id , Declined_At__c, Completed_At__c, CreatedDate
                 FROM ESign_Submission__c 
-                WHERE External_ID__c = :payload.data.id
+                WHERE Submission_ID__c = :payload.data.id
                 ORDER BY CreatedDate desc 
                 LIMIT 1
             ];
