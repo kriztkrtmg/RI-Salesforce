@@ -167,11 +167,8 @@
                                                     style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
                                                     <div
                                                         style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        <b> Please click here to securely upload the following
-                                                            documents: <a
-                                                                href="{!relatedTo.Document_Request_Link__c}">Click
-                                                                here</a></b><br />
-                                                        {!relatedTo.Document_Types_for_Email_Template__c}
+                                                        <b> Please click here to securely upload the following documents: <a href="{!relatedTo.Document_Request_Link__c}">Click here</a></b><br/>
+                                                        <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
                                                     </div>
                                                 </td>
                                             </tr>
