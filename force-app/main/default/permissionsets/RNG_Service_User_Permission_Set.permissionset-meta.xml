@@ -1561,6 +1561,16 @@
         <field>VRNA__Policy__c.Wind_Mitigation_discount__c</field>
         <readable>true</readable>
     </fieldPermissions>
+     <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Remarketing_Specialist__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Rs_updated__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Service User Permission Set</label>
     <objectPermissions>

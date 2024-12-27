@@ -98,21 +98,7 @@
                     <p>Thank you again for your trust in Renegade Insurance.</p>
 
                     <!-- Signature Section -->
-                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        Best Regards,
-                    </div>
-                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Account_Manager__r.Name}
-                    </div>
-                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        Renegade Insurance CA License #6002454
-                    </div>
-                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        {!relatedTo.VRNA__Account_Manager__r.Email}
-                    </div>
-                    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;">
-                        <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
-                    </div>
+                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
                 </div>
                 <!-- Logo Section at the Bottom -->
                 <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
