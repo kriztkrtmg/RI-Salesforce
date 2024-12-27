@@ -45,7 +45,6 @@ public with sharing class RI_AppointmentRequestDataController {
             WHERE LinkedEntityId IN :requestIds
         ];
         result.put('Files', relatedFiles);
-        System.debug(result);
         return result;
 
     }

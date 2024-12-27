@@ -6,6 +6,12 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
     @api recordId;
     relatedData = { Tasks: [], Events: [], Files: [] };
 
+    // Flags to track if data is non-empty
+    allRecordsNonEmpty = false;
+    taskNonEmpty = false;
+    eventNonEmpty = false;
+    fileNonEmpty = false;
+
     taskColumns = [
         { label: 'Related To', fieldName: 'requestUrl', type: 'url', typeAttributes: { label: { fieldName: 'RequestName' }, target: '_blank' } },
         { label: 'Task', fieldName: 'taskUrl', type: 'url', typeAttributes: { label: { fieldName: 'Subject' }, target: '_blank' } },
@@ -35,7 +41,6 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
     @wire(getRelatedTasksEventsAndFiles, { appointmentId: '$recordId' })
     wiredRelatedData({ error, data }) {
         if (data) {
-            console.log('Data received:', data); // Log the data to verify its structure
             this.setRelatedData(data);
         } else if (error) {
             console.error('Error retrieving related data', error);
@@ -43,16 +48,25 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
     }
 
     setRelatedData(data) {
-        this.relatedData = {
-            Tasks: this.processTasksAndEvents(data.Tasks),
-            Events: this.processTasksAndEvents(data.Events),
-            Files: this.processFiles(data.Files)
-        };
+        // Process tasks, events, and files
+        const tasks = this.processTasksAndEvents(data.Tasks);
+        const events = this.processTasksAndEvents(data.Events);
+        const files = this.processFiles(data.Files);
+
+        // Set relatedData
+        this.relatedData = { Tasks: tasks, Events: events, Files: files };
+
+        // Set flags based on data availability (non-empty check)
+        this.taskNonEmpty = tasks.length > 0;
+        this.eventNonEmpty = events.length > 0;
+        this.fileNonEmpty = files.length > 0;
+
+        // Set allRecordsNonEmpty flag if all data arrays are non-empty
+        this.allRecordsNonEmpty = this.taskNonEmpty || this.eventNonEmpty || this.fileNonEmpty;
     }
 
     processTasksAndEvents(items) {
         if (!Array.isArray(items)) return [];
-
         return items.map(item => ({
             ...item,
             RequestName: item.What ? item.What.Name : null,
@@ -65,7 +79,6 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
 
     processFiles(items) {
         if (!Array.isArray(items)) return [];
-    
         return items.map(item => {
             const isSNote = item.ContentDocument && item.ContentDocument.FileType === 'SNOTE';
             return {
@@ -89,6 +102,4 @@ export default class RI_AppointmentRequestDetails extends NavigationMixin(Lightn
             };
         });
     }
-    
-    
 }
