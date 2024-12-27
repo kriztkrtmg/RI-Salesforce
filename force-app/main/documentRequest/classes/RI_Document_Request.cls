@@ -316,7 +316,7 @@ public with sharing class RI_Document_Request {
 			EmailTemplate template = [
 				SELECT Id, Subject, Description, HtmlValue, DeveloperName, Body
 				FROM EmailTemplate
-				WHERE DeveloperName = 'Request_Insurance_Documents'
+				WHERE DeveloperName = 'Document_Outreach_Request'
 				LIMIT 1
 			];
 
@@ -484,7 +484,7 @@ public with sharing class RI_Document_Request {
 				(documentTypeOptions != null && documentTypeOptions.containsKey(docType)
 					? documentTypeOptions.get(docType)
 					: docType) +
-				'\n';
+				'<br/>';
 		}
 		docReq.Document_Types_for_Email_Template__c = docTypeHtml;
 	}
