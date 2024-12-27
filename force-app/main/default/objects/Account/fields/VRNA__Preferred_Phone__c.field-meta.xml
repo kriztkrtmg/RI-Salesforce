@@ -5,6 +5,6 @@
     <externalId>false</externalId>
     <label>Preferred Phone</label>
     <required>false</required>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <type>Phone</type>
 </CustomField>
