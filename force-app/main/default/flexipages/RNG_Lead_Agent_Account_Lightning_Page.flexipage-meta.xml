@@ -981,6 +981,16 @@
                 <identifier>force_relatedListSingleContainer</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>Agency</value>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealSubmissionHandler</componentName>
+                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
