@@ -233,7 +233,7 @@
                                                             <br/>
                                                                         <ul>
                                                             <li><strong>Online Request:</strong> <a href="{!relatedTo.Online_Request_Url__c}">Personal Lines Support</a></li>
-                                                            <li><strong>Phone:</strong> 770-723-3933 (8:30 am - 6:00 pm EST)</li>
+                                                            <li><strong>Phone:</strong> 770-723-3933 ({!relatedTo.Agency_Timings__c})</li>
                                                             <li><strong>Email:</strong> <a href="{!relatedTo.VRNA__Account_Manager__r.Email}">{!relatedTo.VRNA__Account_Manager__r.Email}</a></li>
                                                             </ul>
                                                         </div>
