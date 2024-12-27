@@ -417,12 +417,51 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
-	static Task createTask(Id policyId) {
+	static Task createTask(Id whatId) {
 		Task task = new Task();
-		task.WhatId = policyId;
+		task.WhatId = whatId;
 		task.Status = 'Not Audited';
 		task.Subject = 'Test';
 		return task;
+	}
+
+	@TestVisible
+	static Event createEvent(Id whatId) {
+		Event event = new Event();
+		event.WhatId = whatId;
+		event.Subject = 'Call';
+		event.StartDateTime = System.now();
+		event.EndDateTime = System.now().addMinutes(30);
+		event.Description = 'Call with Client';
+		event.Location = 'Manila';
+		return event;
+	}
+
+	@TestVisible
+	public static ContentDocumentLink createFile(Id linkedEntityId) {
+		// Create the ContentVersion record (this uploads the file)
+		ContentVersion contentVersion = new ContentVersion(
+			Title = 'test.txt', // Name of the file
+			PathOnClient = 'test.txt', // File name as it would appear on the client system
+			VersionData = Blob.valueOf('This is the content of the test file.') // File content as Blob
+		);
+		insert contentVersion;
+
+		// Retrieve the ContentDocumentId from the ContentVersion record
+		ContentVersion insertedContentVersion = [
+			SELECT Id, ContentDocumentId
+			FROM ContentVersion
+			WHERE Id = :contentVersion.Id
+			LIMIT 1
+		];
+
+		// Link the ContentDocument to a record using ContentDocumentLink
+		ContentDocumentLink contentDocumentLink = new ContentDocumentLink(
+			LinkedEntityId = linkedEntityId, // Record to which the file is linked
+			ContentDocumentId = insertedContentVersion.ContentDocumentId,
+			ShareType = 'V' // Viewer access
+		);
+		return contentDocumentLink;
 	}
 
 	@TestVisible

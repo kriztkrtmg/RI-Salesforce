@@ -382,7 +382,8 @@
                 <leftValueReference>$Record.OwnerId</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Get_Policy_Related_to_this_Task.Customer_Service_Representative__c</elementReference>
+                    <elementReference
+					>Get_Policy_Related_to_this_Task.Customer_Service_Representative__c</elementReference>
                 </rightValue>
             </conditions>
             <conditions>
@@ -484,7 +485,7 @@
             1,TODAY()+3,
             5,TODAY()+4,
             6,TODAY()+4,
-            7,TODAY()+5,
+            7,TODAY()+4,
             TODAY()+2
             )</expression>
     </formulas>
@@ -1568,7 +1569,8 @@
     <textTemplates>
         <name>AuditRequestExtensionEmailSubjectOld</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
+        <text
+		>Audit Extension - ({!Get_Policy_Related_to_this_Task.VRNA__Account__r.Name} - {!Get_Policy_Related_to_this_Task.VRNA__Policy_Number__c})</text>
     </textTemplates>
     <variables>
         <name>Get_Notification_recipients</name>

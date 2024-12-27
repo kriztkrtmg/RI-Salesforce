@@ -1,0 +1,322 @@
+<messaging:emailTemplate subject="Important Documents Needed for Your {!relatedTo.Policy_Type__c} Policy"
+    recipientType="Contact" relatedToType="Document_Request__c">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>Important Documents Needed for Your {!relatedTo.Policy_Type__c} Policy</title>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <style type="text/css">
+                /* Table and Image Styles */
+                table,
+                td {
+                    border-collapse: collapse;
+                }
+
+                img {
+                    border: 0;
+                    height: auto;
+                    line-height: 100%;
+                    outline: none;
+                    text-decoration: none;
+                }
+
+                /* Responsive Layout Adjustments */
+                @media only screen and (min-width: 480px) {
+                    .mj-column-per-35 {
+                        width: 35% !important;
+                        max-width: 35%;
+                    }
+
+                    .mj-column-per-100 {
+                        width: 100% !important;
+                        max-width: 100%;
+                    }
+
+                    .mj-column-per-20 {
+                        width: 20% !important;
+                        max-width: 20%;
+                    }
+
+                    .mj-column-per-80 {
+                        width: 80% !important;
+                        max-width: 80%;
+                    }
+                }
+
+                /* Mobile-Specific Styles */
+                @media only screen and (max-width: 480px) {
+                    table.mj-full-width-mobile {
+                        width: 100% !important;
+                    }
+
+                    td.mj-full-width-mobile {
+                        width: auto !important;
+                    }
+                }
+
+                /* Custom Font Face */
+                @font-face {
+                    font-family: "NoirNo1";
+                    src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+                        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+                        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("truetype");
+                    font-weight: 400;
+                    font-style: normal;
+                    font-display: swap;
+                }
+
+                /* Content Padding and Margins */
+                .content {
+                    padding-bottom: 10px;
+                }
+
+                .header {
+                    margin-bottom: -15px;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+
+            <!-- Renegade Logo-->
+            <div style="background: #ffffff; background-color: #ffffff; margin: 0px auto; max-width: 600px;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
+                    style="background: #ffffff; background-color: #ffffff; width: 100%;">
+                    <tbody>
+                        <tr>
+                            <td style="direction: ltr; font-size: 0px; padding: 20px 0; text-align: left;">
+                                <div class="mj-column-per-35 mj-outlook-group-fix header"
+                                    style="font-size: 0px; text-align: left; direction: ltr; display: inline-block; vertical-align: top; width: 100%;">
+                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation"
+                                        style="vertical-align: top;" width="100%">
+                                        <tbody>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size: 0px; padding: 10px 25px; word-break: break-word;">
+                                                    <table border="0" cellpadding="0" cellspacing="0"
+                                                        role="presentation"
+                                                        style="border-collapse: collapse; border-spacing: 0px;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="width: 160px;">
+                                                                    <img alt="Renegade" height="auto"
+                                                                        src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png"
+                                                                        style="border: 0; display: block; outline: none; text-decoration: none; height: auto; width: 100%; font-size: 13px;"
+                                                                        width="160" />
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Email Body-->
+            <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
+                    style="background:#ffffff;background-color:#ffffff;width:100%;">
+                    <tbody>
+                        <tr>
+                            <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
+                                <div class="mj-column-per-100 mj-outlook-group-fix content"
+                                    style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
+                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation"
+                                        style="vertical-align:top;" width="100%">
+                                        <tbody>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div
+                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">
+                                                        Hi {!relatedTo.Contact_First_Name__c},
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size:0px;padding:10px 25px;padding-top:20px;word-break:break-word;">
+                                                    <div
+                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        I hope you're doing well. My name is
+                                                        {!IF(NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c)),
+                                                        relatedTo.Policy__r.VRNA__Primary_Producer__r.Name,
+                                                        relatedTo.Policy__r.VRNA__Account_Manager__r.Name)}
+                                                        from Renegade Insurance. To ensure we finalize your
+                                                        {!relatedTo.Policy_Type__c} insurance policy promptly,
+                                                        we need a few important documents from you. Providing these will
+                                                        help us secure your coverage without unnecessary delays.
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                                    <div
+                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        <b> Please click here to securely upload the following documents: <a href="{!relatedTo.Document_Request_Link__c}">Click here</a></b><br/>
+                                                        <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                                    <div
+                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Your privacy is our priority. We use a protected platform to
+                                                        ensure your personal information remains confidential and
+                                                        secure.
+                                                        If you have any questions or need assistance at any point,
+                                                        please feel free to reach out.
+                                                        I'm here to help make this process as smooth as possible.
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
+                                                    <div
+                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Thank you for your prompt attention, and I look forward to
+                                                        finalizing your policy.
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size: 0px; padding: 0px 25px; padding-top: 0px; word-break: break-word;">
+                                                    <div
+                                                        style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; text-align: left; color: #000000;">
+                                                        Best regards,
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td align="left"
+                                                    style="font-size: 0px; padding: 10px 25px; padding-top: 0px; word-break: break-word;">
+                                                    <div
+                                                        style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 24px; text-align: left; color: #000000;">
+                                                        <apex:outputPanel
+                                                            rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c))}">
+                                                            <div>{!relatedTo.Policy__r.VRNA__Primary_Producer__r.Name}
+                                                            </div>
+                                                            <div>
+                                                                <apex:outputPanel
+                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__r.Phone))}">
+                                                                    {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Phone}<br />
+                                                                </apex:outputPanel>
+                                                            </div>
+                                                            <div>
+                                                                <apex:outputPanel
+                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__r.Email))}">
+                                                                    {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Email}<br />
+                                                                </apex:outputPanel>
+                                                            </div>
+                                                        </apex:outputPanel>
+                                                        <apex:outputPanel
+                                                            rendered="{!ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c)}">
+                                                            <div>{!relatedTo.Policy__r.VRNA__Account_Manager__r.Name}
+                                                            </div>
+                                                            <div>
+                                                                <apex:outputPanel
+                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Account_Manager__r.Phone))}">
+                                                                    {!relatedTo.Policy__r.VRNA__Account_Manager__r.Phone}<br />
+                                                                </apex:outputPanel>
+                                                            </div>
+                                                            <div>
+                                                                <apex:outputPanel
+                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Account_Manager__r.Email))}">
+                                                                    {!relatedTo.Policy__r.VRNA__Account_Manager__r.Email}<br />
+                                                                </apex:outputPanel>
+                                                            </div>
+                                                        </apex:outputPanel>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer and Address-->
+            <div style="background-color: #d7dde5;">
+                <div style="background: #cbebfb; background-color: #cbebfb; margin: 0px auto; max-width: 600px;">
+                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
+                        style="background: #cbebfb; background-color: #cbebfb; width: 100%;">
+                        <tbody>
+                            <tr>
+                                <td style="direction: ltr; font-size: 0px; padding: 20px 0; text-align: center;">
+                                    <div class="mj-column-per-20 mj-outlook-group-fix"
+                                        style="font-size: 0px; text-align: left; direction: ltr; display: inline-block; vertical-align: top; width: 100%;">
+                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation"
+                                            style="vertical-align: top;" width="100%">
+                                            <tbody>
+                                                <tr>
+                                                    <td align="left"
+                                                        style="font-size: 0px; padding: 8px 25px 0 30px; word-break: break-word;">
+                                                        <table border="0" cellpadding="0" cellspacing="0"
+                                                            role="presentation"
+                                                            style="border-collapse: collapse; border-spacing: 0px;">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td style="width: 65px;">
+                                                                        <img alt="Renegade" height="auto"
+                                                                            src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png"
+                                                                            style="border: 0; display: block; outline: none; text-decoration: none; height: auto; width: 100%; font-size: 13px;"
+                                                                            width="65" />
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="mj-column-per-80 mj-outlook-group-fix"
+                                        style="font-size: 0px; text-align: left; direction: ltr; display: inline-block; vertical-align: top; width: 100%;">
+                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation"
+                                            style="vertical-align: top;" width="100%">
+                                            <tbody>
+                                                <tr>
+                                                    <td align="left"
+                                                        style="font-size: 0px; padding: 10px 25px; word-break: break-word;">
+                                                        <div
+                                                            style="font-family: NoirNo1, sans-serif; font-size: 12px; font-weight: 400; line-height: 20px; text-align: left; color: #646977;">
+                                                            4961 Babcock St NE STE 7, Palm Bay, FL 32905 <br />
+                                                            Renegade Insurance, LLC
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>

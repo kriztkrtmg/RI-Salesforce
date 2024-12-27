@@ -1,11 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
     <available>true</available>
     <description>This is to provide document outreach link to client</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Request Insurance Documents</name>
+    <name>Document Outreach Request</name>
     <style>none</style>
     <subject>Important Documents Needed for Your {!Document_Request__c.Policy_Type__c} Policy</subject>
-    <type>custom</type>
+    <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

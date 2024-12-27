@@ -1,0 +1,9 @@
+.tasks-header h3,
+.events-header h3 {
+	font-weight: bold; /* Make the titles bold */
+	margin-bottom: 10px; /* Add space below titles */
+}
+
+.spacer {
+	margin-top: 20px; /* Adds space between tasks and events */
+}
