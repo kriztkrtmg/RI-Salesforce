@@ -546,7 +546,7 @@
                 <apex:repeat value="{!proposals}" var="carrier">
                   <td>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
-                      <a href="{!carrierNameVSdocIdsMap[carrier.Id]}" target="_blank">View Details</a>
+                      <a href="{!JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">View Details</a>
                     </apex:outputText>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
                   </td>
@@ -565,7 +565,7 @@
                 <tr>
                   <td style="font-weight: bold">{!coverageName}</td>
                   <apex:repeat value="{!proposals}" var="carrier">
-                    <td> {!coverageCarrierPremiumMap[coverageName][carrier.Id]} </td>
+                    <td> {!JSENCODE(coverageCarrierPremiumMap[coverageName][carrier.Id])} </td>
                   </apex:repeat>
                 </tr>
               </apex:repeat>
