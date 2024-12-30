@@ -50,7 +50,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	@IsTest
-	static void testGenerateEmailPreview_ValidInput() {
+	static void testGenerateEmailPreviewValidInput() {
 		Contact testContact = [SELECT Id FROM Contact LIMIT 1];
 		VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 		Proposed_Carrier__c testProposal = [
@@ -96,7 +96,7 @@ private class RI_ProposalEmailHelper_TEST {
 	}
 
 	@IsTest
-	static void testGenerateEmailPreview_InvalidInput() {
+	static void testGenerateEmailPreviewInvalidInput() {
 		// Call method with invalid inputs
 		RI_ProposalEmailHelper.EmailMessage result = RI_ProposalEmailHelper.generateEmailPreview(
 			null,
