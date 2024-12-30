@@ -3,8 +3,10 @@
  * @author            : Binod
  * @last modified on  : 12-15-2024
  **/
-@SuppressWarnings('PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl')
- public class RI_ProposalVisualForcePageHelper {
+@SuppressWarnings(
+	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl'
+)
+public class RI_ProposalVisualForcePageHelper {
 	public Contact contact { get; set; }
 	public VRNA__Policy__c policy { get; set; }
 	public List<Proposed_Carrier__c> proposals { get; set; }
@@ -90,9 +92,10 @@
 			return new List<Proposed_Carrier__c>();
 		List<String> proposalListIds = proposalIds.split(',');
 		return [
-			SELECT Id, Name, Carrier_Name__r.Name, Premium__c
+			SELECT Id, Name, Carrier_Name__r.Name, Premium__c, Policy_Term__c
 			FROM Proposed_Carrier__c
 			WHERE Id IN :proposalListIds
+			ORDER BY Carrier_Name__r.Name
 		];
 	}
 
@@ -223,10 +226,7 @@
 		Id policyId,
 		Id contactId
 	) {
-		return selectedProposals == null ||
-			selectedProposals.isEmpty() ||
-			policyId == null ||
-			contactId == null;
+		return selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null;
 	}
 
 	private static List<String> extractProposalIds(List<Map<String, String>> selectedProposals) {
