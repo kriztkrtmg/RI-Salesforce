@@ -1,9 +1,10 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 12-14-2024
+  @last modified on  : 12-27-2024
 -->
 <template>
+	<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
 	<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
 	<lightning-card>
 		<div class="slds-m-around_medium">
@@ -653,7 +654,15 @@
 							onclick={handleSendProposal}
 							variant="brand"
 							disabled={isDisabledSend}
+							class="slds-m-right_medium"
 						></lightning-button>
+						<lightning-button 
+							label="Open in Outlook" 
+							icon-name="utility:email"
+							variant="brand"
+							onclick={handleEmailClick}							
+							disabled={isDisabledSend}>
+						</lightning-button>
 					</div>
 					</div>
 				</div>
