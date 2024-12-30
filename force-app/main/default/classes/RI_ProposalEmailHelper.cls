@@ -85,10 +85,7 @@ public with sharing class RI_ProposalEmailHelper {
 		Id policyId,
 		Id contactId
 	) {
-		return selectedProposals == null ||
-			selectedProposals.isEmpty() ||
-			policyId == null ||
-			contactId == null;
+		return selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null;
 	}
 
 	/**
@@ -152,15 +149,21 @@ public with sharing class RI_ProposalEmailHelper {
 				' rowspan="' +
 				String.valueOf(totalRows) +
 				'">' +
-				(proposal.containsKey('CarrierName') && proposal.get('CarrierName') != null ? String.valueOf(proposal.get('CarrierName')) : '') +
+				(proposal.containsKey('CarrierName') && proposal.get('CarrierName') != null
+					? String.valueOf(proposal.get('CarrierName'))
+					: '') +
 				'</td><td ' +
 				tdCenterStyle +
 				'>' +
-				(proposal.containsKey('Premium__c') && proposal.get('Premium__c') != null ? String.valueOf(proposal.get('Premium__c')) : '') +
+				(proposal.containsKey('Premium__c') && proposal.get('Premium__c') != null
+					? String.valueOf(proposal.get('Premium__c'))
+					: '') +
 				'</td><td ' +
 				tdStyle +
 				'>' +
-				(proposal.containsKey('Id') && proposal.get('Id') != null ?	getCoverageOptionDetails(String.valueOf(proposal.get('Id'))) : '') +
+				(proposal.containsKey('Id') && proposal.get('Id') != null
+					? getCoverageOptionDetails(String.valueOf(proposal.get('Id')))
+					: '') +
 				'</td></tr>' +
 				'<tr><td ' +
 				tdStyle +
@@ -178,7 +181,11 @@ public with sharing class RI_ProposalEmailHelper {
 				'colspan="' +
 				String.valueOf(totalCols - 1) +
 				'">' +
-				((docIds.containsKey(proposal.get('Id')) && !docIds.get(proposal.get('Id')).isEmpty())
+				((docIds != null &&
+					proposal.containsKey('Id') &&
+					proposal.get('Id') != null &&
+					docIds.containsKey(proposal.get('Id')) &&
+					!docIds.get(proposal.get('Id')).isEmpty())
 					? getDocumentDownloadUrls(docIds.get(proposal.get('Id')))
 					: 'No documents attached') +
 				'</td></tr>' +
@@ -232,9 +239,11 @@ public with sharing class RI_ProposalEmailHelper {
 	 * @return Introductory text
 	 */
 	private static String getIntroText(List<Map<String, String>> additionalParams) {
-		for (Map<String, String> param : additionalParams) {
-			if (param.containsKey('introductoryComment') && param.get('introductoryComment') != '') {
-				return String.valueOf(param.get('introductoryComment'));
+		if (additionalParams != null && !additionalParams.isEmpty()) {
+			for (Map<String, String> param : additionalParams) {
+				if (param.containsKey('introductoryComment') && param.get('introductoryComment') != '') {
+					return String.valueOf(param.get('introductoryComment'));
+				}
 			}
 		}
 		return DEFAULT_INTRO_TEXT;
@@ -246,9 +255,11 @@ public with sharing class RI_ProposalEmailHelper {
 	 * @return Recommendation text
 	 */
 	private static String getRecommendationText(List<Map<String, String>> additionalParams) {
-		for (Map<String, String> param : additionalParams) {
-			if (param.containsKey('recommendationText')) {
-				return String.valueOf(param.get('recommendationText'));
+		if (additionalParams != null && !additionalParams.isEmpty()) {
+			for (Map<String, String> param : additionalParams) {
+				if (param.containsKey('recommendationText')) {
+					return String.valueOf(param.get('recommendationText'));
+				}
 			}
 		}
 		return '';
