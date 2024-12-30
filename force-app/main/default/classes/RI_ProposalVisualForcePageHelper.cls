@@ -110,7 +110,7 @@
 				if (documentsResponses != null && !documentsResponses.isEmpty()) {
 					carrierNameVSdocIdsMap.put(
 						quoteId,
-						RI_EmailHelper.getDocumentDownloadUrl(
+						RI_ProposalEmailHelper.getDocumentDownloadUrl(
 							'{"docId":"' +
 								documentsResponses[0].docId +
 								'","fileName":"' +

@@ -4,8 +4,9 @@
  * @last modified on  : 12-15-2024
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public with sharing class RI_EmailHelper {
+public with sharing class RI_ProposalEmailHelper {
 	private static final String DEFAULT_TEMPLATE_NAME = 'Proposed_Carrier_Email_Template';
+	private static final String DEFAULT_PLAIN_TEXT_TEMPLATE_NAME = 'Proposed_Carrier_Plain_Body';
 	private static final String QUOTES_PLACEHOLDER = 'proposed-quotes';
 	private static final String INTRO_PLACEHOLDER = 'introductory-placeholder-text';
 	private static final String RECOMMENDATION_PLACEHOLDER = 'recommendation-placeholder-text';
@@ -40,7 +41,7 @@ public with sharing class RI_EmailHelper {
 		EmailMessage emailMessage = new EmailMessage();
 		try {
 			// Fetch email template
-			EmailTemplate defaultTemplate = fetchEmailTemplate();
+			EmailTemplate defaultTemplate = fetchEmailTemplate(DEFAULT_TEMPLATE_NAME);
 
 			if (defaultTemplate != null) {
 				Messaging.SingleEmailMessage templateResult = Messaging.renderStoredEmailTemplate(
@@ -49,8 +50,21 @@ public with sharing class RI_EmailHelper {
 					policyId
 				);
 				// Prepare email content
-				return prepareEmailMessage(templateResult, selectedProposals, additionalParams, docIds);
+				emailMessage = prepareEmailMessage(templateResult, selectedProposals, additionalParams, docIds);
 			}
+
+			EmailTemplate defaultPlainTemplate = fetchEmailTemplate(DEFAULT_PLAIN_TEXT_TEMPLATE_NAME);
+
+			if (defaultPlainTemplate != null) {
+				Messaging.SingleEmailMessage plainRemplateResult = Messaging.renderStoredEmailTemplate(
+					defaultPlainTemplate.Id,
+					contactId,
+					policyId
+				);
+				// Prepare email content
+				emailMessage.plainBody = plainRemplateResult.getPlainTextBody();
+			}
+
 			// If no template is found, return the raw body
 			return emailMessage;
 		} catch (Exception e) {
@@ -73,7 +87,6 @@ public with sharing class RI_EmailHelper {
 	) {
 		return selectedProposals == null ||
 			selectedProposals.isEmpty() ||
-			additionalParams == null ||
 			policyId == null ||
 			contactId == null;
 	}
@@ -82,11 +95,11 @@ public with sharing class RI_EmailHelper {
 	 * Fetch email template by developer name
 	 * @return EmailTemplate record
 	 */
-	private static EmailTemplate fetchEmailTemplate() {
+	private static EmailTemplate fetchEmailTemplate(String templateName) {
 		return [
 			SELECT Id, Markup
 			FROM EmailTemplate
-			WHERE DeveloperName = :DEFAULT_TEMPLATE_NAME
+			WHERE DeveloperName = :templateName
 			LIMIT 1
 		];
 	}
@@ -139,22 +152,22 @@ public with sharing class RI_EmailHelper {
 				' rowspan="' +
 				String.valueOf(totalRows) +
 				'">' +
-				(proposal.get('CarrierName') != null ? String.valueOf(proposal.get('CarrierName')) : '') +
+				(proposal.containsKey('CarrierName') && proposal.get('CarrierName') != null ? String.valueOf(proposal.get('CarrierName')) : '') +
 				'</td><td ' +
 				tdCenterStyle +
 				'>' +
-				(proposal.get('Premium__c') != null ? String.valueOf(proposal.get('Premium__c')) : '') +
+				(proposal.containsKey('Premium__c') && proposal.get('Premium__c') != null ? String.valueOf(proposal.get('Premium__c')) : '') +
 				'</td><td ' +
 				tdStyle +
 				'>' +
-				getCoverageOptionDetails(String.valueOf(proposal.get('Id'))) +
+				(proposal.containsKey('Id') && proposal.get('Id') != null ?	getCoverageOptionDetails(String.valueOf(proposal.get('Id'))) : '') +
 				'</td></tr>' +
 				'<tr><td ' +
 				tdStyle +
 				' colspan="' +
 				String.valueOf(totalCols - 1) +
 				'">' +
-				(proposal.get('Comments__c') != null
+				(proposal.containsKey('Comments__c') && proposal.get('Comments__c') != null
 					? (proposal.get('Comments__c') != null
 							? '<i>Comments: </i><br/>' + String.valueOf(proposal.get('Comments__c'))
 							: '')
@@ -319,6 +332,8 @@ public with sharing class RI_EmailHelper {
 		public String body { get; set; }
 		@AuraEnabled
 		public String subject { get; set; }
+		@AuraEnabled
+		public String plainBody { get; set; }
 	}
 
 	private static Boolean isNotNullOrEmpty(String value) {

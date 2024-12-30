@@ -58,8 +58,10 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     static void testGeneratePagePreviewSuccess() {
         Contact testContact = [SELECT Id FROM Contact LIMIT 1];
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        Proposed_Carrier__c testProposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
+
         List<Map<String, String>> selectedProposals = new List<Map<String, String>>();
-        selectedProposals.add(new Map<String, String>{'Id' => 'TestProposal1'});
+        selectedProposals.add(new Map<String, String>{'Id' => testProposal.Id});
 
         // Mocking the PageContentUtility response
         Test.startTest();

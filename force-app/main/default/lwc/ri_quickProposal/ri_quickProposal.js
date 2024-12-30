@@ -17,7 +17,7 @@ import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
 import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
 import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
 import { refreshApex } from "@salesforce/apex";
-import generateEmailPreview from "@salesforce/apex/RI_EmailHelper.generateEmailPreview";
+import generateEmailPreview from "@salesforce/apex/RI_ProposalEmailHelper.generateEmailPreview";
 import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
@@ -100,6 +100,7 @@ export default class QuickProposal extends LightningElement {
 	@track isDisabledPreview = true;
 	@track isDisabledSend = false;
 	@track emailBodyHtml = "";
+	@track emailBodyPlain = "";
 	contacts = [];
 	@track selectedContactId = "";
 	@track subject = "";
@@ -126,6 +127,8 @@ export default class QuickProposal extends LightningElement {
 	templateName;
 	proposalHtmlContent;
 	templateResponse = "";
+	toEmailAddress = "";
+
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
 		{ label: "Premium", fieldName: "premiumAmount" },
@@ -315,13 +318,17 @@ export default class QuickProposal extends LightningElement {
 		if (data && data.length > 0) {
 			this.contacts = data.map((contact) => ({
 				label: `${contact.Name} - ${contact.Email}`,
-				value: contact.Id
+				value: contact.Id,
+				email: contact.Email
 			}));
 			this.selectedContactId = this.contacts[0].value;
+			this.toEmailAddress = this.contacts[0].email;
+
 		} else if (error) {
 			this.contacts = [];
 			this.error = error;
 			this.selectedContactId = "";
+			this.toEmailAddress = "";
 			this.isDisabledSend = true;
 		}
 		this.isLoading = false;
@@ -611,6 +618,7 @@ export default class QuickProposal extends LightningElement {
 						.then((result) => {
 							this.isDisabledSend = false;
 							this.emailBodyHtml = result.body;
+							this.emailBodyPlain = result.plainBody;
 							this.subject = result.subject;
 							this.renderEmailBodyPreview();
 						})
@@ -733,6 +741,7 @@ export default class QuickProposal extends LightningElement {
 		} else if (field === "selectedContactId") {
 			this.selectedContactId = value;
 			this.handlePreviewProposal();
+			this.toEmailAddress = this.contacts.find((contact) => contact.value === this.selectedContactId).email;
 		} else if (field === "currentPremium") {
 			this.currentPremium = value;
 		} else if (field === "subject") {
@@ -1114,6 +1123,7 @@ export default class QuickProposal extends LightningElement {
 		this.resetAll();
 		this.isRecommended = false;
 		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
 	}
 	handleHome() {
 		this.isAddQuote = false;
@@ -1129,6 +1139,7 @@ export default class QuickProposal extends LightningElement {
 		this.selectedProposal = "";
 		this.selectedLOB = "";
 		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
 		this.resetAll();
 		const recordPicker = this.template.querySelector("lightning-record-picker");
 		if (recordPicker) {
@@ -1143,6 +1154,7 @@ export default class QuickProposal extends LightningElement {
 		this.resetQuoteDetailsForm();
 		this.selectedAccountId = "";
 		this.emailBodyHtml = "";
+		this.emailBodyPlain	= "";
 	}
 	cancleProposal() {
 		if (this.quoteDetails.length > 0) {
@@ -1162,6 +1174,7 @@ export default class QuickProposal extends LightningElement {
 		this.selectedAccountId = "";
 		this.isRecommended = false;
 		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
 		this.fileName = "";
 		this.fileData = null;
 		this.fileExtension = "";
@@ -1194,6 +1207,7 @@ export default class QuickProposal extends LightningElement {
 		this.county = "";
 		this.selectedPartnerId = "";
 		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
@@ -1455,11 +1469,11 @@ export default class QuickProposal extends LightningElement {
 	}
 
 	handleEmailClick() {
-		console.log('@@Body: ' + this.emailBodyHtml);
+		console.log('@@Body: ' + this.emailBodyPlain);
 		const emailLauncher = this.template.querySelector('c-ri-_-outlook-launcher');
 		emailLauncher.subject = this.subject;
-        emailLauncher.body = this.emailBodyHtml;
-		emailLauncher.to = ['example@email.com'];
+        emailLauncher.body = this.emailBodyPlain;
+		emailLauncher.to = [this.toEmailAddress];
 		// TODO: Add recipients
 		emailLauncher.launchOutlookEmail();
 	}

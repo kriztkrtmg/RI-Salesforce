@@ -1,0 +1,22 @@
+<messaging:emailTemplate subject="{!recipient.FirstName}, Your {!relatedTo.VRNA__Policy_Type__c} Insurance Quote is Ready!" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:plainTextEmailBody >
+Hi {!recipient.FirstName}, 
+
+Thank you for trusting us with your insurance needs.
+
+I`m pleased to share the tailored insurance quote we`ve prepared for you, offering excellent coverage and value.
+
+Please review the quote(s) and let me know if it works for you. 
+Feel free to reach out with questions or adjustments.
+
+Looking forward to hearing from you.
+
+Best regards,  
+{!relatedTo.VRNA__Primary_Producer__r.Name}  
+{!relatedTo.VRNA__Primary_Producer__r.Email}  
+Renegade Insurance CA License #6002454  
+www.renegadeinsurance.com  
+9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008  
+Renegade Insurance LLC
+    </messaging:plainTextEmailBody>
+</messaging:emailTemplate>
