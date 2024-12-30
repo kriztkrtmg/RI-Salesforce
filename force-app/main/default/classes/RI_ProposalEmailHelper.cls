@@ -3,7 +3,7 @@
  * @author            : Binod
  * @last modified on  : 12-15-2024
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_ProposalEmailHelper {
 	private static final String DEFAULT_TEMPLATE_NAME = 'Proposed_Carrier_Email_Template';
 	private static final String DEFAULT_PLAIN_TEXT_TEMPLATE_NAME = 'Proposed_Carrier_Plain_Body';
