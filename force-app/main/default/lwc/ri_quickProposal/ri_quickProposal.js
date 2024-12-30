@@ -1453,4 +1453,14 @@ export default class QuickProposal extends LightningElement {
 				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
 			});
 	}
+
+	handleEmailClick() {
+		console.log('@@Body: ' + this.emailBodyHtml);
+		const emailLauncher = this.template.querySelector('c-ri-_-outlook-launcher');
+		emailLauncher.subject = this.subject;
+        emailLauncher.body = this.emailBodyHtml;
+		emailLauncher.to = ['example@email.com'];
+		// TODO: Add recipients
+		emailLauncher.launchOutlookEmail();
+	}
 }
