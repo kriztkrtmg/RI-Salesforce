@@ -176,8 +176,19 @@ public class RI_ProposalVisualForcePageHelper {
 		if (String.isEmpty(valueType))
 			return value;
 		return valueType.equalsIgnoreCase('Currency')
-			? '$' + value
+			? convertToDouble(value) 
 			: (valueType.equalsIgnoreCase('Percentage') ? value + '%' : value);
+	}
+
+	private String convertToDouble(String value) {
+		try {
+			Decimal numericValue = Decimal.valueOf(value); // Convert String to Decimal
+			// Format the numeric value to two decimal places
+			String formattedValue = numericValue.setScale(2).format();
+			return '$' + formattedValue; // Return the value prefixed with '$'
+		} catch (Exception e) {
+			return '$' + value; // if conversion fails, return the original value with '$'
+		}
 	}
 
 	private void normalizeCarrierPremiumData(List<Proposed_Carrier__c> proposals) {
