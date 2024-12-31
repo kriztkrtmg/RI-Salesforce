@@ -1435,7 +1435,18 @@ export default class QuickProposal extends LightningElement {
 					templateName: this.selectedPolicyName,
 					htmlContent: this.proposalHtmlContent,
 					folderName: "Renegade Proposals",
-					additionalConfig: null
+					additionalConfig: {
+						html_footer: `<html><body>
+										<p>
+										  <span class="pageNumber" 
+												style="margin-left: 15px; 
+													   margin-bottom: 200px; 
+													   background-color: #fff; 
+													   font-size: 14px;">
+										  </span>
+										</p>
+									  </body></html>`
+					}
 				})
 					.then((templateResult) => {
 						console.log("Template created.");
