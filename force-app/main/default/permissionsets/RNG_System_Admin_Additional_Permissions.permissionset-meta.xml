@@ -3807,7 +3807,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Coverage</field>
+        <field>Proposed_Coverage__c.Is_Coverage__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
