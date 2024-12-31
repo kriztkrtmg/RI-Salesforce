@@ -43,7 +43,7 @@
                 .email-title {
                     font-family: 'NoirNo1', sans-serif;
                     font-size: 27px;
-                    font-weight: 400;
+                    font-weight: bold;
                     line-height: 1.5;
                     color: #234d80;
                     margin: 0;
@@ -127,7 +127,7 @@
                                                 <p class="email-text">
                                                     We've received a notice regarding your
                                                     {!relatedTo.VRNA__Billing_Company__r.Name}'s
-                                                    {!relatedTo.VRNA__Policy_Type__c} policy with policy number
+                                                    {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number
                                                     {!relatedTo.VRNA__Policy_Number__c}. It
                                                     is at risk of cancellation due to unmet coverage requirements by the
                                                     carrier.

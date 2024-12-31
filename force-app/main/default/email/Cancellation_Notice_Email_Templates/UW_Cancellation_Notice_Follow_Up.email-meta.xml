@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <available>false</available>
+    <encodingKey>UTF-8</encodingKey>
+    <name>UW Cancellation Notice Follow Up</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>804</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
+    <style>none</style>
+    <subject>Test Subject</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
