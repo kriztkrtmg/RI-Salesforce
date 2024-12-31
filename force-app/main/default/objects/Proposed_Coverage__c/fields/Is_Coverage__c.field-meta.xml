@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>isOptional__c</fullName>
+    <fullName>Is_Coverage__c</fullName>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
-    <inlineHelpText>Set to true if this is an optional coverage</inlineHelpText>
-    <label>isOptional</label>
+    <label>Is Coverage?</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

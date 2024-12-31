@@ -24,6 +24,7 @@
 							object-api-name="VRNA__Policy__c"
 							onchange={handlePolicySelectChange}
 							value={selectedPolicyId}
+							filter={policyFilterCriteria}
 						></lightning-record-picker>
 					</template>
 				</template>
@@ -200,7 +201,7 @@
 								></lightning-button>
 								<lightning-button
 									label="Save"
-									onclick={handleCreateAccount}
+									onclick={handleCreateAccountOrPolicy}
 									variant="brand"
 								></lightning-button>
 							</div>
@@ -419,7 +420,7 @@
 								></lightning-button>
 								<lightning-button
 									label="Save"
-									onclick={handleCreateAccount}
+									onclick={handleCreateAccountOrPolicy}
 									variant="brand"
 								></lightning-button>
 							</template>
@@ -483,6 +484,7 @@
 						<p class="slds-m-left_small slds-m-top_medium">{fileName}</p>
 					</template>
 				</div>
+				<br>
 				<div
 					class="slds-modal__content slds-p-around_xx-small slds-align-items_center slds-wrap slds-size_1-of-1"
 				>
@@ -504,7 +506,7 @@
 				<div class="slds-col slds-text-align_right">
 					<lightning-button
 						label="Back"
-						onclick={cancleQuote}
+						onclick={cancelQuote}
 						variant="neutral"
 						class="slds-m-right_medium"
 					></lightning-button>
@@ -649,20 +651,21 @@
 							onclick={handleCloseModal}
 							class="slds-m-right_medium"
 						></lightning-button>
-						<lightning-button
-							label="Send"
-							onclick={handleSendProposal}
-							variant="brand"
-							disabled={isDisabledSend}
-							class="slds-m-right_medium"
-						></lightning-button>
 						<lightning-button 
 							label="Open in Outlook" 
 							icon-name="utility:email"
 							variant="brand"
 							onclick={handleEmailClick}							
-							disabled={isDisabledSend}>
+							disabled={isDisabledSend}
+							class="slds-m-right_medium"
+							>
 						</lightning-button>
+						<lightning-button
+							label="Send"
+							onclick={handleSendProposal}
+							variant="brand"
+							disabled={isDisabledSend}
+						></lightning-button>
 					</div>
 					</div>
 				</div>
@@ -730,7 +733,7 @@
 						></lightning-button>
 						<lightning-button
 							label="Clear"
-							onclick={resetCoverageDetailsForm}
+							onclick={resetCoverageDetail}
 							variant="neutral"
 							class="slds-m-right_medium"
 						></lightning-button>

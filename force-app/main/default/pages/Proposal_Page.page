@@ -503,7 +503,9 @@
                 <apex:repeat value="{!proposals}" var="carrier">
                   <td>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] != '-'}">
-                      <a href="#{JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">View Details</a>  
+                      <apex:outputLink value="{!JSENCODE(carrierNameVSdocIdsMap[carrier.Id])}" target="_blank">
+                        View Details
+                      </apex:outputLink>
                     </apex:outputText>
                     <apex:outputText rendered="{!carrierNameVSdocIdsMap[carrier.Id] == '-'}">No document attached</apex:outputText>
                   </td>
@@ -513,7 +515,7 @@
               <tr><td style="font-weight: bold">Carrier Rating</td><apex:repeat value="{!proposals}" var="proposal"><td><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Ambest_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Ambest_Rating__c)}"><p>Ambest: - </p></apex:outputText><apex:outputText rendered="  {!NOT(ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c))}"><p>Ambest: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText><apex:outputText rendered="  {!ISBLANK(proposal.Carrier_Name__r.Demotech_Rating__c)}"><p>Ambest: - </p></apex:outputText><p>Demotech: {!proposal.Carrier_Name__r.Demotech_Rating__c}</p></apex:outputText></td></apex:repeat></tr>
               -->
               <tr>
-                <td style="font-weight: bold">Semi/Annual Premium</td>
+                <td style="font-weight: bold">Premium</td>
                 <apex:repeat value="{!proposals}" var="proposal">
                   <td> ${!proposal.Premium__c}/{!proposal.Policy_Term__c}mo </td>
                 </apex:repeat>
@@ -845,7 +847,7 @@
           </div>
         </div>
       </div>
-      <apex:outputPanel rendered="{!NOT(ISNULL(policy.VRNA__Policy_Type__c)) && NOT(ISNULL(policy.VRNA__Department__c))}">
+      <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
         <div class="section">
           <h2>More Ways to Protect What Matters </h2>
           <p> Coverage tailored to your needs, helping you stay secure—all while maximizing eligible discounts or savings. </p>

@@ -1,9 +1,6 @@
 import { LightningElement, track, wire, api } from "lwc";
-import { getPicklistValuesByRecordType } from "lightning/uiObjectInfoApi";
 import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
 import { getPicklistValues } from "lightning/uiObjectInfoApi";
-import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
-import ACCOUNT_OBJECT from "@salesforce/schema/Account";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
@@ -12,7 +9,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
 import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
 import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
-import createAccount from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
 import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
 import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
 import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
@@ -28,6 +25,9 @@ import { getObjectInfo } from "lightning/uiObjectInfoApi";
 import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
+import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+
 import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
@@ -123,6 +123,8 @@ export default class QuickProposal extends LightningElement {
 	@track isDeductible = false;
 	@track isOptional = false;
 	@track isExclusion = false;
+	@track isCoverage = false;
+	@track isOther = false;
 	proposalId = "";
 	templateName;
 	proposalHtmlContent;
@@ -184,30 +186,148 @@ export default class QuickProposal extends LightningElement {
 		],
 		filterLogic: "1 AND 2"
 	};
+
+	policyFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Remarket_PL"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Renewal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Risk Review"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pending"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Remarket_P_C"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Renewal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Risk Review"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Submission to Carrier(s)"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pending"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Prospective_PL"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Qualification"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Prospective_P_C"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Qualification"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Submission to Carrier(s)"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			}
+		],
+		filterLogic:
+			"1 AND (2 OR 3 OR 4 OR 5 OR 6) OR 7 AND (8 OR 9 OR 10 OR 11 OR 12 OR 13) OR 14 AND (15 OR 16 OR 17) OR 18 AND (19 OR 20 OR 21 OR 22)"
+	};
+
 	insuredAccountFilterCriteria = {
 		criteria: [
 			{
 				fieldPath: "RecordType.DeveloperName",
-				operator: "ne",
-				value: "Carrier_Broker_Billing_Company"
+				operator: "eq",
+				value: "Individual_Account_Customer"
 			},
 			{
 				fieldPath: "RecordType.DeveloperName",
-				operator: "ne",
-				value: "Employee"
+				operator: "eq",
+				value: "Individual_Account_Suspect_Prospect"
 			},
 			{
 				fieldPath: "RecordType.DeveloperName",
-				operator: "ne",
-				value: "Referral_Partner"
+				operator: "eq",
+				value: "Business_Account_Customer"
 			},
 			{
 				fieldPath: "RecordType.DeveloperName",
-				operator: "ne",
-				value: "Vendor"
+				operator: "eq",
+				value: "Business_Account_Suspect_Prospect"
 			}
 		],
-		filterLogic: "1 AND 2 AND 3 AND 4"
+		filterLogic: "1 OR 2 OR 3 OR 4"
 	};
 	accountManagerFilterCriteria = {
 		criteria: [
@@ -323,7 +443,6 @@ export default class QuickProposal extends LightningElement {
 			}));
 			this.selectedContactId = this.contacts[0].value;
 			this.toEmailAddress = this.contacts[0].email;
-
 		} else if (error) {
 			this.contacts = [];
 			this.error = error;
@@ -376,43 +495,43 @@ export default class QuickProposal extends LightningElement {
 		this.isEditModalOpen = false;
 		this.currentProposal = {};
 	}
-	@wire(getPicklistValuesByRecordType, {
-		objectApiName: POLICY_OBJECT,
-		recordTypeId: "$policyRecordTypeId"
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$policyRecordTypeId",
+		fieldApiName: POLICY_TYPE_FIELD
 	})
-	wiredPicklistValues(wireResult) {
-		const { data, error } = wireResult;
-		this.wiredPolicyTypePicklistValues = wireResult;
-		console.log("this.wiredPolicyTypePicklistValues:", this.wiredPolicyTypePicklistValues);
-		if (data) {
-			const policyTypeField = data.picklistFieldValues?.VRNA__Policy_Type__c;
-			if (policyTypeField && policyTypeField.values) {
-				this.policyCoverageOptions = policyTypeField.values.map((item) => ({
-					label: item.label,
-					value: item.value
-				}));
-			}
-		} else if (error) {
+	wiredPicklistValues({ data, error }) {
+		if (error) {
 			console.error("Error fetching picklist values for policyCoverageOptions:", error);
+			return;
 		}
-	}
-	@wire(getPicklistValuesByRecordType, {
-		objectApiName: ACCOUNT_OBJECT,
-		recordTypeId: "$accountRecordTypeId"
-	})
-	wiredReferralSourcePicklistValues({ error, data }) {
 		if (data) {
-			const referralSourceField = data.picklistFieldValues?.VRNA__Referral_Source__c;
-			if (referralSourceField && referralSourceField.values) {
-				this.referralSourceOptions = referralSourceField.values.map((item) => ({
-					label: item.label,
-					value: item.value
-				}));
-			}
-		} else if (error) {
-			console.error("Error fetching picklist values for referralSourceField:", error);
+			this.policyCoverageOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			console.log("Policy Coverage Options:", this.policyCoverageOptions);
 		}
 	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$accountRecordTypeId",
+		fieldApiName: REFFERAL_TYPE_FIELD
+	})
+	wiredReferralSourcePicklistValues({ data, error }) {
+		if (error) {
+			console.error("Error fetching picklist values for referralSourceField:", error);
+			return;
+		}
+		if (data) {
+			this.referralSourceOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			console.log("Referral Source Options:", this.referralSourceOptions);
+		}
+	}
+
 	// Fetch Object Metadata to get Record Type ID
 	@wire(getObjectInfo, { objectApiName: PROPOSED_COVERAGE_OBJECT })
 	proposalCoverageResults({ error, data }) {
@@ -487,7 +606,8 @@ export default class QuickProposal extends LightningElement {
 			{ label: "Coverage", value: "isCoverage" },
 			{ label: "Deductible", value: "isDeductible" },
 			{ label: "Optional", value: "isOptional" },
-			{ label: "Exclusion", value: "isExclusion" }
+			{ label: "Exclusion", value: "isExclusion" },
+			{ label: "Other", value: "isOther" }
 		];
 	}
 	handleLOBChange(event) {
@@ -645,6 +765,7 @@ export default class QuickProposal extends LightningElement {
 		// Close the modal and reset its state
 		this.isPreviewModalOpen = false;
 		this.isCoveragePreviewModalOpen = false;
+		this.resetCoverageDetail();
 	}
 	async handleSendProposal() {
 		try {
@@ -790,16 +911,35 @@ export default class QuickProposal extends LightningElement {
 				this.isDeductible = value === "isDeductible";
 				this.isOptional = false;
 				this.isExclusion = false;
+				this.isOther = false;
+				this.isCoverage = false;
 				break;
 			case "isOptional":
 				this.isOptional = value === "isOptional";
 				this.isDeductible = false;
 				this.isExclusion = false;
+				this.isOther = false;
+				this.isCoverage = false;
 				break;
 			case "isExclusion":
 				this.isExclusion = value === "isExclusion";
 				this.isDeductible = false;
 				this.isOptional = false;
+				this.isOther = false;
+				break;
+			case "isOther":
+				this.isOther = value === "isOther";
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				this.isCoverage = false;
+				break;
+			case "isCoverage":
+				this.isCoverage = value === "isCoverage";
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				this.isOther = false;
 				break;
 			default:
 				this.isDeductible = false;
@@ -983,7 +1123,12 @@ export default class QuickProposal extends LightningElement {
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
 					Competitive_Quote_Flag__c: this.recommendedQuote,
-					Policy__c: this.selectedPolicyId
+					Policy__c: this.selectedPolicyId,
+					Is_Optional__c: this.isOptional,
+					Is_Deductible__c: this.isDeductible,
+					Is_Other__c: this.isExclusion,
+					Is_Coverage__c: this.isCoverage,
+					Is_Exclusion__c: this.isExclusion
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
@@ -1051,19 +1196,23 @@ export default class QuickProposal extends LightningElement {
 				isExclusion: this.isExclusion,
 				isOptional: this.isOptional,
 				isDeductible: this.isDeductible,
+				isCoverage: this.isCoverage,
+				isOther: this.isOther,
 				id: this.coverageDetail.length + 1
 			};
 			this.coverageDetail = [...this.coverageDetail, coverageDetail];
 		}
 		this.resetCoverageDetail();
 		this.handleCloseModal();
+		this.showToast("Success", "Coverages saved successfully", "success");
 	}
 
 	resetCoverageDetail() {
 		this.coverageType = "";
 		this.coverageValue = "";
+		this.selectedCoverageOption = "";
 	}
-	handleCreateAccount() {
+	handleCreateAccountOrPolicy() {
 		if (this.validateFields()) {
 			const accountData = {};
 			this.isLoading = true;
@@ -1091,7 +1240,7 @@ export default class QuickProposal extends LightningElement {
 			accountData.Mailing_County__c = this.county;
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Partner__c = this.selectedPartnerId;
-			createAccount({ accountData })
+			createAccountOrPolicy({ accountData })
 				.then((result) => {
 					this.selectedPolicyId = result;
 					if (this.isSelectedAccount) {
@@ -1114,7 +1263,7 @@ export default class QuickProposal extends LightningElement {
 				});
 		}
 	}
-	cancleQuote() {
+	cancelQuote() {
 		this.isAddQuote = false;
 		this.isCreatingNewAccount = false;
 		this.proposalPage = false;
@@ -1154,17 +1303,9 @@ export default class QuickProposal extends LightningElement {
 		this.resetQuoteDetailsForm();
 		this.selectedAccountId = "";
 		this.emailBodyHtml = "";
-		this.emailBodyPlain	= "";
+		this.emailBodyPlain = "";
 	}
-	cancleProposal() {
-		if (this.quoteDetails.length > 0) {
-			this.isAddQuote = true;
-		} else {
-			this.isContinueWithSelectedPolicy = false;
-		}
-		this.isCreatingNewAccount = false;
-		this.proposalPage = false;
-	}
+
 	resetQuoteDetailsForm() {
 		this.quotePremiumAmount = "";
 		this.policyTerm = "";
@@ -1469,10 +1610,10 @@ export default class QuickProposal extends LightningElement {
 	}
 
 	handleEmailClick() {
-		console.log('@@Body: ' + this.emailBodyPlain);
-		const emailLauncher = this.template.querySelector('c-ri-_-outlook-launcher');
+		console.log("Outlook opening.");
+		const emailLauncher = this.template.querySelector("c-ri-_-outlook-launcher");
 		emailLauncher.subject = this.subject;
-        emailLauncher.body = this.emailBodyPlain;
+		emailLauncher.body = this.emailBodyPlain;
 		emailLauncher.to = [this.toEmailAddress];
 		// TODO: Add recipients
 		emailLauncher.launchOutlookEmail();

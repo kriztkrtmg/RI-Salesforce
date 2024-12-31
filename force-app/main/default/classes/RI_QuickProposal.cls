@@ -201,9 +201,6 @@ public with sharing class RI_QuickProposal {
 			if (quoteData.containsKey('Comments__c') && isNotNullOrEmpty((String) quoteData.get('Comments__c'))) {
 				proposedCarrier.Comments__c = (String) quoteData.get('Comments__c').trim();
 			}
-			if (quoteData.containsKey('Policy_Term__c') && isNotNullOrEmpty((String) quoteData.get('Policy_Term__c'))) {
-				proposedCarrier.Policy_Term__c = (String) quoteData.get('Policy_Term__c').trim();
-			}
 			if (quoteData.containsKey('Comments__c') && isNotNullOrEmpty((String) quoteData.get('Comments__c'))) {
 				proposedCarrier.Comments__c = (String) quoteData.get('Comments__c').trim();
 			}
@@ -224,7 +221,7 @@ public with sharing class RI_QuickProposal {
 	@AuraEnabled
 	public static void createCoverages(List<Map<String, String>> coverages, Id quoteId) {
 		List<Proposed_Coverage__c> proposedCoverages = new List<Proposed_Coverage__c>();
-		for (Map<String, Object> coverage : coverages) {
+		for (Map<String, String> coverage : coverages) {
 			Proposed_Coverage__c proposedCoverage = new Proposed_Coverage__c();
 			if (
 				coverage.containsKey('Coverage_Type__c') && isNotNullOrEmpty((String) coverage.get('Coverage_Type__c'))
@@ -239,6 +236,46 @@ public with sharing class RI_QuickProposal {
 			}
 			if (coverage.containsKey('Value_Type__c') && isNotNullOrEmpty((String) coverage.get('Value_Type__c'))) {
 				proposedCoverage.Value_Type__c = (String) coverage.get('Value_Type__c');
+			}
+			if (
+				coverage.containsKey('Is_Coverage__c') &&
+				isNotNullOrEmpty((String) coverage.get('Is_Coverage__c'))
+			) {
+				proposedCoverage.Is_Coverage__c = Boolean.valueOf(
+					(String) coverage.get('Is_Coverage__c').trim()
+				);
+			}
+			if (
+				coverage.containsKey('Is_Optional__c') &&
+				isNotNullOrEmpty((String) coverage.get('Is_Optional__c'))
+			) {
+				proposedCoverage.Is_Optional__c = Boolean.valueOf(
+					(String) coverage.get('Is_Optional__c').trim()
+				);
+			}
+			if (
+				coverage.containsKey('Is_Other__c') &&
+				isNotNullOrEmpty((String) coverage.get('Is_Other__c'))
+			) {
+				proposedCoverage.Is_Other__c = Boolean.valueOf(
+					(String) coverage.get('Is_Other__c').trim()
+				);
+			}
+			if (
+				coverage.containsKey('Is_Exclusion__c') &&
+				isNotNullOrEmpty((String) coverage.get('Is_Exclusion__c'))
+			) {
+				proposedCoverage.Is_Exclusion__c = Boolean.valueOf(
+					(String) coverage.get('Is_Exclusion__c').trim()
+				);
+			}
+			if (
+				coverage.containsKey('Is_Deductible__c') &&
+				isNotNullOrEmpty((String) coverage.get('Is_Deductible__c'))
+			) {
+				proposedCoverage.Is_Deductible__c = Boolean.valueOf(
+					(String) coverage.get('Is_Deductible__c').trim()
+				);
 			}
 			proposedCoverage.Proposed_Carrier__c = quoteId;
 			proposedCoverages.add(proposedCoverage);
