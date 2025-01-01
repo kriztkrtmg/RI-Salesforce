@@ -64,10 +64,14 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 	@isTest
 	static void testSkipTaskCreationForPoliciesWithOpenTasks() {
 		// Run the method
+		DateTime futureDate = DateTime.now().addDays(1);
+        Integer year = futureDate.year();
+        Integer month = futureDate.month();
+        Integer day = futureDate.day();
 		Test.startTest();
 		String jobId = System.schedule(
 			'Test RI_RenewalFollowupTaskScheduler Job',
-			'0 0 0 1 1 ? 2025', // Dummy cron expression for immediate execution
+			'0 0 0 ' + day + ' ' + month + ' ? ' + year,
 			new RI_RenewalFollowupTaskScheduler()
 		);
 		Test.stopTest();
@@ -110,10 +114,14 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 		);
 		insert openTask;
 		// Run the method
+		DateTime futureDate = DateTime.now().addDays(1);
+        Integer year = futureDate.year();
+        Integer month = futureDate.month();
+        Integer day = futureDate.day();
 		Test.startTest();
 		String jobId = System.schedule(
 			'Test RI_RenewalFollowupTaskScheduler Job',
-			'0 0 0 1 1 ? 2025', // Dummy cron expression for immediate execution
+			'0 0 0 ' + day + ' ' + month + ' ? ' + year,
 			new RI_RenewalFollowupTaskScheduler()
 		);
 		Test.stopTest();
