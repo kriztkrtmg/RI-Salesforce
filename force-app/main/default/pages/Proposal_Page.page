@@ -378,6 +378,18 @@
               element.innerText = "+1 " + formatted;
             }
           });
+
+          const replaceElements = document.querySelectorAll('.replace-newline');
+            
+            replaceElements.forEach((element) => {
+                let replaceText = element.innerText;
+
+                // Replace newline (\n) with <br> and tab (\t) with non-breaking spaces
+                replaceText = replaceText.replace(/\\n/g, '<br/>').replace(/\\r/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
+                
+                // Update the content of the element with formatted text
+                element.innerHTML = replaceText;
+            });
         });
       </script>
     </head>
@@ -424,7 +436,6 @@
         <p> As an independent agency, we compare options from top-rated carriers to deliver the best coverage, value, and peace of mind. </p>
         <p> Our mission is to simplify insurance. Using advanced technology and personalized service, we make the process clear and tailored to your needs. Whether it’s your home, car, or business, we’re here to guide you with transparent advice and ongoing support. </p>
         <br />
-        <br />
         <h2>Meet Your Agent</h2>
         <div class="agent-card">
           <div class="agent-profile">
@@ -452,32 +463,31 @@
           <div class="agent-bio">
             <em> I'm {!JSENCODE(user.Name)}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
           </div>
-          <br />
           <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
             <table class="agent-table">
               <tbody>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c))}">
                   <tr>
                     <td style="font-weight: bold"> Approach </td>
-                    <td> {!JSENCODE(user.Approach__c)} </td>
+                    <td class="replace-newline"> {!JSENCODE(user.Approach__c)} </td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Certifications__c))}">
                   <tr>
                     <td style="font-weight: bold"> Qualification </td>
-                    <td> {!JSENCODE(user.Certifications__c)}</td>
+                    <td class="replace-newline"> {!JSENCODE(user.Certifications__c)}</td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Community_Involvement__c))}">
                   <tr>
                     <td style="font-weight: bold"> Community Involvement </td>
-                    <td> {!JSENCODE(user.Community_Involvement__c)} </td>
+                    <td class="replace-newline"> {!JSENCODE(user.Community_Involvement__c)} </td>
                   </tr>
                 </apex:outputPanel>
                 <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
                   <tr>
                     <td style="font-weight: bold"> Expertise</td>
-                    <td> {!JSENCODE(user.Expertise__c)}</td>
+                    <td class="replace-newline">{!JSENCODE(user.Expertise__c)}</td>
                   </tr>
                 </apex:outputPanel>
               </tbody>
