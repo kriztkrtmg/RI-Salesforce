@@ -70,6 +70,7 @@ export default class QuickProposal extends LightningElement {
 	@track recommendedQuote = false;
 	@track isDocumentUploadVisible = false;
 	@track isAddQuote = false;
+	@track isQuoteAdded = true;
 	@track policyRecordTypeId;
 	@track accountRecordTypeId;
 	@track proposalRecordTypeId;
@@ -684,6 +685,11 @@ export default class QuickProposal extends LightningElement {
 	}
 	handleCarrierSelectChange(event) {
 		this.selectedCarrierAccountId = event.detail.recordId;
+		if (this.selectedCarrierAccountId && this.selectedCarrierAccountId != null) {
+			this.isQuoteAdded = false;
+		} else {
+			this.isQuoteAdded = true;
+		}
 	}
 	handleAddQuotes() {
 		this.resetAll();
@@ -1317,6 +1323,7 @@ export default class QuickProposal extends LightningElement {
 		this.emailBodyHtml = "";
 		this.emailBodyPlain = "";
 		this.fileName = "";
+		this.isQuoteAdded = true;
 		this.fileData = null;
 		this.fileExtension = "";
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrierPicker']");

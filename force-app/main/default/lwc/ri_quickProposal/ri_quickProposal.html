@@ -477,7 +477,7 @@
 						type="file"
 						accept={fileAccept}
 						onchange={handleFileChange}
-						disabled={isFileUploadDisabled}
+						disabled={isQuoteAdded}
 						class="slds-p_small"
 					></lightning-input>
 					<template if:true={fileName}>
@@ -493,6 +493,7 @@
 						onclick={handleCoverageAdd}
 						variant="brand"
 						class="slds-p-vertical_large slds-button_stretch"
+						disabled={isQuoteAdded}
 					></lightning-button>
 				</div>
 				<br />
