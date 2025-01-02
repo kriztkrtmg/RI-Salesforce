@@ -690,13 +690,14 @@
 				</div>
 				<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
 					<lightning-card>
-						<lightning-radio-group
-							name="coverageOption"
-							options={coverageOptionValues}
+						<lightning-combobox
+							label="Option:"
+							name="selectedCoverageOption"
 							value={selectedCoverageOption}
+							options={coverageOptions}
 							onchange={handleFieldChange}
-							label-hidden
-						></lightning-radio-group>
+							required
+						></lightning-combobox>
 						<lightning-combobox
 							label="Type:"
 							name="coverageType"
