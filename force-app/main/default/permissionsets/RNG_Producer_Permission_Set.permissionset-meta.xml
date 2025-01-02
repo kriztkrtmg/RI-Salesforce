@@ -1086,6 +1086,11 @@
     </customPermissions>
     <description>Permission set for Renegade Agent</description>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.AMBest_Rating__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
         <readable>true</readable>
@@ -1373,6 +1378,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Deep_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Demotech_Rating__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

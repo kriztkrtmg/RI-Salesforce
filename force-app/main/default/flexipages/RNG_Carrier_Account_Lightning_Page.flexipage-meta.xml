@@ -343,6 +343,16 @@
                 <identifier>RecordVRNA_Issuing_Carrier_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Demotech_Rating__c</fieldItem>
+                <identifier>RecordDemotech_Rating_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-6qi5jprz3qr</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -365,6 +375,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__MGA_Broker_Checkbox__c</fieldItem>
                 <identifier>RecordVRNA_MGA_Broker_Checkbox_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AMBest_Rating__c</fieldItem>
+                <identifier>RecordAMBest_Rating_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-apvrqrey4xp</name>
