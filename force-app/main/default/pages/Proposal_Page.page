@@ -484,7 +484,7 @@
                     <td class="replace-newline"> {!JSENCODE(user.Community_Involvement__c)} </td>
                   </tr>
                 </apex:outputPanel>
-                <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__C))}">
+                <apex:outputPanel rendered="{!NOT(ISNULL(user.Expertise__c))}">
                   <tr>
                     <td style="font-weight: bold"> Expertise</td>
                     <td class="replace-newline">{!JSENCODE(user.Expertise__c)}</td>
