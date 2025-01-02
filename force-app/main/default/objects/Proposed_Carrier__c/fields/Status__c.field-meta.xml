@@ -12,7 +12,7 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Received from Carrier</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Received from Carrier</label>
             </value>
             <value>

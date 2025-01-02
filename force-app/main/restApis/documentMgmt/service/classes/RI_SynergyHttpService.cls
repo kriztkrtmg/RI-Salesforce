@@ -81,6 +81,7 @@ public static final String ERROR_MESSAGE ='Token could not be generated';
 		public String accessUrl;
 	}
 
+	@AuraEnabled(cacheable=true)
 	public static String getSynergyVDocsBaseUrl() {
 		try{
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
