@@ -101,6 +101,10 @@ public with sharing class RI_EmailController {
 
 	@AuraEnabled(cacheable=true)
 	public static List<Contact> getContactsForRecord(Id recordId) {
+		if (recordId == null) {
+			return new List<Contact>();
+		}
+
 		String recordType = recordId.getSObjectType().getDescribe().getName();
 
 		if (recordType == 'VRNA__Policy__c') {
@@ -197,6 +201,32 @@ public with sharing class RI_EmailController {
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
 	}
 
+	@AuraEnabled
+	public static void sendEmailWithFiles(
+		String toAddress,
+		String fromAddress,
+		String bccAddress,
+		String ccAddress,
+		String subject,
+		String body,
+		String templateId,
+		Id whatId,
+		Id contactId,
+		List<Map<String, Object>> base64Files
+	) {
+		Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+
+		setFromAddress(mail, fromAddress);
+		setBccAddresses(mail, bccAddress);
+		setCcAddresses(mail, ccAddress);
+		setSubjectAndBody(mail, subject, body, templateId);
+		mail.setWhatId(whatId);
+		mail.setTargetObjectId(contactId);
+		setFileAttachmentFromVdocs(mail, base64Files);
+
+		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+	}
+
 	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
 		if (String.isNotBlank(fromAddress)) {
 			if (fromAddress == 'donotreply@renegadeinsurance.com') {
@@ -223,6 +253,39 @@ public with sharing class RI_EmailController {
 				bccList.add(email.trim());
 			}
 			mail.setBccAddresses(bccList);
+		}
+	}
+
+	private static void setFileAttachmentFromVdocs(
+		Messaging.SingleEmailMessage mail,
+		List<Map<String, Object>> base64Files
+	) {
+		if (base64Files != null && !base64Files.isEmpty()) {
+			List<Messaging.Emailfileattachment> attachments = new List<Messaging.Emailfileattachment>();
+
+			for (Map<String, Object> fileData : base64Files) {
+				if (
+					fileData.containsKey('base64String') &&
+					fileData.containsKey('fileName') &&
+					fileData.get('base64String') != null &&
+					fileData.get('fileName') != null
+				) {
+					String base64String = (String) fileData.get('base64String');
+					String fileName = (String) fileData.get('fileName');
+
+					// Decode the Base64 string to Blob
+					Blob fileBlob = EncodingUtil.base64Decode(base64String);
+
+					Messaging.Emailfileattachment attachment = new Messaging.Emailfileattachment();
+					attachment.setBody(fileBlob);
+					attachment.setFileName(fileName);
+					attachments.add(attachment);
+				}
+			}
+
+			if (!attachments.isEmpty()) {
+				mail.setFileAttachments(attachments);
+			}
 		}
 	}
 

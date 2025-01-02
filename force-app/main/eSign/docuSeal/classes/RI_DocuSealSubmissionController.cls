@@ -126,4 +126,25 @@ public with sharing class RI_DocuSealSubmissionController {
             throw new AuraHandledException('An error occurred while executing the submission: ' + e.getMessage());
         }
     }
+
+    @AuraEnabled
+    public static String fetchPDF(String url) {
+        try {
+            HttpRequest req = new HttpRequest();
+            req.setEndpoint(url);
+            req.setMethod('GET');
+
+            Http http = new Http();
+            HttpResponse res = http.send(req);
+
+            if (res.getStatusCode() == 200) {
+                // Return the Base64 encoded PDF content
+                return EncodingUtil.base64Encode(res.getBodyAsBlob());
+            } else {
+                throw new AuraHandledException('Failed to fetch PDF. Status code: ' + res.getStatusCode());
+            }
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching PDF: ' + e.getMessage());
+        }
+    }
 }

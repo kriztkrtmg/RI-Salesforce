@@ -25,6 +25,7 @@ public without sharing class RI_VDocUploadFileRequest {
     public String notes { get; set; }
     public String cabinetId { get; set; }
     public String keywords {get; set;}
+    public String proposedCarrierId { get; set; }
 
     public RI_VDocUploadFileRequest(
         String accountId,
@@ -43,6 +44,7 @@ public without sharing class RI_VDocUploadFileRequest {
         String contactId,
         String taskId,
         String docOutreachId,
+        String proposedCarrierId,
         String notes,
         String cabinetId,
         String keywords
@@ -66,5 +68,6 @@ public without sharing class RI_VDocUploadFileRequest {
             this.notes = notes;
             this.cabinetId = cabinetId;
             this.keywords = keywords;
+            this.proposedCarrierId = proposedCarrierId;
         }
 }
