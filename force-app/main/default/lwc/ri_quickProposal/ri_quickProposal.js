@@ -95,7 +95,6 @@ export default class QuickProposal extends LightningElement {
 	wiredProposal;
 	wiredContact;
 	wiredPolicyRecordType;
-	wiredPolicyTypePicklistValues;
 	@track selectedPartnerId = "";
 	@track isSelectedPartner = false;
 	@track isPreviewModalOpen = false;
@@ -621,11 +620,9 @@ export default class QuickProposal extends LightningElement {
 
 	handleLOBChange(event) {
 		this.selectedLOB = event.detail.value;
-		this.policyCoverageOptions = [];
 		this.selectedAccountId = null;
 		Promise.resolve().then(() => {
 			refreshApex(this.wiredPolicyRecordType);
-			refreshApex(this.wiredPolicyTypePicklistValues);
 		});
 		this.toggleLOBFields();
 	}
@@ -681,7 +678,6 @@ export default class QuickProposal extends LightningElement {
 			this.isSelectedAccount = true;
 			Promise.resolve().then(() => {
 				refreshApex(this.wiredPolicyRecordType);
-				refreshApex(this.wiredPolicyTypePicklistValues);
 			});
 		} else {
 			this.isSelectedAccount = false;
