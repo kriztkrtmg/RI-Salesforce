@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Send_Non_Payment_Email</name>
-        <label>Send Non Payment Email</label>
-        <locationX>50</locationX>
-        <locationY>971</locationY>
+        <name>Send_Cancellation_Email</name>
+        <label>Send Cancellation Email</label>
+        <locationX>248</locationX>
+        <locationY>1487</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -50,12 +50,207 @@
         <nameSegment>emailSimple</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
+    <actionCalls>
+        <name>Send_Cancellation_SMS</name>
+        <label>Send Cancellation SMS</label>
+        <locationX>116</locationX>
+        <locationY>1811</locationY>
+        <actionName>TwilioSF__TwilioSendSMS</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>message</name>
+            <value>
+                <elementReference>smsTemplates</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>toNumber</name>
+            <value>
+                <elementReference>$Record.VRNA__Account__r.Phone</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assignment_1</name>
+        <label>Assignment 1</label>
+        <locationX>50</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>initialEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NonPayment_Cancellation_Notice</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>followupEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NonPayment_Cancellation_Notice_Followup</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Any_Contact</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assignment_2</name>
+        <label>Assignment 2</label>
+        <locationX>314</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>initialEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Underwriting_Cancellation_Notice</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>followupEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>UW_Cancellation_Notice_Follow_Up</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Any_Contact</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assignment_3</name>
+        <label>Assignment 3</label>
+        <locationX>578</locationX>
+        <locationY>863</locationY>
+        <assignmentItems>
+            <assignToReference>initialEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Insured_Request_Cancellation_Notice</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>followupEmailTemplateName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>IR_Cancellation_Notice_Follow_Up</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Any_Contact</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Check_SMS_template</name>
+        <label>Check SMS template</label>
+        <locationX>248</locationX>
+        <locationY>1703</locationY>
+        <defaultConnectorLabel>Do not Send SMS</defaultConnectorLabel>
+        <rules>
+            <name>Send_SMS</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>smsTemplates</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Cancellation_SMS</targetReference>
+            </connector>
+            <label>Send SMS</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Eligible_for_Email</name>
+        <label>Eligible for Email?</label>
+        <locationX>1073</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Eligible</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Determine_Sender_Receiver_Eligibility.isReceiverAllowed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Determine_Sender_Receiver_Eligibility.finalSenderUser.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Latest_Policy_Change</targetReference>
+            </connector>
+            <label>Eligible</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Get_Cancellation_Reason_Type</name>
+        <label>Get Cancellation Reason Type</label>
+        <locationX>446</locationX>
+        <locationY>755</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Non_Payment</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Non-Payment</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assignment_1</targetReference>
+            </connector>
+            <label>Non-Payment</label>
+        </rules>
+        <rules>
+            <name>Underwriting_Reasons</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Underwriting Reasons</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assignment_2</targetReference>
+            </connector>
+            <label>Underwriting Reasons</label>
+        </rules>
+        <rules>
+            <name>Insured_s_Request</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Insured&apos;s Request</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assignment_3</targetReference>
+            </connector>
+            <label>Insured&apos;s Request</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Move_Forward</name>
         <label>Move Forward?</label>
-        <locationX>380</locationX>
-        <locationY>431</locationY>
+        <locationX>776</locationX>
+        <locationY>647</locationY>
         <defaultConnectorLabel>Nope</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -68,7 +263,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Any_Contact</targetReference>
+                <targetReference>Get_Cancellation_Reason_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -76,8 +271,8 @@
     <decisions>
         <name>Send_Email</name>
         <label>Send Email?</label>
-        <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationX>446</locationX>
+        <locationY>1379</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Send</name>
@@ -104,7 +299,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Non_Payment_Email</targetReference>
+                <targetReference>Send_Cancellation_Email</targetReference>
             </connector>
             <label>Send</label>
         </rules>
@@ -117,19 +312,107 @@
         <expression>{!$Record.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
+        <name>Carrier_Name</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+    </formulas>
+    <formulas>
+        <name>ClientsName</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    NOT(ISBLANK({!$Record.VRNA__Account__r.VRNA__First_Name__c})),
+    {!$Record.VRNA__Account__r.VRNA__First_Name__c},
+    {!$Record.VRNA__Account__r.VRNA__Last_Name__c}
+)</expression>
+    </formulas>
+    <formulas>
         <name>daysUntilCancellation</name>
         <dataType>Number</dataType>
         <expression>{!$Record.VRNA__Cancellation_Date__c} - TODAY()</expression>
         <scale>2</scale>
     </formulas>
     <formulas>
+        <description>The text to use for instructing on how to make a payment</description>
+        <name>Payment_Text</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+    </formulas>
+    <formulas>
+        <name>smsTemplates</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ISPICKVAL({!Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c}, &quot;Non-Payment&quot;),
+    /* Non-Payment Templates */
+    IF(
+        {!daysUntilCancellation} &gt; 5,
+        &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, will cancel on &quot; &amp; TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp; &quot;. &quot; &amp;
+      {!Payment_Text} &amp; &quot; to ensure coverage. -Renegade Ins&quot;,
+        IF(
+            {!daysUntilCancellation} &lt;= 5 &amp;&amp; {!daysUntilCancellation} != 1,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance will cancel on &quot; &amp; TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp; &quot;. &quot; &amp;
+            {!Payment_Text} &amp; &quot; or call 770-723-3933 for continuous protection. Ignore if paid.&quot;,
+            IF(
+                {!daysUntilCancellation} = 1,
+                &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.&quot;,
+                &quot;&quot;
+            )
+        )
+    ),
+    IF(
+        ISPICKVAL({!Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c}, &quot;Underwriting Reasons&quot;),
+        /* Underwriting Reasons Templates */
+        IF(
+            {!daysUntilCancellation} &gt; 5,
+            &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, will cancel on &quot; &amp; TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp; &quot;. Please call 770-723-3933 to ensure coverage. -Renegade Ins&quot;,
+            IF(
+                {!daysUntilCancellation} &lt;= 5 &amp;&amp; {!daysUntilCancellation} != 1,
+                &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance may cancel on &quot; &amp; TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp; &quot;. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.&quot;,
+                IF(
+                    {!daysUntilCancellation} = 1,
+                    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.&quot;,
+                    &quot;&quot;
+                )
+            )
+        ),
+        IF(
+            ISPICKVAL({!Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c}, &quot;Insured&apos;s Request&quot;),
+            /* Insured&apos;s Request Templates */
+            IF(
+                {!daysUntilCancellation} &gt; 5,
+                &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, cancellation has been requested for your &quot; &amp; {!Carrier_Name} &amp; &quot; &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; policy. Please check your registered email for more details. -Renegade Ins&quot;,
+                IF(
+                    {!daysUntilCancellation} = 1,
+                    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance policy will cancel tomorrow. Please call 770-723-3933 to maintain uninterrupted coverage.&quot;,
+                    &quot;&quot;
+                )
+            ),
+            &quot;&quot;
+        )
+    )
+)</expression>
+    </formulas>
+    <formulas>
         <name>TemplateUniqueName</name>
         <dataType>String</dataType>
-        <expression>    IF( {!daysUntilCancellation} &gt; 3 , &quot;Non_pay_Pending_Cancellation_A&quot;,
-          IF( {!daysUntilCancellation} = 3 ||  {!daysUntilCancellation} = 1, &quot;Non_pay_Pending_Cancellation_Followup_A&quot;,
-              &quot;&quot;
-             )
-       )</expression>
+        <expression>IF(
+    {!daysUntilCancellation} &gt; 5, 
+    {!initialEmailTemplateName}, 
+
+    IF(
+        ISPICKVAL({!Get_Latest_Policy_Change.VRNA__Cancellation_Reason__c}, &quot;Insured&apos;s Request&quot;), 
+        IF(
+            {!daysUntilCancellation} = 1, 
+            {!followupEmailTemplateName}, 
+            &quot;&quot;
+        ), 
+        IF(
+            {!daysUntilCancellation} &lt;= 5 
+            &amp;&amp; {!daysUntilCancellation} &gt;= 1, 
+            {!followupEmailTemplateName}, 
+            &quot;&quot;
+        )
+    )
+)</expression>
     </formulas>
     <formulas>
         <name>Today</name>
@@ -148,7 +431,7 @@
        )</expression>
     </formulas>
     <interviewLabel>Policy Change - NonPayment Pending Cancellation Email Automation {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Policy Change - NonPayment Pending Cancellation Email Automation</label>
+    <label>Policy Change -  Pending Cancellation Email Automation</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -171,8 +454,8 @@
     <recordLookups>
         <name>Get_Any_Contact</name>
         <label>Get Any Contact</label>
-        <locationX>182</locationX>
-        <locationY>539</locationY>
+        <locationX>446</locationX>
+        <locationY>1055</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Template</targetReference>
@@ -199,8 +482,8 @@
     <recordLookups>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationX>446</locationX>
+        <locationY>1163</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Org_wide_Email_address</targetReference>
@@ -227,13 +510,13 @@
     <recordLookups>
         <name>Get_Latest_Policy_Change</name>
         <label>Get Latest Policy Change</label>
-        <locationX>380</locationX>
-        <locationY>323</locationY>
+        <locationX>776</locationX>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Move_Forward</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND 4</filterLogic>
         <filters>
             <field>VRNA__Policy__c</field>
             <operator>EqualTo</operator>
@@ -246,13 +529,6 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Cancellation</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Cancellation_Reason__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Non-Payment</stringValue>
             </value>
         </filters>
         <filters>
@@ -278,18 +554,18 @@
     <recordLookups>
         <name>Get_Org_wide_Email_address</name>
         <label>Get Org wide Email address</label>
-        <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationX>446</locationX>
+        <locationY>1271</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_Email</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>DisplayName</field>
-            <operator>Contains</operator>
+            <field>Address</field>
+            <operator>EqualTo</operator>
             <value>
-                <elementReference>accountManagerName</elementReference>
+                <elementReference>Determine_Sender_Receiver_Eligibility.finalSenderUser.Email</elementReference>
             </value>
         </filters>
         <filters>
@@ -306,8 +582,11 @@
     <recordUpdates>
         <name>Update_Types_of_Email_Sent_Value</name>
         <label>Update Types of Email Sent Value</label>
-        <locationX>50</locationX>
-        <locationY>1079</locationY>
+        <locationX>248</locationX>
+        <locationY>1595</locationY>
+        <connector>
+            <targetReference>Check_SMS_template</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -325,20 +604,52 @@
         <object>VRNA__Change_Request_Endorsement__c</object>
     </recordUpdates>
     <start>
-        <locationX>254</locationX>
+        <locationX>947</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Latest_Policy_Change</targetReference>
+            <targetReference>Determine_Sender_Receiver_Eligibility</targetReference>
         </connector>
         <filterFormula>AND(
 ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;),
 ISCHANGED({!$Record.VRNA__Cancellation_Date__c}),
 ISPICKVAL({!$Record.VRNA__Billing_Type__c},&quot;Direct&quot;),
-{!$Record.VRNA__Cancellation_Date__c} &gt; TODAY()
+{!$Record.VRNA__Cancellation_Date__c} &gt; TODAY(),
+{!$Record.CCV_Policy__c} = FALSE
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Determine_Sender_Receiver_Eligibility</name>
+        <label>Determine Sender/Receiver Eligibility</label>
+        <locationX>1073</locationX>
+        <locationY>323</locationY>
+        <connector>
+            <targetReference>Eligible_for_Email</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+    <variables>
+        <name>followupEmailTemplateName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>initialEmailTemplateName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
