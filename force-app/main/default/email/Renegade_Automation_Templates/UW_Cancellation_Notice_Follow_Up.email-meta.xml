@@ -10,7 +10,6 @@
         <namespace>VRNA</namespace>
     </packageVersions>
     <style>none</style>
-    <subject>Test Subject</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

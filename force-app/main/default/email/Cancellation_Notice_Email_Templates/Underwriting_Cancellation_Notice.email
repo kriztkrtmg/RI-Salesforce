@@ -137,8 +137,8 @@
                                         <tr>
                                             <td class="email-content" align="left">
                                                 <p class="email-text">
-                                                    Please contact us before &nbsp;
-                                                    <apex:outputText value="{0,date,MMM dd, yyyy}">
+                                                    Please contact us before
+                                                    <apex:outputText value=" {0,date,MMM dd, yyyy}">
                                                         <apex:param value="{!relatedTo.VRNA__Cancellation_Date__c}" />
                                                     </apex:outputText>
                                                     to ensure that your coverage remains active.
