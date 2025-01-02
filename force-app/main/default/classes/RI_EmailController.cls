@@ -212,6 +212,7 @@ public with sharing class RI_EmailController {
 		String templateId,
 		Id whatId,
 		Id contactId,
+		String replyTo,
 		List<Map<String, Object>> base64Files
 	) {
 		Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
@@ -222,6 +223,9 @@ public with sharing class RI_EmailController {
 		setSubjectAndBody(mail, subject, body, templateId);
 		mail.setWhatId(whatId);
 		mail.setTargetObjectId(contactId);
+		if (replyTo != null && replyTo != '') {
+			mail.setReplyTo(replyTo);
+		}
 		setFileAttachmentFromVdocs(mail, base64Files);
 
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
