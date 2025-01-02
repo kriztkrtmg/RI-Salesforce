@@ -147,6 +147,7 @@ export default class QuickProposal extends LightningElement {
 			}
 		},
 		{ label: "Premium", fieldName: "Premium__c" },
+		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
 		{ label: "Comments", fieldName: "Comments__c" },
 		{
