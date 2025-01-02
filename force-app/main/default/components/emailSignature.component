@@ -1,21 +1,27 @@
 <apex:component controller="RI_FetchEmailSenderDetailsController" access="global">
     <!-- Accepting a Policy ID -->
     <apex:attribute name="policyIdentifier" description="Policy ID" type="Id" assignTo="{!policyId}" />
-    
+
+    <!-- External font import -->
+    <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+    <style type="text/css">
+        .email-text {
+            font-family: 'NoirNo1', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: black;
+            margin: 0;
+            text-align: left;
+        }
+    </style>
+
     <!-- Displaying sender details -->
-    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
-        Best Regards,
-    </div>
-    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
-        {!senderName}
-    </div>
-    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
-        Renegade Insurance CA License #6002454
-    </div>
-    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
-        {!senderEmail}
-    </div>
-    <div style="font-family:NoirNo1, sans-serif;line-height:20px;text-align:left;color:#000000;">
+    <div class="email-text">
+        Best Regards,<br />
+        {!senderName}<br />
+        Renegade Insurance CA License #6002454<br />
+        {!senderEmail}<br />
         <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
     </div>
 </apex:component>
