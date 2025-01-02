@@ -1,0 +1,1639 @@
+import { LightningElement, track, wire, api } from "lwc";
+import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
+import { getPicklistValues } from "lightning/uiObjectInfoApi";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
+import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
+import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocIds";
+import { getRecord } from "lightning/uiRecordApi";
+import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
+import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
+import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
+import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
+import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
+import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
+import { refreshApex } from "@salesforce/apex";
+import generateEmailPreview from "@salesforce/apex/RI_ProposalEmailHelper.generateEmailPreview";
+import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
+import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
+import sendEmailWithFiles from "@salesforce/apex/RI_EmailController.sendEmailWithFiles";
+import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl";
+import { getObjectInfo } from "lightning/uiObjectInfoApi";
+import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
+import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
+import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
+import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+
+import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
+import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
+import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
+import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+
+export default class QuickProposal extends LightningElement {
+	@api recordId;
+	@track isOpenedInRecord = false;
+	@track isCreatingNewAccount = false;
+	@track selectedLOB = "";
+	@track firstName = "";
+	@track lastName = "";
+	@track homePhone = "";
+	@track mobilePhone = "";
+	@track email = "";
+	@track companyName = "";
+	@track fein = "";
+	@track businessStartDate = "";
+	@track policyCoverageType = "";
+	@track referralSource = "";
+	@track effectiveDate = "";
+	@track currentPremium = "";
+	@track accountManager = "";
+	@track policyCoverageOptions = [];
+	@track referralSourceOptions = [];
+	@track isPersonal = false;
+	@track isCommercial = false;
+	@track quoteDetails = [];
+	@track error;
+	@track selectedPolicyId = "";
+	@track selectedAccountId = "";
+	selectedPolicyName = "";
+	@track selectedCarrierAccountId = "";
+	selectedAccountManagerId = "";
+	carrierName = "";
+	@track premiumAmount = "";
+	@track quotePremiumAmount = "";
+	@track policyTerm = "";
+	@track comments = "";
+	@track recommendedQuote = false;
+	@track isDocumentUploadVisible = false;
+	@track isAddQuote = false;
+	@track isQuoteAdded = true;
+	@track policyRecordTypeId;
+	@track accountRecordTypeId;
+	@track proposalRecordTypeId;
+	addedQuotes = [];
+	@track proposalPage = false;
+	@track proposals = [];
+	@track selectedProposal = [];
+	accountId;
+	isLoading = false;
+	street;
+	city;
+	state;
+	county;
+	zip;
+	fileData;
+	@track fileName;
+	fileExtension;
+	uploadDocument;
+	@track isSelectedPolicy;
+	@track proposalExists = false;
+	wiredProposal;
+	wiredContact;
+	wiredPolicyRecordType;
+	wiredPolicyTypePicklistValues;
+	@track selectedPartnerId = "";
+	@track isSelectedPartner = false;
+	@track isPreviewModalOpen = false;
+	@track isDisabledPreview = true;
+	@track isDisabledSend = false;
+	@track emailBodyHtml = "";
+	@track emailBodyPlain = "";
+	contacts = [];
+	@track selectedContactId = "";
+	@track subject = "";
+	isProposalWon = false;
+	docIds = [];
+	base64Files = [];
+	isCoveragePreviewModalOpen = false;
+	@track proposedCoverageRecordTypeId = "";
+	@track coverageTypeOptions = [];
+	@track proposalStatusOptions = [];
+	@track coverageType = "";
+	@track coverageValue = "";
+	@track coverageDetail = [];
+	@track additionalParams = [];
+	@track introductoryComment = "";
+	@track recommendationText = "";
+	@track isEditModalOpen = false;
+	@track currentProposal = "";
+	@track selectedCoverageOption = "isCoverage";
+	@track isDeductible = false;
+	@track isOptional = false;
+	@track isExclusion = false;
+	@track isCoverage = false;
+	@track isOther = false;
+	proposalId = "";
+	templateName;
+	proposalHtmlContent;
+	templateResponse = "";
+	toEmailAddress = "";
+
+	quoteColumns = [
+		{ label: "Issuing Carrier", fieldName: "carrierName" },
+		{ label: "Premium", fieldName: "premiumAmount" },
+		{ label: "Term (in months)", fieldName: "policyTerm" },
+		{ label: "File", fieldName: "fileName" }
+	];
+	proposalColumns = [
+		{
+			label: "Issuing Carrier",
+			fieldName: "IssuingCarrierUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "CarrierName" },
+				target: "_self"
+			}
+		},
+		{ label: "Premium", fieldName: "Premium__c" },
+		{ label: "Status", fieldName: "Status__c" },
+		{ label: "Comments", fieldName: "Comments__c" },
+		{
+			type: "action",
+			typeAttributes: {
+				rowActions: [
+					{ label: "Edit", iconName: "utility:edit", name: "edit" },
+					{ label: "Delete", iconName: "utility:delete", name: "delete" }
+				]
+			}
+		}
+	];
+	coverageColumns = [
+		{ label: "Coverage Type", fieldName: "Coverage_Type__c" },
+		{ label: "Coverage Value", fieldName: "Coverage_Value__c" },
+		{
+			label: "Action",
+			type: "action",
+			typeAttributes: {
+				rowActions: [{ label: "Remove", iconName: "utility:delete", name: "remove" }]
+			}
+		}
+	];
+	carrierAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Issuing_Carrier__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND 2"
+	};
+
+	policyFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Remarket_PL"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Renewal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Risk Review"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pending"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Remarket_P_C"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Renewal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Risk Review"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Submission to Carrier(s)"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pending"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Prospective_PL"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Qualification"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Prospective_P_C"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Pre-Qualification"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Quoting"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Submission to Carrier(s)"
+			},
+			{
+				fieldPath: "VRNA__Status__c",
+				operator: "eq",
+				value: "Proposal"
+			}
+		],
+		filterLogic:
+			"1 AND (2 OR 3 OR 4 OR 5 OR 6) OR 7 AND (8 OR 9 OR 10 OR 11 OR 12 OR 13) OR 14 AND (15 OR 16 OR 17) OR 18 AND (19 OR 20 OR 21 OR 22)"
+	};
+
+	insuredAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Individual_Account_Customer"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Individual_Account_Suspect_Prospect"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Business_Account_Customer"
+			},
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Business_Account_Suspect_Prospect"
+			}
+		],
+		filterLogic: "1 OR 2 OR 3 OR 4"
+	};
+	accountManagerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "VRNA__Account_Manager__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1"
+	};
+	@wire(getRecord, { recordId: "$selectedPolicyId", fields: [NAME_FIELD] })
+	wiredPolicy({ error, data }) {
+		if (data) {
+			this.selectedPolicyName = data.fields.Name.value;
+		} else if (error) {
+			this.showToast("Error", error.body.message, "error");
+		}
+	}
+	connectedCallback() {
+		if (this.recordId) {
+			this.selectedPolicyId = this.recordId;
+			this.isOpenedInRecord = true;
+			this.updatePolicyField();
+		} else {
+			this.selectedPolicyId = "";
+			this.templateResponse = "";
+			this.pdfFileName = "";
+			this.isOpenedInRecord = false;
+			this.updatePolicyField();
+		}
+	}
+	@wire(getRecord, { recordId: "$selectedCarrierAccountId", fields: [ACCOUNT_NAME_FIELD] })
+	wiredCarrierAccount({ error, data }) {
+		if (data) {
+			this.carrierName = data.fields.Name.value;
+		} else if (error) {
+			this.showToast("Error", error.body.message, "error");
+		}
+	}
+	get lobOptions() {
+		return [
+			{ label: "Personal", value: "Personal" },
+			{ label: "Commercial", value: "Commercial" }
+		];
+	}
+	@wire(getPolicyRecordTypeId, { lob: "$selectedLOB", selectedAccountId: "$selectedAccountId" })
+	wiredPolicyRecordTypeId(wireResult) {
+		const { data, error } = wireResult;
+		this.wiredPolicyRecordType = wireResult;
+		if (data) {
+			this.policyRecordTypeId = data;
+		} else if (error) {
+			this.error = error.body.message;
+		}
+	}
+	@wire(getAccountRecordTypeId, { lob: "$selectedLOB" })
+	wiredAccountRecordTypeId({ error, data }) {
+		if (data) {
+			this.accountRecordTypeId = data;
+		} else if (error) {
+			this.error = error.body.message;
+		}
+	}
+	@wire(getProposals, { policyId: "$selectedPolicyId" })
+	wiredProposedCarriers(wireResult) {
+		this.isLoading = true;
+		let isProposalWon = false;
+		try {
+			const { data, error } = wireResult;
+			this.wiredProposal = wireResult;
+			if (data && data.length > 0) {
+				this.proposalExists = true;
+				this.proposals = data.map((record) => {
+					if (record.Status__c === "Won") {
+						isProposalWon = true;
+					}
+					return {
+						Name: record.Name,
+						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
+						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
+						Premium__c: "$" + record.Premium__c,
+						Status__c: record.Status__c,
+						Comments__c: record.Comments__c,
+						Policy_Term__c: record.Policy_Term__c,
+						Id: record.Id,
+						selected: false
+					};
+				});
+			} else if (error) {
+				this.error = error;
+				this.proposalExists = false;
+				this.proposals = [];
+			} else {
+				this.proposalExists = false;
+				this.proposals = [];
+			}
+		} finally {
+			this.isProposalWon = isProposalWon;
+			this.isLoading = false;
+		}
+	}
+	@wire(getContactsForRecord, { recordId: "$selectedPolicyId" })
+	wiredGetContactsForRecord(wireResult) {
+		this.isLoading = true;
+		const { data, error } = wireResult;
+		this.wiredContact = wireResult;
+		if (data && data.length > 0) {
+			this.contacts = data.map((contact) => ({
+				label: `${contact.Name} - ${contact.Email}`,
+				value: contact.Id,
+				email: contact.Email
+			}));
+			this.selectedContactId = this.contacts[0].value;
+			this.toEmailAddress = this.contacts[0].email;
+		} else if (error) {
+			this.contacts = [];
+			this.error = error;
+			this.selectedContactId = "";
+			this.toEmailAddress = "";
+			this.isDisabledSend = true;
+		}
+		this.isLoading = false;
+	}
+	handleProposalRowSelection(event) {
+		const selectedRows = event.detail.selectedRows; // This contains the selected rows
+		if (selectedRows.length > 0) {
+			this.selectedProposal = selectedRows;
+			this.isDisabledPreview = false;
+			this.templateResponse = "";
+			this.pdfFileName = "";
+			this.proposalHtmlContent = "";
+		} else {
+			this.isDisabledPreview = true;
+			this.selectedProposal = null; // Reset if no rows are selected
+			this.templateResponse = "";
+			this.pdfFileName = "";
+		}
+	}
+	handleProposalRowAction(event) {
+		const actionName = event.detail.action.name;
+		const row = event.detail.row;
+		switch (actionName) {
+			case "edit":
+				this.openEditModal(row);
+				this.proposalId = row.Id;
+				break;
+			case "delete":
+				this.handleDeleteProposal({ detail: { row } });
+				break;
+			default:
+		}
+	}
+	// Open edit modal
+	openEditModal(proposal) {
+		this.currentProposal = { ...proposal };
+		this.isEditModalOpen = true;
+		this.proposalEditPremium = this.currentProposal.Premium__c;
+		this.proposalEditComments = this.currentProposal.Comments__c;
+		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
+		this.proposalEditStatus = this.currentProposal.Status__c;
+	}
+	// Close edit modal
+	closeEditModal() {
+		this.isEditModalOpen = false;
+		this.currentProposal = {};
+	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$policyRecordTypeId",
+		fieldApiName: POLICY_TYPE_FIELD
+	})
+	wiredPicklistValues({ data, error }) {
+		if (error) {
+			console.error("Error fetching picklist values for policyCoverageOptions:", error);
+			return;
+		}
+		if (data) {
+			this.policyCoverageOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			console.log("Policy Coverage Options:", this.policyCoverageOptions);
+		}
+	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$accountRecordTypeId",
+		fieldApiName: REFFERAL_TYPE_FIELD
+	})
+	wiredReferralSourcePicklistValues({ data, error }) {
+		if (error) {
+			console.error("Error fetching picklist values for referralSourceField:", error);
+			return;
+		}
+		if (data) {
+			this.referralSourceOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			console.log("Referral Source Options:", this.referralSourceOptions);
+		}
+	}
+
+	// Fetch Object Metadata to get Record Type ID
+	@wire(getObjectInfo, { objectApiName: PROPOSED_COVERAGE_OBJECT })
+	proposalCoverageResults({ error, data }) {
+		if (data) {
+			this.proposedCoverageRecordTypeId = data.defaultRecordTypeId;
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching object info for PROPOSED_COVERAGE_OBJECT:", error);
+			this.error = error;
+			this.proposedCoverageRecordTypeId = "";
+		}
+	}
+
+	handleCoverageRowAction(event) {
+		const actionName = event.detail.action.name;
+		const row = event.detail.row;
+
+		if (actionName === "remove") {
+			this.coverageDetail = this.coverageDetail.filter((item) => item.id !== row.id);
+		}
+	}
+
+	// Fetch Object Metadata to get Record Type ID
+	@wire(getObjectInfo, { objectApiName: PROPOSAL_OBJECT })
+	proposalTypeResults({ error, data }) {
+		if (data) {
+			this.proposalRecordTypeId = data.defaultRecordTypeId;
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching object info for PROPOSAL_OBJECT:", error);
+			this.error = error;
+			this.proposalRecordTypeId = "";
+		}
+	}
+	// Fetch Picklist Values for Coverage_Type__c
+	@wire(getPicklistValues, {
+		recordTypeId: "$proposedCoverageRecordTypeId",
+		fieldApiName: COVERAGE_TYPE_FIELD
+	})
+	coverageTypePickListResults({ error, data }) {
+		if (data) {
+			this.coverageTypeOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching picklist values for coverageTypeOptions:", error);
+			this.error = error;
+			this.coverageTypeOptions = [];
+		}
+	}
+	@wire(getPicklistValues, {
+		recordTypeId: "$proposalRecordTypeId",
+		fieldApiName: PROPOSAL_STATUS_TYPE_FIELD
+	})
+	proposalStatusPickListResults({ error, data }) {
+		if (data) {
+			this.proposalStatusOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching picklist values for proposalStatusOptions:", error);
+			this.error = error;
+			this.proposalStatusOptions = [];
+		}
+	}
+	get coverageOptionValues() {
+		return [
+			{ label: "Coverage", value: "isCoverage" },
+			{ label: "Deductible", value: "isDeductible" },
+			{ label: "Optional", value: "isOptional" },
+			{ label: "Exclusion", value: "isExclusion" },
+			{ label: "Other", value: "isOther" }
+		];
+	}
+	handleLOBChange(event) {
+		this.selectedLOB = event.detail.value;
+		this.policyCoverageOptions = [];
+		this.selectedAccountId = null;
+		Promise.resolve().then(() => {
+			refreshApex(this.wiredPolicyRecordType);
+			refreshApex(this.wiredPolicyTypePicklistValues);
+		});
+		this.toggleLOBFields();
+	}
+	toggleLOBFields() {
+		this.policyCoverageType = "";
+		this.selectedAccountId = "";
+		if (this.selectedLOB === "Personal") {
+			this.isPersonal = true;
+			this.isCommercial = false;
+		} else if (this.selectedLOB === "Commercial") {
+			this.isPersonal = false;
+			this.isCommercial = true;
+		}
+	}
+	handlePolicySelectChange(event) {
+		this.selectedPolicyId = event.detail.recordId;
+		this.updatePolicyField();
+	}
+	updatePolicyField() {
+		this.isLoading = true;
+		this.selectedAccountId = null;
+		this.isDisabledPreview = true;
+		this.selectedContactId = "";
+		this.contacts = [];
+		this.subject = "";
+		this.isProposalWon = false;
+		this.displayQuoteDetail = [];
+		this.resetQuoteDetailsForm();
+		refreshApex(this.wiredProposal);
+		refreshApex(this.wiredContact);
+		if (this.selectedPolicyId) {
+			this.isSelectedPolicy = true;
+		} else {
+			this.isSelectedPolicy = false;
+		}
+		this.isLoading = false;
+	}
+	handlePartnerSelectChange(event) {
+		this.isLoading = true;
+		this.selectedPartnerId = event.detail.recordId;
+		this.selectedAccountId = null;
+		if (this.selectedPartnerId) {
+			this.isSelectedPartner = true;
+		} else {
+			this.isSelectedPartner = false;
+		}
+		this.isLoading = false;
+	}
+	handleAccountSelectChange(event) {
+		this.isLoading = true;
+		this.selectedAccountId = event.detail.recordId;
+		if (this.selectedAccountId) {
+			this.isSelectedAccount = true;
+			Promise.resolve().then(() => {
+				refreshApex(this.wiredPolicyRecordType);
+				refreshApex(this.wiredPolicyTypePicklistValues);
+			});
+		} else {
+			this.isSelectedAccount = false;
+		}
+		this.isLoading = false;
+	}
+	handleAccountManagerSelectChange(event) {
+		this.selectedAccountManagerId = event.detail.recordId;
+	}
+	handleCarrierSelectChange(event) {
+		this.selectedCarrierAccountId = event.detail.recordId;
+		if (this.selectedCarrierAccountId && this.selectedCarrierAccountId != null) {
+			this.isQuoteAdded = false;
+		} else {
+			this.isQuoteAdded = true;
+		}
+	}
+	handleAddQuotes() {
+		this.resetAll();
+		this.isCreatingNewAccount = false;
+		this.selectedAccountId = null;
+		if (this.selectedPolicyId) {
+			this.isAddQuote = true;
+		} else {
+			this.showToast("Error", "Please select a policy", "error");
+		}
+	}
+	handleSendProposalWithSelectedPolicy() {
+		this.isCreatingNewAccount = false;
+		if (this.selectedPolicyId) {
+			this.isAddQuote = false;
+			this.proposalPage = true;
+		} else {
+			this.showToast("Error", "Please select a policy", "error");
+		}
+	}
+
+	handlePreviewProposalWrapper() {
+		this.handlePreviewProposal();
+		this.handlePreviewPDF();
+	}
+
+	handlePreviewProposal() {
+		this.isLoading = true;
+		if (this.selectedProposal.length > 0) {
+			this.isPreviewModalOpen = true;
+			// Initialize docIds as an empty list
+			this.docIds = [];
+			// Fetch docIds based on selected proposals
+			getSelectedDocIds({
+				quoteDetails: this.selectedProposal
+			})
+				.then((result) => {
+					this.docIds = result;
+				})
+				.catch((error) => {
+					console.warn("No Doc IDs found for the selected proposal, continuing without Doc IDs:", error);
+				})
+				.finally(() => {
+					// Generate email preview regardless of the docIds result
+					generateEmailPreview({
+						selectedProposals: this.selectedProposal,
+						additionalParams: this.additionalParams,
+						policyId: this.selectedPolicyId,
+						contactId: this.selectedContactId,
+						docIds: this.docIds
+					})
+						.then((result) => {
+							this.isDisabledSend = false;
+							this.emailBodyHtml = result.body;
+							this.emailBodyPlain = result.plainBody;
+							this.subject = result.subject;
+							this.renderEmailBodyPreview();
+						})
+						.catch((error) => {
+							this.isDisabledSend = true;
+							this.showToast("Error", "No contact found for the selected account.", "error");
+							console.error("Error generating email preview:", error);
+						})
+						.finally(() => {
+							this.isLoading = false;
+						});
+				});
+		} else {
+			this.showToast("Error", "No proposals selected.", "error");
+			this.isLoading = false;
+		}
+	}
+	handleCoverageAdd() {
+		if (this.validateQuote()) {
+			this.isCoveragePreviewModalOpen = true;
+		}
+	}
+	handleCloseModal() {
+		// Close the modal and reset its state
+		this.isPreviewModalOpen = false;
+		this.isCoveragePreviewModalOpen = false;
+		this.resetCoverageDetail();
+	}
+	async handleSendProposal() {
+		try {
+			this.isLoading = true;
+			// Check if the proposal is already won
+			if (this.isProposalWon) {
+				this.showToast("Failed to send email", "The selected policy already has one proposal won.", "error");
+				this.isLoading = false;
+				return;
+			}
+			try {
+				if (!this.templateResponse) {
+					await this.handleGenerateProposalPDF();
+				}
+
+				await this.handleAttachPDF();
+
+				if (this.pdfBase64) {
+					this.base64Files = [
+						{
+							fileName: this.pdfFileName,
+							base64String: this.pdfBase64
+						}
+					];
+				}
+
+				await sendEmailWithFiles({
+					toAddress: null,
+					fromAddress: "donotreply@renegadeinsurance.com",
+					bccAddress: null,
+					ccAddress: null,
+					subject: this.subject,
+					body: this.emailBodyHtml,
+					templateId: null,
+					whatId: this.selectedPolicyId,
+					contactId: this.selectedContactId,
+					base64Files: this.base64Files
+				})
+					.then(() => {
+						this.showToast("Success", "Proposal sent successfully!", "success");
+					})
+					.catch((error) => {
+						console.error("Error sending email:", error);
+						this.showToast("Error", error.body.message, "error");
+					})
+					.finally(() => {
+						this.isLoading = false;
+					});
+			} catch (error) {
+				console.error("Error sending email:", error);
+			}
+		} catch (error) {
+			console.error("Error while sending proposal:", error.message);
+			this.showToast("Error", `Error sending proposal: ${error.message || "Unknown error"}`, "error");
+		} finally {
+			this.isLoading = false;
+			this.handleCloseModal(); // Close the modal after the process
+		}
+	}
+	handleFieldChange(event) {
+		const field = event.target.name;
+		const value = event.target.value;
+		// Use field names to update specific properties
+		if (field === "quotePremiumAmount") {
+			this.quotePremiumAmount = value;
+		} else if (field === "policyTerm") {
+			this.policyTerm = value;
+		} else if (field === "comments") {
+			this.comments = value;
+		} else if (field === "firstName") {
+			this.firstName = value;
+		} else if (field === "lastName") {
+			this.lastName = value;
+		} else if (field === "homePhone") {
+			this.homePhone = value;
+		} else if (field === "mobilePhone") {
+			this.mobilePhone = value;
+		} else if (field === "email") {
+			this.email = value;
+		} else if (field === "companyName") {
+			this.companyName = value;
+		} else if (field === "fein") {
+			this.fein = value;
+		} else if (field === "businessStartDate") {
+			this.businessStartDate = value;
+		} else if (field === "businessPhone") {
+			this.businessPhone = value;
+		} else if (field === "policyCoverageType") {
+			this.policyCoverageType = value;
+		} else if (field === "effectiveDate") {
+			this.effectiveDate = value;
+		} else if (field === "selectedAccountManagerId") {
+			this.selectedAccountManagerId = value;
+		} else if (field === "selectedContactId") {
+			this.selectedContactId = value;
+			this.handlePreviewProposal();
+			this.toEmailAddress = this.contacts.find((contact) => contact.value === this.selectedContactId).email;
+		} else if (field === "currentPremium") {
+			this.currentPremium = value;
+		} else if (field === "subject") {
+			this.subject = value;
+		} else if (field === "referralSource") {
+			this.referralSource = value;
+			if (this.referralSource === "Referral Partner") {
+				this.isSelectedPartner = true;
+			} else {
+				this.isSelectedPartner = false;
+			}
+		} else if (field === "coverageType") {
+			this.coverageType = value;
+		} else if (field === "coverageValue") {
+			this.coverageValue = value;
+		} else if (field === "introductoryComment") {
+			this.introductoryComment = value.replace(/^<p>|<\/p>$/g, "");
+			this.additionalParams = [
+				{ introductoryComment: this.introductoryComment },
+				{ recommendationText: this.recommendationText }
+			];
+			this.handlePreviewProposal();
+		} else if (field === "recommendationText") {
+			this.recommendationText = value.replace(/^<p>|<\/p>$/g, "");
+			this.additionalParams = [
+				{ introductoryComment: this.introductoryComment },
+				{ recommendationText: this.recommendationText }
+			];
+			this.handlePreviewProposal();
+		} else if (field === "proposalEditPremium") {
+			this.proposalEditPremium = value;
+		} else if (field === "proposalEditTerm") {
+			this.proposalEditTerm = value;
+		} else if (field === "proposalEditComments") {
+			this.proposalEditComments = value;
+		} else if (field === "proposalEditStatus") {
+			this.proposalEditStatus = value;
+		} else if (field === "coverageOption") {
+			this.selectedCoverageOption = event.detail.value;
+			this.validateNewOption(event.detail.name, event.detail.value);
+		}
+	}
+	validateNewOption(name, value) {
+		switch (name) {
+			case "isDeductible":
+				this.isDeductible = value === "isDeductible";
+				this.isOptional = false;
+				this.isExclusion = false;
+				this.isOther = false;
+				this.isCoverage = false;
+				break;
+			case "isOptional":
+				this.isOptional = value === "isOptional";
+				this.isDeductible = false;
+				this.isExclusion = false;
+				this.isOther = false;
+				this.isCoverage = false;
+				break;
+			case "isExclusion":
+				this.isExclusion = value === "isExclusion";
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isOther = false;
+				break;
+			case "isOther":
+				this.isOther = value === "isOther";
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				this.isCoverage = false;
+				break;
+			case "isCoverage":
+				this.isCoverage = value === "isCoverage";
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				this.isOther = false;
+				break;
+			default:
+				this.isDeductible = false;
+				this.isOptional = false;
+				this.isExclusion = false;
+				break;
+		}
+	}
+	addressInputChange(event) {
+		this.street = event.target.street;
+		this.city = event.target.city;
+		this.state = event.target.province;
+		this.county = event.target.county;
+		this.zip = event.target.postalCode;
+	}
+	handleAddQuote() {
+		if (this.addedQuotes.length > 0) {
+			this.addedQuotes = [];
+		}
+	}
+	toggleCreateNewAccount() {
+		this.isCreatingNewAccount = !this.isCreatingNewAccount;
+		this.isAddQuote = false;
+		this.selectedLOB = "";
+		this.isPersonal = false;
+		this.isCommercial = false;
+		this.selectedAccountId = "";
+	}
+	validateFields() {
+		let isValid = true;
+		let missingFields = [];
+		// Reset the error messages for all fields before validation
+		this.resetFieldErrors();
+		if (!this.selectedAccountId) {
+			// Personal validation
+			if (!this.firstName) {
+				isValid = false;
+				missingFields.push("First Name");
+				this.showErrorMessage("firstName", "First Name is required");
+			}
+			if (!this.lastName) {
+				isValid = false;
+				missingFields.push("Last Name");
+				this.showErrorMessage("lastName", "Last Name is required");
+			}
+			if (!this.email) {
+				isValid = false;
+				missingFields.push("Email");
+				this.showErrorMessage("email", "Email is required");
+			}
+			if (!this.homePhone) {
+				isValid = false;
+				missingFields.push("Phone");
+				this.showErrorMessage("homePhone", "Phone is required");
+			}
+			if (!this.referralSource) {
+				isValid = false;
+				missingFields.push("Referral Source");
+				this.showErrorMessage("referralSource", "Referral Source is required");
+			} else {
+				if (this.referralSource === "Referral Partner" && !this.selectedPartnerId) {
+					isValid = false;
+					missingFields.push("Referral Partner");
+					this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
+				}
+			}
+			if (!this.street) {
+				isValid = false;
+				missingFields.push("Street");
+				this.showErrorMessage("street", "Street is required");
+			}
+			if (!this.city) {
+				isValid = false;
+				missingFields.push("City");
+				this.showErrorMessage("city", "City is required");
+			}
+			if (!this.state) {
+				isValid = false;
+				missingFields.push("State");
+				this.showErrorMessage("state", "State is required");
+			}
+			if (!this.zip) {
+				isValid = false;
+				missingFields.push("Zip Code");
+				this.showErrorMessage("zip", "Zip Code is required");
+			}
+			// Commercial validation
+			if (this.isCommercial) {
+				if (!this.companyName) {
+					isValid = false;
+					missingFields.push("Company Name");
+					this.showErrorMessage("companyName", "Company Name is required");
+				}
+			}
+		}
+		// Common validation
+		if (!this.policyCoverageType) {
+			isValid = false;
+			missingFields.push("Policy Coverage Type");
+			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
+		}
+		if (!this.effectiveDate) {
+			isValid = false;
+			missingFields.push("Effective Date");
+			this.showErrorMessage("effectiveDate", "Effective Date is required");
+		}
+		// If validation fails, show a toast and return false
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+			return false;
+		}
+		return true;
+	}
+	// Method to reset the error messages for all fields
+	resetFieldErrors() {
+		const fields = this.template.querySelectorAll("lightning-input");
+		fields.forEach((field) => {
+			field.setCustomValidity("");
+			field.reportValidity(); // Reset field validity
+		});
+	}
+	// Method to show error message next to the field
+	showErrorMessage(fieldName, message) {
+		const inputField = this.template.querySelector(`[name=${fieldName}]`);
+		if (inputField) {
+			inputField.setCustomValidity(message);
+			inputField.reportValidity(); // Trigger display of error message
+		}
+	}
+	validateQuote() {
+		let isValid = true;
+		let missingFields = [];
+		if (!this.quotePremiumAmount) {
+			isValid = false;
+			missingFields.push("Premium");
+		}
+		if (!this.selectedCarrierAccountId) {
+			isValid = false;
+			missingFields.push("Issuing Carrier");
+		}
+		if (!this.policyTerm) {
+			isValid = false;
+			missingFields.push("Term");
+		}
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+		}
+		return isValid;
+	}
+	validateCoverage() {
+		let isValid = true;
+		let missingFields = [];
+		if (!this.coverageType) {
+			isValid = false;
+			missingFields.push("Coverage Type");
+		}
+		if (!this.coverageValue) {
+			isValid = false;
+			missingFields.push("Coverage Value");
+		}
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+		}
+		return isValid;
+	}
+	handleAddMore() {
+		try {
+			if (this.validateQuote()) {
+				this.isLoading = true;
+				// Create the new quote detail object
+				const displayQuoteDetail = {
+					carrierName: this.carrierName,
+					premiumAmount: "$" + this.quotePremiumAmount,
+					policyTerm: this.policyTerm,
+					recommendedQuote: this.recommendedQuote,
+					fileName: this.fileName
+				};
+				const createQuoteData = {
+					Carrier_Name__c: this.selectedCarrierAccountId,
+					Premium__c: this.quotePremiumAmount,
+					Policy_Term__c: this.policyTerm,
+					Comments__c: this.comments,
+					Competitive_Quote_Flag__c: this.recommendedQuote,
+					Policy__c: this.selectedPolicyId,
+					Is_Optional__c: this.isOptional,
+					Is_Deductible__c: this.isDeductible,
+					Is_Other__c: this.isExclusion,
+					Is_Coverage__c: this.isCoverage,
+					Is_Exclusion__c: this.isExclusion
+				};
+				createQuote({ quoteData: createQuoteData })
+					.then((result) => {
+						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
+						if (this.fileData) {
+							const file = this.fileData;
+							prepareUploadRequest({
+								fileName: this.fileName,
+								fileExtension: this.fileExtension,
+								recordId: result,
+								documentType: "QUOTE",
+								comments: this.comments,
+								customDocumentTypeName: "Custom"
+							})
+								.then((uploadFileRequestMeta) => {
+									console.debug("uploadRequest:", uploadFileRequestMeta);
+									this.handleFileUpload(file, uploadFileRequestMeta);
+								})
+								.catch((error) => {
+									this.showToast("Error", error.body.message, "error");
+								});
+						}
+						if (this.coverageDetail) {
+							createCoverages({ coverages: this.coverageDetail, quoteId: result }).then(
+								(coverageResult) => {
+									console.debug("coverageResult:", coverageResult);
+								}
+							);
+						}
+						refreshApex(this.wiredProposal);
+						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
+					})
+					.catch((error) => {
+						this.showToast("Error", error.body.message, "error");
+					})
+					.finally(() => {
+						this.resetQuoteDetailsForm(); // Resets the form after processing
+					});
+			}
+		} catch (error) {
+			console.error("Error in handleAddMore:", error);
+			this.showToast("Error", "An unexpected error occurred.", "error");
+		}
+	}
+	handleCoverageAddMore() {
+		if (this.validateCoverage()) {
+			const coverageDetail = {
+				Coverage_Type__c: this.coverageType,
+				Coverage_Value__c: this.coverageValue,
+				isExclusion: this.isExclusion,
+				isOptional: this.isOptional,
+				isDeductible: this.isDeductible,
+				id: this.coverageDetail.length + 1
+			};
+			this.coverageDetail = [...this.coverageDetail, coverageDetail];
+			this.resetCoverageDetail();
+		}
+	}
+
+	handleSaveCoverage() {
+		if (this.coverageType && this.coverageValue) {
+			const coverageDetail = {
+				Coverage_Type__c: this.coverageType,
+				Coverage_Value__c: this.coverageValue,
+				isExclusion: this.isExclusion,
+				isOptional: this.isOptional,
+				isDeductible: this.isDeductible,
+				isCoverage: this.isCoverage,
+				isOther: this.isOther,
+				id: this.coverageDetail.length + 1
+			};
+			this.coverageDetail = [...this.coverageDetail, coverageDetail];
+		}
+		this.resetCoverageDetail();
+		this.handleCloseModal();
+		this.showToast("Success", "Coverages saved successfully", "success");
+	}
+
+	resetCoverageDetail() {
+		this.coverageType = "";
+		this.coverageValue = "";
+		this.selectedCoverageOption = "";
+	}
+	handleCreateAccountOrPolicy() {
+		if (this.validateFields()) {
+			const accountData = {};
+			this.isLoading = true;
+			accountData.VRNA__First_Name__c = this.firstName;
+			accountData.VRNA__Last_Name__c = this.lastName;
+			accountData.Phone = this.homePhone;
+			accountData.VRNA__Cell_Phone__c = this.mobilePhone;
+			accountData.VRNA__Email__c = this.email;
+			accountData.Name = this.firstName + " " + this.lastName;
+			if (this.isCommercial) {
+				accountData.Name = this.companyName;
+				accountData.VRNA__Federal_TaxID__c = this.fein;
+				accountData.VRNA__Date_Business_Started__c = this.businessStartDate;
+			}
+			accountData.VRNA__Account_Manager__c = this.selectedAccountManagerId;
+			accountData.Lob = this.selectedLOB;
+			accountData.VRNA__Effective_Date__c = this.effectiveDate;
+			accountData.VRNA__Policy_Type__c = this.policyCoverageType;
+			accountData.VRNA__Referral_Source__c = this.referralSource;
+			accountData.VRNA__Target_Premium__c = this.currentPremium;
+			accountData.ShippingStreet = this.street;
+			accountData.ShippingCity = this.city;
+			accountData.ShippingStateCode = this.state;
+			accountData.ShippingPostalCode = this.zip;
+			accountData.Mailing_County__c = this.county;
+			accountData.AccountId = this.selectedAccountId;
+			accountData.Partner__c = this.selectedPartnerId;
+			createAccountOrPolicy({ accountData })
+				.then((result) => {
+					this.selectedPolicyId = result;
+					if (this.isSelectedAccount) {
+						this.showToast("Success", "Policy created successfully", "success");
+					} else {
+						this.showToast("Success", "Account and Policy created successfully", "success");
+					}
+					this.isSelectedPolicy = true;
+					this.selectedAccountId = "";
+					this.isSelectedAccount = false;
+					this.selectedLOB = "";
+					this.resetAll();
+					this.handleAddQuotes();
+				})
+				.catch((error) => {
+					this.showToast("Error", error.body.message, "error");
+				})
+				.finally(() => {
+					this.isLoading = false;
+				});
+		}
+	}
+	cancelQuote() {
+		this.isAddQuote = false;
+		this.isCreatingNewAccount = false;
+		this.proposalPage = false;
+		this.selectedAccountId = null;
+		this.quoteDetails = [];
+		this.resetAll();
+		this.isRecommended = false;
+		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
+	}
+	handleHome() {
+		this.isAddQuote = false;
+		this.isCreatingNewAccount = false;
+		this.proposalPage = false;
+		this.selectedAccountId = "";
+		this.selectedPolicyId = "";
+		this.templateResponse = "";
+		this.pdfFileName = "";
+		this.quoteDetails = [];
+		this.isSelectedPolicy = false;
+		this.isSelectedAccount = false;
+		this.selectedProposal = "";
+		this.selectedLOB = "";
+		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
+		this.resetAll();
+		const recordPicker = this.template.querySelector("lightning-record-picker");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
+	}
+	resetAll() {
+		this.quoteDetails = [];
+		this.selectedProposal = "";
+		refreshApex(this.wiredProposal);
+		this.resetAccountFields();
+		this.resetQuoteDetailsForm();
+		this.selectedAccountId = "";
+		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
+	}
+
+	resetQuoteDetailsForm() {
+		this.quotePremiumAmount = "";
+		this.policyTerm = "";
+		this.comments = "";
+		this.recommendedQuote = false;
+		this.selectedCarrierAccountId = "";
+		this.selectedAccountId = "";
+		this.isRecommended = false;
+		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
+		this.fileName = "";
+		this.isQuoteAdded = true;
+		this.fileData = null;
+		this.fileExtension = "";
+		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrierPicker']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
+		this.coverageDetail = [];
+		this.resetCoverageDetail();
+	}
+	resetAccountFields() {
+		this.firstName = "";
+		this.lastName = "";
+		this.homePhone = "";
+		this.mobilePhone = "";
+		this.email = "";
+		this.companyName = "";
+		this.fein = "";
+		this.businessStartDate = "";
+		this.businessPhone = "";
+		this.selectedAccountManagerId = "";
+		this.effectiveDate = "";
+		this.policyCoverageType = "";
+		this.referralSource = "";
+		this.currentPremium = "";
+		this.street = "";
+		this.city = "";
+		this.state = "";
+		this.zip = "";
+		this.county = "";
+		this.selectedPartnerId = "";
+		this.emailBodyHtml = "";
+		this.emailBodyPlain = "";
+		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
+	}
+	handleProposalPage() {
+		if (this.carrierName && this.quotePremiumAmount) {
+			this.handleAddMore();
+		}
+		this.proposalPage = true;
+		this.isDisabledPreview = true;
+		this.isCreatingNewAccount = false;
+		this.isAddQuote = false;
+		this.quoteDetails = [];
+		this.clearAccountForm();
+	}
+	handleFileChange(event) {
+		const file = event.target.files[0];
+		console.log("file:", file);
+		if (file) {
+			this.fileName = file.name;
+			this.fileData = file;
+			this.fileExtension = file.name.split(".").pop();
+		}
+	}
+	async handleFileUpload(file, uploadFileRequestMeta) {
+		if (!file || !uploadFileRequestMeta) {
+			console.error("File or meta data is missing");
+			this.showToast("Error", "File or meta data is missing", "error");
+			this.isError = true;
+			return;
+		}
+		try {
+			const token = await getSynergyToken();
+			console.debug("Got Synergy Token: ", token != null);
+			const myHeaders = new Headers();
+			myHeaders.append("Authorization", "Bearer " + token);
+			const formData = new FormData();
+			formData.append("file", file);
+			formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
+			const requestOptions = {
+				method: "POST",
+				headers: myHeaders,
+				body: formData,
+				redirect: "follow"
+			};
+			const url = await getUploadUrl();
+			console.debug("About to make fetch request to:", url);
+			const response = await fetch(url, requestOptions);
+			console.debug("Fetch request completed");
+			console.debug("Response:", response);
+			//response status and success status checking
+			if (!response.ok) {
+				this.isError = true;
+				throw new Error(`Upload Failed HTTP status : ${response.status}`);
+			} else {
+				const result = await response.json();
+				if (response.ok && !Object.values(result).includes("Successfully linked file")) {
+					console.debug("uploadFileRequestMeta :", uploadFileRequestMeta);
+					console.debug("Error uploading the result is: ", result);
+					this.isError = true;
+					throw new Error(`Upload Failed due to error result: ${result}`);
+				}
+			}
+		} catch (error) {
+			console.error("Error during file upload:", error);
+			this.isError = true;
+			this.showToast("Error", "File upload failed: " + error.message, "error");
+		} finally {
+			this.fileName = "";
+			this.fileData = null;
+			this.fileExtension = "";
+			this.isLoading = false;
+			this.resetQuoteDetailsForm();
+		}
+	}
+
+	async handleGenerateProposalPDF() {
+		try {
+			if (!this.templateResponse) {
+				await this.createTemplate();
+
+				await createTemplate({
+					templateName: this.selectedPolicyName,
+					htmlContent: this.proposalHtmlContent,
+					folderName: "Renegade Proposals",
+					additionalConfig: {
+						html_footer: `<html><body>
+										<p>
+										  <span class="pageNumber" 
+												style="margin-left: 15px; 
+													   margin-bottom: 200px; 
+													   background-color: #fff; 
+													   font-size: 14px;">
+										  </span>
+										</p>
+									  </body></html>`
+					}
+				})
+					.then((templateResult) => {
+						console.log("Template created.");
+						const parsedResult = JSON.parse(templateResult);
+
+						if (parsedResult.documents && parsedResult.documents.length > 0) {
+							this.templateResponse = parsedResult.documents[0].url;
+							this.pdfFileName = parsedResult.documents[0].filename;
+						} else {
+							throw new Error("No documents found in the template result.");
+						}
+					})
+					.catch((error) => {
+						console.error("Error sending email:", error);
+					})
+					.finally(() => {
+						this.isLoading = false;
+					});
+			}
+		} catch (error) {
+			console.error("Error while generating proposal PDF:", error.message);
+		}
+	}
+
+	async downloadVdocs() {
+		const url = await getSynergyVDocsBaseUrl();
+		const downloadUrl = `${url}/download-multiple`;
+		const token = await getSynergyToken();
+		const headers = {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json"
+		};
+		const body = JSON.stringify({
+			docIds: this.docIds
+		});
+		const response = await fetch(downloadUrl, {
+			method: "POST",
+			headers,
+			body
+		});
+		if (!response.ok) {
+			throw new Error(`HTTP error! Status: ${response.status}`);
+		}
+		// Get byte[] (binary data)
+		const byteArray = await response.arrayBuffer();
+		const currentDate = new Date().toISOString();
+		// Assign a default name with .zip extension
+		const fileName = `proposal_document_${currentDate}.zip`;
+		return { byteArray, fileName };
+	}
+	async handlePreviewPDF() {
+		try {
+			if (this.selectedProposal.length > 0) {
+				// Open the generated PDF URL in a new tab
+				this.showToast(
+					"Success",
+					"The proposal PDF will download shortly in a new tab or in your browser's download directory.",
+					"success"
+				);
+				if (!this.templateResponse) {
+					await this.handleGenerateProposalPDF();
+				}
+				if (this.templateResponse) {
+					window.open(this.templateResponse, "_blank");
+				} else {
+					this.showToast("Error", "Failed generating PDF preview.", "error");
+				}
+			} else {
+				this.showToast("Error", "No proposals selected.", "error");
+			}
+		} catch (error) {
+			console.error("Error in handlePreviewPDF:", error);
+			this.showToast("Error", error?.message || "An unknown error occurred.", "error");
+		}
+	}
+
+	async createTemplate() {
+		try {
+			console.log("Generating preview...");
+			// Generate preview
+			const result = await generatePagePreview({
+				selectedProposals: this.selectedProposal,
+				additionalParams: this.additionalParams,
+				policyId: this.selectedPolicyId,
+				contactId: this.selectedContactId,
+				docIds: this.docIds
+			});
+			if (!result) {
+				throw new Error("Failed to generate preview content.");
+			}
+			// Handle the result
+			this.proposalHtmlContent = result;
+			console.log("Preview content generated.");
+		} catch (error) {
+			console.error("Error in createTemplate:", error);
+			this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+		}
+	}
+
+	async handleAttachPDF() {
+		try {
+			if (this.templateResponse) {
+				console.log("Downloading PDF...");
+
+				this.pdfBase64 = await fetchPDF({ url: this.templateResponse });
+
+				console.log("Response for PDF...");
+			} else {
+				console.error("No template response found.");
+			}
+		} catch (error) {
+			console.error("Error fetching PDF:", error);
+		}
+	}
+
+	showToast(title, message, variant) {
+		const event = new ShowToastEvent({
+			title: title,
+			message: message,
+			variant: variant
+		});
+		this.dispatchEvent(event);
+	}
+
+	renderEmailBodyPreview() {
+		const div = this.template.querySelector(".email-preview");
+		if (div) {
+			div.innerHTML = this.emailBodyHtml;
+		}
+	}
+	// Delete Method
+	handleDeleteProposal(event) {
+		const row = event.detail.row;
+		deleteProposal({ proposalId: row.Id })
+			.then(() => {
+				// Remove the deleted proposal from the list
+				this.proposals = this.proposals.filter((proposal) => proposal.Id !== row.Id);
+				// Show success toast
+				this.showToast("Success", "Proposal deleted successfully", "success");
+			})
+			.catch((error) => {
+				console.error("Error during deleting proposal:", error);
+				this.showToast("Error", "Error deleting proposal: " + error.body.message, "error");
+			});
+	}
+	// Edit Method
+	handleEditProposal(event) {
+		const row = event.detail.row;
+		const editRecord = {
+			Id: this.proposalId,
+			Premium__c: this.proposalEditPremium.replace("$", ""),
+			Policy_Term__c: this.proposalEditTerm,
+			Comments__c: this.proposalEditComments,
+			Status__c: this.proposalEditStatus
+		};
+		updateProposal({ quoteData: editRecord })
+			.then((result) => {
+				// Update the local list with the edited proposal
+				this.proposals = this.proposals.map((proposal) =>
+					proposal.Id === result
+						? { ...proposal, ...editRecord, Premium__c: "$" + editRecord.Premium__c }
+						: proposal
+				);
+				// Show success toast
+				this.showToast("Success", "Proposal updated successfully", "success");
+				this.closeEditModal();
+			})
+			.catch((error) => {
+				console.error("Error during updating proposal:", error);
+				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
+			});
+	}
+
+	handleEmailClick() {
+		console.log("Outlook opening.");
+		const emailLauncher = this.template.querySelector("c-ri-_-outlook-launcher");
+		emailLauncher.subject = this.subject;
+		emailLauncher.body = this.emailBodyPlain;
+		emailLauncher.to = [this.toEmailAddress];
+		// TODO: Add recipients
+		emailLauncher.launchOutlookEmail();
+	}
+}
