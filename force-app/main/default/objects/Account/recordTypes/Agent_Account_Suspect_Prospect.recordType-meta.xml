@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Agent_Account_Suspect_Prospect</fullName>
     <active>true</active>
@@ -253,6 +253,52 @@
         <values>
             <fullName>Agent Suspect%2FProspect</fullName>
             <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Years_of_experience_selling_P_C__c</picklist>
+        <values>
+            <fullName>1-3 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>10%2B years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3-5 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5-10 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Less than 1 year</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Total_sales_experience__c</picklist>
+        <values>
+            <fullName>1-3 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>10%2B years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3-5 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5-10 years</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Less than 1 year</fullName>
+            <default>false</default>
         </values>
     </picklistValues>
 </RecordType>
