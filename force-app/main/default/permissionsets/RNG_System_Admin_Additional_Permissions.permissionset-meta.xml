@@ -3787,27 +3787,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Deductible__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Optional__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Exclusion__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Other__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Proposed_Coverage__c.Is_Coverage__c</field>
+        <field>Proposed_Coverage__c.Option__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
