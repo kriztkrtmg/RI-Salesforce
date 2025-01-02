@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Coverage_Type__c</fullName>
     <externalId>false</externalId>
@@ -116,14 +116,14 @@
                 <label>Vehicle Auto Loan Limit Amount</label>
             </value>
             <value>
-                <fullName>vehicle B Collision Deductible Amount</fullName>
+                <fullName>Vehicle B Collision Deductible Amount</fullName>
                 <default>false</default>
-                <label>vehicle B Collision Deductible Amount</label>
+                <label>Vehicle B Collision Deductible Amount</label>
             </value>
             <value>
-                <fullName>vehicle Collision Deductible Amount</fullName>
+                <fullName>Vehicle Collision Deductible Amount</fullName>
                 <default>false</default>
-                <label>vehicle Collision Deductible Amount</label>
+                <label>Vehicle Collision Deductible Amount</label>
             </value>
             <value>
                 <fullName>Vehicle Collision Stated Limit Amount</fullName>
@@ -131,9 +131,9 @@
                 <label>Vehicle Collision Stated Limit Amount</label>
             </value>
             <value>
-                <fullName>vehicle Comprehensive Deductible Amount</fullName>
+                <fullName>Vehicle Comprehensive Deductible Amount</fullName>
                 <default>false</default>
-                <label>vehicle Comprehensive Deductible Amount</label>
+                <label>Vehicle Comprehensive Deductible Amount</label>
             </value>
             <value>
                 <fullName>Vehicle Cost New Amount</fullName>
@@ -141,9 +141,9 @@
                 <label>Vehicle Cost New Amount</label>
             </value>
             <value>
-                <fullName>vehicle L Collision Deductible Amount</fullName>
+                <fullName>Vehicle L Collision Deductible Amount</fullName>
                 <default>false</default>
-                <label>vehicle L Collision Deductible Amount</label>
+                <label>Vehicle L Collision Deductible Amount</label>
             </value>
             <value>
                 <fullName>Vehicle Towing and Labor Limit</fullName>
