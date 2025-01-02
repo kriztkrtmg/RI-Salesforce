@@ -3,9 +3,9 @@
     <fullName>Tech_savy_Score__c</fullName>
     <externalId>false</externalId>
     <formula>CASE(How_tech_savy_they_are__c,
-    &quot;High&quot;, 0,
+    &quot;High&quot;, 5,
     &quot;Average&quot;, 2,
-    &quot;Low&quot;, 5,
+    &quot;Low&quot;, 0,
     0)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Tech savy score</label>
