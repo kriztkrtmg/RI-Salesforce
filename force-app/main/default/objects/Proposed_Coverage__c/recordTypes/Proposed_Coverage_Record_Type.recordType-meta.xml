@@ -165,7 +165,7 @@
         <picklist>Value_Type__c</picklist>
         <values>
             <fullName>Currency</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
         <values>
             <fullName>Number</fullName>
