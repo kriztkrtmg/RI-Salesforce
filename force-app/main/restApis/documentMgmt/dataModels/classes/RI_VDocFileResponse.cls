@@ -27,6 +27,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 	public String data9 { get; set; }
 	public String data10 { get; set; }
 	public String data11 { get; set; }
+	public String data12 { get; set; }
 	@AuraEnabled
 	public String docId { get; set; }
 	public String docSignature { get; set; }
@@ -67,6 +68,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		String data9,
 		String data10,
 		String data11,
+		String data12,
 		String docId,
 		String docSignature,
 		String folderId,
@@ -100,6 +102,7 @@ public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
 		this.data5 = data9;
 		this.data3 = data10;
 		this.data4 = data11;
+		this.data12 = data12;
 		this.docId = docId;
 		this.docSignature = docSignature;
 		this.folderId = folderId;
