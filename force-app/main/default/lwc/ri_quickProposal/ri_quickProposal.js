@@ -425,6 +425,10 @@ export default class QuickProposal extends LightningElement {
 						Comments__c: record.Comments__c,
 						Policy_Term__c: record.Policy_Term__c,
 						Id: record.Id,
+						CarrierShortName:
+							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
+								? record.Carrier_Name__r.Carrier_Short_Name__c
+								: record.Carrier_Name__r.Name,
 						selected: false
 					};
 				});

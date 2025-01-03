@@ -304,7 +304,16 @@ public with sharing class RI_QuickProposal {
 		}
 		// Query for Proposed Carriers related to a Policy (adjust as needed)
 		List<Proposed_Carrier__c> proposals = [
-			SELECT Id, Name, Carrier_Name__r.Name, Premium__c, Status__c, Comments__c, Policy_Term__c, CreatedDate
+			SELECT
+				Id,
+				Name,
+				Carrier_Name__r.Name,
+				Carrier_Name__r.Carrier_Short_Name__c,
+				Premium__c,
+				Status__c,
+				Comments__c,
+				Policy_Term__c,
+				CreatedDate
 			FROM Proposed_Carrier__c
 			WHERE Policy__c = :policyId
 			ORDER BY CreatedDate DESC

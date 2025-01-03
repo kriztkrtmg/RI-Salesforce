@@ -186,7 +186,12 @@ public with sharing class RI_ProposalEmailHelper {
 					proposal.get('Id') != null &&
 					docIds.containsKey(proposal.get('Id')) &&
 					!docIds.get(proposal.get('Id')).isEmpty())
-					? getDocumentDownloadUrls(docIds.get(proposal.get('Id')))
+					? getDocumentDownloadUrls(
+							docIds.get(proposal.get('Id')),
+							proposal.containsKey('CarrierShortName') && proposal.get('CarrierShortName') != null
+								? String.valueOf(proposal.get('CarrierShortName'))
+								: 'Carrier'
+					  )
 					: 'No documents attached') +
 				'</td></tr>' +
 				'<tr><td colspan="' +
@@ -196,7 +201,7 @@ public with sharing class RI_ProposalEmailHelper {
 		return tableRows;
 	}
 
-	private static String getDocumentDownloadUrls(List<String> docIds) {
+	private static String getDocumentDownloadUrls(List<String> docIds, String carrierShortName) {
 		try {
 			// Initialize the HTML string
 			String htmlString = '<ul style="list-style-type: disc; margin: 0; padding-left: 20px;">';
@@ -205,8 +210,10 @@ public with sharing class RI_ProposalEmailHelper {
 				htmlString +=
 					'<li><a href="' +
 					getDocumentDownloadUrl(docId) +
-					'" target="_blank">Doc' +
-					count++ +
+					'" target="_blank">' +
+					carrierShortName +
+					' - Quote' +
+					//count++ +
 					'</a></li>';
 			}
 			htmlString += '</ul>';
