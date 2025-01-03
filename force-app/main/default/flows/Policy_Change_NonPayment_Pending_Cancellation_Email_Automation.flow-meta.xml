@@ -76,7 +76,7 @@
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assignment_1</name>
-        <label>Assignment 1</label>
+        <label>Assign Non-Payment Email Template</label>
         <locationX>50</locationX>
         <locationY>863</locationY>
         <assignmentItems>
@@ -99,7 +99,7 @@
     </assignments>
     <assignments>
         <name>Assignment_2</name>
-        <label>Assignment 2</label>
+        <label>Assign Underwriting Reasons Email Template</label>
         <locationX>314</locationX>
         <locationY>863</locationY>
         <assignmentItems>
@@ -122,7 +122,7 @@
     </assignments>
     <assignments>
         <name>Assignment_3</name>
-        <label>Assignment 3</label>
+        <label>Assign Insured Request Email Template</label>
         <locationX>578</locationX>
         <locationY>863</locationY>
         <assignmentItems>
@@ -376,7 +376,7 @@
                 &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance may cancel on &quot; &amp; TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp; &quot;. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.&quot;,
                 IF(
                     {!daysUntilCancellation} = 1,
-                    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; &quot;, may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.&quot;,
+                    &quot;Hi &quot; &amp; {!ClientsName} &amp; &quot;, Your &quot; &amp; TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.&quot;,
                     &quot;&quot;
                 )
             )
