@@ -275,7 +275,6 @@
             <controllingFieldValue>Deductible</controllingFieldValue>
             <controllingFieldValue>Optional</controllingFieldValue>
             <controllingFieldValue>Exclusion</controllingFieldValue>
-            <controllingFieldValue>Other</controllingFieldValue>
             <valueName>Other</valueName>
         </valueSettings>
         <valueSettings>

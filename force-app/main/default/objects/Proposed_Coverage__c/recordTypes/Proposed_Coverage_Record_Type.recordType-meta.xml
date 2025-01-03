@@ -156,10 +156,6 @@
             <fullName>Optional</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Other</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Value_Type__c</picklist>
