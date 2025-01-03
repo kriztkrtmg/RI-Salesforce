@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Your Insured App Login Details" recipientType="Contact" relatedToType="Account">
+<messaging:emailTemplate subject="Access Your Insured Portal Today" recipientType="Contact" relatedToType="Account">
    <messaging:htmlEmailBody >
       <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
          <head>
