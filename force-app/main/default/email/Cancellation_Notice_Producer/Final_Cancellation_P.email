@@ -209,21 +209,21 @@
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                               <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                As an independent agency working with 100+ carriers, we have the flexibility to help you find the best coverage that suits your needs. We'll check in again in a few months to see if we can assist you further.
+                                As an independent agency working with 50+ carriers, we have the flexibility to help you find the best coverage that suits your needs. We'll check in again in a few months to see if we can assist you further.
                                 <br/>
                               </div>
                           </td>
                         </tr>
     
-                        <tr>
-                          <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-    
-                            <apex:outputPanel rendered="true">
-                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                  At Renegade, we are committed to providing excellent service and coverage to our clients. As a valued client, you are entitled to free insurance quotes (home, auto, umbrella, motorcycle, RV, boats, business, etc.) and renewal reviews for your policies, whether they are with us or another agency. We encourage you to take advantage of these benefits to save on your premiums.<br/></div>
-                            </apex:outputPanel>
-                          </td>
-                        </tr>
+                        <apex:outputPanel rendered="false">
+                            <tr>
+                              <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
+        
+                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                      At Renegade, we are committed to providing excellent service and coverage to our clients. As a valued client, you are entitled to free insurance quotes (home, auto, umbrella, motorcycle, RV, boats, business, etc.) and renewal reviews for your policies, whether they are with us or another agency. We encourage you to take advantage of these benefits to save on your premiums.<br/></div>
+                              </td>
+                            </tr>
+                        </apex:outputPanel>
 
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">

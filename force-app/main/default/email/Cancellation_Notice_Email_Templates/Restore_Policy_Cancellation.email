@@ -1,0 +1,197 @@
+<messaging:emailTemplate subject="Important: Your Policy Cancellation and Next Steps" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:htmlEmailBody >
+    <html>
+
+        <head>
+            <title>Important: Your Policy Cancellation and Next Steps</title>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Main table */
+                .email-table {
+                    width: 100%;
+                    background-color: white;
+                    border-spacing: 0;
+                }
+
+                /* Inner table rows and cells */
+                .email-row {
+                    padding: 0;
+                    text-align: center;
+                }
+
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #15a858;
+                    margin: 0;
+                    text-align: center;
+                }
+
+                /* General text content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    margin: 0;
+                    text-align: left;
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+
+                /* Responsive design */
+                @media screen and (max-width: 600px) {
+                    .email-content {
+                        padding: 10px 15px;
+                    }
+
+                    .email-title {
+                        font-size: 22px;
+                    }
+
+                    .email-text {
+                        font-size: 12px;
+                    }
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
+                    class="email-table">
+                    <tbody>
+                        <tr class="email-row">
+                            <td>
+                                <table border="0" cellpadding="0" cellspacing="0" role="presentation"
+                                    style="width: 100%;">
+                                    <tbody>
+                                        <tr>
+                                            <td class="email-content" align="center">
+                                                <p class="email-title">
+                                                    <b>Your Coverage May Still Be Restored</b>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    Dear {!recipient.FirstName},
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    We wanted to let you know that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} has been canceled as of {!relatedTo.VRNA__Cancellation_Date__c}. However, there may still be an opportunity to restore your coverage if you act quickly. Reinstating your policy could help you avoid coverage gaps and potentially higher premiums in the future.
+                                                </p>
+                                                <p class="email-text">
+                                                    To discuss reinstatement options, please contact us at your earliest convenience: 
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    Please contact us before
+                                                    <apex:outputText value=" {0,date,MMM dd, yyyy}">
+                                                        <apex:param value="{!relatedTo.VRNA__Cancellation_Date__c}" />
+                                                    </apex:outputText>
+                                                    to ensure that your coverage remains active.
+                                                </p>
+                                                <p class="email-text" style="text-align: center;">
+                                                    <a href="tel:770-723-3933" class="email-button"
+                                                        style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                                        Make a Payment
+                                                    </a>
+                                                    ({!relatedTo.Agency_Timings__c})
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text" style="text-align: center;">
+                                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                                        Or <a
+                                                            href="https://renegadeinsurance.com/support/personal-lines/"
+                                                            target="_blank">Submit an Online Request</a>
+                                                    </apex:outputPanel>
+                                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                                        Or <a
+                                                            href="https://renegadeinsurance.com/support/commercial-lines/"
+                                                            target="_blank">Submit an Online Request</a>
+                                                    </apex:outputPanel>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    We are here to assist you. If you’ve already taken action, please disregard this message.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+    </html>
+</messaging:htmlEmailBody>
+</messaging:emailTemplate>
