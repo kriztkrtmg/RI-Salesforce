@@ -1,0 +1,18 @@
+<apex:component access="global">
+    <apex:attribute name="RIEmailHeader" description="Renegade Email Header" type="String" default="Image" />
+
+    <div style="background-color: #ffffff; max-width: 600px; margin: 0 auto; padding: 20px 0;">
+        <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
+            style="width: 100%; background-color: #ffffff;">
+            <tr>
+                <!-- Logo Column -->
+                <td style="text-align: left; padding: 0 25px;">
+                    <img alt="Renegade"
+                        src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png"
+                        width="175" height="auto"
+                        style="width: 175px; height: auto; display: block; border: 0; outline: none; text-decoration: none;" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</apex:component>

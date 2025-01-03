@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_experience_score__c</fullName>
+    <externalId>false</externalId>
+    <formula>CASE(Total_sales_experience__c,
+    &quot;Less than 1 year&quot;,1,
+    &quot;1-3 years&quot;, 2,
+    &quot;3-5 years&quot;,3,
+    &quot;5-10 years&quot;,4,
+    &quot;10+ years&quot;,5,
+    0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Total sales experience score</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

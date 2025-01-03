@@ -3,7 +3,7 @@
     <fullName>Competitive_Quote_Flag__c</fullName>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
-    <label>Competitive Quote Flag</label>
+    <label>Recommended?</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>
