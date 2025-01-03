@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Send_Email_to_Insured</name>
         <label>Send Email to Insured</label>
-        <locationX>578</locationX>
-        <locationY>1106</locationY>
+        <locationX>50</locationX>
+        <locationY>998</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -57,11 +57,12 @@
     <actionCalls>
         <name>Send_Email_to_Insured_Again</name>
         <label>Send Email to Insured Again</label>
-        <locationX>50</locationX>
-        <locationY>1106</locationY>
+        <locationX>754</locationX>
+        <locationY>998</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>App_Link_Sent_Toast</targetReference>
         </connector>
         <faultConnector>
@@ -78,7 +79,7 @@
         <inputParameters>
             <name>senderAddress</name>
             <value>
-                <elementReference>Get_Sender.Address</elementReference>
+                <elementReference>Get_Sender_For_Resend.Address</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -90,7 +91,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Latest_Receiver.Id</elementReference>
+                <elementReference>Get_Latest_Receiver_For_Resend.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -102,7 +103,7 @@
         <inputParameters>
             <name>emailTemplateId</name>
             <value>
-                <elementReference>Get_Email_Template.Id</elementReference>
+                <elementReference>Get_Resend_Email_Template.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
@@ -111,7 +112,7 @@
     <actionCalls>
         <name>Set_Insured_App_Link</name>
         <label>Set Insured App Link</label>
-        <locationX>996</locationX>
+        <locationX>886</locationX>
         <locationY>134</locationY>
         <actionName>RI_Account_SetInsuredUrl</actionName>
         <actionType>apex</actionType>
@@ -132,8 +133,8 @@
     <assignments>
         <name>Insured_App_Link_Sent_Checked</name>
         <label>Insured App Link Sent Checked</label>
-        <locationX>578</locationX>
-        <locationY>1214</locationY>
+        <locationX>50</locationX>
+        <locationY>1106</locationY>
         <assignmentItems>
             <assignToReference>Get_Account.Is_Insured_App_Link_Sent__c</assignToReference>
             <operator>Assign</operator>
@@ -146,16 +147,16 @@
         </connector>
     </assignments>
     <decisions>
-        <name>Insured_App_Link_Available</name>
-        <label>Insured App Link Available?</label>
-        <locationX>996</locationX>
+        <name>App_Link_Availability_Sent_Status</name>
+        <label>App Link Availability &amp; Sent Status</label>
+        <locationX>886</locationX>
         <locationY>350</locationY>
         <defaultConnector>
             <targetReference>Failed_To_Send_Link_Toast</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <defaultConnectorLabel>No Link</defaultConnectorLabel>
         <rules>
-            <name>Yes_Insured_Url_Present</name>
+            <name>Yes_Link_Present_For_Send</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Account.Insured_App_Link__c</leftValueReference>
@@ -164,29 +165,72 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Account.Is_Insured_App_Link_Sent__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Sender</targetReference>
             </connector>
-            <label>Yes</label>
+            <label>Yes Link Present For Send</label>
         </rules>
-    </decisions>
-    <decisions>
-        <name>Is_Insured_App_Link_Already_Sent</name>
-        <label>Is Insured App Link Already Sent?</label>
-        <locationX>314</locationX>
-        <locationY>890</locationY>
-        <defaultConnector>
-            <targetReference>Confirm_Dialog</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_Already_Sent</name>
+            <name>Yes_Link_Present_For_Resend</name>
             <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account.Insured_App_Link__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>Get_Account.Is_Insured_App_Link_Sent__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Sender_For_Resend</targetReference>
+            </connector>
+            <label>Yes Link Present For Resend</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Resend_Email</name>
+        <label>Resend Email?</label>
+        <locationX>1018</locationX>
+        <locationY>782</locationY>
+        <defaultConnector>
+            <targetReference>Failed_To_Send_Link_Toast</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Resend_Email</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Sender_For_Resend</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Latest_Receiver_For_Resend</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Resend_Email_Template</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -198,7 +242,7 @@
     <decisions>
         <name>Send_Email</name>
         <label>Send Email?</label>
-        <locationX>710</locationX>
+        <locationX>314</locationX>
         <locationY>782</locationY>
         <defaultConnector>
             <targetReference>Failed_To_Send_Link_Toast</targetReference>
@@ -229,7 +273,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Is_Insured_App_Link_Already_Sent</targetReference>
+                <targetReference>Confirm_Dialog</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -259,11 +303,11 @@
     <recordLookups>
         <name>Get_Account</name>
         <label>Get Account</label>
-        <locationX>996</locationX>
+        <locationX>886</locationX>
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Insured_App_Link_Available</targetReference>
+            <targetReference>App_Link_Availability_Sent_Status</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -280,7 +324,7 @@
     <recordLookups>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>710</locationX>
+        <locationX>314</locationX>
         <locationY>674</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -308,7 +352,7 @@
     <recordLookups>
         <name>Get_Latest_Receiver</name>
         <label>Get Latest Receiver</label>
-        <locationX>710</locationX>
+        <locationX>314</locationX>
         <locationY>566</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -336,9 +380,67 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Latest_Receiver_For_Resend</name>
+        <label>Get Latest Receiver For Resend</label>
+        <locationX>1018</locationX>
+        <locationY>566</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Resend_Email_Template</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Resend_Email_Template</name>
+        <label>Get Resend Email Template</label>
+        <locationX>1018</locationX>
+        <locationY>674</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Resend_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Insured_Resend_App_Login_Details</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Sender</name>
         <label>Get Sender</label>
-        <locationX>710</locationX>
+        <locationX>314</locationX>
         <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -370,11 +472,46 @@
         <object>OrgWideEmailAddress</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Sender_For_Resend</name>
+        <label>Get Sender For Resend</label>
+        <locationX>1018</locationX>
+        <locationY>458</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Latest_Receiver_For_Resend</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Address</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>donotreply@renegadeinsurance.com</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DisplayName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renegade Insurance</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsVerified</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OrgWideEmailAddress</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Update_Account</name>
         <label>Update Account</label>
-        <locationX>578</locationX>
-        <locationY>1322</locationY>
+        <locationX>50</locationX>
+        <locationY>1214</locationY>
         <connector>
             <targetReference>App_Link_Sent_Toast</targetReference>
         </connector>
@@ -383,8 +520,8 @@
     <screens>
         <name>App_Link_Sent_Toast</name>
         <label>App Link Sent Toast</label>
-        <locationX>314</locationX>
-        <locationY>1514</locationY>
+        <locationX>50</locationX>
+        <locationY>1322</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -420,8 +557,8 @@
     <screens>
         <name>Confirm_Dialog</name>
         <label>Confirm Dialog</label>
-        <locationX>578</locationX>
-        <locationY>998</locationY>
+        <locationX>50</locationX>
+        <locationY>890</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -441,8 +578,8 @@
     <screens>
         <name>Failed_To_Send_Link_Toast</name>
         <label>Failed To Send Link Toast</label>
-        <locationX>996</locationX>
-        <locationY>1898</locationY>
+        <locationX>886</locationX>
+        <locationY>1706</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -478,8 +615,8 @@
     <screens>
         <name>Send_Again_Confirm_Dialog</name>
         <label>Send Again Confirm Dialog</label>
-        <locationX>50</locationX>
-        <locationY>998</locationY>
+        <locationX>754</locationX>
+        <locationY>890</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -497,7 +634,7 @@
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>870</locationX>
+        <locationX>760</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Set_Insured_App_Link</targetReference>
