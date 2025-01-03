@@ -108,6 +108,7 @@ export default class EmailSender extends LightningElement {
                     ...this.fromOptions,
                     { label: RENEWALS_EMAIL, value: RENEWALS_EMAIL }
                 ];
+                this.fromAddress = RENEWALS_EMAIL;
             }
         } else {
             this.isMortgageContactVisible = false;
