@@ -111,6 +111,10 @@
                 <behavior>Edit</behavior>
                 <field>Risk_Reason__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__NAICS_Code__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
