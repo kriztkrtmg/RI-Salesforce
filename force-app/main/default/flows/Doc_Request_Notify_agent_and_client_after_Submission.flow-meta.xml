@@ -253,7 +253,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Confirmation_of_Successful_Document_Upload</stringValue>
+                <stringValue>Successful_Document_Upload</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>

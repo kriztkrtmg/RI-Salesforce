@@ -45,6 +45,8 @@ public with sharing class RI_InboundDocumentUploadService {
 			return createClaimUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		} else if (sObjectType.equals(Task.SObjectType)) {
 			return createTaskUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
+		} else if (sObjectType.equals(Proposed_Carrier__c.SObjectType)) {
+			return createProposedCarrierUploadRequest( parentId,requestBody,notes,documentType,currentUser, documentTypeDesc);
 		}
 
 
@@ -76,6 +78,7 @@ public with sharing class RI_InboundDocumentUploadService {
 				documentType,
 				requestBody.attachmentLabel,
 				requestBody.attachmentBlob,
+				null,
 				null,
 				null,
 				null,
@@ -132,6 +135,7 @@ public with sharing class RI_InboundDocumentUploadService {
 					null,
 					null,
 					requestBody.documentRequestId,
+					null,
 					finalNotes,
 					'Policy',
 					null
@@ -186,6 +190,7 @@ public with sharing class RI_InboundDocumentUploadService {
 						null,
 						null,
 						requestBody.documentRequestId,
+						null,
 						finalNotes,
 						'Policy',
 						null
@@ -203,6 +208,57 @@ public with sharing class RI_InboundDocumentUploadService {
 				setErrorResponse('Claim not found with ID: ' + parentId);
 				return null;
 			}
+	}
+
+	private static RI_VDocUploadFileRequest createProposedCarrierUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType,
+		User user,
+		String documentTypeDesc
+	) {
+		Proposed_Carrier__c proposedCarrier = [
+			SELECT
+				Id,
+				Name,
+				Carrier_Name__c,
+				Policy__c,
+				Policy__r.Name,
+				Policy__r.VRNA__Account__c,
+				Policy__r.VRNA__Account__r.Name
+			FROM Proposed_Carrier__c
+			WHERE Id = :parentId
+			LIMIT 1
+		];
+		if (proposedCarrier == null) {
+			return null;
+		}
+
+		String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
+
+		return new RI_VDocUploadFileRequest(
+			proposedCarrier.Policy__r.VRNA__Account__c,
+			proposedCarrier.Policy__r.VRNA__Account__r.Name,
+			user.Id,
+			user.FirstName + ' ' + user.LastName,
+			requestBody.attachmentType,
+			null,
+			proposedCarrier.Name + '-' + proposedCarrier.Carrier_Name__c + '-' + documentTypeDesc,
+			documentType,
+			requestBody.attachmentLabel,
+			requestBody.attachmentBlob,
+			proposedCarrier.Policy__c,
+			proposedCarrier.Policy__r.Name,
+			null,
+			null,
+			null,
+			null,
+			parentId,
+			finalNotes,
+			'Policy',
+			null
+		);
 	}
 
 	private static RI_VDocUploadFileRequest createTaskUploadRequest(
@@ -296,6 +352,7 @@ public with sharing class RI_InboundDocumentUploadService {
 				null,
 				selectedTask.Id,
 				requestBody.documentRequestId,
+				null,
 				finalNotes,
 				'Policy',
 				null
@@ -377,7 +434,6 @@ public with sharing class RI_InboundDocumentUploadService {
 	public static boolean isValidRequest(RI_IncomingDocumentUploadRequest requestBody) {
 		return String.isNotBlank(requestBody.attachmentLabel) &&
 			String.isNotBlank(requestBody.attachmentType) &&
-			String.isNotBlank(requestBody.attachmentBlob) &&
 			String.isNotBlank(requestBody.documentTypeCode);
 	}
 

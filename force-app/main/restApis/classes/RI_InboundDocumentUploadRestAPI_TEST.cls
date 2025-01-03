@@ -1,0 +1,124 @@
+@SuppressWarnings('PMD.MethodNamingConventions,PMD.VariableNamingConventions')
+@IsTest
+private class RI_InboundDocumentUploadRestAPI_TEST {
+	@IsTest
+	private static void testBuildUploadRequest() {
+		List<Profile> adminProfiles = [
+			SELECT Id
+			FROM Profile
+			WHERE Name = 'System Administrator'
+		];
+
+		User adminUser = RI_TestUtility.createUser('Test', 'Admin', adminProfiles[0].Id);
+		adminUser.Id = null;
+		insert adminUser;
+
+		System.runAs(adminUser) {
+			StaticResource image = [
+				SELECT Id, SystemModStamp, Body
+				FROM StaticResource
+				WHERE Name = 'CONTENT_VERSION_IMG'
+				LIMIT 1
+			];
+			String encImage = EncodingUtil.base64Encode(image.Body);
+			Account account = RI_TestUtility.createAccount('Personal Test');
+			insert account;
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, '', false);
+			insert policy;
+			Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
+			docRequestRecord.Type__c = 'Personal';
+			docRequestRecord.Product_Type__c = 'AUTO';
+			docRequestRecord.Document_Types__c = 'Drivers_License';
+			docRequestRecord.Policy__c = policy.Id;
+			insert docRequestRecord;
+
+			RestRequest req = new RestRequest();
+			RestResponse res = new RestResponse();
+			RI_IncomingDocumentUploadRequest requestWrapper = new RI_IncomingDocumentUploadRequest();
+			requestWrapper.parentId = null;
+			requestWrapper.documentRequestId = docRequestRecord.Id;
+			requestWrapper.attachmentLabel = 'Test Attachment';
+			requestWrapper.attachmentType = 'PNG';
+			requestWrapper.attachmentBlob = encImage;
+			requestWrapper.documentTypeCode = 'DRIVERS_LICENSE';
+
+			req.requestURI = URL.getOrgDomainUrl() + '/services/apexrest/document/upload/helper';
+			req.httpMethod = 'POST';
+			req.requestBody = Blob.valueof(JSON.serialize(requestWrapper));
+			RestContext.request = req;
+			RestContext.response = res;
+
+			Boolean exp;
+			String errorMessage = '';
+
+			Test.startTest();
+			try {
+				RI_InboundDocumentUploadRestAPI.buildUploadRequest();
+				exp = false;
+			} catch (Exception ex) {
+				exp = true;
+				errorMessage = ex.getMessage();
+			}
+			System.assertEquals(false, exp, errorMessage);
+			Test.stopTest();
+		}
+	}
+
+	@IsTest
+	private static void testBuildUploadRequestForExceptionPart() {
+		List<Profile> adminProfiles = [
+			SELECT Id
+			FROM Profile
+			WHERE Name = 'System Administrator'
+		];
+
+		User adminUser = RI_TestUtility.createUser('Test', 'Admin', adminProfiles[0].Id);
+		adminUser.Id = null;
+		insert adminUser;
+
+		System.runAs(adminUser) {
+			StaticResource image = [
+				SELECT Id, SystemModStamp, Body
+				FROM StaticResource
+				WHERE Name = 'CONTENT_VERSION_IMG'
+				LIMIT 1
+			];
+			String encImage = EncodingUtil.base64Encode(image.Body);
+			Account account = RI_TestUtility.createAccount('Personal Test');
+			insert account;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, '', false);
+			insert policy;
+
+			Document_Request__c docRequestRecord = RI_TestUtility.createDocumentRequest(false);
+			docRequestRecord.Type__c = 'Personal';
+			docRequestRecord.Product_Type__c = 'AUTO';
+			docRequestRecord.Document_Types__c = 'Drivers_License';
+			docRequestRecord.Policy__c = policy.Id;
+			insert docRequestRecord;
+
+			RestRequest req = new RestRequest();
+			RestResponse res = new RestResponse();
+
+			RI_IncomingDocumentUploadRequest requestWrapper = new RI_IncomingDocumentUploadRequest();
+			requestWrapper.parentId = null;
+			requestWrapper.documentRequestId = 'FakeId';
+			requestWrapper.attachmentLabel = 'Test Attachment';
+			requestWrapper.attachmentType = 'PNG';
+			requestWrapper.attachmentBlob = encImage;
+			requestWrapper.documentTypeCode = 'DRIVERS_LICENSE';
+
+			req.requestURI = URL.getOrgDomainUrl() + '/services/apexrest/document/upload/helper';
+			req.httpMethod = 'POST';
+			req.requestBody = Blob.valueof(JSON.serialize(requestWrapper));
+			RestContext.request = req;
+			RestContext.response = res;
+
+			Test.startTest();
+			RI_InboundDocumentUploadRestAPI.buildUploadRequest();
+			System.assertEquals(400, RestContext.response.statusCode, 'Status code is not 400');
+			Test.stopTest();
+		}
+	}
+
+}

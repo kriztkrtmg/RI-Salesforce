@@ -209,6 +209,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Capital_to_invest__c</fieldItem>
+                <identifier>RecordCapital_to_invest_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Years_of_experience_selling_P_C__c</fieldItem>
                 <identifier>RecordYears_of_experience_selling_P_C_cField</identifier>
             </fieldInstance>
@@ -267,6 +277,16 @@
                 <identifier>RecordLife_and_Health_Exp_Years_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Score__c</fieldItem>
+                <identifier>RecordTotal_Score_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-dcel4bzzemb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -303,16 +323,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Agent_background__c</fieldItem>
                 <identifier>RecordAgent_background_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Go_To_Market_Strategy__c</fieldItem>
-                <identifier>RecordGo_To_Market_Strategy_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -365,18 +375,14 @@
                 <identifier>RecordAnnual_Commission_Revenue__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-32a8f065-cf24-4e22-98ac-763ac34f5184</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LOBs_Interested_In__c</fieldItem>
-                <identifier>RecordLOBs_Interested_In_cField</identifier>
+                <fieldItem>Record.PL_Premium_Closed_Past_12_Months__c</fieldItem>
+                <identifier>RecordPL_Premium_Closed_Past_12_Months_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -385,8 +391,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Timeline_to_start__c</fieldItem>
-                <identifier>RecordTimeline_to_start_cField</identifier>
+                <fieldItem>Record.CL_Premium_Closed_Past_12_Months__c</fieldItem>
+                <identifier>RecordCL_Premium_Closed_Past_12_Months_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -409,14 +415,18 @@
                 <identifier>RecordPremium_per_month_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <name>Facet-32a8f065-cf24-4e22-98ac-763ac34f5184</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.PL_Premium_Closed_Past_12_Months__c</fieldItem>
-                <identifier>RecordPL_Premium_Closed_Past_12_Months_cField</identifier>
+                <fieldItem>Record.LOBs_Interested_In__c</fieldItem>
+                <identifier>RecordLOBs_Interested_In_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -425,8 +435,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.CL_Premium_Closed_Past_12_Months__c</fieldItem>
-                <identifier>RecordCL_Premium_Closed_Past_12_Months_cField</identifier>
+                <fieldItem>Record.Go_To_Market_Strategy__c</fieldItem>
+                <identifier>RecordGo_To_Market_Strategy_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Timeline_to_start__c</fieldItem>
+                <identifier>RecordTimeline_to_start_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ff0e571a-ad5a-4b09-be05-dfca7df9c22c</name>
