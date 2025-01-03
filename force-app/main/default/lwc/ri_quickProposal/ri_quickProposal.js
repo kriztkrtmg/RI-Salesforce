@@ -35,6 +35,7 @@ import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.S
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
 import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
 
 export default class QuickProposal extends LightningElement {
 	@api recordId;
@@ -131,6 +132,10 @@ export default class QuickProposal extends LightningElement {
 	templateResponse = "";
 	toEmailAddress = "";
 	replyToEmailAddress = "";
+
+	get hasPermission() {
+        return hasPermission;
+    }
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
