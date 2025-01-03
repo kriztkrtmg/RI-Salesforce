@@ -8,6 +8,8 @@ import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocI
 import { getRecord } from "lightning/uiRecordApi";
 import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
 import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
+import PRIMARY_PRODUCER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Email";
+import ACCOUNT_MANAGER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Email";
 import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
 import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
@@ -95,7 +97,6 @@ export default class QuickProposal extends LightningElement {
 	wiredProposal;
 	wiredContact;
 	wiredPolicyRecordType;
-	wiredPolicyTypePicklistValues;
 	@track selectedPartnerId = "";
 	@track isSelectedPartner = false;
 	@track isPreviewModalOpen = false;
@@ -129,6 +130,7 @@ export default class QuickProposal extends LightningElement {
 	proposalHtmlContent;
 	templateResponse = "";
 	toEmailAddress = "";
+	replyToEmailAddress = "";
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -339,14 +341,23 @@ export default class QuickProposal extends LightningElement {
 		],
 		filterLogic: "1"
 	};
-	@wire(getRecord, { recordId: "$selectedPolicyId", fields: [NAME_FIELD] })
+
+	@wire(getRecord, {
+		recordId: "$selectedPolicyId",
+		fields: [NAME_FIELD, PRIMARY_PRODUCER_EMAIL_FIELD, ACCOUNT_MANAGER_EMAIL_FIELD]
+	})
 	wiredPolicy({ error, data }) {
 		if (data) {
 			this.selectedPolicyName = data.fields.Name.value;
+
+			this.replyToEmailAddress =
+				data.fields?.VRNA__Primary_Producer__r?.value?.fields?.Email?.value ||
+				data.fields?.VRNA__Account_Manager__r?.value?.fields?.Email?.value;
 		} else if (error) {
 			this.showToast("Error", error.body.message, "error");
 		}
 	}
+
 	connectedCallback() {
 		if (this.recordId) {
 			this.selectedPolicyId = this.recordId;
@@ -621,11 +632,9 @@ export default class QuickProposal extends LightningElement {
 
 	handleLOBChange(event) {
 		this.selectedLOB = event.detail.value;
-		this.policyCoverageOptions = [];
 		this.selectedAccountId = null;
 		Promise.resolve().then(() => {
 			refreshApex(this.wiredPolicyRecordType);
-			refreshApex(this.wiredPolicyTypePicklistValues);
 		});
 		this.toggleLOBFields();
 	}
@@ -681,7 +690,6 @@ export default class QuickProposal extends LightningElement {
 			this.isSelectedAccount = true;
 			Promise.resolve().then(() => {
 				refreshApex(this.wiredPolicyRecordType);
-				refreshApex(this.wiredPolicyTypePicklistValues);
 			});
 		} else {
 			this.isSelectedAccount = false;
@@ -816,6 +824,7 @@ export default class QuickProposal extends LightningElement {
 					templateId: null,
 					whatId: this.selectedPolicyId,
 					contactId: this.selectedContactId,
+					replyTo: this.replyToEmailAddress,
 					base64Files: this.base64Files
 				})
 					.then(() => {
