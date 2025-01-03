@@ -99,13 +99,25 @@ export default class EmailSender extends LightningElement {
         if(selectedFolderLabel.label === 'Mortgage Email Template'){
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
-        } else{
+    
+            // Add the renewals email to the FROM options
+            if (!this.fromOptions.some(option => option.value === 'renewals@renegadeinsurance.com')) {
+                this.fromOptions = [
+                    ...this.fromOptions,
+                    { label: 'renewals@renegadeinsurance.com', value: 'renewals@renegadeinsurance.com' }
+                ];
+            }
+        } else {
             this.isMortgageContactVisible = false;
             this.fetchContacts();
+    
+            // Optionally remove renewals email if not Mortgage folder
+            this.fromOptions = this.fromOptions.filter(option => option.value !== 'renewals@renegadeinsurance.com');
         }
+    
         this.fetchTemplates();
         this.emailTemplateAlert = '';
-
+        
     }
 
     connectedCallback() {
