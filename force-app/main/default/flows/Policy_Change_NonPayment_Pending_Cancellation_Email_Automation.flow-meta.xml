@@ -210,6 +210,13 @@
                     <stringValue>Non-Payment</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Billing_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Direct</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assignment_1</targetReference>
             </connector>
@@ -422,9 +429,9 @@
     <formulas>
         <name>TypesOfEmailSent</name>
         <dataType>String</dataType>
-        <expression>    IF( {!daysUntilCancellation} &gt; 3 , &quot;NP_FIRST&quot;,
-          IF( {!daysUntilCancellation} = 3 , &quot;NP_3_DAY&quot;,
-              IF( {!daysUntilCancellation} = 1, &quot;NP_1_DAY&quot;, 
+        <expression>    IF( {!daysUntilCancellation} &gt; 5 , &quot;CF_FIRST&quot;,
+          IF( {!daysUntilCancellation} = 5 , &quot;CF_5_DAY&quot;,
+              IF( {!daysUntilCancellation} = 1, &quot;CF_1_DAY&quot;, 
                     &quot;&quot;
                  )
              )
