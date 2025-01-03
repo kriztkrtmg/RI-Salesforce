@@ -177,42 +177,52 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	private String getSMSBody(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
 		Map<String, Map<Integer, String>> smsTemplates = new Map<String, Map<Integer, String>>{
 			'Underwriting Reasons' => new Map<Integer, String>{
-				1 => 'Hi [Client First Name], your [Policy Type] policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.',
-				5 => 'Hi [Client First Name], your [Policy Type] insurance may cancel on [Cancellation Date]. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.'
+				1 => 'Hi {0}, your {1} policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.',
+				5 => 'Hi {0}, your {1} insurance may cancel on {5}. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.'
 			},
 			'Insured\'s Request' => new Map<Integer, String>{
-				1 => 'Hi [Client First Name], your [Policy Type] insurance policy will cancel tomorrow. Please call 770-723-3933 to maintain uninterrupted coverage.'
+				1 => 'Hi {0}, your {1} insurance policy will cancel tomorrow. Please call 770-723-3933 to maintain uninterrupted coverage.'
 			},
-			'Non-Payment' => record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct'
+			'Non-Payment' => (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct')
 				? new Map<Integer, String>{
-					1 => 'Hi [Client First Name], your [Policy Type] insurance, [Policy Number], will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
-					5 => 'Hi [Client First Name], your [Carrier Short Name] [Policy Type] insurance will cancel on [Cancellation Date]. Pay online @ [Carrier Short Link] or call 770-723-3933 for continuous protection. Ignore if paid.'
+						1 => 'Hi {0}, your {1} insurance, {2}, will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
+						5 => 'Hi {0}, your {3} {1} insurance will cancel on {5}. Pay online @ {4} or call 770-723-3933 for continuous protection. Ignore if paid.'
 				}
 				: null
 		};
 
+		// Check if the map exists for the cancellation reason
 		Map<Integer, String> daysToMessageMap = smsTemplates.get(record.VRNA__Cancellation_Reason__c);
-		String template = daysToMessageMap != null ? daysToMessageMap.get(daysUntilCancellation) : null;
 
+		// If the map or template for daysUntilCancellation is null, return null early
+		String template = (daysToMessageMap != null) ? daysToMessageMap.get(daysUntilCancellation) : null;
 		if (template == null) {
 			return null;
 		}
 
-		String clientFirstName = record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c;
-		String policyType = record.VRNA__Policy__r.VRNA__Policy_Type__c;
-		String policyNumber = record.VRNA__Policy__r.VRNA__Policy_Number__c;
-		String carrierShortName = record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c;
-		String carrierShortLink = record.VRNA__Policy__r.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c;
+		// Retrieve necessary fields only once
+		String clientFirstName = record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c; // {0}
+		String policyType = record.VRNA__Policy__r.VRNA__Policy_Type__c; // {1}
+		String policyNumber = record.VRNA__Policy__r.VRNA__Policy_Number__c; // {2}
+		String carrierShortName = record.VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c; // {3}
+		String carrierShortLink = record.VRNA__Policy__r.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c; // {4}
+		String formattedCancellationDate = DateTime.newInstance(
+				record.VRNA__Policy__r.VRNA__Cancellation_Date__c,
+				Time.newInstance(0, 0, 0, 0)
+			)
+			.format('MMM dd, yyyy'); // {5}
 
-		Date cancellationDate = record.VRNA__Policy__r.VRNA__Cancellation_Date__c;
-		DateTime cancellationDateTime = DateTime.newInstance(cancellationDate, Time.newInstance(0, 0, 0, 0)); // Convert Date to DateTime
-		String formattedCancellationDate = cancellationDateTime.format('MMM dd, yyyy');
-
-		return template.replace('[Client First Name]', clientFirstName)
-			.replace('[Policy Type]', policyType)
-			.replace('[Policy Number]', policyNumber)
-			.replace('[Carrier Short Name]', carrierShortName)
-			.replace('[Carrier Short Link]', carrierShortLink)
-			.replace('[Cancellation Date]', formattedCancellationDate);
+		// Use String.format to replace placeholders in the template with actual values
+		return String.format(
+			template,
+			new List<String>{
+				clientFirstName,
+				policyType,
+				policyNumber,
+				carrierShortName,
+				carrierShortLink,
+				formattedCancellationDate
+			}
+		);
 	}
 }
