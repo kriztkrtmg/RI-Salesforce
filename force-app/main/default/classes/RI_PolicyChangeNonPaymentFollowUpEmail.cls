@@ -176,17 +176,17 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 
 	private String getSMSBody(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
 		Map<String, Map<Integer, String>> smsTemplates = new Map<String, Map<Integer, String>>{
-			'Non-Payment' => new Map<Integer, String>{
-				1 => 'Hi [Client First Name], your [Policy Type] insurance, [Policy Number], will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
-				5 => 'Hi [Client First Name], your [Carrier Short Name] [Policy Type] insurance will cancel on [Cancellation Date]. Pay online @ [Carrier Short Link] or call 770-723-3933 for continuous protection. Ignore if paid.'
+			'Underwriting Reasons' => new Map<Integer, String>{
+				1 => 'Hi [Client First Name], your [Policy Type] policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.',
+				5 => 'Hi [Client First Name], your [Policy Type] insurance may cancel on [Cancellation Date]. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.'
 			},
 			'Insured\'s Request' => new Map<Integer, String>{
 				1 => 'Hi [Client First Name], your [Policy Type] insurance policy will cancel tomorrow. Please call 770-723-3933 to maintain uninterrupted coverage.'
 			},
-			'Underwriting Reasons' => record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct'
+			'Non-Payment' => record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct'
 				? new Map<Integer, String>{
-						1 => 'Hi [Client First Name], your [Policy Type] policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.',
-						5 => 'Hi [Client First Name], your [Policy Type] insurance may cancel on [Cancellation Date]. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.'
+					1 => 'Hi [Client First Name], your [Policy Type] insurance, [Policy Number], will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
+					5 => 'Hi [Client First Name], your [Carrier Short Name] [Policy Type] insurance will cancel on [Cancellation Date]. Pay online @ [Carrier Short Link] or call 770-723-3933 for continuous protection. Ignore if paid.'
 				}
 				: null
 		};
