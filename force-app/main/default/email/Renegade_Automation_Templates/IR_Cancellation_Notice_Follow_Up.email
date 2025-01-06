@@ -45,7 +45,7 @@
                     font-size: 27px;
                     font-weight: bold;
                     line-height: 1.5;
-                    color: #0f9d4f;
+                    color: #15a858;
                     margin: 0;
                     text-align: center;
                 }
@@ -153,7 +153,7 @@
                                                 </p>
                                                 <p class="email-text" style="text-align: center;">
                                                     <a href="tel:770-723-3933" class="email-button"
-                                                        style="color: white; background-color: #234d80; text-decoration: none; font-weight: bold;">
+                                                        style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
                                                         Call Us
                                                     </a>
                                                     ({!relatedTo.Agency_Timings__c})

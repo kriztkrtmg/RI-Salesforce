@@ -440,7 +440,7 @@
         <div class="agent-card">
           <div class="agent-profile">
             <div class="agent-photo">
-              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!LOWER(user.VRNA__First_Name__c)}-{!LOWER(user.VRNA__Last_Name__c)}.jpeg" alt="Agent Image" onerror="this.onerror=null; this.src='https://qa-insured.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
+              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!LOWER(user.VRNA__First_Name__c)}-{!LOWER(user.VRNA__Last_Name__c)}.jpg" alt="Agent Image" onerror="this.onerror=null; this.src='https://qa-insured.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
             </div>
             <div class="agent-details">
               <h2>

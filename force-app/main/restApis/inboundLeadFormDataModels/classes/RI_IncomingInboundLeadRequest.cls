@@ -554,6 +554,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			policy.VRNA__Department__c = POLICY_INSURANCE_TYPE_TO_DEPARTMENT.get(insuranceType);
 			policy.VRNA__Status__c = 'Pre-Qualification';
 			policy.VRNA__Primary_Producer__c = account.OwnerId;
+			policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+			policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
 			policy.VRNA__Account__c = account.Id;
 			policy.OwnerId = account.OwnerId;
 

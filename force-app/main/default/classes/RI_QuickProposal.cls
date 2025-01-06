@@ -237,46 +237,10 @@ public with sharing class RI_QuickProposal {
 			if (coverage.containsKey('Value_Type__c') && isNotNullOrEmpty((String) coverage.get('Value_Type__c'))) {
 				proposedCoverage.Value_Type__c = (String) coverage.get('Value_Type__c');
 			}
-			if (
-				coverage.containsKey('Is_Coverage__c') &&
-				isNotNullOrEmpty((String) coverage.get('Is_Coverage__c'))
-			) {
-				proposedCoverage.Is_Coverage__c = Boolean.valueOf(
-					(String) coverage.get('Is_Coverage__c').trim()
-				);
+			if (coverage.containsKey('Option__c') && isNotNullOrEmpty((String) coverage.get('Option__c'))) {
+				proposedCoverage.Option__c = (String) coverage.get('Option__c');
 			}
-			if (
-				coverage.containsKey('Is_Optional__c') &&
-				isNotNullOrEmpty((String) coverage.get('Is_Optional__c'))
-			) {
-				proposedCoverage.Is_Optional__c = Boolean.valueOf(
-					(String) coverage.get('Is_Optional__c').trim()
-				);
-			}
-			if (
-				coverage.containsKey('Is_Other__c') &&
-				isNotNullOrEmpty((String) coverage.get('Is_Other__c'))
-			) {
-				proposedCoverage.Is_Other__c = Boolean.valueOf(
-					(String) coverage.get('Is_Other__c').trim()
-				);
-			}
-			if (
-				coverage.containsKey('Is_Exclusion__c') &&
-				isNotNullOrEmpty((String) coverage.get('Is_Exclusion__c'))
-			) {
-				proposedCoverage.Is_Exclusion__c = Boolean.valueOf(
-					(String) coverage.get('Is_Exclusion__c').trim()
-				);
-			}
-			if (
-				coverage.containsKey('Is_Deductible__c') &&
-				isNotNullOrEmpty((String) coverage.get('Is_Deductible__c'))
-			) {
-				proposedCoverage.Is_Deductible__c = Boolean.valueOf(
-					(String) coverage.get('Is_Deductible__c').trim()
-				);
-			}
+
 			proposedCoverage.Proposed_Carrier__c = quoteId;
 			proposedCoverages.add(proposedCoverage);
 		}
@@ -340,7 +304,16 @@ public with sharing class RI_QuickProposal {
 		}
 		// Query for Proposed Carriers related to a Policy (adjust as needed)
 		List<Proposed_Carrier__c> proposals = [
-			SELECT Id, Name, Carrier_Name__r.Name, Premium__c, Status__c, Comments__c, Policy_Term__c, CreatedDate
+			SELECT
+				Id,
+				Name,
+				Carrier_Name__r.Name,
+				Carrier_Name__r.Carrier_Short_Name__c,
+				Premium__c,
+				Status__c,
+				Comments__c,
+				Policy_Term__c,
+				CreatedDate
 			FROM Proposed_Carrier__c
 			WHERE Policy__c = :policyId
 			ORDER BY CreatedDate DESC

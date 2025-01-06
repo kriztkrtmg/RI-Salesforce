@@ -46,6 +46,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Other Structures Limit</fullName>
             <default>false</default>
         </values>
@@ -90,11 +94,27 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Vehicle B Collision Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Collision Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Vehicle Collision Stated Limit Amount</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>Vehicle Comprehensive Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Vehicle Cost New Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle L Collision Deductible Amount</fullName>
             <default>false</default>
         </values>
         <values>
@@ -117,20 +137,23 @@
             <fullName>Wind Hail Deductible</fullName>
             <default>false</default>
         </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Option__c</picklist>
         <values>
-            <fullName>vehicle B Collision Deductible Amount</fullName>
+            <fullName>Coverage</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Deductible</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>vehicle Collision Deductible Amount</fullName>
+            <fullName>Exclusion</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>vehicle Comprehensive Deductible Amount</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>vehicle L Collision Deductible Amount</fullName>
+            <fullName>Optional</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -138,7 +161,7 @@
         <picklist>Value_Type__c</picklist>
         <values>
             <fullName>Currency</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
         <values>
             <fullName>Number</fullName>

@@ -7,6 +7,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>Option__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -170,6 +171,156 @@
                 <default>false</default>
                 <label>Wind Hail Deductible</label>
             </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Bodily Injury Liability Each Accident Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Bodily Injury Liability Each Person Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Dwelling Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Loss of Use Included Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Loss of Use Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Medical Expenses Each Person Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Medical Payment Each Person Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Other Structures Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Personal Liability Each Occurrence Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Personal Property Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Property Damage Liability Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Replacement Cost Contents Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Replacement Cost Dwelling Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Replacement Cost Full Value Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Replacement Cost Max Percent Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Single Limit Liability</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Vehicle Cost New Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Vehicle L Collision Deductible Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Vehicle Towing and Labor Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Vehicle Transportation Expense Maximum Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Vehicle Transportation Expense per Day Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <valueName>Vehicle Uninsured Motorist Prop DMG PA Limit</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Coverage</controllingFieldValue>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <controllingFieldValue>Exclusion</controllingFieldValue>
+            <valueName>Other</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Annual Hurricane Deductible</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Base Deductible</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Exclusion</controllingFieldValue>
+            <valueName>Named Hurricane Deductible</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Exclusion</controllingFieldValue>
+            <valueName>Theft Deductible</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Vehicle Auto Loan Limit Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Vehicle B Collision Deductible Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Vehicle Collision Deductible Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Optional</controllingFieldValue>
+            <valueName>Vehicle Collision Stated Limit Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <valueName>Vehicle Comprehensive Deductible Amount</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Deductible</controllingFieldValue>
+            <controllingFieldValue>Exclusion</controllingFieldValue>
+            <valueName>Wind Hail Deductible</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>

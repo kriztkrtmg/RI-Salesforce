@@ -8,6 +8,8 @@ import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocI
 import { getRecord } from "lightning/uiRecordApi";
 import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
 import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
+import PRIMARY_PRODUCER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Email";
+import ACCOUNT_MANAGER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Email";
 import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
 import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
@@ -25,6 +27,7 @@ import { getObjectInfo } from "lightning/uiObjectInfoApi";
 import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
+import COVERAGE_OPTION_FIELD from "@salesforce/schema/Proposed_Coverage__c.Option__c";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 
@@ -32,6 +35,7 @@ import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.S
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
 import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
 
 export default class QuickProposal extends LightningElement {
 	@api recordId;
@@ -94,7 +98,6 @@ export default class QuickProposal extends LightningElement {
 	wiredProposal;
 	wiredContact;
 	wiredPolicyRecordType;
-	wiredPolicyTypePicklistValues;
 	@track selectedPartnerId = "";
 	@track isSelectedPartner = false;
 	@track isPreviewModalOpen = false;
@@ -111,6 +114,8 @@ export default class QuickProposal extends LightningElement {
 	isCoveragePreviewModalOpen = false;
 	@track proposedCoverageRecordTypeId = "";
 	@track coverageTypeOptions = [];
+	@track coverageOptions = [];
+	coverageTypePicklistData;
 	@track proposalStatusOptions = [];
 	@track coverageType = "";
 	@track coverageValue = "";
@@ -120,17 +125,17 @@ export default class QuickProposal extends LightningElement {
 	@track recommendationText = "";
 	@track isEditModalOpen = false;
 	@track currentProposal = "";
-	@track selectedCoverageOption = "isCoverage";
-	@track isDeductible = false;
-	@track isOptional = false;
-	@track isExclusion = false;
-	@track isCoverage = false;
-	@track isOther = false;
+	@track selectedCoverageOption = "Coverage";
 	proposalId = "";
 	templateName;
 	proposalHtmlContent;
 	templateResponse = "";
 	toEmailAddress = "";
+	replyToEmailAddress = "";
+
+	get hasPermission() {
+        return hasPermission;
+    }
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -149,6 +154,7 @@ export default class QuickProposal extends LightningElement {
 			}
 		},
 		{ label: "Premium", fieldName: "Premium__c" },
+		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
 		{ label: "Comments", fieldName: "Comments__c" },
 		{
@@ -340,14 +346,23 @@ export default class QuickProposal extends LightningElement {
 		],
 		filterLogic: "1"
 	};
-	@wire(getRecord, { recordId: "$selectedPolicyId", fields: [NAME_FIELD] })
+
+	@wire(getRecord, {
+		recordId: "$selectedPolicyId",
+		fields: [NAME_FIELD, PRIMARY_PRODUCER_EMAIL_FIELD, ACCOUNT_MANAGER_EMAIL_FIELD]
+	})
 	wiredPolicy({ error, data }) {
 		if (data) {
 			this.selectedPolicyName = data.fields.Name.value;
+
+			this.replyToEmailAddress =
+				data.fields?.VRNA__Primary_Producer__r?.value?.fields?.Email?.value ||
+				data.fields?.VRNA__Account_Manager__r?.value?.fields?.Email?.value;
 		} else if (error) {
 			this.showToast("Error", error.body.message, "error");
 		}
 	}
+
 	connectedCallback() {
 		if (this.recordId) {
 			this.selectedPolicyId = this.recordId;
@@ -415,6 +430,10 @@ export default class QuickProposal extends LightningElement {
 						Comments__c: record.Comments__c,
 						Policy_Term__c: record.Policy_Term__c,
 						Id: record.Id,
+						CarrierShortName:
+							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
+								? record.Carrier_Name__r.Carrier_Short_Name__c
+								: record.Carrier_Name__r.Name,
 						selected: false
 					};
 				});
@@ -570,21 +589,38 @@ export default class QuickProposal extends LightningElement {
 	// Fetch Picklist Values for Coverage_Type__c
 	@wire(getPicklistValues, {
 		recordTypeId: "$proposedCoverageRecordTypeId",
-		fieldApiName: COVERAGE_TYPE_FIELD
+		fieldApiName: COVERAGE_OPTION_FIELD
 	})
-	coverageTypePickListResults({ error, data }) {
+	coverageOptionPickListResults({ error, data }) {
 		if (data) {
-			this.coverageTypeOptions = data.values.map((item) => ({
+			this.coverageOptions = data.values.map((item) => ({
 				label: item.label,
 				value: item.value
 			}));
 			this.error = undefined;
+		} else if (error) {
+			console.error("Error fetching picklist values for coverageOptions:", error);
+			this.error = error;
+			this.coverageOptions = [];
+		}
+	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$proposedCoverageRecordTypeId",
+		fieldApiName: COVERAGE_TYPE_FIELD
+	})
+	coverageTypePickListResults({ error, data }) {
+		if (data) {
+			// Set picklist values and filter based on the selected coverage option
+			this.coverageTypePicklistData = data;
+			this.setCoverageTypeOptions(this.selectedCoverageOption);
 		} else if (error) {
 			console.error("Error fetching picklist values for coverageTypeOptions:", error);
 			this.error = error;
 			this.coverageTypeOptions = [];
 		}
 	}
+
 	@wire(getPicklistValues, {
 		recordTypeId: "$proposalRecordTypeId",
 		fieldApiName: PROPOSAL_STATUS_TYPE_FIELD
@@ -602,22 +638,12 @@ export default class QuickProposal extends LightningElement {
 			this.proposalStatusOptions = [];
 		}
 	}
-	get coverageOptionValues() {
-		return [
-			{ label: "Coverage", value: "isCoverage" },
-			{ label: "Deductible", value: "isDeductible" },
-			{ label: "Optional", value: "isOptional" },
-			{ label: "Exclusion", value: "isExclusion" },
-			{ label: "Other", value: "isOther" }
-		];
-	}
+
 	handleLOBChange(event) {
 		this.selectedLOB = event.detail.value;
-		this.policyCoverageOptions = [];
 		this.selectedAccountId = null;
 		Promise.resolve().then(() => {
 			refreshApex(this.wiredPolicyRecordType);
-			refreshApex(this.wiredPolicyTypePicklistValues);
 		});
 		this.toggleLOBFields();
 	}
@@ -673,7 +699,6 @@ export default class QuickProposal extends LightningElement {
 			this.isSelectedAccount = true;
 			Promise.resolve().then(() => {
 				refreshApex(this.wiredPolicyRecordType);
-				refreshApex(this.wiredPolicyTypePicklistValues);
 			});
 		} else {
 			this.isSelectedAccount = false;
@@ -808,6 +833,7 @@ export default class QuickProposal extends LightningElement {
 					templateId: null,
 					whatId: this.selectedPolicyId,
 					contactId: this.selectedContactId,
+					replyTo: this.replyToEmailAddress,
 					base64Files: this.base64Files
 				})
 					.then(() => {
@@ -906,54 +932,12 @@ export default class QuickProposal extends LightningElement {
 			this.proposalEditComments = value;
 		} else if (field === "proposalEditStatus") {
 			this.proposalEditStatus = value;
-		} else if (field === "coverageOption") {
+		} else if (field === "selectedCoverageOption") {
 			this.selectedCoverageOption = event.detail.value;
-			this.validateNewOption(event.detail.name, event.detail.value);
+			this.setCoverageTypeOptions(this.selectedCoverageOption);
 		}
 	}
-	validateNewOption(name, value) {
-		switch (name) {
-			case "isDeductible":
-				this.isDeductible = value === "isDeductible";
-				this.isOptional = false;
-				this.isExclusion = false;
-				this.isOther = false;
-				this.isCoverage = false;
-				break;
-			case "isOptional":
-				this.isOptional = value === "isOptional";
-				this.isDeductible = false;
-				this.isExclusion = false;
-				this.isOther = false;
-				this.isCoverage = false;
-				break;
-			case "isExclusion":
-				this.isExclusion = value === "isExclusion";
-				this.isDeductible = false;
-				this.isOptional = false;
-				this.isOther = false;
-				break;
-			case "isOther":
-				this.isOther = value === "isOther";
-				this.isDeductible = false;
-				this.isOptional = false;
-				this.isExclusion = false;
-				this.isCoverage = false;
-				break;
-			case "isCoverage":
-				this.isCoverage = value === "isCoverage";
-				this.isDeductible = false;
-				this.isOptional = false;
-				this.isExclusion = false;
-				this.isOther = false;
-				break;
-			default:
-				this.isDeductible = false;
-				this.isOptional = false;
-				this.isExclusion = false;
-				break;
-		}
-	}
+
 	addressInputChange(event) {
 		this.street = event.target.street;
 		this.city = event.target.city;
@@ -1129,12 +1113,7 @@ export default class QuickProposal extends LightningElement {
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
 					Competitive_Quote_Flag__c: this.recommendedQuote,
-					Policy__c: this.selectedPolicyId,
-					Is_Optional__c: this.isOptional,
-					Is_Deductible__c: this.isDeductible,
-					Is_Other__c: this.isExclusion,
-					Is_Coverage__c: this.isCoverage,
-					Is_Exclusion__c: this.isExclusion
+					Policy__c: this.selectedPolicyId
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
@@ -1184,9 +1163,7 @@ export default class QuickProposal extends LightningElement {
 			const coverageDetail = {
 				Coverage_Type__c: this.coverageType,
 				Coverage_Value__c: this.coverageValue,
-				isExclusion: this.isExclusion,
-				isOptional: this.isOptional,
-				isDeductible: this.isDeductible,
+				Option__c: this.selectedCoverageOption,
 				id: this.coverageDetail.length + 1
 			};
 			this.coverageDetail = [...this.coverageDetail, coverageDetail];
@@ -1199,11 +1176,7 @@ export default class QuickProposal extends LightningElement {
 			const coverageDetail = {
 				Coverage_Type__c: this.coverageType,
 				Coverage_Value__c: this.coverageValue,
-				isExclusion: this.isExclusion,
-				isOptional: this.isOptional,
-				isDeductible: this.isDeductible,
-				isCoverage: this.isCoverage,
-				isOther: this.isOther,
+				Option__c: this.selectedCoverageOption,
 				id: this.coverageDetail.length + 1
 			};
 			this.coverageDetail = [...this.coverageDetail, coverageDetail];
@@ -1550,6 +1523,20 @@ export default class QuickProposal extends LightningElement {
 		} catch (error) {
 			console.error("Error in createTemplate:", error);
 			this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+		}
+	}
+
+	setCoverageTypeOptions(selectedOption) {
+		if (this.coverageTypePicklistData && selectedOption) {
+			const controllerValueIndex = this.coverageTypePicklistData.controllerValues[this.selectedCoverageOption];
+
+			// Filter dependent picklist values based on selected option
+			this.coverageTypeOptions = this.coverageTypePicklistData.values
+				.filter((item) => item.validFor.includes(controllerValueIndex))
+				.map((item) => ({
+					label: item.label,
+					value: item.value
+				}));
 		}
 	}
 

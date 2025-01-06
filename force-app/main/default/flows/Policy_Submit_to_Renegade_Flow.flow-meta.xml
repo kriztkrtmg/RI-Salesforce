@@ -4,7 +4,7 @@
         <name>Send_Welcome_Email_for_New_Customers</name>
         <label>Send Welcome Email for New Customers</label>
         <locationX>72</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -48,6 +48,26 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
+        <versionSegment>1</versionSegment>
+    </actionCalls>
+    <actionCalls>
+        <name>Set_Insured_Url</name>
+        <label>Set Insured Url</label>
+        <locationX>72</locationX>
+        <locationY>1187</locationY>
+        <actionName>RI_Account_SetInsuredUrl</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>accountIds</name>
+            <value>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
         <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
@@ -249,7 +269,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+                <targetReference>Set_Insured_Url</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -259,7 +279,7 @@
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
         <locationX>1092</locationX>
-        <locationY>1931</locationY>
+        <locationY>2039</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -608,7 +628,7 @@
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
         <locationX>72</locationX>
-        <locationY>1295</locationY>
+        <locationY>1403</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
         </connector>
@@ -711,7 +731,7 @@
         <name>Update_Submitted_date</name>
         <label>Update Submitted date</label>
         <locationX>1092</locationX>
-        <locationY>1823</locationY>
+        <locationY>1931</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -767,7 +787,7 @@
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
         <locationX>960</locationX>
-        <locationY>2039</locationY>
+        <locationY>2147</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>
