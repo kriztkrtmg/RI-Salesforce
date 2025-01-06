@@ -154,6 +154,7 @@ public with sharing class RI_EmailController {
 				WHERE
 				Email != null
 				AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
+				ORDER BY Name
 			];
 		}
 
