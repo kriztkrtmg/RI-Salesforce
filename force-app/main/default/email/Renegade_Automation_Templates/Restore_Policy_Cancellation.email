@@ -117,7 +117,7 @@
                                         <tr>
                                             <td class="email-content" align="left">
                                                 <p class="email-text">
-                                                    Dear {!recipient.FirstName},
+                                                    Dear {!IF(NOT(ISBLANK(recipient.FirstName)), recipient.FirstName, recipient.LastName)},
                                                 </p>
                                             </td>
                                         </tr>
