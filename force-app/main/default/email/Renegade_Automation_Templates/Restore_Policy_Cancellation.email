@@ -133,13 +133,6 @@
                                         </tr>
                                         <tr>
                                             <td class="email-content" align="left">
-                                                <p class="email-text">
-                                                    Please contact us before
-                                                    <apex:outputText value=" {0,date,MMM dd, yyyy}">
-                                                        <apex:param value="{!relatedTo.VRNA__Cancellation_Date__c}" />
-                                                    </apex:outputText>
-                                                    to ensure that your coverage remains active.
-                                                </p>
                                                 <p class="email-text" style="text-align: center;">
                                                     <a href="tel:770-723-3933" class="email-button"
                                                         style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">

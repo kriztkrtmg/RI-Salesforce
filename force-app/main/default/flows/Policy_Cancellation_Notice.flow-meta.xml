@@ -360,7 +360,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Final_Cancellation_P</stringValue>
+                <stringValue>Final_Cancellation_Notice</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
