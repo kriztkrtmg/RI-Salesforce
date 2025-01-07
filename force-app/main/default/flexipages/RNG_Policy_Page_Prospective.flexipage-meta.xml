@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -115,8 +115,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -1791,67 +1790,9 @@
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Signed_Application_provided__c</fieldItem>
-                <identifier>RecordSigned_Application_provided_cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8) AND 9</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Personal Auto</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Homeowners</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Flood</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Personal Umbrella</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Term Life</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Whole Life</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Condominium</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Dwelling Fire</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Signed_Application_provided__c</fieldItem>
                 <identifier>RecordSigned_Application_provided_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8) AND 9</booleanFilter>
+                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8) AND (9 OR 10)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1896,6 +1837,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4536,9 +4482,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4559,9 +4505,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4582,9 +4528,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4605,9 +4551,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4628,32 +4574,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Loss_Runs_provided_with_the_quote__c</fieldItem>
-                <identifier>RecordLoss_Runs_provided_with_the_quote_cField4</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4674,9 +4597,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4697,32 +4620,9 @@
                 <visibilityRule>
                     <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Diligent_effort_forms_submitted__c</fieldItem>
-                <identifier>RecordDiligent_effort_forms_submitted_cField3</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4741,16 +4641,21 @@
                 <fieldItem>Record.Loss_Runs_provided_with_the_quote__c</fieldItem>
                 <identifier>RecordLoss_Runs_provided_with_the_quote_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND (2 OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4771,9 +4676,9 @@
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4794,9 +4699,9 @@
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4817,9 +4722,9 @@
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <rightValue>Commercial</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4833,16 +4738,21 @@
                 <fieldItem>Record.Diligent_effort_forms_submitted__c</fieldItem>
                 <identifier>RecordDiligent_effort_forms_submitted_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND (2 OR 3)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Pending</rightValue>
                     </criteria>
                     <criteria>
-                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Business Automobile</rightValue>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Trucking</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
