@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Account</fullName>
+        <default>false</default>
+        <label>Account</label>
+    </customValue>
+    <customValue>
+        <fullName>Document_Request__c</fullName>
+        <default>false</default>
+        <label>Document_Request__c</label>
+    </customValue>
+    <customValue>
+        <fullName>Task</fullName>
+        <default>false</default>
+        <label>Task</label>
+    </customValue>
+    <customValue>
+        <fullName>VRNA__Policy__c</fullName>
+        <default>false</default>
+        <label>VRNA__Policy__c</label>
+    </customValue>
+    <masterLabel>sObject Type</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>
