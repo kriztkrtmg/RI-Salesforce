@@ -139,7 +139,7 @@
                                                 <p class="email-text" style="text-align: center;">
                                                     <a href="tel:770-723-3933" class="email-button"
                                                         style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
-                                                        Make a Payment
+                                                        Call Us
                                                     </a>
                                                     ({!relatedTo.Agency_Timings__c})
                                                 </p>
