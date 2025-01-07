@@ -127,7 +127,7 @@ export default class EmailSender extends LightningElement {
             .then(email => {
                 this.fromOptions = [
                     { label: email, value: email },
-                    { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadesystem.com' }
+                    { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadeinsurance.com' }
                 ];
                 this.fromAddress = email;
             })
