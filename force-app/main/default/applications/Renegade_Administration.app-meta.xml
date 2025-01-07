@@ -129,6 +129,7 @@
     <tabs>Partner__c</tabs>
     <tabs>VRNA__Policy__c</tabs>
     <tabs>VRNA__Claims__c</tabs>
+    <tabs>Document_Mapper__c</tabs>
     <tabs>HelpMe__c</tabs>
     <tabs>Request__c</tabs>
     <tabs>standard-ProcessInstanceWorkitem</tabs>
