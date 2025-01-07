@@ -124,7 +124,10 @@
                                         <tr>
                                             <td class="email-content" align="left">
                                                 <p class="email-text">
-                                                    We wanted to let you know that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} has been canceled as of {!relatedTo.VRNA__Cancellation_Date__c}. However, there may still be an opportunity to restore your coverage if you act quickly. Reinstating your policy could help you avoid coverage gaps and potentially higher premiums in the future.
+                                                    We wanted to let you know that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} has been canceled as of
+                                                    <apex:outputText value=" {0,date,MMM dd, yyyy}">
+                                                        <apex:param value="{!relatedTo.VRNA__Cancellation_Date__c}" />
+                                                    </apex:outputText>. However, there may still be an opportunity to restore your coverage if you act quickly. Reinstating your policy could help you avoid coverage gaps and potentially higher premiums in the future.
                                                 </p>
                                                 <p class="email-text">
                                                     To discuss reinstatement options, please contact us at your earliest convenience: 
