@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <available>true</available>
+    <description>Notify Insured to Restore Policy after cancellation</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Restore Policy Cancellation</name>
+    <style>none</style>
+    <subject>Important: Your Policy Cancellation and Next Steps</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
