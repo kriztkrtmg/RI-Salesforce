@@ -2502,6 +2502,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Document_Mapper__c.Applicable_Department_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Document_Mapper__c.Applicable_sObject_Type__c </field>
         <readable>true</readable>
     </fieldPermissions>

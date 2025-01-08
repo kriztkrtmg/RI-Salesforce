@@ -4,6 +4,7 @@
     <columns>NAME</columns>
     <columns>VDocs_GenCode__c</columns>
     <columns>Applicable_sObject_Type__c</columns>
+    <columns>Applicable_Department_Type__c</columns>
     <columns>Applicable_Policy_Type__c</columns>
     <columns>Is_Applicable_For_All_Types__c</columns>
     <filterScope>Everything</filterScope>
