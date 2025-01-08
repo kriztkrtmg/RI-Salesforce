@@ -327,6 +327,8 @@
         <connector>
             <targetReference>Do_we_need_to_update_AM</targetReference>
         </connector>
+        <filterFormula
+		>IF(OR({!$Record.RecordType.DeveloperName} = &quot;Employee&quot;, {!$Record.RecordType.DeveloperName} = &quot;Carrier_Broker_Billing_Company&quot;), false, true)</filterFormula>
         <object>Account</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
