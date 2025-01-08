@@ -5716,7 +5716,7 @@
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
-                        <rightValue>Benefits</rightValue>
+                        <rightValue>Prospective Benefits</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
