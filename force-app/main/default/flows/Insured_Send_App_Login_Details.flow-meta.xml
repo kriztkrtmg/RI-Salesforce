@@ -517,6 +517,7 @@
         </connector>
         <inputReference>Get_Account</inputReference>
     </recordUpdates>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <screens>
         <name>App_Link_Sent_Toast</name>
         <label>App Link Sent Toast</label>
