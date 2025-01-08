@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Send_Final_Cancellation_Email</name>
-        <label>Send Final Cancellation Email</label>
-        <locationX>704</locationX>
-        <locationY>1008</locationY>
+        <name>Send_Email</name>
+        <label>Send Email</label>
+        <locationX>264</locationX>
+        <locationY>1548</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -20,50 +20,7 @@
         <inputParameters>
             <name>senderAddress</name>
             <value>
-                <elementReference>Get_COO_Email_address.Address</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>relatedRecordId</name>
-            <value>
-                <elementReference>For_Every_Policy.Id</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientId</name>
-            <value>
-                <elementReference>Get_Associated_Contact.Id</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailTemplateId</name>
-            <value>
-                <elementReference>Get_Policy_Cancellation_Email_Template.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-    </actionCalls>
-    <actionCalls>
-        <name>Send_Restore_Request_Email</name>
-        <label>Send Restore Request Email</label>
-        <locationX>264</locationX>
-        <locationY>1008</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Send_SMS</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>senderType</name>
-            <value>
-                <stringValue>OrgWideEmailAddress</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderAddress</name>
-            <value>
-                <elementReference>Get_Email_Sender.finalSenderUser.Email</elementReference>
+                <elementReference>Sender_Email_Address</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -87,7 +44,7 @@
         <inputParameters>
             <name>emailTemplateId</name>
             <value>
-                <elementReference>Get_Restore_Policy_Email_Template.Id</elementReference>
+                <elementReference>Email_Template_Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
@@ -95,12 +52,12 @@
     <actionCalls>
         <name>Send_SMS</name>
         <label>Send SMS</label>
-        <locationX>264</locationX>
+        <locationX>396</locationX>
         <locationY>1116</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>For_Every_Policy</targetReference>
+            <targetReference>Set_Email_Variables</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -118,11 +75,58 @@
         <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
+    <assignments>
+        <name>Set_Email_Variables</name>
+        <label>Set Email Variables</label>
+        <locationX>396</locationX>
+        <locationY>1224</locationY>
+        <assignmentItems>
+            <assignToReference>Sender_Email_Address</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Email_Sender.finalSenderUser.Email</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Email_Template_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Restore_Policy_Email_Template.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Associated_Contact</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Final_Cancellation_Email_Variables</name>
+        <label>Set Final Cancellation Email Variables</label>
+        <locationX>880</locationX>
+        <locationY>1008</locationY>
+        <assignmentItems>
+            <assignToReference>Sender_Email_Address</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_COO_Email_address.Address</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Email_Template_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Policy_Cancellation_Email_Template.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Get_Associated_Contact</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Can_Client_receive_Email_SMS</name>
         <label>Can Client receive Email/SMS?</label>
-        <locationX>396</locationX>
-        <locationY>792</locationY>
+        <locationX>550</locationX>
+        <locationY>1008</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -138,7 +142,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Restore_Policy_Email_Template</targetReference>
+                <targetReference>Send_SMS</targetReference>
             </connector>
             <label>Allowed</label>
         </rules>
@@ -146,8 +150,8 @@
     <decisions>
         <name>Is_Automated_Email_Allowed</name>
         <label>Is Automated Email Allowed?</label>
-        <locationX>836</locationX>
-        <locationY>684</locationY>
+        <locationX>1012</locationX>
+        <locationY>900</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -163,16 +167,44 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Policy_Cancellation_Email_Template</targetReference>
+                <targetReference>Set_Final_Cancellation_Email_Variables</targetReference>
             </connector>
             <label>Email Allowed</label>
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Contact_record_available</name>
+        <label>Is Contact record available?</label>
+        <locationX>396</locationX>
+        <locationY>1440</locationY>
+        <defaultConnector>
+            <targetReference>For_Every_Policy</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Unavailable</defaultConnectorLabel>
+        <rules>
+            <name>Available</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Associated_Contact</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Email</targetReference>
+            </connector>
+            <label>Available</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>When_was_the_policy_cancelled</name>
         <label>When was the policy cancelled?</label>
-        <locationX>770</locationX>
-        <locationY>576</locationY>
+        <locationX>935</locationX>
+        <locationY>792</locationY>
+        <defaultConnector>
+            <targetReference>For_Every_Policy</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Two_days_ago</name>
@@ -229,11 +261,11 @@
         <name>For_Every_Policy</name>
         <label>For Every Policy</label>
         <locationX>176</locationX>
-        <locationY>360</locationY>
+        <locationY>684</locationY>
         <collectionReference>Get_Policies</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
-            <targetReference>Get_Associated_Contact</targetReference>
+            <targetReference>When_was_the_policy_cancelled</targetReference>
         </nextValueConnector>
     </loops>
     <processMetadataValues>
@@ -258,11 +290,11 @@
     <recordLookups>
         <name>Get_Associated_Contact</name>
         <label>Get Associated Contact</label>
-        <locationX>770</locationX>
-        <locationY>468</locationY>
+        <locationX>396</locationX>
+        <locationY>1332</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>When_was_the_policy_cancelled</targetReference>
+            <targetReference>Is_Contact_record_available</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -279,11 +311,11 @@
     <recordLookups>
         <name>Get_COO_Email_address</name>
         <label>Get COO Email address</label>
-        <locationX>704</locationX>
-        <locationY>900</locationY>
+        <locationX>176</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Final_Cancellation_Email</targetReference>
+            <targetReference>For_Every_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -311,7 +343,7 @@
         <locationY>252</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>For_Every_Policy</targetReference>
+            <targetReference>Get_Restore_Policy_Email_Template</targetReference>
         </connector>
         <filterLogic>1 AND ( 2 OR 3 ) AND 4</filterLogic>
         <filters>
@@ -349,8 +381,8 @@
     <recordLookups>
         <name>Get_Policy_Cancellation_Email_Template</name>
         <label>Get Policy Cancellation Email Template</label>
-        <locationX>704</locationX>
-        <locationY>792</locationY>
+        <locationX>176</locationX>
+        <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_COO_Email_address</targetReference>
@@ -370,11 +402,11 @@
     <recordLookups>
         <name>Get_Restore_Policy_Email_Template</name>
         <label>Get Restore Policy Email Template</label>
-        <locationX>264</locationX>
-        <locationY>900</locationY>
+        <locationX>176</locationX>
+        <locationY>360</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Restore_Request_Email</targetReference>
+            <targetReference>Get_Policy_Cancellation_Email_Template</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -405,8 +437,8 @@
     <subflows>
         <name>Get_Email_Sender</name>
         <label>Get Email Sender</label>
-        <locationX>396</locationX>
-        <locationY>684</locationY>
+        <locationX>550</locationX>
+        <locationY>900</locationY>
         <connector>
             <targetReference>Can_Client_receive_Email_SMS</targetReference>
         </connector>
@@ -419,4 +451,18 @@
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
+    <variables>
+        <name>Email_Template_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Sender_Email_Address</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

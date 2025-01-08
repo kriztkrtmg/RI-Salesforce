@@ -234,7 +234,7 @@ public with sharing class RI_EmailController {
 
 	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
 		if (String.isNotBlank(fromAddress)) {
-			if (fromAddress == 'donotreply@renegadeinsurance.com') {
+			if (fromAddress == 'donotreply@renegadeinsurance.com' || fromAddress == 'renewals@renegadeinsurance.com') {
 				List<OrgWideEmailAddress> orgWideEmails = [
 					SELECT Id
 					FROM OrgWideEmailAddress
