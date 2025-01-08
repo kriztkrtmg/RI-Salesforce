@@ -5715,8 +5715,8 @@
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Prospective Benefits</rightValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Benefits</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
