@@ -2510,8 +2510,6 @@
                     <name>relatedListLabel</name>
                     <value
 					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
-                    <value
-					>Proposed Quotes (Please mark the final carrier status as WON before moving the policy to pending)</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
