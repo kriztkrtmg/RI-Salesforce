@@ -42,13 +42,18 @@ public class RI_PolicyRemarketScheduler_TEST {
 			autoPolicy.Policy_Term__c = 'Other';
 			autoPolicy.VRNA__Policy_Type__c = 'Personal Auto';
 			autoPolicy.VRNA__Account_Manager__c = user.Id;
-			autoPolicy.VRNA__Primary_Producer__c = user.Id;
+			//autoPolicy.VRNA__Primary_Producer__c = user.Id;
 			autoPolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
 			autoPolicy.VRNA__Branch__c = 'Platform';
 			autoPolicy.VRNA__Department__c = 'Personal';
+			autoPolicy.VRNA__House__c = true;
+
 			insert autoPolicy;
 
-			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(billingCompany.Id, autoPolicy.Id);
+			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(
+				billingCompany.Id,
+				autoPolicy.Id
+			);
 			proposedCarrier.Status__c = 'Won';
 			insert proposedCarrier;
 
@@ -119,10 +124,12 @@ public class RI_PolicyRemarketScheduler_TEST {
 			packagePolicy.VRNA__Expiration_Date__c = Date.today().addDays(30);
 			packagePolicy.Policy_Term__c = 'Other';
 			packagePolicy.VRNA__Account_Manager__c = user.Id;
-			packagePolicy.VRNA__Primary_Producer__c = user.Id;
+			//packagePolicy.VRNA__Primary_Producer__c = user.Id;
 			packagePolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
 			packagePolicy.VRNA__Branch__c = 'Platform';
 			packagePolicy.VRNA__Department__c = 'Personal';
+			packagePolicy.VRNA__House__c = true;
+
 			insert packagePolicy;
 			expiringPolicyIds.add(packagePolicy.Id);
 
@@ -134,8 +141,10 @@ public class RI_PolicyRemarketScheduler_TEST {
 			childPolicyFlood.VRNA__Expiration_Date__c = Date.today().addDays(30);
 			childPolicyFlood.VRNA__Package_Type__c = 'Package LOB';
 			childPolicyFlood.VRNA__Account_Manager__c = user.Id;
-			childPolicyFlood.VRNA__Primary_Producer__c = user.Id;
+			//childPolicyFlood.VRNA__Primary_Producer__c = user.Id;
 			childPolicyFlood.VRNA__LOBs_Parent_Policy__c = packagePolicy.Id;
+			childPolicyFlood.VRNA__House__c = true;
+
 			insert childPolicyFlood;
 			expiringPolicyIds.add(childPolicyFlood.Id);
 
@@ -147,17 +156,22 @@ public class RI_PolicyRemarketScheduler_TEST {
 			childPolicyEarthquake.VRNA__Expiration_Date__c = Date.today().addDays(30);
 			childPolicyEarthquake.VRNA__Package_Type__c = 'Package LOB';
 			childPolicyEarthquake.VRNA__Account_Manager__c = user.Id;
-			childPolicyEarthquake.VRNA__Primary_Producer__c = user.Id;
+			//childPolicyEarthquake.VRNA__Primary_Producer__c = user.Id;
 			childPolicyEarthquake.VRNA__LOBs_Parent_Policy__c = packagePolicy.Id;
+			childPolicyEarthquake.VRNA__House__c = true;
+
 			insert childPolicyEarthquake;
 			expiringPolicyIds.add(childPolicyEarthquake.Id);
 
-			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(billingCompany.Id, packagePolicy.Id);
+			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(
+				billingCompany.Id,
+				packagePolicy.Id
+			);
 			proposedCarrier.Status__c = 'Won';
 			insert proposedCarrier;
 
 			packagePolicy.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
-			packagePolicy.Approval_Status__c = 'Submitted';
+			//packagePolicy.Approval_Status__c = 'Submitted';
 			packagePolicy.VRNA__Status__c = 'New';
 			packagePolicy.Date_Bound__c = Date.today();
 			packagePolicy.VRNA__Agency_Code__c = 'AGC123';
@@ -173,7 +187,7 @@ public class RI_PolicyRemarketScheduler_TEST {
 			update packagePolicy;
 
 			childPolicyFlood.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL_LOB);
-			childPolicyFlood.Approval_Status__c = 'Submitted';
+			//childPolicyFlood.Approval_Status__c = 'Submitted';
 			childPolicyFlood.VRNA__Status__c = 'New';
 			childPolicyFlood.Date_Bound__c = Date.today();
 			childPolicyFlood.VRNA__Agency_Code__c = 'AGC123';
