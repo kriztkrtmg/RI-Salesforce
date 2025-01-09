@@ -1,0 +1,51 @@
+<!--
+  @description       : HTML for the PDF Template Builder
+  @author            : Arijeet
+  @last modified on  : 01-03-2025
+-->
+<template>
+    <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
+        <div class="slds-p-around_medium">
+            <lightning-input 
+                label="Recipient Email" 
+                value={signerEmail}
+                onblur={handleSignerEmailChange}
+                type="email"
+                required>
+            </lightning-input>
+            <lightning-combobox
+                name="typeSelect"
+                label="Document Type" 
+                value={selectedDocumentType}
+                placeholder="Choose a type"
+                options={documentTypeOptions}
+                onchange={handleDocumentTypeChange}
+                required>
+            </lightning-combobox>
+            <lightning-input 
+                type="file" 
+                label="Select the type above and upload the file to be sent for signing" 
+                accept=".pdf"
+                onchange={handleFileChange}
+                disabled={fileSelectorDisabled}>
+            </lightning-input>
+
+            <template if:true={isModalOpen}>
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open large-page-modal">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">E-Sign Request Builder</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                        <div lwc:dom="manual" class="builder-container"></div>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

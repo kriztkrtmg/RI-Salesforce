@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the suers to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 12-02-2024
+ * @last modified on  : 01-05-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -40,14 +40,16 @@ public with sharing class RI_DocuSealSubmissionController {
      * @param additionalConfig Additional configuration parameters
      * @return Submission response
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     @AuraEnabled()
     public static String createSubmission(
         String templateId, 
+        String externalId,
         List<Map<String, Object>> submitterDetails,
         Map<String, Object> additionalConfig
     ) {
         List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails);
-        Map<String, Object> submissionBody = prepareSubmissionBody(templateId, processedSubmitters, additionalConfig);
+        Map<String, Object> submissionBody = prepareSubmissionBody(templateId, externalId, processedSubmitters, additionalConfig);
         return executeSubmission(submissionBody);
     }
 
@@ -81,14 +83,17 @@ public with sharing class RI_DocuSealSubmissionController {
         }
     }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static Map<String, Object> prepareSubmissionBody(
         String templateId, 
+        String externalId,
         List<Map<String, Object>> processedSubmitters, 
         Map<String, Object> additionalConfig) 
     {
         try {
             Map<String, Object> submissionBody = new Map<String, Object>{
                 'template_id' => templateId,
+                'external_id' => externalId,
                 'submission' => new List<Map<String, Object>>{
                     new Map<String, Object>{
                         'submitters' => processedSubmitters
