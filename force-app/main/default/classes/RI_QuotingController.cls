@@ -263,6 +263,7 @@ public without sharing class RI_QuotingController {
         if(!apiResponse.hasErrored()){  
             //Answer the questions before any nesting/filtering
             List<RI_QuestionWrapper> combinedQuestions = RI_QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
+            //@TODO: Check for Clone issue here
             questionsFromApi = RI_QuotingHelper.prepopulateQuestionWrappers(quoteRequest, category, combinedQuestions, null, new List<RI_QuestionWrapper>());
 
             //Sort the questions
@@ -315,6 +316,160 @@ public without sharing class RI_QuotingController {
             RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, quoteRequest.JSON_Payload__c, null, null, 'Answering Questions');
         }
         return finalQuestionList;
+    }
+
+    @AuraEnabled(cacheable=false)
+    public static List<RI_QuestionWrapper> validateAnswers(
+        Id quoteRequestId,
+        String category,
+        List<RI_QuestionWrapper> questionsWithAnswer,
+        Map<String,List<RI_QuestionWrapper>> multiFormEntries
+    ){
+
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        
+        String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
+                .setQuestions(questionsWithAnswer)
+                .setQuoteRequest(quoteRequest)
+                .setUseExistingPolicyData(true)
+                .build();
+
+        quoteRequest.JSON_Payload__c = submissionPayload;
+
+        List<RI_ValidationFailedMessage> validationFailedMessages =  RI_QuestionCalloutService.validateAnswers(quoteRequest, category);
+
+        System.debug('RI_QuotingController validateAnswers responses :' + JSON.serialize(validationFailedMessages));
+
+        if (validationFailedMessages.isEmpty()) {
+        return null;
+        }
+
+        // Optimize by creating a map for faster lookups
+        Map<String, String> validationMessageMap = new Map<String, String>();
+        for (RI_ValidationFailedMessage msg : validationFailedMessages) {
+            validationMessageMap.put(msg.questionId, msg.errorMessage);
+        }
+
+        List<RI_QuestionWrapper> filteredQuestions = filterQuestionWrapper(questionsWithAnswer);
+
+        // Recursive method to set validation messages for questions
+        processQuestionValidation(filteredQuestions, validationMessageMap);
+
+        // Check if any validation messages were set
+        boolean hasValidationMessages = checkForValidationMessages(filteredQuestions);
+
+        return hasValidationMessages ? filteredQuestions : null;
+    }
+
+    /**
+     * recursively sets validation error messages for questions and their follow-up questions/sub-questions.
+     * It takes a list of questions and a map of validation messages as input, and updates the questions with their corresponding validation error messages.
+     * This method is used to propagate validation errors to the relevant questions in the question hierarchy.
+     */
+    private static void processQuestionValidation(
+    List<RI_QuestionWrapper> questions, 
+    Map<String, String> validationMessageMap
+    ) {
+        if (questions == null){
+            return;
+        } 
+
+        for (RI_QuestionWrapper questionDto : questions) {
+            // Check for validation message for the current question
+            if (validationMessageMap.containsKey(questionDto.questionId)) {
+                questionDto.validationFailedMessage = validationMessageMap.get(questionDto.questionId);
+            }
+
+            // Recursively process follow-up questions
+            if (questionDto.followUps != null) {
+                processQuestionValidation(questionDto.followUps, validationMessageMap);
+            }
+
+            // recursively process the form entries too..
+            Map<String,List<RI_QuestionWrapper>> multiFormEntriesMap = questionDto.formEntryMap;
+            if (multiFormEntriesMap != null) {
+                    for(String formEntryNickName: multiFormEntriesMap.keySet()){
+                        processQuestionValidation(multiFormEntriesMap.get(formEntryNickName), validationMessageMap);
+                    }
+                }
+            }
+    }
+
+    /**
+     * This Apex method checks if any question or its follow-up questions/sub-questions have a validation error message.
+     * It recursively traverses the question hierarchy and returns true as soon as it finds a non-blank validation error message,
+     * otherwise returns false.
+     */
+    private static boolean checkForValidationMessages(List<RI_QuestionWrapper> questions) {
+        if (questions == null){  
+            return false;
+            }
+
+        for (RI_QuestionWrapper questionDto : questions) {
+            // Check current question's validation message
+            if (String.isNotBlank(questionDto.validationFailedMessage)) {
+                return true;
+            }
+
+            // Recursively check follow-up questions
+            if (questionDto.followUps != null) {
+                if (checkForValidationMessages(questionDto.followUps)) {
+                    return true;
+                }
+            }
+
+            // Recursively check form entries map questions
+            Map<String,List<RI_QuestionWrapper>> multiFormEntriesMap = questionDto.formEntryMap;
+            if (multiFormEntriesMap != null) {
+                for(String formEntryNickName: multiFormEntriesMap.keySet()){
+                    if(checkForValidationMessages(multiFormEntriesMap.get(formEntryNickName))){
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * filters a list of RI_QuestionWrapper objects to remove duplicates based on the questionId field.
+     * It handles three cases:
+     * Parent questions with follow-ups: only keeps the parent question.
+     * Follow-up questions: only keeps the follow-up question if its controlling question is not already in the map.
+     * Other questions: only keeps the question if it's not already in the map.
+     * The function returns a list of unique RI_QuestionWrapper objects.
+     */
+    public static List<RI_QuestionWrapper> filterQuestionWrapper(List<RI_QuestionWrapper> source){
+        
+        Map<String,RI_QuestionWrapper> questionMap = new Map<String,RI_QuestionWrapper>();
+
+        for(RI_QuestionWrapper questionDto: source){
+
+            //case for the parent question for follow up questions...
+            if(questionDto.hasFollowUp && questionDto.followUps != null && questionDto.followUps.size()>0){
+                if(questionMap.containsKey(questionDto.questionId)){
+                    continue;
+                }else{
+                    questionMap.put(questionDto.questionId,questionDto);
+                }
+
+            }
+            // case for the follow up questions...
+            else if(questionDto.controllingQuestions != null && questionDto.controllingQuestions.size()>0){
+                    if(!questionMap.containsKey(questionDto.controllingQuestions[0])){
+                        questionMap.put(questionDto.questionId,questionDto);
+                    }
+            }
+            // for other case.
+            else{
+                if(!questionMap.containsKey(questionDto.questionId)){
+                    questionMap.put(questionDto.questionId,questionDto);
+                }
+            }
+        }
+
+        return questionMap.values();
     }
 
     /**
