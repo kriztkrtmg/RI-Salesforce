@@ -6,7 +6,7 @@
     <label>Cross-Sell Policy</label>
     <referenceTo>VRNA__Policy__c</referenceTo>
     <relationshipLabel>Product Offerings (Cross-Sell Policy)</relationshipLabel>
-    <relationshipName>Product_Offerings1</relationshipName>
+    <relationshipName>Product_Offerings2</relationshipName>
     <required>false</required>
     <trackTrending>false</trackTrending>
     <type>Lookup</type>
