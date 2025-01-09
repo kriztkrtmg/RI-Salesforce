@@ -2,47 +2,47 @@
 public class RI_QuestionApiResponse {
     public List<RI_QuestionWrapper> questions;
     public ErrorDetail errors;
-        
+
     public RI_QuestionApiResponse(Object responsePayload){
-                try{
-                    List<QuestionObject> apiQuestions = ( List<QuestionObject> ) JSON.deserialize((String)responsePayload, List<QuestionObject>.class);
-                    Map<String, RI_QuestionWrapper> allQuestions = new Map<String, RI_QuestionWrapper>();
-                    //Collect all of the questions first so we dont have any missing pieces going 1 by 1
-                    for(QuestionObject apiQuestion : apiQuestions){
-                        RI_QuestionWrapper newQuestionWrapper = new RI_QuestionWrapper(apiQuestion);
-                        // Currently checking if the questionId already exists for duplicates, then altering the key
-                        // to include acordPath for the duplicate.
-                        if (allQuestions.containsKey(newQuestionWrapper.questionId)) {
-                            allQuestions.put(newQuestionWrapper.questionId + '_' + newQuestionWrapper.acordPath, newQuestionWrapper);
-                        } else {
-                            allQuestions.put(newQuestionWrapper.questionId, newQuestionWrapper);
-                        }
-                    }
-                    
-                    //Second loop to make our connections
-                    for(RI_QuestionWrapper question : allQuestions.values()){
-                        if(question.dependentQuestionIds != null){
-                            for(String dependentId : question.dependentQuestionIds){
-                                //if our master list has the parent question
-                                if(allQuestions.containsKey(dependentId)){
-                                    RI_QuestionWrapper possibleParent = allQuestions.get(dependentId);
-                                    //if that parent question is not spoken for
-                                    if(String.isBlank(possibleParent.childQuestionId)){
-                                        possibleParent.childQuestionId = question.questionId;
-                                        possibleParent.hasDependentQuestion = true;
-                                        //Make sure to connect the child so that the end of the chain is processed as well
-                                        question.parentQuestionId = possibleParent.questionId;
-                                        question.hasDependentQuestion = true;
-                                    }
-                                }
+        try{
+            List<QuestionObject> apiQuestions = ( List<QuestionObject> ) JSON.deserialize((String)responsePayload, List<QuestionObject>.class);
+            Map<String, RI_QuestionWrapper> allQuestions = new Map<String, RI_QuestionWrapper>();
+            //Collect all of the questions first so we dont have any missing pieces going 1 by 1
+            for(QuestionObject apiQuestion : apiQuestions){
+                RI_QuestionWrapper newQuestionWrapper = new RI_QuestionWrapper(apiQuestion);
+                // Currently checking if the questionId already exists for duplicates, then altering the key
+                // to include acordPath for the duplicate.
+                if (allQuestions.containsKey(newQuestionWrapper.questionId)) {
+                    allQuestions.put(newQuestionWrapper.questionId + '_' + newQuestionWrapper.acordPath, newQuestionWrapper);
+                } else {
+                    allQuestions.put(newQuestionWrapper.questionId, newQuestionWrapper);
+                }
+            }
+            
+            //Second loop to make our connections
+            for(RI_QuestionWrapper question : allQuestions.values()){
+                if(question.dependentQuestionIds != null){
+                    for(String dependentId : question.dependentQuestionIds){
+                        //if our master list has the parent question
+                        if(allQuestions.containsKey(dependentId)){
+                            RI_QuestionWrapper possibleParent = allQuestions.get(dependentId);
+                            //if that parent question is not spoken for
+                            if(String.isBlank(possibleParent.childQuestionId)){
+                                possibleParent.childQuestionId = question.questionId;
+                                possibleParent.hasDependentQuestion = true;
+                                //Make sure to connect the child so that the end of the chain is processed as well
+                                question.parentQuestionId = possibleParent.questionId;
+                                question.hasDependentQuestion = true;
                             }
                         }
                     }
-                    questions = new List<RI_QuestionWrapper>();
-                    questions = allQuestions.values();
-                }catch(JSONException jException){
-                    errors = ( ErrorDetail ) JSON.deserialize((String)responsePayload, ErrorDetail.class);
                 }
+            }
+            questions = new List<RI_QuestionWrapper>();
+            questions = allQuestions.values();
+        }catch(JSONException jException){
+            errors = ( ErrorDetail ) JSON.deserialize((String)responsePayload, ErrorDetail.class);
+        }
     }
 
     public Boolean hasErrored(){
