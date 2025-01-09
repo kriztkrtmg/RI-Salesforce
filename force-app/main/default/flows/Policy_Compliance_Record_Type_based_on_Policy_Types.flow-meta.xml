@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -240,7 +240,8 @@ OR(
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Small Farm/Ranch&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Travel&quot;),
     ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Valuable Papers&quot;),
-    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;)
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Fine Arts&quot;),
+    ISPICKVAL({!policyRecord.VRNA__Policy_Type__c}, &quot;Installation / Builders Risk&quot;)
 ),
     ISPICKVAL({!policyRecord.VRNA__Department__c}, &quot;Personal&quot;)
 )</expression>
