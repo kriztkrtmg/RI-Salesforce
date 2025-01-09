@@ -26,6 +26,19 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
+    * Retrieves the API key securely using Named Credential
+    * @return API Key
+    */
+    public static String getWebhookKey() {
+        RI_DocuSeal_Creds__c apiKeySetting = [SELECT webhook_key__c FROM RI_DocuSeal_Creds__c LIMIT 1];
+        if (apiKeySetting != null) {
+            return apiKeySetting.webhook_key__c;
+        } else {
+            throw new AuraHandledException('DocuSeal Webhook Key not found in Custom Setting');
+        }
+    }
+
+    /**
     * Retrieves the Admin Email securely using Named Credential
     * @return Admin Email
     */

@@ -1,12 +1,14 @@
 /**
  * @description       : 
  * @author            : Arijeet
- * @last modified on  : 01-05-2025
+ * @last modified on  : 01-09-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-@RestResource(urlMapping='/docuseal/webhooks')
+@RestResource(urlMapping='/api/webhooks')
 global with sharing class RI_DocusealWebhookHandler {
+    public class DocuSealException extends Exception {}
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
+    private static final String AUTH_KEY = 'Auth-Key';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -65,7 +67,15 @@ global with sharing class RI_DocusealWebhookHandler {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
         
-        try {
+        try {    
+
+            String secret = req.headers.get(AUTH_KEY);
+            if (secret == '' || !validateAuth(secret)) {
+                res.statusCode = 401;
+                res.responseBody = Blob.valueOf('Unauthorized');
+                return;
+            }
+
             // Parse the incoming JSON payload
             WebhookPayload payload = (WebhookPayload)JSON.deserialize(
                 req.requestBody.toString(), 
@@ -92,20 +102,32 @@ global with sharing class RI_DocusealWebhookHandler {
                     handleFormCompletedEvent(payload);
                 }
                 when else {
-                    // Log unknown event type
-                    System.debug('Unknown event type: ' + payload.event_type);
+                    // Log unknown event type and return error
+                    System.debug('@@Unknown event type: ' + payload.event_type);   
+                    throw new DocuSealException('Unknown event type: ' + payload.event_type);
                 }
-            }
-            
+            }            
             // Send success response
             res.statusCode = 200;
-            res.responseBody = Blob.valueOf('Webhook processed successfully for ' +payload.event_type);
+            res.responseBody = Blob.valueOf('Webhook flow completed successfully for ' +payload.event_type);
         }
         catch (Exception e) {
             // Log and handle any errors
-            System.debug('Webhook processing error: ' + e.getMessage());
+            System.debug('@@Webhook processing error: ' + e.getMessage());
             res.statusCode = 500;
             res.responseBody = Blob.valueOf('Error processing webhook: ' + e.getMessage());
+        }
+    }
+
+    private static Boolean validateAuth(String secret) {
+        try {            
+        String expectedSecret = RI_DocuSealHelper.getWebhookKey();    
+        if (expectedSecret == null || expectedSecret == '') {
+            throw new DocuSealException('Missing or invalid auth key');
+        }
+        return secret == expectedSecret;        
+        } catch(Exception e) {
+            return false;
         }
     }
     
@@ -146,17 +168,18 @@ global with sharing class RI_DocusealWebhookHandler {
                 if (Schema.sObjectType.ESign_Submission__c.isCreateable()) {
                     insert submissionsToInsert;
                 } else {
-                    System.debug('Insufficient permissions to create records in ESign_Submission__c');
+                    Logger.error('@@Insufficient permissions to create records in ESign_Submission__c');
+                    Logger.saveLog();
                 }
             }
         } catch (Exception e) {
-            Logger.error('Error in handleSubmissionCreatedEvent: ' + e.getMessage());
+            Logger.error('@@Error in handleSubmissionCreatedEvent: ' + e.getMessage());
             Logger.saveLog();
         }
     }
     
     private static void handleFormViewedEvent(WebhookPayload payload) {
-        Logger.info('handleFormViewedEvent triggered');
+        Logger.info('@@handleFormViewedEvent triggered');
         Logger.saveLog();
 
         try {
@@ -174,13 +197,13 @@ global with sharing class RI_DocusealWebhookHandler {
                 update submissions[0];
             }
         } catch (Exception e) {
-            Logger.error('Error in handleFormViewedEvent: ' + e.getMessage());
+            Logger.error('@@Error in handleFormViewedEvent: ' + e.getMessage());
             Logger.saveLog();
         }
     }
 
     private static void handleFormStartedEvent(WebhookPayload payload) {
-        Logger.info('handleFormStartedEvent triggered');
+        Logger.info('@@handleFormStartedEvent triggered');
         Logger.saveLog();
 
         try {
@@ -197,13 +220,13 @@ global with sharing class RI_DocusealWebhookHandler {
                 update submissions[0];
             }
         } catch (Exception e) {
-            Logger.error('Error in handleFormStartedEvent: ' + e.getMessage());
+            Logger.error('@@Error in handleFormStartedEvent: ' + e.getMessage());
             Logger.saveLog();
         }
     }
     
     private static void handleFormDeclinedEvent(WebhookPayload payload) {
-        Logger.info('handleFormDeclinedEvent triggered');
+        Logger.info('@@handleFormDeclinedEvent triggered');
         Logger.saveLog();    
         try{
             List<ESign_Submission__c> submissions = [ 
@@ -222,13 +245,13 @@ global with sharing class RI_DocusealWebhookHandler {
             }
         }
         catch(Exception e){
-            Logger.error('Error in handleFormDeclinedEvent: '+ e.getMessage());
+            Logger.error('@@Error in handleFormDeclinedEvent: '+ e.getMessage());
             Logger.saveLog();
         }
     }
     
     private static void handleFormCompletedEvent(WebhookPayload payload) {
-        Logger.info('handleFormCompletedEvent triggered');
+        Logger.info('@@handleFormCompletedEvent triggered');
         Logger.saveLog();    
         try{
             List<ESign_Submission__c> submissions = [ 
@@ -254,7 +277,7 @@ global with sharing class RI_DocusealWebhookHandler {
             }
         }
         catch(Exception e){
-            Logger.error('Error in handleFormCompletedEvent: '+ e.getMessage());
+            Logger.error('@@Error in handleFormCompletedEvent: '+ e.getMessage());
             Logger.saveLog();
         }
     }
