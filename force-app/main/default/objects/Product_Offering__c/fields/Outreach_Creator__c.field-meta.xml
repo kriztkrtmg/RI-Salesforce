@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outreach_Creator__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Automatically captures the user who last updated the &quot;Outreach Mode&quot; field.</description>
+    <externalId>false</externalId>
+    <label>Outreach Creator</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Product_Offerings</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
