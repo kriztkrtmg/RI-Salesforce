@@ -8,7 +8,7 @@
     <customValue>
         <fullName>Document_Request__c</fullName>
         <default>false</default>
-        <label>Document_Request__c</label>
+        <label>Document Request</label>
     </customValue>
     <customValue>
         <fullName>Task</fullName>
@@ -18,7 +18,7 @@
     <customValue>
         <fullName>VRNA__Policy__c</fullName>
         <default>false</default>
-        <label>VRNA__Policy__c</label>
+        <label>Policy</label>
     </customValue>
     <masterLabel>sObject Type</masterLabel>
     <sorted>false</sorted>
