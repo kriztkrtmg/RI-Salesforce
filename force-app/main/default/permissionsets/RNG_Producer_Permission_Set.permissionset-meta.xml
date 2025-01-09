@@ -1099,7 +1099,7 @@
         <field>Account.AccountNumber</field>
         <readable>true</readable>
     </fieldPermissions>
-       <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Coverage__c.Coverage_Type__c</field>
         <readable>true</readable>
@@ -4551,6 +4551,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Product_Offering__c.Cross_Sell_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Product_Offering__c.Follow_Up_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4562,6 +4567,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Product_Offering__c.Master_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Product_Offering__c.Outreach_Creator__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product_Offering__c.Outreach_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product_Offering__c.Outreach_Mode__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5029,7 +5049,7 @@
         <field>Proposed_Carrier__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Line_Item__c.Carrier_Code__c</field>
         <readable>true</readable>
@@ -6537,6 +6557,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Creation_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Cross_Sell_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Cross_Sell__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

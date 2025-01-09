@@ -5367,6 +5367,26 @@
                 <identifier>RecordCCV_Policy_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cross_Sell__c</fieldItem>
+                <identifier>RecordCross_Sell_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cross_Sell_Source__c</fieldItem>
+                <identifier>RecordCross_Sell_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-bd39d966-02c9-4d82-bc94-620fea7ae155</name>
         <type>Facet</type>
     </flexiPageRegions>

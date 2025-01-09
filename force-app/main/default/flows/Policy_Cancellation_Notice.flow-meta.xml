@@ -259,9 +259,18 @@
     <formulas>
         <name>SMS_Template</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Hi &quot; &amp; {!For_Every_Policy.VRNA__Account__r.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!For_Every_Policy.VRNA__Account__r.VRNA__Last_Name__c} &amp; &quot;, your &quot; &amp;
- TEXT({!For_Every_Policy.VRNA__Policy_Type__c}) &amp; &quot; insurance policy, &quot; &amp; {!For_Every_Policy.VRNA__Policy_Number__c} &amp; &quot;, has canceled as of &quot; &amp; TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp; &quot;. Reinstatement may be possible - call 770-723-3933 to discuss.&quot;</expression>
+        <expression>&quot;Hi &quot; &amp; 
+IF(NOT(ISBLANK({!For_Every_Policy.VRNA__Account__r.VRNA__First_Name__c})), 
+    {!For_Every_Policy.VRNA__Account__r.VRNA__First_Name__c}, 
+    {!For_Every_Policy.VRNA__Account__r.VRNA__Last_Name__c}
+) &amp; 
+&quot;, your &quot; &amp; 
+TEXT({!For_Every_Policy.VRNA__Policy_Type__c}) &amp; 
+&quot; insurance policy, &quot; &amp; 
+{!For_Every_Policy.VRNA__Policy_Number__c} &amp; 
+&quot;, has canceled as of &quot; &amp; 
+TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp; 
+&quot;. Reinstatement may be possible - call 770-723-3933 to discuss.&quot;</expression>
     </formulas>
     <formulas>
         <name>TODAY_MINUS_2</name>
