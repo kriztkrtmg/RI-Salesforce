@@ -1,4 +1,5 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.ExcessivePublicCount, PMD.TooManyFields, PMD.NcssConstructorCount, PMD.CognitiveComplexity')public class RI_QuestionWrapper{
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.ExcessivePublicCount, PMD.TooManyFields, PMD.NcssConstructorCount, PMD.CognitiveComplexity')
+public class RI_QuestionWrapper{
     //Field pointers
     @AuraEnabled
     public String questionId{ get; set; }
@@ -139,6 +140,9 @@
     @AuraEnabled
     public Boolean isCurrency{ get; set; }
 
+    @AuraEnabled
+    public String validationFailedMessage{ get; set; }
+
     public RI_QuestionWrapper(RI_QuestionApiResponse.QuestionObject question){
         //Defaults
         this.hasFormQuestions = false;
@@ -272,4 +276,10 @@
         }
     }
 
+
+    public void setValidationFailedMessage(String validationFailedMessage){
+        if(String.isNotBlank(validationFailedMessage)){
+            this.validationFailedMessage = validationFailedMessage;
+        }
+    }
 }
