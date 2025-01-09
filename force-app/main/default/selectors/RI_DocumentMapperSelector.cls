@@ -1,7 +1,7 @@
 /**
  * @description       : Helper for getting Document_Mapper__c records
  * @author            : Ranjan
- * @last modified on  : 01-08-2025
+ * @last modified on  : 01-09-2025
  **/
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
@@ -15,7 +15,7 @@ public with sharing class RI_DocumentMapperSelector {
 	 */
 	public static Document_Mapper__c getById(Id recordId) {
 		String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Document_Mapper__c';
-		query += ' WHERE Id = :recordId LIMIT 1';
+		query += ' WHERE Id = \'' + recordId + '\' LIMIT 1';
 		return queryData(query).get(0);
 	}
 
@@ -24,7 +24,7 @@ public with sharing class RI_DocumentMapperSelector {
 	 */
 	public static List<Document_Mapper__c> getBySObjectType(String sObjectType) {
 		String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Document_Mapper__c';
-		query += ' WHERE Applicable_sObject_Type__c INCLUDES :sObjectType';
+		query += ' WHERE Applicable_sObject_Type__c INCLUDES (\'' + sObjectType + '\')';
 		return queryData(query);
 	}
 
@@ -39,13 +39,13 @@ public with sharing class RI_DocumentMapperSelector {
 		// Base query with parameters for dynamic binding
 		String baseQuery = 'SELECT ' + String.join(fieldList, ',') + ' FROM Document_Mapper__c WHERE ';
 
-		if (sObjectType != null && departmentType != null && policyType == null) {
-			String initialCondition = 'Applicable_sObject_Type__c INCLUDES (:sObjectType)';
+		if (sObjectType != null && departmentType != null && policyType != null) {
+			String initialCondition = 'Applicable_sObject_Type__c INCLUDES (\'' + sObjectType + '\')';
 
 			// Condition for Department Type and Policy Type
 			List<String> subConditions = new List<String>();
-			subConditions.add('Applicable_Department_Type__c INCLUDES (:departmentType)');
-			subConditions.add('Applicable_Policy_Type__c INCLUDES (:policyType)');
+			subConditions.add('Applicable_Department_Type__c INCLUDES (\'' + departmentType + '\')');
+			subConditions.add('Applicable_Policy_Type__c INCLUDES (\'' + policyType + '\')');
 
 			// Add condition for Is_Applicable_For_All_Types__c = true
 			String finalCondition =
