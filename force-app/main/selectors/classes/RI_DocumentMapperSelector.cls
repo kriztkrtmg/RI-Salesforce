@@ -54,7 +54,7 @@ public with sharing class RI_DocumentMapperSelector {
 				') OR Is_Applicable_For_All_Types__c = true)';
 
 			// Append all conditions to the base query
-			baseQuery += initialCondition + ' AND ' + finalCondition;
+			baseQuery += initialCondition + ' AND ' + finalCondition + 'ORDER BY Name ASC';
 
 			// Execute query with dynamic binding
 			return queryData(baseQuery);
