@@ -1,8 +1,9 @@
 public with sharing class RI_DocumentMapperController {
+	@AuraEnabled
 	public class DocumentMapperDTO {
-		public String name;
-		public String gencode;
-		public String description;
+		@AuraEnabled public String name;
+		@AuraEnabled public String gencode;
+		@AuraEnabled public String description;
 
 		public DocumentMapperDTO(Document_Mapper__c record) {
 			this.name = record.Name;
