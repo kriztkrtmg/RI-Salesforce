@@ -1,7 +1,7 @@
 /**
  * @description       : Helper for getting Document_Mapper__c records
  * @author            : Ranjan
- * @last modified on  : 01-09-2025
+ * @last modified on  : 01-10-2025
  **/
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
@@ -29,9 +29,9 @@ public with sharing class RI_DocumentMapperSelector {
 	}
 
 	/**
-	 * Get records by multiple criteria
+	 * Get records by department type and policy coverage type
 	 */
-	public static List<Document_Mapper__c> filterByCriteria(
+	public static List<Document_Mapper__c> getByDepartmentTypePolicyType(
 		String sObjectType,
 		String departmentType,
 		String policyType
