@@ -77,7 +77,7 @@
             <assignToReference>$Record.VRNA__Primary_Producer__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.OwnerId</elementReference>
+                <elementReference>getEmployeeRecord.VRNA__Producers_User_Record__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -211,10 +211,10 @@
             <name>NeedProducer</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>formUserIsProducer</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>getEmployeeRecord.VRNA__Producers_User_Record__c</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -327,6 +327,8 @@
         <connector>
             <targetReference>Do_we_need_to_update_AM</targetReference>
         </connector>
+        <filterFormula
+		>IF(OR({!$Record.RecordType.DeveloperName} = &quot;Employee&quot;, {!$Record.RecordType.DeveloperName} = &quot;Carrier_Broker_Billing_Company&quot;), false, true)</filterFormula>
         <object>Account</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

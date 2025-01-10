@@ -337,10 +337,20 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Experience__c</fieldItem>
+                <identifier>RecordExperience_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Do_you_have_more_work_experience_in_the__c</fieldItem>
-                <identifier>RecordDo_you_have_more_work_experience_in_the_cField</identifier>
+                <fieldItem>Record.More_work_experience__c</fieldItem>
+                <identifier>RecordMore_work_experience_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -352,10 +362,36 @@
                 <fieldItem>Record.From__c</fieldItem>
                 <identifier>RecordFrom_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -369,10 +405,36 @@
                 <fieldItem>Record.Till__c</fieldItem>
                 <identifier>RecordTill_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -386,10 +448,36 @@
                 <fieldItem>Record.Employer_Name__c</fieldItem>
                 <identifier>RecordEmployer_Name_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -407,10 +495,36 @@
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -424,10 +538,36 @@
                 <fieldItem>Record.City__c</fieldItem>
                 <identifier>RecordCity_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -441,10 +581,36 @@
                 <fieldItem>Record.State__c</fieldItem>
                 <identifier>RecordState_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -458,10 +624,36 @@
                 <fieldItem>Record.Country__c</fieldItem>
                 <identifier>RecordCountry_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.Do_you_have_more_work_experience_in_the__c}</leftValue>
+                        <leftValue>{!Record.Experience__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Yes</rightValue>
+                        <rightValue>5</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>6</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>7</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>8</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>9</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Experience__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>10+</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -576,6 +768,36 @@
                 <identifier>RecordVRNA_License_Exp_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Community_Involvement__c</fieldItem>
+                <identifier>RecordCommunity_Involvement_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Approach__c</fieldItem>
+                <identifier>RecordApproach_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Expertise__c</fieldItem>
+                <identifier>RecordExpertise_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-3c535bd5-46a2-420c-b0f2-74a7862390df</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -598,6 +820,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Allowed_LOBs__c</fieldItem>
                 <identifier>RecordAllowed_LOBs_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Certifications__c</fieldItem>
+                <identifier>RecordCertifications_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d71f4fe8-4a6d-4553-803d-48e757cb83f1</name>
@@ -1722,6 +1954,13 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection4</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1740,6 +1979,13 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection9</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1758,6 +2004,13 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection5</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1825,6 +2078,19 @@
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1895,6 +2161,13 @@
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1962,6 +2235,13 @@
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList3</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>Facet-93903798-b8e8-4ec9-93cc-8afd5750e710</name>
@@ -2226,6 +2506,19 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2265,6 +2558,13 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab52</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Finance}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

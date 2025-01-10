@@ -262,7 +262,7 @@
             <targetReference>Fetch_the_Primary_Producer_s_Employee_Account_details</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>Account</name>
         <dataType>SObject</dataType>

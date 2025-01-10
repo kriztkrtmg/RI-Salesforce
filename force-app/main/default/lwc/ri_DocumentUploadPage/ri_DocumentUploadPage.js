@@ -138,14 +138,6 @@ export default class DocumentUploadForm extends LightningElement {
 			if (!response.ok) {
 				this.isError = true;
 				throw new Error(`Upload Failed HTTP status : ${response.status}`);
-			}else{
-				const result = await response.json();
-				if(response.ok && !Object.values(result).includes("Successfully linked file")){
-					console.log("uploadFileRequestMeta :",uploadFileRequestMeta);
-					console.log("Error uploading the result is: ", result);
-					this.isError = true;
-					throw new Error(`Upload Failed due to error result: ${result}`);
-				}
 			}
 
 			this.isSuccess = true;

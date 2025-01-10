@@ -242,7 +242,7 @@ relatedTo.RecordType.Name == 'Remarket CL LOB')}">
                                     
                                     <li>
                                         <strong>Phone:</strong> 
-                                        770-723-3933 (8:30 am - 6:00 pm EST)
+                                        770-723-3933 ({!relatedTo.Agency_Timings__c})
                                     </li>
                                     <li>
                                         <strong>Email:</strong> 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>VDocs_GenCode__c</columns>
+    <columns>Applicable_sObject_Type__c</columns>
+    <columns>Applicable_Department_Type__c</columns>
+    <columns>Applicable_Policy_Type__c</columns>
+    <columns>Is_Applicable_For_All_Types__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

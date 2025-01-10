@@ -130,6 +130,10 @@
                 <behavior>Edit</behavior>
                 <field>Risk_Reason__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Remarketing_Specialist__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -139,6 +143,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Lost_Reason__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Detailed_Lost_Reason__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
@@ -235,6 +243,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Installment_Date__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__NAICS_Code__c</field>
             </layoutItems>
             <layoutItems>
                 <emptySpace>true</emptySpace>

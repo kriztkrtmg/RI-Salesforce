@@ -216,13 +216,25 @@
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Please feel free to contact me via email at:  <a href="mailto:{!relatedTo.VRNA__Account_Manager__r.Email}">{!relatedTo.VRNA__Account_Manager__r.Email}</a>, or via telephone at: (770) 723-3933.</div>
                       </td>
                     </tr>
+                    
+                    <apex:outputPanel rendered="{!ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c)}">
+                        <tr>
+                          <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">You may also request service directly via our website at: <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Personal'}"> <a href="https://renegadeinsurance.com/support/personal-lines/">Personal Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Commercial'}"> <a href="https://renegadeinsurance.com/support/commercial-lines/">Commercial Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!NOT(relatedTo.VRNA__Department__c ='Personal' || relatedTo.VRNA__Department__c ='Commercial')}"> <a href="https://renegadeinsurance.com/support">Insurance Support Form</a></apex:outputPanel>.
+                            </div>
+                          </td>
+                        </tr>
+                    </apex:outputPanel>
+                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c))}">
+                      <tr>
+                        <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                            <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                You can view or request a service by clicking <a href="{!relatedTo.VRNA__Account__r.Insured_App_Link__c}" target="_blank" class="cta-button">here</a>.
+                            </div>
+                        </td>
+                       </tr>
+                     </apex:outputPanel>
 
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">You may also request service directly via our website at: <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Personal'}"> <a href="https://renegadeinsurance.com/support/personal-lines/">Personal Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Commercial'}"> <a href="https://renegadeinsurance.com/support/commercial-lines/">Commercial Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!NOT(relatedTo.VRNA__Department__c ='Personal' || relatedTo.VRNA__Department__c ='Commercial')}"> <a href="https://renegadeinsurance.com/support">Insurance Support Form</a></apex:outputPanel>.
-                        </div>
-                      </td>
-                    </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">At Renegade Insurance, we are committed to delivering responsive &amp; excellent service to all our clients. I am happy to assist you and look forward to speaking with you soon!</div>

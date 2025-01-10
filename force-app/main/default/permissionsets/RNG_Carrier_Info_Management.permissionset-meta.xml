@@ -12,11 +12,24 @@
         <apexClass>RI_CarrierAttributePicklistHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+        <classAccesses>
+        <apexClass>RI_AppointmentRequestDataController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Carrier_Appointment_Visibility</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Carrier_Info_Management</name>
+    </customPermissions>
     <description>This permission set allow the user to manage the carrier appointments.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.AMBest_Rating__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Account_Type__c</field>
@@ -45,6 +58,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Agent_Login_Setup_SOP__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Approach__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -79,6 +97,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Certifications__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Citizenship__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -99,6 +122,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Community_Involvement__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Convicted_charged_with_military_offense__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -114,7 +142,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Do_you_have_more_work_experience_in_the__c</field>
+        <field>Account.Demotech_Rating__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -140,6 +168,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Employer_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Experience__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Expertise__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -240,6 +278,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Misdemeanor_conviction_or_charge_status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.More_work_experience__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

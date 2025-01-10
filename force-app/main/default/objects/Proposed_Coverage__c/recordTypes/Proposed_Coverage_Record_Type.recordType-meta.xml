@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Proposed_Coverage_Record_Type</fullName>
+    <active>true</active>
+    <label>Proposed Coverage Record Type</label>
+    <picklistValues>
+        <picklist>Coverage_Type__c</picklist>
+        <values>
+            <fullName>Annual Hurricane Deductible</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Base Deductible</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bodily Injury Liability Each Accident Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bodily Injury Liability Each Person Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dwelling Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss of Use Included Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Loss of Use Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medical Expenses Each Person Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medical Payment Each Person Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Named Hurricane Deductible</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other Structures Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Liability Each Occurrence Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Property Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Property Damage Liability Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Replacement Cost Contents Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Replacement Cost Dwelling Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Replacement Cost Full Value Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Replacement Cost Max Percent Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Single Limit Liability</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Theft Deductible</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Auto Loan Limit Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle B Collision Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Collision Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Collision Stated Limit Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Comprehensive Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Cost New Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle L Collision Deductible Amount</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Towing and Labor Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Transportation Expense Maximum Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Transportation Expense per Day Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vehicle Uninsured Motorist Prop DMG PA Limit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wind Hail Deductible</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Option__c</picklist>
+        <values>
+            <fullName>Coverage</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Deductible</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Exclusion</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Optional</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Value_Type__c</picklist>
+        <values>
+            <fullName>Currency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Number</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Percentage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Text</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes%2FNo</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

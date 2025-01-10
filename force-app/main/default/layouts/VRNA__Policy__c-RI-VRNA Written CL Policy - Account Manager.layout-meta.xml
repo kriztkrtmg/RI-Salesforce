@@ -116,6 +116,14 @@
                 <behavior>Edit</behavior>
                 <field>Risk_Reason__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Remarketing_Specialist__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__NAICS_Code__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -125,6 +133,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Lost_Reason__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Detailed_Lost_Reason__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
@@ -348,7 +360,6 @@
                 <behavior>Readonly</behavior>
                 <field>VRNA__Custom_Fee_2__c</field>
             </layoutItems>
-
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Carrier_Fee__c</field>

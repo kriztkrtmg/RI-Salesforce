@@ -4,6 +4,7 @@ import getEmailFolders from '@salesforce/apex/RI_EmailController.getEmailFolders
 import sendEmail from '@salesforce/apex/RI_EmailController.sendEmail';
 import getCurrentUserEmail from '@salesforce/apex/RI_EmailController.getCurrentUserEmail';
 import getContactsForRecord from '@salesforce/apex/RI_EmailController.getContactsForRecord';
+import getMortgageContacts from '@salesforce/apex/RI_EmailController.getMortgageContacts';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getEmailTemplateContent from '@salesforce/apex/RI_EmailController.getEmailTemplateContent';
 import removeFile from '@salesforce/apex/RI_EmailController.removeFile';
@@ -34,6 +35,8 @@ export default class EmailSender extends LightningElement {
     @track folderOptions = [];
     @track isModalOpen = false;
     emailTemplateAlert = '';
+    @track isMortgageContactVisible = false;
+    @track selectedFolderLabel;
 
     fetchTemplates() {
         getEmailTemplates({ recordId: this.recordId, folderId: this.selectedFolderId })
@@ -92,9 +95,31 @@ export default class EmailSender extends LightningElement {
 
     handleFolderChange(event) {
         this.selectedFolderId = event.detail.value;
+        const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
+        const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
+    
+        if (selectedFolderLabel.label === 'Mortgage Email Template') {
+            this.isMortgageContactVisible = true;
+            this.fetchMortgageContacts();
+    
+            // Add the renewals email to the FROM options
+            if (!this.fromOptions.some(option => option.value === RENEWALS_EMAIL)) {
+                this.fromOptions = [
+                    ...this.fromOptions,
+                    { label: RENEWALS_EMAIL, value: RENEWALS_EMAIL }
+                ];
+                this.fromAddress = RENEWALS_EMAIL;
+            }
+        } else {
+            this.isMortgageContactVisible = false;
+            this.fetchContacts();
+    
+            // Optionally remove renewals email if not Mortgage folder
+            this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
+        }
+    
         this.fetchTemplates();
         this.emailTemplateAlert = '';
-
     }
 
     connectedCallback() {
@@ -102,7 +127,7 @@ export default class EmailSender extends LightningElement {
             .then(email => {
                 this.fromOptions = [
                     { label: email, value: email },
-                    { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadesystem.com' }
+                    { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadeinsurance.com' }
                 ];
                 this.fromAddress = email;
             })
@@ -125,6 +150,22 @@ export default class EmailSender extends LightningElement {
                     value: contact.Id
                 }));
                 
+                if (this.contacts.length === 1) {
+                    this.selectedContactId = this.contacts[0].value;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching contacts:', error);
+            });
+    }
+
+    fetchMortgageContacts() {
+        getMortgageContacts()
+            .then(contacts => {
+                this.contacts = contacts.map(contact => ({
+                    label: `${contact.Name} - ${contact.Email}`, 
+                    value: contact.Id
+                }));
                 if (this.contacts.length === 1) {
                     this.selectedContactId = this.contacts[0].value;
                 }

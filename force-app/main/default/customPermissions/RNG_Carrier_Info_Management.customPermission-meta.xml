@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This permission is required for users who manage carrier information and appointments.</description>
+    <isLicensed>false</isLicensed>
+    <label>RNG Carrier Info Management</label>
+</CustomPermission>

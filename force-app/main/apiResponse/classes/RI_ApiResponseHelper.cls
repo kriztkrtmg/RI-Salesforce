@@ -9,6 +9,11 @@ public class RI_ApiResponseHelper {
         RestContext.response.statusCode = responseToSet.getCode();
     }
 
+    public static void setResponse(String response){
+        RestContext.response.responseBody = Blob.valueOf(response);
+        RestContext.response.statusCode = 200;
+    }
+
     public static RI_ResponseCode getResponseCodeForException(Exception error){
         try{
             throw error;

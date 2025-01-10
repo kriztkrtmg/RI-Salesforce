@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Applicable_For_All_Types__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>This flag indicates the document type is applicable for all the policy types, irrespective of department.</description>
+    <externalId>false</externalId>
+    <label>Is Applicable For All Types?</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

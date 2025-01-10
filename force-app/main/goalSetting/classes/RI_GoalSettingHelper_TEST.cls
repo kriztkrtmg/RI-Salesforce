@@ -19,7 +19,11 @@ private class RI_GoalSettingHelper_TEST {
 		agencyMember1.Id = null;
 		insert agencyMember1;
 		// Create Partner
-		Partner__c partner = new Partner__c(Name = 'Test Partner', OwnerId = u.Id, CreatedDate = Datetime.now().addMinutes(-1));
+		Partner__c partner = new Partner__c(
+			Name = 'Test Partner',
+			OwnerId = u.Id,
+			CreatedDate = Datetime.now().addMinutes(-1)
+		);
 		insert partner;
 		Id recordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
 			.get('In_Person_Meeting')
@@ -29,7 +33,7 @@ private class RI_GoalSettingHelper_TEST {
 			OwnerId = u.Id,
 			Subject = 'Meeting',
 			RecordTypeId = recordTypeId,
-			Visit_Meeting_Date__c = Date.today().addDays(2)
+			Visit_Meeting_Date__c = Date.today()
 		);
 		insert inPersonMeeting;
 		Account account = RI_TestUtility.createAccount('Test Account');
