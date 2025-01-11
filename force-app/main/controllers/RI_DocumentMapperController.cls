@@ -1,5 +1,4 @@
 public with sharing class RI_DocumentMapperController {
-	@AuraEnabled
 	public class DocumentMapperDTO {
 		@AuraEnabled public String name;
 		@AuraEnabled public String gencode;
