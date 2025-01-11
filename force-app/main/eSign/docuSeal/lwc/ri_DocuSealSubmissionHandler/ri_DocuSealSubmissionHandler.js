@@ -37,7 +37,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         if(data){
             this.recipientEmail = data.fields.VRNA__Email__c.value;
             this.recipientName = data.fields.Name.value;
-            this.recipientPhone = data.fields.Phone.value;
+            this.recipientPhone = data.fields.Phone.value ? 
+                    (data.fields.Phone.value.startsWith('+1') ? data.fields.Phone.value : '+1' + data.fields.Phone.value) : '';
         }
         else{
             this.error = error ;
