@@ -1,0 +1,99 @@
+/**
+ * @description       : Controller class for managing document mapping functionality.
+ *                      This class provides methods to fetch document types and their mappings based on various criteria.
+ * @author            : Ranjan
+ * @last modified on  : 01-12-2025
+ **/
+
+public with sharing class RI_DocumentMapperController {
+	/**
+	 * Data Transfer Object (DTO) class for Document Mapper.
+	 * Encapsulates the data of a Document_Mapper__c record into a structured format.
+	 */
+	public class DocumentMapperDTO {
+		// Label of the document
+		public String label { get; set; }
+
+		// GenCode of the document
+		public String gencode { get; set; }
+
+		// Description of the document
+		public String description { get; set; }
+
+		/**
+		 * Constructor to initialize the DTO with a Document_Mapper__c record.
+		 *
+		 * @param record Document_Mapper__c record to map data from.
+		 */
+		public DocumentMapperDTO(Document_Mapper__c record) {
+			this.label = record.Document_Label__c;
+			this.gencode = record.VDocs_GenCode__c;
+			this.description = record.Description__c;
+		}
+	}
+
+	/**
+	 * Fetches a list of document labels based on sObject type, department type, and policy type.
+	 *
+	 * @param sObjectType The API name of the sObject (e.g., Account, Case).
+	 * @param departmentType The type of the department.
+	 * @param policyType The type of policy.
+	 * @return A list of document labels matching the criteria.
+	 * @throws AuraHandledException if there is an error during execution.
+	 */
+	@AuraEnabled(cacheable=true)
+	public static List<String> getDocumentTypesByDepartmentByPolicyType(
+		String sObjectType,
+		String departmentType,
+		String policyType
+	) {
+		try {
+			// Validate input parameters
+			if (sObjectType != null && departmentType != null && policyType != null) {
+				// Query document mapper records based on input criteria
+				List<Document_Mapper__c> records = RI_DocumentMapperSelector.getByDepartmentTypePolicyType(
+					sObjectType,
+					departmentType,
+					policyType
+				);
+
+				// Extract document labels
+				List<String> docTypes = new List<String>();
+				for (Document_Mapper__c record : records) {
+					docTypes.add(record.Document_Label__c);
+				}
+				return docTypes;
+			} else {
+				// Return an empty list if any parameter is null
+				return new List<String>();
+			}
+		} catch (Exception e) {
+			// Handle any exceptions and throw an AuraHandledException for the LWC/Aura component
+			throw new AuraHandledException('Error getting Document Types: ' + e.getMessage());
+		}
+	}
+
+	/**
+	 * Fetches document mappings based on a list of document labels.
+	 *
+	 * @param docTypes A list of document labels to fetch mappings for.
+	 * @return A list of DocumentMapperDTO objects containing document details.
+	 */
+	public static List<DocumentMapperDTO> getDocumentMappings(List<String> docTypes) {
+		// Validate input parameter
+		if (docTypes != null && !docTypes.isEmpty()) {
+			// Query document mapper records for the provided document labels
+			List<Document_Mapper__c> records = RI_DocumentMapperSelector.getByLabels(docTypes);
+
+			// Map records to DTO objects
+			List<DocumentMapperDTO> dtos = new List<DocumentMapperDTO>();
+			for (Document_Mapper__c record : records) {
+				dtos.add(new DocumentMapperDTO(record));
+			}
+			return dtos;
+		} else {
+			// Return an empty list if input is null or empty
+			return new List<DocumentMapperDTO>();
+		}
+	}
+}
