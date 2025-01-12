@@ -156,8 +156,9 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>Document Mapper</label>
     <nameField>
+        <displayFormat>DM-{0000}</displayFormat>
         <label>Name</label>
-        <type>Text</type>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Document Mappers</pluralLabel>
     <searchLayouts></searchLayouts>
