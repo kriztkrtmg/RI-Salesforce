@@ -37,8 +37,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         if(data){
             this.recipientEmail = data.fields.VRNA__Email__c.value;
             this.recipientName = data.fields.Name.value;
-            this.recipientPhone = data.fields.Phone.value ? 
-                    (data.fields.Phone.value.startsWith('+1') ? data.fields.Phone.value : '+1' + data.fields.Phone.value) : '';
+            this.recipientPhone = this.getFormattedPhoneNumber(data.fields.Phone.value);
         }
         else{
             this.error = error ;
@@ -97,6 +96,12 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
 
     get templateOptionsEmpty() {
         return !this.templateOptions || this.templateOptions.length === 0;
+    }
+
+    getFormattedPhoneNumber(phoneNumber) {
+        if (!phoneNumber) return '';
+        const cleanNumber = phoneNumber.replace(/\D/g, '');
+        return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
     }
 
     handlePreview() {
