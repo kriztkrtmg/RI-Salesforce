@@ -13,6 +13,7 @@ import getCategoryForQuoteRequest     from "@salesforce/apex/RI_QuotingControlle
 import createAssetsOnAccount           from "@salesforce/apex/RI_QuotingController.createAssetsOnAccount";
 import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHelper.saveQuoteRequestStep";
 import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
+import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
 
 import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 
@@ -34,6 +35,10 @@ const RATER_AVAILABLE = "RATER_AVAILABLE";
 const RENEGADE_APPOINTED = "RENEGADE_APPOINTED";
 
 export default class QuoteWizard extends LightningElement {
+
+
+    // Constants for asset-creating categories
+    ASSET_CREATING_CATEGORIES = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
 
     @api recordId;
     @api
@@ -62,7 +67,7 @@ export default class QuoteWizard extends LightningElement {
     bufferLoading;
     initialLoading;
     lobTypeToQuestionCategories;
-    categorysQuestions = [];
+    categoriesQuestions = [];
     showQuestions = false;
     currentQuestionCategory;
     retryTimer;
@@ -267,54 +272,218 @@ export default class QuoteWizard extends LightningElement {
     /**
      * Step : Answer Questions
      */
-    saveFormSubmission(event) {
+    async saveFormSubmission(event) {
         let questionCategories = this.lobTypeToQuestionCategories[this.lineOfBusiness];
         const eventPayload = event.detail;
-        const categoryModifier = eventPayload.nextCategory === true ? 1 : -1 ; //move forward or backward in the categories.
-        //nextQuestionCategoryIndex is subtrated by 1 if previous is clicked otherwise added by 1 
-        const nextQuestionCategoryIndex = questionCategories.findIndex(a => a.apiName === this.currentQuestionCategory.apiName) + categoryModifier;
+        //move forward = 1, move backward = -1. This is used to move forward or backward in the categories.
+        const categoryModifier = eventPayload.nextCategory === true ? 1 : -1 ; 
+        //nextQuestionCategoryIndex is subtracted by 1 if previous is clicked otherwise added by 1 
+        const nextQuestionCategoryIndex = questionCategories.findIndex(
+            questionCategory => questionCategory.apiName === this.currentQuestionCategory.apiName) + categoryModifier;
+    
         this.bufferLoading = true;
-        if(nextQuestionCategoryIndex === questionCategories.length) {//When there is no categories left
+
+        //signifies end of categories/headers.
+        if(nextQuestionCategoryIndex === questionCategories.length) {
             this._submitQuote(eventPayload.answeredQuestions);
-        }else if(nextQuestionCategoryIndex === -1) {//default flow if there is no category
+            return;
+        }else if(nextQuestionCategoryIndex === -1) {//Signifying start of categories/headers
             //Go back to carrier Select
             this.proceedToCarrierSelect(event);
-        } else {
-            const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
-            const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
-            const currentCategory = questionCategories[currentQuestionCategoryIndex];
+            return;
+        }
 
-            if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
-                //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
-                this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
-                    .then(() => this._getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
-                    .catch(error => {
-                        this._showError(error);
-                    })
-                    .finally(() => {
-                        this.bufferLoading = false;
-                    });
-                return;
+        // If no answers or not moving to next category, proceed to next category
+        if (!eventPayload.nextCategory || eventPayload.answeredQuestions.length === 0) {
+            this._saveAndFetchQuestionForCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
+            return;
+        }
+
+        // validate and process answers
+        await this.validateAndProcessAnswers(
+            eventPayload, 
+            nextQuestionCategoryIndex, 
+            categoryModifier, 
+            questionCategories);
+
+        
+        //             console.log("validating questionAnswers.length : " + questionAnswers.length);
+        //             validateAnswers({
+        //                 quoteRequestId: this._quoteRequestId,
+        //                 category: this.currentQuestionCategory.apiName,
+        //                 questionsWithAnswer: questionAnswers,
+        //                 multiFormEntries: multiFormEntries
+        //             }).then(data => {
+        //                 console.log("validation failed Messages : " + JSON.stringify(data));
+        //                 if(data && data.length > 0){
+                            
+        //                     console.log("Before Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
+
+        //                     if (data != null && Array.isArray(data)) {
+        //                         console.log("After Validation and error message is appended QuestionWrapper list is : "+ JSON.stringify(data));
+
+        //                         let questions = [];
+        //                         for (let questionWrapper of [...data]) {
+        //                             configureQuestion(questionWrapper);
+        //                             questions.push(questionWrapper);
+        //                         }
+        //                         questions.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
+                                                                
+        //                         this.categoriesQuestions = [...questions];
+                                    
+        //                         console.log("After Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
+
+        //                         this.bufferLoading = false;
+        //                         this.showQuestions = true;
+                            
+        //                         // Stop the flow - do not proceed to next category
+        //                         return;
+        //                     } else {
+        //                         console.error('this.data is not an array:', this.data);
+        //                     }
+                            
+        //                 }else{
+        //                     const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
+        //                     const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
+        //                     const currentCategory = questionCategories[currentQuestionCategoryIndex];
+
+        //                     if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
+        //                         //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
+        //                         this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
+        //                             .then(() => this._saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
+        //                             .catch(error => {
+        //                                 this._showError(error);
+        //                             })
+        //                             .finally(() => {
+        //                                 this.bufferLoading = false;
+        //                             });
+        //                         return;
+        //                     } else {
+        //                         this._saveAndFetchQuestionForCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
+        //                     }
+        //                 }
+        //             }).catch(error => {
+        //                 console.log("Exception while validating Answers : " + error.message);
+        //                 this._showError(error);
+        //             })
+    }
+
+    /**
+     * Validates the answers given by the user for the current category.
+     * If the answers are valid, it proceeds to the next category or creates assets based on the category type.
+     * If the answers are invalid, it displays the validation errors to the user.
+     * 
+     * @param {Object} eventPayload - The event payload from the question component.
+     * @param {Number} nextQuestionCategoryIndex - The index of the next question category.
+     * @param {Number} categoryModifier - A modifier to move to the next category or previous category.
+     * @param {Array} questionCategories - The list of question categories.
+     */
+    async validateAndProcessAnswers(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
+        const questionAnswers = eventPayload.answeredQuestions;
+        const multiFormEntries = eventPayload.formEntries; // this is only available for multi form question type.
+
+        this.bufferLoading = true;
+
+        try {
+            console.log('Validating questionAnswers.length:', questionAnswers.length);
+
+            // Validate answers using Apex
+            const validationData = await validateAnswers({
+                quoteRequestId: this.quoteRequestId,
+                category: this.currentQuestionCategory.apiName,
+                questionsWithAnswer: questionAnswers,
+                multiFormEntries: multiFormEntries
+            });
+
+            if (validationData?.length > 0) {
+                // Handle validation errors
+                this.handleValidationErrors(validationData);
             } else {
-                this._getNextQuestionCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
+                // Proceed to the next category or create assets
+                await this.handleNextCategoryOrCreateAssets(
+                    eventPayload,
+                    nextQuestionCategoryIndex, 
+                    categoryModifier, 
+                    questionCategories);
             }
+        } catch (error) {
+            console.error('Exception while validating answers:', error.message);
+            this._showError('Validation Error', error.message, 'error');
+        } finally {
+            this.bufferLoading = false;
         }
     }
 
-    _getNextQuestionCategory(questionCategories,nextQuestionCategoryIndex,eventPayload) {
+    /**
+     * Handles validation errors by updating the questions list.
+     * @param {Array} validationData - The validation data containing error messages.
+     */
+    handleValidationErrors(validationData) {
+        if (Array.isArray(validationData) && validationData.length > 0) {
+            // Process and sort questions
+            const questions = validationData.map(questionWrapper => {
+                configureQuestion(questionWrapper);
+                return questionWrapper;
+            }).sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
+
+            this.categoriesQuestions = [...questions];
+            this.showQuestions = true;
+            return;
+
+        } else {
+            console.error('Validation data is not an array:', validationData);
+        }
+    }
+
+
+    /**
+     * Handles the next category by creating assets for specific categories 
+     * and then saving the current answers and fetching the questions for the next category.
+     * @param {Object} eventPayload - The event payload from the quoteQuestionDisplay component.
+     * @param {Number} nextQuestionCategoryIndex - The index of the next question category.
+     * @param {Number} categoryModifier - A modifier to move to the next category or previous category.
+     * @param {Array} questionCategories - The list of question categories.
+     */
+    async handleNextCategoryOrCreateAssets(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
+        const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
+        const currentCategory = questionCategories[currentQuestionCategoryIndex];
+
+        if (eventPayload.nextCategory === true && this.ASSET_CREATING_CATEGORIES.includes(currentCategory.apiName)) {
+            // Create assets for specific categories
+            try {
+                await this._createAssetsOnAccount({
+                    questionCategory: currentCategory.apiName.toString(),
+                    formEntryMap: eventPayload.formEntries
+                });
+            } catch (error) {
+                console.error('Exception while creating assets:', error);
+                this._showError('Asset Creation Error', error.message, 'error');
+            }
+        }
+
+        await this._saveAndFetchQuestionForCategory(
+            questionCategories,
+            nextQuestionCategoryIndex,
+            eventPayload);
+    }
+
+    _saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload) {
         this.currentQuestionCategory = questionCategories[nextQuestionCategoryIndex];
         this._saveAndGetCategoryQuestions(eventPayload.answeredQuestions);
     }
 
-    _createAssetsOnAccount(questionCategory, formEntryMap){
-        const formEntries = Object.assign({}, formEntryMap);
-        return createAssetsOnAccount({
-            quoteRequestId: this._quoteRequestId,
-            questionCategory: questionCategory,
-            formEntries: formEntries,
-        })
+    async _createAssetsOnAccount(questionCategory, formEntryMap){
+        try{
+            const formEntries = Object.assign({}, formEntryMap);
+            return await createAssetsOnAccount({
+                quoteRequestId: this._quoteRequestId,
+                questionCategory: questionCategory.toString(),
+                formEntries: formEntries,
+            });
+        }catch(error){
+            console.error('Exception while creating assets:', error);
+        }
     }
-
     /**
      * Step : Present Quotes
      */
@@ -437,7 +606,7 @@ export default class QuoteWizard extends LightningElement {
                     questions.push(questionWrapper);
                 }
                 questions.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-                this.categorysQuestions = [...questions];
+                this.categoriesQuestions = [...questions];
                 this.bufferLoading = false;
                 this.showQuestions = true;
             })
@@ -459,6 +628,7 @@ export default class QuoteWizard extends LightningElement {
                 this._checkQuoteRequestStatus();
             })
             .catch(error => {
+                console.log("Error in submitQuote: " + error);
                 this._showError(error);
             });
     }
