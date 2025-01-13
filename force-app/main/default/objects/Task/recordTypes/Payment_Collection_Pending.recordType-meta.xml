@@ -6,15 +6,7 @@
     <picklistValues>
         <picklist>Pay_Mode__c</picklist>
         <values>
-            <fullName>Agency Bill</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Autopay</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Autopay - Mortgage Billed</fullName>
             <default>false</default>
         </values>
         <values>
