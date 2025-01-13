@@ -2625,6 +2625,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_CopyAgentAcquisitionFormURL</componentName>
+                <identifier>c_ri_CopyAgentAcquisitionFormURL</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Account.Id</value>
