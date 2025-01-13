@@ -29,6 +29,8 @@ public with sharing class RI_DocumentRequestPayload {
 	public class Values {
 		public String code;
 		public String label;
+		public String genCode;
+		public String description;
 	}
 
 	public class Contact {
