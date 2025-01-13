@@ -3280,6 +3280,11 @@
         <field>Outreach__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Outreach__c.FlowType__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Outreach__c.Insurance_Type__c</field>
