@@ -380,8 +380,6 @@ export default class QuoteWizard extends LightningElement {
      */
     async validateAndProcessAnswers(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
         const questionAnswers = eventPayload.answeredQuestions;
-        const multiFormEntries = eventPayload.formEntries; // this is only available for multi form question type.
-
         this.bufferLoading = true;
 
         try {
@@ -391,8 +389,7 @@ export default class QuoteWizard extends LightningElement {
             const validationData = await validateAnswers({
                 quoteRequestId: this.quoteRequestId,
                 category: this.currentQuestionCategory.apiName,
-                questionsWithAnswer: questionAnswers,
-                multiFormEntries: multiFormEntries
+                questionsWithAnswer: questionAnswers
             });
 
             if (validationData?.length > 0) {

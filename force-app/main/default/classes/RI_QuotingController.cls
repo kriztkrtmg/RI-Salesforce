@@ -322,8 +322,7 @@ public without sharing class RI_QuotingController {
     public static List<RI_QuestionWrapper> validateAnswers(
         Id quoteRequestId,
         String category,
-        List<RI_QuestionWrapper> questionsWithAnswer,
-        Map<String,List<RI_QuestionWrapper>> multiFormEntries
+        List<RI_QuestionWrapper> questionsWithAnswer
     ){
 
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
