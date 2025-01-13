@@ -7,18 +7,26 @@
 
 			<!-- Buttons -->
 			<div class="slds-m-top_medium">
-				<!-- Show "Generate Link" button only if the link is empty -->
+				<!-- Show Spinner while Generating -->
 				<template if:true={isGenerating}>
 					<lightning-spinner alternative-text="Generating Link"></lightning-spinner>
 				</template>
+
+				<!-- Show "Generate Link" button only if the link is empty -->
 				<template if:false={agentAcquisitionFormURL}>
-					<lightning-button label="Generate Link" variant="brand" onclick={handleGenerateLink}>
-					</lightning-button>
+					<lightning-button label="Generate" variant="brand" onclick={handleGenerateLink}> </lightning-button>
 				</template>
 
-				<!-- Show "Copy Link" button only if the link is present -->
+				<!-- Show "Copy Link" and "Regenerate Link" buttons only if the link is present -->
 				<template if:true={agentAcquisitionFormURL}>
-					<lightning-button label="Copy Link" variant="brand" onclick={handleCopyLink}> </lightning-button>
+					<lightning-button
+						label="Remove"
+						variant="destructive"
+						class="slds-m-right_small"
+						onclick={handleRegenerateLink}
+					>
+					</lightning-button>
+					<lightning-button label="Copy" variant="brand" onclick={handleCopyLink}> </lightning-button>
 				</template>
 			</div>
 		</div>

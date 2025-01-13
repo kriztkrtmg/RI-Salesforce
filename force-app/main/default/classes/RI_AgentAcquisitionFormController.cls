@@ -1,6 +1,6 @@
 public with sharing class RI_AgentAcquisitionFormController {
 	private static void createAgentAcquisitionOutreachForm(Id accountId) {
-		if (accountId != null && Schema.sObjectType.Contact.getDescribe().isAccessible()) {
+		if (accountId != null) {
 			List<Contact> contacts = [SELECT Id FROM Contact WHERE accountId = :accountId AND email != NULL];
 			Outreach__C outreach = new Outreach__c();
 			outreach.Account__c = accountId;
@@ -17,12 +17,25 @@ public with sharing class RI_AgentAcquisitionFormController {
 
 	@AuraEnabled(cacheable=false)
 	public static String getOrCreateAgentAcquisitionOutreachForm(Id accountId) {
-		if (accountId != null && Schema.sObjectType.Outreach__C.getDescribe().isAccessible()) {
+		if (accountId != null) {
 			List<Outreach__C> outreaches = [SELECT Id, Outreach_URL__c FROM Outreach__C WHERE Account__c = :accountId];
 			if (outreaches != null && !outreaches.isEmpty()) {
 				return outreaches[0].Outreach_URL__c;
 			} else {
 				createAgentAcquisitionOutreachForm(accountId);
+			}
+		}
+		return null;
+	}
+
+	@AuraEnabled
+	public static String regenerateAgentAcquisitionOutreachForm(Id accountId) {
+		if (accountId != null) {
+			// Delete existing Outreach records
+			List<Outreach__c> outreaches = [SELECT Id FROM Outreach__c WHERE Account__c = :accountId];
+			if (!outreaches.isEmpty()) {
+				delete outreaches;
+				return 'Link removed successfully.';
 			}
 		}
 		return null;
