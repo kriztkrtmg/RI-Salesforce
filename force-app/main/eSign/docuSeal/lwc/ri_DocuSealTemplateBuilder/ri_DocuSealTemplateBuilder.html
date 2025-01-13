@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the PDF Template Builder
   @author            : Arijeet
-  @last modified on  : 01-03-2025
+  @last modified on  : 01-13-2025
 -->
 <template>
     <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
@@ -11,6 +11,13 @@
                 value={signerEmail}
                 onblur={handleSignerEmailChange}
                 type="email"
+                required>
+            </lightning-input>
+            <lightning-input 
+                label="Recipient Phone" 
+                value={signerPhone}
+                onblur={handleSignerPhoneChange}
+                type="phone"
                 required>
             </lightning-input>
             <lightning-combobox

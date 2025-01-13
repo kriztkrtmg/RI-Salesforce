@@ -17,6 +17,11 @@
                 <label>Submitted</label>
             </value>
             <value>
+                <fullName>Sent</fullName>
+                <default>false</default>
+                <label>Sent</label>
+            </value>
+            <value>
                 <fullName>Awaiting</fullName>
                 <default>false</default>
                 <label>Awaiting</label>
