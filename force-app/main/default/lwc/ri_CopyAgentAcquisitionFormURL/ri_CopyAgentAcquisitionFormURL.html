@@ -1,0 +1,26 @@
+<template>
+	<lightning-card title="Agent Acquisition Form" icon-name="utility:link">
+		<div class="slds-p-around_medium">
+			<!-- Input Field for the URL -->
+			<lightning-input type="url" label="Agent Acquisition Form Link" value={agentAcquisitionFormURL} disabled>
+			</lightning-input>
+
+			<!-- Buttons -->
+			<div class="slds-m-top_medium">
+				<!-- Show "Generate Link" button only if the link is empty -->
+				<template if:true={isGenerating}>
+					<lightning-spinner alternative-text="Generating Link"></lightning-spinner>
+				</template>
+				<template if:false={agentAcquisitionFormURL}>
+					<lightning-button label="Generate Link" variant="brand" onclick={handleGenerateLink}>
+					</lightning-button>
+				</template>
+
+				<!-- Show "Copy Link" button only if the link is present -->
+				<template if:true={agentAcquisitionFormURL}>
+					<lightning-button label="Copy Link" variant="brand" onclick={handleCopyLink}> </lightning-button>
+				</template>
+			</div>
+		</div>
+	</lightning-card>
+</template>
