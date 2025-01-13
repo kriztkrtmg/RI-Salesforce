@@ -2,7 +2,7 @@
  * @description       : Controller class for managing document mapping functionality.
  *                      This class provides methods to fetch document types and their mappings based on various criteria.
  * @author            : Ranjan
- * @last modified on  : 01-12-2025
+ * @last modified on  : 01-13-2025
  **/
 
 public with sharing class RI_DocumentMapperController {
@@ -77,23 +77,23 @@ public with sharing class RI_DocumentMapperController {
 	 * Fetches document mappings based on a list of document labels.
 	 *
 	 * @param docTypes A list of document labels to fetch mappings for.
-	 * @return A list of DocumentMapperDTO objects containing document details.
+	 * @return A map of document label and its corresponding DocumentMapperDTO objects containing document details.
 	 */
-	public static List<DocumentMapperDTO> getDocumentMappings(List<String> docTypes) {
+	public static Map<String, DocumentMapperDTO> getDocumentMappings(List<String> docTypes) {
 		// Validate input parameter
 		if (docTypes != null && !docTypes.isEmpty()) {
 			// Query document mapper records for the provided document labels
 			List<Document_Mapper__c> records = RI_DocumentMapperSelector.getByLabels(docTypes);
 
 			// Map records to DTO objects
-			List<DocumentMapperDTO> dtos = new List<DocumentMapperDTO>();
+			Map<String, DocumentMapperDTO> dtos = new Map<String, DocumentMapperDTO>();
 			for (Document_Mapper__c record : records) {
-				dtos.add(new DocumentMapperDTO(record));
+				dtos.put(record.Document_Label__c, new DocumentMapperDTO(record));
 			}
 			return dtos;
 		} else {
-			// Return an empty list if input is null or empty
-			return new List<DocumentMapperDTO>();
+			// Return an empty map if input is null or empty
+			return new Map<String, DocumentMapperDTO>();
 		}
 	}
 }

@@ -139,29 +139,29 @@ public class RI_DocumentMapperController_TEST {
 		List<String> docLabels = new List<String>{ 'Document1', 'Document2' };
 
 		Test.startTest();
-		List<RI_DocumentMapperController.DocumentMapperDTO> result = RI_DocumentMapperController.getDocumentMappings(
+		Map<String, RI_DocumentMapperController.DocumentMapperDTO> result = RI_DocumentMapperController.getDocumentMappings(
 			docLabels
 		);
 		Test.stopTest();
 
-		// Assert that the result is an empty list
+		// Assert that the result is a non-empty map containing the details of the documents
 		System.assertEquals(2, result.size(), 'The result should contain two mappings.');
 
 		// Verify the first DTO
-		System.assertEquals('Document1', result[0].label, 'Label mismatch for the first record.');
-		System.assertEquals('DOCUMENT1', result[0].gencode, 'GenCode mismatch for the first record.');
+		System.assertEquals('Document1', result.get('Document1').label, 'Label mismatch for the first record.');
+		System.assertEquals('DOCUMENT1', result.get('Document1').gencode, 'GenCode mismatch for the first record.');
 		System.assertEquals(
 			'Test Description for Document1',
-			result[0].description,
+			result.get('Document1').description,
 			'Description mismatch for the first record.'
 		);
 
 		// Verify the second DTO
-		System.assertEquals('Document2', result[1].label, 'Label mismatch for the second record.');
-		System.assertEquals('DOCUMENT2', result[1].gencode, 'GenCode mismatch for the second record.');
+		System.assertEquals('Document2', result.get('Document2').label, 'Label mismatch for the second record.');
+		System.assertEquals('DOCUMENT2', result.get('Document2').gencode, 'GenCode mismatch for the second record.');
 		System.assertEquals(
 			'Test Description for Document2',
-			result[1].description,
+			result.get('Document2').description,
 			'Description mismatch for the second record.'
 		);
 	}
@@ -172,7 +172,7 @@ public class RI_DocumentMapperController_TEST {
 		List<String> docLabels = new List<String>();
 
 		Test.startTest();
-		List<RI_DocumentMapperController.DocumentMapperDTO> result = RI_DocumentMapperController.getDocumentMappings(
+		Map<String, RI_DocumentMapperController.DocumentMapperDTO> result = RI_DocumentMapperController.getDocumentMappings(
 			docLabels
 		);
 		Test.stopTest();
