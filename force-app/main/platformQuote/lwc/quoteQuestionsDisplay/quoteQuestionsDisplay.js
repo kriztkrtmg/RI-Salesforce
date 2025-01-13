@@ -106,7 +106,7 @@ export default class QuoteQuestionsDisplay extends LightningElement {
                 const response = question.response;
                 if (response.answer !== null || response.formEntries !== null) {
 
-                    if (question.hasFormQuestions && question.formEntryMap !== null) {
+                    if (question.response.hasFormQuestions && question.formEntryMap !== null) {
                         formEntryMap = Object.assign({}, question.formEntryMap);
                         //attaching it in the response itself
                         response.formEntryMap = formEntryMap;
