@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Cancellation_Notice_to_Producers</name>
@@ -354,6 +354,32 @@
 	>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
     <environments>Default</environments>
     <formulas>
+        <description>This formula will calculate task owner for status Flat Cancelled and Cancellation Date - Effective Date less than equal 0.</description>
+        <name>CancelBeforeEffectiveTaskOwner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 0,
+    IF(
+        ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Flat Cancelled&quot;),
+        IF(
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+            IF(
+                {!$Record.VRNA__House__c}, 
+                &quot;Account Manager&quot;,  
+                &quot;Producer&quot;
+            ),
+            IF(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;),
+                &quot;Account Manager&quot;,  
+                &quot;Producer&quot;
+            )
+        ),
+        &quot;Account Manager&quot;
+    ),
+   &quot;Account Manager&quot;
+)</expression>
+    </formulas>
+    <formulas>
         <name>CancellationNoticeBody</name>
         <dataType>String</dataType>
         <expression>IF(
@@ -370,8 +396,7 @@ IF(
     <formulas>
         <name>CancellationNoticeTitle</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Policy &quot; &amp; TEXT({!$Record.VRNA__Status__c}) &amp; &quot; – Immediate Action Needed&quot;</expression>
+        <expression>&quot;Policy &quot; &amp; TEXT({!$Record.VRNA__Status__c}) &amp; &quot; – Immediate Action Needed&quot;</expression>
     </formulas>
     <formulas>
         <name>FinalComment</name>
@@ -417,25 +442,96 @@ TODAY() +1
         <expression>{!$Record.VRNA__Primary_Producer__c}</expression>
     </formulas>
     <formulas>
+        <description>Assign the task owner if the Cancellation Date - Effective Date is 1 to 90 days.</description>
+        <name>RoleAssignmentForCancellationDate1To90Days</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1,
+        ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 90,
+        OR(
+            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Cancelled&quot;),
+            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;)
+        )
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;,
+            CASE(
+                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                &quot;AOR&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Broker of Record Change&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Insured&apos;s Request&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Underwriting Reasons&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Non-Payment&quot;, IF(
+                    ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Cancelled&quot;),
+                    IF({!$Record.VRNA__House__c}, &quot;CSR&quot;, &quot;Producer&quot;),
+                    &quot;CSR&quot;
+                ),
+                &quot;Other&quot;, &quot;CSR&quot;,
+                &quot;&quot;, &quot;CSR&quot;,
+                &quot;Producer&quot;
+            ),
+        &quot;Renewal&quot;,
+            CASE(
+                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                &quot;AOR&quot;, &quot;Account Manager&quot;,
+               &quot;Broker of Record Change&quot;, &quot;Account Manager&quot;,
+                &quot;Insured&apos;s Request&quot;, &quot;Account Manager&quot;,
+                &quot;Underwriting Reasons&quot;, &quot;Account Manager&quot;,
+                &quot;Non-Payment&quot;, &quot;CSR&quot;,
+                &quot;Other&quot;, &quot;CSR&quot;,
+                &quot;&quot;, &quot;CSR&quot;,
+                &quot;Account Manager&quot;
+            ),
+        &quot;Account Manager&quot;
+    ),
+    &quot;&quot;
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Assign the task owner if the Cancellation Date - Effective Date is more than 90.</description>
+        <name>RoleAssignmentForCancellationDatemorethan90</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt; 90,
+    IF(
+        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+        IF(
+            OR(
+                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;AOR&quot;),
+                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;Broker of Record Change&quot;),
+                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;Insured&apos;s Request&quot;),
+                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;Underwriting Reasons&quot;)
+            ),
+            &quot;Account Manager&quot;,
+            IF(
+                OR(
+                    ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;Non-Payment&quot;),
+                    ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;Other&quot;),
+                    ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &quot;&quot;)
+                ),
+                &quot;CSR&quot;,
+                &quot;Account Manager&quot;
+            )
+        ),
+        &quot;Account Manager&quot;
+    ),
+    &quot;&quot;
+)</expression>
+    </formulas>
+    <formulas>
         <name>SaveCancellationTaskOwner</name>
         <dataType>String</dataType>
         <expression>IF(
-    {!TaskOwnerInString} = &quot;CL Platform CSR&quot;,
-    {!Get_CL_Platform_CSR.Id},
+    {!TaskOwnerInString} = &quot;CSR&quot;,
+    {!$Record.Customer_Service_Representative__c},
     IF(
-        {!TaskOwnerInString} = &quot;PL Platform CSR&quot;,
-        {!Get_PL_Platform_CSR.Id},
-        IF(
-            {!TaskOwnerInString} = &quot;Customer Service Representative&quot;,
-            {!$Record.Customer_Service_Representative__c},
-            IF(
-                {!TaskOwnerInString} = &quot;Primary Producer&quot;,
-                {!$Record.VRNA__Primary_Producer__c},
-                {!$Record.VRNA__Account_Manager__c}
+        {!TaskOwnerInString} = &quot;Producer&quot;,
+        {!$Record.VRNA__Primary_Producer__c},
+        {!$Record.VRNA__Account_Manager__c}
             )
-        )
-    )
-)</expression>
+        )</expression>
     </formulas>
     <formulas>
         <name>TaskDueDate</name>
@@ -449,60 +545,18 @@ TODAY() +1
     ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;HIG Insurance&apos;),
     IF(
         NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)),
-        &quot;Customer Service Representative&quot;,
+        &quot;CSR&quot;,
         &quot;Account Manager&quot;
     ),
     IF(
         ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Platform&apos;),
         IF(
-            OR(
-                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &apos;Non-Payment&apos;),
-                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &apos;Other&apos;),
-                ISPICKVAL({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}, &apos;&apos;)
-            ),
+            {!RoleAssignmentForCancellationDatemorethan90} != &quot;&quot;,
+            {!RoleAssignmentForCancellationDatemorethan90},
             IF(
-                ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Personal&apos;),
-                &quot;PL Platform CSR&quot;,
-                IF(
-                    OR(
-                        ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Commercial&apos;),
-                        ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Trucking&apos;)
-                    ),
-                    &quot;CL Platform CSR&quot;,
-                    &quot;Account Manager&quot;
-                )
-            ),
-            IF(
-                OR(
-                    ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Commercial&apos;),
-                    ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Trucking&apos;)
-                ),
-                IF(
-                    NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)),
-                    &quot;CL Platform CSR&quot;,
-                    &quot;Account Manager&quot;
-                ),
-                IF(
-                    ISPICKVAL({!$Record.VRNA__Department__c}, &apos;Personal&apos;),
-                    IF(
-                        ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
-                        IF(
-                            OR(
-                                ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 1 
-                                &amp;&amp; ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &lt;= 30,
-                                ISPICKVAL({!$Record.VRNA__Agency__c}, &apos;Renegade Insurance&apos;)
-                            ),
-                            IF(
-                                NOT(ISBLANK({!$Record.VRNA__Primary_Producer__c})),
-                                &quot;Primary Producer&quot;,
-                                &quot;Account Manager&quot;
-                            ),
-                            &quot;Account Manager&quot;
-                        ),
-                        &quot;Account Manager&quot;
-                    ),
-                    &quot;Account Manager&quot;
-                )
+                {!RoleAssignmentForCancellationDate1To90Days} != &quot;&quot;,
+                {!RoleAssignmentForCancellationDate1To90Days},
+                {!CancelBeforeEffectiveTaskOwner}
             )
         ),
         &quot;Account Manager&quot;
@@ -641,34 +695,6 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_CL_Platform_CSR</name>
-        <label>Get CL Platform CSR</label>
-        <locationX>880</locationX>
-        <locationY>647</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Custom_Notification_Record</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>CL_Platform_CSR</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Type</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Queue</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Group</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <description>Get the record for SaveCancellationTask</description>
         <name>Get_Custom_Notification_Record</name>
         <label>Get Custom Notification Record</label>
@@ -771,34 +797,6 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
         <sortField>CreatedDate</sortField>
         <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_PL_Platform_CSR</name>
-        <label>Get PL Platform CSR</label>
-        <locationX>880</locationX>
-        <locationY>539</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_CL_Platform_CSR</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>CSR_Queue</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Type</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Queue</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -1084,7 +1082,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
         ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)
     ),
-    ({!$Record.VRNA__Cancellation_Date__c} - {!$Record.VRNA__Effective_Date__c}) &gt;= 0,
+
     OR(
         BEGINS({!$Record.RecordType.Name}, &apos;Prospective&apos;),
         BEGINS({!$Record.RecordType.Name}, &apos;Remarket&apos;),
