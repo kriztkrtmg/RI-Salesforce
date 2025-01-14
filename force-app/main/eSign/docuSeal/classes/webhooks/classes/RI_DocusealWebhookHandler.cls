@@ -1,11 +1,11 @@
 /**
- * @description       : 
+ * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 01-13-2025
+ * @last modified on  : 01-14-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
-global with sharing class RI_DocusealWebhookHandler {
+global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
 
@@ -31,7 +31,9 @@ global with sharing class RI_DocusealWebhookHandler {
         global String role;
         global List<SubmissionDetails> submitters;
         global TemplateDetails template;
+        global List<DocumentDetails> documents;
         global String submission_url;
+        global String submission_id;
     }    
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class SubmissionDetails {        
@@ -55,9 +57,14 @@ global with sharing class RI_DocusealWebhookHandler {
         global String id;
         global String name;
         global String folder_name;
+        global String external_id;
     }
-    
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+
+    global class DocumentDetails {
+        global String name;
+        global String url;
+    }
+
     global class FieldValue {
         global String field;
         global String value;
@@ -67,7 +74,7 @@ global with sharing class RI_DocusealWebhookHandler {
     global static void handleWebhook() {
         RestRequest req = RestContext.request;
         RestResponse res = RestContext.response;
-        
+
         try {
 
             String secret = req.headers.get(AUTH_KEY);
@@ -77,57 +84,58 @@ global with sharing class RI_DocusealWebhookHandler {
                 return;
             }
 
+            Logger.debug('@@Webhook Payload: ' + req.requestBody.toString());
+
             // Parse the incoming JSON payload
             WebhookPayload payload = (WebhookPayload)JSON.deserialize(
                 req.requestBody.toString(), 
                 WebhookPayload.class
             );
 
-            // Process based on event type
-            switch on payload.event_type {
-                when 'form.viewed' {
-                    Logger.info('@@Handling form.viewed event');
-                    Logger.saveLog();
-                    RI_DocuSealService.updateSubmissionViewed(
-                        payload.data.id,
-                        payload.data.opened_at,
-                        payload.data.status
-                    );
+            // Create a Webhook Entry record
+            Docuseal_Webhook_Entry__c webhookEntry = new Docuseal_Webhook_Entry__c();
+            webhookEntry.Submission_ID__c = payload.data.submission_id;
+            webhookEntry.Event_Type__c = payload.event_type;
+            webhookEntry.Status__c = payload.data.status;
+            webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
+
+            switch on payload.event_type{
+                when 'form.viewed'{
+                    webhookEntry.Event_At__c = payload.data.opened_at;                                        
+                    insertWebhookEntry(webhookEntry);
                 }
-                when 'form.started' {
-                    Logger.info('@@Handling form.started event');
-                    Logger.saveLog();
-                    RI_DocuSealService.updateSubmissionStatus(
-                        payload.data.id,
-                        payload.data.status
-                    );
+                when 'form.declined'{
+                    webhookEntry.Event_At__c = payload.data.declined_at;                                        
+                    insertWebhookEntry(webhookEntry);
                 }
-                when 'form.declined', 'form.completed' {
-                    Logger.info('@@Handling ' + payload.event_type + ' event');
-                    Logger.saveLog();
-                    RI_DocuSealService.updateSubmissionCompletion(
-                        payload.data.id,
-                        payload.data.status,
-                        payload.data.completed_at,
-                        payload.data.declined_at
-                    );
+                when 'form.completed'{
+                    for(DocumentDetails document: payload.data.documents){
+                        webhookEntry.Event_At__c = payload.data.completed_at;
+                        webhookEntry.Document_Type__c = document.name;
+                        webhookEntry.Document_URL__c = document.url;
+                        insertWebhookEntry(webhookEntry);
+                    }
                 }
-                when else {
-                    String errorMsg = 'Unknown event type: ' + payload.event_type;
-                    Logger.error('@@' + errorMsg);
-                    Logger.saveLog();
-                    throw new RI_DocuSealService.RI_DocuSealException('Unknown event type: ' + payload.event_type);
-                }
-            }
-            
+            }                
             res.statusCode = 200;
-            res.responseBody = Blob.valueOf('Webhook processed successfully: ' + payload.event_type);
+            res.responseBody = Blob.valueOf('Webhook event processed successfully for ' + payload.event_type);
         } catch (Exception e) {
             // Log and handle any errors
             Logger.error('@@Webhook processing error: ' + e.getMessage());
-            Logger.saveLog();
             res.statusCode = 500;
             res.responseBody = Blob.valueOf('Error processing webhook: ' + e.getMessage());
+        }
+        finally{
+            Logger.saveLog();
+        }
+    }
+
+    private static void insertWebhookEntry(Docuseal_Webhook_Entry__c webhookEntry){
+        if (Schema.sObjectType.Docuseal_Webhook_Entry__c.isCreateable()) {
+            insert webhookEntry;
+        } else {
+            throw new RI_DocuSealService.RI_DocuSealException('Insufficient permissions to create Docuseal_Webhook_Entry__c');
         }
     }
 

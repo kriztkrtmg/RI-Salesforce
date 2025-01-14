@@ -1,9 +1,9 @@
 /**
  * @description       : Service to create ESign Submissions
  * @author            : Arijeet
- * @last modified on  : 01-13-2025
+ * @last modified on  : 01-14-2025
 **/
-public with sharing class RI_DocuSealService {
+public without sharing class RI_DocuSealService {
 
     public class RI_DocuSealException extends Exception {}
 
@@ -172,8 +172,9 @@ public with sharing class RI_DocuSealService {
         String submissionId, 
         Map<String, Object> fieldsToUpdate
     ) {
+
         List<ESign_Submission__c> submissions = [
-            SELECT Id, Linked_Policy__c, Linked_Account__c
+            SELECT Id , Linked_Policy__c, Linked_Account__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c = :submissionId
             ORDER BY CreatedDate DESC
@@ -182,13 +183,6 @@ public with sharing class RI_DocuSealService {
 
         if (submissions.isEmpty()) {
             String error = 'No submission found with ID: ' + submissionId;
-            Logger.error(error);
-            Logger.saveLog();
-            throw new RI_DocuSealException(error);
-        }
-
-        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
-            String error = 'Insufficient permissions to update ESign_Submission__c';
             Logger.error(error);
             Logger.saveLog();
             throw new RI_DocuSealException(error);

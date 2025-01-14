@@ -187,9 +187,6 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         const subject = this.getEmailSubject();
         const body = this.getEmailBody();
 
-        // console.log('@@Recipients:', recipients);
-        // console.log('@@Subject:', subject);
-
         const builder = document.createElement('docuseal-builder');
         builder.setAttribute('data-token', this.jwtToken);
         builder.setAttribute('data-with-sign-yourself-button', false);
@@ -228,7 +225,8 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         try{
             const body = 
                 'Hi {{submitter.first_name}},\n\n'+
-                'You have been invited to sign the {{template.name}} by '+ 
+                'You have been invited to sign the ' + 
+                this.documentType + ' by '+ 
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n' +
                 'Please review and sign [here]({{submitter.link}}).\n' +
@@ -251,6 +249,9 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
     
     async logSubmission(submissionDetails){
         try{
+
+            submissionDetails.submitters[0].phone = this.signerPhone;
+            submissionDetails.submitters[0].name = this.relatedRecordName.split(' -')[0];
             
             console.log('@@ Submitters: ', JSON.stringify({   
                 submissionId:   submissionDetails.id, 

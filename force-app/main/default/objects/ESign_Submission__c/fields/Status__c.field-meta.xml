@@ -15,6 +15,11 @@
                 <fullName>Submitted</fullName>
                 <default>true</default>
                 <label>Submitted</label>
+            </value>            
+            <value>
+                <fullName>Opened</fullName>
+                <default>false</default>
+                <label>Opened</label>
             </value>
             <value>
                 <fullName>Sent</fullName>

@@ -11,6 +11,7 @@ public with sharing class RI_DocuSealHelper {
     public static final String GET_TEMPLATES_ENDPOINT = '/templates';
     public static final String DOCUSEAL_BASE_URL = 'https://api.docuseal.co';
     public static final String DEFAULT_FOLDER = 'Renegade';
+    public static final String TEMPLATE_NAME_DELIMITER = '~';
     
     /**
     * Retrieves the API key securely using Named Credential
