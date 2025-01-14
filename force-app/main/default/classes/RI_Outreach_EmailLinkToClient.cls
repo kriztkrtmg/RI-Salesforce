@@ -27,8 +27,7 @@ public with sharing class RI_Outreach_EmailLinkToClient {
 			if (
 				outreach.Status__c != 'SENT' ||
 				oldOutreachMap.get(outreach.Id).Status__c != 'CREATED' ||
-				String.isBlank(outreach.Outreach_URL__c) ||
-				outreach.FlowType__c == 'AGENT_ACQUISITION'
+				String.isBlank(outreach.Outreach_URL__c)
 			) {
 				continue;
 			}

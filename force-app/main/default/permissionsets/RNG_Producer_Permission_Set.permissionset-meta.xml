@@ -24,12 +24,11 @@
         <apexClass>RI_QuickProposal</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-        <classAccesses>
+    <classAccesses>
         <apexClass>RI_SynergyHttpService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-        </classAccesses>
-        <classAccesses>
+    <classAccesses>
         <apexClass>RI_AgentAcquisitionFormController</apexClass>
         <enabled>true</enabled>
     </classAccesses>

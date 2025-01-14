@@ -14,18 +14,11 @@
 
 				<!-- Show "Generate Link" button only if the link is empty -->
 				<template if:false={agentAcquisitionFormURL}>
-					<lightning-button label="Generate" variant="brand" onclick={handleGenerateLink}> </lightning-button>
+					<lightning-button label="Generate and Send Link" variant="brand" onclick={handleGenerateLink}> </lightning-button>
 				</template>
 
 				<!-- Show "Copy Link" and "Regenerate Link" buttons only if the link is present -->
 				<template if:true={agentAcquisitionFormURL}>
-					<lightning-button
-						label="Remove"
-						variant="destructive"
-						class="slds-m-right_small"
-						onclick={handleRegenerateLink}
-					>
-					</lightning-button>
 					<lightning-button label="Copy" variant="brand" onclick={handleCopyLink}> </lightning-button>
 				</template>
 			</div>

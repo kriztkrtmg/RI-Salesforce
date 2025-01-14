@@ -1,27 +1,26 @@
 import { LightningElement, api, track } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getOrCreateAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getOrCreateAgentAcquisitionOutreachForm";
-import regenerateAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.regenerateAgentAcquisitionOutreachForm";
+import getAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getAgentAcquisitionOutreachForm";
 
-export default class RI_CopyAgentAcquisitionFormURL extends LightningElement {
+export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	@api recordId;
 	@track agentAcquisitionFormURL = "";
 	@track isGenerating = false;
 	error;
 
 	connectedCallback() {
-		this.loadAgentAcquisitionFormURL();
+		this.handleGetLink();
 	}
 
 	loadAgentAcquisitionFormURL() {
 		if (!this.recordId) {
-			this.showToast("Error", "Record ID is missing.", "error");
 			return;
 		}
 
 		this.isGenerating = true;
 
-		getOrCreateAgentAcquisitionOutreachForm({ accountId: this.recordId })
+		getOrCreateAgentAcquisitionOutreachForm({ userId: this.recordId })
 			.then((data) => {
 				this.agentAcquisitionFormURL = data;
 				this.error = undefined;
@@ -40,7 +39,6 @@ export default class RI_CopyAgentAcquisitionFormURL extends LightningElement {
 			if (this.agentAcquisitionFormURL) {
 				clearInterval(intervalId);
 				this.isGenerating = false;
-				this.showToast("Success", "Link generated successfully.", "success");
 			} else {
 				this.loadAgentAcquisitionFormURL();
 			}
@@ -62,19 +60,20 @@ export default class RI_CopyAgentAcquisitionFormURL extends LightningElement {
 
 	handleGenerateLink() {
 		this.loadAgentAcquisitionFormURL();
+		if (this.agentAcquisitionFormURL) {
+			this.showToast("Success", "Link generated and sent successfully!", "success");
+		}
 	}
 
-	handleRegenerateLink() {
+	handleGetLink() {
 		this.isGenerating = true;
 
-		regenerateAgentAcquisitionOutreachForm({ accountId: this.recordId })
+		getAgentAcquisitionOutreachForm({ userId: this.recordId })
 			.then((data) => {
-				this.agentAcquisitionFormURL = "";
-				this.showToast("Success", data, "success");
+				this.agentAcquisitionFormURL = data;
 			})
 			.catch((error) => {
 				this.error = error;
-				this.showToast("Error", "Failed to regenerate link: " + error.body.message, "error");
 			})
 			.finally(() => {
 				this.isGenerating = false;
