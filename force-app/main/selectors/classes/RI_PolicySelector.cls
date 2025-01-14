@@ -80,7 +80,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__City__c',
 		'VRNA__State_txt__c',
 		'VRNA__Postal_Code__c',
-		'VRNA__Annualized_Premium__c'
+		'VRNA__Annualized_Premium__c',
+		'Customer_Service_Representative__r.Name'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
