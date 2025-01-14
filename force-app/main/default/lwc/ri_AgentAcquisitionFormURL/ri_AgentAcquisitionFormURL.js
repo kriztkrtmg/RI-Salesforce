@@ -39,8 +39,9 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 			if (this.agentAcquisitionFormURL) {
 				clearInterval(intervalId);
 				this.isGenerating = false;
-			} else {
-				this.loadAgentAcquisitionFormURL();
+				this.showToast("Success", "Link generated and sent successfully.", "success");
+			} else{
+				this.handleGetLink();
 			}
 		}, 500);
 	}
@@ -66,7 +67,6 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	}
 
 	handleGetLink() {
-		this.isGenerating = true;
 
 		getAgentAcquisitionOutreachForm({ userId: this.recordId })
 			.then((data) => {
@@ -74,9 +74,6 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 			})
 			.catch((error) => {
 				this.error = error;
-			})
-			.finally(() => {
-				this.isGenerating = false;
 			});
 	}
 
