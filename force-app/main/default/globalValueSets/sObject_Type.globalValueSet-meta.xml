@@ -6,11 +6,6 @@
         <label>Account</label>
     </customValue>
     <customValue>
-        <fullName>Document_Request__c</fullName>
-        <default>false</default>
-        <label>Document Request</label>
-    </customValue>
-    <customValue>
         <fullName>Task</fullName>
         <default>false</default>
         <label>Task</label>

@@ -1,8 +1,9 @@
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts')
+@SuppressWarnings(
+	'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.ExcessiveParameterList'
+)
 public with sharing class RI_Document_Request {
 	private List<Document_Request__c> newList;
 	private Map<Id, Document_Request__c> oldMap;
-	private final String predefinedDocumentType = 'PREDEFINED';
 	private final String otherDocumentType = 'OTHER';
 	private final String anyDocumentType = 'ANY';
 	private final String parentType = 'OPPORTUNITY';
@@ -44,10 +45,12 @@ public with sharing class RI_Document_Request {
 		return documents;
 	}
 
-	private RI_DocumentRequestPayload.Values getValues(String code, string label) {
+	private RI_DocumentRequestPayload.Values getValues(String label, String code, String genCode, String description) {
 		RI_DocumentRequestPayload.Values values = new RI_DocumentRequestPayload.Values();
-		values.code = code;
 		values.label = label;
+		values.code = code;
+		values.genCode = genCode;
+		values.description = description;
 		return values;
 	}
 
@@ -76,38 +79,6 @@ public with sharing class RI_Document_Request {
 		return contact;
 	}
 
-	private List<RI_DocumentRequestPayload.Values> getListOfValuesForOtherType(Document_Request__c docRequest) {
-		List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
-
-		if (String.isBlank(docRequest.Other_Documents__c)) {
-			return listOfValuesForOtherType;
-		}
-
-		Map<String, String> codeVsLabel = new Map<String, String>();
-		List<String> splitedOtherDocuments = new List<String>();
-
-		String otherDocuments = docRequest.Other_Documents__c;
-
-		if (otherDocuments.contains(',')) {
-			splitedOtherDocuments = otherDocuments.split(',');
-		} else {
-			splitedOtherDocuments.add(otherDocuments);
-		}
-
-		for (String otherDoc : splitedOtherDocuments) {
-			String formatedValue = otherDoc.trim().toUpperCase().replace(' ', '_');
-			if (!codeVsLabel.containsKey(formatedValue)) {
-				codeVsLabel.put(formatedValue, otherDoc.trim());
-			}
-		}
-
-		for (String otherDoc : codeVsLabel.keySet()) {
-			RI_DocumentRequestPayload.Values values = getValues(otherDoc, codeVsLabel.get(otherDoc));
-			listOfValuesForOtherType.add(values);
-		}
-		return listOfValuesForOtherType;
-	}
-
 	private List<RI_DocumentRequestPayload.Values> getListOfValuesForAnyType(Document_Request__c docRequest) {
 		List<RI_DocumentRequestPayload.Values> listOfValuesForAnyType = new List<RI_DocumentRequestPayload.Values>();
 		if (String.isBlank(docRequest.Document_Types__c)) {
@@ -122,13 +93,19 @@ public with sharing class RI_Document_Request {
 		} else {
 			splittedDocTypes.add(docTypes);
 		}
-		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
+
+		Map<String, RI_DocumentMapperController.DocumentMapperDTO> documentMappings = RI_DocumentMapperController.getDocumentMappings(
+			splittedDocTypes
+		);
 
 		for (String docType : splittedDocTypes) {
-			if (documentTypeOptions != null && documentTypeOptions.containsKey(docType)) {
-				RI_DocumentRequestPayload.Values valuesForAnyType = new RI_DocumentRequestPayload.Values();
-				valuesForAnyType.label = documentTypeOptions.get(docType);
-				valuesForAnyType.code = docType;
+			if (documentMappings != null && documentMappings.containsKey(docType)) {
+				RI_DocumentRequestPayload.Values valuesForAnyType = getValues(
+					docType,
+					docType.toUpperCase().replace(' ', '_'),
+					documentMappings.get(docType).gencode,
+					documentMappings.get(docType).description
+				);
 				listOfValuesForAnyType.add(valuesForAnyType);
 			}
 		}
@@ -136,47 +113,34 @@ public with sharing class RI_Document_Request {
 		return listOfValuesForAnyType;
 	}
 
-	/**
-	 * Retrieve picklist values and labels for selected document types
-	 */
-	private List<RI_DocumentRequestPayload.Values> getListOfValuesForPredefinedType(Document_Request__c docRequest) {
-		List<RI_DocumentRequestPayload.Values> listOfValuesForPredefinedType = new List<RI_DocumentRequestPayload.Values>();
-		if (String.isBlank(docRequest.Document_Types__c)) {
-			return listOfValuesForPredefinedType;
+	private List<RI_DocumentRequestPayload.Values> getListOfValuesForOtherType(Document_Request__c docRequest) {
+		List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
+
+		if (String.isBlank(docRequest.Other_Documents__c)) {
+			return listOfValuesForOtherType;
 		}
 
-		List<String> splittedDocTypes = new List<String>();
-		String docTypes = docRequest.Document_Types__c;
+		List<String> splitedOtherDocuments = new List<String>();
 
-		if (docTypes.contains(';')) {
-			splittedDocTypes = docTypes.split(';');
+		String otherDocuments = docRequest.Other_Documents__c;
+
+		if (otherDocuments.contains(',')) {
+			splitedOtherDocuments = otherDocuments.split(',');
 		} else {
-			splittedDocTypes.add(docTypes);
+			splitedOtherDocuments.add(otherDocuments);
 		}
 
-		Map<String, String> picklistValueVsLabel = new Map<String, String>();
-		for (
-			Schema.PicklistEntry docType : Schema.getGlobalDescribe()
-				.get('Document_Request__c')
-				.getDescribe()
-				.fields.getMap()
-				.get('Document_Types__c')
-				.getDescribe()
-				.getPicklistValues()
-		) {
-			if (!picklistValueVsLabel.containsKey(docType.getValue())) {
-				picklistValueVsLabel.put(docType.getValue(), docType.getLabel());
-			}
-		}
-
-		for (String docType : splittedDocTypes) {
-			RI_DocumentRequestPayload.Values values = getValues(
+		for (String docType : splitedOtherDocuments) {
+			RI_DocumentRequestPayload.Values valuesForOtherType = getValues(
+				docType,
 				docType.trim().toUpperCase().replace(' ', '_'),
-				picklistValueVsLabel.get(docType)
+				'OTH',
+				null
 			);
-			listOfValuesForPredefinedType.add(values);
+			listOfValuesForOtherType.add(valuesForOtherType);
 		}
-		return listOfValuesForPredefinedType;
+
+		return listOfValuesForOtherType;
 	}
 
 	/**
@@ -251,42 +215,29 @@ public with sharing class RI_Document_Request {
 	) {
 		List<RI_DocumentRequestPayload.Documents> listOfDocuments = new List<RI_DocumentRequestPayload.Documents>();
 		List<RI_DocumentRequestPayload.DocumentTypes> listOfDocumentTypes = new List<RI_DocumentRequestPayload.DocumentTypes>();
-		List<RI_DocumentRequestPayload.Values> listOfValuesForPredefinedType = new List<RI_DocumentRequestPayload.Values>();
 		List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
 		List<RI_DocumentRequestPayload.Values> listOfValuesForAnyType = new List<RI_DocumentRequestPayload.Values>();
 
 		RI_DocumentRequestPayload.Agent agent = getAgent(user);
 		RI_DocumentRequestPayload.Contact contact = getContact(associatedAccount);
 
-		if (docRequest.Product_Type__c != 'ANY') {
-			listOfValuesForPredefinedType = getListOfValuesForPredefinedType(docRequest);
-			if (!listOfValuesForPredefinedType.isEmpty()) {
-				RI_DocumentRequestPayload.Documents documents = getDocuments(
-					predefinedDocumentType,
-					listOfValuesForPredefinedType
-				);
+		if (String.isNotBlank(docRequest.Document_Types__c)) {
+			listOfValuesForAnyType = getListOfValuesForAnyType(docRequest);
+			if (!listOfValuesForAnyType.isEmpty()) {
+				RI_DocumentRequestPayload.Documents documents = getDocuments(anyDocumentType, listOfValuesForAnyType);
 				listOfDocuments.add(documents);
-			}
-		} else {
-			if (String.isNotBlank(docRequest.Document_Types__c)) {
-				listOfValuesForAnyType = getListOfValuesForAnyType(docRequest);
-				if (!listOfValuesForAnyType.isEmpty()) {
-					RI_DocumentRequestPayload.Documents documents = getDocuments(
-						anyDocumentType,
-						listOfValuesForAnyType
-					);
-					listOfDocuments.add(documents);
-				}
 			}
 		}
 
 		if (String.isNotBlank(docRequest.Other_Documents__c)) {
 			listOfValuesForOtherType = getListOfValuesForOtherType(docRequest);
-		}
-
-		if (!listOfValuesForOtherType.isEmpty()) {
-			RI_DocumentRequestPayload.Documents documents = getDocuments(otherDocumentType, listOfValuesForOtherType);
-			listOfDocuments.add(documents);
+			if (!listOfValuesForOtherType.isEmpty()) {
+				RI_DocumentRequestPayload.Documents documents = getDocuments(
+					otherDocumentType,
+					listOfValuesForOtherType
+				);
+				listOfDocuments.add(documents);
+			}
 		}
 
 		listOfDocumentTypes.add(getDocumentTypesForPayload(docRequest.Product_Type__c.toUpperCase(), listOfDocuments));
@@ -424,35 +375,19 @@ public with sharing class RI_Document_Request {
 	 * Update Document_Types_for_Email_Template__c field based on Document_Types__c and Other_Documents__c
 	 */
 	private void updateDocumentTypesForEmailTemplate() {
-		Map<String, String> picklistValueVsLabel = new Map<String, String>();
-
-		for (
-			Schema.PicklistEntry docType : Schema.getGlobalDescribe()
-				.get('Document_Request__c')
-				.getDescribe()
-				.fields.getMap()
-				.get('Document_Types__c')
-				.getDescribe()
-				.getPicklistValues()
-		) {
-			if (!picklistValueVsLabel.containsKey(docType.getValue())) {
-				picklistValueVsLabel.put(docType.getValue(), docType.getLabel());
-			}
-		}
-
 		for (Document_Request__c docReq : newList) {
-			if (
-				oldMap != null &&
-				(docReq.Document_Types__c != oldMap.get(docReq.Id).Document_Types__c ||
-				docReq.Other_Documents__c != oldMap.get(docReq.Id).Other_Documents__c)
-			) {
-				updateDocTypeField(docReq, picklistValueVsLabel);
-			}
-			if (
-				oldMap == null &&
-				(String.isNotBlank(docReq.Document_Types__c) || String.isNotBlank(docReq.Other_Documents__c))
-			) {
-				updateDocTypeField(docReq, picklistValueVsLabel);
+			Boolean isOldMapPresent = oldMap != null;
+			Document_Request__c oldDocReq = isOldMapPresent ? oldMap.get(docReq.Id) : null;
+
+			Boolean needsUpdate =
+				(isOldMapPresent &&
+				(docReq.Document_Types__c != oldDocReq.Document_Types__c ||
+				docReq.Other_Documents__c != oldDocReq.Other_Documents__c)) ||
+				(!isOldMapPresent &&
+				(String.isNotBlank(docReq.Document_Types__c) || String.isNotBlank(docReq.Other_Documents__c)));
+
+			if (needsUpdate) {
+				updateDocTypeField(docReq);
 			}
 		}
 	}
@@ -460,8 +395,9 @@ public with sharing class RI_Document_Request {
 	/**
 	 * Compare and update individual field when related fields are changed
 	 */
-	private void updateDocTypeField(Document_Request__c docReq, Map<String, String> picklistValueVsLabel) {
+	private void updateDocTypeField(Document_Request__c docReq) {
 		List<String> splittedDocTypes = new List<String>();
+		List<String> splitedOtherDocuments = new List<String>();
 		String docTypeHtml = '';
 		Integer index = 1;
 
@@ -472,46 +408,18 @@ public with sharing class RI_Document_Request {
 				splittedDocTypes.add(docReq.Document_Types__c);
 			}
 		}
-		splittedDocTypes.addAll(getOtherDocValues(docReq));
-
-		Map<String, String> documentTypeOptions = RI_VDocAPIService.getDocumentTypeOptionsFromCache();
-
-		for (String docType : splittedDocTypes) {
-			docTypeHtml =
-				docTypeHtml +
-				String.valueOf(index++) +
-				'. ' +
-				(documentTypeOptions != null && documentTypeOptions.containsKey(docType)
-					? documentTypeOptions.get(docType)
-					: docType) +
-				'<br/>';
-		}
-		docReq.Document_Types_for_Email_Template__c = docTypeHtml;
-	}
-
-	/**
-	 * Evaluate individual document names from comma-separated values in Other_Documents__c
-	 */
-	private List<String> getOtherDocValues(Document_Request__c docReq) {
-		if (String.isBlank(docReq.Other_Documents__c)) {
-			return new List<String>();
-		}
-
-		Map<String, String> codeVsLabel = new Map<String, String>();
-		List<String> splitedOtherDocuments = new List<String>();
-
-		if (docReq.Other_Documents__c.contains(',')) {
-			splitedOtherDocuments = docReq.Other_Documents__c.split(',');
-		} else {
-			splitedOtherDocuments.add(docReq.Other_Documents__c);
-		}
-
-		for (String otherDoc : splitedOtherDocuments) {
-			String formatedValue = otherDoc.trim().toUpperCase().replace(' ', '_');
-			if (!codeVsLabel.containsKey(formatedValue)) {
-				codeVsLabel.put(formatedValue, otherDoc.trim());
+		if (String.isNotBlank(docReq.Other_Documents__c)) {
+			if (docReq.Other_Documents__c.contains(',')) {
+				splitedOtherDocuments = docReq.Other_Documents__c.split(',');
+			} else {
+				splitedOtherDocuments.add(docReq.Other_Documents__c);
 			}
 		}
-		return codeVsLabel.values();
+		splittedDocTypes.addAll(splitedOtherDocuments);
+
+		for (String docType : splittedDocTypes) {
+			docTypeHtml = docTypeHtml + String.valueOf(index++) + '. ' + docType + '<br/>';
+		}
+		docReq.Document_Types_for_Email_Template__c = docTypeHtml;
 	}
 }
