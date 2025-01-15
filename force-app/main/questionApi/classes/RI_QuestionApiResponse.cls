@@ -2,10 +2,10 @@
 public class RI_QuestionApiResponse {
     public List<RI_QuestionWrapper> questions;
     public ErrorDetail errors;
-    
-    public RI_QuestionApiResponse(String responsePayload){
+
+    public RI_QuestionApiResponse(Object responsePayload){
         try{
-            List<QuestionObject> apiQuestions = ( List<QuestionObject> ) JSON.deserialize(responsePayload, List<QuestionObject>.class);
+            List<QuestionObject> apiQuestions = ( List<QuestionObject> ) JSON.deserialize((String)responsePayload, List<QuestionObject>.class);
             Map<String, RI_QuestionWrapper> allQuestions = new Map<String, RI_QuestionWrapper>();
             //Collect all of the questions first so we dont have any missing pieces going 1 by 1
             for(QuestionObject apiQuestion : apiQuestions){
@@ -41,7 +41,7 @@ public class RI_QuestionApiResponse {
             questions = new List<RI_QuestionWrapper>();
             questions = allQuestions.values();
         }catch(JSONException jException){
-            errors = ( ErrorDetail ) JSON.deserialize(responsePayload, ErrorDetail.class);
+            errors = ( ErrorDetail ) JSON.deserialize((String)responsePayload, ErrorDetail.class);
         }
     }
 

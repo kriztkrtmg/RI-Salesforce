@@ -18,6 +18,10 @@
             formatter={question.lwcInputFormat}
             message-when-pattern-mismatch={question.lwcInputMismatchPatternMessage}>
         </lightning-input>
+        
+        <template if:true={question.validationFailedMessage}>
+            <div class="slds-required">{question.validationFailedMessage}</div>
+        </template>
     </template>
     <template if:true={question.isBoolean}>
         <span class="slds-form-element__label">
@@ -98,6 +102,10 @@
                 class={inputClass}
                 variant="label-hidden">
             </lightning-dual-listbox>
+        </template>
+        
+        <template if:true={question.validationFailedMessage}>
+            <div class="slds-required">{question.validationFailedMessage}</div>
         </template>
     </template>
     <template if:true={question.hasFormQuestions}>
