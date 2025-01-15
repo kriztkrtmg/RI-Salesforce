@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Product_Type__c</fullName>
     <description>Use to identify what Document Types we will need based on the Product Type.</description>
@@ -14,95 +14,17 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>AUTO</fullName>
+                <fullName>ANY</fullName>
                 <default>false</default>
-                <label>AUTO</label>
-            </value>
-            <value>
-                <fullName>HOME</fullName>
-                <default>false</default>
-                <label>HOME</label>
-            </value>
-            <value>
-                <fullName>RENTERS</fullName>
-                <default>false</default>
-                <label>RENTERS</label>
-            </value>
-            <value>
-                <fullName>CONDO</fullName>
-                <default>false</default>
-                <label>CONDO</label>
-            </value>
-            <value>
-                <fullName>MOTORCYCLE</fullName>
-                <default>false</default>
-                <label>MOTORCYCLE</label>
-            </value>
-            <value>
-                <fullName>FIRE</fullName>
-                <default>false</default>
-                <label>FIRE</label>
-            </value>
-            <value>
-                <fullName>FLOOD</fullName>
-                <default>false</default>
-                <label>FLOOD</label>
-            </value>
-            <value>
-                <fullName>PET</fullName>
-                <default>false</default>
-                <label>PET</label>
-            </value>
-            <value>
-                <fullName>UMBRELLA</fullName>
-                <default>false</default>
-                <label>UMBRELLA</label>
-            </value>
-            <value>
-                <fullName>CL_GENERIC</fullName>
-                <default>false</default>
-                <label>CL DOCUMENTS</label>
+                <label>ANY</label>
             </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>AUTO</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>HOME</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>RENTERS</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>CONDO</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>MOTORCYCLE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>FIRE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>FLOOD</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>PET</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Personal</controllingFieldValue>
-            <valueName>UMBRELLA</valueName>
-        </valueSettings>
-        <valueSettings>
             <controllingFieldValue>Commercial</controllingFieldValue>
-            <valueName>CL_GENERIC</valueName>
+            <controllingFieldValue>Trucking</controllingFieldValue>
+            <controllingFieldValue>Benefits</controllingFieldValue>
+            <valueName>ANY</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>

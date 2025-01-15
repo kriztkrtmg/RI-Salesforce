@@ -32,6 +32,11 @@ var DT = new Date();
 const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, "0")}-${String(DT.getDate()).padStart(2, "0")}`;
 
 const configureQuestion = (q) => {
+
+    if (Object.isFrozen(q)) {
+        q = Object.assign({}, q);
+    }
+        
     q.questionDisplayOrder = (q.questionDisplayOrder) ? q.questionDisplayOrder : 1;
     if (SUPPORTED_INPUT_TYPES.includes(q.inputType)) {
         q.useLwcInputAddress = false; //default

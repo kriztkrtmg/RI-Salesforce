@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Policy_Expired_Email</name>
         <label>Send Policy Expired Email</label>
-        <locationX>143</locationX>
-        <locationY>1032</locationY>
+        <locationX>50</locationX>
+        <locationY>1140</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -53,8 +53,8 @@
     <actionCalls>
         <name>Send_SMS</name>
         <label>Send Policy Expired SMS</label>
-        <locationX>143</locationX>
-        <locationY>1140</locationY>
+        <locationX>50</locationX>
+        <locationY>1248</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -77,8 +77,8 @@
     <decisions>
         <name>Eligible_for_Email</name>
         <label>Eligible for Email?</label>
-        <locationX>473</locationX>
-        <locationY>384</locationY>
+        <locationX>380</locationX>
+        <locationY>492</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Eligible</name>
@@ -106,8 +106,8 @@
     <decisions>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
-        <locationX>275</locationX>
-        <locationY>924</locationY>
+        <locationX>182</locationX>
+        <locationY>1032</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -146,18 +146,81 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <description>The email should not be triggered if the superseding policy has invalid status for email trigger.</description>
+        <name>Valid_Superseding_Policy_Status</name>
+        <label>Valid Superseding Policy Status?</label>
+        <locationX>611</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Valid</name>
+            <conditionLogic>1 AND NOT(2 OR 3 OR 4 OR 5 OR 6 OR 7)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Expired</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renewal</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending Cancellation</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Flat Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Non-Renewed</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Determine_Sender_Receiver</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <formulas>
         <name>accountManagerName</name>
         <dataType>String</dataType>
-        <expression
-		>{!$Record.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Account_Manager__r.LastName}</expression>
+        <expression>{!$Record.VRNA__Account_Manager__r.FirstName} + &quot; &quot;+{!$Record.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
         <name>CarrierShortName</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>clientname</name>
@@ -171,8 +234,7 @@
     <formulas>
         <name>Expired_Policy_SMS</name>
         <dataType>String</dataType>
-        <expression
-		>&quot;Hi &quot; &amp; {!clientname} &amp; &quot;, your &quot; &amp; {!CarrierShortName} &amp; &quot; &quot; &amp; 
+        <expression>&quot;Hi &quot; &amp; {!clientname} &amp; &quot;, your &quot; &amp; {!CarrierShortName} &amp; &quot; &quot; &amp; 
 TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Policy_Number__c} &amp; 
 &quot; has lapsed. Please call 770-723-3933 ASAP to reinstate your coverage and avoid a gap. Ignore if paid.&quot;</expression>
     </formulas>
@@ -200,8 +262,8 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
     <recordLookups>
         <name>Get_Contact</name>
         <label>Get Any Contact</label>
-        <locationX>275</locationX>
-        <locationY>600</locationY>
+        <locationX>182</locationX>
+        <locationY>708</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Org_Wide_Email_Address</targetReference>
@@ -230,8 +292,8 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
     <recordLookups>
         <name>Get_Email_Message_Record</name>
         <label>Get Email Message Record</label>
-        <locationX>275</locationX>
-        <locationY>816</locationY>
+        <locationX>182</locationX>
+        <locationY>924</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_Email_SMS</targetReference>
@@ -272,8 +334,8 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
     <recordLookups>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>275</locationX>
-        <locationY>492</locationY>
+        <locationX>182</locationX>
+        <locationY>600</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Contact</targetReference>
@@ -300,8 +362,8 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
     <recordLookups>
         <name>Get_Org_Wide_Email_Address</name>
         <label>Get  Org Wide Email Address</label>
-        <locationX>275</locationX>
-        <locationY>708</locationY>
+        <locationX>182</locationX>
+        <locationY>816</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Message_Record</targetReference>
@@ -326,7 +388,7 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>50</locationX>
+        <locationX>72</locationX>
         <locationY>0</locationY>
         <filterFormula>AND(
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Expired&quot;),
@@ -349,7 +411,7 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
         <scheduledPaths>
             <name>Send_Expiration_Email</name>
             <connector>
-                <targetReference>Determine_Sender_Receiver</targetReference>
+                <targetReference>Valid_Superseding_Policy_Status</targetReference>
             </connector>
             <label>Send Expiration Email</label>
             <offsetNumber>2</offsetNumber>
@@ -363,8 +425,8 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
     <subflows>
         <name>Determine_Sender_Receiver</name>
         <label>Determine Sender/Receiver</label>
-        <locationX>473</locationX>
-        <locationY>276</locationY>
+        <locationX>380</locationX>
+        <locationY>384</locationY>
         <connector>
             <targetReference>Eligible_for_Email</targetReference>
         </connector>

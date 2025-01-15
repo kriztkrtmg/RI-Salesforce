@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Remarket_Status__c</fullName>
+    <externalId>false</externalId>
+    <label>Remarket Status</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Successfully Remarketed</fullName>
+                <default>false</default>
+                <label>Successfully Remarketed</label>
+            </value>
+            <value>
+                <fullName>Bound with Current Carrier</fullName>
+                <default>false</default>
+                <label>Bound with Current Carrier</label>
+            </value>
+            <value>
+                <fullName>No Competitive Pricing</fullName>
+                <default>false</default>
+                <label>No Competitive Pricing</label>
+            </value>
+            <value>
+                <fullName>Coverage Declined by Client</fullName>
+                <default>false</default>
+                <label>Coverage Declined by Client</label>
+            </value>
+            <value>
+                <fullName>No Response from Client</fullName>
+                <default>false</default>
+                <label>No Response from Client</label>
+            </value>
+            <value>
+                <fullName>Policy Canceled</fullName>
+                <default>false</default>
+                <label>Policy Canceled</label>
+            </value>
+            <value>
+                <fullName>Business/Asset Sold</fullName>
+                <default>false</default>
+                <label>Business/Asset Sold</label>
+            </value>
+            <value>
+                <fullName>Obtained Coverage Elsewhere</fullName>
+                <default>false</default>
+                <label>Obtained Coverage Elsewhere</label>
+            </value>
+            <value>
+                <fullName>Unsatisfactory Claims Experience</fullName>
+                <default>false</default>
+                <label>Unsatisfactory Claims Experience</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
