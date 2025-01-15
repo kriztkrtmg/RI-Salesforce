@@ -305,67 +305,6 @@ export default class QuoteWizard extends LightningElement {
             nextQuestionCategoryIndex, 
             categoryModifier, 
             questionCategories);
-
-        
-        //             console.log("validating questionAnswers.length : " + questionAnswers.length);
-        //             validateAnswers({
-        //                 quoteRequestId: this._quoteRequestId,
-        //                 category: this.currentQuestionCategory.apiName,
-        //                 questionsWithAnswer: questionAnswers,
-        //                 multiFormEntries: multiFormEntries
-        //             }).then(data => {
-        //                 console.log("validation failed Messages : " + JSON.stringify(data));
-        //                 if(data && data.length > 0){
-                            
-        //                     console.log("Before Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
-
-        //                     if (data != null && Array.isArray(data)) {
-        //                         console.log("After Validation and error message is appended QuestionWrapper list is : "+ JSON.stringify(data));
-
-        //                         let questions = [];
-        //                         for (let questionWrapper of [...data]) {
-        //                             configureQuestion(questionWrapper);
-        //                             questions.push(questionWrapper);
-        //                         }
-        //                         questions.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-                                                                
-        //                         this.categoriesQuestions = [...questions];
-                                    
-        //                         console.log("After Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
-
-        //                         this.bufferLoading = false;
-        //                         this.showQuestions = true;
-                            
-        //                         // Stop the flow - do not proceed to next category
-        //                         return;
-        //                     } else {
-        //                         console.error('this.data is not an array:', this.data);
-        //                     }
-                            
-        //                 }else{
-        //                     const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
-        //                     const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
-        //                     const currentCategory = questionCategories[currentQuestionCategoryIndex];
-
-        //                     if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
-        //                         //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
-        //                         this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
-        //                             .then(() => this._saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
-        //                             .catch(error => {
-        //                                 this._showError(error);
-        //                             })
-        //                             .finally(() => {
-        //                                 this.bufferLoading = false;
-        //                             });
-        //                         return;
-        //                     } else {
-        //                         this._saveAndFetchQuestionForCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
-        //                     }
-        //                 }
-        //             }).catch(error => {
-        //                 console.log("Exception while validating Answers : " + error.message);
-        //                 this._showError(error);
-        //             })
     }
 
     /**
@@ -448,20 +387,22 @@ export default class QuoteWizard extends LightningElement {
         if (eventPayload.nextCategory === true && this.ASSET_CREATING_CATEGORIES.includes(currentCategory.apiName)) {
             // Create assets for specific categories
             try {
-                await this._createAssetsOnAccount({
-                    questionCategory: currentCategory.apiName.toString(),
-                    formEntryMap: eventPayload.formEntries
-                });
+                await this._createAssetsOnAccount(
+                    currentCategory.apiName.toString(),
+                    eventPayload.formEntries
+                );
+                console.log('Assets created successfully');
             } catch (error) {
                 console.error('Exception while creating assets:', error);
                 this._showError('Asset Creation Error', error.message, 'error');
             }
         }
 
-        await this._saveAndFetchQuestionForCategory(
+        this._saveAndFetchQuestionForCategory(
             questionCategories,
             nextQuestionCategoryIndex,
             eventPayload);
+        console.log('saved the Status')
     }
 
     _saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload) {
@@ -472,11 +413,12 @@ export default class QuoteWizard extends LightningElement {
     async _createAssetsOnAccount(questionCategory, formEntryMap){
         try{
             const formEntries = Object.assign({}, formEntryMap);
-            return await createAssetsOnAccount({
+            await createAssetsOnAccount({
                 quoteRequestId: this._quoteRequestId,
                 questionCategory: questionCategory.toString(),
                 formEntries: formEntries,
             });
+            return;
         }catch(error){
             console.error('Exception while creating assets:', error);
         }
