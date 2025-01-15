@@ -171,6 +171,7 @@ export default class QuoteQuestionForm extends LightningElement {
         let nicknamePopulated = true;
         let overwritting = false;
         let answeredFormQuestions = []; //reset the answered questions for each new entry
+        
         //Handled seperately from the quote questions since it is a default input not a quoteQuestion LWC
         let nicknameInput = this.template.querySelector(".nicknameInput");
         if(nicknameInput){
@@ -397,7 +398,15 @@ export default class QuoteQuestionForm extends LightningElement {
         if (question.formEntryMap != null) {
             this._formEntries = new Map(
                 Object.entries(question.formEntryMap).map(([key, value]) => {
-                    this._makePill(key, key);
+                    // Check if any item in the list has a validation error
+                    const hasError = value.some(item => 
+                        item.validationFailedMessage && 
+                        item.validationFailedMessage.trim() !== ''
+                    );
+                    // Create pill with error state based on validation
+                    this._makePill(key, key, hasError);
+                    
+                    // Deep clone the entire value list
                     return [key, JSON.parse(JSON.stringify(value))];
                 })
             );
@@ -435,13 +444,14 @@ export default class QuoteQuestionForm extends LightningElement {
             });
     }
 
-    _makePill(assetId, nickname){
+    _makePill(assetId, nickname, hasError = false){
         let pill = {
             label: nickname,
             name: nickname,
             id : nickname,
             iconName: "utility:success",
-            type: "icon"
+            type: "icon",
+            hasError: hasError
         };
         if(assetId !== null && assetId !== undefined){
             pill.id = assetId;
