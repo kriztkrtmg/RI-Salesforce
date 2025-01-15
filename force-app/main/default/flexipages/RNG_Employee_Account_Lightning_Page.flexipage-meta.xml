@@ -337,7 +337,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Experience__c</fieldItem>
                 <identifier>RecordExperience_cField</identifier>
