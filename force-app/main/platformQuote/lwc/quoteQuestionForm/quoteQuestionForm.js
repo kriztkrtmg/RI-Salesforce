@@ -307,6 +307,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 this._assetSelected = entryToEdit;
                 let configuredList = [];
                 this.selectedFormQuestions = this._formEntries.get(entryToEdit);
+                this._resetHasErrorToFalseForPillItem(entryToEdit);
 
                 console.log("before this.modalQuestionList: " + JSON.stringify(this.modalQuestionList));
                 console.log("selectedFormQuestions: " + JSON.stringify(this.selectedFormQuestions));
@@ -458,6 +459,16 @@ export default class QuoteQuestionForm extends LightningElement {
         }
         this.pillItems.push(pill);
         this.showPillContainer = true;
+    }
+
+    _resetHasErrorToFalseForPillItem(pillId){
+        const index = this.pillItems.findIndex((obj) => obj.id === pillId);
+        
+        let pillItem = this.pillItems[index];
+        pillItem.hasError = false;
+
+        let newValue = {...pillItem};
+        this.pillItems[index] = newValue;
     }
 
     _answerPopulated(question){
