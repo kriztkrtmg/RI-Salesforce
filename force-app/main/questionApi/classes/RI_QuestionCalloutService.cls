@@ -28,6 +28,24 @@ public class RI_QuestionCalloutService {
         );
     }
 
+    public static List<RI_ValidationFailedMessage> validateAnswers(Quote_Request__c quoteRequest, String category){
+
+        Object validationResponse = RI_QuestionCalloutServiceHelper.validateAnswers(
+            quoteRequest.Line_of_Business_Type__c, 
+            category,
+            buildJsonPayloadFromRequest(quoteRequest));
+        try{
+            return (List<RI_ValidationFailedMessage>) JSON.deserialize(
+                                        (String) validationResponse, 
+                                        List<RI_ValidationFailedMessage>.class
+                                    );
+        }catch(Exception e){
+            System.debug('Exception Occurred during validating Answer'+ e.getMessage());
+            return null;
+        }
+        
+    }
+
     static String buildJsonPayloadFromRequest(Quote_Request__c quoteRequest){
         if(String.isNotBlank(quoteRequest.JSON_Payload__c)){
             //If we have already built the payload use it.
