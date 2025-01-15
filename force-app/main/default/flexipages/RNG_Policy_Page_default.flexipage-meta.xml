@@ -53,7 +53,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Renew</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND (NOT 2) AND 3 AND 4 AND 5</booleanFilter>
+                                <booleanFilter>1 AND (NOT 2) AND (3 AND 6 AND 7 AND 8)AND 4 AND 5</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
@@ -79,12 +79,27 @@
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Pending Cancellation</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Non-Renewed</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.RI_Renew</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND (NOT 2) AND 3 AND 4 AND 5</booleanFilter>
+                                <booleanFilter>1 AND (NOT 2) AND (3 AND 6 AND 7 AND 8) AND 4 AND 5</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
@@ -109,22 +124,32 @@
 									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Pending Cancellation</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Non-Renewed</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Rewrite</value>
+                            <value>VRNA__Policy__c.Remarket</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND (NOT 3) AND 4 AND 5</booleanFilter>
+                                <booleanFilter>1 AND (NOT 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Written</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Cancelled</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
@@ -132,29 +157,9 @@
                                     <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                </criteria>
-                                <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.RI_Rewrite</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3 AND (NOT 4) AND 5</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
-                                    <operator>NE</operator>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Written</rightValue>
+                                    <rightValue>Pending Cancellation</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -162,15 +167,14 @@
                                     <rightValue>Cancelled</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>LOB</rightValue>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
+                                    <rightValue>Non-Renewed</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
