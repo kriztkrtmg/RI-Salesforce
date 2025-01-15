@@ -1025,4 +1025,22 @@ public class RI_TestUtility {
 			State__c = 'GA'
 		);
 	}
+
+	@TestVisible
+	static Document_Mapper__c createDocumentMapper(
+		String label,
+		String sObjectType,
+		String department,
+		String policyType
+	) {
+		return new Document_Mapper__c(
+			Document_Label__c = label,
+			VDocs_GenCode__c = label.toUpperCase(),
+			Description__c = 'Test Description for ' + label,
+			Applicable_sObject_Type__c = sObjectType,
+			Applicable_Department_Type__c = department,
+			Applicable_Policy_Type__c = policyType,
+			Is_Applicable_For_All_Types__c = false
+		);
+	}
 }

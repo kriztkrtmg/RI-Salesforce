@@ -1,11 +1,9 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Document_Types__c</fullName>
-    <description
-	>This is used to identify any predefined document types that we should request from the prospect or customer.</description>
+    <description>This is used to identify any predefined document types that we should request from the prospect or customer.</description>
     <externalId>false</externalId>
-    <inlineHelpText
-	>This is used to identify any predefined document types that we should request from the prospect or customer.</inlineHelpText>
+    <inlineHelpText>This is used to identify any predefined document types that we should request from the prospect or customer.</inlineHelpText>
     <label>Document Types</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
@@ -16,229 +14,14 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>DRIVERS_LICENSE</fullName>
+                <fullName>Other</fullName>
                 <default>false</default>
-                <label>Driver&apos;s License</label>
-            </value>
-            <value>
-                <fullName>AUTO_DECLARATION_PAGE</fullName>
-                <default>false</default>
-                <label>Declaration page</label>
-            </value>
-            <value>
-                <fullName>POLICY_DOCUMENT</fullName>
-                <default>false</default>
-                <label>Proof of policy document</label>
-            </value>
-            <value>
-                <fullName>DEFENSIVE_DRIVER</fullName>
-                <default>false</default>
-                <label>Defensive driver</label>
-            </value>
-            <value>
-                <fullName>GOOD_STUDENT</fullName>
-                <default>false</default>
-                <label>Good student</label>
-            </value>
-            <value>
-                <fullName>PROOF_OF_HOMEOWNER</fullName>
-                <default>false</default>
-                <label>Proof of Homeowner</label>
-            </value>
-            <value>
-                <fullName>HOME_DECLARATION_PAGE</fullName>
-                <default>false</default>
-                <label>Proof of Prior -- Current Declaration Page</label>
-            </value>
-            <value>
-                <fullName>RENEWAL_OFFER</fullName>
-                <default>false</default>
-                <label>Proof of Prior -- Renewal Offer</label>
-            </value>
-            <value>
-                <fullName>NON_RENEWAL_NOTICE</fullName>
-                <default>false</default>
-                <label>Proof of Prior -- Non-renewal Notice</label>
-            </value>
-            <value>
-                <fullName>ALARM_CERTIFICATE</fullName>
-                <default>false</default>
-                <label>Alarm Certificate</label>
-            </value>
-            <value>
-                <fullName>SETTLEMENT_STATEMENT</fullName>
-                <default>false</default>
-                <label>Settlement Statement or Deed</label>
-            </value>
-            <value>
-                <fullName>FLOOD_DECLARATION_PAGE</fullName>
-                <default>false</default>
-                <label>Current Flood Insurance Declaration Page</label>
-            </value>
-            <value>
-                <fullName>PET_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Pet - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>FLOOD_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Flood - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>UMBRELLA_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Umbrella - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>FIRE_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Fire - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>MOTORCYCLE_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Motorcycle - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>RENTERS_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Renters - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>CONDO_PROOF_OF_PRIOR_INSURANCE</fullName>
-                <default>false</default>
-                <label>Condo - Proof of prior insurance</label>
-            </value>
-            <value>
-                <fullName>PROOF_OF_FEIN</fullName>
-                <default>false</default>
-                <label>Proof of FEIN</label>
-            </value>
-            <value>
-                <fullName>PROOF_OF_PROPERTY_OWNERSHIP</fullName>
-                <default>false</default>
-                <label>Proof of property ownership</label>
-            </value>
-            <value>
-                <fullName>BUSINESS_LICENSE</fullName>
-                <default>false</default>
-                <label>Business License</label>
-            </value>
-            <value>
-                <fullName>PROOF_OF_PRIOR_-_DEC_PAGE</fullName>
-                <default>false</default>
-                <label>Proof of prior - Dec page</label>
-            </value>
-            <value>
-                <fullName>DRIVERS_LICENSE_FAMILY</fullName>
-                <default>false</default>
-                <label>Driver&apos;s Family License</label>
+                <label>Other</label>
             </value>
         </valueSetDefinition>
         <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <controllingFieldValue>RENTERS</controllingFieldValue>
-            <controllingFieldValue>CONDO</controllingFieldValue>
-            <controllingFieldValue>MOTORCYCLE</controllingFieldValue>
-            <controllingFieldValue>FIRE</controllingFieldValue>
-            <controllingFieldValue>FLOOD</controllingFieldValue>
-            <controllingFieldValue>PET</controllingFieldValue>
-            <controllingFieldValue>UMBRELLA</controllingFieldValue>
-            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
-            <valueName>DRIVERS_LICENSE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>AUTO_DECLARATION_PAGE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>POLICY_DOCUMENT</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>DEFENSIVE_DRIVER</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>GOOD_STUDENT</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>PROOF_OF_HOMEOWNER</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>AUTO</controllingFieldValue>
-            <valueName>HOME_DECLARATION_PAGE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>RENEWAL_OFFER</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>NON_RENEWAL_NOTICE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>ALARM_CERTIFICATE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>SETTLEMENT_STATEMENT</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>FLOOD_DECLARATION_PAGE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>HOME</controllingFieldValue>
-            <valueName>HOME_DECLARATION_PAGE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>RENTERS</controllingFieldValue>
-            <valueName>RENTERS_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>CONDO</controllingFieldValue>
-            <valueName>CONDO_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>MOTORCYCLE</controllingFieldValue>
-            <valueName>MOTORCYCLE_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>FIRE</controllingFieldValue>
-            <valueName>FIRE_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>FLOOD</controllingFieldValue>
-            <valueName>FLOOD_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>PET</controllingFieldValue>
-            <valueName>PET_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>UMBRELLA</controllingFieldValue>
-            <valueName>UMBRELLA_PROOF_OF_PRIOR_INSURANCE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
-            <valueName>PROOF_OF_FEIN</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
-            <valueName>PROOF_OF_PROPERTY_OWNERSHIP</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
-            <valueName>BUSINESS_LICENSE</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>CL_GENERIC</controllingFieldValue>
-            <valueName>PROOF_OF_PRIOR_-_DEC_PAGE</valueName>
+            <controllingFieldValue>ANY</controllingFieldValue>
+            <valueName>Other</valueName>
         </valueSettings>
     </valueSet>
     <visibleLines>4</visibleLines>
