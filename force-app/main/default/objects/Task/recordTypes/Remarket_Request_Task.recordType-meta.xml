@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Remarket_Request_Task</fullName>
+    <active>true</active>
+    <label>Remarket Request Task</label>
+    <picklistValues>
+        <picklist>Priority</picklist>
+        <values>
+            <fullName>High</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Normal</fullName>
+            <default>true</default>
+        </values>
+    <picklistValues>
+        <picklist>Remarket_Status__c</picklist>
+        <values>
+            <fullName>Bound with Current Carrier</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business%2FAsset Sold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Coverage Declined by Client</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Competitive Pricing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Response from Client</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Obtained Coverage Elsewhere</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Canceled</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Successfully Remarketed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unsatisfactory Claims Experience</fullName>
+            <default>false</default>
+        </values>
+        <picklist>Status</picklist>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Deferred</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Started</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Waiting on someone else</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Subject</picklist>
+        <values>
+            <fullName>Call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Chat</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In-Person Meeting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Due</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Send Letter</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Send Quote</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Remarket Request</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
