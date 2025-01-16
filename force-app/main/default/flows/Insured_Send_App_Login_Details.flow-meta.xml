@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email_to_Insured</name>
         <label>Send Email to Insured</label>
         <locationX>50</locationX>
-        <locationY>998</locationY>
+        <locationY>1106</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -52,13 +52,12 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_Email_to_Insured_Again</name>
         <label>Send Email to Insured Again</label>
         <locationX>754</locationX>
-        <locationY>998</locationY>
+        <locationY>1106</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -107,12 +106,11 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Set_Insured_App_Link</name>
         <label>Set Insured App Link</label>
-        <locationX>886</locationX>
+        <locationX>1260</locationX>
         <locationY>134</locationY>
         <actionName>RI_Account_SetInsuredUrl</actionName>
         <actionType>apex</actionType>
@@ -127,14 +125,13 @@
             </value>
         </inputParameters>
         <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>61.0</apiVersion>
     <assignments>
         <name>Insured_App_Link_Sent_Checked</name>
         <label>Insured App Link Sent Checked</label>
         <locationX>50</locationX>
-        <locationY>1106</locationY>
+        <locationY>1214</locationY>
         <assignmentItems>
             <assignToReference>Get_Account.Is_Insured_App_Link_Sent__c</assignToReference>
             <operator>Assign</operator>
@@ -150,7 +147,7 @@
         <name>App_Link_Availability_Sent_Status</name>
         <label>App Link Availability &amp; Sent Status</label>
         <locationX>886</locationX>
-        <locationY>350</locationY>
+        <locationY>458</locationY>
         <defaultConnector>
             <targetReference>Failed_To_Send_Link_Toast</targetReference>
         </defaultConnector>
@@ -201,10 +198,35 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_an_Individual_Account</name>
+        <label>Is an Individual Account</label>
+        <locationX>1260</locationX>
+        <locationY>350</locationY>
+        <defaultConnector>
+            <targetReference>Commercial_Not_Available</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Individual</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>App_Link_Availability_Sent_Status</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Resend_Email</name>
         <label>Resend Email?</label>
         <locationX>1018</locationX>
-        <locationY>782</locationY>
+        <locationY>890</locationY>
         <defaultConnector>
             <targetReference>Failed_To_Send_Link_Toast</targetReference>
         </defaultConnector>
@@ -243,7 +265,7 @@
         <name>Send_Email</name>
         <label>Send Email?</label>
         <locationX>314</locationX>
-        <locationY>782</locationY>
+        <locationY>890</locationY>
         <defaultConnector>
             <targetReference>Failed_To_Send_Link_Toast</targetReference>
         </defaultConnector>
@@ -303,11 +325,11 @@
     <recordLookups>
         <name>Get_Account</name>
         <label>Get Account</label>
-        <locationX>886</locationX>
+        <locationX>1260</locationX>
         <locationY>242</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>App_Link_Availability_Sent_Status</targetReference>
+            <targetReference>Is_an_Individual_Account</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -325,7 +347,7 @@
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
         <locationX>314</locationX>
-        <locationY>674</locationY>
+        <locationY>782</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_Email</targetReference>
@@ -353,7 +375,7 @@
         <name>Get_Latest_Receiver</name>
         <label>Get Latest Receiver</label>
         <locationX>314</locationX>
-        <locationY>566</locationY>
+        <locationY>674</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Template</targetReference>
@@ -383,7 +405,7 @@
         <name>Get_Latest_Receiver_For_Resend</name>
         <label>Get Latest Receiver For Resend</label>
         <locationX>1018</locationX>
-        <locationY>566</locationY>
+        <locationY>674</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Resend_Email_Template</targetReference>
@@ -413,7 +435,7 @@
         <name>Get_Resend_Email_Template</name>
         <label>Get Resend Email Template</label>
         <locationX>1018</locationX>
-        <locationY>674</locationY>
+        <locationY>782</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Resend_Email</targetReference>
@@ -441,7 +463,7 @@
         <name>Get_Sender</name>
         <label>Get Sender</label>
         <locationX>314</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Latest_Receiver</targetReference>
@@ -476,7 +498,7 @@
         <name>Get_Sender_For_Resend</name>
         <label>Get Sender For Resend</label>
         <locationX>1018</locationX>
-        <locationY>458</locationY>
+        <locationY>566</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Latest_Receiver_For_Resend</targetReference>
@@ -511,7 +533,7 @@
         <name>Update_Account</name>
         <label>Update Account</label>
         <locationX>50</locationX>
-        <locationY>1214</locationY>
+        <locationY>1322</locationY>
         <connector>
             <targetReference>App_Link_Sent_Toast</targetReference>
         </connector>
@@ -522,7 +544,7 @@
         <name>App_Link_Sent_Toast</name>
         <label>App Link Sent Toast</label>
         <locationX>50</locationX>
-        <locationY>1322</locationY>
+        <locationY>1430</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -556,10 +578,47 @@
         <showHeader>true</showHeader>
     </screens>
     <screens>
+        <name>Commercial_Not_Available</name>
+        <label>Commercial Not Available</label>
+        <locationX>1634</locationX>
+        <locationY>458</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <fields>
+            <name>Not_Available_For_Commercial</name>
+            <extensionName>c:toastInLightningFlow</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>variant</name>
+                <value>
+                    <stringValue>info</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>title</name>
+                <value>
+                    <stringValue>Information</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>message</name>
+                <value>
+                    <stringValue>Sending insured links is not applicable for commercial accounts.</stringValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+        </fields>
+        <showFooter>false</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <screens>
         <name>Confirm_Dialog</name>
         <label>Confirm Dialog</label>
         <locationX>50</locationX>
-        <locationY>890</locationY>
+        <locationY>998</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -580,7 +639,7 @@
         <name>Failed_To_Send_Link_Toast</name>
         <label>Failed To Send Link Toast</label>
         <locationX>886</locationX>
-        <locationY>1706</locationY>
+        <locationY>1814</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -617,7 +676,7 @@
         <name>Send_Again_Confirm_Dialog</name>
         <label>Send Again Confirm Dialog</label>
         <locationX>754</locationX>
-        <locationY>890</locationY>
+        <locationY>998</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
@@ -626,8 +685,7 @@
         </connector>
         <fields>
             <name>Send_Again_Dialog</name>
-            <fieldText
-			>&lt;p&gt;The application link has already been sent. Do you still want to send it again?&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;The application link has already been sent. Do you still want to send it again?&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <nextOrFinishButtonLabel>Confirm</nextOrFinishButtonLabel>
@@ -635,7 +693,7 @@
         <showHeader>false</showHeader>
     </screens>
     <start>
-        <locationX>760</locationX>
+        <locationX>1134</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Set_Insured_App_Link</targetReference>
