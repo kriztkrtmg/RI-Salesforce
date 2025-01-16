@@ -10,6 +10,8 @@ global with sharing class RI_InsuredAccountRequestAPI {
 
 			if (accountId.contains('/policies')) {
 				handlePoliciesRequest(accountId);
+			} else if (accountId.contains('email/')) {
+				handleAccountForEmailRequest(accountId);
 			} else {
 				handleAccountRequest(accountId);
 			}
@@ -40,6 +42,31 @@ global with sharing class RI_InsuredAccountRequestAPI {
 			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
 			resp.setMessage(policiesResponse.size() + ' policies found.');
 			resp.setData(policiesResponse);
+		}
+		RI_ApiResponseHelper.setResponse(resp);
+	}
+
+	private static void handleAccountForEmailRequest(String accountForEmail) {
+		String email = accountForEmail.substringAfter('email/').trim();
+
+		if (String.isEmpty(email)) {
+			sendErrorResponse(RI_ResponseCode.BAD_REQUEST, 'No email adddress provided.');
+			return;
+		}
+		Logger.debug('Handling Accounts request for email address: ' + email);
+
+		List<Account> accountResponse = RI_AccountSelector.getAccountByEmailAddressWithSoldPolicy(
+			new List<String>{ email }
+		);
+
+		RI_SuccessResponse resp;
+		if (accountResponse == null || accountResponse.isEmpty()) {
+			resp = new RI_SuccessResponse(RI_ResponseCode.NOT_FOUND);
+			resp.setMessage('No accounts found for email: ' + email);
+		} else {
+			resp = new RI_SuccessResponse(RI_ResponseCode.OK);
+			resp.setMessage(accountResponse.size() + ' accounts found.');
+			resp.setData(accountResponse);
 		}
 		RI_ApiResponseHelper.setResponse(resp);
 	}
