@@ -1,16 +1,16 @@
-global class RI_SendInsuredEmail implements Database.Batchable<sObject> {
-    global String query;
+public class RI_SendInsuredEmail implements Database.Batchable<sObject> {
+    private String query;
     
     // Constructor to initialize query
-    global RI_SendInsuredEmail() {
+    public RI_SendInsuredEmail() {
         this.query = 'SELECT Id, Insured_Email__c, Insured_App_Link__c FROM Account WHERE Insured_Email__c = TRUE';
     }
     
-    global Database.QueryLocator start(Database.BatchableContext context) {
+    public Database.QueryLocator start(Database.BatchableContext context) {
         return Database.getQueryLocator(query);
     }
     
-    global void execute(Database.BatchableContext context, List<Account> scope) {
+    public void execute(Database.BatchableContext context, List<Account> scope) {
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         List<Account> accountsToUpdate = new List<Account>();
         
@@ -100,7 +100,7 @@ global class RI_SendInsuredEmail implements Database.Batchable<sObject> {
         }
     }
     
-    global void finish(Database.BatchableContext context) {
+    public void finish(Database.BatchableContext context) {
         System.debug('Batch process finished.');
     }
 }
