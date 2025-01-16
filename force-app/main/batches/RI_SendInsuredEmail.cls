@@ -1,43 +1,67 @@
 global class RI_SendInsuredEmail implements Database.Batchable<sObject> {
-
     global String query;
-
+    
     // Constructor to initialize query
     global RI_SendInsuredEmail() {
         this.query = 'SELECT Id, Insured_Email__c, Insured_App_Link__c FROM Account WHERE Insured_Email__c = TRUE';
     }
-
-    global Database.QueryLocator start(Database.BatchableContext BC) {
+    
+    global Database.QueryLocator start(Database.BatchableContext context) {
         return Database.getQueryLocator(query);
     }
-
-    global void execute(Database.BatchableContext BC, List<Account> scope) {
+    
+    global void execute(Database.BatchableContext context, List<Account> scope) {
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         List<Account> accountsToUpdate = new List<Account>();
-
-        // Collect Account Ids to set the Insured URL first
+        
+        // Collect Account Ids
         List<Id> accountIds = new List<Id>();
         for (Account acc : scope) {
             accountIds.add(acc.Id);
         }
-
+        
         // Set the Insured App Link before processing emails
         RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
-
-        // Re-query Account records to get the updated values for Insured_App_Link__c
-        List<Account> updatedAccounts = [SELECT Id, Insured_Email__c, Insured_App_Link__c FROM Account WHERE Id IN :accountIds];
-
+        
+        // Query all required data upfront
+        // Get updated Account records
+        List<Account> updatedAccounts = [SELECT Id, Insured_Email__c, Insured_App_Link__c 
+                                       FROM Account 
+                                       WHERE Id IN :accountIds];
+        
+        // Get all related Contacts in one query
+        Map<Id, Contact> accountToContactMap = new Map<Id, Contact>();
+        for(Contact c : [SELECT Id, Email, AccountId 
+                        FROM Contact 
+                        WHERE AccountId IN :accountIds 
+                        AND Email != null]) {
+            if(!accountToContactMap.containsKey(c.AccountId)) {
+                accountToContactMap.put(c.AccountId, c);
+            }
+        }
+        
+        // Query EmailTemplate once
+        EmailTemplate emailTemplate = [SELECT Id 
+                                     FROM EmailTemplate 
+                                     WHERE DeveloperName = 'Insured_Send_App_Login_Details' 
+                                     AND IsActive = true 
+                                     LIMIT 1];
+        
+        // Query OrgWideEmailAddress once
+        OrgWideEmailAddress sender = [SELECT Id, Address 
+                                    FROM OrgWideEmailAddress 
+                                    WHERE Address = 'donotreply@renegadeinsurance.com' 
+                                    AND IsVerified = true 
+                                    LIMIT 1];
+        
+        // Process accounts
         for (Account acc : updatedAccounts) {
-            // Proceed only if Insured_App_Link__c is not null
-            if (acc.Insured_App_Link__c != null && acc.Insured_Email__c) {
-                // Fetch email template
-                EmailTemplate emailTemplate = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Insured_Send_App_Login_Details' AND IsActive = true LIMIT 1];
+            // Proceed only if Insured_App_Link__c is not null and we have a contact
+            if (acc.Insured_App_Link__c != null && 
+                acc.Insured_Email__c && 
+                accountToContactMap.containsKey(acc.Id)) {
                 
-                // Fetch the contact to send the email to
-                Contact receiver = [SELECT Id, Email FROM Contact WHERE AccountId = :acc.Id AND Email != null LIMIT 1];
-                
-                // Fetch OrgWide Email Address
-                OrgWideEmailAddress sender = [SELECT Address FROM OrgWideEmailAddress WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = true LIMIT 1];
+                Contact receiver = accountToContactMap.get(acc.Id);
                 
                 // Prepare email message
                 Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
@@ -47,20 +71,24 @@ global class RI_SendInsuredEmail implements Database.Batchable<sObject> {
                 email.setSaveAsActivity(true);
                 email.setWhatId(acc.Id);
                 email.setOrgWideEmailAddressId(sender.Id);
-
+                
                 emailsToSend.add(email);
-
+                
                 // Update Account: Mark the app link sent
                 acc.Is_Insured_App_Link_Sent__c = true;
                 accountsToUpdate.add(acc);
             }
         }
-
+        
         // Send emails
         if (!emailsToSend.isEmpty()) {
-            Messaging.sendEmail(emailsToSend);
+            try {
+                Messaging.sendEmail(emailsToSend);
+            } catch(Exception e) {
+                System.debug('Error sending emails: ' + e.getMessage());
+            }
         }
-
+        
         // Update Account records
         if (!accountsToUpdate.isEmpty()) {
             try {
@@ -71,9 +99,8 @@ global class RI_SendInsuredEmail implements Database.Batchable<sObject> {
             }
         }
     }
-
-    global void finish(Database.BatchableContext BC) {
-        // Optional: Post-processing after the batch is complete
+    
+    global void finish(Database.BatchableContext context) {
         System.debug('Batch process finished.');
     }
 }
