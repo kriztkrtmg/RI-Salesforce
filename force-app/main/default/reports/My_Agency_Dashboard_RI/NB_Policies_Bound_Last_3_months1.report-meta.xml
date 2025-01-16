@@ -59,7 +59,7 @@
             <columnToColumn>false</columnToColumn>
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
-            <value>New</value>
+            <value>New,Pending Cancellation</value>
         </criteriaItems>
         <criteriaItems>
             <column>Account.VRNA__Policies1__r$VRNA__Primary_Producer__c</column>
