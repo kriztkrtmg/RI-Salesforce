@@ -211,7 +211,7 @@
                         
                       </td>
                     </tr>
-                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c))}">
+                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Branch__c == 'Platform', NOT(ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c)))}">
                       <tr>
                         <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
