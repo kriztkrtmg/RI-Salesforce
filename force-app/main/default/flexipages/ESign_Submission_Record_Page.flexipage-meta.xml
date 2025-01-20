@@ -95,6 +95,16 @@
                 <identifier>RecordDeclined_At_cField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Name</fieldItem>
+                <identifier>RecordNameField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-379bdb96-91b3-457b-9fe0-d2eb91441779</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -203,6 +213,16 @@
                 <identifier>RecordTemplate_Name_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Decline_Reason__c</fieldItem>
+                <identifier>RecordDecline_Reason__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-2aa7211c-704e-4963-b804-2cd1ee3d5c89</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -243,16 +263,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Declined_At__c</fieldItem>
-                <identifier>RecordDeclined_At_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Linked_Account__c</fieldItem>
                 <identifier>RecordLinked_Account_cField</identifier>
             </fieldInstance>
@@ -275,6 +285,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Submission_ID__c</fieldItem>
                 <identifier>RecordSubmission_ID_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Declined_At__c</fieldItem>
+                <identifier>RecordDeclined_At_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Decline_Reason__c</fieldItem>
+                <identifier>RecordDecline_Reason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-db361bad-e158-49fa-80a7-2c8b18a19254</name>

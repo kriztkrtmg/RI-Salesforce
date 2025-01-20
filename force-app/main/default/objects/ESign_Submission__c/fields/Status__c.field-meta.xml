@@ -4,7 +4,7 @@
     <externalId>false</externalId>
     <label>Status</label>
     <required>true</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -15,7 +15,7 @@
                 <fullName>Submitted</fullName>
                 <default>true</default>
                 <label>Submitted</label>
-            </value>            
+            </value>
             <value>
                 <fullName>Opened</fullName>
                 <default>false</default>

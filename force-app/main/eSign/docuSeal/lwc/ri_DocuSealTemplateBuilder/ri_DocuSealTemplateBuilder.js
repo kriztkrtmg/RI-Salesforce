@@ -33,6 +33,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
     @track isLoading = false;
     @track documentTypeOptions =[];
     @track documentType = 'NA';
+    @track selectedDocumentType;
     @track error;
     @track jwtToken;
     @track hasScriptLoaded = false;
@@ -285,13 +286,14 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         if(success){
             this.showToast('Success', 
                 `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
-            this.logSubmission(details);
+            this.logSubmission(details); 
+            this.closeModal();  
         }
         else{
             this.showToast('Error','eSign request failed', 
-                'error.message', error? error.message : 'Error occurred while sending the request. Please try again.');
-        }  
-        this.closeModal();      
+                'error.message', error? error.message : 'Error occurred while sending the request. Please try again.'); 
+            this.closeModal();  
+        }     
     }
 
     openModal() {
@@ -304,6 +306,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         this.jwtToken = null; 
         this.hasScriptLoaded = false; // Reset script load status
         this.documentType = '';
+        this.selectedDocumentType = '';
         this.fileSelectorDisabled = true;
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear the builder content

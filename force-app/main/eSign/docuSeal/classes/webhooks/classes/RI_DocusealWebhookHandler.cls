@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 01-14-2025
+ * @last modified on  : 01-20-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -34,6 +34,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global List<DocumentDetails> documents;
         global String submission_url;
         global String submission_id;
+        global String decline_reason;
     }    
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class SubmissionDetails {        
@@ -106,7 +107,8 @@ global without sharing class RI_DocusealWebhookHandler {
                     insertWebhookEntry(webhookEntry);
                 }
                 when 'form.declined'{
-                    webhookEntry.Event_At__c = payload.data.declined_at;                                        
+                    webhookEntry.Event_At__c = payload.data.declined_at;     
+                    webhookEntry.Comments__c = payload.data.decline_reason;
                     insertWebhookEntry(webhookEntry);
                 }
                 when 'form.completed'{

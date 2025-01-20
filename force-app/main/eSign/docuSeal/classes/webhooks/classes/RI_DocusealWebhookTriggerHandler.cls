@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 01-14-2025
+ * @last modified on  : 01-20-2025
 **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
@@ -51,6 +51,8 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                         // Handle document attachment if needed
                     } else if (entry.Event_Type__c == 'form.declined') {
                         submission.Declined_At__c = entry.Event_At__c;
+                        submission.Decline_Reason__c = 'The submission was declined. \nReason: ' 
+                                                + entry.Comments__c;                        
                     }
                 }                
                 submissionsToSave.add(submission);
