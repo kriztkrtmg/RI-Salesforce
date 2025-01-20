@@ -63,6 +63,27 @@
                         <lightning-layout-item size="3" padding="around-small" key={entry.id}>
                             <lightning-card variant="Narrow"  icon-name={selectedAssetType.iconName} title={entry.label} class="card slds-card_boundary">
                                 <p class="slds-p-horizontal_small">{entry.body}</p>
+                                <!-- Error Message Section -->
+                                <template if:true={entry.hasError}>
+                                    <div class="slds-theme_error slds-p-around_medium">
+                                        <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                            <div class="slds-col slds-size_2-of-12">
+                                                <lightning-icon 
+                                                    icon-name="utility:error" 
+                                                    variant="inverse" 
+                                                    size="small" 
+                                                    class="slds-m-right_small">
+                                                </lightning-icon>
+                                            </div>
+                                            <div class="slds-col slds-size_10-of-12">
+                                                <p class="slds-text-color_inverse">
+                                                    Please click "Edit" to review and fix errors before continuing.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                
                                 <lightning-button 
                                     onclick={handleItemRemove} 
                                     label="Remove" 

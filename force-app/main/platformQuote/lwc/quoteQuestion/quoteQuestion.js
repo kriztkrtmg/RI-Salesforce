@@ -129,6 +129,7 @@ export default class QuoteQuestion extends LightningElement {
     /* Standard input handlers */
     handleOnChange(event){
         event.stopPropagation();
+        this.resetValidationMessage();
         let input = event.target;
         const {nodeName, type:inputType, value} = input;
         if(this._question.inputType === YEAR_INPUT_TYPE){
@@ -159,6 +160,11 @@ export default class QuoteQuestion extends LightningElement {
                     break;
             }
         }
+    }
+
+    resetValidationMessage(){
+        console.log("resetValidationMessage");
+        this._question.validationFailedMessage = "";
     }
     
     handleOnBlur(event) {

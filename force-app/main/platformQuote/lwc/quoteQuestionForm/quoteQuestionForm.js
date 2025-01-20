@@ -50,7 +50,7 @@ export default class QuoteQuestionForm extends LightningElement {
     selectedAssetType = {};
     modalQuestionList = [];
     _formEntries = new Map();
-    _question;
+    _question; // is the question that has the form questions set as true.
     _initialQuestionList;
     _assetSelected;
     @track options;
@@ -79,11 +79,14 @@ export default class QuoteQuestionForm extends LightningElement {
 
     @api
     set question(value) {
-        if (this._question !== value) {
-            this._question = Object.assign({}, value); //makes new object
+        if (this._question !== value) { // checking if question is not already available.
+            this._question = Object.assign({}, value); //assigning the question to our local variable.
+            
             //Have to do this because there is no indicator when the questions come back what is supposed to be the base line set of questions
+            //What??This is always true...
             this._initialQuestionList = Object.assign([], this._question.formQuestions.filter(qq => qq.controllingQuestions !== null || qq.controllingQuestions !== undefined));
-            this.modalQuestionList = this._initialQuestionList;
+            this.modalQuestionList = this._initialQuestionList; // if there are questions this should already have the validation failed message.
+
             if(this._question.questionId === "SAGE_PLAUTO_00007" || this._question.questionId === "SAGE_PLAUTO_00001"){
                 this.showDropDown = true;
                 this.useCards = true;
@@ -168,6 +171,7 @@ export default class QuoteQuestionForm extends LightningElement {
         let nicknamePopulated = true;
         let overwritting = false;
         let answeredFormQuestions = []; //reset the answered questions for each new entry
+        
         //Handled seperately from the quote questions since it is a default input not a quoteQuestion LWC
         let nicknameInput = this.template.querySelector(".nicknameInput");
         if(nicknameInput){
@@ -289,24 +293,38 @@ export default class QuoteQuestionForm extends LightningElement {
         this._formEntries.delete(removedPillName);
     }
 
+    /**
+     * Handle the event fired when the user clicks the edit button on a quote form entry pill.
+     * Retrieves the selected form questions from the _formEntries Map and configures them using configureQuestion.
+     * Sets the modalQuestionList to the configured questions and shows the modal with the prefillFollowUps flag set to true.
+     * @param {Event} event - The event fired when the user clicks the edit button.
+     */
     handleEditEntry(event){
-        const entryToEdit = event.target.getAttribute("data-id");
-        if(this._formEntries.has(entryToEdit)){
-            this.selectedNickname = entryToEdit;
-            this._assetSelected = entryToEdit;
-            let configuredList = [];
-            this.selectedFormQuestions = this._formEntries.get(entryToEdit);
-            for(let q of [...this.selectedFormQuestions]){
-                if(this._initialQuestionList.some(obj => obj.questionId === q.questionId)){
-                    configureQuestion(q);
-                    configuredList.push(q);
+        try{
+            const entryToEdit = event.target.getAttribute("data-id");
+            if(this._formEntries.has(entryToEdit)){
+                this.selectedNickname = entryToEdit;
+                this._assetSelected = entryToEdit;
+                let configuredList = [];
+                this.selectedFormQuestions = this._formEntries.get(entryToEdit);
+                this._resetHasErrorToFalseForPillItem(entryToEdit);
+
+                for(let q of [...this.selectedFormQuestions]){
+                    if(this._initialQuestionList.some(obj => obj.questionId === q.questionId)){
+                        configureQuestion(q);
+                        configuredList.push(q);
+                    }
                 }
+
+                this.modalQuestionList = configuredList.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
+                this.prefillFollowUps = true;
+                this.formButtonLabel = "Edit Entry";
+                this.isEditing = true;
+                this._modal.show();
             }
-            this.modalQuestionList = configuredList.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-            this.prefillFollowUps = true;
-            this.formButtonLabel = "Edit Entry";
-            this.isEditing = true;
-            this._modal.show();
+        
+        }catch(error){
+            this._showError(error);
         }
     }
 
@@ -363,9 +381,29 @@ export default class QuoteQuestionForm extends LightningElement {
     _initEntries(question){
         this.pillItems = []; //init the pill items to combat page caching.
         let entriesQuestion;
+        //selected question is not set from anywhere so I think this will always be true false.
         if(!!this.selectedQuestion && !!this.selectedQuestion.followUps) {
             entriesQuestion = this.selectedQuestion.followUps.find(followupQuestion => followupQuestion.questionId === question.questionId);
         }
+
+        if (question.formEntryMap != null) {
+            this._formEntries = new Map(
+                Object.entries(question.formEntryMap).map(([key, value]) => {
+                    // Check if any item in the list has a validation error
+                    const hasError = value.some(item => 
+                        item.validationFailedMessage && 
+                        item.validationFailedMessage.trim() !== ''
+                    );
+                    // Create pill with error state based on validation
+                    this._makePill(key, key, hasError);
+                    
+                    // Deep clone the entire value list
+                    return [key, JSON.parse(JSON.stringify(value))];
+                })
+            );
+            return;
+        }
+
         fetchSavedAssetQuestions({questionRequestWrapper: {
             quoteRequestId: this.quoteRequestId, 
             assetType: this.selectedAssetType.assetType, 
@@ -377,7 +415,7 @@ export default class QuoteQuestionForm extends LightningElement {
             if(data){
                 for (let questionWrapper of data) {
                     this._makePill(questionWrapper.nickname, questionWrapper.displayName);
-                    this._formEntries.set(questionWrapper.nickname, questionWrapper.questions);
+                    this._formEntries.set(questionWrapper.nickname, questionWrapper.questions); // here this form entries should also be prefilled.
                 }
             }
         });
@@ -397,19 +435,30 @@ export default class QuoteQuestionForm extends LightningElement {
             });
     }
 
-    _makePill(assetId, nickname){
+    _makePill(assetId, nickname, hasError = false){
         let pill = {
             label: nickname,
             name: nickname,
             id : nickname,
             iconName: "utility:success",
-            type: "icon"
+            type: "icon",
+            hasError: hasError
         };
         if(assetId !== null && assetId !== undefined){
             pill.id = assetId;
         }
         this.pillItems.push(pill);
         this.showPillContainer = true;
+    }
+
+    _resetHasErrorToFalseForPillItem(pillId){
+        const index = this.pillItems.findIndex((obj) => obj.id === pillId);
+        
+        let pillItem = this.pillItems[index];
+        pillItem.hasError = false;
+
+        let newValue = {...pillItem};
+        this.pillItems[index] = newValue;
     }
 
     _answerPopulated(question){
