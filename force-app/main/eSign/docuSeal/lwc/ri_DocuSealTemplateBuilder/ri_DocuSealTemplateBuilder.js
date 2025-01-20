@@ -52,11 +52,17 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         if (data) {
             this.relatedRecordName = data.fields.Name.value;
             this.signerEmail = data.fields.VRNA__Account__r.value.fields.VRNA__Email__c.value;
-            this.signerPhone = data.fields.VRNA__Account__r.value.fields.Phone.value;
+            this.signerPhone = this.getFormattedPhoneNumber(data.fields.VRNA__Account__r.value.fields.Phone.value);
         } else if (error) {
             this.error = error;
             console.error('@@Error fetching related record:', error);
         }
+    }
+
+    getFormattedPhoneNumber(phoneNumber) {
+        if (!phoneNumber) return '';
+        const cleanNumber = phoneNumber.replace(/\D/g, '');
+        return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
     }
 
     @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD]}) 
