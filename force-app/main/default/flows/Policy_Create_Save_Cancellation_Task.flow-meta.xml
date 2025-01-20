@@ -529,12 +529,64 @@ TODAY() +1
         <dataType>String</dataType>
         <expression>IF(
     AND(
+        {!daysUntilCancellation} &gt;= 1,
+        {!daysUntilCancellation} &lt;= 90,
+        ISPICKVAL($Record.VRNA__Branch__c, &quot;Platform&quot;),
+        OR(
+            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Cancelled&quot;),
+            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;)
+        )
+
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;,
+            CASE(
+                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                &quot;Non-Payment&quot;, &quot;CSR&quot;,
+                &quot;AOR&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Broker of Record Change&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Insured&apos;s Request&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Underwriting Reasons&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Other&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Not Taken&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Default&quot;
+            ),
+        &quot;Renewal&quot;,
+            CASE(
+                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                &quot;AOR&quot;, &quot;Account Manager&quot;,
+                &quot;Broker of Record Change&quot;, &quot;Account Manager&quot;,
+                &quot;Insured&apos;s Request&quot;, &quot;Account Manager&quot;,
+                &quot;Underwriting Reasons&quot;, &quot;Account Manager&quot;,
+                &quot;Not Taken&quot;, &quot;Account Manager&quot;,
+                &quot;Non-Payment&quot;, &quot;CSR&quot;,
+                &quot;Other&quot;, &quot;CSR&quot;,
+                &quot;&quot;, &quot;CSR&quot;,
+                &quot;Default&quot;
+            ),
+        &quot;Default&quot;
+    ),
+    &quot;Default&quot;
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Assign the task owner if the Cancellation Date - Effective Date is more than 90.</description>
+        <name>RoleAssignmentForCancellationDatemorethan90</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        {!daysUntilCancellation} &gt; 90,
         OR(
             ISPICKVAL($Record.VRNA__Status__c, &quot;Cancelled&quot;),
             ISPICKVAL($Record.VRNA__Status__c, &quot;Pending Cancellation&quot;)
         ),
-        ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
-        {!daysUntilCancellation} &gt; 90
+        OR(
+            ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
+            ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;Renewal&quot;)
+        ),
+        ISPICKVAL($Record.VRNA__Branch__c, &quot;Platform&quot;)
     ),
     IF(
         OR(
@@ -552,44 +604,24 @@ TODAY() +1
             ),
             &quot;CSR&quot;,
             IF(
-                OR(TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Not Taken&quot;),
-                IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Default&quot;
+                AND(
+                    TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Not Taken&quot;,
+                    ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;)
+                ),
+                IF(
+                    {!$Record.VRNA__House__c},
+                    &quot;Account Manager&quot;,
+                    &quot;Producer&quot;
+                ),
+                IF(
+                    AND(
+                        TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Not Taken&quot;,
+                        ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;Renewal&quot;)
+                    ),
+                    &quot;Account Manager&quot;,
+                    &quot;Default&quot;
+                )
             )
-        )
-    ),
-    &quot;Default&quot;
-)</expression>
-    </formulas>
-    <formulas>
-        <description>Assign the task owner if the Cancellation Date - Effective Date is more than 90.</description>
-        <name>RoleAssignmentForCancellationDatemorethan90</name>
-        <dataType>String</dataType>
-        <expression>IF(
-    AND(
-        OR(
-            ISPICKVAL($Record.VRNA__Status__c, &quot;Cancelled&quot;),
-            ISPICKVAL($Record.VRNA__Status__c, &quot;Pending Cancellation&quot;)
-        ),
-        ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
-        {!daysUntilCancellation} &gt; 90
-    ),
-    IF(
-        OR(
-            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;AOR&quot;,
-            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Broker of Record Change&quot;,
-            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Insured&apos;s Request&quot;,
-            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Underwriting Reasons&quot;
-        ),
-        &quot;Account Manager&quot;,
-        IF(
-            OR(
-                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Non-Payment&quot;,
-                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Other&quot;,
-                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;&quot;
-            ),
-            &quot;CSR&quot;,
-            &quot;Default&quot;
         )
     ),
     &quot;Default&quot;
