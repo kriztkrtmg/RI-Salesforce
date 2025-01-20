@@ -4,7 +4,7 @@
         <name>Send_Cancellation_Notice_to_Producers</name>
         <label>Send Cancellation Notice to Producers</label>
         <locationX>748</locationX>
-        <locationY>3161</locationY>
+        <locationY>3269</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -45,7 +45,7 @@
         <name>Send_task_notification_to_AM</name>
         <label>Send task notification to AM</label>
         <locationX>842</locationX>
-        <locationY>2501</locationY>
+        <locationY>2609</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
@@ -90,7 +90,7 @@
         <name>Assign_Cancellation_Notification_Recipients</name>
         <label>Assign Cancellation Notification Recipients</label>
         <locationX>748</locationX>
-        <locationY>3053</locationY>
+        <locationY>3161</locationY>
         <assignmentItems>
             <assignToReference>CancalletionNotificationRecipients</assignToReference>
             <operator>Add</operator>
@@ -107,7 +107,7 @@
         <name>Assign_Recipients</name>
         <label>Assign Recipients</label>
         <locationX>842</locationX>
-        <locationY>2177</locationY>
+        <locationY>2285</locationY>
         <assignmentItems>
             <assignToReference>GetAMDetails</assignToReference>
             <operator>Add</operator>
@@ -120,10 +120,10 @@
         </connector>
     </assignments>
     <assignments>
-        <name>DebugFormulaResults</name>
+        <name>Debug_Formula_Results</name>
         <label>Debug Formula Results</label>
-        <locationX>193</locationX>
-        <locationY>1079</locationY>
+        <locationX>880</locationX>
+        <locationY>755</locationY>
         <assignmentItems>
             <assignToReference>OutputDaysUntilCancellation</assignToReference>
             <operator>Assign</operator>
@@ -174,7 +174,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_the_Existing_Task_in_Expiring_Policy</targetReference>
+            <targetReference>Did_We_Find_The_Save_Cancellation_Task_RecordType</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -182,7 +182,7 @@
         <name>Set_the_producer_name</name>
         <label>Set the producer name</label>
         <locationX>842</locationX>
-        <locationY>2393</locationY>
+        <locationY>2501</locationY>
         <assignmentItems>
             <assignToReference>ProducerName</assignToReference>
             <operator>Add</operator>
@@ -198,7 +198,7 @@
         <name>Did_we_find_cancellation_task_in_expiring_policy</name>
         <label>Did we find cancellation task in expiring policy?</label>
         <locationX>325</locationX>
-        <locationY>971</locationY>
+        <locationY>1187</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -214,7 +214,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>DebugFormulaResults</targetReference>
+                <targetReference>Update_the_Existing_Task_in_Expiring_Policy</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -223,7 +223,7 @@
         <name>Did_we_find_existing_Save_Cancellation_Type_Task</name>
         <label>Did we find existing Save Cancellation Type Task?</label>
         <locationX>479</locationX>
-        <locationY>1637</locationY>
+        <locationY>1745</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_XLC_Cancellation_Confirmation_Task</targetReference>
         </defaultConnector>
@@ -248,7 +248,7 @@
         <name>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</name>
         <label>Did we find existing XLC Cancellation Confirmation Task?</label>
         <locationX>776</locationX>
-        <locationY>1853</locationY>
+        <locationY>1961</locationY>
         <defaultConnector>
             <targetReference>Create_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -273,7 +273,7 @@
         <name>Did_We_Find_The_Save_Cancellation_Task_RecordType</name>
         <label>Did We Find The Save Cancellation Task RecordType?</label>
         <locationX>880</locationX>
-        <locationY>647</locationY>
+        <locationY>863</locationY>
         <defaultConnector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </defaultConnector>
@@ -305,7 +305,7 @@
         <name>If_Policy_Not_House_Account_and_Primary_Producer_Present</name>
         <label>If Policy Not House Account and Primary Producer Present</label>
         <locationX>880</locationX>
-        <locationY>2945</locationY>
+        <locationY>3053</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -331,10 +331,32 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_PCH_Reason_Rewritten</name>
+        <label>Is PCH Reason Rewritten?</label>
+        <locationX>1169</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>PCH_Rewritten</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Rewritten</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
+            </connector>
+            <label>PCH Rewritten</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_The_New_Task_Type_same_as_Old_Task_Type</name>
         <label>Is The New Task Type same as Old Task Type?</label>
         <locationX>182</locationX>
-        <locationY>1745</locationY>
+        <locationY>1853</locationY>
         <defaultConnector>
             <targetReference>Update_the_due_date_of_the_existing_task</targetReference>
         </defaultConnector>
@@ -359,7 +381,7 @@
         <name>Is_the_policy_superseding</name>
         <label>Is the policy superseding?</label>
         <locationX>479</locationX>
-        <locationY>755</locationY>
+        <locationY>971</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -385,7 +407,7 @@
         <name>Is_the_Task_assigned_to_primary_producer</name>
         <label>Is the Task assigned to primary producer</label>
         <locationX>974</locationX>
-        <locationY>2069</locationY>
+        <locationY>2177</locationY>
         <defaultConnector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </defaultConnector>
@@ -507,40 +529,34 @@ TODAY() +1
         <dataType>String</dataType>
         <expression>IF(
     AND(
-        {!daysUntilCancellation} &gt;= 1,
-        {!daysUntilCancellation} &lt;= 90,
         OR(
-            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Cancelled&quot;),
-            ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;)
-        )
+            ISPICKVAL($Record.VRNA__Status__c, &quot;Cancelled&quot;),
+            ISPICKVAL($Record.VRNA__Status__c, &quot;Pending Cancellation&quot;)
+        ),
+        ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
+        {!daysUntilCancellation} &gt; 90
     ),
-    CASE(
-        {!$Record.VRNA__Agency_Business_Type__c},
-        &quot;New Business&quot;,
-            CASE(
-                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
-                &quot;Non-Payment&quot;, &quot;CSR&quot;,
-                &quot;AOR&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Broker of Record Change&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Insured&apos;s Request&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Underwriting Reasons&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Other&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
-                &quot;Default&quot;
+    IF(
+        OR(
+            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;AOR&quot;,
+            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Broker of Record Change&quot;,
+            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Insured&apos;s Request&quot;,
+            TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Underwriting Reasons&quot;
+        ),
+        &quot;Account Manager&quot;,
+        IF(
+            OR(
+                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Non-Payment&quot;,
+                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Other&quot;,
+                TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;&quot;
             ),
-        &quot;Renewal&quot;,
-            CASE(
-                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
-                &quot;AOR&quot;, &quot;Account Manager&quot;,
-                &quot;Broker of Record Change&quot;, &quot;Account Manager&quot;,
-                &quot;Insured&apos;s Request&quot;, &quot;Account Manager&quot;,
-                &quot;Underwriting Reasons&quot;, &quot;Account Manager&quot;,
-                &quot;Non-Payment&quot;, &quot;CSR&quot;,
-                &quot;Other&quot;, &quot;CSR&quot;,
-                &quot;&quot;, &quot;CSR&quot;,
+            &quot;CSR&quot;,
+            IF(
+                OR(TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Not Taken&quot;),
+                IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
                 &quot;Default&quot;
-            ),
-        &quot;Default&quot;
+            )
+        )
     ),
     &quot;Default&quot;
 )</expression>
@@ -610,13 +626,17 @@ TODAY() +1
         <dataType>String</dataType>
         <expression>IF(
     {!TaskOwnerInString} = &quot;CSR&quot;,
-    {!$Record.Customer_Service_Representative__c},
+    IF(
+        ISBLANK({!$Record.Customer_Service_Representative__c}),
+        {!$Record.VRNA__Account_Manager__c},
+        {!$Record.Customer_Service_Representative__c}
+    ),
     IF(
         {!TaskOwnerInString} = &quot;Producer&quot;,
         {!$Record.VRNA__Primary_Producer__c},
         {!$Record.VRNA__Account_Manager__c}
-            )
-        )</expression>
+    )
+)</expression>
     </formulas>
     <formulas>
         <name>TaskDueDate</name>
@@ -690,7 +710,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Create_Save_Cancellation_Task</name>
         <label>Create Save Cancellation Task</label>
         <locationX>974</locationX>
-        <locationY>1961</locationY>
+        <locationY>2069</locationY>
         <connector>
             <targetReference>Is_the_Task_assigned_to_primary_producer</targetReference>
         </connector>
@@ -742,11 +762,11 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
     <recordLookups>
         <name>Get_Cancellation_PCH_On_Policy</name>
         <label>Get Cancellation PCH On Policy</label>
-        <locationX>880</locationX>
+        <locationX>1169</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
+            <targetReference>Is_PCH_Reason_Rewritten</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -788,10 +808,10 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Custom_Notification_Record</name>
         <label>Get Custom Notification Record</label>
         <locationX>880</locationX>
-        <locationY>539</locationY>
+        <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Did_We_Find_The_Save_Cancellation_Task_RecordType</targetReference>
+            <targetReference>Debug_Formula_Results</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -811,7 +831,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
         <locationX>479</locationX>
-        <locationY>1529</locationY>
+        <locationY>1637</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_existing_Save_Cancellation_Type_Task</targetReference>
@@ -855,7 +875,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Existing_XLC_Cancellation_Confirmation_Task</name>
         <label>Get Existing XLC Cancellation Confirmation Task</label>
         <locationX>776</locationX>
-        <locationY>1745</locationY>
+        <locationY>1853</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</targetReference>
@@ -892,7 +912,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Save_Cancellation_Record_Type</name>
         <label>Get Save Cancellation Record Type</label>
         <locationX>880</locationX>
-        <locationY>431</locationY>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Custom_Notification_Record</targetReference>
@@ -920,7 +940,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Save_Cancellation_Task_for_Expiring_Policy</name>
         <label>Get Save Cancellation Task for Expiring Policy</label>
         <locationX>325</locationX>
-        <locationY>863</locationY>
+        <locationY>1079</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_cancellation_task_in_expiring_policy</targetReference>
@@ -972,7 +992,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_the_Producer</name>
         <label>Get the Producer</label>
         <locationX>842</locationX>
-        <locationY>2285</locationY>
+        <locationY>2393</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_the_producer_name</targetReference>
@@ -995,7 +1015,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_due_date_of_the_existing_task</name>
         <label>Update the due date of the existing task</label>
         <locationX>314</locationX>
-        <locationY>1853</locationY>
+        <locationY>1961</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1019,7 +1039,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_Existing_Task_in_Expiring_Policy</name>
         <label>Update the Existing Task in Expiring Policy</label>
         <locationX>193</locationX>
-        <locationY>1187</locationY>
+        <locationY>1295</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
@@ -1056,7 +1076,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_Existing_Task_To_Save_Cancellation_Task</name>
         <label>Update the Existing Task To Save Cancellation Task</label>
         <locationX>50</locationX>
-        <locationY>1853</locationY>
+        <locationY>1961</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1104,7 +1124,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_XLC_Cancellation_to_Save_Cancellation</name>
         <label>Update XLC Cancellation to Save Cancellation</label>
         <locationX>578</locationX>
-        <locationY>1961</locationY>
+        <locationY>2069</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1155,7 +1175,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
     </recordUpdates>
     <start>
-        <locationX>754</locationX>
+        <locationX>1043</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Cancellation_PCH_On_Policy</targetReference>
