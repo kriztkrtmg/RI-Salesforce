@@ -204,9 +204,19 @@ public with sharing class RI_HttpCalloutUtilityHelper {
 			Type typeObject = Type.forName(params.httpCalloutErrorInterfaceImplName);
 			RI_HttpCalloutErrorHandlerInterface impl = (RI_HttpCalloutErrorHandlerInterface) typeObject.newInstance();
 			result = impl.processError(response, params);
-		} else {
+		}else if (
+			response != null &&
+			bodyType != null &&
+			response.getStatusCode() == 422
+		){
+			List<RI_ValidationFailedMessage> validationMessages = 
+			(List<RI_ValidationFailedMessage>) JSON.deserialize(
+				response.getBody(), List<RI_ValidationFailedMessage>.class);
+			Logger.info('Validation Failed');
+			result = validationMessages;
+		}else {
 			throw new HttpCalloutUtilityException(
-				System.Label.HttpResponse_ERROR + '\nWith Reponse: ' + response.getBody()
+				System.Label.HttpResponse_ERROR + '\nWith Response: ' + response.getBody()
 			);
 		}
 		return result;

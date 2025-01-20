@@ -1,5 +1,4 @@
 import { api, LightningElement } from 'lwc';
-import {configureQuestion}       from "c/quoteQuestionUtils";
 import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
 import getChoicesForDependentQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
@@ -91,20 +90,27 @@ export default class QuoteQuestionsDisplay extends LightningElement {
 
     saveForm(event){
         let moveForward = event.target.label === "Continue";
+
+        //extract all shadow DOM
         const questions = [...this.template.querySelectorAll(".quoteQuestion")];
+        
         //if we are moving forward validate the questions, if we are moving backward don't and just save them.
         const formValid = moveForward ? this._validateQuestions(questions) : true; 
         if(formValid){
-            let responses = [];
+            let responses = []; // this are either question / form entries
             let formEntryMap = {};
             for (const question of [...questions]) {
                 const response = question.response;
                 if (response.answer !== null || response.formEntries !== null) {
-                    //Grab the baseline question
-                    responses.push(response);
-                    if (question.formEntryMap !== null) {
+
+                    if (question.response.hasFormQuestions && question.formEntryMap !== null) {
                         formEntryMap = Object.assign({}, question.formEntryMap);
+                        //attaching it in the response itself
+                        response.formEntryMap = formEntryMap;
                     }
+                
+                     //Grab the baseline question
+                     responses.push(response);
                 }
                 if(response.followUps !== null && response.followUps !== undefined){
                     //Follow ups stay stacked with their controlling question
