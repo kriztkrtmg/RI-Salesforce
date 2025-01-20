@@ -335,13 +335,13 @@
         <label>Is PCH Reason Rewritten?</label>
         <locationX>1169</locationX>
         <locationY>431</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <defaultConnectorLabel>PCH Rewritten</defaultConnectorLabel>
         <rules>
-            <name>PCH_Rewritten</name>
+            <name>PCH_NOT_Rewritten</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <operator>NotEqualTo</operator>
                 <rightValue>
                     <stringValue>Rewritten</stringValue>
                 </rightValue>
@@ -349,7 +349,7 @@
             <connector>
                 <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
             </connector>
-            <label>PCH Rewritten</label>
+            <label>PCH NOT Rewritten</label>
         </rules>
     </decisions>
     <decisions>
@@ -1202,7 +1202,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>SaveCancellationComment</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
