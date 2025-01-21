@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the PDF Template Builder
   @author            : Arijeet
-  @last modified on  : 01-13-2025
+  @last modified on  : 01-21-2025
 -->
 <template>
     <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
@@ -32,7 +32,7 @@
             <lightning-input 
                 type="file" 
                 label="Select the type above and upload the file to be sent for signing" 
-                accept=".pdf"
+                accept=".pdf,.doc,.docx"
                 onchange={handleFileChange}
                 disabled={fileSelectorDisabled}>
             </lightning-input>

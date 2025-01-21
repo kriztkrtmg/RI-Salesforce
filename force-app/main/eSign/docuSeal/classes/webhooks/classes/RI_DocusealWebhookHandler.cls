@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 01-20-2025
+ * @last modified on  : 01-21-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -113,6 +113,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 }
                 when 'form.completed'{
                     for(DocumentDetails document: payload.data.documents){
+                        webhookEntry.Id = null;
                         webhookEntry.Event_At__c = payload.data.completed_at;
                         webhookEntry.Document_Type__c = document.name;
                         webhookEntry.Document_URL__c = document.url;
