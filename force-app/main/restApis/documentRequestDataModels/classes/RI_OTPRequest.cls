@@ -12,7 +12,7 @@ public without sharing class RI_OTPRequest {
 	public void sendOtpEmail() {
 		if (!String.isBlank(accountId)) {
 			Account account = [
-				SELECT Id, VRNA__Email__c
+				SELECT Id, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c
 				FROM Account
 				WHERE Id = :accountId
 				LIMIT 1
