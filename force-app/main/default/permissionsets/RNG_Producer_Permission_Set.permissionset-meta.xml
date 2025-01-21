@@ -24,8 +24,12 @@
         <apexClass>RI_QuickProposal</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-        <classAccesses>
+    <classAccesses>
         <apexClass>RI_SynergyHttpService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_AgentAcquisitionFormController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -4600,6 +4604,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Outreach__c.Legacy_LeadId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Outreach__c.FlowType__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
