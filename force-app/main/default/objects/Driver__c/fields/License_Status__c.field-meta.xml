@@ -11,29 +11,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Valid</fullName>
+                <fullName>VALID</fullName>
                 <default>false</default>
                 <label>Valid</label>
             </value>
             <value>
-                <fullName>Limited</fullName>
-                <default>false</default>
-                <label>Limited</label>
-            </value>
-            <value>
-                <fullName>Pending</fullName>
-                <default>false</default>
-                <label>Pending</label>
-            </value>
-            <value>
-                <fullName>Revoked</fullName>
+                <fullName>REVOKED</fullName>
                 <default>false</default>
                 <label>Revoked</label>
             </value>
             <value>
-                <fullName>Withdrawn</fullName>
+                <fullName>VALIDFOREIGN</fullName>
                 <default>false</default>
-                <label>Withdrawn</label>
+                <label>Valid Foreign</label>
             </value>
             <value>
                 <fullName>Surrender</fullName>
@@ -41,7 +31,7 @@
                 <label>Surrender</label>
             </value>
             <value>
-                <fullName>Suspended</fullName>
+                <fullName>SUSPENDED</fullName>
                 <default>false</default>
                 <label>Suspended</label>
             </value>
@@ -51,7 +41,7 @@
                 <label>Invalid</label>
             </value>
             <value>
-                <fullName>Expired</fullName>
+                <fullName>EXPIRED</fullName>
                 <default>false</default>
                 <label>Expired</label>
             </value>
@@ -79,6 +69,16 @@
                 <fullName>None</fullName>
                 <default>false</default>
                 <label>None</label>
+            </value>
+            <value>
+                <fullName>PERMIT</fullName>
+                <default>false</default>
+                <label>Permit</label>
+            </value>
+            <value>
+                <fullName>UNLICENSED</fullName>
+                <default>false</default>
+                <label>Unlicensed</label>
             </value>
         </valueSetDefinition>
     </valueSet>
