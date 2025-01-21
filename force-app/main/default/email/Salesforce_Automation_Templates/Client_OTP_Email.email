@@ -64,13 +64,13 @@
           </tr>
           <tr>
             <td class="email-content">
-              <p class="email-text"> To complete your request, please use the following One-Time Password (OTP): <br />
+              <p class="email-text"> Please use the following One-Time Password (OTP) to {{TEMPLATE_START_TEXT}}: <br />
               </p>
             </td>
           </tr>
           <tr>
             <td class="email-content">
-              <p class="email-text">
+              <p class="email-text" style="font-size: 24px;">
                 <b>{{OTP}}</b>
                 <br />
               </p>
