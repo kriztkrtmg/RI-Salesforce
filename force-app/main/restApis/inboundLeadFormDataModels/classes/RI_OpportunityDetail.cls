@@ -49,7 +49,8 @@ public with sharing class RI_OpportunityDetail {
 		public String tillDate;
 		public String employersName;
 		public String position;
-		//public String employersAddress;
+		public RI_Address employersAddress;
+		public String totalYearsOfExperience;
 	}
 
 	public class PriorPolicy {

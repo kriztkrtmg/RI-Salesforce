@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.AvoidDeeplyNestedIfStmts')
 public without sharing class RI_AgentAcquisitionMapper {
 	public static Account mapAgentAcquisitionForm(
 		Account account,
@@ -95,8 +96,15 @@ public without sharing class RI_AgentAcquisitionMapper {
 
 					account.Employer_Name__c = firstWorkExperience.employersName;
 					account.Position__c = firstWorkExperience.position;
+					account.Experience__c = firstWorkExperience.totalYearsOfExperience;
 					account.From__c = RI_Utils.convertEpochStringToDateWithTimeReset(firstWorkExperience.fromDate);
 					account.Till__c = RI_Utils.convertEpochStringToDateWithTimeReset(firstWorkExperience.tillDate);
+					if (firstWorkExperience.employersAddress != null) {
+						RI_Address employersAddress = firstWorkExperience.employersAddress;
+						account.City__c = employersAddress.city;
+						account.State__c = employersAddress.stateCode;
+						account.Country__c = employersAddress.countryCode != null ? employersAddress.countryCode : 'US';
+					}
 				}
 			}
 		}
