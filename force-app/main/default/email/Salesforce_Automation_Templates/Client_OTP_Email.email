@@ -1,256 +1,110 @@
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-  <title></title>
-  <!--[if !mso]><!-->
-  <meta http-equiv="X-UA-Compatible" content="IE=edge"></meta>
-  <!--<![endif]-->
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></meta>
-  <meta name="viewport" content="width=device-width, initial-scale=1"></meta>
-  <style type="text/css">
-    #outlook a {
-      padding: 0;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      -webkit-text-size-adjust: 100%;
-      -ms-text-size-adjust: 100%;
-    }
-
-    table,
-    td {
-      border-collapse: collapse;
-      mso-table-lspace: 0pt;
-      mso-table-rspace: 0pt;
-    }
-
-    img {
-      border: 0;
-      height: auto;
-      line-height: 100%;
-      outline: none;
-      text-decoration: none;
-      -ms-interpolation-mode: bicubic;
-    }
-
-    p {
-      display: block;
-      margin: 13px 0;
-    }
-  </style>
-  <!--[if mso]>
-        <noscript>
-        <xml>
-        <o:OfficeDocumentSettings>
-          <o:AllowPNG/>
-          <o:PixelsPerInch>96</o:PixelsPerInch>
-        </o:OfficeDocumentSettings>
-        </xml>
-        </noscript>
-        <![endif]-->
-  <!--[if lte mso 11]>
-        <style type="text/css">
-          .mj-outlook-group-fix { width:100% !important; }
-        </style>
-        <![endif]-->
-  <!--[if !mso]><!-->
-  <link href="http://fonts.cdnfonts.com/css/noir" rel="stylesheet" type="text/css"></link>
-  <style type="text/css">
-    @import url(http://fonts.cdnfonts.com/css/noir);
-  </style>
-  <!--<![endif]-->
-  <style type="text/css">
-    @media only screen and (min-width:480px) {
-      .mj-column-per-100 {
-        width: 100% !important;
-        max-width: 100%;
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Your One-Time Password (OTP) is here.</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- External font import -->
+    <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+    <!-- CSS Style -->
+    <style type="text/css">
+      /* Main Container */
+      .email-container {
+        background-color: white;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0;
       }
 
-      .mj-column-per-80 {
-        width: 80% !important;
-        max-width: 80%;
+      /* Email Body Table */
+      .email-table {
+        width: 100%;
+        border-collapse: collapse;
       }
 
-      .mj-column-per-28 {
-        width: 28% !important;
-        max-width: 28%;
+      /* Email Body Content */
+      .email-content {
+        padding: 10px 25px;
+        word-break: break-word;
       }
 
-      .mj-column-per-72 {
-        width: 72% !important;
-        max-width: 72%;
+      /* Text Content */
+      .email-text {
+        font-family: 'NoirNo1', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+        color: black;
+        text-align: left;
+        margin: 0;
+        /* Avoid removing if margin reset is critical */
       }
-    }
-  </style>
-  <style media="screen and (min-width:480px)">
-    .moz-text-html .mj-column-per-100 {
-      width: 100% !important;
-      max-width: 100%;
-    }
-
-    .moz-text-html .mj-column-per-80 {
-      width: 80% !important;
-      max-width: 80%;
-    }
-
-    .moz-text-html .mj-column-per-28 {
-      width: 28% !important;
-      max-width: 28%;
-    }
-
-    .moz-text-html .mj-column-per-72 {
-      width: 72% !important;
-      max-width: 72%;
-    }
-  </style>
-  <style type="text/css">
-    @media only screen and (max-width:480px) {
-      table.mj-full-width-mobile {
-        width: 100% !important;
-      }
-
-      td.mj-full-width-mobile {
-        width: auto !important;
-      }
-    }
-  </style>
-  <style type="text/css">
-.content {
-      padding: 40px 0 40px 0;
-    }
-     .footer{
-        padding: 20px 0px 20px 60px;
-        }
-    .top-container {
-      padding: 30px 55px;
-    }
-    @media only screen and (max-width:480px) {
-      .content {
-        padding: 40px 0px 40px 10px;
-      }
-.footer{
-        padding: 20px 0px 20px 20px;
-        }
-      .top-container {
-        padding: 30px 10px;
-      }
-    }
-  </style>
-</head>
-
-<body style="word-spacing:normal;background-color:#d7dde5;">
-  <div style="background-color:#d7dde5;">
-    <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><v:rect style="width:600px;" xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false"><v:fill origin="0, -0.5" position="0, -0.5" src="https://insured.s3.amazonaws.com/templates/email/static/otp-template-bg.png" type="frame" size="1,1" aspect="atleast" /><v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0"><![endif]-->
-    <div style="background:url(https://insured.s3.amazonaws.com/templates/email/static/otp-template-bg.png) center top / cover no-repeat;background-position:center top;background-repeat:no-repeat;background-size:cover;margin:0px auto;max-width:600px;">
-      <div style="line-height:0;font-size:0;">
-        <table align="center" background="https://insured.s3.amazonaws.com/templates/email/static/otp-template-bg.png" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:url(https://insured.s3.amazonaws.com/templates/email/static/otp-template-bg.png) center top / cover no-repeat;background-position:center top;background-repeat:no-repeat;background-size:cover;width:100%;">
-          <tbody>
-            <tr>
-              <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="top-container-outlook" style="vertical-align:top;width:600px;" ><![endif]-->
-                <div class="mj-column-per-100 mj-outlook-group-fix top-container" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                  <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                    <tbody>
-                      <tr>
-                        <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                          <div style="font-family:Noir;font-size:20px;font-weight:400;line-height:30px;text-align:left;color:white;"><b> Protect what <br /> you love! </b></div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <!--[if mso | IE]></td></tr></table><![endif]-->
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    </style>
+  </head>
+  <body style="word-spacing: normal; background-color: #d7dde5;">
+    <!-- Renegade Logo-->
+    <div style="background-color: #ffffff; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
+      <table style="width: 100%; border: 0; background-color: #ffffff;" role="presentation">
+        <tr>
+          <!-- Logo Column -->
+          <td style="text-align: left; padding: 0px 25px;">
+            <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade Logo" width="175" style="display: block; border: none; outline: none; text-decoration: none; height: auto;" />
+          </td>
+        </tr>
+      </table>
     </div>
-    <!--[if mso | IE]></v:textbox></v:rect></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#ffffff" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-    <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
-      <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
+    <!-- Email Body-->
+    <div class="email-container">
+      <table role="presentation" class="email-table">
         <tbody>
           <tr>
-            <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-              <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="content-outlook" style="vertical-align:top;width:480px;" ><![endif]-->
-              <div class="mj-column-per-80 mj-outlook-group-fix content" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                  <tbody>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:Noir;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Hello,</div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:Noir;font-size:16px;font-weight:400;line-height:22px;text-align:left;color:#232A40;"><b>
-                            {{OTP}}
-                          </b></div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:Noir;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">is your Renegade authentication code. This code will expire in 5 minutes.</div>
-                        <div class="disclaimer" style="font-size: 10px; color: #999; text-align: left; margin-top: 10px;">Important Notice: This e-mail and files transmitted with it are intended solely for the use of the individual or entity to which they are addressed. This message may contain confidential and/or privileged material. If you are not the named addressee you should not disseminate, distribute, or copy this email. If you received this email by mistake, please delete it from your system and advise the sender immediately. Please be advised that we are unable to bind, endorse, or amend coverage until the change or request is confirmed in writing by an authorized representative of Renegade Insurance.</div>                                      
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <!--[if mso | IE]></td></tr></table><![endif]-->
+            <td class="email-content">
+              <p class="email-text"> Hi {{CUSTOMER_FIRST_NAME}}, </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text"> To complete your request, please use the following One-Time Password (OTP): <br />
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text">
+                <b>{{OTP}}</b>
+                <br />
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text"> This OTP is valid for 5 minutes and can only be used once. For security purposes, please do not share this OTP with anyone. </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text"> Best Regards, <br /> Renegade Insurance <br />
+                <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
+              </p>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-    <!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#E5F5FD" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-    <div style="background:#E5F5FD;background-color:#E5F5FD;margin:0px auto;max-width:600px;">
-<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#E5F5FD;background-color:#E5F5FD;width:100%;">
-        <tbody>
-          <tr>
-            <td class="footer" style="direction:ltr;font-size:0px;text-align:center;">
-              <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" style="vertical-align:top;width:151.2px;" ><![endif]-->
-              <div class="mj-column-per-28 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                  <tbody>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:16px 0 0 25px;word-break:break-word;">
-                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                          <tbody>
-                            <tr>
-                              <td style="width:126px;">
-                                <img alt="Renegade Insurance" height="auto" src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="126" />
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <!--[if mso | IE]></td><td class="" style="vertical-align:top;width:388.8px;" ><![endif]-->
-              <div class="mj-column-per-72 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                  <tbody>
-                    <tr>
-                      <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                        <div style="font-family:Noir;font-size:10px;font-weight:400;line-height:18px;text-align:left;color:#646977;">4961 Babcock St NE STE 7, Palm Bay, FL 32905 <br /> Renegade Insurance, LLC</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <!--[if mso | IE]></td></tr></table><![endif]-->
-            </td>
-          </tr>
-        </tbody>
+    <!-- Renegade Footer -->
+    <div style="background-color: #cbebfb; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
+      <table style="width: 100%; border: 0;  background-color: #cbebfb;" role="presentation">
+        <tr>
+          <!-- Logo Column -->
+          <td style="padding: 0px 25px;">
+            <img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" alt="Renegade Logo" width="75" style="max-width: 100%; height: auto; display: block; border: 0; min-width: 75px;" />
+          </td>
+          <!-- Address Column -->
+          <td>
+            <div style="font-family: NoirNo1, sans-serif; font-size: 14px; color: #646977; line-height: auto;"> 9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC </div>
+          </td>
+        </tr>
       </table>
     </div>
-    <!--[if mso | IE]></td></tr></table><![endif]-->
-  </div>
-</body>
-
+  </body>
 </html>
