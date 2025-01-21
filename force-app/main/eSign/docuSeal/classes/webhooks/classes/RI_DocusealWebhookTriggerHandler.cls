@@ -7,7 +7,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
 
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
         Set<String> submissionIds = extractSubmissionIds(newEntries);
-        if (submissionIds.isEmpty()) return;
+        if (submissionIds.isEmpty() && !(Trigger.isAfter && Trigger.isInsert)) return;
 
         Map<String, ESign_Submission__c> submissionMap = getSubmissionMap(submissionIds);
         List<ESign_Submission__c> submissionsToUpdate = processWebhookEntries(newEntries, submissionMap);
