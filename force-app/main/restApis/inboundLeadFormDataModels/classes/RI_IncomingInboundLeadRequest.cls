@@ -40,7 +40,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
 	public RI_ContactInfo contact;
 	public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
-	public String agentEmail, businessName, insuranceType, insuredFormId, leadId, leadDetailsLink;
+	public String agentEmail, businessName, insuranceType, insuredFormId, leadId, leadDetailsLink, flowType;
 	public String outreachRequestId;
 
 	//Commercial specific attributes
@@ -98,6 +98,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
 		if (null == account) {
 			throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
+		}
+
+		if (flowType == 'AGENT_ACQUISITION') {
+			return RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
 		}
 
 		if (String.isBlank(account.RecordTypeId) && String.isNotBlank(insuranceType)) {
