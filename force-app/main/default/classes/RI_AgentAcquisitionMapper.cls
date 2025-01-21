@@ -41,12 +41,8 @@ public without sharing class RI_AgentAcquisitionMapper {
 						: 'US';
 				}
 
-				// Map Residence Address
-				if (
-					agentAcquisition.mailingAddress != null &&
-					agentAcquisition.mailingAddressIndicator != null &&
-					agentAcquisition.mailingAddressIndicator
-				) {
+				// Map Mailing Address
+				if (agentAcquisition.mailingAddress != null) {
 					RI_Address mailingAddress = agentAcquisition.mailingAddress;
 					account.Mailing_Address__Street__s = mailingAddress.line1;
 					account.Mailing_Address__City__s = mailingAddress.city;
@@ -73,20 +69,36 @@ public without sharing class RI_AgentAcquisitionMapper {
 				}
 
 				// Map Boolean Indicators
-				account.Misdemeanor_conviction_or_charge_status__c = agentAcquisition.misdemeanorIndicator
+				account.Misdemeanor_conviction_or_charge_status__c = agentAcquisition.felonyIndicator != null &&
+					agentAcquisition.misdemeanorIndicator
 					? 'Yes'
 					: 'No';
-				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator ? 'Yes' : 'No';
-				account.Convicted_charged_with_military_offense__c = agentAcquisition.militaryOffenseIndicator
+				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator != null &&
+					agentAcquisition.felonyIndicator
 					? 'Yes'
 					: 'No';
-				account.Involved_in_administrative_proceeding__c = agentAcquisition.administrativeProceedingIndicator
+				account.Convicted_charged_with_military_offense__c = agentAcquisition.militaryOffenseIndicator !=
+					null && agentAcquisition.militaryOffenseIndicator
 					? 'Yes'
 					: 'No';
-				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator ? 'Yes' : 'No';
-				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator ? 'Yes' : 'No';
-				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator ? 'Yes' : 'No';
-				account.Insurance_contract_ended_for_misconduct__c = agentAcquisition.relationshipTerminatedIndicator
+				account.Involved_in_administrative_proceeding__c = agentAcquisition.administrativeProceedingIndicator !=
+					null && agentAcquisition.administrativeProceedingIndicator
+					? 'Yes'
+					: 'No';
+				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator != null &&
+					agentAcquisition.bankruptcyIndicator
+					? 'Yes'
+					: 'No';
+				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator != null &&
+					agentAcquisition.unpaidTaxesIndicator
+					? 'Yes'
+					: 'No';
+				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator != null &&
+					agentAcquisition.fraudIndicator
+					? 'Yes'
+					: 'No';
+				account.Insurance_contract_ended_for_misconduct__c = agentAcquisition.relationshipTerminatedIndicator !=
+					null && agentAcquisition.relationshipTerminatedIndicator
 					? 'Yes'
 					: 'No';
 
