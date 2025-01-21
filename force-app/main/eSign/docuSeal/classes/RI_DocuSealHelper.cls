@@ -124,6 +124,6 @@ public with sharing class RI_DocuSealHelper {
         String encoded = EncodingUtil.base64Encode(input);
         return encoded.replace('+', '-')
                      .replace('/', '_')
-                     .substringBeforeLast('=');
+                     .replaceAll('=+$', '');
     }
 }
