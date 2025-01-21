@@ -1,5 +1,5 @@
 // This is a wrapper object for the Opportunity Detail object on the Incoming Inbound Lead Request
-@SuppressWarnings('PMD.OneDeclarationPerLine')
+@SuppressWarnings('PMD.OneDeclarationPerLine, PMD.ExcessivePublicCount, PMD.TooManyFields')
 @isTest
 public with sharing class RI_OpportunityDetail {
 	public String productType;
