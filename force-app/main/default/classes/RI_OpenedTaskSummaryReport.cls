@@ -1,4 +1,5 @@
-public class RI_OpenedTaskSummaryReport implements Schedulable {
+@SuppressWarnings('PMD.CognitiveComplexity')
+public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
 
     // Core method to send the notifications to the users
     public static void sendWeeklyReminder() {
