@@ -22,6 +22,9 @@ public with sharing class RI_OpportunityDetail {
 		public String dob;
 		public String gender;
 		public String npmNumber;
+		public String ssn;
+		public String citizenship;
+		public String otherCitizenship;
 		public String anyOtherLicense;
 		public RI_Address residenceAddress;
 		public RI_Address businessAddress;

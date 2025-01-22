@@ -170,9 +170,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hi 
-                                                                
-                                                                    <b>{!relatedTo.Account__r.VRNA__First_Name__c}</b>,
+                                                                <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hi {!relatedTo.Account__r.VRNA__First_Name__c},
                                                             
                                                                 </div>
                                                             </td>
@@ -190,22 +188,19 @@
 
                                                                 
                                                                     </p>
-                                                                    <p>Please set up your account and submit your details within 48 hours. If you have any questions, don't hesitate to get in touch with us at compliance@renegadeinsurance.com </p>
+                                                                    <p>Please set up your account and submit your details within 48 hours. If you have any questions, don't hesitate to get in touch with us at <a href="mailto:compliance@renegadeinsurance.com">compliance@renegadeinsurance.com</a> </p>
                                                                 </div>
                                                             </td>
                                                         </tr>
+
                                                         <tr>
-                                                            <td align="left" vertical-align="middle" style="font-size:0px;padding:20px 0 0 30px;word-break:break-word;"></td>
-                                                        </tr>
-                                                        <tr></tr>
-                                                        <tr>
-                                                            <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
+                                                            <td align="left" style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
                                                                 <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                                    <p>Best regards,
+                                                                   Best regards,
                                                                         
                                                                         <br/>Renegade Insurance
                                                                     
-                                                                    </p>
+                                                                   
                                                                 </div>
                                                             </td>
                                                         </tr>
