@@ -1,10 +1,10 @@
 @isTest
 private class RI_OpenedTaskSummaryReport_TEST {
+	// Create Profile
     private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'Veruna Power User'].Id;
 
     @testSetup
     static void setupTestData() {
-        // Create Profile
 
         // Create two test users
         User userA = RI_TestUtility.createUser('Test', 'UserA', profileId);
@@ -26,11 +26,7 @@ private class RI_OpenedTaskSummaryReport_TEST {
         insert userB;
 
         // Create Account
-        Account testAccount = new Account(
-            Name = 'Test Renegade Insurance Account',
-            VRNA__Email__c = 'test@yopmail.com',
-            Phone = '7853778796'
-        );
+        Account testAccount = RI_TestUtility.createAccount('Test Renegade Insurance Account');
         insert testAccount;
 
         // Create Policy
@@ -64,12 +60,8 @@ private class RI_OpenedTaskSummaryReport_TEST {
 
     @IsTest
     static void testBatchExecution() {
-        // Test.startTest();
-
         // Start the batch process
         RI_OpenedTaskSummaryReport.sendWeeklyReminder();
-
-        // Test.stopTest();
 
         // Assert that the email messages were sent
         List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];

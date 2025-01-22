@@ -82,10 +82,9 @@
               <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
                 <thead>
                   <tr>
-                    <th style="text-align:left;">Action</th>
                     <th style="text-align:left;">Subject</th>
                     <th style="text-align:left;">Due Date</th>
-                    <th style="text-align:left;">Created Date</th>
+                    <th style="text-align:left;">Action</th>
                   </tr>
                 </thead>
                 <tbody>

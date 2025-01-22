@@ -67,14 +67,12 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
             // Loop through all the tasks for the user
             for (Task task : userTasks) {
                 String taskLink = baseUrl + '/lightning/r/Task/' + task.Id + '/view'; // Task Link
-                String taskOwnerName = task.Owner != null ? task.Owner.Name : 'N/A'; // Ensure task Owner exists
                 
                 // Create a row in the table for the task, including a clickable "View" link
                 taskDetails += '<tr>'
-                    + '<td><a href="' + taskLink + '" target="_blank">View</a></td>'  // Action link
                     + '<td>' + task.Subject + '</td>' // Subject
                     + '<td>' + (task.ActivityDate != null ? task.ActivityDate.format() : 'N/A') + '</td>'  // Due Date (Activity Date)
-                    + '<td>' + (task.CreatedDate != null ? task.CreatedDate.format() : 'N/A') + '</td>'  // Created Date
+                    + '<td><a href="' + taskLink + '" target="_blank">View</a></td>'  // Action link
                     + '</tr>';
             }
 
@@ -106,7 +104,7 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
         // Send Emails in Batch
         if (!emailList.isEmpty()) {
             try {
-                Messaging.sendEmail(emailList);
+                Messaging.sendEmail(emailList, false);
             } catch (Exception e) {
                 System.debug('Error sending emails: ' + e.getMessage());
             }
