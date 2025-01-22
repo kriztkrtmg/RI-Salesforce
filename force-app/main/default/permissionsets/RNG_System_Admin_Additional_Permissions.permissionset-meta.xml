@@ -377,11 +377,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Capital_to_invest__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Carrier_Portal_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1942,11 +1937,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Capital_to_invest_score__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Account.Business_owner_experience_Score__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1961,10 +1951,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.Capital_to_invest_score__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
+    <editable>false</editable>
+    <field>Account.Liquid_Capital_Investment_Score__c</field>
+    <readable>true</readable>
+</fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.More_work_experience__c</field>

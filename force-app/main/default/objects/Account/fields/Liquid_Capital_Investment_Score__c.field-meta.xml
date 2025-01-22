@@ -1,18 +1,18 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Capital_to_invest_score__c</fullName>
+    <fullName>Liquid_Capital_Investment_Score__c</fullName>
     <externalId>false</externalId>
     <formula>CASE(
-    Capital_to_invest__c, 
-    &quot;$0-$10K&quot;, 0, 
-    &quot;$10-$25K&quot;, 5, 
-    &quot;$25K-$50K&quot;, 10, 
-    &quot;$50K-$100K&quot;, 15, 
-    &quot;$100K+&quot;, 20, 
-    0
+New_Available_Liquid_capital_to_invest__c,
+&quot;$0-$10K&quot;, 0,
+&quot;$10K - $25K&quot;, 5,
+&quot;$25K - $50K&quot;, 10,
+&quot;$50K - $100K&quot;, 15,
+&quot;$100K+&quot;, 20,
+0
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-    <label>Capital to invest score</label>
+    <label>Liquid Capital Investment Score</label>
     <precision>18</precision>
     <required>false</required>
     <scale>0</scale>
