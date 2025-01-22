@@ -1,0 +1,169 @@
+/**
+ * @description       : Handler to accept the webhook calls from docusel
+ * @author            : Arijeet
+ * @last modified on  : 01-21-2025
+**/
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+@RestResource(urlMapping='/api/webhooks')
+global without sharing class RI_DocusealWebhookHandler {
+    private static final String SLUG_HOST = 'https://docuseal.com/s/';
+    private static final String AUTH_KEY = 'Auth-Key';
+
+    // Inner class to match the webhook payload structure
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class WebhookPayload {
+        global String event_type;
+        global String timestamp;
+        global WebhookData data;
+    }
+    
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class WebhookData {
+        global String id;
+        global String email;
+        global String status;
+        global DateTime sent_at;
+        global DateTime opened_at;
+        global DateTime completed_at;
+        global DateTime declined_at;
+        global String name;
+        global String phone;
+        global String role;
+        global List<SubmissionDetails> submitters;
+        global TemplateDetails template;
+        global List<DocumentDetails> documents;
+        global String submission_url;
+        global String submission_id;
+        global String decline_reason;
+    }    
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class SubmissionDetails {        
+        global String id;
+        global String external_id;
+        global String name;
+        global String email;
+        global String phone;
+        global String role;
+        global String status;
+        global DateTime created_at;
+        global DateTime opened_at;
+        global DateTime sent_at;
+        global String slug;
+        global List<FieldValue> values;
+        global Map<String, Object> metadata;
+    }
+    
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class TemplateDetails {
+        global String id;
+        global String name;
+        global String folder_name;
+        global String external_id;
+    }
+
+    global class DocumentDetails {
+        global String name;
+        global String url;
+    }
+
+    global class FieldValue {
+        global String field;
+        global String value;
+    }
+    
+    @HttpPost
+    global static void handleWebhook() {
+        RestRequest req = RestContext.request;
+        RestResponse res = RestContext.response;
+
+        try {
+
+            String secret = req.headers.get(AUTH_KEY);
+            if (secret == '' || !validateAuth(secret)) {
+                res.statusCode = 401;
+                res.responseBody = Blob.valueOf('Unauthorized');
+                return;
+            }
+
+            Logger.debug('@@Webhook Payload: ' + req.requestBody.toString());
+
+            // Parse the incoming JSON payload
+            WebhookPayload payload = (WebhookPayload)JSON.deserialize(
+                req.requestBody.toString(), 
+                WebhookPayload.class
+            );
+
+            // Create a Webhook Entry record
+            Docuseal_Webhook_Entry__c webhookEntry = new Docuseal_Webhook_Entry__c();
+            webhookEntry.Submission_ID__c = payload.data.submission_id;
+            webhookEntry.Event_Type__c = payload.event_type;
+            webhookEntry.Status__c = payload.data.status;
+            webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
+
+            switch on payload.event_type{
+                when 'form.viewed'{
+                    webhookEntry.Event_At__c = payload.data.opened_at;                                        
+                    insertWebhookEntry(webhookEntry);
+                }
+                when 'form.declined'{
+                    webhookEntry.Event_At__c = payload.data.declined_at;     
+                    webhookEntry.Comments__c = payload.data.decline_reason;
+                    insertWebhookEntry(webhookEntry);
+                }
+                when 'form.completed'{
+                    for(DocumentDetails document: payload.data.documents){
+                        webhookEntry.Id = null;
+                        webhookEntry.Event_At__c = payload.data.completed_at;
+                        webhookEntry.Document_Type__c = document.name;
+                        webhookEntry.Document_URL__c = document.url;
+                        insertWebhookEntry(webhookEntry);
+                    }
+                }
+            }                
+            res.statusCode = 200;
+            res.responseBody = Blob.valueOf('Webhook event processed successfully for ' + payload.event_type);
+        } catch (Exception e) {
+            // Log and handle any errors
+            Logger.error('@@Webhook processing error: ' + e.getMessage());
+            res.statusCode = 500;
+            res.responseBody = Blob.valueOf('Error processing webhook: ' + e.getMessage());
+        }
+        finally{
+            Logger.saveLog();
+        }
+    }
+
+    private static void insertWebhookEntry(Docuseal_Webhook_Entry__c webhookEntry){
+        if (Schema.sObjectType.Docuseal_Webhook_Entry__c.isCreateable()) {
+            insert webhookEntry;
+        } else {
+            throw new RI_DocuSealService.RI_DocuSealException('Insufficient permissions to create Docuseal_Webhook_Entry__c');
+        }
+    }
+
+    private static Boolean validateAuth(String secret) {
+        try {            
+            String expectedSecret = RI_DocuSealHelper.getWebhookKey();    
+            if (expectedSecret == null || expectedSecret == '') {
+                throw new RI_DocuSealService.RI_DocuSealException('Missing or invalid auth key');
+            }
+            return secret == expectedSecret;        
+        } catch(Exception e) {
+            Logger.error('@@Auth validation error: ' + e.getMessage());
+            Logger.saveLog();
+            return false;
+        }
+    }
+    
+    // Helper method to extract field value 
+    // from values array on form completeion
+    private static String getFieldValue(List<FieldValue> values, String fieldName) {
+        for (FieldValue fv : values) {
+            if (fv.field == fieldName) {
+                return fv.value;
+            }
+        }
+        return null;
+    }
+}
