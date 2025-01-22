@@ -2,16 +2,21 @@ public without sharing class RI_OTPRequest {
 	public String otp;
 	public String toEmailAddress;
 	public String accountId;
+	public String accountName;
 
 	private static final String EMAIL_TEMPLATE_NAME = 'Client_OTP_Email';
 	private static final String SALESFORCE_NO_REPLY_EMAIL_ADDRESS = 'donotreply@renegadeinsurance.com';
+
+	private static String templateStartText = 'complete your request';
+
 	public class MissingFieldException extends Exception {
 	}
 
 	public void sendOtpEmail() {
 		if (!String.isBlank(accountId)) {
+			templateStartText = 'login to the Renegade Customer Portal';
 			Account account = [
-				SELECT Id, VRNA__Email__c
+				SELECT Id, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c
 				FROM Account
 				WHERE Id = :accountId
 				LIMIT 1
@@ -19,6 +24,10 @@ public without sharing class RI_OTPRequest {
 			if (account != null && !String.isBlank(account.VRNA__Email__c)) {
 				toEmailAddress = account.VRNA__Email__c;
 			}
+
+			accountName = !String.isBlank(account.VRNA__First_Name__c)
+				? account.VRNA__First_Name__c
+				: account.VRNA__Last_Name__c;
 		}
 
 		if (String.isBlank(toEmailAddress) || String.isBlank(otp)) {
@@ -58,9 +67,11 @@ public without sharing class RI_OTPRequest {
 		email.setToAddresses(new List<String>{ toEmailAddress });
 
 		// Set OTP string in the email body and subject
-		String emailBody = emailTemplate.HtmlValue.replace('{{OTP}}', otp);
+		String emailBody = emailTemplate.HtmlValue.replace('{{OTP}}', otp)
+			.replace('{{CUSTOMER_FIRST_NAME}}', accountName != null ? accountName : 'Customer')
+			.replace('{{TEMPLATE_START_TEXT}}', templateStartText);
 		email.setHtmlBody(emailBody);
-		email.setSubject('Your code is ready!');
+		email.setSubject('Your One-Time Password (OTP) is here.');
 
 		emailsToSend.add(email);
 
