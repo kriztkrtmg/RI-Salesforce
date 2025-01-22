@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_reminders_SMS</name>
@@ -21,7 +21,6 @@
             </value>
         </inputParameters>
         <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
@@ -32,7 +31,7 @@
         <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
         <rules>
             <name>Fulfilled</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 AND 2 AND 3 AND 4 AND 5) AND (NOT (6 OR (7 AND 8)) OR 9)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>Contains</operator>
@@ -68,14 +67,41 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Send_reminders_SMS</targetReference>
             </connector>
             <label>Fulfilled</label>
         </rules>
     </decisions>
-    <description
-	>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
+    <description>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
     <environments>Default</environments>
     <formulas>
         <name>All_Other_Reminder</name>
@@ -99,8 +125,7 @@
     <formulas>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>ClientsName</name>
@@ -133,15 +158,13 @@
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression
-		>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <formulas>
         <description>The text to use for instructing on how to make a payment</description>
         <name>Payment_Text</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
     </formulas>
     <formulas>
         <name>PL_Auto_Reminder</name>
@@ -279,7 +302,7 @@
         <connector>
             <targetReference>Get_employee_account</targetReference>
         </connector>
-        <filterLogic>(1 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND (2 OR 3 OR 4 OR 5))</filterLogic>
+        <filterLogic>(1 AND (2 OR 3 OR 4 OR 5) AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND 14)</filterLogic>
         <filters>
             <field>VRNA__Status__c</field>
             <operator>NotEqualTo</operator>
@@ -369,6 +392,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Direct</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Pay_Mode__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Autopay</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
