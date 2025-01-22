@@ -1,4 +1,4 @@
-import { LightningElement, api, wire } from 'lwc';
+import { LightningElement, api, wire, track } from 'lwc';
 import { CurrentPageReference, NavigationMixin } from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -12,6 +12,7 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
     isLoading = false;
     comments = '';
     showDuplicatePrompt = false;
+    @track remarketingSpecialist;
 
     @wire(CurrentPageReference)
     setRecordId({ state }) {
@@ -30,16 +31,38 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
         this.comments = event.target.value;
     }
 
+    handleSpecialistChange(event) {
+        this.remarketingSpecialist = event.target.value;
+    }
+
     handleCancel() {
         this.dispatchEvent(new CloseActionScreenEvent());
     }
 
     handleRemarket() {
         const form = this.template.querySelector('lightning-record-edit-form');
+        
+        // Get the Remarketing Specialist field
+        const remarketingSpecialistField = this.template.querySelector('[data-id="remarketingSpecialistField"]');
+        
+        if (!remarketingSpecialistField) {
+            this.showToast('Error', 'Unable to find the Remarketing Specialist field.', 'error');
+            return;
+        }
+
+        // Check if the field has a value
+        const remarketingSpecialistValue = remarketingSpecialistField.value;
+        
+        if (!remarketingSpecialistValue) {
+            this.showToast('Error', 'Remarketing Specialist is a required field.', 'error');
+            return;
+        }
+
         if (!form) {
             this.showToast('Error', 'Unable to find the form to submit.', 'error');
             return;
         }
+
         this.isLoading = true;
         form.submit();
     }
@@ -74,7 +97,16 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
     async handleSubmit(event) {
         try {
             this.isLoading = true;
-            const remarketingSpecialist = event.detail.fields.Remarketing_Specialist__c.value;
+            
+            // Ensure we get the Remarketing Specialist value
+            const remarketingSpecialist = 
+                event.detail.fields.Remarketing_Specialist__c?.value || 
+                this.remarketingSpecialist;
+
+            if (!remarketingSpecialist) {
+                throw new Error('Remarketing Specialist is required');
+            }
+
             const redirectUrl = await checkPolicyAndRedirect({ policyId: this.recordId });
 
             if (redirectUrl) {

@@ -16,6 +16,9 @@ public without sharing class RI_AgentAcquisitionMapper {
 				// Map fields from AgentAcquisition to Account
 				account.National_Producer_Number__c = agentAcquisition.npmNumber;
 				account.License_outside_your_resident_state__c = agentAcquisition.anyOtherLicense;
+				account.VRNA__Social_Security_Number__c = agentAcquisition.ssn;
+				account.Citizenship__c = agentAcquisition.citizenship;
+				account.Country_If_Other__c = agentAcquisition.otherCitizenship;
 
 				// Map Residence Address
 				if (agentAcquisition.residenceAddress != null) {

@@ -301,4 +301,27 @@
             <default>false</default>
         </values>
     </picklistValues>
+        <picklistValues>
+        <picklist>New_Available_Liquid_capital_to_invest__c</picklist>
+        <values>
+            <fullName>%240K - %2410K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>%2410K - %2425K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>%2425K - %2450K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>%2450K - %24100K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>%24100K%2B</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
 </RecordType>

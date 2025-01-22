@@ -6,7 +6,7 @@
 
             <div class="slds-p-around_medium">
                 <template if:true={showDuplicatePrompt}>
-                    <p>A renewal shell already exists. Would you like to navigate to it?</p>
+                    <p>A remarket shell already exists. Would you like to navigate to it?</p>
                     <div class="slds-m-top_medium slds-grid slds-grid_align-end">
                         <lightning-button 
                             class="slds-m-left_x-small"
@@ -32,7 +32,9 @@
                         onload={handleFormLoad}>
                         
                         <lightning-input-field 
+                            data-id="remarketingSpecialistField"
                             field-name="Remarketing_Specialist__c" 
+                            onchange={handleSpecialistChange}
                             required>
                         </lightning-input-field>
                         
