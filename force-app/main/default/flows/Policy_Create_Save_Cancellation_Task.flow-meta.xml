@@ -1214,11 +1214,6 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         </connector>
         <filterFormula>AND(
     OR(
-        ISCHANGED({!$Record.VRNA__Status__c}),
-        ISCHANGED({!$Record.VRNA__Effective_Date__c}),
-        ISCHANGED({!$Record.VRNA__Cancellation_Date__c})
-    ),
-    OR(
         ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Cancelled&apos;),
         ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Pending Cancellation&apos;),
         ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)
