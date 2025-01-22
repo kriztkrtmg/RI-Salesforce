@@ -308,10 +308,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>%24100K%2B</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>%2410K - %2425K</fullName>
             <default>false</default>
         </values>
@@ -321,6 +317,10 @@
         </values>
         <values>
             <fullName>%2450K - %24100K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>%24100K%2B</fullName>
             <default>false</default>
         </values>
     </picklistValues>
