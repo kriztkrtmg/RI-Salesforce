@@ -23,11 +23,24 @@ public with sharing class RI_RemarketController {
         }
 
         try {
+
+            // Check if the policy is in "Renewal" status
+            VRNA__Policy__c policy = [
+                SELECT Id, Name, VRNA__Status__c 
+                FROM VRNA__Policy__c 
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+
+            if (policy.VRNA__Status__c == 'Renewal') {
+                return;
+            }
+
             List<Task> existingTasks = [
                 SELECT Id 
                 FROM Task 
                 WHERE WhatId = :policyId
-                AND Subject = 'Follow-up on Policy'
+                AND Subject LIKE 'Remarket Request%'
                 LIMIT 1
             ];
 
