@@ -3,6 +3,6 @@
     <customSettingsType>Hierarchy</customSettingsType>
     <description>Credentials for calling DocuSeal API</description>
     <enableFeeds>false</enableFeeds>
-    <label>DocuSeal API Key</label>
+    <label>DocuSeal Credentials</label>
     <visibility>Public</visibility>
 </CustomObject>

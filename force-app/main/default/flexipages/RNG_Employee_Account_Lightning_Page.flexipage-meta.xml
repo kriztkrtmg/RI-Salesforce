@@ -337,7 +337,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Experience__c</fieldItem>
                 <identifier>RecordExperience_cField</identifier>
@@ -792,7 +792,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Expertise__c</fieldItem>
                 <identifier>RecordExpertise_cField</identifier>
@@ -826,7 +826,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Certifications__c</fieldItem>
                 <identifier>RecordCertifications_cField</identifier>

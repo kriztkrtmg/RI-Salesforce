@@ -285,7 +285,9 @@ export default class QuoteWizard extends LightningElement {
 
         //signifies end of categories/headers.
         if(nextQuestionCategoryIndex === questionCategories.length) {
-            this._submitQuote(eventPayload.answeredQuestions);
+            if(!(await this.validateAndProcessErrorMessage(eventPayload))){
+                this._submitQuote(eventPayload.answeredQuestions);
+            }
             return;
         }else if(nextQuestionCategoryIndex === -1) {//Signifying start of categories/headers
             //Go back to carrier Select
@@ -299,73 +301,12 @@ export default class QuoteWizard extends LightningElement {
             return;
         }
 
-        // validate and process answers
-        await this.validateAndProcessAnswers(
+        // validate or proceed to Next Category
+        await this.validateOrProceedToNextCategory(
             eventPayload, 
             nextQuestionCategoryIndex, 
             categoryModifier, 
             questionCategories);
-
-        
-        //             console.log("validating questionAnswers.length : " + questionAnswers.length);
-        //             validateAnswers({
-        //                 quoteRequestId: this._quoteRequestId,
-        //                 category: this.currentQuestionCategory.apiName,
-        //                 questionsWithAnswer: questionAnswers,
-        //                 multiFormEntries: multiFormEntries
-        //             }).then(data => {
-        //                 console.log("validation failed Messages : " + JSON.stringify(data));
-        //                 if(data && data.length > 0){
-                            
-        //                     console.log("Before Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
-
-        //                     if (data != null && Array.isArray(data)) {
-        //                         console.log("After Validation and error message is appended QuestionWrapper list is : "+ JSON.stringify(data));
-
-        //                         let questions = [];
-        //                         for (let questionWrapper of [...data]) {
-        //                             configureQuestion(questionWrapper);
-        //                             questions.push(questionWrapper);
-        //                         }
-        //                         questions.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-                                                                
-        //                         this.categoriesQuestions = [...questions];
-                                    
-        //                         console.log("After Validation this.categoriesQuestions : "+ JSON.stringify(this.categoriesQuestions));
-
-        //                         this.bufferLoading = false;
-        //                         this.showQuestions = true;
-                            
-        //                         // Stop the flow - do not proceed to next category
-        //                         return;
-        //                     } else {
-        //                         console.error('this.data is not an array:', this.data);
-        //                     }
-                            
-        //                 }else{
-        //                     const assetCreatingCategories = ['SAGE_VEHICLE', 'SAGE_DRIVER'];
-        //                     const currentQuestionCategoryIndex = nextQuestionCategoryIndex - categoryModifier;
-        //                     const currentCategory = questionCategories[currentQuestionCategoryIndex];
-
-        //                     if (eventPayload.nextCategory === true && assetCreatingCategories.includes(currentCategory.apiName)) {
-        //                         //@TODO: SAL-2763 create Asset creator for other categories eg, property, home info etc.
-        //                         this._createAssetsOnAccount(this.currentQuestionCategory.apiName.toString(), eventPayload.formEntries)
-        //                             .then(() => this._saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload))
-        //                             .catch(error => {
-        //                                 this._showError(error);
-        //                             })
-        //                             .finally(() => {
-        //                                 this.bufferLoading = false;
-        //                             });
-        //                         return;
-        //                     } else {
-        //                         this._saveAndFetchQuestionForCategory(questionCategories, nextQuestionCategoryIndex, eventPayload);
-        //                     }
-        //                 }
-        //             }).catch(error => {
-        //                 console.log("Exception while validating Answers : " + error.message);
-        //                 this._showError(error);
-        //             })
     }
 
     /**
@@ -378,31 +319,61 @@ export default class QuoteWizard extends LightningElement {
      * @param {Number} categoryModifier - A modifier to move to the next category or previous category.
      * @param {Array} questionCategories - The list of question categories.
      */
-    async validateAndProcessAnswers(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
-        const questionAnswers = eventPayload.answeredQuestions;
+    async validateOrProceedToNextCategory(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
         this.bufferLoading = true;
-
         try {
-            console.log('Validating questionAnswers.length:', questionAnswers.length);
+                // Validate answers and if there are error the control flow gets stopped.
+                if (await this.validateAndProcessErrorMessage(eventPayload)) {
+                    return;
+                }else{
+                    // Proceed to the next category or create assets
+                    await this.handleNextCategoryOrCreateAssets(
+                        eventPayload,
+                        nextQuestionCategoryIndex, 
+                        categoryModifier, 
+                        questionCategories);
+                }
+        }catch (error) {
+            console.error('Exception while validating and processing:', error.message);
+            this._showError('Validation Error', error.message, 'error');
+        } finally {
+            this.bufferLoading = false;
+        }
 
+    }
+
+
+    /**
+     * Validates the answers provided by the user for the current question category.
+     * Sends the answers to an Apex method for validation and processes the returned validation data.
+     * If validation errors are found, handles the errors and returns true.
+     * If no errors are found, returns false.
+     * In case of an exception during validation, logs the error and displays a validation error message.
+     *
+     * @param {Object} eventPayload - The event payload containing answered questions.
+     * @returns {Promise<boolean>} - A promise that resolves to true if validation errors exist, otherwise false.
+     */
+
+    async validateAndProcessErrorMessage(eventPayload) {
+        this.bufferLoading = true;
+        try {
+            console.log('Validating questionAnswers.length:', eventPayload.answeredQuestions.length);
             // Validate answers using Apex
             const validationData = await validateAnswers({
                 quoteRequestId: this.quoteRequestId,
                 category: this.currentQuestionCategory.apiName,
-                questionsWithAnswer: questionAnswers
+                questionsWithAnswer: eventPayload.answeredQuestions
             });
 
             if (validationData?.length > 0) {
-                // Handle validation errors
+                // Handle validation errors and returns true to indicate there is error
                 this.handleValidationErrors(validationData);
-            } else {
-                // Proceed to the next category or create assets
-                await this.handleNextCategoryOrCreateAssets(
-                    eventPayload,
-                    nextQuestionCategoryIndex, 
-                    categoryModifier, 
-                    questionCategories);
+                return true;
+            }else {
+                //returns false to indicate there is no error
+                return false;
             }
+
         } catch (error) {
             console.error('Exception while validating answers:', error.message);
             this._showError('Validation Error', error.message, 'error');
@@ -411,9 +382,13 @@ export default class QuoteWizard extends LightningElement {
         }
     }
 
+
     /**
-     * Handles validation errors by updating the questions list.
-     * @param {Array} validationData - The validation data containing error messages.
+     * Handles validation errors by processing and sorting the questions with errors.
+     * Sets the {@link categoriesQuestions} and {@link showQuestions} properties.
+     * If the validation data is not an array, logs an error.
+     * @param {Array<RI_QuestionWrapper>} validationData - The array of question wrappers with validation errors.
+     * @returns {void}
      */
     handleValidationErrors(validationData) {
         if (Array.isArray(validationData) && validationData.length > 0) {
@@ -448,20 +423,22 @@ export default class QuoteWizard extends LightningElement {
         if (eventPayload.nextCategory === true && this.ASSET_CREATING_CATEGORIES.includes(currentCategory.apiName)) {
             // Create assets for specific categories
             try {
-                await this._createAssetsOnAccount({
-                    questionCategory: currentCategory.apiName.toString(),
-                    formEntryMap: eventPayload.formEntries
-                });
+                await this._createAssetsOnAccount(
+                    currentCategory.apiName.toString(),
+                    eventPayload.formEntries
+                );
+                console.log('Assets created successfully');
             } catch (error) {
                 console.error('Exception while creating assets:', error);
                 this._showError('Asset Creation Error', error.message, 'error');
             }
         }
 
-        await this._saveAndFetchQuestionForCategory(
+        this._saveAndFetchQuestionForCategory(
             questionCategories,
             nextQuestionCategoryIndex,
             eventPayload);
+        console.log('saved the Status')
     }
 
     _saveAndFetchQuestionForCategory(questionCategories,nextQuestionCategoryIndex,eventPayload) {
@@ -472,11 +449,12 @@ export default class QuoteWizard extends LightningElement {
     async _createAssetsOnAccount(questionCategory, formEntryMap){
         try{
             const formEntries = Object.assign({}, formEntryMap);
-            return await createAssetsOnAccount({
+            await createAssetsOnAccount({
                 quoteRequestId: this._quoteRequestId,
                 questionCategory: questionCategory.toString(),
                 formEntries: formEntries,
             });
+            return;
         }catch(error){
             console.error('Exception while creating assets:', error);
         }

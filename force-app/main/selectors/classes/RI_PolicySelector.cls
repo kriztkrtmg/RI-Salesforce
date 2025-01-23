@@ -55,6 +55,7 @@ public with sharing class RI_PolicySelector {
 		'VRNA__Account_Manager__r.Name',
 		'VRNA__Account_Manager__r.Email',
 		'VRNA__Account_Manager__r.Phone',
+		'VRNA__Account_Manager__r.IsActive',
 		'VRNA__Cancellation_Reason__c',
 		'VRNA__Cancellation_Date__c',
 		'VRNA__Billing_Company__r.Name',
@@ -81,7 +82,8 @@ public with sharing class RI_PolicySelector {
 		'VRNA__State_txt__c',
 		'VRNA__Postal_Code__c',
 		'VRNA__Annualized_Premium__c',
-		'Customer_Service_Representative__r.Name'
+		'Customer_Service_Representative__r.Name',
+		'Customer_Service_Representative__r.IsActive'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {

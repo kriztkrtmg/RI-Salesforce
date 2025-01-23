@@ -49,6 +49,22 @@ public with sharing class RI_AccountSelector {
 		return queryData(query);
 	}
 
+	public static List<Account> getAccountByEmailAddressWithSoldPolicy(List<String> emails) {
+		if (emails == null || emails.isEmpty()) {
+			return new List<Account>();
+		}
+
+		String query =
+			'SELECT ' +
+			String.join(fieldList, ',') +
+			' FROM Account ' +
+			'WHERE VRNA__Email__c IN :emails ' +
+			'AND Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c ' +
+			'WHERE RecordType.DeveloperName LIKE \'%Written%\')';
+
+		return Database.query(query);
+	}
+
 	static List<Account> queryData(String query) {
 		if (Test.isRunningTest() && mockedData != null) {
 			return mockedData;

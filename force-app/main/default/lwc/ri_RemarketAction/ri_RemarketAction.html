@@ -1,0 +1,66 @@
+<template>
+        <lightning-card title="Remarket Policy">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+
+            <div class="slds-p-around_medium">
+                <template if:true={showDuplicatePrompt}>
+                    <p>A remarket shell already exists. Would you like to navigate to it?</p>
+                    <div class="slds-m-top_medium slds-grid slds-grid_align-end">
+                        <lightning-button 
+                            class="slds-m-left_x-small"
+                            label="Cancel" 
+                            variant="neutral" 
+                            onclick={handleCancel}>
+                        </lightning-button>
+                        <lightning-button 
+                            class="slds-m-left_x-small"
+                            label="Continue" 
+                            variant="brand" 
+                            onclick={handleContinue}>
+                        </lightning-button>
+                    </div>
+                </template>
+
+                <template if:true={showMainForm}>
+                    <lightning-record-edit-form 
+                        record-id={recordId} 
+                        object-api-name="VRNA__Policy__c" 
+                        onsuccess={handleSubmit}
+                        onsubmit={handleFormSubmit}
+                        onload={handleFormLoad}>
+                        
+                        <lightning-input-field 
+                            data-id="remarketingSpecialistField"
+                            field-name="Remarketing_Specialist__c" 
+                            onchange={handleSpecialistChange}
+                            required>
+                        </lightning-input-field>
+                        
+                        <lightning-textarea 
+                            label="Comments" 
+                            placeholder="Enter comments..." 
+                            value={comments} 
+                            onchange={handleCommentsChange}>
+                        </lightning-textarea>
+
+                        <div class="slds-m-top_medium slds-grid slds-grid_align-end">
+                            <lightning-button 
+                                class="slds-m-left_x-small"
+                                variant="neutral" 
+                                label="Cancel" 
+                                onclick={handleCancel}>
+                            </lightning-button>
+                            <lightning-button 
+                                class="slds-m-left_x-small"
+                                variant="brand" 
+                                label="Remarket" 
+                                onclick={handleRemarket}>
+                            </lightning-button>
+                        </div>
+                    </lightning-record-edit-form>
+                </template>
+            </div>
+        </lightning-card>
+</template>

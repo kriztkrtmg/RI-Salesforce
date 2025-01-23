@@ -171,6 +171,7 @@ export default class QuoteQuestionForm extends LightningElement {
         let nicknamePopulated = true;
         let overwritting = false;
         let answeredFormQuestions = []; //reset the answered questions for each new entry
+        
         //Handled seperately from the quote questions since it is a default input not a quoteQuestion LWC
         let nicknameInput = this.template.querySelector(".nicknameInput");
         if(nicknameInput){
@@ -306,9 +307,8 @@ export default class QuoteQuestionForm extends LightningElement {
                 this._assetSelected = entryToEdit;
                 let configuredList = [];
                 this.selectedFormQuestions = this._formEntries.get(entryToEdit);
+                this._resetHasErrorToFalseForPillItem(entryToEdit);
 
-                console.log("before this.modalQuestionList: " + JSON.stringify(this.modalQuestionList));
-                console.log("selectedFormQuestions: " + JSON.stringify(this.selectedFormQuestions));
                 for(let q of [...this.selectedFormQuestions]){
                     if(this._initialQuestionList.some(obj => obj.questionId === q.questionId)){
                         configureQuestion(q);
@@ -317,7 +317,6 @@ export default class QuoteQuestionForm extends LightningElement {
                 }
 
                 this.modalQuestionList = configuredList.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-                console.log("After this.modalQuestionList: " + JSON.stringify(this.modalQuestionList));
                 this.prefillFollowUps = true;
                 this.formButtonLabel = "Edit Entry";
                 this.isEditing = true;
@@ -382,22 +381,23 @@ export default class QuoteQuestionForm extends LightningElement {
     _initEntries(question){
         this.pillItems = []; //init the pill items to combat page caching.
         let entriesQuestion;
-        console.log("selectedQuestion: " + JSON.stringify(this.selectedQuestion));
         //selected question is not set from anywhere so I think this will always be true false.
         if(!!this.selectedQuestion && !!this.selectedQuestion.followUps) {
             entriesQuestion = this.selectedQuestion.followUps.find(followupQuestion => followupQuestion.questionId === question.questionId);
-            console.log("entriesQuestion: " + JSON.stringify(entriesQuestion));
         }
 
-
-        // update the form entries with my the form entries that is populated...
-        // return the updated formQuestions..
-
-        console.log("question.formEntryMap: " + JSON.stringify(question.formEntryMap));
         if (question.formEntryMap != null) {
             this._formEntries = new Map(
                 Object.entries(question.formEntryMap).map(([key, value]) => {
-                    this._makePill(key, key);
+                    // Check if any item in the list has a validation error
+                    const hasError = value.some(item => 
+                        item.validationFailedMessage && 
+                        item.validationFailedMessage.trim() !== ''
+                    );
+                    // Create pill with error state based on validation
+                    this._makePill(key, key, hasError);
+                    
+                    // Deep clone the entire value list
                     return [key, JSON.parse(JSON.stringify(value))];
                 })
             );
@@ -435,19 +435,30 @@ export default class QuoteQuestionForm extends LightningElement {
             });
     }
 
-    _makePill(assetId, nickname){
+    _makePill(assetId, nickname, hasError = false){
         let pill = {
             label: nickname,
             name: nickname,
             id : nickname,
             iconName: "utility:success",
-            type: "icon"
+            type: "icon",
+            hasError: hasError
         };
         if(assetId !== null && assetId !== undefined){
             pill.id = assetId;
         }
         this.pillItems.push(pill);
         this.showPillContainer = true;
+    }
+
+    _resetHasErrorToFalseForPillItem(pillId){
+        const index = this.pillItems.findIndex((obj) => obj.id === pillId);
+        
+        let pillItem = this.pillItems[index];
+        pillItem.hasError = false;
+
+        let newValue = {...pillItem};
+        this.pillItems[index] = newValue;
     }
 
     _answerPopulated(question){

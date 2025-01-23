@@ -1,0 +1,27 @@
+.large-page-modal {
+    width: 80vw !important;
+    height: 80vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    top: 10% !important; /* Move modal down by 50% of the viewport height */
+    left: 10% !important; /* Move modal right by 50% of the viewport width */
+    border-radius: 0 !important;
+    align-items: center !important; /* Center vertically */
+    justify-content: center !important; /* Center horizontally */
+}
+
+.large-page-modal .slds-modal__container {
+    width: 75% !important;
+    height: 75% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 40 !important;
+}
+
+.large-page-modal .slds-modal__content {
+    height: calc(80vh - 60px) !important; /* Adjust height to account for header */
+    overflow-y: auto !important;
+}

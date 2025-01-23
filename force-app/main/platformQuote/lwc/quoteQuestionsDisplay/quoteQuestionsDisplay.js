@@ -93,9 +93,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
 
         //extract all shadow DOM
         const questions = [...this.template.querySelectorAll(".quoteQuestion")];
-
-        console.log("save Form questions: " + questions);
-
         
         //if we are moving forward validate the questions, if we are moving backward don't and just save them.
         const formValid = moveForward ? this._validateQuestions(questions) : true; 
@@ -132,10 +129,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
                     });
                 }
             }
-
-            console.log("responses: " + JSON.stringify(responses));
-            console.log("formEntryMap: " + JSON.stringify(formEntryMap));
-
 
             let payload = {
                 answeredQuestions: [...responses],

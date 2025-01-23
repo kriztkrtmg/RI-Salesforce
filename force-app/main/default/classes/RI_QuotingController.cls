@@ -245,6 +245,12 @@ public without sharing class RI_QuotingController {
         String category,
         List<RI_QuestionWrapper> questions
     ){
+        for(RI_QuestionWrapper questionWrapper: questions){
+            if(questionWrapper.hasFormQuestions && questionWrapper.formEntryMap != null){
+                questionWrapper.formEntryMap = null;
+                continue;
+            }
+        }
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         List<RI_QuestionWrapper> finalQuestionList = new List<RI_QuestionWrapper>();
         String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
