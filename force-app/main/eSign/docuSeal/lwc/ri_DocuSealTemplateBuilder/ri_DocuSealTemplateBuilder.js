@@ -31,7 +31,6 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
     @track documentUrl;
     @track templateId;
     @track isLoading = false;
-    @track documentTypeOptions =[];
     @track documentType = 'NA';
     @track selectedDocumentType;
     @track error;
@@ -85,25 +84,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
             console.error('@@Error fetching object info:', error);
         }
     }
-    @wire(getPicklistValues, {
-        recordTypeId: '$defaultRecordTypeId', 
-        fieldApiName: DOCUMENT_TYPE_PICKLIST 
-    })
-    getDocumentTypes({ data, error }) {
-        if (!this.defaultRecordTypeId) {
-            return;
-        }
-        if (data) {
-            this.documentTypeOptions = data.values;
-            this.error = undefined;
-        }
-        else if (error) {
-            console.error('@@Error fetching data type values:', error);
-            this.error = error;
-            this.documentTypeOptions = [];
-        }
-    }
-
+    
     handleFileChange(event) {
         const file = event.target.files[0];
         this.isLoading = true;

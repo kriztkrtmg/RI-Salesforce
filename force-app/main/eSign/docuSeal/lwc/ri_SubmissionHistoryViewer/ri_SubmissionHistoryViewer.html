@@ -1,0 +1,34 @@
+<!--
+  @description       : HTML for the eSign submission history viewer
+  @author            : Arijeet
+  @last modified on  : 01-23-2025
+-->
+<template>
+    <lightning-card title="e-Sign Submission History" icon-name="utility:archive">
+        <div class="slds-grid slds-gutters_xxx-small slds-grid_vertical-align-right">               
+            <div class="slds-col slds-no-flex">
+                <lightning-button-icon
+                    icon-name="utility:sync"
+                    alternative-text="Refresh"
+                    title="Refresh"
+                    onclick={handleRefresh}
+                    size="small">
+                </lightning-button-icon>
+            </div>
+        </div>
+        
+        <div class="slds-p-around_medium slds-box">
+            <template if:true={submissions}>
+                <lightning-datatable
+                    key-field="id"
+                    data={submissions}
+                    columns={columns}
+                    hide-checkbox-column="true">
+                </lightning-datatable>
+            </template>
+            <template if:true={error}>
+                <div class="slds-text-color_error">{error}</div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,13 +1,13 @@
 /**
- * @description       : Controller for the suers to submit e-Sign requests
+ * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 01-05-2025
+ * @last modified on  : 01-23-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
      * Represents a submitter in the e-sign process
      */
-    public class Submitter {
+     public class Submitter {
         public String email;
         public String name;
         public String role;
@@ -151,5 +151,33 @@ public with sharing class RI_DocuSealSubmissionController {
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching PDF: ' + e.getMessage());
         }
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<ESign_Submission__c> getSubmissions(String policyId) {
+        return [SELECT Id, Recipient_Name__c, Status__c, Document_Type__c , Completed_At__c, Declined_At__c, 
+                Sent_At__c, Opened_At__c, Decline_Reason__c, Submission_ID__c
+                FROM ESign_Submission__c 
+                WHERE Linked_Policy__c = :policyId
+                ORDER BY Sent_At__c DESC];
+    }
+
+    @AuraEnabled
+    public static Map<String, String> getDocumentUrls(String submissionId) {
+        Map<String, String> documentUrlsMap = new Map<String, String>();
+        
+        List<Docuseal_Webhook_Entry__c> webhookEntries = [
+            SELECT Document_URL__c , Document_Type__c
+            FROM Docuseal_Webhook_Entry__c 
+            WHERE Submission_ID__c = :submissionId 
+            AND Event_Type__c = 'form.completed'
+            AND Document_URL__c != null
+        ];
+        
+        for(Docuseal_Webhook_Entry__c entry : webhookEntries) {
+            documentUrlsMap.put(entry.Document_Type__c, entry.Document_URL__c);
+        }
+        
+        return documentUrlsMap;
     }
 }
