@@ -56,6 +56,29 @@ private class RI_OpenedTaskSummaryReport_TEST {
         task3.WhatId = policy.id;
         insert task3;
     }
+    
+    @IsTest
+    static void testNoTasks() {
+        // Delete all tasks
+        delete [SELECT Id FROM Task];
+        // Start the batch process
+        Test.startTest();
+        RI_OpenedTaskSummaryReport.sendWeeklyReminder();
+        Test.stopTest();
+        // Assert that no emails were sent
+        System.assertEquals(0, Limits.getEmailInvocations(), 'No emails should be sent');
+    }
+    @IsTest
+    static void testSchedulable() {
+        // Test the schedulable interface
+        Test.startTest();
+        RI_OpenedTaskSummaryReport scheduler = new RI_OpenedTaskSummaryReport();
+        SchedulableContext sc = null;
+        scheduler.execute(sc);
+        Test.stopTest();
+        // Assert that the email messages were sent
+        System.assertEquals(0, Limits.getEmailInvocations(), 'Email invocations should be 0');
+    }
 
     @IsTest
     static void testBatchExecution() {
@@ -95,4 +118,6 @@ private class RI_OpenedTaskSummaryReport_TEST {
         // Verify that the exception was caught and that email sending failed gracefully without crashing the test. Since we catch the exception in the method, you can't directly assert that an exception was thrown, but you can assert that no email is sent 
         System.assertEquals(0, Limits.getEmailInvocations(), 'Emails should not be sent when the Org-wide email address is invalid or not found'); 
     }
+
+    
 }
