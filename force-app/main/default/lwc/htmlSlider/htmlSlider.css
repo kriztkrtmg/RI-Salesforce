@@ -1,0 +1,105 @@
+/* htmlSlideShow.css */
+.slide-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px; /* Optional: set a max-width */
+    margin: 0 auto; /* Center the slider */
+    overflow: hidden;
+}
+
+.slides-wrapper {
+    width: 100%;
+    overflow: hidden;
+    user-select: none;
+    cursor: grab; /* Indicates draggable */
+}
+
+.slides-wrapper:active {
+    cursor: grabbing; /* Changes cursor during dragging */
+}
+
+.slides {
+    display: flex;
+    transition: transform 0.3s ease;
+    width: 100%;
+}
+
+.slide {
+    flex: 0 0 100%;
+    width: 100%;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    transform: scale(0.95); /* Slightly reduce non-active slides */
+}
+
+.slide.active {
+    opacity: 1;
+    transform: scale(1); /* Full size for active slide */
+}
+
+.html-preview {
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.slide-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 0 10px;
+}
+
+.slide-indicators {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.indicator:hover {
+    background-color: #999;
+}
+
+.indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;  /* Make it circular */
+    background-color: #ccc;  /* Default color */
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    width: 15px;
+    height: 15px;
+    background-color: #333;  /* Active dot color */
+}
+
+.nav-button {
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.nav-button:hover {
+    opacity: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .slide-container {
+        width: 95%;
+    }
+
+    .slide {
+        padding: 10px;
+    }
+
+    .slide-navigation {
+        padding: 0 5px;
+    }
+}

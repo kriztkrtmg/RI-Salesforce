@@ -1,0 +1,42 @@
+<template>
+    <div class="slide-container">
+        <div 
+            class="slides-wrapper" 
+            onmousedown={handleMouseDown}
+            onmousemove={handleMouseMove}
+            onmouseup={handleMouseUp}
+            onmouseleave={handleMouseUp}
+        >
+            <div class="slides">
+                <template for:each={visibleSlides} for:item="slide" for:index="index">
+                    <div 
+                        key={slide.id}
+                        class={slide.slideClassValue}
+                        data-index={index}
+                        onclick={handleSlideClick}
+                    >
+                        <div 
+                            class="html-preview" 
+                            lwc:dom="manual"
+                            data-slide-id={slide.id}
+                        ></div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <div class="slide-navigation">
+            <button class="nav-button" onclick={navigatePrev}>Previous</button>
+            <div class="slide-indicators">
+                <template for:each={slides} for:item="slide" for:index="index">
+                    <div 
+                        key={slide.id}
+                        class={slide.indicatorClassValue}
+                        data-index={index}
+                        onclick={handleIndicatorClick}
+                    ></div>
+                </template>
+            </div>
+            <button class="nav-button" onclick={navigateNext}>Next</button>
+        </div>
+    </div>
+</template>
