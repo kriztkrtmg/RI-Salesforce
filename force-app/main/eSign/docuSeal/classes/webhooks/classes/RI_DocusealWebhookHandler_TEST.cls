@@ -13,13 +13,6 @@ private class RI_DocusealWebhookHandler_TEST {
             Phone = '1234567890'
         );
         insert testAccount;
-
-        // Create test Policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id
-        );
-        insert testPolicy;
     }
 
     /**
