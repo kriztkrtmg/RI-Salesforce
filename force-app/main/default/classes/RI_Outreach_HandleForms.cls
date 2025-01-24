@@ -28,7 +28,9 @@ public with sharing class RI_Outreach_HandleForms {
 					ShippingCity,
 					ShippingStateCode,
 					ShippingPostalCode,
-					Mailing_County__c
+					Mailing_County__c,
+					VRNA__Cell_Phone__c,
+					Home_Phone_Number__c
 				FROM Account
 				WHERE Id IN :accountIds
 			]
