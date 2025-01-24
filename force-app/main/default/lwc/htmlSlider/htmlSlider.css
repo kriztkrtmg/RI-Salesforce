@@ -20,16 +20,31 @@
 
 .slides {
     display: flex;
-    transition: transform 0.3s ease;
+    /* transition: transform 0.3s ease; */
     width: 100%;
 }
 
-.slide {
+/* .slide {
     flex: 0 0 100%;
     width: 100%;
     opacity: 0.5;
     transition: all 0.3s ease;
-    transform: scale(0.95); /* Slightly reduce non-active slides */
+    transform: scale(0.95);
+} */
+
+.slide {
+    /* Dynamically calculated width */
+    flex: 0 0 calc(100% / var(--visible-slides, 3));
+    width: calc(100% / var(--visible-slides, 3));
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    transform: scale(0.9);
+}
+.slide.selected {
+    opacity: 1;
+    transform: scale(1);
+    border-color: #007bff; /* Highlight color */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
 .slide.active {

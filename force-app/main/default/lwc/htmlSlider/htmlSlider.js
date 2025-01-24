@@ -86,26 +86,32 @@ export default class HtmlSlider extends LightningElement {
     updateVisibleSlides() {
         const totalSlides = this.slides.length;
         
-        // Prevent division by zero or empty slides
         if (totalSlides === 0) {
             this.visibleSlides = [];
             return;
         }
-        
-        // Calculate start and end indices
-        const startIndex = this.currentSlideIndex - Math.floor(this.visibleSlidesCount / 2);
-        
-        // Create visible slides with circular navigation
-        this.visibleSlides = Array.from({ length: this.visibleSlidesCount }, (_, i) => {
-            const actualIndex = (startIndex + i + totalSlides) % totalSlides;
-            return this.slides[actualIndex];
-        });
 
-        // Explicitly update indicator classes
+        // Update ALL slides with correct indicator classes
         this.slides = this.slides.map((slide, index) => ({
             ...slide,
             indicatorClassValue: this.getIndicatorClass(index)
         }));
+
+        const startIndex = this.currentSlideIndex - Math.floor(this.visibleSlidesCount / 2);
+        
+        this.visibleSlides = Array.from({ length: this.visibleSlidesCount }, (_, i) => {
+            const actualIndex = (startIndex + i + totalSlides) % totalSlides;
+            const slide = this.slides[actualIndex];
+            
+            // Update slide class with selection state
+            return {
+                ...slide,
+                slideClassValue: this.getSlideClass(
+                    i, 
+                    actualIndex === this.currentSlideIndex
+                )
+            };
+        });
 
         this._logSliderState('Visible Slides Updated');
     }
@@ -142,17 +148,26 @@ export default class HtmlSlider extends LightningElement {
      * Lifecycle hook for post-render updates
      */
     renderedCallback() {
+        // Set CSS variable dynamically
+        const slidesWrapper = this.template.querySelector('.slides');
+        if (slidesWrapper) {
+            slidesWrapper.style.setProperty('--visible-slides', this.visibleSlidesCount);
+        }
+
         this.renderCurrentSlide();
     }
 
     /**
      * Get slide class based on state
+     * @param {number} index - Slide index
+     * @param {boolean} isSelected - Whether the slide is selected
      */
-    getSlideClass(index) {
+    getSlideClass(index, isSelected = false) {
         const isActive = index === Math.floor(this.visibleSlidesCount / 2);
         return [
             'slide',
-            isActive ? 'active' : ''
+            isActive ? 'active' : '',
+            isSelected ? 'selected' : ''
         ].filter(Boolean).join(' ');
     }
 
@@ -160,6 +175,12 @@ export default class HtmlSlider extends LightningElement {
      * Get indicator class based on state
      */
     getIndicatorClass(index) {
+        console.log('Indicator Class Calculation:', {
+            currentIndex: this.currentSlideIndex,
+            checkingIndex: index,
+            isActive: index === this.currentSlideIndex
+        });
+
         return [
             'indicator',
             index === this.currentSlideIndex ? 'active' : ''
@@ -174,7 +195,13 @@ export default class HtmlSlider extends LightningElement {
             this.currentSlideIndex > 0 
                 ? this.currentSlideIndex - 1 
                 : this.slides.length - 1;
-        
+
+        // Update slides with correct indicator classes
+        this.slides = this.slides.map((slide, index) => ({
+            ...slide,
+            indicatorClassValue: this.getIndicatorClass(index)
+        }));
+
         this.updateVisibleSlides();
         this.renderCurrentSlide();
         this._dispatchSlideChangeEvent();
@@ -183,7 +210,11 @@ export default class HtmlSlider extends LightningElement {
     navigateNext() {
         this.currentSlideIndex = 
             (this.currentSlideIndex + 1) % this.slides.length;
-        
+         // Update slides with correct indicator classes
+        this.slides = this.slides.map((slide, index) => ({
+            ...slide,
+            indicatorClassValue: this.getIndicatorClass(index)
+        }));
         this.updateVisibleSlides();
         this.renderCurrentSlide();
         this._dispatchSlideChangeEvent();
@@ -219,17 +250,54 @@ export default class HtmlSlider extends LightningElement {
      * Slide interaction handlers
      */
     handleSlideClick(event) {
-        const relativeIndex = parseInt(event.currentTarget.dataset.index, 10);
-        const actualIndex = (this.currentSlideIndex - Math.floor(this.visibleSlidesCount / 2) + relativeIndex + this.slides.length) % this.slides.length;
-        const slide = this.slides[actualIndex];
+        const clickedIndex = parseInt(event.currentTarget.dataset.index, 10);
+        const slide = this.visibleSlides[clickedIndex];
 
-        if (slide.selectable) {
-            this.currentSlideIndex = actualIndex;
-            this.updateVisibleSlides();
-            this.renderCurrentSlide();
-            
-            this._dispatchEvent('slideselect', { slide, index: actualIndex });
+        console.group('Slide Click Handler');
+        console.log('Clicked Index:', clickedIndex);
+        console.log('Visible Slides:', this.visibleSlides);
+        console.log('Current Slide Index Before:', this.currentSlideIndex);
+    
+
+        if (slide && slide.selectable) {
+            // Calculate the absolute index in the slides array
+            const absoluteIndex = this.slides.findIndex(s => s.id === slide.id);
+
+            if (absoluteIndex !== -1) {
+                // Update current slide index
+                this.currentSlideIndex = absoluteIndex;
+
+                // Update slides with selection state
+                this.slides = this.slides.map((s, index) => ({
+                    ...s,
+                    slideClassValue: this.getSlideClass(
+                        index, 
+                        index === absoluteIndex
+                    )
+                }));
+
+                // Update visible slides
+                this.updateVisibleSlides();
+                
+                // Render the current slide
+                this.renderCurrentSlide();
+                
+                // Dispatch events
+                this._dispatchSlideChangeEvent();
+                this._dispatchEvent('slideselect', { 
+                    slide: this.slides[absoluteIndex], 
+                    index: absoluteIndex 
+                });
+
+                // Log selection for debugging
+                console.log('Slide Selected:', {
+                    index: absoluteIndex,
+                    slide: this.slides[absoluteIndex]
+                });
+            }
         }
+        console.groupEnd();
+
     }
 
     handleIndicatorClick(event) {
@@ -238,6 +306,13 @@ export default class HtmlSlider extends LightningElement {
 
         if (slide.selectable) {
             this.currentSlideIndex = index;
+
+              // Update all slides with indicator classes
+            this.slides = this.slides.map((slide, slideIndex) => ({
+                ...slide,
+                indicatorClassValue: this.getIndicatorClass(slideIndex)
+            }));
+
             this.updateVisibleSlides();
             this.renderCurrentSlide();
             this._dispatchSlideChangeEvent();
@@ -248,6 +323,14 @@ export default class HtmlSlider extends LightningElement {
      * Event dispatchers
      */
     _dispatchSlideChangeEvent() {
+        console.group('Slide Change Event');
+        console.log('Current Slide Index:', this.currentSlideIndex);
+        console.log('Total Slides:', this.slides.length);
+        console.log('Slides State:', this.slides.map((slide, index) => ({
+            index,
+            indicatorClass: slide.indicatorClassValue
+        })));
+        console.groupEnd();
         this._dispatchEvent('slidechange', { 
             currentSlide: this.slides[this.currentSlideIndex],
             index: this.currentSlideIndex 
@@ -261,6 +344,6 @@ export default class HtmlSlider extends LightningElement {
             composed: true
         }));
 
-        this._log(`Event Dispatched: ${eventName}`, detail);
+        console.log(`Event Dispatched: ${eventName}`, detail);
     }
 }
