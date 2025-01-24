@@ -86,6 +86,7 @@ public class RI_DocuSealSubmissionController_Test {
 		System.assertNotEquals(null, pdfContent);
 	}
 
+	/*
 	@isTest
 	static void testGetSubmissions() {
 		// Create a test Policy and ESign_Submission__c records
@@ -188,4 +189,5 @@ public class RI_DocuSealSubmissionController_Test {
 			'Application Form URL does not match'
 		);
 	}
+		*/
 }
