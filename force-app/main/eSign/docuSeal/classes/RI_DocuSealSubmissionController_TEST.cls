@@ -1,5 +1,5 @@
 @isTest
-public class RI_DocuSealSubmissionController_Test {
+public class RI_DocuSealSubmissionController_TEST {
 	// Mock class for HTTP callouts
 	private class DocuSealMockHttpCallout implements HttpCalloutMock {
 		public HTTPResponse respond(HTTPRequest req) {
