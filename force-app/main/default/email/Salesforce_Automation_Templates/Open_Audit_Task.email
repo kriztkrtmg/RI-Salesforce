@@ -1,0 +1,140 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Open Audit Items</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- External font import -->
+    <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+    <!-- CSS Style -->
+    <style type="text/css">
+      /* Main Container */
+      .email-container {
+        background-color: white;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0;
+      }
+
+      /* Email Body Table */
+      .email-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      /* Email Body Content */
+      .email-content {
+        padding: 10px 25px;
+        word-break: break-word;
+      }
+
+      /* Text Content */
+      .email-text {
+        font-family: 'NoirNo1', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.6;
+        color: black;
+        text-align: left;
+        margin: 0;
+      }
+
+      /* Bullet point style */
+      .bullet-point {
+        margin-left: 20px;
+        list-style-type: disc;
+      }
+    </style>
+  </head>
+
+  <body style="word-spacing: normal; background-color: #d7dde5;">
+    <!-- Renegade Logo -->
+    <div style="background-color: #ffffff; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
+      <table style="width: 100%; border: 0; background-color: #ffffff;" role="presentation">
+        <tr>
+          <!-- Logo Column -->
+          <td style="text-align: left; padding: 0px 25px;">
+            <img src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" alt="Renegade Logo" width="175" style="display: block; border: none; outline: none; text-decoration: none; height: auto;" />
+          </td>
+        </tr>
+      </table>
+    </div>
+    
+    <!-- Email Body -->
+    <div class="email-container">
+      <table role="presentation" class="email-table">
+        <tbody>
+          <tr>
+            <td class="email-content">
+              <p class="email-text"> Hi {!ownerName}, </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text">
+                This is a gentle reminder that you currently have {!totalTasks} audit item(s) that require your attention this week.
+                Please refer to the table below for the details and links to access the respective policies.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Subject</th>
+                    <th style="text-align:left;">Due Date</th>
+                    <th style="text-align:left;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {!taskEmailContents} <!-- This will be replaced by the task details -->
+                </tbody>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text">
+                <strong>Important Note</strong><br />
+                For the "Action Required – Failed Policy Audit" task, please ensure the following:<br />
+                <ul class="bullet-point">
+                  <li>Perform due diligence to address the audit requirements.</li>
+                  <li>Update the comments section with relevant details.</li>
+                  <li>Mark the task as completed only after all necessary actions have been thoroughly completed.</li>
+                </ul><br />
+                Should you have any questions or require clarification, feel free to reach out to us at
+                <a href="mailto:audits@renegadeinsurance.com">audits@renegadeinsurance.com</a>. We are here to support you.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <p class="email-text"> Best Regards, <br /> Renegade Insurance <br />
+                <a href="https://renegadeinsurance.com/" target="_blank">www.renegadeinsurance.com</a>
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Renegade Footer -->
+    <div style="background-color: #cbebfb; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
+      <table style="width: 100%; border: 0; background-color: #cbebfb;" role="presentation">
+        <tr>
+          <!-- Logo Column -->
+          <td style="padding: 0px 25px;">
+            <img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" alt="Renegade Logo" width="75" style="max-width: 100%; height: auto; display: block; border: 0; min-width: 75px;" />
+          </td>
+          <!-- Address Column -->
+          <td>
+            <div style="font-family: NoirNo1, sans-serif; font-size: 14px; color: #646977; line-height: auto;">
+              9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>
