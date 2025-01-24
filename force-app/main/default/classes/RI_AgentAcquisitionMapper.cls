@@ -16,6 +16,9 @@ public without sharing class RI_AgentAcquisitionMapper {
 				// Map fields from AgentAcquisition to Account
 				account.National_Producer_Number__c = agentAcquisition.npmNumber;
 				account.License_outside_your_resident_state__c = agentAcquisition.anyOtherLicense;
+				account.VRNA__Social_Security_Number__c = agentAcquisition.ssn;
+				account.Citizenship__c = agentAcquisition.citizenship;
+				account.Country_If_Other__c = agentAcquisition.otherCitizenship;
 
 				// Map Residence Address
 				if (agentAcquisition.residenceAddress != null) {
@@ -73,34 +76,34 @@ public without sharing class RI_AgentAcquisitionMapper {
 					agentAcquisition.misdemeanorIndicator
 					? 'Yes'
 					: 'No';
-				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator != null &&
-					agentAcquisition.felonyIndicator
+				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator != null ?
+					agentAcquisition.felonyIndicator 
 					? 'Yes'
-					: 'No';
+					: 'No': null;
 				account.Convicted_charged_with_military_offense__c = agentAcquisition.militaryOffenseIndicator !=
-					null && agentAcquisition.militaryOffenseIndicator
+					null ? agentAcquisition.militaryOffenseIndicator
 					? 'Yes'
-					: 'No';
+					: 'No' : null;
 				account.Involved_in_administrative_proceeding__c = agentAcquisition.administrativeProceedingIndicator !=
-					null && agentAcquisition.administrativeProceedingIndicator
+					null ? agentAcquisition.administrativeProceedingIndicator
 					? 'Yes'
-					: 'No';
-				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator != null &&
+					: 'No' : null;
+				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator != null ?
 					agentAcquisition.bankruptcyIndicator
 					? 'Yes'
-					: 'No';
-				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator != null &&
+					: 'No': null;
+				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator != null ?
 					agentAcquisition.unpaidTaxesIndicator
 					? 'Yes'
-					: 'No';
-				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator != null &&
+					: 'No': null;
+				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator != null ?
 					agentAcquisition.fraudIndicator
 					? 'Yes'
-					: 'No';
+					: 'No' : null;
 				account.Insurance_contract_ended_for_misconduct__c = agentAcquisition.relationshipTerminatedIndicator !=
-					null && agentAcquisition.relationshipTerminatedIndicator
+					null ? agentAcquisition.relationshipTerminatedIndicator
 					? 'Yes'
-					: 'No';
+					: 'No' : null;
 
 				// Map Work Experience (if any)
 				if (agentAcquisition.workExperience != null && !agentAcquisition.workExperience.isEmpty()) {

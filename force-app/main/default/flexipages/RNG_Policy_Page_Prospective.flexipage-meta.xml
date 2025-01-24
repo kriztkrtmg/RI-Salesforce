@@ -2775,12 +2775,6 @@
                 <identifier>c_ri_DocuSealTemplateBuilder</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_SubmissionHistoryViewer</componentName>
-                <identifier>ri_SubmissionHistoryViewer</identifier>
-            </componentInstance>
-        </itemInstances>
         <name>Facet-a6b7c7e8-f161-4485-a435-240bcb422167</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -5236,6 +5230,16 @@
             <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>OneTime</value>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealTemplateBuilder</componentName>
+                <identifier>c_ri_DocuSealTemplateBuilder2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-64dkhp1cpqf</name>

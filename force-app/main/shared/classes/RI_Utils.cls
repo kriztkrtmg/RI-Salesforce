@@ -26,6 +26,9 @@ public with sharing class RI_Utils {
 
 	@TestVisible
 	public static Date convertEpochStringToDateWithTimeReset(String epochString) {
+		if (String.isBlank(epochString)) {
+			return null;
+		}
 		Long epochValue = Long.valueOf(epochString);
 		// since there is no Apex method to convert the millisSinceEpoch into a UTC Equivalent date
 		DateTime dt = DateTime.newInstance(epochValue);
@@ -202,32 +205,32 @@ public with sharing class RI_Utils {
 	}
 
 	/**
-     * @description Converts a string to a URL-encodable format by removing invalid characters.
- 	 *              The method performs the following sanitization steps:
- 	 *              1. Removes all characters except alphanumeric, hyphen, period, tilde, underscore, and forward slash
- 	 *              2. Replaces invalid characters with spaces
- 	 *              3. Trims leading and trailing whitespace
- 	 *              4. Replaces multiple consecutive spaces with a single space
- 	 * 
- 	 * @param inputString The string to be sanitized for URL encoding
- 	 * @return String A sanitized string suitable for use in URLs, or null if the input is null
-   */
+	 * @description Converts a string to a URL-encodable format by removing invalid characters.
+	 *              The method performs the following sanitization steps:
+	 *              1. Removes all characters except alphanumeric, hyphen, period, tilde, underscore, and forward slash
+	 *              2. Replaces invalid characters with spaces
+	 *              3. Trims leading and trailing whitespace
+	 *              4. Replaces multiple consecutive spaces with a single space
+	 *
+	 * @param inputString The string to be sanitized for URL encoding
+	 * @return String A sanitized string suitable for use in URLs, or null if the input is null
+	 */
 	@AuraEnabled
 	public static String getSanitizedFileName(String inputString) {
-        if (inputString == null) {
+		if (inputString == null) {
 			return null;
 		}
-        final String INVALID_URL_CHARS = '[^a-zA-Z0-9\\-\\.~_/]';
-        
-        // Replace invalid characters with whitespace
-        String sanitizedString = inputString.replaceAll(INVALID_URL_CHARS, ' ');
-        
-        // Trim leading and trailing whitespace
-        sanitizedString = sanitizedString.trim();
-        
-        // Replace multiple whitespace with single space
-        sanitizedString = sanitizedString.replaceAll('\\s+', ' ');
-        
-        return sanitizedString;
-    }
+		final String INVALID_URL_CHARS = '[^a-zA-Z0-9\\-\\.~_/]';
+
+		// Replace invalid characters with whitespace
+		String sanitizedString = inputString.replaceAll(INVALID_URL_CHARS, ' ');
+
+		// Trim leading and trailing whitespace
+		sanitizedString = sanitizedString.trim();
+
+		// Replace multiple whitespace with single space
+		sanitizedString = sanitizedString.replaceAll('\\s+', ' ');
+
+		return sanitizedString;
+	}
 }
