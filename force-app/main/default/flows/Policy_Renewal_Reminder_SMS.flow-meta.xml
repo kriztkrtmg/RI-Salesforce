@@ -31,7 +31,7 @@
         <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
         <rules>
             <name>Fulfilled</name>
-            <conditionLogic>(1 AND 2 AND 3 AND 4 AND 5) AND (NOT (6 OR (7 AND 8)) OR 9)</conditionLogic>
+            <conditionLogic>(1 AND 2 AND 3 AND 4) AND (NOT (5 OR (6 AND 7)) OR 8)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>Contains</operator>
@@ -54,14 +54,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_employee_account</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>Get_employee_account.Automated_Insured_Communication__c</leftValueReference>
+                <leftValueReference>Determine_Sender_Receiver.isReceiverAllowed</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -273,34 +266,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_employee_account</name>
-        <label>Get employee account</label>
-        <locationX>182</locationX>
-        <locationY>252</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
-        </connector>
-        <filterLogic>or</filterLogic>
-        <filters>
-            <field>VRNA__Producers_User_Record__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>EmployeeVsUserId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_employee_account</targetReference>
+            <targetReference>Determine_Sender_Receiver</targetReference>
         </connector>
         <filterLogic>(1 AND (2 OR 3 OR 4 OR 5) AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND 14)</filterLogic>
         <filters>
@@ -396,7 +366,7 @@
         </filters>
         <filters>
             <field>Pay_Mode__c</field>
-            <operator>EqualTo</operator>
+            <operator>NotEqualTo</operator>
             <value>
                 <stringValue>Autopay</stringValue>
             </value>
@@ -410,4 +380,21 @@
         <triggerType>Scheduled</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Determine_Sender_Receiver</name>
+        <label>Determine Sender Receiver</label>
+        <locationX>182</locationX>
+        <locationY>252</locationY>
+        <connector>
+            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
 </Flow>
