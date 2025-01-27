@@ -1,11 +1,11 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
     <decisions>
         <name>Did_we_find_CSR_Queue</name>
         <label>Did we find CSR Queue?</label>
         <locationX>182</locationX>
-        <locationY>827</locationY>
+        <locationY>935</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_CSR</name>
@@ -27,7 +27,7 @@
         <name>Does_PCH_exist_or_not</name>
         <label>Does PCH exist or not?</label>
         <locationX>380</locationX>
-        <locationY>611</locationY>
+        <locationY>719</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_PCH</name>
@@ -48,7 +48,7 @@
     <decisions>
         <name>Does_Related_Policy_Exists</name>
         <label>Does Related Policy Exists?</label>
-        <locationX>611</locationX>
+        <locationX>462</locationX>
         <locationY>395</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -67,11 +67,31 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>Save Pending Cancellation Task are currently being assigned to AM / Producer. Moving forward, CSR Queue would be taking care of this task for policies with Branch as &apos;Platform&apos;, and with Cancellation Reason as ‘Non Payment&apos; in PCH.</description>
+    <decisions>
+        <name>Is_Platform_Policy</name>
+        <label>Is Platform Policy?</label>
+        <locationX>83</locationX>
+        <locationY>611</locationY>
+        <defaultConnector>
+            <targetReference>Does_PCH_exist_or_not</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Non-Platform</defaultConnectorLabel>
+        <rules>
+            <name>Platform</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Policy_Related_to_the_Save_Pending_Cancellation_Task.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
+            <label>Platform</label>
+        </rules>
+    </decisions>
+    <description>Save Pending Cancellation Task are currently being assigned to AM / Producer. Moving forward, CSR Queue would be taking care of this task for policies with Branch as &apos;Platform&apos;, and with Cancellation Reason as ‘Non Payment&apos; in PCH.</description>
     <environments>Default</environments>
-    <interviewLabel
-	>Update Assignee of Save Pending Cancellation Task to CSR Queue {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel>Update Assignee of Save Pending Cancellation Task to CSR Queue {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Update Assignee of Save Pending Cancellation Task to CSR Queue</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -97,7 +117,7 @@
         <name>Get_CSR_Queue</name>
         <label>Get CSR Queue</label>
         <locationX>182</locationX>
-        <locationY>719</locationY>
+        <locationY>827</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_CSR_Queue</targetReference>
@@ -120,11 +140,11 @@
         <description>Get PCH related to the policy</description>
         <name>Get_PCH_related_to_the_policy</name>
         <label>Get PCH related to the policy</label>
-        <locationX>380</locationX>
+        <locationX>83</locationX>
         <locationY>503</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Does_PCH_exist_or_not</targetReference>
+            <targetReference>Is_Platform_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -158,7 +178,7 @@
         <description>Get Policy Related to the Save Pending Cancellation Task</description>
         <name>Get_Policy_Related_to_the_Save_Pending_Cancellation_Task</name>
         <label>Get Policy Related to the Save Pending Cancellation Task</label>
-        <locationX>611</locationX>
+        <locationX>462</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -196,7 +216,7 @@
         <name>Update_Assignee_of_Save_Pending_Cancellation_Task</name>
         <label>Update Assignee of Save Pending Cancellation Task</label>
         <locationX>50</locationX>
-        <locationY>935</locationY>
+        <locationY>1043</locationY>
         <inputAssignments>
             <field>OwnerId</field>
             <value>
@@ -206,7 +226,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>485</locationX>
+        <locationX>336</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Policy_Related_to_the_Save_Pending_Cancellation_Task</targetReference>
