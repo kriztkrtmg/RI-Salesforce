@@ -3,7 +3,7 @@
  * @author            : Arijeet
  * @last modified on  : 12-18-2024
  **/
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.AvoidDeeplyNestedIfStmts')
 public with sharing class RI_PolicySelector {
 	@TestVisible
 	static List<VRNA__Policy__c> mockedData;
