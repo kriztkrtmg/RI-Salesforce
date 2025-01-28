@@ -17,12 +17,9 @@ private class RI_Call_Log_TEST {
         // Create test Call_Log__c records
         List<Call_Log__c> testCallLogs = new List<Call_Log__c>();
         for (Integer i = 0; i < 3; i++) {
-            testCallLogs.add(new Call_Log__c(
-                Customer_Number__c = '1231231231',
-                Interaction_Creation_Time__c = DateTime.now(),
-                Interaction_Finished_Time__c = DateTime.now().addMinutes(5),
-                Interaction_Id__c = 'INT-' + i
-            ));
+            Call_Log__c cl = RI_TestUtility.createCallLog('INT-' + i);
+            cl.Customer_Number__c = '1231231231';
+            testCallLogs.add(cl);
         }
         
         // Insert Call_Log__c records
@@ -42,12 +39,8 @@ private class RI_Call_Log_TEST {
     @isTest
     static void testNoMatchingAccount() {
         // Create test Call_Log__c with non-matching phone number
-        Call_Log__c testCallLog = new Call_Log__c(
-            Customer_Number__c = '9876543210', // Non-matching number
-            Interaction_Creation_Time__c = DateTime.now(),
-            Interaction_Finished_Time__c = DateTime.now().addMinutes(5),
-            Interaction_Id__c = 'INT-TEST'
-        );
+        Call_Log__c testCallLog = RI_TestUtility.createCallLog('INT-TEST');
+        testCallLog.Customer_Number__c = '9876543210'; // Non-matching number
         
         Test.startTest();
         insert testCallLog;
@@ -64,12 +57,7 @@ private class RI_Call_Log_TEST {
     @isTest
     static void testNullCustomerNumber() {
         // Create test Call_Log__c with null Customer_Number__c
-        Call_Log__c testCallLog = new Call_Log__c(
-            Customer_Number__c = null,
-            Interaction_Creation_Time__c = DateTime.now(),
-            Interaction_Finished_Time__c = DateTime.now().addMinutes(5),
-            Interaction_Id__c = 'INT-TEST'
-        );
+        Call_Log__c testCallLog = RI_TestUtility.createCallLog('INT-TEST');
         
         Test.startTest();
         insert testCallLog;
