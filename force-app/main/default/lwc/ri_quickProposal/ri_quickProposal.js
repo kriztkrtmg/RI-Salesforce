@@ -1589,6 +1589,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 	// Edit Method
 	handleEditProposal() {
+		this.isLoading = true
 		const editRecord = {
 			Id: this.proposalId,
 			Premium__c: this.proposalEditPremium.replace("$", ""),
@@ -1615,6 +1616,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			.catch((error) => {
 				console.error("Error during updating proposal:", error);
 				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
+			}).finally(() => {
+				this.isLoading = false
 			});
 	}
 
