@@ -1,28 +1,21 @@
 <apex:component access="global">
     <apex:attribute name="RIEmailFooter" description="Renegade Email Footer" type="String" default="Image" />
 
-    <div style="background-color: #d7dde5; max-width: 600px; margin: 0 auto;">
-        <div style="background-color: #cbebfb; padding: 20px 0;">
-            <table align="center" cellpadding="0" cellspacing="0" role="presentation"
-                style="width: 100%; background-color: #cbebfb;">
-                <tr>
-                    <!-- Logo Column -->
-                    <td style="text-align: center; vertical-align: center; padding: 0 25px;">
-                        <img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png"
-                            alt="Renegade" width="75"
-                            style="max-width: 100%; height: auto; display: block; border: 0; min-width: 75px;" />
-                    </td>
-
-                    <!-- Address Column -->
-                    <td style="padding: 0 0px;">
-                        <div
-                            style="font-family: NoirNo1, sans-serif; font-size: 14px; color: #646977; line-height: 20px;">
-                            9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008
-                            <br /> Renegade Insurance LLC
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
+    <div style="background-color: #cbebfb; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
+        <table style="width: 100%; border: 0;  background-color: #cbebfb;" role="presentation">
+            <tr>
+                <!-- Logo Column -->
+                <td style="padding: 0px 25px;">
+                    <img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png"
+                        alt="Renegade Logo" width="75"
+                        style="max-width: 100%; height: auto; display: block; border: 0; min-width: 75px;" />
+                </td>
+                <!-- Address Column -->
+                <td>
+                    <div style="font-family: NoirNo1, sans-serif; font-size: 14px; color: #646977; line-height: auto;">
+                        9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC </div>
+                </td>
+            </tr>
+        </table>
     </div>
 </apex:component>

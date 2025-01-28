@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_reminders_SMS</name>
@@ -21,7 +21,6 @@
             </value>
         </inputParameters>
         <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
@@ -32,7 +31,7 @@
         <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
         <rules>
             <name>Fulfilled</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 AND 2 AND 3 AND 4) AND (NOT (5 OR (6 AND 7)) OR 8)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>Contains</operator>
@@ -55,15 +54,36 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_employee_account</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Determine_Sender_Receiver.isReceiverAllowed</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_employee_account.Automated_Insured_Communication__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
@@ -74,8 +94,7 @@
             <label>Fulfilled</label>
         </rules>
     </decisions>
-    <description
-	>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
+    <description>The SMS automation system aims to increase insurance policy renewals and decrease cancellations by sending timely SMS reminders to insured. The system will automate SMS based on specific triggers and scenarios, ensuring that policyholders are reminded about their renewals.</description>
     <environments>Default</environments>
     <formulas>
         <name>All_Other_Reminder</name>
@@ -99,8 +118,7 @@
     <formulas>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>ClientsName</name>
@@ -133,15 +151,13 @@
     <formulas>
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
-        <expression
-		>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+        <expression>IF({!$Record.VRNA__House__c}, {!$Record.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
     </formulas>
     <formulas>
         <description>The text to use for instructing on how to make a payment</description>
         <name>Payment_Text</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
     </formulas>
     <formulas>
         <name>PL_Auto_Reminder</name>
@@ -250,36 +266,13 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_employee_account</name>
-        <label>Get employee account</label>
-        <locationX>182</locationX>
-        <locationY>252</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
-        </connector>
-        <filterLogic>or</filterLogic>
-        <filters>
-            <field>VRNA__Producers_User_Record__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>EmployeeVsUserId</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Desc</sortOrder>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_employee_account</targetReference>
+            <targetReference>Determine_Sender_Receiver</targetReference>
         </connector>
-        <filterLogic>(1 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND (2 OR 3 OR 4 OR 5))</filterLogic>
+        <filterLogic>(1 AND (2 OR 3 OR 4 OR 5) AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND 14)</filterLogic>
         <filters>
             <field>VRNA__Status__c</field>
             <operator>NotEqualTo</operator>
@@ -371,6 +364,13 @@
                 <stringValue>Direct</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Pay_Mode__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Autopay</stringValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <schedule>
             <frequency>Daily</frequency>
@@ -380,4 +380,21 @@
         <triggerType>Scheduled</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Determine_Sender_Receiver</name>
+        <label>Determine Sender Receiver</label>
+        <locationX>182</locationX>
+        <locationY>252</locationY>
+        <connector>
+            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
 </Flow>
