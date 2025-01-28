@@ -1,4 +1,4 @@
-public class RI_Call_Log {
+public with sharing class RI_Call_Log {
     
     public static void execute(List<Call_Log__c> newCallLogs) {
         
