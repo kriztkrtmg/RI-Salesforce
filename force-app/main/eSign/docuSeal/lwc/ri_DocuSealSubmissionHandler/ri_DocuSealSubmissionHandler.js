@@ -198,6 +198,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         try {
             const result = await createSubmission({
                 templateId: this.selectedTemplate,
+                externalId: this.recordId,
                 submitterDetails: submitterDetails,
                 additionalConfig: { 
                     bcc_completed: this.msgBccTo,

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Document_Type__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Type of the document to be signed</inlineHelpText>
+    <label>Document Type</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>ACORD Forms</fullName>
+                <default>false</default>
+                <label>ACORD Forms</label>
+            </value>
+            <value>
+                <fullName>Driver Exclusion Documentation</fullName>
+                <default>false</default>
+                <label>Driver Exclusion Documentation</label>
+            </value>
+            <value>
+                <fullName>Signed Application</fullName>
+                <default>false</default>
+                <label>Signed Application</label>
+            </value>
+            <value>
+                <fullName>Signed Commercial Lines Intake Form</fullName>
+                <default>false</default>
+                <label>Signed Commercial Lines Intake Form</label>
+            </value>
+            <value>
+                <fullName>Signed Terrorism Form</fullName>
+                <default>false</default>
+                <label>Signed Terrorism Form</label>
+            </value>
+            <value>
+                <fullName>UM/UIM Form</fullName>
+                <default>false</default>
+                <label>UM/UIM Form</label>
+            </value>
+            <value>
+                <fullName>Wind Mitigation Form</fullName>
+                <default>false</default>
+                <label>Wind Mitigation Form</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

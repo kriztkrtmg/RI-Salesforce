@@ -107,6 +107,7 @@ export default class Ri_DocuSealPolicyESign extends LightningElement {
         try {
             const result = await createSubmission({
                 templateId: this.selectedTemplate.id,
+                externalId: this.recordId,
                 submitterDetails: this.prepareSubmitterDetails(),
                 additionalConfig: { 
                     bcc_completed: this.currentUserEmail,
