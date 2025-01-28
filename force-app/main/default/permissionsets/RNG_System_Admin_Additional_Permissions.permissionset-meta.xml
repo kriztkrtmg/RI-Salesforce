@@ -766,6 +766,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Normalized_Phone_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.NMLS_ID__c</field>
         <readable>true</readable>
@@ -2222,6 +2227,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.Diarization_Speakers__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.Direction__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2268,6 +2278,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Call_Log__c.Queue_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.Recording_Ids__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.Resolution__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
