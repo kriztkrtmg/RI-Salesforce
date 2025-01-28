@@ -1605,19 +1605,19 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						? { ...proposal, ...editRecord, Premium__c: "$" + editRecord.Premium__c }
 						: proposal
 				);
+				setTimeout(() => {
+					this.showToast("Success", "Proposal updated successfully", "success");
+					this.isLoading = false;
+					this.closeEditModal();
+					this.refreshPolicyDetail();				
+					refreshApex(this.wiredProposal);
+				}, 4000);
 				// Show success toast
-				this.showToast("Success", "Proposal updated successfully", "success");
-				this.closeEditModal();
-				if(this.proposalEditStatus === "Won"){
-					this.refreshPolicyDetail();
-				}
-				refreshApex(this.wiredProposal);
 			})
 			.catch((error) => {
+				this.isLoading = false;
 				console.error("Error during updating proposal:", error);
 				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
-			}).finally(() => {
-				this.isLoading = false
 			});
 	}
 
