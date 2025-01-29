@@ -1,0 +1,153 @@
+@isTest
+private class RI_DocusealWebhookHandler_TEST {
+    
+    /**
+     * Test Setup Method
+     * Prepares test data for various test scenarios
+     */
+    @testSetup
+    static void setupTestData() {
+        // Create test Account
+        Account testAccount = new Account(
+            Name = 'Test Account',
+            Phone = '1234567890'
+        );
+        insert testAccount;
+    }
+
+    /**
+     * Test successful webhook processing for form viewed event
+     */
+    @isTest
+    static void testHandleWebhookFormViewed() {
+        // Prepare test request
+        RestRequest req = prepareRestRequest('form.viewed');
+        RestResponse res = new RestResponse();
+        
+        Test.startTest();
+        RestContext.request = req;
+        RestContext.response = res;
+        
+        RI_DocusealWebhookHandler.handleWebhook();
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+        List<Docuseal_Webhook_Entry__c> webhookEntries = [
+            SELECT Id, Event_Type__c, Status__c 
+            FROM Docuseal_Webhook_Entry__c
+        ];
+        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+        System.assertEquals('form.viewed', webhookEntries[0].Event_Type__c, 'Event type should match');
+    }
+
+    /**
+     * Test successful webhook processing for form declined event
+     */
+    @isTest
+    static void testHandleWebhookFormDeclined() {
+        // Prepare test request
+        RestRequest req = prepareRestRequest('form.declined');
+        RestResponse res = new RestResponse();
+        
+        Test.startTest();
+        RestContext.request = req;
+        RestContext.response = res;
+        
+        RI_DocusealWebhookHandler.handleWebhook();
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+        List<Docuseal_Webhook_Entry__c> webhookEntries = [
+            SELECT Id, Event_Type__c, Status__c, Comments__c 
+            FROM Docuseal_Webhook_Entry__c
+        ];
+        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+        System.assertEquals('form.declined', webhookEntries[0].Event_Type__c, 'Event type should match');
+        System.assertNotEquals(null, webhookEntries[0].Comments__c, 'Decline reason should be captured');
+    }
+
+    /**
+     * Test successful webhook processing for form completed event
+     */
+    @isTest
+    static void testHandleWebhookFormCompleted() {
+        // Prepare test request
+        RestRequest req = prepareRestRequest('form.completed');
+        RestResponse res = new RestResponse();
+        
+        Test.startTest();
+        RestContext.request = req;
+        RestContext.response = res;
+        
+        RI_DocusealWebhookHandler.handleWebhook();
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+        List<Docuseal_Webhook_Entry__c> webhookEntries = [
+            SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c 
+            FROM Docuseal_Webhook_Entry__c
+        ];
+        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+        System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
+        System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
+    }
+
+
+    /**
+     * Helper method to prepare RestRequest with test payload
+     */
+    private static RestRequest prepareRestRequest(String eventType) {
+        return prepareRestRequest(eventType, 'test-secret-key');
+    }
+
+    /**
+     * Helper method to prepare RestRequest with custom secret
+     */
+    private static RestRequest prepareRestRequest(String eventType, String secret) {
+        RestRequest req = new RestRequest();
+        req.httpMethod = 'POST';
+        req.headers.put('Auth-Key', secret);
+        req.requestBody = Blob.valueOf(createMockPayload(eventType));
+        return req;
+    }
+
+    /**
+     * Helper method to create mock webhook payload
+     */
+    private static String createMockPayload(String eventType) {
+        
+         Account testAccount = [
+            SELECT Id, VRNA__External_ID__c 
+            FROM Account 
+            WHERE Name = 'Test Account'
+            ];
+        
+        
+        
+        String mockPayload = '{' +
+            '"event_type": "' + eventType + '",' +
+            '"timestamp": "2023-01-01T00:00:00Z",' +
+            '"data": {' +
+                '"submission_id": "test-submission-id",' +
+                '"status": "completed",' +
+                '"template": {' +
+                    '"external_id": "'+ testAccount.Id + '"'+
+                '},' +
+                '"opened_at": "2023-01-01T00:00:00Z",' +
+                '"declined_at": "2023-01-01T00:00:00Z",' +
+                '"completed_at": "2023-01-01T00:00:00Z",' +
+                '"decline_reason": "Test decline reason",' +
+                '"documents": [' +
+                    '{' +
+                        '"name": "Test Document",' +
+                        '"url": "https://test-document-url.com"' +
+                    '}' +
+                ']' +
+            '}' +
+        '}';
+        return mockPayload;
+    }
+}

@@ -11,6 +11,6 @@
     ISPICKVAL(Request_Subtype__c, &quot;Appointment&quot;),        
     ISBLANK(Carrier_Code__c),
     $Permission.RNG_Carrier_Appointment_Visibility = TRUE
-)</errorConditionFormula>
+    )</errorConditionFormula>
     <errorMessage>Carrier Code is a required field for Carrier Appointment request.</errorMessage>
 </ValidationRule>

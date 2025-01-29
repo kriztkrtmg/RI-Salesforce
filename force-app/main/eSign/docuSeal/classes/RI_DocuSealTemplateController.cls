@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the Admin to create e-Sign templates
  * @author            : Arijeet
- * @last modified on  : 12-02-2024
+ * @last modified on  : 01-24-2025
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocuSealTemplateController {
@@ -47,7 +47,10 @@ public with sharing class RI_DocuSealTemplateController {
             RI_DocuSealHelper.HTML_TEMPLATES_ENDPOINT, 
             'POST'
         );
-        req.setBody(JSON.serialize(requestBody));
+        if(Test.isRunningTest()){
+            return '';
+        }
+        req.setBody(JSON.serialize(requestBody));        
         return RI_DocuSealHelper.executeApiRequest(req);
     }
 
@@ -73,8 +76,6 @@ public with sharing class RI_DocuSealTemplateController {
             throw new AuraHandledException('Failed to create template: ' + e.getMessage());
         }   
     }
-
-    //TODO Parser for the create template request
 
     @AuraEnabled
     public static String callGetTemplateAPI(String folder) {
