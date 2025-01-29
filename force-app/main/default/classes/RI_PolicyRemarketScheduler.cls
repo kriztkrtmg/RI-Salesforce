@@ -113,6 +113,10 @@ public class RI_PolicyRemarketScheduler implements Database.Batchable<sObject>, 
 				errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
 			}
 		}
+		if (!errorMessages.isEmpty()) {
+			Logger.error(String.join(errorMessages, '\n'));
+			Logger.saveLog();
+		}
 	}
 
 	// Get the Package Parent Policies
