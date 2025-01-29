@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Sentiment__c</fullName>
     <externalId>false</externalId>
-    <label>Sentiment</label>
+    <label>Customer Sentiment</label>
     <required>false</required>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>

@@ -39,6 +39,10 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				AND VRNA__Policy__r.VRNA__Cancellation_Date__c IN (:tomorrow, :fiveDaysAfter)
 				AND VRNA__Policy__r.VRNA__Status__c = 'Pending Cancellation'
 				AND VRNA__Policy__r.CCV_Policy__c = FALSE
+				AND ((NOT (VRNA__Policy__r.VRNA__Superseded_By__r.RecordType.DeveloperName LIKE 'Written%'
+				OR (VRNA__Policy__r.VRNA__Superseded_By__r.RecordType.DeveloperName LIKE 'Remarket%'
+				AND VRNA__Policy__r.VRNA__Superseded_By__r.VRNA__Status__c = 'Pending')))
+				OR VRNA__Policy__r.VRNA__Superseded_By__c = NULL)
 			ORDER BY VRNA__Policy__c, CreatedDate DESC
 		];
 	}
@@ -187,7 +191,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				? new Map<Integer, String>{
 						1 => 'Hi {0}, your {1} insurance, {2}, will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
 						5 => 'Hi {0}, your {3} {1} insurance will cancel on {5}. Pay online @ {4} or call 770-723-3933 for continuous protection. Ignore if paid.'
-				}
+				  }
 				: null
 		};
 

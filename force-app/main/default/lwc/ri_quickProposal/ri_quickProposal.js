@@ -30,14 +30,15 @@ import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverag
 import COVERAGE_OPTION_FIELD from "@salesforce/schema/Proposed_Coverage__c.Option__c";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+import { NavigationMixin } from "lightning/navigation";
 
 import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
 import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
 import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
 import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
-import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
+import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
-export default class QuickProposal extends LightningElement {
+export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
 	@track isOpenedInRecord = false;
 	@track isCreatingNewAccount = false;
@@ -1587,8 +1588,8 @@ export default class QuickProposal extends LightningElement {
 			});
 	}
 	// Edit Method
-	handleEditProposal(event) {
-		const row = event.detail.row;
+	handleEditProposal() {
+		this.isLoading = true
 		const editRecord = {
 			Id: this.proposalId,
 			Premium__c: this.proposalEditPremium.replace("$", ""),
@@ -1604,11 +1605,17 @@ export default class QuickProposal extends LightningElement {
 						? { ...proposal, ...editRecord, Premium__c: "$" + editRecord.Premium__c }
 						: proposal
 				);
+				setTimeout(() => {
+					this.showToast("Success", "Proposal updated successfully", "success");
+					this.isLoading = false;
+					this.closeEditModal();
+					this.refreshPolicyDetail();				
+					refreshApex(this.wiredProposal);
+				}, 4000);
 				// Show success toast
-				this.showToast("Success", "Proposal updated successfully", "success");
-				this.closeEditModal();
 			})
 			.catch((error) => {
+				this.isLoading = false;
 				console.error("Error during updating proposal:", error);
 				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
 			});
@@ -1623,4 +1630,25 @@ export default class QuickProposal extends LightningElement {
 		// TODO: Add recipients
 		emailLauncher.launchOutlookEmail();
 	}
+
+	refreshPolicyDetail() {
+        try {
+            if (!this.recordId) {
+				return;
+            }
+
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: this.recordId,
+                    objectApiName: 'VRNA__Policy__c', // Replace with your object API name
+                    actionName: 'view',
+                },
+            });
+        } catch (error) {
+            console.error('Error refreshing the detail tab:', error.message);
+            this.showToast('Error', error.message, 'error'); // Show an error toast for user feedback
+        }
+    }
+
 }

@@ -48,7 +48,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_Cancellation_SMS</name>
@@ -71,7 +70,6 @@
             </value>
         </inputParameters>
         <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -173,7 +171,7 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Eligible</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 AND 2) AND (NOT (3 OR (4 AND 5)) OR 6)</conditionLogic>
             <conditions>
                 <leftValueReference>Determine_Sender_Receiver_Eligibility.isReceiverAllowed</leftValueReference>
                 <operator>EqualTo</operator>
@@ -186,6 +184,34 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -618,7 +644,6 @@
         </connector>
         <filterFormula>AND(
 ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;),
-ISCHANGED({!$Record.VRNA__Cancellation_Date__c}),
 {!$Record.VRNA__Cancellation_Date__c} &gt; TODAY(),
 {!$Record.CCV_Policy__c} = FALSE
 )</filterFormula>

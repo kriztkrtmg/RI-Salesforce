@@ -131,35 +131,11 @@
   </head>
                 <body style="word-spacing:normal;background-color:#d7dde5;">
                     <div style="background-color:#d7dde5;">
-                        <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
-                            <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
-                                <tbody>
-                                    <tr>
-                                        <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:left;">
-                                            <div class="mj-column-per-35 mj-outlook-group-fix header" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td style="width:160px;">
-                                                                                <img alt="Renegade" height="auto" src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="160" />
-                                                                            </td>
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <!-- Renegade Logo-->
+                        <div>
+                            <c:riEmailHeader />
                         </div>
+
                         <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
                             <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;">
                                 <tbody>
@@ -212,49 +188,10 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
-                            <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#CBEBFB;background-color:#CBEBFB;width:100%;">
-                                <tbody>
-                                    <tr>
-                                        <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
-                                            <div class="mj-column-per-20 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td align="left" style="font-size:0px;padding:8px 25px 0 30px;word-break:break-word;">
-                                                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td style="width:65px;">
-                                                                                <img alt="Renegade" height="auto" src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="65" />
-                                                                            </td>
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <div class="mj-column-per-80 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                                <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">4961 Babcock St NE STE 7, Palm Bay, FL 32905 
-                                                                    
-                                                                    <br /> Renegade Insurance, LLC
-                                                                
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+
+                        <!-- Renegade Footer -->
+                        <div>
+                            <c:riEmailFooter />
                         </div>
                     </div>
                 </body>

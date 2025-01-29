@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email</name>
         <label>Send Email</label>
         <locationX>396</locationX>
-        <locationY>1440</locationY>
+        <locationY>1548</locationY>
         <actionName>RI_SendEmailAction</actionName>
         <actionType>apex</actionType>
         <connector>
@@ -59,7 +59,7 @@
         <name>Send_SMS</name>
         <label>Send SMS</label>
         <locationX>264</locationX>
-        <locationY>1656</locationY>
+        <locationY>1764</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <connector>
@@ -85,7 +85,7 @@
         <name>Set_Email_Variables</name>
         <label>Set Email Variables</label>
         <locationX>715</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
             <operator>Assign</operator>
@@ -108,7 +108,7 @@
         <name>Set_Final_Cancellation_Email_Variables</name>
         <label>Set Final Cancellation Email Variables</label>
         <locationX>1056</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
             <operator>Assign</operator>
@@ -132,7 +132,7 @@
         <name>Has_the_email_been_sent_previously</name>
         <label>Has the email been sent previously?</label>
         <locationX>550</locationX>
-        <locationY>1332</locationY>
+        <locationY>1440</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -157,7 +157,7 @@
         <name>Is_Contact_record_available</name>
         <label>Is Contact record available?</label>
         <locationX>715</locationX>
-        <locationY>1116</locationY>
+        <locationY>1224</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -179,10 +179,53 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Should_email_be_sent_to_policy</name>
+        <label>Should email be sent to policy?</label>
+        <locationX>1256</locationX>
+        <locationY>792</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>NOT (1 OR (2 AND 3)) OR 4</conditionLogic>
+            <conditions>
+                <leftValueReference>For_Every_Policy.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>For_Every_Policy.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>For_Every_Policy.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>For_Every_Policy.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>When_was_the_policy_cancelled</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Should_Send_SMS</name>
         <label>Should Send SMS?</label>
         <locationX>396</locationX>
-        <locationY>1548</locationY>
+        <locationY>1656</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -207,7 +250,7 @@
         <name>When_was_the_policy_cancelled</name>
         <label>When was the policy cancelled?</label>
         <locationX>1017</locationX>
-        <locationY>792</locationY>
+        <locationY>900</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
         </defaultConnector>
@@ -292,7 +335,7 @@ TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp;
         <collectionReference>Get_Policies</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
-            <targetReference>When_was_the_policy_cancelled</targetReference>
+            <targetReference>Should_email_be_sent_to_policy</targetReference>
         </nextValueConnector>
     </loops>
     <processMetadataValues>
@@ -318,7 +361,7 @@ TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp;
         <name>Get_Associated_Contact</name>
         <label>Get Associated Contact</label>
         <locationX>715</locationX>
-        <locationY>1008</locationY>
+        <locationY>1116</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Is_Contact_record_available</targetReference>
@@ -430,7 +473,7 @@ TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp;
         <name>Get_Previously_Sent_Email</name>
         <label>Get Previously Sent Email</label>
         <locationX>550</locationX>
-        <locationY>1224</locationY>
+        <locationY>1332</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Has_the_email_been_sent_previously</targetReference>
