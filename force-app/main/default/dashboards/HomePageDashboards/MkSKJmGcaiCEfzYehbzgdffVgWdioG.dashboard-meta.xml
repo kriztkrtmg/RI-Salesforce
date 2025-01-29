@@ -294,8 +294,10 @@
         <numberOfColumns>12</numberOfColumns>
         <rowHeight>36</rowHeight>
     </dashboardGridLayout>
-    <dashboardType>LoggedInUser</dashboardType>
+    <dashboardType>SpecifiedUser</dashboardType>
     <isGridLayout>true</isGridLayout>
+    <owner>renegadesystem@vrna.renegadeinsurance.com</owner>
+    <runningUser>dl_product_qa@renegadeinsurance.com</runningUser>
     <textColor>#000000</textColor>
     <title>My Agency Dashboard</title>
     <titleColor>#000000</titleColor>
