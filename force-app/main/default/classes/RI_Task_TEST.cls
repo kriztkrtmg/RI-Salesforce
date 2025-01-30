@@ -7,6 +7,9 @@
 @isTest
 private class RI_Task_TEST{
   public static final Id IN_PERSON_MEETING = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get('In_Person_Meeting').getRecordTypeId();
+  public static final Id TASK_AUDIT_REQUEST = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
+			.get('Audit_Request_Task')
+			.getRecordTypeId();
   @IsTest
   static void testAfterInsert(){
     Partner__c partner = new Partner__c(Name = 'Test Partner');
@@ -550,6 +553,75 @@ private class RI_Task_TEST{
         // Assert that no error is added to the task
         System.assertEquals(0, task.getErrors().size(), 'No error should be added when there is no overlap between the lists');
     }
+ 
+    @testSetup
+	private static void setupTestData(){
+    Map<String, Id> profileMap = new Map<String, Id>();
+    for (Profile p : [SELECT Id, Name FROM Profile WHERE Name IN ('RNG Producer', 'RNG Account Manager')]) {
+        profileMap.put(p.Name, p.Id);
+    }       
+    // Create users
+    User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
+    producerUser.Username = 'producerUser@yopmail.com';
+    producerUser.Email = 'producerUser@yopmail.com';
+    producerUser.Id = null;
+
+    User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
+    accountManagerUser.Username = 'accountManagerUser@yopmail.com';
+    accountManagerUser.Email = 'accountManagerUser@yopmail.com';
+    accountManagerUser.Id = null;
+    accountManagerUser.VRNA__Account_Manager__c = true;
+
+    insert new List<User>{producerUser, accountManagerUser};
+    
+    // Create Account
+    Account testAccount = RI_TestUtility.createAccount('testAccount');
+    testAccount.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+    testAccount.VRNA__First_Name__c = 'TestAccount';
+    testAccount.VRNA__Last_Name__c = 'One';
+    testAccount.VRNA__Email__c = 'testaccount.one@yopmail.com';
+    testAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
+    testAccount.VRNA__Primary_Producer__c = producerUser.Id;
+    insert testAccount;
+    
+    // Create Policy
+    VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+    testPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
+    testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+    testPolicy.VRNA__Expiration_Date__c = System.today().addDays(15);
+    insert testPolicy;
+    
+    // Create Task and set the output parameter
+    Task testTask = RI_TestUtility.createTask(testPolicy.Id);
+    testTask.Assignee_Change_Date__c = DateTime.now();
+    testTask.OwnerId = producerUser.Id;
+    testTask.RecordTypeId = TASK_AUDIT_REQUEST;
+    insert testTask;
+	}
+	@isTest
+	static void testAssigneeChangeDateOnInsert(){
+    Task testTask = [SELECT Id, Assignee_Change_Date__c FROM Task LIMIT 1];
+	Task newInsertedTask = [SELECT Id, Assignee_Change_Date__c FROM Task WHERE Id = :testTask.Id];
+    String assigneeChangeDateString = newInsertedTask.Assignee_Change_Date__c.format('yyyy-MM-dd HH:mm');
+    System.assertEquals(DateTime.now().format('yyyy-MM-dd HH:mm'), assigneeChangeDateString, 'Assignee date is equal to createdDate of task');
+    System.assertNotEquals(assigneeChangeDateString, DateTime.now().addMinutes(1).format('yyyy-MM-dd HH:mm'), 'Assignee date is changed');
+	}
+	@isTest
+	static void testAssigneeChangeDateOnUpdate(){
+    Task testTask = [SELECT Id, Assignee_Change_Date__c, OwnerId FROM Task LIMIT 1];  
+    User accountManagerUser = [SELECT Id FROM User WHERE Username = 'accountManagerUser@yopmail.com' LIMIT 1];
+    testTask.OwnerId = accountManagerUser.Id;
+    
+    Test.startTest();
+    update testTask;
+    Test.stopTest();
+
+    Task updatedTask = [SELECT Id, Assignee_Change_Date__c FROM Task WHERE Id = :testTask.Id];
+    String updatedChangeDateString = updatedTask.Assignee_Change_Date__c.format('yyyy-MM-dd HH:mm');
+    System.assertEquals(DateTime.now().format('yyyy-MM-dd HH:mm'), updatedChangeDateString, 'Assignee date should be updated to current time after update');
+    System.assertNotEquals(updatedChangeDateString, DateTime.now().addMinutes(1).format('yyyy-MM-dd HH:mm'), 'Assignee date should not match future time');
+}
+
 
   // TODO: Veruna not allowing Task Delete so commenting this out
   // static testMethod void testAfterDelete() {

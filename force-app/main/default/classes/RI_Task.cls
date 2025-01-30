@@ -64,6 +64,7 @@ public with sharing class RI_Task{
                 updateSLA1ForTask(this.newList, null);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
+                assigneeChangeDateAfterUpdate(this.newList, this.oldMap);
             }
             //  else if (Trigger.isDelete){
             //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
@@ -72,6 +73,7 @@ public with sharing class RI_Task{
         if (Trigger.isBefore){
             if (Trigger.isInsert){
                 validateComplianceActionItems(this.newList);
+                assigneeChangeDateAfterInsert(this.newList);
             } else if (Trigger.isUpdate){
                 updateSLA1ForTask(this.newList, this.oldMap);
                 validateComplianceActionItems(this.newList);
@@ -353,5 +355,36 @@ public with sharing class RI_Task{
      */
     public void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
         updateSLA1ForTask(taskToIterate, null);
+    }
+        /** 
+* Update Assignee Change date for a list of new task
+* @param taskToIterate List of tasks for which  Assignee Change date needs to be updated.
+*/  
+    private void assigneeChangeDateAfterInsert(List<Task> newTasks) {
+        for (Task newTask : newTasks) {
+            if (newTask.OwnerId != null) {
+                newTask.Assignee_Change_Date__c = DateTime.now();
+            }
+        }
+    }
+    /**
+*Update Assignee Change date after ownerId is changed in list of task
+*  @param newTasks List of tasks to update
+*  @param oldTaskMap Map of old tasks for comparison
+*/
+    private void assigneeChangeDateAfterUpdate(List<Task> newTasks, Map<Id,Task> oldTaskMap) {
+        List<Task> tasksToUpdate = new List<Task>();
+        for(Task newTask : newTasks) {
+            Task oldTask = oldTaskMap.get(newTask.Id);
+            if (newTask.OwnerId != oldTask.OwnerId) {
+                Task clonedTask = newTask.clone(true, true, false, false);
+                clonedTask.Assignee_Change_Date__c = DateTime.now();
+                tasksToUpdate.add(clonedTask);
+                
+            }
+        }
+        if (!tasksToUpdate.isEmpty()) {
+            update tasksToUpdate;
+        }
     }
 }
