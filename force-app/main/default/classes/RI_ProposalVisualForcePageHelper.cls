@@ -75,7 +75,11 @@ public class RI_ProposalVisualForcePageHelper {
 						Phone,
 						VRNA__Cell_Phone__c,
 						LinkedIn_Profile_URL__c,
-						Experience__c
+						Experience__c,
+						Approach__c,
+						Certifications__c,
+						Community_Involvement__c,
+						Expertise__c
 					FROM Account
 					WHERE VRNA__Producers_User_Record__c = :sfUserId
 					LIMIT 1
