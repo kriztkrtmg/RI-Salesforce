@@ -606,7 +606,6 @@ private class RI_Task_TEST{
         
         newInsertedTask.OwnerId = accountManagerUser.Id;
         update newInsertedTask;
-        
         Task UpdatedTask = [SELECT Id, Assignee_Change_Date__c FROM Task WHERE Id = :newInsertedTask.Id];
         String updatedChangeDateString = UpdatedTask.Assignee_Change_Date__c.format('yyyy-MM-dd HH:mm:ss');
         System.assertequals(DateTime.now().format('yyyy-MM-dd HH:mm:ss'),updatedChangeDateString,'Assigneed date is equals to Current time after update');
