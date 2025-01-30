@@ -2197,6 +2197,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.Call_Reason_Automated__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.Call_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2263,6 +2268,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Call_Log__c.Interaction_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.Last_Stage__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
