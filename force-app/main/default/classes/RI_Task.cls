@@ -56,7 +56,6 @@ public with sharing class RI_Task{
         this.newList = newList;
         this.oldMap = oldMap;
     }
-    
     public void execute(){
         if (Trigger.isAfter){
             if (Trigger.isInsert){
@@ -80,7 +79,6 @@ public with sharing class RI_Task{
             }
         }
     }
-    
     public void validateComplianceActionItems(List<Task> taskRecords) {
         for (Task taskRecord : taskRecords) {
             if (String.isNotBlank(taskRecord.Applicable_Items_List__c) && 
