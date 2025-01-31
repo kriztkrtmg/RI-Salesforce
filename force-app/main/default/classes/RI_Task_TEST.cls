@@ -562,13 +562,13 @@ private class RI_Task_TEST{
         }       
         // Create users
         User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
-        producerUser.Username = 'producerUser@yopmail.com';
-        producerUser.Email = 'producerUser@yopmail.com';
+        producerUser.Username = 'producerUser@renegadeinsurance.com';
+        producerUser.Email = 'producerUser@renegadeinsurance.com';
         producerUser.Id = null;
 
         User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
-        accountManagerUser.Username = 'accountManagerUser@yopmail.com';
-        accountManagerUser.Email = 'accountManagerUser@yopmail.com';
+        accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
+        accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
 
@@ -579,7 +579,7 @@ private class RI_Task_TEST{
         testAccount.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
         testAccount.VRNA__First_Name__c = 'TestAccount';
         testAccount.VRNA__Last_Name__c = 'One';
-        testAccount.VRNA__Email__c = 'testaccount.one@yopmail.com';
+        testAccount.VRNA__Email__c = 'testaccount.one@renegadeinsurance.com';
         testAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
         testAccount.VRNA__Primary_Producer__c = producerUser.Id;
         insert testAccount;
@@ -609,7 +609,7 @@ private class RI_Task_TEST{
 	@isTest
 	static void testAssigneeChangeDateOnUpdate(){
         Task testTask = [SELECT Id, Assignee_Change_Date__c, OwnerId FROM Task LIMIT 1];  
-        User accountManagerUser = [SELECT Id FROM User WHERE Username = 'accountManagerUser@yopmail.com' LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE Username = 'accountManagerUser@renegadeinsurance.com' LIMIT 1];
         testTask.OwnerId = accountManagerUser.Id;
     
         Test.startTest();
