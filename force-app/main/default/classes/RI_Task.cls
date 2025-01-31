@@ -64,7 +64,7 @@ public with sharing class RI_Task{
                 updateSLA1ForTask(this.newList, null);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
-                assigneeChangeDateAfterUpdate(this.newList, this.oldMap);
+                
             }
             //  else if (Trigger.isDelete){
             //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
@@ -77,6 +77,7 @@ public with sharing class RI_Task{
             } else if (Trigger.isUpdate){
                 updateSLA1ForTask(this.newList, this.oldMap);
                 validateComplianceActionItems(this.newList);
+                assigneeChangeDateBeforeUpdate(this.newList, this.oldMap);
             }
         }
     }
@@ -372,19 +373,15 @@ public with sharing class RI_Task{
 *  @param newTasks List of tasks to update
 *  @param oldTaskMap Map of old tasks for comparison
 */
-    private void assigneeChangeDateAfterUpdate(List<Task> newTasks, Map<Id,Task> oldTaskMap) {
+    private void assigneeChangeDateBeforeUpdate(List<Task> newTasks, Map<Id,Task> oldTaskMap) {
         List<Task> tasksToUpdate = new List<Task>();
         for(Task newTask : newTasks) {
             Task oldTask = oldTaskMap.get(newTask.Id);
             if (newTask.OwnerId != oldTask.OwnerId) {
-                Task clonedTask = newTask.clone(true, true, false, false);
-                clonedTask.Assignee_Change_Date__c = DateTime.now();
-                tasksToUpdate.add(clonedTask);
+                newTask.Assignee_Change_Date__c = DateTime.now();
+                tasksToUpdate.add(newTask);
                 
             }
-        }
-        if (!tasksToUpdate.isEmpty()) {
-            update tasksToUpdate;
         }
     }
 }
