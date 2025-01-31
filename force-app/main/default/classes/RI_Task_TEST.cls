@@ -555,7 +555,7 @@ private class RI_Task_TEST{
     }
  
     @testSetup
-	private static void setupTestData(){
+    private static void setupTestData(){
         Map<String, Id> profileMap = new Map<String, Id>();
         for (Profile p : [SELECT Id, Name FROM Profile WHERE Name IN ('RNG Producer', 'RNG Account Manager')]) {
             profileMap.put(p.Name, p.Id);
