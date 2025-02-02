@@ -2775,6 +2775,12 @@
                 <identifier>c_ri_DocuSealTemplateBuilder</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SubmissionHistoryViewer</componentName>
+                <identifier>c_ri_SubmissionHistoryViewer</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-a6b7c7e8-f161-4485-a435-240bcb422167</name>
         <type>Facet</type>
     </flexiPageRegions>
