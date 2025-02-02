@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 01-23-2025
+ * @last modified on  : 01-25-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -163,8 +163,9 @@ public with sharing class RI_DocuSealSubmissionController {
     }
 
     @AuraEnabled
-    public static Map<String, String> getDocumentUrls(String submissionId) {
+    public static List<Map<String, String>> getDocumentUrls(String submissionId) {
         Map<String, String> documentUrlsMap = new Map<String, String>();
+        List<Map<String, String>> documents = new List<Map<String, String>>();
         
         List<Docuseal_Webhook_Entry__c> webhookEntries = [
             SELECT Document_URL__c , Document_Type__c
@@ -176,8 +177,9 @@ public with sharing class RI_DocuSealSubmissionController {
         
         for(Docuseal_Webhook_Entry__c entry : webhookEntries) {
             documentUrlsMap.put(entry.Document_Type__c, entry.Document_URL__c);
+            documents.add(documentUrlsMap);
         }
         
-        return documentUrlsMap;
+        return documents;
     }
 }

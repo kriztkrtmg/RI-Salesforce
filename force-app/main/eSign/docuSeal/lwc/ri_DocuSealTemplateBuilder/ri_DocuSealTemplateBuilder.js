@@ -1,5 +1,5 @@
 import { LightningElement, wire, track, api } from 'lwc';
-import { getPicklistValues, getObjectInfo} from 'lightning/uiObjectInfoApi';
+import { getObjectInfo} from 'lightning/uiObjectInfoApi';
 import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import uploadFile from '@salesforce/apex/RI_DocuSealTemplatePDFController.uploadFile';
@@ -7,7 +7,6 @@ import generateJWT from '@salesforce/apex/RI_DocuSealTemplatePDFController.gener
 import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import ESIGN_SUBMISSION_OBJECT from '@salesforce/schema/ESign_Submission__c';
-import DOCUMENT_TYPE_PICKLIST from '@salesforce/schema/ESign_Submission__c.Document_Type__c';
 
 import POLICY_NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
 import POLICY_ACCOUNT_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.VRNA__Email__c";
@@ -17,9 +16,7 @@ import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 import userNameFIELD from '@salesforce/schema/User.Name';
 
-
-
-export default class Ri_DocuSealTemplateBuilder extends LightningElement {
+export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api folderName;
     @api recordId;
     @api objectApiName;
@@ -40,6 +37,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
     @track defaultRecordTypeId;
 
     @track relatedRecordName;
+    @track signerName ='';
     @track signerEmail ='';
     @track signerPhone ='';
 
@@ -51,6 +49,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
     relatedPolicyRecord({ error, data }) {
         if (data) {
             this.relatedRecordName = data.fields.Name.value;
+            this.signerName = this.relatedRecordName.split(' -')[0];
             this.signerEmail = data.fields.VRNA__Account__r.value.fields.VRNA__Email__c.value;
             this.signerPhone = this.getFormattedPhoneNumber(data.fields.VRNA__Account__r.value.fields.Phone.value);
         } else if (error) {
@@ -95,7 +94,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
             const base64 = reader.result.split(',')[1];
             this.uploadFileToAPI(
                 this.recordId,
-                this.relatedRecordName.split(' -')[0], 
+                this.signerName, 
                 this.documentType, 
                 base64);
         };
@@ -166,7 +165,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         // Create the docuseal-builder element
         const recipients = JSON.stringify([{
             "role": "Recipient", 
-            "name": this.relatedRecordName.split(' -')[0],
+            "name": this.signerName,
             "email": this.signerEmail,
             "phone": this.signerPhone,
             "external_id": this.recordId
@@ -196,7 +195,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
 
     getEmailSubject(){
         try{
-            const subject =  this.relatedRecordName.split(' -')[0] + ', ' +
+            const subject =  this.signerName + ', ' +
                 this.currentUserName +
                 ' has sent you a ' + 
                 this.documentType + 
@@ -239,7 +238,7 @@ export default class Ri_DocuSealTemplateBuilder extends LightningElement {
         try{
 
             submissionDetails.submitters[0].phone = this.signerPhone;
-            submissionDetails.submitters[0].name = this.relatedRecordName.split(' -')[0];
+            submissionDetails.submitters[0].name = this.signerName;
             
             console.log('@@ Submitters: ', JSON.stringify({   
                 submissionId:   submissionDetails.id, 

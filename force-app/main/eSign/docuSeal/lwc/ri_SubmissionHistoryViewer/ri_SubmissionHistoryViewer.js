@@ -20,25 +20,32 @@ export default class Ri_SubmissionHistoryViewer extends LightningElement {
             // First process the basic submission data
             this.submissions = await Promise.all(data.map(async submission => {
                 const lastEventDate = this.determineLastEventDate(submission);
-                let downloadButtons = [];
+                let downloadFiles = [];
                 
                 if (submission.Status__c === 'Completed') {
                     try {
-                        console.log('@@SubmissionID: ' + submission.Submission_ID__c);
-                        console.log('@@Type: ' + submission.Document_Type__c);
-                        this.documentUrlsMap = await getDocumentUrls({ submissionId: submission.Submission_ID__c });
-                        downloadButtons = this.getDownloadButtons(this.documentUrlsMap); 
+                        this.documentUrlsMapList = await getDocumentUrls({ submissionId: submission.Submission_ID__c });
+                        downloadFiles = this.getRowActions(this.documentUrlsMapList); 
                     } catch (error) {
                         console.error('Error fetching document URLs:', error);
                     }
                 }
-                console.log('@@download: '+ JSON.stringify(downloadButtons));
+
+                if (downloadFiles.length === 0) {
+                    downloadFiles = [{
+                        label: 'No files available',
+                        name: 'download',
+                        disabled: true,
+                        iconName: 'utility:download'
+                    }];
+                }
 
                 return {
                     ...submission,
                     lastEventDate: this.formatDate(lastEventDate),
                     showDeclineReason: submission.Status__c === 'Declined',
-                    downloadButtons
+                    downloadFiles,
+                    hasDownloadFiles: downloadFiles.length > 0
                 };
             }));
             
@@ -47,6 +54,28 @@ export default class Ri_SubmissionHistoryViewer extends LightningElement {
             this.error = error;
             this.submissions = undefined;
         }
+    }
+
+    getRowActions(documentUrlsMapList) {
+        const uniqueFiles = new Map(); // Use Map to prevent duplicates
+
+        if (documentUrlsMapList && documentUrlsMapList.length > 0) {
+            documentUrlsMapList.forEach(documentMap => {
+                Object.entries(documentMap).forEach(([key, value]) => {
+                    // Only add if this file type hasn't been added yet
+                    if (!uniqueFiles.has(key)) {
+                        uniqueFiles.set(key, {
+                            label: `Download ${key}`,
+                            name: 'download',
+                            value: value,
+                            iconName: 'utility:download'
+                        });
+                    }
+                });
+            });
+        }
+
+        return Array.from(uniqueFiles.values());
     }
 
     determineLastEventDate(submission) {
@@ -69,68 +98,83 @@ export default class Ri_SubmissionHistoryViewer extends LightningElement {
         return date.toLocaleString('en-GB', options).replace(',', '');
     }
 
-    getDownloadButtons(documentUrlsMap) {
-        const buttons = [];
-        if (documentUrlsMap.size > 0) {
-            documentUrlsMap.forEach((url, name) => {
-                buttons.push({
-                    label: `Download ${name}`,
-                    name: 'download',
-                    variant: 'brand',
-                    value: url,
-                    disabled: submission.Status__c !== 'Completed',
-                    class: 'slds-m-right_xx-small'
-                });
-            });
-        } else {
-            buttons.push({
-                label: 'Download',
-                name: 'download',
-                variant: 'brand',
-                disabled: true
-            });
-        }
-        console.log('@@Buttons: ', JSON.stringify(buttons));
-        return buttons;
-    }
-
     get columns() {
         const columns = [            
-            { label: 'Document Type', fieldName: 'Document_Type__c' },
-            { label: 'Status', fieldName: 'Status__c' },
-            { label: 'Last Event Date', fieldName: 'lastEventDate' },
-            {
-                label: 'Action',
-                type: 'button-group',
-                typeAttributes: {
-                    buttons: { fieldName: 'downloadButtons' },
-                    buttonVariant: 'brand',
-                    buttonDisabled: { fieldName: 'downloadButtonsDisabled' }
-                }
+            { 
+                label: 'Document Type', 
+                fieldName: 'Document_Type__c' ,
+                sortable: true
+            },
+            { 
+                label: 'Status', 
+                fieldName: 'Status__c' ,
+                sortable: true
+            },
+            { 
+                label: 'Last Event Date', 
+                fieldName: 'lastEventDate' ,
+                sortable: true
             }
-
         ];
 
         if (this.submissions?.some(sub => sub.Status__c === 'Declined')) {
             columns.push({ 
                 label: 'Decline Reason', 
                 fieldName: 'Decline_Reason__c',
-                hideDefaultActions: true
+                hideDefaultActions: true,
+                sortable: true
             });
         }
-
+        if (this.submissions?.some(sub => sub.hasDownloadFiles)) {
+            columns.push(
+                {
+                    type: 'action',
+                    typeAttributes: { 
+                    rowActions: { fieldName: 'downloadFiles' },
+                    menuAlignment: 'auto'
+                    }
+                });
+        }
         return columns;
     }
 
-    handleRefresh() {
+    handleSort(event) {
+        this.sortBy = event.detail.fieldName;
+        this.sortDirection = event.detail.sortDirection;
+        this.sortData();
+    }
+
+    sortData() {
+        const cloneData = [...this.submissions];
+        cloneData.sort((a, b) => {
+            const aValue = this.getSortValue(a[this.sortBy]);
+            const bValue = this.getSortValue(b[this.sortBy]);
+            
+            return this.sortDirection === 'asc' ? 
+                aValue > bValue ? 1 : -1 :
+                bValue > aValue ? 1 : -1;
+        });
+        this.submissions = cloneData;
+    }
+
+    getSortValue(value) {
+        // Handle different types of values for sorting
+        if (value === null || value === undefined) return '';
+        if (value instanceof Date) return value.getTime();
+        return value.toString().toLowerCase();
+    }
+    
+    @api handleRefresh() {
         return refreshApex(this.wiredSubmissionsResult);
     }
 
     handleRowAction(event) {
-        const { name, value } = event.detail;
-        if (name === 'download') {
+        const action = event.detail.action;
+        
+        if (action.name === 'download' && action.value) {
             try {
-                window.open(value, '_blank');
+                // Open URL in new tab
+                window.open(action.value, '_blank', 'noopener,noreferrer');
             } catch (error) {
                 console.error('Error opening URL:', error);
                 this.dispatchEvent(

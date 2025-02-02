@@ -1,11 +1,11 @@
 <!--
   @description       : HTML for the eSign submission history viewer
   @author            : Arijeet
-  @last modified on  : 01-23-2025
+  @last modified on  : 01-29-2025
 -->
 <template>
     <lightning-card title="e-Sign Submission History" icon-name="utility:archive">
-        <div class="slds-grid slds-gutters_xxx-small slds-grid_vertical-align-right">               
+        <!-- <div class="slds-grid slds-gutters_xxx-small slds-grid_vertical-align-right">               
             <div class="slds-col slds-no-flex">
                 <lightning-button-icon
                     icon-name="utility:sync"
@@ -15,7 +15,7 @@
                     size="small">
                 </lightning-button-icon>
             </div>
-        </div>
+        </div> -->
         
         <div class="slds-p-around_medium slds-box">
             <template if:true={submissions}>
@@ -23,7 +23,11 @@
                     key-field="id"
                     data={submissions}
                     columns={columns}
-                    hide-checkbox-column="true">
+                    hide-checkbox-column="true"
+                    onsort={handleSort}
+                    sortedby={sortBy}
+                    sortedirection={sortDirection}                    
+                    onrowaction={handleRowAction}>
                 </lightning-datatable>
             </template>
             <template if:true={error}>
