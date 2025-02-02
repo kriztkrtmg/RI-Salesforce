@@ -4,11 +4,14 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSubmissions from '@salesforce/apex/RI_DocuSealSubmissionController.getSubmissions';
 import getDocumentUrls from '@salesforce/apex/RI_DocuSealSubmissionController.getDocumentUrls';
 
-export default class Ri_SubmissionHistoryViewer extends LightningElement {
+export default class RiSubmissionHistoryViewer extends LightningElement {
+
     @api recordId;
     @track submissions;
     @track error;
     @track documentUrlsMap = new Map(); // Store URLs for each submission
+    @track sortDirection = 'asc'; // Initialize sort direction
+    @track sortBy; // Initialize sort by field
     wiredSubmissionsResult;
 
     @wire(getSubmissions, { policyId: '$recordId' })
@@ -139,20 +142,30 @@ export default class Ri_SubmissionHistoryViewer extends LightningElement {
     }
 
     handleSort(event) {
-        this.sortBy = event.detail.fieldName;
-        this.sortDirection = event.detail.sortDirection;
+        // If clicking the same column, toggle the direction
+        if (this.sortBy === event.detail.fieldName) {
+            this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // New column clicked, start with ascending
+            this.sortBy = event.detail.fieldName;
+            this.sortDirection = 'asc';
+        }
         this.sortData();
     }
-
     sortData() {
         const cloneData = [...this.submissions];
         cloneData.sort((a, b) => {
             const aValue = this.getSortValue(a[this.sortBy]);
             const bValue = this.getSortValue(b[this.sortBy]);
             
-            return this.sortDirection === 'asc' ? 
-                aValue > bValue ? 1 : -1 :
-                bValue > aValue ? 1 : -1;
+            const isAsc = this.sortDirection === 'asc';
+            if (aValue > bValue) {
+                return isAsc ? 1 : -1;
+            }
+            if (aValue < bValue) {
+                return isAsc ? -1 : 1;
+            }
+            return 0;  // values are equal
         });
         this.submissions = cloneData;
     }

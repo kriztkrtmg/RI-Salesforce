@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the eSign submission history viewer
   @author            : Arijeet
-  @last modified on  : 01-29-2025
+  @last modified on  : 02-02-2025
 -->
 <template>
     <lightning-card title="e-Sign Submission History" icon-name="utility:archive">
@@ -25,8 +25,8 @@
                     columns={columns}
                     hide-checkbox-column="true"
                     onsort={handleSort}
-                    sortedby={sortBy}
-                    sortedirection={sortDirection}                    
+                    sorted-by={sortBy}
+                    sorted-direction={sortDirection}                   
                     onrowaction={handleRowAction}>
                 </lightning-datatable>
             </template>
