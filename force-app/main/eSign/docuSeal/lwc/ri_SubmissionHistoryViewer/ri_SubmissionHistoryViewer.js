@@ -14,6 +14,10 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     @track sortBy; // Initialize sort by field
     wiredSubmissionsResult;
 
+    @track searchTerm = '';
+    @track filteredSubmissions = [];
+    @track allSubmissions = []; // To store the original data
+
     @wire(getSubmissions, { policyId: '$recordId' })
     async wiredSubmissions(result) {
         this.wiredSubmissionsResult = result;
@@ -51,8 +55,12 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                     hasDownloadFiles: downloadFiles.length > 0
                 };
             }));
-            
+
+            this.allSubmissions = this.submissions;
+            // Initial filter (which will show all data if no search term)
+            this.filterData();            
             this.error = undefined;
+            
         } else if (error) {
             this.error = error;
             this.submissions = undefined;
@@ -120,7 +128,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             }
         ];
 
-        if (this.submissions?.some(sub => sub.Status__c === 'Declined')) {
+        if (this.allSubmissions?.some(sub => sub.Status__c === 'Declined')) {
             columns.push({ 
                 label: 'Decline Reason', 
                 fieldName: 'Decline_Reason__c',
@@ -128,7 +136,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                 sortable: true
             });
         }
-        if (this.submissions?.some(sub => sub.hasDownloadFiles)) {
+        if (this.allSubmissions?.some(sub => sub.hasDownloadFiles)) {
             columns.push(
                 {
                     type: 'action',
@@ -198,6 +206,27 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                     })
                 );
             }
+        }
+    }
+
+    handleSearch(event) {
+        this.searchTerm = event.target.value;
+        this.filterData();
+    }
+    
+    filterData() {
+        if (this.searchTerm) {
+            this.submissions = this.allSubmissions.filter(record => 
+                record.Document_Type__c?.toLowerCase().includes(this.searchTerm.toLowerCase())
+            );
+        } else {
+            // If no search term, show all records
+            this.submissions = [...this.allSubmissions];
+        }
+    
+        // If there was a sort applied, maintain it
+        if (this.sortBy && this.sortDirection) {
+            this.sortData();
         }
     }
 }
