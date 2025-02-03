@@ -436,6 +436,15 @@ public class RI_TestUtility {
 		event.Location = 'Manila';
 		return event;
 	}
+    
+    @TestVisible
+	static Call_Log__c createCallLog(String interactionId) {
+        Call_Log__c callLog = new Call_Log__c();
+        callLog.Interaction_Creation_Time__c = DateTime.now();
+        callLog.Interaction_Finished_Time__c = DateTime.now().addMinutes(5);
+        callLog.Interaction_Id__c = interactionId;
+		return callLog;
+	}
 
 	@TestVisible
 	public static ContentDocumentLink createFile(Id linkedEntityId) {

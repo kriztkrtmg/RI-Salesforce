@@ -4,7 +4,7 @@
         <name>Send_Email</name>
         <label>Send Renewal Notice</label>
         <locationX>50</locationX>
-        <locationY>900</locationY>
+        <locationY>1008</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -45,18 +45,17 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Criteria_Fulfilled_to_send_Email</name>
         <label>Criteria Fulfilled to send Email?</label>
         <locationX>380</locationX>
-        <locationY>252</locationY>
+        <locationY>360</locationY>
         <defaultConnectorLabel>Not Fulfilled</defaultConnectorLabel>
         <rules>
             <name>Fulfilled</name>
-            <conditionLogic>(1 OR 2 OR 3 OR 4 OR 5)</conditionLogic>
+            <conditionLogic>(1 OR 2 OR 3 OR 4 OR 5) AND (NOT (6 OR (7 AND 8)) OR 9) AND 10 AND 11</conditionLogic>
             <conditions>
                 <leftValueReference>PersonalAutoCriteria</leftValueReference>
                 <operator>EqualTo</operator>
@@ -92,6 +91,48 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Determine_Sender_Receiver.isReceiverAllowed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Determine_Sender_Receiver.finalSenderUser</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Renewal_Email_template</targetReference>
             </connector>
@@ -99,32 +140,10 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Direct_billed_Policy</name>
-        <label>Direct billed Policy?</label>
-        <locationX>611</locationX>
-        <locationY>252</locationY>
-        <defaultConnectorLabel>Not a direct billed</defaultConnectorLabel>
-        <rules>
-            <name>Yes_direct_billed</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Billing_Type__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Direct</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
-            </connector>
-            <label>Yes, direct billed</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Email_can_be_Sent</name>
         <label>Email can be Sent?</label>
         <locationX>182</locationX>
-        <locationY>792</locationY>
+        <locationY>900</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -163,15 +182,13 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>Send automatic email for the policies which is going to be expired on the basis of expiration date and policy type</description>
+    <description>Send automatic email for the policies which is going to be expired on the basis of expiration date and policy type</description>
     <environments>Default</environments>
     <formulas>
         <description>Account Manager as Org wide email address</description>
         <name>AMName_OrgWideEmailAddress</name>
         <dataType>String</dataType>
-        <expression
-		>{!$Record.VRNA__Account_Manager__r.FirstName}+ &quot; &quot; + {!$Record.VRNA__Account_Manager__r.LastName}</expression>
+        <expression>{!$Record.VRNA__Account_Manager__r.FirstName}+ &quot; &quot; + {!$Record.VRNA__Account_Manager__r.LastName}</expression>
     </formulas>
     <formulas>
         <description>60  days before Expiration Date &amp; status is other than &apos;Non-Renewal&apos;</description>
@@ -194,8 +211,7 @@ ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &apos;Personal Auto&apos; ),
 )</expression>
     </formulas>
     <formulas>
-        <description
-		>Everything except Auto &amp; Home should be 30 Days before expiration Date  and status is other than &apos;Non-Renewal&apos;</description>
+        <description>Everything except Auto &amp; Home should be 30 Days before expiration Date  and status is other than &apos;Non-Renewal&apos;</description>
         <name>PersonalCriteria</name>
         <dataType>Boolean</dataType>
         <expression>AND(
@@ -251,7 +267,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Any_Contact</name>
         <label>Get Any Contact</label>
         <locationX>182</locationX>
-        <locationY>468</locationY>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Org_Wide_AM_email_address</targetReference>
@@ -272,7 +288,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Email_Message_Record</name>
         <label>Get Email Message Record</label>
         <locationX>182</locationX>
-        <locationY>684</locationY>
+        <locationY>792</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Email_can_be_Sent</targetReference>
@@ -314,17 +330,17 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Org_Wide_AM_email_address</name>
         <label>Get Org Wide AM email address</label>
         <locationX>182</locationX>
-        <locationY>576</locationY>
+        <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Message_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>DisplayName</field>
+            <field>Address</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>AMName_OrgWideEmailAddress</elementReference>
+                <elementReference>Determine_Sender_Receiver.finalSenderUser.Email</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -335,7 +351,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <name>Get_Renewal_Email_template</name>
         <label>Get Renewal Email template</label>
         <locationX>182</locationX>
-        <locationY>360</locationY>
+        <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Any_Contact</targetReference>
@@ -345,7 +361,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Renewal_Notice_Email</stringValue>
+                <stringValue>Renewal_Notice_Email_A</stringValue>
             </value>
         </filters>
         <filters>
@@ -363,9 +379,9 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Direct_billed_Policy</targetReference>
+            <targetReference>Determine_Sender_Receiver</targetReference>
         </connector>
-        <filterLogic>(((1 OR 5) AND 7) OR (6 AND 8) OR ((2 OR 3) AND 9)) AND 4</filterLogic>
+        <filterLogic>(((1 OR 5) AND 7) OR (6 AND 8) OR ((2 OR 3) AND 9)) AND 4 AND 10 AND 11</filterLogic>
         <filters>
             <field>VRNA__Department__c</field>
             <operator>EqualTo</operator>
@@ -429,6 +445,20 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
                 <numberValue>60.0</numberValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Billing_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Direct</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Pay_Mode__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Autopay</stringValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <schedule>
             <frequency>Daily</frequency>
@@ -438,4 +468,21 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <triggerType>Scheduled</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Determine_Sender_Receiver</name>
+        <label>Determine Sender Receiver</label>
+        <locationX>380</locationX>
+        <locationY>252</locationY>
+        <connector>
+            <targetReference>Criteria_Fulfilled_to_send_Email</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
 </Flow>
