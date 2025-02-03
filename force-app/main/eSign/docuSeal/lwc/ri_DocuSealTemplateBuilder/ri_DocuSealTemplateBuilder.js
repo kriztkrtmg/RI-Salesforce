@@ -179,6 +179,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         builder.setAttribute('data-with-sign-yourself-button', false);
         builder.setAttribute('data-submitters', recipients);
         builder.setAttribute('data-email', this.signerEmail);
+        builder.setAttribute('data-with-upload-button', this.documentType === 'Multiple');
         if (subject != '') 
             builder.setAttribute('data-email-subject', subject);  
         if (body != '') 
@@ -240,12 +241,12 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             submissionDetails.submitters[0].phone = this.signerPhone;
             submissionDetails.submitters[0].name = this.signerName;
             
-            console.log('@@ Submitters: ', JSON.stringify({   
-                submissionId:   submissionDetails.id, 
-                templateName:   submissionDetails.template.name,
-                externalId:     this.recordId, 
-                documentType:   this.documentType,
-                submitters:     submissionDetails.submitters}));
+            // console.log('@@ Submitters: ', JSON.stringify({   
+            //     submissionId:   submissionDetails.id, 
+            //     templateName:   submissionDetails.template.name,
+            //     externalId:     this.recordId, 
+            //     documentType:   this.documentType,
+            //     submitters:     submissionDetails.submitters}));
 
             const result = await createSubmission({   
                 submissionId:   submissionDetails.id, 
