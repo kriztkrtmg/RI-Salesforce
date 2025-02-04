@@ -1,6 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>Assign_Email_SMS_Templates_To_Be_Sent</name>
+        <label>Assign Email/SMS Templates To Be Sent</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <assignmentItems>
+            <assignToReference>Get_Related_Policy.Email_To_Be_Sent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Non_Renewal_Notice_A</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Get_Related_Policy.SMS_To_Be_Sent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>NonRenewalSMS</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_the_Related_Policy_Record</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Is_Valid_Policy</name>
+        <label>Is Valid Policy?</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid</name>
+            <conditionLogic>(NOT (1 OR (2 AND 3)) OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Related_Policy.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Email_SMS_Templates_To_Be_Sent</targetReference>
+            </connector>
+            <label>Valid</label>
+        </rules>
+    </decisions>
     <description>Email/SMS Automation for Non Renewal Policies</description>
     <environments>Default</environments>
     <formulas>
@@ -35,11 +101,15 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordUpdates>
-        <name>Update_the_Related_Policy_Record</name>
-        <label>Update the Related Policy Record</label>
-        <locationX>176</locationX>
+    <recordLookups>
+        <name>Get_Related_Policy</name>
+        <label>Get Related Policy</label>
+        <locationX>182</locationX>
         <locationY>323</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Valid_Policy</targetReference>
+        </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -55,25 +125,29 @@
                 <stringValue>Non-Renewed</stringValue>
             </value>
         </filters>
-        <inputAssignments>
-            <field>Email_To_Be_Sent__c</field>
+        <filters>
+            <field>CCV_Policy__c</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>Non_Renewal_Policy_P</stringValue>
+                <booleanValue>false</booleanValue>
             </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SMS_To_Be_Sent__c</field>
-            <value>
-                <stringValue>NonRenewalSMS</stringValue>
-            </value>
-        </inputAssignments>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_the_Related_Policy_Record</name>
+        <label>Update the Related Policy Record</label>
+        <locationX>50</locationX>
+        <locationY>647</locationY>
+        <inputReference>Get_Related_Policy</inputReference>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_the_Related_Policy_Record</targetReference>
+            <targetReference>Get_Related_Policy</targetReference>
         </connector>
         <filterFormula>AND(
     ISPICKVAL({!$Record.VRNA__Type__c}, &quot;Non-Renewal&quot;),
