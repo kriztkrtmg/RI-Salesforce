@@ -1,0 +1,527 @@
+<apex:page controller="RI_ProposalVisualForcePageHelper">
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+      <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+      <title>Proposal Coverpage</title>
+      <style>
+        body {
+          font-family: "NoirNo1";
+          margin: 0;
+          padding: 0;
+          color: #333;
+          line-height: 1.6;
+        }
+
+        p {
+          font-family: "NoirNo1";
+          font-size: 22px;
+        }
+
+        .risk-title {
+          font-family: "NoirNo1";
+          font-size: 28px;
+        }
+
+        .section {
+          margin-bottom: 50px;
+          margin-top: 50px;
+          margin-left: 50px;
+          margin-right: 50px;
+        }
+
+        .section h2,
+        .section-heading h2 {
+          color: #24293f;
+          padding-bottom: 10px;
+          margin-bottom: 20px;
+          font-family: "NoirNo1";
+          font-weight: bold;
+          font-size: 45px;
+        }
+
+        .agent-card {
+          border: 1px solid #ddd;
+          padding: 25px;
+        }
+
+        .footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          padding: 10px 20px;
+          background-color: #ffff;
+          font-size: 18px;
+        }
+
+        .footer-content {
+          display: flex;
+          align-items: center;
+          flex-grow: 1;
+          /* Ensure the text takes available space */
+        }
+
+        .footer-content span {
+          white-space: nowrap;
+          /* Prevent breaking of text */
+        }
+
+        .footer-logo {
+          margin-left: 20px;
+          /* Add spacing between text and image */
+          width: 10%;
+          height: auto;
+          object-fit: contain;
+        }
+
+        td {
+          font-family: "NoirNo1";
+          font-size: 20px;
+        }
+
+        th {
+          font-family: "NoirNo1";
+          font-size: 22px;
+        }
+
+        .agent-image {
+          width: 200px;
+          height: 200px;
+          // border-radius: 50%;
+          background-color: #bdc3c7;
+          margin: 10px 0;
+        }
+
+        .disclaimer-container {
+          margin-top: auto;
+          /* Pushes the disclaimer to the bottom of the page */
+          padding: 20px;
+          text-align: left;
+          font-size: 14px;
+          color: #555;
+          background-color: #fff;
+        }
+
+        .quote-table,
+        .risk-table,
+        .agent-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+
+        .quote-table td,
+        .risk-table td,
+        .agent-table td {
+          border: 1px solid #ddd;
+          padding: 15px;
+          text-align: left;
+        }
+
+        .quote-table th,
+        .agent-table th,
+        .risk-table th {
+          background-color: #bee6fa;
+          color: #000000;
+          padding: 20px;
+          border: 1px solid #ddd;
+          font-weight: bold;
+          text-align: left;
+        }
+
+        ul {
+          list-style-type: none;
+          padding: 0;
+        }
+
+        ul li {
+          margin: 10px 0;
+          background: #ecf0f1;
+          padding: 10px;
+          border-left: 4px solid #2c3e50;
+        }
+
+        .bg-light {
+          position: relative;
+          height: 100vh;
+          /* Ensure full viewport height */
+          width: 100vw;
+          /* Ensure full viewport width */
+          margin: 0;
+          padding: 0;
+          background: linear-gradient(16deg, #bee6fa 71%, transparent 0%);
+          overflow: hidden;
+          /* Prevent content overflow */
+        }
+
+        .agent-profile {
+          display: flex;
+          gap: 20px;
+          margin-bottom: 20px;
+        }
+
+        .card {
+          background: #fff;
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          margin-bottom: 20px;
+          display: flex;
+          align-items: center;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          position: relative;
+        }
+
+        .card.high-risk {
+          flex-direction: column;
+        }
+
+        .card-content {
+          display: flex;
+          align-items: center;
+          padding: 20px 24px;
+        }
+
+        .card-content-with-disclaimer {
+          padding: 20px 24px;
+        }
+
+        .contact-icon {
+          width: 5%;
+          margin-left: 20px;
+        }
+
+        .agent-contact-icon {
+          width: 5%;
+        }
+
+        .details {
+          flex: 1;
+          padding: 25px;
+        }
+
+        .border-top {
+          border-top: 1px solid #e6e9f0;
+        }
+
+        p {
+          margin: 5px 0;
+          line-height: 1.5;
+        }
+
+        .disclaimer {
+          color: #777;
+        }
+
+
+        .agent-photo img {
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+
+        .cross-selling-icon {
+          display: inline-block;
+          background-color: #bee6fb;
+          padding: 25px;
+        }
+
+        .agent-details {
+          flex: 1;
+        }
+
+        .agent-details h2 {
+          font-size: 24px;
+          margin: 0;
+          color: #333;
+          margin-left: 20px;
+        }
+
+        .agent-role {
+          font-size: 22px;
+          color: #b36b00;
+          margin: 5px 0 10px;
+          margin-left: 20px;
+        }
+
+        .contact-info p {
+          margin: 5px 0;
+          font-size: 18px;
+        }
+
+        .agent-bio {
+          background-color: #fff7e6;
+          padding: 20px;
+          border-radius: 5px;
+          font-size: 18px;
+          line-height: 1.5;
+          margin-top: 10px;
+        }
+
+        .contact-card h3 {
+          margin: 0 0 10px;
+          font-size: 22px;
+          color: #333;
+          font-weight: bold;
+          margin-left: 20px;
+        }
+
+        .contact-card {
+          background-color: #fffbea;
+          border-radius: 8px;
+          padding: 20px;
+          margin-bottom: 20px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-info p {
+          margin: 5px 0;
+          display: flex;
+          align-items: center;
+          color: #555;
+          margin-left: 20px;
+        }
+
+        .contact-info .icon {
+          margin-right: 10px;
+          font-size: 1.2em;
+        }
+
+        .page-content {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 100%;
+          width: 100%;
+          background: linear-gradient(16deg, #232a40 56%, transparent 0%);
+          z-index: 1;
+          /* Ensure it appears above the background */
+        }
+
+        .top-content-container {
+          margin-left: 64px;
+          margin-top: 64px;
+        }
+
+        .bottom-content-container {
+          position: absolute;
+          bottom: 0;
+          margin-left: 64px;
+          margin-right: 64px;
+        }
+
+        .doc-title {
+          color: white;
+          font-family: "NoirNo1";
+          font-size: 45pt;
+          font-weight: 600;
+          margin-bottom: 250px;
+        }
+
+        .presentation-details {
+          font-family: "NoirNo1";
+          color: white;
+          margin-top: 80px;
+          margin-bottom: 100px;
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          font-size: 20px;
+          align-items: flex-end;
+        }
+
+        .presentation-title {
+          font-family: "NoirNo1";
+          font-size: 26px;
+          font-weight: 400;
+        }
+
+        .presentation-names {
+          font-family: "NoirNo1";
+          font-size: 24px;
+          font-weight: 600;
+          margin-top: 8px;
+          line-height: 1.5;
+        }
+
+        .presentation-details .left {
+          text-align: left;
+        }
+
+        .presentation-details .right {
+          text-align: right;
+        }
+
+        .section,
+        .section-heading {
+          page-break-before: always;
+          page-break-inside: avoid;
+        }
+      </style>
+      <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const phoneElements = document.querySelectorAll('.phoneNumber');
+          phoneElements.forEach((element) => {
+            let phoneNumber = element.innerText;
+            phoneNumber = phoneNumber.replace(/\D/g, '');
+            if (phoneNumber.length === 10) {
+              // Format to (XXX) XXX-XXXX
+              const formatted = phoneNumber.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+              // Update the displayed phone number
+              element.innerText = "+1 " + formatted;
+            }
+          });
+
+          const replaceElements = document.querySelectorAll('.replace-newline');
+            
+            replaceElements.forEach((element) => {
+                let replaceText = element.innerText;
+
+                // Replace newline (\n) with <br> and tab (\t) with non-breaking spaces
+                replaceText = replaceText.replace(/\\n/g, '<br/>').replace(/\\r/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
+                
+                // Update the content of the element with formatted text
+                element.innerHTML = replaceText;
+            });
+        });
+      </script>
+    </head>
+    <body>
+    <div class="section">
+        <h2>Our Trusted Carriers</h2>
+        <div class="container-fluid">
+          <div class="row">
+            <!-- First Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_allstate.png" class="card-img-top" alt="Allstate" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_americanrisk.png" class="card-img-top" alt="American Risk" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_cabrillo.png" class="card-img-top" alt="Cabrillo" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_clearcover.png" class="card-img-top" alt="Clearcover" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Second Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_dairyland.png" class="card-img-top" alt="Dairyland" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_edison.png" class="card-img-top" alt="Edison" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_elephant.png" class="card-img-top" alt="Elephant" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_farmersofsalem.png" class="card-img-top" alt="Farmers of Salem" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Third Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_lemonade.png" class="card-img-top" alt="Lemonade" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_missionselect.png" class="card-img-top" alt="Mission Select" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_nationalgeneral.png" class="card-img-top" alt="National General" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_neptune.png" class="card-img-top" alt="Neptune" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Fourth Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_olympus.png" class="card-img-top" alt="Olympus" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_openly.png" class="card-img-top" alt="Openly" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_progressive.png" class="card-img-top" alt="Progressive" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safeco.png" class="card-img-top" alt="Safeco" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Fifth Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safepoint.png" class="card-img-top" alt="Safepoint" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_stillwater.png" class="card-img-top" alt="Stillwater" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_thegeneralinsurance.png" class="card-img-top" alt="The General Insurance" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_unpr2.png" class="card-img-top" alt="Unpr2" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <!-- Sixth Row -->
+            <div class="col-3 mb-4">
+              <div class="card">
+                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_wellington.png" class="card-img-top" alt="Wellington" style="width: 100%; height: 150px; object-fit: contain" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </body>
+  </html>
+</apex:page>
