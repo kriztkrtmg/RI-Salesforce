@@ -13,10 +13,23 @@ public class RI_ProposalVisualForcePageHelper {
 	public Account user { get; set; }
 	public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
 	public Map<String, String> carrierNameVSdocIdsMap { get; set; }
+	public List<String> selectedPageSections { get; set; }
+
+	public static final Map<String,PageReference> PROPOSAL_PAGES = new Map<String,PageReference>();
+	static {
+		PROPOSAL_PAGES.put('heading', Page.Proposal_Page_heading);
+		PROPOSAL_PAGES.put('commitment', Page.Proposal_Page_Commitment);
+		PROPOSAL_PAGES.put('quoteSummary', Page.Proposal_Page_Quote_Summary);
+		PROPOSAL_PAGES.put('riskOverview', Page.Proposal_Page_Risk_Overview);
+		PROPOSAL_PAGES.put('appointedCarriers', Page.Proposal_Page_Appointed_Carriers);
+		PROPOSAL_PAGES.put('crossSell', Page.Proposal_Page_Cross_Sell);
+		PROPOSAL_PAGES.put('thankYou', Page.Proposal_Page_Thank_You);
+	}
 
 	public RI_ProposalVisualForcePageHelper() {
 		initializeParameters();
 	}
+
 
 	private void initializeParameters() {
 		String contactId = ApexPages.currentPage().getParameters().get('contactId');
@@ -75,7 +88,11 @@ public class RI_ProposalVisualForcePageHelper {
 						Phone,
 						VRNA__Cell_Phone__c,
 						LinkedIn_Profile_URL__c,
-						Experience__c
+						Experience__c,
+						Approach__c,
+						Certifications__c,
+						Community_Involvement__c,
+						Expertise__c
 					FROM Account
 					WHERE VRNA__Producers_User_Record__c = :sfUserId
 					LIMIT 1
@@ -199,28 +216,71 @@ public class RI_ProposalVisualForcePageHelper {
 	}
 
 	@AuraEnabled
+	public static Map<String,String> generateHtmlContentForProposalPages(
+		List<Map<String, String>> selectedProposals,
+		String policyId,
+		Id contactId
+	) {
+		if (selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null){
+			return null;
+		}
+
+		Map<String,String> htmlContentMap = new Map<String,String>();
+	
+			List<String> proposalIds = extractProposalIds(selectedProposals);
+
+			if (Test.isRunningTest()) {
+				htmlContentMap.put('pageName','<html><body>Mock Preview Content</body></html>');
+				return htmlContentMap;
+			}
+			
+			try {
+				for(String pageName : PROPOSAL_PAGES.keySet()) {
+					PageReference vfPage = PROPOSAL_PAGES.get(pageName);
+					vfPage.getParameters().put('contactId', contactId);
+					vfPage.getParameters().put('policyId', policyId);
+					vfPage.getParameters().put('proposalIds', String.join(proposalIds, ','));
+					Blob htmlBlob = vfPage.getContent();
+					htmlContentMap.put(pageName,htmlBlob.toString());
+				}
+			} catch (Exception e) {
+				System.debug('Error fetching Visualforce template: ' + e.getMessage());
+				Logger.debug('proposal preview HtmlContent error' + JSON.serialize(e));
+				Logger.saveLog();
+				throw new AuraHandledException(e.getMessage());
+			}
+			Logger.debug('proposal preview HtmlContent +++' + JSON.serialize(htmlContentMap));
+			Logger.saveLog();
+			return htmlContentMap;
+	}
+
+	@AuraEnabled
 	public static String generatePagePreview(
 		List<Map<String, String>> selectedProposals,
 		List<Map<String, String>> additionalParams,
 		String policyId,
 		Id contactId,
-		Map<String, List<String>> docIds
+		Map<String, List<String>> docIds,
+		List<String> selectedPageSections
 	) {
-		return mergeTemplate(selectedProposals, additionalParams, policyId, contactId);
+		return mergeTemplate(selectedProposals, additionalParams, policyId, contactId,selectedPageSections);
 	}
 
 	private static String mergeTemplate(
 		List<Map<String, String>> selectedProposals,
 		List<Map<String, String>> additionalParams,
 		Id policyId,
-		Id contactId
+		Id contactId,
+		List<String> selectedPageSections
 	) {
 		if (isInvalidInput(selectedProposals, additionalParams, policyId, contactId))
 			return null;
 
 		try {
 			List<String> proposalIds = extractProposalIds(selectedProposals);
-			String proposalHtmlContent = fetchVisualForceTemplate(contactId, policyId, String.join(proposalIds, ','));
+			String proposalHtmlContent = fetchVisualForceTemplate(contactId, policyId, String.join(proposalIds, ','),selectedPageSections);
+			Logger.debug('proposalHtmlContent +++' + proposalHtmlContent);
+			Logger.saveLog();
 			return proposalHtmlContent != null ? proposalHtmlContent : null;
 		} catch (Exception e) {
 			throw new AuraHandledException(e.getMessage());
@@ -247,7 +307,7 @@ public class RI_ProposalVisualForcePageHelper {
 		return proposalIds;
 	}
 
-	private static String fetchVisualForceTemplate(String contactId, String policyId, String proposalIds) {
+	private static String fetchVisualForceTemplate(String contactId, String policyId, String proposalIds,List<String> selectedPageSections) {
 		if (Test.isRunningTest()) {
 			return '<html><body>Mock Preview Content</body></html>';
 		}
@@ -256,6 +316,8 @@ public class RI_ProposalVisualForcePageHelper {
 			vfPage.getParameters().put('contactId', contactId);
 			vfPage.getParameters().put('policyId', policyId);
 			vfPage.getParameters().put('proposalIds', proposalIds);
+			vfPage.getParameters().put('selectedPageSections', String.join(selectedPageSections, ','));
+			
 			Blob htmlBlob = vfPage.getContent();
 			return htmlBlob.toString();
 		} catch (Exception e) {
