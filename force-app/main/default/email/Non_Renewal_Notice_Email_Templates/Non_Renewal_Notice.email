@@ -63,7 +63,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text"> We're writing to inform you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} will not be renewing your {!relatedTo.VRNA__Policy_Type__c}
-                                    policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}). Rest assured, we have already begun re-shopping with our
+                                    policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}). Rest assured, we have already initiated re-shopping with our
                                     partner carriers to secure continuous and optimal coverage for you.
                                 </p>
                             </td>
