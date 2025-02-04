@@ -5,7 +5,7 @@ public with sharing class RI_FetchEmailSenderDetailsController {
     public String senderName {
         get {
             if (policyId == null) {
-                return null;
+                return System.UserInfo.getName();
             }
 
             VRNA__Policy__c policyRecord = [
@@ -40,7 +40,7 @@ public with sharing class RI_FetchEmailSenderDetailsController {
     public String senderEmail {
         get {
             if (policyId == null) {
-                return null;
+                return System.UserInfo.getUserEmail();
             }
 
             VRNA__Policy__c policyRecord = [
