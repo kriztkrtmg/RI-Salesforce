@@ -13,6 +13,7 @@
                         key={slide.id}
                         class={slide.slideClassValue}
                         data-index={index}
+                        data-image-id={slide.imageId}
                         onclick={handleSlideClick}
                     >
                         <div 
@@ -27,11 +28,12 @@
         <div class="slide-navigation">
             <button class="nav-button" onclick={navigatePrev}>Previous</button>
             <div class="slide-indicators">
-                <template for:each={slides} for:item="slide" for:index="index">
+                <template for:each={visibleSlides} for:item="slide" for:index="index">
                     <div 
                         key={slide.id}
                         class={slide.indicatorClassValue}
                         data-index={index}
+                        data-image-id={slide.imageId}
                         onclick={handleIndicatorClick}
                     ></div>
                 </template>

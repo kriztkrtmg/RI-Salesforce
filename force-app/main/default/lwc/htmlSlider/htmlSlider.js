@@ -1,227 +1,191 @@
 import { LightningElement, api, track } from 'lwc';
 
-export default class HtmlSlider extends LightningElement {
-    // Private internal storage for slides
-    _htmlContents = [];
+const SLIDE_ORDER = new Map([
+    ["heading", 1], ["commitment", 2], ["quoteSummary", 3], 
+    ["riskOverview", 4], ["appointedCarriers", 5], ["crossSell", 6], 
+    ["thankYou", 7]
+]);
 
-    // Tracked properties
+export default class HtmlSlider extends LightningElement {
     @track slides = [];
+    @track selectedSlideMap = new Map(); // { imageId: index }
+    @track preSelectedSlides = new Set(['heading', 'commitment', 'quoteSummary', 'crossSell', 'thankYou']);
     @track currentSlideIndex = 0;
     @track visibleSlides = [];
 
-    // Configuration properties
     @api visibleSlidesCount = 3;
     @api dragThreshold = 50;
 
-    // Drag state
     _startX = 0;
     _isDragging = false;
+    _htmlContents = [];
 
     /**
-     * Getter for htmlContents
-     * @returns {Array} Current HTML contents
+     * Getter & Setter for HTML contents
      */
+    @api
     get htmlContents() {
         return this._htmlContents;
     }
-
-    /**
-     * Setter for htmlContents
-     * @param {Array} contents - Array of slide content objects
-     */
     @api
+    get selectedSlideMap(){
+        return this._selectedSlideMap;
+    }
+
     set htmlContents(contents) {
-        
-        // Validate input
         if (!Array.isArray(contents)) {
             console.error('[HtmlSlider] Invalid input: htmlContents must be an array');
             return;
         }
-        
+
         this._htmlContents = contents;
-
-        try {
-            // Transform contents
-            this.slides = contents.map((content, index) => ({
-                id: `slide-${index}`,
-                html: content.content || '',
-                selectable: content.selectable !== false,
-                indicatorClassValue: this.getIndicatorClass(index),
-                slideClassValue: this.getSlideClass(index)
-            }));
-
-            // Reset current slide index
-            this.currentSlideIndex = 0;
-
-            // Initialize visible slides
-            this.updateVisibleSlides();
-
-            // Log debugging information
-            this._logSliderState('HTML Contents Set');
-
-            // Ensure rendering
-            this.renderCurrentSlide();
-        } catch (error) {
-            console.log('[HtmlSlider] Error setting HTML contents',JSON.stringify(error));
-            console.error('[HtmlSlider] Error processing HTML contents', error);
-        }
+        this._initializeSlides(contents);
+        this._dispatchSlideInitializationEvent();
     }
 
     /**
-     * Comprehensive logging method
-     * @param {string} message - Log message
+     * Initialize slides and pre-select based on predefined rules
      */
-    _logSliderState(message) {
-        console.group(`[HtmlSlider] ${message}`);
-        console.log('Total Slides:', this.slides.length);
-        console.log('Visible Slides:', this.visibleSlides.length);
-        console.log('Current Slide Index:', this.currentSlideIndex);
-        console.log('Slide Details:', this.slides.map(slide => slide.id));
-        console.groupEnd();
+    _initializeSlides(contents) {
+        this.slides = contents.map((content, index) => ({
+            id: `slide-${index}`,
+            imageId: content.imageId,
+            html: `<img src="${content.image}" alt="${content.imageId}">`,
+            order: SLIDE_ORDER.get(content.imageId) || 99,
+            selectable: content.selectable !== false,
+            slideClassValue: '',
+            indicatorClassValue: ''
+        })).sort((a, b) => a.order - b.order);
+
+        // ✅ Pre-populate selectedSlideMap with preSelectedSlides, set index = 0 initially
+        this.preSelectedSlides.forEach(imageId => {
+            if (!this.selectedSlideMap.has(imageId)) {
+                this.selectedSlideMap.set(imageId, 0); // Index unknown, will update below
+            }
+        });
+
+        // ✅ After sorting, update `selectedSlideMap` with correct indices
+        this.slides.forEach((slide, index) => {
+            if (this.selectedSlideMap.has(slide.imageId)) {
+                this.selectedSlideMap.set(slide.imageId, index);
+            }
+        });
+
+        this.currentSlideIndex = 0;
+        this._updateSlideClasses();
+        this.updateVisibleSlides();
+        this.renderCurrentSlide();
     }
 
     /**
-     * Update visible slides for infinite scrolling
+     * Update slide classes (selection, active state)
+     */
+    _updateSlideClasses() {
+        this.slides.forEach((slide, index) => {
+            slide.indicatorClassValue = this.getIndicatorClass(slide);
+            slide.slideClassValue = this.getSlideClass(slide.imageId, index);
+        });
+    }
+
+    /**
+     * Update visible slides dynamically
      */
     updateVisibleSlides() {
-        const totalSlides = this.slides.length;
-        
-        if (totalSlides === 0) {
+        if (!this.slides.length) {
             this.visibleSlides = [];
             return;
         }
 
-        // Update ALL slides with correct indicator classes
-        this.slides = this.slides.map((slide, index) => ({
-            ...slide,
-            indicatorClassValue: this.getIndicatorClass(index)
-        }));
-
         const startIndex = this.currentSlideIndex - Math.floor(this.visibleSlidesCount / 2);
-        
         this.visibleSlides = Array.from({ length: this.visibleSlidesCount }, (_, i) => {
-            const actualIndex = (startIndex + i + totalSlides) % totalSlides;
-            const slide = this.slides[actualIndex];
-            
-            // Update slide class with selection state
-            return {
-                ...slide,
-                slideClassValue: this.getSlideClass(
-                    i, 
-                    actualIndex === this.currentSlideIndex
-                )
-            };
+            const actualIndex = (startIndex + i + this.slides.length) % this.slides.length;
+            return this.slides[actualIndex];
         });
 
-        this._logSliderState('Visible Slides Updated');
+        this._updateSlideClasses();
     }
 
     /**
-     * Render current slide content
+     * Render current slide's content
      */
     renderCurrentSlide() {
-        try {
+        setTimeout(() => {
             const slideElements = this.template.querySelectorAll('.html-preview[data-slide-id]');
-            
             slideElements.forEach((el, index) => {
                 const slide = this.visibleSlides[index];
                 if (slide && el) {
                     el.innerHTML = slide.html || '';
-                    // Optional: Force reflow
-                    el.offsetHeight;
+                    el.offsetHeight; // Force reflow
                 }
             });
-
-            console.log('[HtmlSlider] Current Slide Rendered', {
-                slideIndex: this.currentSlideIndex,
-                visibleSlidesCount: this.visibleSlides.length
-            });
-        } catch (error) {
-            console.error('[HtmlSlider] Slide Rendering Error', {
-                error,
-                visibleSlides: this.visibleSlides
-            });
-        }
+        }, 0);
     }
 
     /**
-     * Lifecycle hook for post-render updates
+     * Navigation handler (Handles both previous & next navigation)
      */
-    renderedCallback() {
-        // Set CSS variable dynamically
-        const slidesWrapper = this.template.querySelector('.slides');
-        if (slidesWrapper) {
-            slidesWrapper.style.setProperty('--visible-slides', this.visibleSlidesCount);
-        }
-
+    _navigate(direction) {
+        this.currentSlideIndex = (this.currentSlideIndex + direction + this.slides.length) % this.slides.length;
+        this.updateVisibleSlides();
+        this._updateSlideClasses();
         this.renderCurrentSlide();
     }
 
+    navigatePrev() { this._navigate(-1); }
+    navigateNext() { this._navigate(1); }
+
     /**
-     * Get slide class based on state
-     * @param {number} index - Slide index
-     * @param {boolean} isSelected - Whether the slide is selected
+     * Get slide class based on selection & active state
      */
-    getSlideClass(index, isSelected = false) {
-        const isActive = index === Math.floor(this.visibleSlidesCount / 2);
+    getSlideClass(imageId, index) {
         return [
             'slide',
-            isActive ? 'active' : '',
-            isSelected ? 'selected' : ''
+            index === this.currentSlideIndex ? 'active' : '',
+            this.selectedSlideMap.has(imageId) ? 'selected' : ''
         ].filter(Boolean).join(' ');
     }
 
     /**
-     * Get indicator class based on state
+     * Get indicator class based on active state
      */
-    getIndicatorClass(index) {
-        console.log('Indicator Class Calculation:', {
-            currentIndex: this.currentSlideIndex,
-            checkingIndex: index,
-            isActive: index === this.currentSlideIndex
-        });
-
-        return [
-            'indicator',
-            index === this.currentSlideIndex ? 'active' : ''
-        ].filter(Boolean).join(' ');
+    getIndicatorClass(slide) {
+        return slide.imageId === this.slides[this.currentSlideIndex]?.imageId ? 'indicator active' : 'indicator';
     }
 
     /**
-     * Navigation methods
+     * Handles user selection of slides
      */
-    navigatePrev() {
-        this.currentSlideIndex = 
-            this.currentSlideIndex > 0 
-                ? this.currentSlideIndex - 1 
-                : this.slides.length - 1;
+    handleSlideClick(event) {
+        const imageId = event.currentTarget.dataset.imageId;
+        const clickedIndex = parseInt(event.currentTarget.dataset.index, 10);
 
-        // Update slides with correct indicator classes
-        this.slides = this.slides.map((slide, index) => ({
-            ...slide,
-            indicatorClassValue: this.getIndicatorClass(index)
-        }));
+        if (this.selectedSlideMap.has(imageId)) {
+            this.selectedSlideMap.delete(imageId);
+        } else {
+            this.selectedSlideMap.set(imageId, clickedIndex);
+        }
 
-        this.updateVisibleSlides();
-        this.renderCurrentSlide();
-        this._dispatchSlideChangeEvent();
-    }
-
-    navigateNext() {
-        this.currentSlideIndex = 
-            (this.currentSlideIndex + 1) % this.slides.length;
-         // Update slides with correct indicator classes
-        this.slides = this.slides.map((slide, index) => ({
-            ...slide,
-            indicatorClassValue: this.getIndicatorClass(index)
-        }));
+        this.selectedSlideMap = new Map(this.selectedSlideMap);
+        this._updateSlideClasses();
         this.updateVisibleSlides();
         this.renderCurrentSlide();
         this._dispatchSlideChangeEvent();
     }
 
     /**
-     * Drag event handlers
+     * Handle indicator click (selecting a slide)
+     */
+    handleIndicatorClick(event) {
+        const index = parseInt(event.target.dataset.index, 10);
+        if (this.slides[index]?.selectable) {
+            this.currentSlideIndex = index;
+            this.updateVisibleSlides();
+            this.renderCurrentSlide();
+        }
+    }
+
+    /**
+     * Handles user dragging to navigate
      */
     handleMouseDown(event) {
         event.preventDefault();
@@ -231,12 +195,9 @@ export default class HtmlSlider extends LightningElement {
 
     handleMouseMove(event) {
         if (!this._isDragging) return;
-
-        const currentX = event.clientX;
-        const diffX = this._startX - currentX;
-
+        const diffX = this._startX - event.clientX;
         if (Math.abs(diffX) > this.dragThreshold) {
-            diffX > 0 ? this.navigateNext() : this.navigatePrev();
+            this._navigate(diffX > 0 ? 1 : -1);
             this._isDragging = false;
         }
     }
@@ -247,103 +208,24 @@ export default class HtmlSlider extends LightningElement {
     }
 
     /**
-     * Slide interaction handlers
-     */
-    handleSlideClick(event) {
-        const clickedIndex = parseInt(event.currentTarget.dataset.index, 10);
-        const slide = this.visibleSlides[clickedIndex];
-
-        console.group('Slide Click Handler');
-        console.log('Clicked Index:', clickedIndex);
-        console.log('Visible Slides:', this.visibleSlides);
-        console.log('Current Slide Index Before:', this.currentSlideIndex);
-    
-
-        if (slide && slide.selectable) {
-            // Calculate the absolute index in the slides array
-            const absoluteIndex = this.slides.findIndex(s => s.id === slide.id);
-
-            if (absoluteIndex !== -1) {
-                // Update current slide index
-                this.currentSlideIndex = absoluteIndex;
-
-                // Update slides with selection state
-                this.slides = this.slides.map((s, index) => ({
-                    ...s,
-                    slideClassValue: this.getSlideClass(
-                        index, 
-                        index === absoluteIndex
-                    )
-                }));
-
-                // Update visible slides
-                this.updateVisibleSlides();
-                
-                // Render the current slide
-                this.renderCurrentSlide();
-                
-                // Dispatch events
-                this._dispatchSlideChangeEvent();
-                this._dispatchEvent('slideselect', { 
-                    slide: this.slides[absoluteIndex], 
-                    index: absoluteIndex 
-                });
-
-                // Log selection for debugging
-                console.log('Slide Selected:', {
-                    index: absoluteIndex,
-                    slide: this.slides[absoluteIndex]
-                });
-            }
-        }
-        console.groupEnd();
-
-    }
-
-    handleIndicatorClick(event) {
-        const index = parseInt(event.target.dataset.index, 10);
-        const slide = this.slides[index];
-
-        if (slide.selectable) {
-            this.currentSlideIndex = index;
-
-              // Update all slides with indicator classes
-            this.slides = this.slides.map((slide, slideIndex) => ({
-                ...slide,
-                indicatorClassValue: this.getIndicatorClass(slideIndex)
-            }));
-
-            this.updateVisibleSlides();
-            this.renderCurrentSlide();
-            this._dispatchSlideChangeEvent();
-        }
-    }
-
-    /**
-     * Event dispatchers
+     * Dispatch event for slide changes
      */
     _dispatchSlideChangeEvent() {
-        console.group('Slide Change Event');
-        console.log('Current Slide Index:', this.currentSlideIndex);
-        console.log('Total Slides:', this.slides.length);
-        console.log('Slides State:', this.slides.map((slide, index) => ({
-            index,
-            indicatorClass: slide.indicatorClassValue
-        })));
-        console.groupEnd();
-        this._dispatchEvent('slidechange', { 
-            currentSlide: this.slides[this.currentSlideIndex],
-            index: this.currentSlideIndex 
-        });
-    }
-
-    _dispatchEvent(eventName, detail) {
-        this.dispatchEvent(new CustomEvent(eventName, {
-            detail,
+        this.dispatchEvent(new CustomEvent('slidechange', {
+            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) 
+            },
             bubbles: true,
             composed: true
         }));
-
-        console.log(`Event Dispatched: ${eventName}`, detail);
     }
+
+    _dispatchSlideInitializationEvent() {
+        this.dispatchEvent(new CustomEvent('slideinitialize', {
+            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) 
+            },
+            bubbles: true,
+            composed: true
+        }));
+    }
+
 }
