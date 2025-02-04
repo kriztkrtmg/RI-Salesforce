@@ -39,6 +39,7 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <description>Send Save Cancelation Task notification to AM</description>
@@ -83,6 +84,7 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -947,12 +949,7 @@ TODAY() +1
         &quot;New Business&quot;,
         IF(
             {!daysUntilCancellation} &lt;= 90,
-            CASE(
-                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
-                &quot;Other&quot;, &quot;Account Manager&quot;,
-                &quot;&quot;, &quot;Account Manager&quot;,
-                &quot;Producer&quot;
-            ),
+            &quot;Producer&quot;,
             &quot;Account Manager&quot;
         ),
         &quot;Renewal&quot;,
