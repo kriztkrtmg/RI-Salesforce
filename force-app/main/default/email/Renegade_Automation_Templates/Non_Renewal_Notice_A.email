@@ -25,6 +25,17 @@
                     border-collapse: collapse;
                 }
 
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #2b6cb0;
+                    margin: 0;
+                    text-align: center;
+                }
+
                 /* Email Body Content */
                 .email-content {
                     padding: 10px 25px;
@@ -42,6 +53,19 @@
                     margin: 0;
                     /* Avoid removing if margin reset is critical */
                 }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
             </style>
         </head>
 
@@ -56,72 +80,71 @@
                 <table role="presentation" class="email-table">
                     <tbody>
                         <tr>
+                            <td class="email-content" align="center">
+                                <p class="email-title">
+                                    Important Update on Your {!relatedTo.VRNA__Policy_Type__c} Policy
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
                             <td class="email-content">
                                 <p class="email-text"> Dear {!recipient.FirstName}, </p>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
-                                <p class="email-text"> We're writing to inform you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} will not be renewing your {!relatedTo.VRNA__Policy_Type__c}
-                                    policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}). Rest assured, we have already initiated re-shopping with our
-                                    partner carriers to secure continuous and optimal coverage for you.
+                                <p class="email-text"> We're reaching out to inform you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} has notified us that they will
+                                    not be renewing your {!relatedTo.VRNA__Policy_Type__c} policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}).
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Rest assured, your coverage remains active until the expiration date. We will be reaching out closer to your
+                                    policy expiration date to discuss your options and ensure you stay protected. If you prefer to start exploring
+                                    alternatives now, we invite you to call us for a policy review.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    <a href="tel:770-723-3933" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                        Call Us
+                                    </a>
+                                    ({!relatedTo.Agency_Timings__c})
+                                </p>
+                                <hr />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    Or choose another way to connect:
+                                    <br/>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                        <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                        <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
                                 <p class="email-text">
-                                    We'd also like to offer a complimentary policy review to confirm you're receiving all eligible discounts and that we have
-                                    your latest information.
+                                    As a valued client, you're also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage
+                                    types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage
+                                    of these benefits to secure the best possible coverage and savings.
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
                                 <p class="email-text">
-                                    Could you let us know a convenient time for us to contact you?
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="email-content">
-                                <p class="email-text">
-                                    For any questions or assistance, please feel free to reach us via:
-                                    <ul>
-                                        <li class="email-text">
-                                            Online Request:
-                                            <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
-                                                <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Personal Lines Support</a>
-                                            </apex:outputPanel>
-                                            <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
-                                                <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Commercial Lines Support</a>
-                                            </apex:outputPanel>
-                                        </li>
-                                        <li class="email-text">
-                                            Phone:
-                                            <a href="tel:7707233933">770-723-3933</a> ({!relatedTo.Agency_Timings__c})
-                                        </li>
-                                        <li class="email-text">
-                                            Email:
-                                            <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
-                                                <a href="mailto:plchanges@renegadeinsurance.com ">plchanges@renegadeinsurance.com</a>
-                                            </apex:outputPanel>
-                                            <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Commercial'}">
-                                                <a href="mailto:clchanges@renegadeinsurance.com ">clchanges@renegadeinsurance.com</a>
-                                            </apex:outputPanel>
-                                            <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c == 'Trucking'}">
-                                                <a href="mailto:truckingchanges@renegadeinsurance.com ">truckingchanges@renegadeinsurance.com</a>
-                                            </apex:outputPanel>
-                                        </li>
-                                    </ul>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="email-content">
-                                <p class="email-text">
-                                    As a valued client, you are also eligible for complimentary quotes across a range of insurance options, including home, auto,
-                                    and more. We encourage you to take advantage of these benefits.
+                                    We're here to support you every step of the way. If you have any questions or want to review your options now, don't hesitate
+                                    to reach out.
                                 </p>
                             </td>
                         </tr>
