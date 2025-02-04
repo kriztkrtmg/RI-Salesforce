@@ -1,9 +1,13 @@
 /* htmlSlideShow.css */
+.slide-info {
+    text-align: left;
+    padding: 7px;
+    margin-top: -12px;
+}
 .slide-container {
     position: relative;
     width: 100%;
-    max-width: 800px; /* Optional: set a max-width */
-    margin: 0 auto; /* Center the slider */
+    margin: 0 auto; 
     overflow: hidden;
 }
 
@@ -11,42 +15,47 @@
     width: 100%;
     overflow: hidden;
     user-select: none;
-    cursor: grab; /* Indicates draggable */
+    cursor: grab; 
 }
 
 .slides-wrapper:active {
-    cursor: grabbing; /* Changes cursor during dragging */
+    cursor: grabbing;
 }
 
 .slides {
     display: flex;
     /* transition: transform 0.3s ease; */
     width: 100%;
+    gap: 29px;
+    /* justify-content: space-between; */
+    padding: 10px;
 }
 
 .slide {
     /* Dynamically calculated width */
-    flex: 0 0 calc(100% / var(--visible-slides, 3));
-    width: calc(100% / var(--visible-slides, 3));
-    opacity: 0.5;
+    flex: 0 0 calc(100% / var(--visible-slides, 3) - (var(--visible-slides, 3) - 1) * 10px );
+    /* width: calc(100% / var(--visible-slides, 3)); */
+    /* opacity: 0.5; */
+    /* flex: 1; */
     transition: all 0.3s ease;
-    transform: scale(0.9);
+    transform: scale(1);
+    background-color: lightgrey;
 }
 .slide.selected {
-    border: 3px solid rgb(0, 140, 255);
+    border: 2px solid rgb(0, 140, 255);
     transform: scale(1.05);
-    background-color: rgba(0, 0, 255, 0.2); /* Light blue highlight */
-    transition: all 0.3s ease-in-out;
+    background-color: rgba(0, 0, 255, 0.2);
 }
 
 .slide.active {
     opacity: 1;
-    transform: scale(1); /* Full size for active slide */
+    transform: scale(1.09);
+    border: 2px solid darkseagreen;
 }
 
 .html-preview {
     width: 100%;
-    padding: 20px;
+    padding: 10px;
     box-sizing: border-box;
 }
 
@@ -55,7 +64,7 @@
     justify-content: space-between;
     align-items: center;
     margin-top: 15px;
-    padding: 0 10px;
+    /* padding: 0 10px; */
 }
 
 .slide-indicators {
@@ -81,7 +90,7 @@
 .indicator.active {
     width: 15px;
     height: 15px;
-    background-color: #333;  /* Active dot color */
+    background-color:  rgba(0, 0, 255, 0.2);  /* Active dot color */
 }
 
 .nav-button {

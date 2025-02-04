@@ -28,8 +28,8 @@ export default class HtmlSlider extends LightningElement {
         return this._htmlContents;
     }
     @api
-    get selectedSlideMap(){
-        return this._selectedSlideMap;
+    get selectedSlideCount(){
+        return Array.from(this.selectedSlideMap.keys()).length;
     }
 
     set htmlContents(contents) {
@@ -50,7 +50,7 @@ export default class HtmlSlider extends LightningElement {
         this.slides = contents.map((content, index) => ({
             id: `slide-${index}`,
             imageId: content.imageId,
-            html: `<img src="${content.image}" alt="${content.imageId}">`,
+            html: `<img src="${content.image}" alt="${content.imageId}" height="300" width="230">`,
             order: SLIDE_ORDER.get(content.imageId) || 99,
             selectable: content.selectable !== false,
             slideClassValue: '',
