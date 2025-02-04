@@ -20,9 +20,7 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
 
         // Collect all WhatIds that refer to Policy objects
         for (Task task : openTasks) {
-            if (task.WhatId != null) {
-                policyIds.add(task.WhatId); // Add the Policy Id to the set
-            }
+            policyIds.add(task.WhatId); // Add the Policy Id to the set
             if (!userTaskMap.containsKey(task.OwnerId)) {
                 userTaskMap.put(task.OwnerId, new List<Task>());
             }
@@ -99,9 +97,8 @@ public without sharing class RI_OpenedTaskSummaryReport implements Schedulable {
             for (Task task : userTasks) {
                 String taskLink = baseUrl + '/lightning/r/Task/' + task.Id + '/view';  // Generate Task Link
                 
-                // Fetch Insured Name and Policy Number from the related Policy and Account
-                String insuredName = 'Null'; // Updated to 'Null' instead of 'N/A'
-                String policyNumber = 'Null'; // Updated to 'Null' instead of 'N/A'
+                String insuredName = ''; 
+                String policyNumber = ''; 
 
                 // Get the Policy record from the policyMap using the WhatId
                 VRNA__Policy__c policy = policyMap.get(task.WhatId);
