@@ -1,7 +1,7 @@
 /**
  * @description       : Controller class for handling document upload operations in Salesforce
  * @author            : Binod
- * @last modified on  : 12-18-2024
+ * @last modified on  : 02-04-2025
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
@@ -99,14 +99,18 @@ public with sharing class RI_DocumentUploadController {
 			);
 
 			if (uploadRequest != null) {
-				System.debug('uploadRequest :' + JSON.serialize(uploadRequest));
+				Logger.info('Generated upload request :' + JSON.serialize(uploadRequest));
+				Logger.saveLog();
 				return JSON.serialize(uploadRequest);
 			} else {
+				Logger.error('Failed to create Upload Request metadata');
+				Logger.saveLog();
 				throw new AuraHandledException('Could not create Upload Request metdata');
 			}
 		} catch (Exception e) {
-			System.debug('Error in prepareUploadRequest: ' + e.getMessage());
-			throw e;
+			Logger.error('Error in prepareUploadRequest: ' + e.getMessage());
+			Logger.saveLog();
+         	throw e;
 		}
 	}
 
@@ -183,6 +187,20 @@ public with sharing class RI_DocumentUploadController {
 	}
 
 	@AuraEnabled(cacheable=true)
+	public static String getRemoteUploadUrl() {
+		try {
+			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+			if (settings != null) {
+				return settings.Renegade_Base_URL__c + '/synergy/api/v1/vdocs/file/remoteUpload';
+			}
+			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
+		} catch (Exception e) {
+			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			throw e;
+		}
+	}
+
+	@AuraEnabled(cacheable=true)
 	public static String getSynergyVDocsBaseUrl() {
 		try{
 			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
@@ -210,4 +228,104 @@ public with sharing class RI_DocumentUploadController {
 			throw e;
 		}
 	}
+
+	/**
+ 	* @description       : Fetches a file from a given URL using an HTTP GET request.
+	* @param fileUrl     : The URL from which the file will be fetched.
+	* @return            : HttpResponse object containing the response from the GET request.
+	**/
+	private static HttpResponse fetchFileFromUrl(String fileUrl) {
+		try{
+			Logger.info('Fetching file from URL: ' + fileUrl);
+			HttpRequest req = new HttpRequest();
+			req.setEndpoint(fileUrl);
+			req.setMethod('GET');
+			Http http = new Http();
+			HttpResponse resp = http.send(req);
+			Logger.info('Successfuly fetched file from URL with code: ' + resp.getStatusCode());
+			return resp;
+		}
+		catch(Exception e){
+			Logger.error('Error Fetching File from URL: ' + e.getMessage());
+			return null;
+		}
+		finally{
+			Logger.saveLog();
+		}
+	}
+
+	/**
+	* @description       : Fetches a file from a given URL and uploads it to a specified location.
+	* @param fileName    : The name of the file to be uploaded.
+	* @param fileExtension : The extension of the file to be uploaded.
+	* @param fileType    : The type of the file to be uploaded.
+	* @param fileUrl     : The URL from which the file will be fetched.
+	* @param externalId  : The external identifier associated with the file.
+	* @return            : HttpResponse object containing the response from the upload operation.
+	**/
+	@SuppressWarnings('PMD.ExcessiveParameterList')
+	public static HttpResponse fetchAndUploadFile(
+			String fileName,
+			String fileExtension, 
+			String fileType, 
+			String fileUrl, 
+			String externalId
+		) {
+        try {
+            // Fetch file
+            HttpResponse fileResponse = fetchFileFromUrl(fileUrl);
+
+			if (fileResponse == null) {
+				Logger.error('Failed fetching file from URL: ' + fileUrl);
+				Logger.saveLog();
+				return null;
+			}
+			if (fileResponse.getStatusCode() != 200) {
+				Logger.error('Failed to fetch file. Status: ' + fileResponse.getStatusCode());
+				Logger.saveLog();
+				return fileResponse;
+			}         
+			String uploadRequest = prepareUploadRequest(
+				fileName, 
+				fileExtension, 
+				externalId, 
+				fileType, 
+				null, 
+				null
+			);
+
+			// Adding the fileUrl to the upload request without changing prepareUploadRequest
+			Map<String, Object> requestMap = (Map<String, Object>)JSON.deserializeUntyped(uploadRequest);
+			requestMap.put('file', fileUrl);
+			String finalRequest = JSON.serialize(requestMap);
+			Logger.info('Final upload request: ' + finalRequest);
+			Logger.saveLog();
+
+            // Get token and upload URL
+            String token = getSynergyToken();
+			if (token == null) {
+				Logger.error('Failed to get token');
+				Logger.saveLog();
+				return null;
+			}
+			String remoteUploadUrl = getRemoteUploadUrl();
+			if (remoteUploadUrl == null) {
+				Logger.error('Failed to get upload URL');
+				Logger.saveLog();
+				return null;
+			}
+			// Upload file
+			return RI_SynergyHttpService.sendHttpRequest(
+				'POST', 
+				remoteUploadUrl, 
+				token, 
+				finalRequest,
+				'application/json'
+			);				
+        } catch (Exception e) {
+            Logger.error('Error uploading file: ' + e.getMessage());
+            Logger.saveLog();
+            return null;
+        }
+    }
 }
