@@ -3,6 +3,7 @@
         <!-- Loading Spinner -->
         <template if:true={isLoading}>
             <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            <div class="loading-message slds-align_absolute-center">{message}</div>
         </template>
 
         <!-- Green Checkmark for Success -->
