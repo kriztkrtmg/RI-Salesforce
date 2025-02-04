@@ -645,6 +645,7 @@
         <filterFormula>AND(
 ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Pending Cancellation&quot;),
 {!$Record.VRNA__Cancellation_Date__c} &gt; TODAY(),
+ISCHANGED({!$Record.VRNA__Cancellation_Date__c}),
 {!$Record.CCV_Policy__c} = FALSE
 )</filterFormula>
         <object>VRNA__Policy__c</object>

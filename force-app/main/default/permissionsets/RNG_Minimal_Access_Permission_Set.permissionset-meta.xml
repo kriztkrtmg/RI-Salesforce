@@ -725,6 +725,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_RemarketController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_RenegadeAuthCalloutService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5592,6 +5596,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.of_Days_Past_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Remarket_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

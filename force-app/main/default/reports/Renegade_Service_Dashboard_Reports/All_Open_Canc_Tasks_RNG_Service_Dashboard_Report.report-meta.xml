@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>DUE_DATE</field>
+    </columns>
+    <columns>
+        <field>VRNA__Policy__c.VRNA__Cancellation_Date__c</field>
+    </columns>
+    <columns>
+        <field>ASSIGNED</field>
+    </columns>
+    <columns>
+        <field>SUBJECT</field>
+    </columns>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>VRNA__Policy__c.VRNA__Primary_Producer__c</field>
+    </columns>
+    <columns>
+        <field>COMPLETED_DATE_TIME</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>CLOSED</field>
+    </columns>
+    <customDetailFormulas>
+        <calculatedFormula>IF(
+  Activity.of_Days_Past_Due_Date__c &gt;= 0,
+  IF(
+    Activity.of_Days_Past_Due_Date__c = 0, 
+    &quot;Due Today&quot;, 
+    IF(
+      Activity.of_Days_Past_Due_Date__c &lt;= 7, 
+      &quot;Overdue by 1-7 Days&quot;, 
+      IF(
+        Activity.of_Days_Past_Due_Date__c &lt;= 30, 
+        &quot;Overdue by 8-30 Days&quot;, 
+        IF(
+          Activity.of_Days_Past_Due_Date__c &lt;= 60, 
+          &quot;Overdue by 31-60 Days&quot;, 
+          &quot;Overdue by More than 60 Days&quot;
+        )
+      )
+    )
+  ),
+  &quot;Future&quot; 
+)</calculatedFormula>
+        <dataType>Text</dataType>
+        <developerName>CDF1</developerName>
+        <label>Due Bucket</label>
+        <scale>2</scale>
+    </customDetailFormulas>
+    <description>All Open Cancel Tasks RNG Service Dasboard Report</description>
+    <filter>
+        <criteriaItems>
+            <column>DUE_DATE</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>greaterOrEqual</operator>
+            <value>1/1/2024 12:00 AM</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>TASK_TYPE</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Cancellation,Save Cancellation</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Activity.VRNA__User_Assigned__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>CDF1</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>All Open Canc Tasks - Renegade Service</name>
+    <params>
+        <name>closed</name>
+        <value>open</value>
+    </params>
+    <params>
+        <name>type</name>
+        <value>te</value>
+    </params>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>ActivityCustomEntity$VRNA__Policy__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>DUE_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
