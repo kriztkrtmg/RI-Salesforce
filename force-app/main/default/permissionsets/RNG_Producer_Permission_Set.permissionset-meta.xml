@@ -773,6 +773,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_RemarketController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_RenegadeAuthCalloutServiceHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -6028,6 +6032,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Remarket_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Training_Link__c.Link__c</field>
         <readable>true</readable>
@@ -7108,7 +7117,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Remarketing_Specialist__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -66,6 +66,10 @@
                 <behavior>Edit</behavior>
                 <field>Interaction_Creation_Time__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Interaction_Finished_Time__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
