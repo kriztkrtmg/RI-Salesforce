@@ -10,6 +10,10 @@
         <connector>
             <targetReference>Send_Automated_SMS</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>senderType</name>
@@ -84,8 +88,11 @@
     <decisions>
         <name>Is_Eligible_for_Email_SMS_Communication</name>
         <label>Is Eligible for Email/SMS Communication?</label>
-        <locationX>545</locationX>
+        <locationX>1095</locationX>
         <locationY>360</locationY>
+        <defaultConnector>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Ineligible</defaultConnectorLabel>
         <rules>
             <name>Eligible</name>
@@ -113,8 +120,11 @@
     <decisions>
         <name>Send_Automated_Email</name>
         <label>Send Automated Email?</label>
-        <locationX>336</locationX>
+        <locationX>468</locationX>
         <locationY>792</locationY>
+        <defaultConnector>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_Email</name>
@@ -211,12 +221,16 @@
     <recordLookups>
         <name>Get_Any_Contact</name>
         <label>Get Any Contact</label>
-        <locationX>336</locationX>
+        <locationX>468</locationX>
         <locationY>468</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Email_Template</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>AccountId</field>
@@ -239,12 +253,16 @@
     <recordLookups>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>336</locationX>
+        <locationX>468</locationX>
         <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_OrgWide_Email_Address</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>DeveloperName</field>
@@ -267,12 +285,16 @@
     <recordLookups>
         <name>Get_OrgWide_Email_Address</name>
         <label>Get OrgWide Email Address</label>
-        <locationX>336</locationX>
+        <locationX>468</locationX>
         <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Send_Automated_Email</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Update_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Address</field>
@@ -295,8 +317,8 @@
     <recordUpdates>
         <name>Update_Email_SMS_To_Be_Sent_Fields</name>
         <label>Update Email/SMS To Be Sent Fields</label>
-        <locationX>182</locationX>
-        <locationY>1308</locationY>
+        <locationX>1095</locationX>
+        <locationY>1476</locationY>
         <inputAssignments>
             <field>Email_To_Be_Sent__c</field>
         </inputAssignments>
@@ -306,7 +328,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>419</locationX>
+        <locationX>969</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Determine_Sender_Receiver</targetReference>
@@ -338,7 +360,7 @@
     <subflows>
         <name>Determine_Sender_Receiver</name>
         <label>Determine Sender/Receiver?</label>
-        <locationX>545</locationX>
+        <locationX>1095</locationX>
         <locationY>252</locationY>
         <connector>
             <targetReference>Is_Eligible_for_Email_SMS_Communication</targetReference>
