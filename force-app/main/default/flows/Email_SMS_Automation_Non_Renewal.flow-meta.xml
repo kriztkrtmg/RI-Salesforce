@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Email/SMS Automation for Non Renewal Policies</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Formula to check if Carrier Short Name exists and then use it</description>
+        <name>Carrier_Name</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Policy__r.VRNA__Issuing_Carrier__r.Name})</expression>
+    </formulas>
+    <formulas>
+        <name>EmployeeVsUserId</name>
+        <dataType>String</dataType>
+        <expression>IF({!$Record.VRNA__Policy__r.VRNA__House__c}, {!$Record.VRNA__Policy__r.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!$Record.VRNA__Policy__r.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+    </formulas>
+    <interviewLabel>Email/SMS Automation - Non-Renewal {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Email/SMS Automation - Non-Renewal</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_the_Related_Policy_Record</name>
+        <label>Update the Related Policy Record</label>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Policy__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Non-Renewed</stringValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Email_To_Be_Sent__c</field>
+            <value>
+                <stringValue>Non_Renewal_Policy_P</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SMS_To_Be_Sent__c</field>
+            <value>
+                <stringValue>NonRenewalSMS</stringValue>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_the_Related_Policy_Record</targetReference>
+        </connector>
+        <filterFormula>AND(
+    ISPICKVAL({!$Record.VRNA__Type__c}, &quot;Non-Renewal&quot;),
+    OR(
+        ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Finished&quot;),
+        ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Completed By System&quot;)
+    ),
+    {!$Record.VRNA__Is_Pushed__c},
+    NOT(ISNULL({!$Record.VRNA__Policy__c})),
+    OR(
+        ISNEW(),
+        ISCHANGED({!$Record.VRNA__Type__c}),
+        ISCHANGED({!$Record.VRNA__Status__c}),
+        ISCHANGED({!$Record.VRNA__Is_Pushed__c})
+    )
+)</filterFormula>
+        <object>VRNA__Change_Request_Endorsement__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>NonRenewalSMSBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!$Record.VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy__r.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
+    </textTemplates>
+</Flow>
