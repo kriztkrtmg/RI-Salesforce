@@ -7,7 +7,7 @@
 	<div>
 		<template if:true={hasPermission}>
 			<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
-			<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError}></c-loading-status>
+			<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError} message={proposalLoadingMessage}></c-loading-status>
 			<lightning-card>
 				<div class="slds-m-around_medium">
 					<template if:false={isOpenedInRecord}>

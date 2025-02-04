@@ -370,6 +370,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 
+	@api
+	get proposalLoadingMessage() {
+		return `Almost there, ${this.selectedPolicyName}'s proposal is being created.`;
+	}
+
 	connectedCallback() {
 		if (this.recordId) {
 			this.selectedPolicyId = this.recordId;
@@ -485,6 +490,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.selectedProposal = selectedRows;
 			this.isDisabledPreview = false;
 			this.templateResponse = "";
+			this.slides = [];
 			this.pdfFileName = "";
 			this.proposalHtmlContent = "";
 		} else {
@@ -492,6 +498,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.selectedProposal = null; // Reset if no rows are selected
 			this.templateResponse = "";
 			this.pdfFileName = "";
+			this.slides = [];
 		}
 	}
 	handleProposalRowAction(event) {
@@ -757,6 +764,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 	async handlePreviewProposalPages() {
 			this.isLoading = true;
+
+			if(this.slides.length > 0){
+				this.isLoading = false;
+				this.previewProposalPages = true;
+				console.log("Preview pages are available");
+				return;
+			}
 
 			if (this.selectedProposal.length > 0) {
 				let proposalPreviewDetails = new Map();
