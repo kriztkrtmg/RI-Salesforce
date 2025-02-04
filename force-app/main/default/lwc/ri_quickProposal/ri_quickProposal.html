@@ -36,7 +36,7 @@
 						<template if:true={isSelectedPolicy}>
 							<template if:true={proposalExists}>
 								<div class="slds-m-bottom_medium">
-									<strong>Please select Proposals to preview and send the email:</strong>
+									<strong>Please select the quotes to preview and send the email:</strong>
 								</div>
 								<lightning-datatable
 									key-field="id"
@@ -59,6 +59,11 @@
 									aria-labelledby="modal-heading-01"
 									class="slds-modal slds-fade-in-open"
 								>
+									<c-loading-status
+										is-loading={isLoading}
+										is-success={isSuccess}
+										is-error={isError}
+									></c-loading-status>
 									<div class="slds-modal__container">
 										<header class="slds-modal__header">
 											<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
@@ -761,12 +766,25 @@
 			</template>
 		</template>
 		<template if:false={hasPermission}>
-			<div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 65vh; color: #212a3f;">
-				<img src="https://s3.us-east-1.amazonaws.com/ri.website.artifacts/public/Renegade+Logo+HD.png" alt="Renegade Logo" style="width: 200px; margin-bottom: 20px;">
-				<div class="slds-m-around_large" style="font-size: 2rem; text-align: center;">
+			<div
+				style="
+					display: flex;
+					flex-direction: column;
+					justify-content: center;
+					align-items: center;
+					height: 65vh;
+					color: #212a3f;
+				"
+			>
+				<img
+					src="https://s3.us-east-1.amazonaws.com/ri.website.artifacts/public/Renegade+Logo+HD.png"
+					alt="Renegade Logo"
+					style="width: 200px; margin-bottom: 20px"
+				/>
+				<div class="slds-m-around_large" style="font-size: 2rem; text-align: center">
 					<strong>Stay Tuned. Coming Soon!</strong>
 				</div>
-			</div>										
+			</div>
 		</template>
 	</div>
 </template>

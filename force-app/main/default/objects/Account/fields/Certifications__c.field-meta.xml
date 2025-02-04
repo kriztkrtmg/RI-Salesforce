@@ -6,6 +6,6 @@
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>LongTextArea</type>
-    <length>2000</length>
+    <length>1000</length>
     <visibleLines>5</visibleLines>
 </CustomField>
