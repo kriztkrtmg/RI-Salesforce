@@ -1,58 +1,73 @@
-/* htmlSlideShow.css */
+/* Updated htmlSlideShow.css */
+
+/* Slide Info */
 .slide-info {
     text-align: left;
     padding: 7px;
     margin-top: -12px;
 }
 
+/* Slide Container */
 .slide-container {
     position: relative;
     width: 100%;
     margin: 0 auto;
-    overflow: visible;
+    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-y: hidden;
+    white-space: nowrap; /* Prevent wrapping */
+    scrollbar-width: thin; /* Firefox scrollbar */
+    scrollbar-color: lightgray transparent;
 }
 
-/* Set variable inside slide-container instead of :root */
+/* Custom Scrollbar Styling */
+.slide-container::-webkit-scrollbar {
+    height: 8px; /* Horizontal scrollbar */
+}
+
+.slide-container::-webkit-scrollbar-thumb {
+    background-color: lightgray;
+    border-radius: 10px;
+}
+
+.slide-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Dynamic slide visibility */
 .slide-container[data-visible-slides="7"] {
     --visible-slides: 7;
 }
 .slide-container[data-visible-slides="5"] {
     --visible-slides: 5;
 }
-
 .slide-container[data-visible-slides="3"] {
     --visible-slides: 3;
 }
-
 .slide-container[data-visible-slides="2"] {
     --visible-slides: 2;
 }
-
 .slide-container[data-visible-slides="1"] {
     --visible-slides: 1;
 }
 
+/* Slides Wrapper */
 .slides-wrapper {
     width: 100%;
-    overflow: visible;
     user-select: none;
-    cursor: grab;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
+    scroll-snap-type: x mandatory; /* Enables smooth scrolling */
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling for iOS */
 }
 
-.slides-wrapper:active {
-    cursor: grabbing;
-}
-
+/* Slides */
 .slides {
     display: flex;
-    width: 100%;
     gap: 15px;
     padding: 14px;
-    transition: transform 0.3s ease-in-out;
 }
 
+/* Individual Slide */
 .slide {
     flex: 0 0 calc(100% / var(--visible-slides) - 10px);
     transition: all 0.3s ease;
@@ -60,80 +75,34 @@
     border-radius: 8px;
     border: 2px solid lightgray;
     overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    cursor: pointer;
 }
 
+/* Selected Slide */
 .slide.selected {
     border: 2px solid #bee6fa;
     transform: scale(1.05);
     background-color: rgba(0, 0, 255, 0.2);
 }
 
-.slide.selected:hover {
-    transform: scale(1.4); 
-    z-index: 10; 
-    box-shadow: 0px 5px 15px; 
-}
-
+/* Hover Effects */
 .slide:hover {
-    transform: scale(1.4); 
-    z-index: 10; 
-    box-shadow: 0px 5px 15px; 
+    transform: scale(1.5);
+    z-index: 10;
+    box-shadow: 0px 5px 15px #bee6fa;
 }
 
-.slide.active {
-    opacity: 1;
-    transform: scale(1.09);
-    /* border: 2px solid darkseagreen; */
+/* Disable selection scaling */
+.slide.selected:hover {
+    transform: scale(1.5);
+    z-index: 10;
+    box-shadow: 0px 5px 15px #bee6fa;
 }
 
-/* .html-preview {
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-} */
-
-.slide-navigation {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 15px;
-    /* padding: 0 10px; */
-}
-
+/* Remove navigation & indicators */
+.slide-navigation,
 .slide-indicators {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-}
-
-.indicator:hover {
-    background-color: #999;
-}
-
-.indicator {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;  /* Make it circular */
-    background-color: #ccc;  /* Default color */
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.indicator.active {
-    width: 15px;
-    height: 15px;
-    background-color: #bee6fa;
-}
-
-.nav-button {
-    cursor: pointer;
-    background-color: transparent;
-    border: none;
-    opacity: 0.7;
-    transition: opacity 0.3s ease;
-}
-
-.nav-button:hover {
-    opacity: 1;
+    display: none;
 }

@@ -1,19 +1,12 @@
 <template>
     <div class="slide-info">Slides selected: {selectedSlideCount}/{slides.length}</div>
     <div class="slide-container">
-        <div 
-            class="slides-wrapper" 
-            onmousedown={handleMouseDown}
-            onmousemove={handleMouseMove}
-            onmouseup={handleMouseUp}
-            onmouseleave={handleMouseUp}
-        >
+        <div class="slides-wrapper">
             <div class="slides">
-                <template for:each={visibleSlides} for:item="slide" for:index="index">
+                <template for:each={slides} for:item="slide">
                     <div 
                         key={slide.id}
                         class={slide.slideClassValue}
-                        data-index={index}
                         data-image-id={slide.imageId}
                         onclick={handleSlideClick}
                     >
@@ -23,29 +16,6 @@
                             data-slide-id={slide.id}
                         ></div>
                     </div>
-                </template>
-            </div>
-        </div>
-        <div class="slide-navigation">
-            <div style="width: 70px">
-                <template if:false={isFirstSlide}>
-                    <button class="nav-button" onclick={navigatePrev}>Previous</button>
-                </template>
-            </div>
-            <div class="slide-indicators">
-                <template for:each={slides} for:item="slide" for:index="index">
-                    <div 
-                        key={slide.id}
-                        class={slide.indicatorClassValue}
-                        data-index={index}
-                        data-image-id={slide.imageId}
-                        onclick={handleIndicatorClick}
-                    ></div>
-                </template>
-            </div>
-            <div style="width: 70px">
-                <template if:false={isLastSlide}>
-                    <button class="nav-button" onclick={navigateNext}>Next</button>
                 </template>
             </div>
         </div>
