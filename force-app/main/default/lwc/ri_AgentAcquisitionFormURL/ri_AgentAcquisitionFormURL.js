@@ -2,10 +2,13 @@ import { LightningElement, api, track } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getOrCreateAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getOrCreateAgentAcquisitionOutreachForm";
 import getAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getAgentAcquisitionOutreachForm";
+import removeOutreach from "@salesforce/apex/RI_AgentAcquisitionFormController.removeOutreach";
+import sendFollowUpEmail from "@salesforce/apex/RI_AgentAcquisitionFormController.sendFollowUpEmail";
 
 export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	@api recordId;
 	@track agentAcquisitionFormURL = "";
+	@track outreachId = "";
 	@track isGenerating = false;
 	error;
 
@@ -19,11 +22,15 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 		}
 
 		this.isGenerating = true;
-
+		this.agentAcquisitionFormURL = "";
+		this.outreachId = "";
 		getOrCreateAgentAcquisitionOutreachForm({ userId: this.recordId })
 			.then((data) => {
-				this.agentAcquisitionFormURL = data;
-				this.error = undefined;
+				if (data) {
+					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
+					this.outreachId = data.Id || "";
+					this.error = undefined;
+				}
 			})
 			.catch((error) => {
 				this.error = error;
@@ -40,7 +47,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 				clearInterval(intervalId);
 				this.isGenerating = false;
 				this.showToast("Success", "Link generated and sent successfully.", "success");
-			} else{
+			} else {
 				this.handleGetLink();
 			}
 		}, 500);
@@ -66,11 +73,44 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 		}
 	}
 
-	handleGetLink() {
+	handleRegenerateLink() {
+		this.isGenerating = true;
+		removeOutreach({ outreachId: this.outreachId })
+			.then(() => {
+				this.loadAgentAcquisitionFormURL();
+			})
+			.catch((error) => {
+				this.error = error;
+				this.showToast("Error", "Failed to regenerate the link.", "error");
+			})
+			.finally(() => {
+				this.waitForLink();
+			});
+	}
+	
+	handleFollowUpEmailSend() {
+		this.isGenerating = true;
+		sendFollowUpEmail({ outreachId: this.outreachId })
+			.then(() => {
+				this.showToast("Success", "Link sent successfully.", "success");
+			})
+			.catch((error) => {
+				this.error = error;
+				this.showToast("Error", "Failed to send the link.", "error");
+			})
+			.finally(() => {
+				this.isGenerating = false;
+			});
+	}
 
+	handleGetLink() {
 		getAgentAcquisitionOutreachForm({ userId: this.recordId })
 			.then((data) => {
-				this.agentAcquisitionFormURL = data;
+				if (data) {
+					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
+					this.outreachId = data.Id || "";
+					this.error = undefined;
+				}
 			})
 			.catch((error) => {
 				this.error = error;
