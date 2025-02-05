@@ -138,7 +138,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
         });
 
         if (result) {
-            this.handleGenerateAndSendNewLinkButtonClick();
+            this.handleRegenerateLink();
         }
     }
 
