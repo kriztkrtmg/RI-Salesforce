@@ -209,6 +209,7 @@
             <targetReference>Get_Reinstatement_Template</targetReference>
         </connector>
         <filterFormula>AND(
+{!$Record.VRNA__Policy__r.CCV_Policy__c} = FALSE,
 ISPICKVAL({!$Record.VRNA__Type__c},&quot;Reinstatement&quot;) ,
 OR(
 ISPICKVAL({!$Record.VRNA__Status__c},&quot;Completed by System&quot;) ,

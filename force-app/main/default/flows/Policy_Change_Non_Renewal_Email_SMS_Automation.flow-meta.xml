@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_non_renewal_email</name>
@@ -319,6 +319,7 @@
             <targetReference>Get_employee_account</targetReference>
         </connector>
         <filterFormula>AND(
+   {!$Record.VRNA__Policy__r.CCV_Policy__c} = FALSE,
     ISPICKVAL({!$Record.VRNA__Type__c}, &quot;Non-Renewal&quot;),
     NOT(ISBLANK({!$Record.VRNA__Policy__c})),
     NOT(ISBLANK({!$Record.VRNA__Policy__r.VRNA__Account__c})),
