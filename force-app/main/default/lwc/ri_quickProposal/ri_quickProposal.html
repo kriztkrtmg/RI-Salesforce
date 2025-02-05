@@ -142,7 +142,7 @@
 						</template>
 						<template if:false={isSelectedPolicy}>
 							<template if:false={selectedLOB}>
-								<div class="slds-text-align_left slds-m-top_medium">
+								<div class="slds-text-align_left slds-m-top_medium" id="proposal-preview">
 									<strong>
 										<lightning-formatted-text
 											value="Or select an existing account, add a policy and then send a proposal."
@@ -555,7 +555,7 @@
 				>
 					<div class="slds-modal__container">
 						<div class="slds-modal__header">
-							<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Proposal Page Preview</h1>
+							<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Proposal Preview</h1>
 						</div>
 						<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
 						<div>
