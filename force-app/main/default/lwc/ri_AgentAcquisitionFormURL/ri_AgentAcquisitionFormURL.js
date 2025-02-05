@@ -4,6 +4,7 @@ import getOrCreateAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAc
 import getAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getAgentAcquisitionOutreachForm";
 import removeOutreach from "@salesforce/apex/RI_AgentAcquisitionFormController.removeOutreach";
 import sendFollowUpEmail from "@salesforce/apex/RI_AgentAcquisitionFormController.sendFollowUpEmail";
+import LightningConfirm from 'lightning/confirm';
 
 export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	@api recordId;
@@ -116,6 +117,30 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 				this.error = error;
 			});
 	}
+
+	async handleFollowUpButtonClick() {
+        const result = await LightningConfirm.open({
+            message: 'This will send a follow-up email containing an existing link. Do you want to proceed?',
+            variant: 'header',
+            label: 'Confirm Followup Email Sending'
+        });
+
+        if (result) {
+            this.handleFollowUpEmailSend();
+        }
+    }
+
+	async handleGenerateAndSendNewLinkButtonClick() {
+        const result = await LightningConfirm.open({
+            message: 'This will generate a new link and send it via email. Do you want to proceed?',
+            variant: 'header',
+            label: 'Confirm Generate and Send New Link'
+        });
+
+        if (result) {
+            this.handleGenerateAndSendNewLinkButtonClick();
+        }
+    }
 
 	showToast(title, message, variant) {
 		this.dispatchEvent(
