@@ -24,6 +24,28 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Discard_the_Policy</name>
+        <label>Discard the Policy?</label>
+        <locationX>83</locationX>
+        <locationY>611</locationY>
+        <defaultConnector>
+            <targetReference>Does_PCH_exist_or_not</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Process</defaultConnectorLabel>
+        <rules>
+            <name>Discard</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>discardBranch</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Discard</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Does_PCH_exist_or_not</name>
         <label>Does PCH exist or not?</label>
         <locationX>380</locationX>
@@ -67,30 +89,53 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <decisions>
-        <name>Is_Platform_Policy</name>
-        <label>Is Platform Policy?</label>
-        <locationX>83</locationX>
-        <locationY>611</locationY>
-        <defaultConnector>
-            <targetReference>Does_PCH_exist_or_not</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Non-Platform</defaultConnectorLabel>
-        <rules>
-            <name>Platform</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Policy_Related_to_the_Save_Pending_Cancellation_Task.VRNA__Branch__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Platform</stringValue>
-                </rightValue>
-            </conditions>
-            <label>Platform</label>
-        </rules>
-    </decisions>
     <description>Save Pending Cancellation Task are currently being assigned to AM / Producer. Moving forward, CSR Queue would be taking care of this task for policies with Branch as &apos;Platform&apos;, and with Cancellation Reason as ‘Non Payment&apos; in PCH.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>Discard the updates of owner for policies where Branch is one of:
+Active Auto Insurance
+All-Star Insurance
+Charleston
+First Avenue Insurance
+Florida United Insurance
+Gary L Harrington Insurance
+Golden Insurance
+HIG Insurance
+Insurance Holding Co.
+JSI &amp; Associates, LLC
+Leon Insurance
+Mckenzie Insurance Services LLC
+Morning Star Insurance Agency
+Peacock Insurance Agency
+Platform
+Savannah</description>
+        <name>discardBranch</name>
+        <dataType>Boolean</dataType>
+        <expression>IF(
+    CASE(
+        {!Get_Policy_Related_to_the_Save_Pending_Cancellation_Task.VRNA__Branch__c},
+        &quot;Platform&quot;, 1,
+        &quot;Active Auto Insurance&quot;, 1,
+        &quot;All-Star Insurance&quot;, 1,
+        &quot;Charleston&quot;, 1,
+        &quot;First Avenue Insurance&quot;, 1,
+        &quot;Florida United Insurance&quot;, 1,
+        &quot;Gary L Harrington Insurance&quot;, 1,
+        &quot;Golden Insurance&quot;, 1,
+        &quot;HIG Insurance&quot;, 1,
+        &quot;Insurance Holding Co.&quot;, 1,
+        &quot;JSI &amp; Associates, LLC&quot;, 1,
+        &quot;Leon Insurance&quot;, 1,
+        &quot;Mckenzie Insurance Services LLC&quot;, 1,
+        &quot;Morning Star Insurance Agency&quot;, 1,
+        &quot;Peacock Insurance Agency&quot;, 1,
+        &quot;Savannah&quot;, 1,
+        0
+    ) = 1,
+    TRUE,
+    FALSE
+)</expression>
+    </formulas>
     <interviewLabel>Update Assignee of Save Pending Cancellation Task to CSR Queue {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Update Assignee of Save Pending Cancellation Task to CSR Queue</label>
     <processMetadataValues>
@@ -144,7 +189,7 @@
         <locationY>503</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Platform_Policy</targetReference>
+            <targetReference>Discard_the_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
