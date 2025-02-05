@@ -1,5 +1,10 @@
+/**
+ * @description       : Helper calss for Accounts
+ * @author            : Binod
+ * @last modified on  : 02-04-2025
+**/
 @SuppressWarnings('PMD.ApexSOQLInjection')
-public with sharing class RI_AccountSelector {
+public without sharing class RI_AccountSelector {
 	@TestVisible
 	static List<Account> mockedData;
 	static List<String> fieldList = new List<String>{
