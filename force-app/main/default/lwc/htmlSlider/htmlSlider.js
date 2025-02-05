@@ -12,7 +12,13 @@ export default class HtmlSlider extends LightningElement {
     @track selectedSlideMap = new Map(); 
     @track preSelectedSlides = new Set(['heading', 'commitment', 'quoteSummary','riskOverview','appointedCarriers', 'crossSell', 'thankYou']);
     @track visibleSlidesCount = 3; 
+    @track isPreviewVisible = false;  // Controls preview visibility
+    @track previewImage = '';  // Holds the preview image URL
 
+    longPressTimeout;  // Stores timeout reference
+    @track isLongPressTriggered = false;
+
+    @api dragThreshold = 50;
     _htmlContents = [];
 
     connectedCallback() {
@@ -34,7 +40,7 @@ export default class HtmlSlider extends LightningElement {
             this.updateVisibleSlidesCount();
             window.addEventListener('resize', this.updateVisibleSlidesCount);
         }
-        this.renderCurrentSlide(); // ✅ Ensure images are inserted in manual DOM
+        this.renderCurrentSlide();
     }
 
     disconnectedCallback() {
@@ -96,7 +102,7 @@ export default class HtmlSlider extends LightningElement {
         this._htmlContents = contents;
         this._initializeSlides(contents);
         this._dispatchSlideInitializationEvent();
-        this.renderCurrentSlide(); // ✅ Ensure slides render when new content is set
+        this.renderCurrentSlide();
     }
 
     _initializeSlides(contents) {
@@ -106,16 +112,13 @@ export default class HtmlSlider extends LightningElement {
         }
 
         this.slides = contents.map((content, index) => {
-            console.log("Image Source:", content.image); // ✅ Debug Image Source
-
             return {
                 id: `slide-${index}`,
                 imageId: content.imageId || `unknown-${index}`,
                 html: content.image ? `<img src="${content.image}" alt="${content.imageId}" height="300" width="300">` : '',
+                image: content.image,
                 order: SLIDE_ORDER.get(content.imageId) || 99,
-                selectable: content.selectable !== false,
-                slideClassValue: '',
-                indicatorClassValue: ''
+                slideClassValue: ''
             };
         }).sort((a, b) => a.order - b.order);
 
@@ -136,13 +139,13 @@ export default class HtmlSlider extends LightningElement {
     }
 
     _updateSlideClasses() {
-    this.slides = this.slides.map((slide) => {
-        return {
-            ...slide,
-            slideClassValue: this.selectedSlideMap.has(slide.imageId) ? 'slide selected' : 'slide'
-        };
-    });
-}
+        this.slides = this.slides.map((slide) => {
+            return {
+                ...slide,
+                slideClassValue: this.selectedSlideMap.has(slide.imageId) ? 'slide selected' : 'slide'
+            };
+        });
+    }
 
 
     renderCurrentSlide() {
@@ -150,10 +153,8 @@ export default class HtmlSlider extends LightningElement {
             const slideElements = this.template.querySelectorAll('.html-preview[data-slide-id]');
             slideElements.forEach((el, index) => {
                 const slide = this.slides[index];
-
                 if (slide && el) {
-                    console.log("Rendering Image for Slide:", slide.imageId); // ✅ Debug rendering
-                    el.innerHTML = slide.html || ''; // ✅ Insert Image into HTML
+                    el.innerHTML = slide.html || '';
                     el.offsetHeight; 
                 }
             });
@@ -161,6 +162,12 @@ export default class HtmlSlider extends LightningElement {
     }
 
     handleSlideClick(event) {
+        // If long-press is detected, ignore the click event
+        if (this.isLongPressTriggered) {
+            this.isLongPressTriggered = false; // Reset flag
+            return;
+        }
+
         const imageId = event.currentTarget.dataset.imageId;
 
         if (!OPTIONAL_SLIDE.has(imageId)) {
@@ -178,6 +185,31 @@ export default class HtmlSlider extends LightningElement {
         this.renderCurrentSlide();
         this._dispatchSlideChangeEvent();
     }
+
+    handleLongPressStart(event) {
+        const imageId = event.currentTarget.dataset.imageId;
+        const slide = this.slides.find(s => s.imageId === imageId);
+
+        if (!slide || !slide.image) return;
+
+        // Start long-press detection
+        this.longPressTimeout = setTimeout(() => {
+            this.isPreviewVisible = true;
+            this.previewImage = slide.image;
+            this.isLongPressTriggered = true; // Set flag to prevent selection
+        }, 600); // Opens preview after 600ms hold
+    }
+
+    /** Stops long-press if user releases before threshold */
+    handleLongPressEnd() {
+        clearTimeout(this.longPressTimeout);
+    }
+
+    /** Closes preview when user taps outside */
+    closePreview() {
+        this.isPreviewVisible = false;
+    }
+
     _dispatchSlideChangeEvent() {
         this.dispatchEvent(new CustomEvent('slidechange', {
             detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) },
