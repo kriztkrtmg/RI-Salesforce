@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Document_Type__c</fullName>
     <externalId>false</externalId>
-    <inlineHelpText>Type of the document to be signed</inlineHelpText>
+    <inlineHelpText>Type of the document to be signed by the recipient</inlineHelpText>
     <label>Document Type</label>
     <required>true</required>
     <trackHistory>false</trackHistory>
@@ -45,6 +45,16 @@
                 <fullName>Wind Mitigation Form</fullName>
                 <default>false</default>
                 <label>Wind Mitigation Form</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+            <value>
+                <fullName>Multiple</fullName>
+                <default>false</default>
+                <label>Multiple</label>
             </value>
         </valueSetDefinition>
     </valueSet>
