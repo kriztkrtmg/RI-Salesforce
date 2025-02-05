@@ -1,10 +1,10 @@
 /**
  * @description       : This class handles REST API requests for retrieving policy.
  * @author            : Arijeet
- * @last modified on  : 12-18-2024
+ * @last modified on  : 02-04-2025
  **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.AvoidDeeplyNestedIfStmts')
-public with sharing class RI_PolicySelector {
+public without sharing class RI_PolicySelector {
 	@TestVisible
 	static List<VRNA__Policy__c> mockedData;
 	static Set<String> fieldList = new Set<String>{

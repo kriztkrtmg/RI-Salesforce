@@ -1,13 +1,15 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 01-21-2025
+ * @last modified on  : 02-04-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
 global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
+    private static final String PDF_EXT = '.pdf';
+    private static final String DEFAULT_DOCUMENT_TYPE = 'OTH';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -119,6 +121,8 @@ global without sharing class RI_DocusealWebhookHandler {
                         webhookEntry.Event_At__c = payload.data.completed_at;
                         webhookEntry.Document_Type__c = document.name;
                         webhookEntry.Document_URL__c = document.url;
+                        Logger.info('Document: ' + document.name + ' URL: ' + document.url + 'ID: ' + webhookEntry.External_ID__c);
+                        insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
                         insertWebhookEntry(webhookEntry);
                     }
                 }
@@ -167,5 +171,30 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
         return null;
+    }
+
+    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {
+        
+        try{
+            Logger.info('Prepping files to upload: ' + fileName + ' ' + fileUrl);
+            HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
+                fileName, 
+                PDF_EXT, 
+                DEFAULT_DOCUMENT_TYPE, 
+                fileUrl, 
+                externalId
+            );        
+            if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
+                Logger.info('File uploaded successfully: ' + fileName);
+            } else {
+                Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode() );
+            }
+        }
+        catch(Exception e) {
+            Logger.error('Error uploading file: ' + e.getMessage());
+        }
+        finally{
+            Logger.saveLog();
+        }
     }
 }
