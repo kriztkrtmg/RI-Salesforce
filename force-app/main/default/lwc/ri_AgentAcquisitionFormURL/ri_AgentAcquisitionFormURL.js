@@ -122,7 +122,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
         const result = await LightningConfirm.open({
             message: 'Do you want to resend the link?',
             variant: 'header',
-            label: 'Confirm Followup Email Sending'
+            label: 'Confirm Follow-up Email Sending'
         });
 
         if (result) {
