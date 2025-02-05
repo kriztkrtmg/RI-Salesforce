@@ -1,7 +1,7 @@
 /**
  * @description       : Controller class for handling document upload operations in Salesforce
  * @author            : Binod
- * @last modified on  : 02-04-2025
+ * @last modified on  : 02-05-2025
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocumentUploadController {
@@ -167,7 +167,8 @@ public with sharing class RI_DocumentUploadController {
 		try {
 			return RI_SynergyHttpService.getToken();
 		} catch (Exception e) {
-			System.debug('Error in fetching Synergy token: ' + e.getMessage());
+			Logger.error('Error in fetching Synergy token: ' + e.getMessage());
+			Logger.saveLog();
 			throw e;
 		}
 	}
@@ -181,7 +182,8 @@ public with sharing class RI_DocumentUploadController {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			Logger.error('Error fetching Synergy upload URL: ' + e.getMessage());
+			Logger.saveLog();
 			throw e;
 		}
 	}
@@ -195,7 +197,8 @@ public with sharing class RI_DocumentUploadController {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			Logger.error('Error fetching Synergy remote upload URL: ' + e.getMessage());
+			Logger.saveLog();
 			throw e;
 		}
 	}
@@ -210,7 +213,8 @@ public with sharing class RI_DocumentUploadController {
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 
 		}catch(Exception e){
-			System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+			Logger.error('Error fetching Synergy base URL: ' + e.getMessage());
+			Logger.saveLog();
 			throw e;
 		}
 	}
@@ -224,33 +228,9 @@ public with sharing class RI_DocumentUploadController {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
-			System.debug('Error Creating Precis Base URL: ' + e.getMessage());
-			throw e;
-		}
-	}
-
-	/**
- 	* @description       : Fetches a file from a given URL using an HTTP GET request.
-	* @param fileUrl     : The URL from which the file will be fetched.
-	* @return            : HttpResponse object containing the response from the GET request.
-	**/
-	private static HttpResponse fetchFileFromUrl(String fileUrl) {
-		try{
-			Logger.info('Fetching file from URL: ' + fileUrl);
-			HttpRequest req = new HttpRequest();
-			req.setEndpoint(fileUrl);
-			req.setMethod('GET');
-			Http http = new Http();
-			HttpResponse resp = http.send(req);
-			Logger.info('Successfuly fetched file from URL with code: ' + resp.getStatusCode());
-			return resp;
-		}
-		catch(Exception e){
-			Logger.error('Error Fetching File from URL: ' + e.getMessage());
-			return null;
-		}
-		finally{
+			Logger.error('Error fetching Precis base URL: ' + e.getMessage());
 			Logger.saveLog();
+			throw e;
 		}
 	}
 
@@ -272,19 +252,6 @@ public with sharing class RI_DocumentUploadController {
 			String externalId
 		) {
         try {
-            // Fetch file
-            HttpResponse fileResponse = fetchFileFromUrl(fileUrl);
-
-			if (fileResponse == null) {
-				Logger.error('Failed fetching file from URL: ' + fileUrl);
-				Logger.saveLog();
-				return null;
-			}
-			if (fileResponse.getStatusCode() != 200) {
-				Logger.error('Failed to fetch file. Status: ' + fileResponse.getStatusCode());
-				Logger.saveLog();
-				return fileResponse;
-			}         
 			String uploadRequest = prepareUploadRequest(
 				fileName, 
 				fileExtension, 
