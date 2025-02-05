@@ -384,7 +384,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         <connector>
             <targetReference>Determine_Sender_Receiver</targetReference>
         </connector>
-        <filterLogic>(((1 OR 5) AND 7) OR (6 AND 8) OR ((2 OR 3) AND 9)) AND (4 OR 12) AND 10 AND 11</filterLogic>
+        <filterLogic>(((1 OR 5) AND 7) OR (6 AND 8) OR ((2 OR 3) AND 9)) AND (4 OR 12) AND 10 AND 11 AND 13</filterLogic>
         <filters>
             <field>VRNA__Department__c</field>
             <operator>EqualTo</operator>
@@ -467,6 +467,13 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Renewal</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CCV_Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
