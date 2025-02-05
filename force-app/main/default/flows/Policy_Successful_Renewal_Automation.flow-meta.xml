@@ -205,7 +205,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By_SF_ID__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
