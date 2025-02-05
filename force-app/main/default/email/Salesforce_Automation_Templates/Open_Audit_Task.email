@@ -82,9 +82,11 @@
               <table border="1" cellpadding="5" cellspacing="0" style="width:100%; border-collapse:collapse;">
                 <thead>
                   <tr>
-                    <th style="text-align:left;">Subject</th>
-                    <th style="text-align:left;">Due Date</th>
-                    <th style="text-align:left;">Action</th>
+                    <th style="text-align:left; word-break:keep-all;white-space:nowrap;" >Insured Name</th>
+                    <th style="text-align:left; word-break:keep-all;white-space:nowrap;">Policy Number</th>
+                    <th style="text-align:left;word-break:keep-all;white-space: nowrap;">Task Subject</th>
+                    <th style="text-align:left;word-break:keep-all;white-space: nowrap;">Due Date</th>
+                    <th style="text-align:left;word-break:keep-all;white-space:nowrap;">Action</th>
                   </tr>
                 </thead>
                 <tbody>
