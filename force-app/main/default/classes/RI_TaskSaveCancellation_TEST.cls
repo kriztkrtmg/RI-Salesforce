@@ -95,6 +95,8 @@ public class RI_TaskSaveCancellation_TEST {
         testTask.RecordTypeId = TASK_SAVE_CANCELLATION;
         testTask.WhatId = policyId;
         insert testTask;
+        Task insertedTask = [SELECT Id, OwnerId, RecordTypeId FROM Task WHERE Id = :testTask.Id];
+        System.assertEquals(insertedTask.RecordTypeId, TASK_SAVE_CANCELLATION, 'RecordTypeId should match expected value');
         return testTask;
     }
 
