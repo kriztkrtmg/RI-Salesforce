@@ -73,7 +73,7 @@ public with sharing class RI_Task{
         if (Trigger.isBefore){
             if (Trigger.isInsert){
                 validateComplianceActionItems(this.newList);
-                assigneeChangeDateAfterInsert(this.newList);
+                assigneeChangeDateBeforeInsert(this.newList);
             } else if (Trigger.isUpdate){
                 updateSLA1ForTask(this.newList, this.oldMap);
                 validateComplianceActionItems(this.newList);
@@ -361,7 +361,7 @@ public with sharing class RI_Task{
 * Update Assignee Change date for a list of new task
 * @param taskToIterate List of tasks for which  Assignee Change date needs to be updated.
 */  
-    private void assigneeChangeDateAfterInsert(List<Task> newTasks) {
+    private void assigneeChangeDateBeforeInsert(List<Task> newTasks) {
         for (Task newTask : newTasks) {
             if (newTask.OwnerId != null) {
                 newTask.Assignee_Change_Date__c = DateTime.now();
