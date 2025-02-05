@@ -6,7 +6,6 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
     public static void processTasksWithPolicyDetails() {
         List<Task> tasks = getTasksToProcess();
         if (tasks.isEmpty()) {
-            System.debug('No tasks found for processing.');
             return;
         }
 
@@ -51,20 +50,22 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
         ]);
     }
     public static Date getNextWorkingDate(Date startDate, Integer daysToAdd) {
-        if (daysToAdd < 0)
-        {
+        Datetime dt = Datetime.newInstance(startDate.year(), startDate.month(), startDate.day());
+        if (daysToAdd < 0) {
             return startDate;
         }
-        Integer daysAdded = 0;
-        while (daysAdded < daysToAdd) {
-            startDate = startDate.addDays(1);
-            Datetime dt = Datetime.newInstance(startDate.year(), startDate.month(), startDate.day());
-            String dayOfWeek = dt.format('E');
-            if (dayOfWeek != 'Sat' && dayOfWeek != 'Sun') {
-                daysAdded++;
+        Integer additionalDays = 3; 
+        String dayOfWeek = dt.format('E');
+    
+        switch on dayOfWeek {
+            when 'Sun' {
+                additionalDays = 4;
             }
+            when 'Thu', 'Fri', 'Sat' {
+                additionalDays = 5;
+        	}
         }
-        return startDate;
+        return startDate.addDays(additionalDays);
     }
     public static List<Task> getTasksForReassignment(List<Task> tasks, Map<Id, VRNA__Policy__c> policyMap) {
         List<Task> tasksToUpdate = new List<Task>();
@@ -88,13 +89,22 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
     }
     public static void updateReassignedTasks(List<Task> tasksToUpdate) {
         if (!tasksToUpdate.isEmpty()) {
-            try {
-                update tasksToUpdate;
-            } catch (Exception e) {
-                System.debug('Error updating tasks: ' + e.getMessage());
-            }
-        } else {
-            System.debug('No tasks required reassignment.');
+            List<Database.SaveResult> results = Database.update(tasksToUpdate, false);
+			logSaveResults(results);
         }
     }
+    
+	// Log save results, handling errors in bulk
+	private static void logSaveResults(List<Database.SaveResult> results) {
+		List<String> errorMessages = new List<String>();
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
+			}
+		}
+		if (!errorMessages.isEmpty()) {
+			Logger.error(String.join(errorMessages, '\n'));
+			Logger.saveLog();
+		}
+	}
 }
