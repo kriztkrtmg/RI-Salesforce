@@ -405,7 +405,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         </filters>
         <filters>
             <field>VRNA__Status__c</field>
-            <operator>NotEqualTo</operator>
+            <operator>EqualTo</operator>
             <value>
                 <stringValue>New</stringValue>
             </value>
