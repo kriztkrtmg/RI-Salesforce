@@ -59,7 +59,7 @@ public with sharing class RI_PolicyHelper {
 		clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
 		clonedPolicy.OwnerId = originalPolicy.OwnerId;
 		clonedPolicy.VRNA__Status__c = 'Pre-Renewal';
-		clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = null;
+		clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c;
 		clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
 		clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
 		clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
