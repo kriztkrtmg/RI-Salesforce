@@ -27,9 +27,13 @@
             </div>
         </div>
         <div class="slide-navigation">
-            <button class="nav-button" onclick={navigatePrev}>Previous</button>
+            <div style="width: 70px">
+                <template if:false={isFirstSlide}>
+                    <button class="nav-button" onclick={navigatePrev}>Previous</button>
+                </template>
+            </div>
             <div class="slide-indicators">
-                <template for:each={visibleSlides} for:item="slide" for:index="index">
+                <template for:each={slides} for:item="slide" for:index="index">
                     <div 
                         key={slide.id}
                         class={slide.indicatorClassValue}
@@ -39,7 +43,11 @@
                     ></div>
                 </template>
             </div>
-            <button class="nav-button" onclick={navigateNext}>Next</button>
+            <div style="width: 70px">
+                <template if:false={isLastSlide}>
+                    <button class="nav-button" onclick={navigateNext}>Next</button>
+                </template>
+            </div>
         </div>
     </div>
 </template>

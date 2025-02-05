@@ -5,24 +5,96 @@ const SLIDE_ORDER = new Map([
     ["riskOverview", 4], ["appointedCarriers", 5], ["crossSell", 6], 
     ["thankYou", 7]
 ]);
+const OPTIONAL_SLIDE = new Set(['riskOverview', 'appointedCarriers']);
 
 export default class HtmlSlider extends LightningElement {
     @track slides = [];
-    @track selectedSlideMap = new Map(); // { imageId: index }
-    @track preSelectedSlides = new Set(['heading', 'commitment', 'quoteSummary', 'crossSell', 'thankYou']);
+    @track selectedSlideMap = new Map(); 
+    @track preSelectedSlides = new Set(['heading', 'commitment', 'quoteSummary','riskOverview','appointedCarriers', 'crossSell', 'thankYou']);
     @track currentSlideIndex = 0;
     @track visibleSlides = [];
+    @track visibleSlidesCount = 3; // Default, but will update dynamically
 
-    @api visibleSlidesCount = 3;
     @api dragThreshold = 50;
 
     _startX = 0;
     _isDragging = false;
     _htmlContents = [];
 
+    connectedCallback() {
+        this.resizeObserver = new ResizeObserver(() => {
+            this.updateVisibleSlidesCount(); // ✅ Trigger on parent resize
+        });
+    
+        Promise.resolve().then(() => {
+            let grandParentContainer = this.template.host.parentNode?.parentNode;
+
+            if (grandParentContainer) {
+                this.resizeObserver.observe(grandParentContainer);
+            }
+        });
+    }
+
+    renderedCallback() {
+        if (!this.hasRendered) {
+            this.hasRendered = true;  // Prevents multiple executions
+            this.updateVisibleSlidesCount();
+            window.addEventListener('resize', this.updateVisibleSlidesCount);
+        }
+    }
+    
+
+    disconnectedCallback() {
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+        }
+    }
+    
+
     /**
-     * Getter & Setter for HTML contents
+     * Dynamically adjust the number of visible slides based on screen size
      */
+    updateVisibleSlidesCount = () => {
+        let grandParentContainer = this.template.host.parentNode?.parentNode;
+    
+    if (!grandParentContainer) {
+        console.warn('[HtmlSlider] Grandparent container not found.');
+        return;
+    }
+
+    let containerWidth = grandParentContainer.clientWidth;
+    let slidesCount = 5; // Default for large containers
+
+    if (containerWidth >= 1600) {
+        slidesCount = 7;
+      } else if (containerWidth >= 1024) {
+        slidesCount = 5;
+      } else if (containerWidth >= 710) {
+        slidesCount = 3;
+      } else if (containerWidth >= 600) {
+        slidesCount = 2;
+      } else {
+        slidesCount = 1;
+      }
+
+        this.visibleSlidesCount = slidesCount;
+        console.log("container Width ",containerWidth);
+    
+        // ✅ Ensure the element exists before setting attributes
+        Promise.resolve().then(() => {
+            const slideContainer = this.template.querySelector('.slide-container');
+            if (slideContainer) {
+                slideContainer.setAttribute('data-visible-slides', slidesCount);
+            } else {
+                console.warn('[HtmlSlider] Slide container not found in updateVisibleSlidesCount');
+            }
+        });
+    
+        this.updateVisibleSlides();
+        this.renderCurrentSlide();
+    };
+    
+
     @api
     get htmlContents() {
         return this._htmlContents;
@@ -30,6 +102,14 @@ export default class HtmlSlider extends LightningElement {
     @api
     get selectedSlideCount(){
         return Array.from(this.selectedSlideMap.keys()).length;
+    }
+
+    @api get isFirstSlide() {
+        return this.currentSlideIndex === 0;
+    }
+    
+    @api get isLastSlide() {
+        return this.currentSlideIndex === this.slides.length - 1;
     }
 
     set htmlContents(contents) {
@@ -43,35 +123,38 @@ export default class HtmlSlider extends LightningElement {
         this._dispatchSlideInitializationEvent();
     }
 
-    /**
-     * Initialize slides and pre-select based on predefined rules
-     */
     _initializeSlides(contents) {
+        if (!contents || !Array.isArray(contents) || contents.length === 0) {
+            console.error('[HtmlSlider] No valid slides provided:', contents);
+            return;
+        }
+    
         this.slides = contents.map((content, index) => ({
             id: `slide-${index}`,
-            imageId: content.imageId,
-            html: `<img src="${content.image}" alt="${content.imageId}" height="300" width="230">`,
+            imageId: content.imageId || `unknown-${index}`,
+            html: content.image ? `<img src="${content.image}" alt="${content.imageId}" height="300" width="230">` : '',
             order: SLIDE_ORDER.get(content.imageId) || 99,
             selectable: content.selectable !== false,
             slideClassValue: '',
             indicatorClassValue: ''
         })).sort((a, b) => a.order - b.order);
-
-        // ✅ Pre-populate selectedSlideMap with preSelectedSlides, set index = 0 initially
+    
+        // Ensure selectedSlideMap is correctly initialized
         this.preSelectedSlides.forEach(imageId => {
             if (!this.selectedSlideMap.has(imageId)) {
-                this.selectedSlideMap.set(imageId, 0); // Index unknown, will update below
+                this.selectedSlideMap.set(imageId, 0); 
             }
         });
-
-        // ✅ After sorting, update `selectedSlideMap` with correct indices
+    
+        // Update selectedSlideMap indices
         this.slides.forEach((slide, index) => {
             if (this.selectedSlideMap.has(slide.imageId)) {
                 this.selectedSlideMap.set(slide.imageId, index);
             }
         });
-
+    
         this.currentSlideIndex = 0;
+    
         this._updateSlideClasses();
         this.updateVisibleSlides();
         this.renderCurrentSlide();
@@ -95,48 +178,61 @@ export default class HtmlSlider extends LightningElement {
             this.visibleSlides = [];
             return;
         }
-
-        const startIndex = this.currentSlideIndex - Math.floor(this.visibleSlidesCount / 2);
-        this.visibleSlides = Array.from({ length: this.visibleSlidesCount }, (_, i) => {
-            const actualIndex = (startIndex + i + this.slides.length) % this.slides.length;
-            return this.slides[actualIndex];
-        });
-
+    
+        const startIndex = this.currentSlideIndex; // Start from the current slide, no centering
+        this.visibleSlides = this.slides.slice(startIndex, startIndex + this.visibleSlidesCount);
+    
+        // Ensure the visible slides don't exceed the array length
+        if (this.visibleSlides.length < this.visibleSlidesCount) {
+            this.visibleSlides = this.slides.slice(-this.visibleSlidesCount);
+        }
+    
         this._updateSlideClasses();
     }
+    
 
-    /**
-     * Render current slide's content
-     */
     renderCurrentSlide() {
         setTimeout(() => {
             const slideElements = this.template.querySelectorAll('.html-preview[data-slide-id]');
             slideElements.forEach((el, index) => {
                 const slide = this.visibleSlides[index];
-                if (slide && el) {
+    
+                // Prevent unnecessary overwrites (Only update if needed)
+                if (slide && el && el.innerHTML.trim() !== slide.html.trim()) {
                     el.innerHTML = slide.html || '';
-                    el.offsetHeight; // Force reflow
+                    el.offsetHeight; // Forces reflow to apply changes smoothly
                 }
             });
         }, 0);
     }
 
-    /**
-     * Navigation handler (Handles both previous & next navigation)
-     */
     _navigate(direction) {
-        this.currentSlideIndex = (this.currentSlideIndex + direction + this.slides.length) % this.slides.length;
-        this.updateVisibleSlides();
-        this._updateSlideClasses();
-        this.renderCurrentSlide();
+        const newIndex = this.currentSlideIndex + direction;
+    
+        // Prevent navigation beyond the first and last slides
+        // Prevent unnecessary updates when clicking beyond valid indexes
+        if (newIndex < 0 || newIndex >= this.slides.length || newIndex === this.currentSlideIndex) {
+            return;
+        }
+
+        this.currentSlideIndex = newIndex;
+
+        // Check if the new index actually changes the visible slides
+        const newVisibleSlides = this.slides.slice(newIndex, newIndex + this.visibleSlidesCount);
+
+        // Only update if the visible slides are different (prevents flicker)
+        if (JSON.stringify(this.visibleSlides) !== JSON.stringify(newVisibleSlides)) {
+            this.visibleSlides = newVisibleSlides;
+            this.updateVisibleSlides();
+            this._updateSlideClasses();
+            this.renderCurrentSlide();
+        }
     }
+    
 
     navigatePrev() { this._navigate(-1); }
     navigateNext() { this._navigate(1); }
 
-    /**
-     * Get slide class based on selection & active state
-     */
     getSlideClass(imageId, index) {
         return [
             'slide',
@@ -145,19 +241,18 @@ export default class HtmlSlider extends LightningElement {
         ].filter(Boolean).join(' ');
     }
 
-    /**
-     * Get indicator class based on active state
-     */
     getIndicatorClass(slide) {
         return slide.imageId === this.slides[this.currentSlideIndex]?.imageId ? 'indicator active' : 'indicator';
     }
 
-    /**
-     * Handles user selection of slides
-     */
     handleSlideClick(event) {
         const imageId = event.currentTarget.dataset.imageId;
         const clickedIndex = parseInt(event.currentTarget.dataset.index, 10);
+
+        // Only allow toggling if the slide is in OPTIONAL_SLIDE
+        if (!OPTIONAL_SLIDE.has(imageId)) {
+            return; // Prevents selection change for non-optional slides
+        }
 
         if (this.selectedSlideMap.has(imageId)) {
             this.selectedSlideMap.delete(imageId);
@@ -172,9 +267,6 @@ export default class HtmlSlider extends LightningElement {
         this._dispatchSlideChangeEvent();
     }
 
-    /**
-     * Handle indicator click (selecting a slide)
-     */
     handleIndicatorClick(event) {
         const index = parseInt(event.target.dataset.index, 10);
         if (this.slides[index]?.selectable) {
@@ -184,9 +276,6 @@ export default class HtmlSlider extends LightningElement {
         }
     }
 
-    /**
-     * Handles user dragging to navigate
-     */
     handleMouseDown(event) {
         event.preventDefault();
         this._startX = event.clientX;
@@ -207,13 +296,9 @@ export default class HtmlSlider extends LightningElement {
         this._isDragging = false;
     }
 
-    /**
-     * Dispatch event for slide changes
-     */
     _dispatchSlideChangeEvent() {
         this.dispatchEvent(new CustomEvent('slidechange', {
-            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) 
-            },
+            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) },
             bubbles: true,
             composed: true
         }));
@@ -221,11 +306,9 @@ export default class HtmlSlider extends LightningElement {
 
     _dispatchSlideInitializationEvent() {
         this.dispatchEvent(new CustomEvent('slideinitialize', {
-            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) 
-            },
+            detail: { selectedSlides: Array.from(this.selectedSlideMap.keys()) },
             bubbles: true,
             composed: true
         }));
     }
-
 }
