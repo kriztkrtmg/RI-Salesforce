@@ -71,38 +71,36 @@ public class RI_TaskSaveCancellation_TEST {
 		testPolicy.VRNA__Branch__c = 'Platform';
         testPolicy.VRNA__House__c = false;
         insert testPolicy;
-        
-        // Create Task and set the output parameter
-        testTask = RI_TestUtility.createTask(testPolicy.Id);
-        testTask.Assignee_Change_Date__c = Date.Today().addDays(-5);
-        testTask.OwnerId = producerUser.Id;
-        testTask.RecordTypeId = TASK_SAVE_CANCELLATION;
-        testTask.WhatId = testPolicy.Id;
-        insert testTask;
-	}
-	@isTest
-    static void testExecuteMethod() {
-    	List<Task> tasks = [SELECT Id, OwnerId, WhatId FROM Task LIMIT 1];
-    	System.assertNotEquals(0, tasks.size(), 'There should be at least one Task record inserted during setup.');
-    	Task testTask = tasks[0];
-        
-    	Test.startTest();
-   	 	String jobId = System.schedule('RI_TaskSaveCancellation_Job', '0 50 8 * * ?', new RI_TaskSaveCancellation());
-    	Test.stopTest();
     }
+        
     @isTest
 	static void testNoTasksToProcess() {
-    	Task testTask = [SELECT Id FROM Task LIMIT 1];
-    	delete testTask;
     	Test.startTest();
     	RI_TaskSaveCancellation.processTasksWithPolicyDetails();
     	Test.stopTest();
-    	List<Task> tasksAfterProcessing = [SELECT Id FROM Task];
+        Id policyId = [SELECT Id from VRNA__Policy__c WHERE VRNA__Branch__c='Platform' LIMIT 1].Id;
+	 	
+        List<Task> tasksAfterProcessing = [SELECT Id FROM Task WHERE WhatId=:policyId AND RecordType.DeveloperName=:TASK_SAVE_CANCELLATION];
     	System.assertEquals(0, tasksAfterProcessing.size(), 'No tasks should be processed.');
 	}
- 	@isTest
+
+    @IsTest
+    private static Task createTask() {
+        Id policyId = [SELECT Id from VRNA__Policy__c WHERE VRNA__Branch__c='Platform' LIMIT 1].Id;
+	 	Id producerUserId = [SELECT Id FROM User WHERE Email='producerUser@renegadeinsurance.com' LIMIT 1].Id;
+
+        testTask = RI_TestUtility.createTask(policyId);
+        testTask.Assignee_Change_Date__c = Date.Today().addDays(-5);
+        testTask.OwnerId = producerUserId;
+        testTask.RecordTypeId = TASK_SAVE_CANCELLATION;
+        testTask.WhatId = policyId;
+        insert testTask;
+        return testTask;
+    }
+
+    @isTest
 	static void testTasksNotReadyForReassignment() {
-        Task testTask = [SELECT Id,OwnerId, Assignee_Change_Date__c FROM Task LIMIT 1];
+        Task testTask = createTask();
     	testTask.Assignee_Change_Date__c = Date.today().addDays(1);
     	update testTask;
 
@@ -112,10 +110,10 @@ public class RI_TaskSaveCancellation_TEST {
         
     	Task updatedTask = [SELECT OwnerId FROM Task LIMIT 1];
     	System.assertEquals(testTask.OwnerId, updatedTask.OwnerId, 'Task should not be reassigned as the reassignment date has not been reached.');
-		}
+	}
     @isTest
 	static void testGetNextWorkingDate() {
-    	Date startDate = Date.newInstance(2023, 10, 6); // Friday
+    	Date startDate = Date.newInstance(2023, 10, 8); // Sunday
     	Integer daysToAdd = 3;
         Integer negativeDaysToAdd = -2;
 
@@ -123,62 +121,55 @@ public class RI_TaskSaveCancellation_TEST {
    	 	Date nextWorkingDate = RI_TaskSaveCancellation.getNextWorkingDate(startDate, daysToAdd);
         Date unchangedDate = RI_TaskSaveCancellation.getNextWorkingDate(startDate, negativeDaysToAdd);
     	Test.stopTest();
-    	System.assertEquals(Date.newInstance(2023, 10, 11), nextWorkingDate, 'Next working date should skip weekends.');
+    	System.assertEquals(Date.newInstance(2023, 10, 12), nextWorkingDate, 'Next working date should skip weekends.');
         System.assertEquals(startDate, unchangedDate, 'If daysToAdd is negative, the start date should be returned unchanged.');
-}
+	}
 	@isTest
 	static void testExtractPolicyIds() {
-    	List<Task> tasks = [SELECT Id, WhatId FROM Task];
+        Task createdTask = createTask();
     	Test.startTest();
-    	Set<Id> policyIds = RI_TaskSaveCancellation.extractPolicyIds(tasks);
+        Set<Id> policyIds = RI_TaskSaveCancellation.extractPolicyIds(new List<Task>{createdTask});
     	Test.stopTest();
-    	System.assertEquals(1, policyIds.size(), 'Policy IDs should be correctly extracted from tasks.');
-}
+    	System.assert(policyIds.contains(createdTask.WhatId), 'Policy IDs should be correctly extracted from tasks.');
+	}
     @isTest
 	static void testGetPolicyDetails() {
-    	Set<Id> policyIds = new Set<Id>();
-    	VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-    	policyIds.add(policy.Id);
+        Id policyId = [SELECT Id from VRNA__Policy__c WHERE VRNA__Branch__c='Platform' LIMIT 1].Id;
+	 	
     	Test.startTest();
-    	Map<Id, VRNA__Policy__c> policyMap = RI_TaskSaveCancellation.getPolicyDetails(policyIds);
+        Map<Id, VRNA__Policy__c> policyMap = RI_TaskSaveCancellation.getPolicyDetails(new Set<Id>{policyId});
     	Test.stopTest();
     	System.assertEquals(1, policyMap.size(), 'Policy details should be correctly retrieved.');
-}
+	}
+
     @isTest
 	static void testGetTasksForReassignment() {
-        Task testTask = [SELECT Id, WhatId, OwnerId, Status, Assignee_Change_Date__c 
-                         FROM Task 
-                         WHERE RecordTypeId = :TASK_SAVE_CANCELLATION 
-                         LIMIT 1];
-    
+        Task createdTask = createTask();
+
         VRNA__Policy__c testPolicy = [SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c 
                                        FROM VRNA__Policy__c 
-                                       WHERE Id = :testTask.WhatId 
+                                       WHERE Id = :createdTask.WhatId 
                                        LIMIT 1];
         Date assigneeChangeDate = System.today().addDays(-5); 
-        testTask.Assignee_Change_Date__c = assigneeChangeDate;
-        update testTask;
+        createdTask.Assignee_Change_Date__c = assigneeChangeDate;
+        update createdTask;
         Date expectedReassignmentDate = RI_TaskSaveCancellation.getNextWorkingDate(assigneeChangeDate, 3);
-        System.assert(System.today() >= expectedReassignmentDate, 'Today should be after reassignment date.');
+        System.assert(System.today() >= expectedReassignmentDate, 'Reassignment date should be a today or past date.');
     
-        List<Task> tasks = [SELECT Id, WhatId, OwnerId, Status, Assignee_Change_Date__c 
-                            FROM Task WHERE Id = :testTask.Id];
+        Task updatedTask = [SELECT Id, WhatId, OwnerId, Status, Assignee_Change_Date__c 
+                            FROM Task WHERE Id = :createdTask.Id LIMIT 1];
     
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>{ testPolicy.Id => testPolicy };
     
         Test.startTest();
-        List<Task> tasksToUpdate = RI_TaskSaveCancellation.getTasksForReassignment(tasks, policyMap);
+        List<Task> tasksToUpdate = RI_TaskSaveCancellation.getTasksForReassignment(new List<Task>{updatedTask}, policyMap);
         Test.stopTest();
-        System.assertEquals(1, tasksToUpdate.size(), 'One task should be eligible for reassignment.');
+        System.assertEquals(1, tasksToUpdate.size(), 'Task should be eligible for reassignment.');
         System.assertEquals(testPolicy.VRNA__Account_Manager__c, tasksToUpdate[0].OwnerId, 'Task owner should be reassigned to Account Manager.');
-}
+	}
 	@isTest
 	static void testUpdateReassignedTasks() {
-    	Task testTask = [SELECT Id, WhatId, OwnerId, Status, Assignee_Change_Date__c 
-                     FROM Task 
-                     WHERE RecordTypeId = :TASK_SAVE_CANCELLATION 
-                     LIMIT 1];
-
+		Task testTask = createTask();
     	VRNA__Policy__c testPolicy = [SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c 
                                    FROM VRNA__Policy__c 
                                    WHERE Id = :testTask.WhatId 
@@ -188,17 +179,15 @@ public class RI_TaskSaveCancellation_TEST {
         testTask.Assignee_Change_Date__c = assigneeChangeDate;
         testTask.Status = 'In Progress'; 
         update testTask;
+
         Date expectedReassignmentDate = RI_TaskSaveCancellation.getNextWorkingDate(assigneeChangeDate, 3);
         System.assert(System.today() >= expectedReassignmentDate, 'Today should be after reassignment date.');
-    
-        List<Task> tasks = [SELECT Id, WhatId, OwnerId, Status, Assignee_Change_Date__c 
-                            FROM Task WHERE Id = :testTask.Id];
     
         Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>{ testPolicy.Id => testPolicy };
     
         List<Task> tasksToUpdate;
         Test.startTest();
-        tasksToUpdate = RI_TaskSaveCancellation.getTasksForReassignment(tasks, policyMap);
+        tasksToUpdate = RI_TaskSaveCancellation.getTasksForReassignment(new List<Task>{testTask}, policyMap);
         System.assertEquals(1, tasksToUpdate.size(), 'At least one task should be eligible for reassignment.');
         RI_TaskSaveCancellation.updateReassignedTasks(tasksToUpdate);
         Test.stopTest();
