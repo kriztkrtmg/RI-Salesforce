@@ -1,4 +1,5 @@
 public without sharing class RI_TaskSaveCancellation implements Schedulable {
+
     public void execute(SchedulableContext sc) {
         processTasksWithPolicyDetails();
     }
@@ -50,8 +51,10 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
         ]);
     }
     public static Date getNextWorkingDate(Date startDate, Integer daysToAdd) {
-        if (daysToAdd < 0) return startDate;
-
+        if (daysToAdd < 0)
+        {
+            return startDate;
+        }
         Integer daysAdded = 0;
         while (daysAdded < daysToAdd) {
             startDate = startDate.addDays(1);
