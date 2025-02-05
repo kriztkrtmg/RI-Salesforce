@@ -20,8 +20,8 @@
 				<!-- Show "Copy Link" and "Regenerate Link" buttons only if the link is present -->
 				<template if:true={agentAcquisitionFormURL}>
 					<lightning-button label="Copy" variant="brand" onclick={handleCopyLink} class="slds-m-right_small"> </lightning-button>
-					<lightning-button label="Send Followup Email" variant="brand" onclick={handleFollowUpEmailSend} class="slds-m-right_small"> </lightning-button>
-					<lightning-button label="Generate and Send New Link" variant="brand" onclick={handleRegenerateLink} > </lightning-button>
+					<lightning-button label="Send Follow-up Email" variant="brand" onclick={handleFollowUpButtonClick} class="slds-m-right_small"> </lightning-button>
+					<lightning-button label="Generate and Send New Link" variant="brand" onclick={handleGenerateAndSendNewLinkButtonClick} > </lightning-button>
 				</template>
 			</div>
 		</div>
