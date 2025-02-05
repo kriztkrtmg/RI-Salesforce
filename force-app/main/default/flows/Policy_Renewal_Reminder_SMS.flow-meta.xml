@@ -272,7 +272,7 @@
         <connector>
             <targetReference>Determine_Sender_Receiver</targetReference>
         </connector>
-        <filterLogic>(1 AND (2 OR 3 OR 4 OR 5) AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND 14)</filterLogic>
+        <filterLogic>(1 AND (2 OR 3 OR 4 OR 5) AND 6 AND 7 AND 8 AND 9 AND 10 AND 11 AND 12 AND 13 AND 14 AND 15)</filterLogic>
         <filters>
             <field>VRNA__Status__c</field>
             <operator>NotEqualTo</operator>
@@ -369,6 +369,13 @@
             <operator>NotEqualTo</operator>
             <value>
                 <stringValue>Autopay</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CCV_Policy__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
