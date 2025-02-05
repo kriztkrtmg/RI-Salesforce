@@ -4,7 +4,7 @@
         <name>Send_Cancellation_Notice_to_Producers</name>
         <label>Send Cancellation Notice to Producers</label>
         <locationX>748</locationX>
-        <locationY>3269</locationY>
+        <locationY>3785</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -39,13 +39,14 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <description>Send Save Cancelation Task notification to AM</description>
         <name>Send_task_notification_to_AM</name>
         <label>Send task notification to AM</label>
         <locationX>842</locationX>
-        <locationY>2609</locationY>
+        <locationY>3125</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
@@ -83,6 +84,7 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
+        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -90,7 +92,7 @@
         <name>Assign_Cancellation_Notification_Recipients</name>
         <label>Assign Cancellation Notification Recipients</label>
         <locationX>748</locationX>
-        <locationY>3161</locationY>
+        <locationY>3677</locationY>
         <assignmentItems>
             <assignToReference>CancalletionNotificationRecipients</assignToReference>
             <operator>Add</operator>
@@ -107,7 +109,7 @@
         <name>Assign_Recipients</name>
         <label>Assign Recipients</label>
         <locationX>842</locationX>
-        <locationY>2285</locationY>
+        <locationY>2801</locationY>
         <assignmentItems>
             <assignToReference>GetAMDetails</assignToReference>
             <operator>Add</operator>
@@ -121,9 +123,9 @@
     </assignments>
     <assignments>
         <name>Debug_Formula_Results</name>
-        <label>Debug Formula Results</label>
-        <locationX>880</locationX>
-        <locationY>755</locationY>
+        <label>Platform - Debug Formula Results</label>
+        <locationX>572</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>OutputDaysUntilCancellation</assignToReference>
             <operator>Assign</operator>
@@ -174,7 +176,107 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Did_We_Find_The_Save_Cancellation_Task_RecordType</targetReference>
+            <targetReference>Is_PCH_Reason_Rewritten</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Retail_Debug_Formula_Results</name>
+        <label>Retail - Debug Formula Results</label>
+        <locationX>924</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>OutputRetailMckenzieAndGroupAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailMckenzieAndGroupAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailAllStarAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailAllStarAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailActiveAutoAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailActiveAutoAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailJSIAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailJSIAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailHIGAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailHIGAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailFLUGroupAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailFLUGroupAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailMorningStarAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailMorningStarAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailTaskOwnerInString</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailTaskOwnerInString</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputTaskOwnerInString</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskOwnerInString</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputCurrentPCHReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputDaysUntilCancellation</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>daysUntilCancellation</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputSaveCancellationTaskOwner</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>SaveCancellationTaskOwner</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>OutputRetailGaryHarringtonAssignment</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>RetailGaryHarringtonAssignment</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Save_Cancellation_Record_Type</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -182,7 +284,7 @@
         <name>Set_the_producer_name</name>
         <label>Set the producer name</label>
         <locationX>842</locationX>
-        <locationY>2501</locationY>
+        <locationY>3017</locationY>
         <assignmentItems>
             <assignToReference>ProducerName</assignToReference>
             <operator>Add</operator>
@@ -198,7 +300,7 @@
         <name>Did_we_find_cancellation_task_in_expiring_policy</name>
         <label>Did we find cancellation task in expiring policy?</label>
         <locationX>325</locationX>
-        <locationY>1187</locationY>
+        <locationY>1703</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -223,7 +325,7 @@
         <name>Did_we_find_existing_Save_Cancellation_Type_Task</name>
         <label>Did we find existing Save Cancellation Type Task?</label>
         <locationX>479</locationX>
-        <locationY>1745</locationY>
+        <locationY>2261</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_XLC_Cancellation_Confirmation_Task</targetReference>
         </defaultConnector>
@@ -248,7 +350,7 @@
         <name>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</name>
         <label>Did we find existing XLC Cancellation Confirmation Task?</label>
         <locationX>776</locationX>
-        <locationY>1961</locationY>
+        <locationY>2477</locationY>
         <defaultConnector>
             <targetReference>Create_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -273,7 +375,7 @@
         <name>Did_We_Find_The_Save_Cancellation_Task_RecordType</name>
         <label>Did We Find The Save Cancellation Task RecordType?</label>
         <locationX>880</locationX>
-        <locationY>863</locationY>
+        <locationY>1379</locationY>
         <defaultConnector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </defaultConnector>
@@ -305,7 +407,7 @@
         <name>If_Policy_Not_House_Account_and_Primary_Producer_Present</name>
         <label>If Policy Not House Account and Primary Producer Present</label>
         <locationX>880</locationX>
-        <locationY>3053</locationY>
+        <locationY>3569</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -333,8 +435,8 @@
     <decisions>
         <name>Is_PCH_Reason_Rewritten</name>
         <label>Is PCH Reason Rewritten?</label>
-        <locationX>1169</locationX>
-        <locationY>431</locationY>
+        <locationX>572</locationX>
+        <locationY>647</locationY>
         <defaultConnectorLabel>PCH Rewritten</defaultConnectorLabel>
         <rules>
             <name>PCH_NOT_Rewritten</name>
@@ -356,7 +458,7 @@
         <name>Is_The_New_Task_Type_same_as_Old_Task_Type</name>
         <label>Is The New Task Type same as Old Task Type?</label>
         <locationX>182</locationX>
-        <locationY>1853</locationY>
+        <locationY>2369</locationY>
         <defaultConnector>
             <targetReference>Update_the_due_date_of_the_existing_task</targetReference>
         </defaultConnector>
@@ -381,7 +483,7 @@
         <name>Is_the_policy_superseding</name>
         <label>Is the policy superseding?</label>
         <locationX>479</locationX>
-        <locationY>971</locationY>
+        <locationY>1487</locationY>
         <defaultConnector>
             <targetReference>Get_Existing_Save_Cancellation_Task</targetReference>
         </defaultConnector>
@@ -407,7 +509,7 @@
         <name>Is_the_Task_assigned_to_primary_producer</name>
         <label>Is the Task assigned to primary producer</label>
         <locationX>974</locationX>
-        <locationY>2177</locationY>
+        <locationY>2693</locationY>
         <defaultConnector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </defaultConnector>
@@ -426,6 +528,43 @@
                 <targetReference>Assign_Recipients</targetReference>
             </connector>
             <label>Send Notification to AM</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Policy_Branch_Type</name>
+        <label>Policy Branch Type</label>
+        <locationX>880</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>Default</defaultConnectorLabel>
+        <rules>
+            <name>Platform</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Branch__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Platform</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Debug_Formula_Results</targetReference>
+            </connector>
+            <label>Platform</label>
+        </rules>
+        <rules>
+            <name>Retail</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Agency__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renegade Insurance</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Cancellation_JSI_NB_Queue</targetReference>
+            </connector>
+            <label>Retail</label>
         </rules>
     </decisions>
     <description>Cancellations within certain days of the effective date trigger tasks for AM/Producer based on the policy’s status.</description>
@@ -522,6 +661,402 @@ TODAY() +1
         <name>PrimaryProducer</name>
         <dataType>String</dataType>
         <expression>{!$Record.VRNA__Primary_Producer__c}</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: Active Auto Insurance</description>
+        <name>RetailActiveAutoAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1,
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Active Auto Insurance&quot;),
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1
+    ),
+    &quot;Account Manager&quot;,
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: All-Star Insurance</description>
+        <name>RetailAllStarAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1,
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;All-Star Insurance&quot;)
+    ),
+    IF(
+        AND(
+            {!daysUntilCancellation} &gt;= 0,
+            {!daysUntilCancellation} &lt;= 90,
+            CASE(
+            	{!$Record.VRNA__Department__c},
+            	&quot;Personal&quot;, 1,
+            	&quot;Benefits&quot;, 1,
+            	0
+        	) = 1,
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+        ),
+        CASE(
+            {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+            &quot;Other&quot;, &quot;Account Manager&quot;,
+            &quot;&quot;, &quot;Account Manager&quot;,
+            &quot;Producer&quot;
+        ),
+        NULL
+    ),
+    IF(
+        AND(
+            {!daysUntilCancellation} &gt; 90,
+            CASE(
+            	{!$Record.VRNA__Department__c},
+            	&quot;Personal&quot;, 1,
+            	&quot;Benefits&quot;, 1,
+            	0
+        	) = 1,
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+        ),
+        &quot;Account Manager&quot;,
+        IF(
+            AND(
+                CASE(
+	            	{!$Record.VRNA__Department__c},
+	            	&quot;Personal&quot;, 1,
+	            	&quot;Benefits&quot;, 1,
+	            	0
+	        	) = 1,
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;)
+            ),
+            &quot;Account Manager&quot;,
+            IF(
+                OR(
+	                CASE(
+		            	{!$Record.VRNA__Department__c},
+		            	&quot;Commercial&quot;, 1,
+		            	&quot;Trucking&quot;, 1,
+		            	0
+		        	) = 1
+                ),
+                &quot;Account Manager&quot;,
+                NULL
+            )
+        )
+    )
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: Florida United Insurance</description>
+        <name>RetailFLUGroupAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        CASE(
+            {!$Record.VRNA__Branch__c},
+            &quot;Florida United Insurance&quot;, 1,
+            &quot;Leon Insurance&quot;, 1,
+            &quot;Insurance Holding Co.&quot;, 1,
+            &quot;Golden Insurance&quot;, 1,
+            &quot;First Avenue Insurance&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;,
+            IF(
+                AND(
+                    {!daysUntilCancellation} &gt;= 0,
+                    {!daysUntilCancellation} &lt;= 90
+                ),
+                &quot;Producer&quot;,
+                IF(
+                    {!daysUntilCancellation} &gt; 90,
+                    &quot;Account Manager&quot;,
+                    NULL
+                )
+            ),
+        &quot;Renewal&quot;, &quot;Account Manager&quot;,
+        NULL
+    ),
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: Gary L Harrington Insurance</description>
+        <name>RetailGaryHarringtonAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Gary L Harrington Insurance&quot;),
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1
+        ),
+        &quot;Account Manager&quot;,
+        NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: HIG Insurance</description>
+        <name>RetailHIGAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;HIG Insurance&quot;),
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1
+    ),
+    IF(
+        AND(
+            {!daysUntilCancellation} &gt;= 0,
+            {!daysUntilCancellation} &lt;= 90,
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+        ),
+        CASE(
+            {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+            &quot;Other&quot;, &quot;CSR&quot;,
+            &quot;&quot;, &quot;CSR&quot;,
+            &quot;Producer&quot;
+        ),
+        IF(
+            AND(
+                {!daysUntilCancellation} &gt; 90,
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+            ),
+            &quot;Account Manager&quot;,
+            IF(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;),
+                &quot;Account Manager&quot;,
+                NULL
+            )
+        )
+    ),
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for: JSI &amp; Associates, LLC</description>
+        <name>RetailJSIAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;JSI &amp; Associates, LLC&quot;),
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;, &quot;Cancellation JSI NB Queue&quot;,
+        &quot;Renewal&quot;, &quot;Cancellation JSI Renewal Queue&quot;,
+        NULL
+    ),
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for following Retail agency:
+1. McKenzie Insurance LLC
+2. Peacock
+3. Charleston
+4. Savvanah</description>
+        <name>RetailMckenzieAndGroupAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Branch__c},
+            &quot;Mckenzie Insurance Services LLC&quot;, 1,
+            &quot;Peacock Insurance Agency&quot;, 1,
+            &quot;Charleston&quot;, 1,
+            &quot;Savannah&quot;, 1,
+            0
+        ) = 1
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;,
+        IF(
+            {!daysUntilCancellation} &lt;= 90,
+            &quot;Producer&quot;,
+            &quot;Account Manager&quot;
+        ),
+        &quot;Renewal&quot;,
+        &quot;Account Manager&quot;,
+        NULL
+    ),
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Task assignment for:</description>
+        <name>RetailMorningStarAssignment</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    AND(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Morning Star Insurance Agency&quot;),
+        CASE(
+            {!$Record.VRNA__Department__c},
+            &quot;Personal&quot;, 1,
+            &quot;Benefits&quot;, 1,
+            &quot;Commercial&quot;, 1,
+            &quot;Trucking&quot;, 1,
+            0
+        ) = 1,
+        CASE(
+            {!$Record.VRNA__Status__c},
+            &quot;Cancelled&quot;, 1,
+            &quot;Pending Cancellation&quot;, 1,
+            0
+        ) = 1
+    ),
+    CASE(
+        {!$Record.VRNA__Agency_Business_Type__c},
+        &quot;New Business&quot;,
+            IF(
+                AND(
+                    {!daysUntilCancellation} &gt;= 0,
+                    {!daysUntilCancellation} &lt;= 90
+                ),
+                CASE(
+                    {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                    &quot;Other&quot;, &quot;Cancellation Morningstar NB Queue&quot;,
+                    &quot;&quot;, &quot;Cancellation Morningstar NB Queue&quot;,
+                    &quot;Producer&quot;
+                ),
+                IF(
+                    {!daysUntilCancellation} &gt; 90,
+                    &quot;Account Manager&quot;,
+                    NULL
+                )
+            ),
+        &quot;Renewal&quot;, &quot;Cancellation Morningstar Renewal Queue&quot;,
+        NULL
+    ),
+    NULL
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Computes task owner for retail policies.</description>
+        <name>RetailTaskOwnerInString</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    OR(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Mckenzie Insurance Services LLC&apos;),
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Peacock Insurance Agency&apos;),
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Charleston&apos;),
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Savannah&apos;)
+    ),
+    {!RetailMckenzieAndGroupAssignment},
+    IF(
+        ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;All-Star Insurance&apos;),
+        {!RetailAllStarAssignment},
+        IF(
+            ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Active Auto Insurance&apos;),
+            {!RetailActiveAutoAssignment},
+            IF(
+                ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;JSI &amp; Associates, LLC&apos;),
+                {!RetailJSIAssignment},
+                IF(
+                    ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;HIG Insurance&apos;),
+                    {!RetailHIGAssignment},
+                    IF(
+                        CASE(
+                            {!$Record.VRNA__Branch__c},
+                            &quot;Florida United Insurance&quot;, 1,
+                            &quot;Leon Insurance&quot;, 1,
+                            &quot;Insurance Holding Co.&quot;, 1,
+                            &quot;Golden Insurance&quot;, 1,
+                            &quot;First Avenue Insurance&quot;, 1,
+                            0
+                        ) = 1,
+                        {!RetailFLUGroupAssignment},
+                        IF(
+                            ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Morning Star Insurance Agency&apos;),
+                            {!RetailMorningStarAssignment},
+                            IF(
+                                ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Gary L Harrington Insurance&apos;),
+                                {!RetailGaryHarringtonAssignment},
+                                NULL
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+)</expression>
     </formulas>
     <formulas>
         <description>Assign the task owner if the Cancellation Date - Effective Date is 1 to 90 days.</description>
@@ -657,16 +1192,28 @@ TODAY() +1
         <name>SaveCancellationTaskOwner</name>
         <dataType>String</dataType>
         <expression>IF(
-    {!TaskOwnerInString} = &quot;CSR&quot;,
+    {!TaskOwnerInString} = &quot;Cancellation JSI NB Queue&quot;, {!Get_Cancellation_JSI_NB_Queue.Id},
     IF(
-        ISBLANK({!$Record.Customer_Service_Representative__c}),
-        {!$Record.VRNA__Account_Manager__c},
-        {!$Record.Customer_Service_Representative__c}
-    ),
-    IF(
-        {!TaskOwnerInString} = &quot;Producer&quot;,
-        {!$Record.VRNA__Primary_Producer__c},
-        {!$Record.VRNA__Account_Manager__c}
+        {!TaskOwnerInString} = &quot;Cancellation JSI Renewal Queue&quot;, {!Get_Cancellation_JSI_Renewal_Queue.Id},
+        IF(
+            {!TaskOwnerInString} = &quot;Cancellation Morningstar NB Queue&quot;, {!Get_Cancellation_Morningstar_NB_Queue.Id},
+            IF(
+                {!TaskOwnerInString} = &quot;Cancellation Morningstar Renewal Queue&quot;, {!Get_Cancellation_Morningstar_Renewal_Queue.Id},
+                IF(
+                    {!TaskOwnerInString} = &quot;CSR&quot;,
+                    IF(
+                        ISBLANK({!$Record.Customer_Service_Representative__c}),
+                        {!$Record.VRNA__Account_Manager__c},
+                        {!$Record.Customer_Service_Representative__c}
+                    ),
+                    IF(
+                        {!TaskOwnerInString} = &quot;Producer&quot;,
+                        {!$Record.VRNA__Primary_Producer__c},
+                        {!$Record.VRNA__Account_Manager__c}
+                    )
+                )
+            )
+        )
     )
 )</expression>
     </formulas>
@@ -679,11 +1226,11 @@ TODAY() +1
         <name>TaskOwnerInString</name>
         <dataType>String</dataType>
         <expression>IF(
-    ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;HIG Insurance&apos;),
+    ISPICKVAL({!$Record.VRNA__Agency__c}, &apos;Renegade Insurance&apos;),
     IF(
-        NOT(ISPICKVAL({!$Record.VRNA__Status__c}, &apos;Flat Cancelled&apos;)),
-        &quot;CSR&quot;,
-        &quot;Account Manager&quot;
+        {!RetailTaskOwnerInString} != NULL,
+        {!RetailTaskOwnerInString},
+        {!CancelBeforeEffectiveTaskOwner}
     ),
     IF(
         ISPICKVAL({!$Record.VRNA__Branch__c}, &apos;Platform&apos;),
@@ -742,7 +1289,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Create_Save_Cancellation_Task</name>
         <label>Create Save Cancellation Task</label>
         <locationX>974</locationX>
-        <locationY>2069</locationY>
+        <locationY>2585</locationY>
         <connector>
             <targetReference>Is_the_Task_assigned_to_primary_producer</targetReference>
         </connector>
@@ -792,13 +1339,97 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <name>Get_Cancellation_JSI_NB_Queue</name>
+        <label>Get Cancellation JSI NB Queue</label>
+        <locationX>924</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Cancellation_JSI_Renewal_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation_JSI_NB_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Cancellation_JSI_Renewal_Queue</name>
+        <label>Get Cancellation JSI Renewal Queue</label>
+        <locationX>924</locationX>
+        <locationY>647</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Cancellation_Morningstar_NB_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation_JSI_Renewal_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Cancellation_Morningstar_NB_Queue</name>
+        <label>Get Cancellation Morningstar NB Queue</label>
+        <locationX>924</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Cancellation_Morningstar_Renewal_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation_Morningstar_NB_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Cancellation_Morningstar_Renewal_Queue</name>
+        <label>Get Cancellation Morningstar Renewal Queue</label>
+        <locationX>924</locationX>
+        <locationY>863</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Retail_Debug_Formula_Results</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Cancellation_Morningstar_Renewal_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Cancellation_PCH_On_Policy</name>
         <label>Get Cancellation PCH On Policy</label>
-        <locationX>1169</locationX>
+        <locationX>880</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_PCH_Reason_Rewritten</targetReference>
+            <targetReference>Policy_Branch_Type</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -840,10 +1471,10 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Custom_Notification_Record</name>
         <label>Get Custom Notification Record</label>
         <locationX>880</locationX>
-        <locationY>647</locationY>
+        <locationY>1271</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Debug_Formula_Results</targetReference>
+            <targetReference>Did_We_Find_The_Save_Cancellation_Task_RecordType</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -863,7 +1494,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Existing_Save_Cancellation_Task</name>
         <label>Get Existing Save Cancellation Task</label>
         <locationX>479</locationX>
-        <locationY>1637</locationY>
+        <locationY>2153</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_existing_Save_Cancellation_Type_Task</targetReference>
@@ -907,7 +1538,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Existing_XLC_Cancellation_Confirmation_Task</name>
         <label>Get Existing XLC Cancellation Confirmation Task</label>
         <locationX>776</locationX>
-        <locationY>1853</locationY>
+        <locationY>2369</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_existing_XLC_Cancellation_Confirmation_Task</targetReference>
@@ -944,7 +1575,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Save_Cancellation_Record_Type</name>
         <label>Get Save Cancellation Record Type</label>
         <locationX>880</locationX>
-        <locationY>539</locationY>
+        <locationY>1163</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Custom_Notification_Record</targetReference>
@@ -972,7 +1603,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_Save_Cancellation_Task_for_Expiring_Policy</name>
         <label>Get Save Cancellation Task for Expiring Policy</label>
         <locationX>325</locationX>
-        <locationY>1079</locationY>
+        <locationY>1595</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_cancellation_task_in_expiring_policy</targetReference>
@@ -1024,7 +1655,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Get_the_Producer</name>
         <label>Get the Producer</label>
         <locationX>842</locationX>
-        <locationY>2393</locationY>
+        <locationY>2909</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_the_producer_name</targetReference>
@@ -1047,7 +1678,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_due_date_of_the_existing_task</name>
         <label>Update the due date of the existing task</label>
         <locationX>314</locationX>
-        <locationY>1961</locationY>
+        <locationY>2477</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1071,7 +1702,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_Existing_Task_in_Expiring_Policy</name>
         <label>Update the Existing Task in Expiring Policy</label>
         <locationX>193</locationX>
-        <locationY>1295</locationY>
+        <locationY>1811</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
@@ -1108,7 +1739,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_the_Existing_Task_To_Save_Cancellation_Task</name>
         <label>Update the Existing Task To Save Cancellation Task</label>
         <locationX>50</locationX>
-        <locationY>1961</locationY>
+        <locationY>2477</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1156,7 +1787,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <name>Update_XLC_Cancellation_to_Save_Cancellation</name>
         <label>Update XLC Cancellation to Save Cancellation</label>
         <locationX>578</locationX>
-        <locationY>2069</locationY>
+        <locationY>2585</locationY>
         <connector>
             <targetReference>If_Policy_Not_House_Account_and_Primary_Producer_Present</targetReference>
         </connector>
@@ -1207,7 +1838,7 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <object>Task</object>
     </recordUpdates>
     <start>
-        <locationX>1043</locationX>
+        <locationX>754</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Cancellation_PCH_On_Policy</targetReference>
@@ -1272,12 +1903,88 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
         <isOutput>true</isOutput>
     </variables>
     <variables>
+        <name>OutputCurrentPCHReason</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
         <name>OutputDaysUntilCancellation</name>
         <dataType>Number</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>true</isOutput>
         <scale>0</scale>
+    </variables>
+    <variables>
+        <name>OutputRetailActiveAutoAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailAllStarAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <description>Task assignment for:
+Florida United Insurance
+Leon Insurance
+Insurance Holding Co.
+Golden Insurance
+First Avenue Insurance</description>
+        <name>OutputRetailFLUGroupAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailGaryHarringtonAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailHIGAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailJSIAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailMckenzieAndGroupAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailMorningStarAssignment</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>OutputRetailTaskOwnerInString</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
     </variables>
     <variables>
         <name>OutputRole1To90</name>
