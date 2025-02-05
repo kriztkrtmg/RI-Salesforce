@@ -523,6 +523,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditComments = this.currentProposal.Comments__c;
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
+		this.proposalEditCarrier = this.currentProposal.CarrierName;
+
 	}
 	// Close edit modal
 	closeEditModal() {

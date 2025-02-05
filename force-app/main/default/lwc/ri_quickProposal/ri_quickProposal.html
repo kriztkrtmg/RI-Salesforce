@@ -70,6 +70,12 @@
 										</header>
 										<div class="slds-modal__content slds-p-around_medium">
 											<lightning-input
+												name="proposalEditCarrier"
+												label="Issuing Carrier"
+												value={currentProposal.CarrierName}
+												disabled=true
+											></lightning-input>
+											<lightning-input
 												name="proposalEditPremium"
 												label="Premium"
 												value={currentProposal.Premium__c}

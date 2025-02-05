@@ -396,6 +396,7 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
         <locationX>72</locationX>
         <locationY>0</locationY>
         <filterFormula>AND(
+    {!$Record.CCV_Policy__c} = FALSE,
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Expired&quot;),
     ISCHANGED({!$Record.VRNA__Status__c}),
     BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),

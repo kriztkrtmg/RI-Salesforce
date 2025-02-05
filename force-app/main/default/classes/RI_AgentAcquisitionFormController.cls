@@ -1,4 +1,6 @@
 public with sharing class RI_AgentAcquisitionFormController {
+	public static final String AGENT_ACQUISITION_FORM_EMAIL_TEMPLATE_NAME = 'Agent_Onboarding_Form_Followup';
+
 	private static void createAgentAcquisitionOutreachForm(Account account) {
 		if (account != null) {
 			List<Contact> contacts = [
@@ -31,7 +33,7 @@ public with sharing class RI_AgentAcquisitionFormController {
 	}
 
 	@AuraEnabled(cacheable=false)
-	public static String getOrCreateAgentAcquisitionOutreachForm(Id userId) {
+	public static Outreach__C getOrCreateAgentAcquisitionOutreachForm(Id userId) {
 		if (userId != null) {
 			Account account;
 			List<Account> accounts = [
@@ -62,10 +64,12 @@ public with sharing class RI_AgentAcquisitionFormController {
 				List<Outreach__C> outreaches = [
 					SELECT Id, Outreach_URL__c
 					FROM Outreach__C
-					WHERE Account__c = :account.Id
+					WHERE Account__c = :account.Id AND IsRemoved__c = FALSE
+					ORDER BY CreatedDate DESC
+					LIMIT 1
 				];
 				if (outreaches != null && !outreaches.isEmpty()) {
-					return outreaches[0].Outreach_URL__c;
+					return outreaches[0];
 				} else {
 					createAgentAcquisitionOutreachForm(account);
 				}
@@ -75,7 +79,7 @@ public with sharing class RI_AgentAcquisitionFormController {
 	}
 
 	@AuraEnabled
-	public static String getAgentAcquisitionOutreachForm(Id userId) {
+	public static Outreach__c getAgentAcquisitionOutreachForm(Id userId) {
 		if (userId != null) {
 			Account account;
 			List<Account> accounts = [
@@ -101,10 +105,12 @@ public with sharing class RI_AgentAcquisitionFormController {
 				List<Outreach__C> outreaches = [
 					SELECT Id, Outreach_URL__c
 					FROM Outreach__C
-					WHERE Account__c = :accounts[0].Id
+					WHERE Account__c = :accounts[0].Id AND IsRemoved__c = FALSE
+					ORDER BY CreatedDate DESC
+					LIMIT 1
 				];
 				if (outreaches != null && !outreaches.isEmpty()) {
-					return outreaches[0].Outreach_URL__c;
+					return outreaches[0];
 				}
 			}
 		}
@@ -169,5 +175,71 @@ public with sharing class RI_AgentAcquisitionFormController {
 			return contact;
 		}
 		return null;
+	}
+
+	@AuraEnabled
+	public static void removeOutreach(String outreachId) {
+		if (outreachId != null) {
+			Outreach__C outreach = [
+				SELECT Id
+				FROM Outreach__C
+				WHERE Id = :outreachId AND IsRemoved__C = FALSE
+			];
+			if (outreach != null) {
+				outreach.IsRemoved__c = true;
+				update outreach;
+			}
+		}
+	}
+
+	@AuraEnabled
+	public static void sendFollowUpEmail(Id outreachId) {
+		try {
+			// Fetch the AccountId from Outreach__c
+			Id accountId = [
+				SELECT Account__c
+				FROM Outreach__c
+				WHERE Id = :outreachId
+				LIMIT 1
+			]
+			.Account__c;
+
+			// Fetch the Contact related to the Account
+			Contact contact = [
+				SELECT Id
+				FROM Contact
+				WHERE AccountId = :accountId AND Email != NULL
+				LIMIT 1
+			];
+
+			// Fetch the Template related to the Account
+			Id templateId = [
+				SELECT Id
+				FROM EmailTemplate
+				WHERE DeveloperName = :AGENT_ACQUISITION_FORM_EMAIL_TEMPLATE_NAME
+				LIMIT 1
+			]
+			.Id;
+
+			if (templateId != null && contact != null) {
+				RI_EmailController.sendEmail(
+					null,
+					'donotreply@renegadeinsurance.com',
+					null,
+					null,
+					null,
+					null,
+					null,
+					String.valueOf(templateId),
+					outreachId,
+					contact.Id
+				);
+			} else {
+				throw new AuraHandledException('Account information missing.');
+			}
+		} catch (Exception e) {
+			Logger.error('Error during sending Agent acquisition followup email: ' + e);
+			Logger.saveLog();
+		}
 	}
 }

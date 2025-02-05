@@ -146,6 +146,77 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Valid_Superseding_Policy_Status</name>
+        <label>Valid Superseding Policy Status?</label>
+        <locationX>611</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Valid</name>
+            <conditionLogic>1 AND NOT(2 OR 3 OR 4) AND (NOT (5 OR (6 AND 7)) OR 8)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renewal</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending Cancellation</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Flat Cancelled</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Determine_Sender_Receiver_Eligibility</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <formulas>
         <name>Carrier_Name</name>
@@ -311,35 +382,35 @@ TEXT({!$Record.VRNA__Policy_Type__c}) &amp; &quot; insurance, &quot; &amp; {!$Re
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
-        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
-        <filterLogic>1 AND (2 OR 3)</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Renewal</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Agency_Business_Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Renewal</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Agency_Business_Type__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Rewrite</stringValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+    {!$Record.CCV_Policy__c} = FALSE,
+    ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;),
+    ISCHANGED({!$Record.VRNA__Status__c}),
+    BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),
+    NOT(ISBLANK({!$Record.VRNA__Effective_Date__c})),
+    OR(
+        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;),
+        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+    ),
+{!$Record.VRNA__Effective_Date__c} &gt;= (TODAY() - 2),
+NOT(
+        OR(
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;New&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Pending&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Renewal&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Cancelled&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Non-Renewed&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Pending Cancellation&quot;),
+            ISPICKVAL({!$Record.VRNA__Superseded_By__r.VRNA__Status__c}, &quot;Flat Cancelled&quot;)
+        )
+    )
+)</filterFormula>
         <object>VRNA__Policy__c</object>
-        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <recordTriggerType>Update</recordTriggerType>
         <scheduledPaths>
             <name>Send_Email_SMS_after_certain_interval</name>
             <connector>
-                <targetReference>Determine_Sender_Receiver_Eligibility</targetReference>
+                <targetReference>Valid_Superseding_Policy_Status</targetReference>
             </connector>
             <label>Send Email/SMS after certain interval</label>
             <offsetNumber>2</offsetNumber>
