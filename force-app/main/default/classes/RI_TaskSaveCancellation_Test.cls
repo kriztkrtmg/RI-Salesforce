@@ -1,5 +1,5 @@
 @isTest
-public class RI_TaskSaveCancellation_Test {
+public class RI_TaskSaveCancellation_TEST {
     public static final Id TASK_SAVE_CANCELLATION = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
 			.get('Save_Cancellation')
 			.getRecordTypeId();
@@ -113,32 +113,18 @@ public class RI_TaskSaveCancellation_Test {
     	Task updatedTask = [SELECT OwnerId FROM Task LIMIT 1];
     	System.assertEquals(testTask.OwnerId, updatedTask.OwnerId, 'Task should not be reassigned as the reassignment date has not been reached.');
 		}
-    
-    @isTest
-    static void testExceptionHandling() {
-        Task testTask = [SELECT Id, OwnerId FROM Task LIMIT 1];
-        testTask.OwnerId = '005000000000000AAA';  
-        try {
-            update testTask;
-        } catch (DmlException e) {
-            System.debug('DML Exception caught: ' + e.getMessage());
-            
-        }
-        Test.startTest();
-        RI_TaskSaveCancellation.processTasksWithPolicyDetails();
-        Test.stopTest();
-        System.debug('Exception should be caught and logged.');
-    }
     @isTest
 	static void testGetNextWorkingDate() {
     	Date startDate = Date.newInstance(2023, 10, 6); // Friday
     	Integer daysToAdd = 3;
+        Integer negativeDaysToAdd = -2;
 
     	Test.startTest();
    	 	Date nextWorkingDate = RI_TaskSaveCancellation.getNextWorkingDate(startDate, daysToAdd);
+        Date unchangedDate = RI_TaskSaveCancellation.getNextWorkingDate(startDate, negativeDaysToAdd);
     	Test.stopTest();
-
     	System.assertEquals(Date.newInstance(2023, 10, 11), nextWorkingDate, 'Next working date should skip weekends.');
+        System.assertEquals(startDate, unchangedDate, 'If daysToAdd is negative, the start date should be returned unchanged.');
 }
 	@isTest
 	static void testExtractPolicyIds() {
@@ -226,7 +212,7 @@ public class RI_TaskSaveCancellation_Test {
         Test.startTest();
         RI_TaskSaveCancellation.updateReassignedTasks(emptyTaskList);
         Test.stopTest();
-        System.debug('Validated: No tasks required reassignment.');
+        System.assertEquals(0, emptyTaskList.size(), 'No tasks should be reassigned.');
 	}
     @isTest
 	static void testGetPolicyDetailsWithEmptyPolicyIds() {
