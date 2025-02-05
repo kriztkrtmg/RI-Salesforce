@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email</name>
@@ -88,7 +88,7 @@
         </inputParameters>
         <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
     </actionCalls>
-    <apiVersion>63.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <decisions>
         <name>Is_Eligible_for_Email_SMS_Communication</name>
         <label>Is Eligible for Email/SMS Communication?</label>
@@ -185,12 +185,14 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>Send Email and SMS daily based on the type of email/sms to be sent for a policy, determined by value in the Email_To_Be_Sent__c and SMS_To_Be_Sent__c fields of a policy.</description>
+    <description
+	>Send Email and SMS daily based on the type of email/sms to be sent for a policy, determined by value in the Email_To_Be_Sent__c and SMS_To_Be_Sent__c fields of a policy.</description>
     <environments>Default</environments>
     <formulas>
         <name>carrierName</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+        <expression
+		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>smsTemplate</name>
@@ -381,6 +383,7 @@
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!carrierName} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
+        <text
+		>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!carrierName} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
     </textTemplates>
 </Flow>
