@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 01-21-2025
+ * @last modified on  : 02-06-2025
 **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
 
@@ -31,7 +31,8 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     private static Map<String, ESign_Submission__c> getSubmissionMap(Set<String> submissionIds) {
         Map<String, ESign_Submission__c> submissionMap = new Map<String, ESign_Submission__c>();
         for (ESign_Submission__c submission : [
-            SELECT Id, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, Submission_ID__c
+            SELECT Id, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, 
+            Submission_ID__c, Completed_Form_URL__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c IN :submissionIds
         ]) {
@@ -81,6 +82,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             when 'form.completed' {
                 submission.Status__c = entry.Status__c;
                 submission.Completed_At__c = entry.Event_At__c;
+                submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;
             }
             when 'form.declined' {
                 submission.Status__c = entry.Status__c;

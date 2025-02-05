@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-04-2025
+ * @last modified on  : 02-06-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -9,7 +9,6 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
     private static final String PDF_EXT = '.pdf';
-    private static final String DEFAULT_DOCUMENT_TYPE = 'OTH';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -37,6 +36,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global String submission_url;
         global String submission_id;
         global String decline_reason;
+        global Submission submission;
     }    
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class SubmissionDetails {        
@@ -72,6 +72,11 @@ global without sharing class RI_DocusealWebhookHandler {
         global String field;
         global String value;
     }
+
+    global class Submission {        
+        global String status;
+        global String url;
+    }
     
     @HttpPost
     global static void handleWebhook() {
@@ -103,6 +108,7 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Event_Type__c = payload.event_type;
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.Recipient_Email__c = payload.data.email;
             webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
 
             switch on payload.event_type{
@@ -121,8 +127,11 @@ global without sharing class RI_DocusealWebhookHandler {
                         webhookEntry.Event_At__c = payload.data.completed_at;
                         webhookEntry.Document_Type__c = document.name;
                         webhookEntry.Document_URL__c = document.url;
-                        Logger.info('Document: ' + document.name + ' URL: ' + document.url + 'ID: ' + webhookEntry.External_ID__c);
-                        insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+                        //Check if the final status is completed before inserting to VDocs
+                        if(payload.data.submission.status == 'completed'){
+                            webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
+                            insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+                        }                        
                         insertWebhookEntry(webhookEntry);
                     }
                 }
@@ -180,7 +189,7 @@ global without sharing class RI_DocusealWebhookHandler {
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
                 fileName, 
                 PDF_EXT, 
-                DEFAULT_DOCUMENT_TYPE, 
+                getGenCode(fileName), 
                 fileUrl, 
                 externalId
             );        
@@ -196,5 +205,26 @@ global without sharing class RI_DocusealWebhookHandler {
         finally{
             Logger.saveLog();
         }
+    }
+    
+    private static String getGenCode(String fileName) {
+        switch on fileName {
+            when 'Driver Exclusion Documentation' {
+                return 'AUTODREXL';
+            }
+            when 'Signed Application' {
+                return 'SIGNAPP';
+            }
+            when 'UM/UIM Form' {
+                return 'SIGNUMUIM';
+            }
+            when 'Signed Terrorism Form'{
+                return 'SIGNTRIA';
+            }
+            when 'Wind Mitigation Form' {
+                return 'HOMEWM';
+            }
+        }
+        return 'OTH'; // Default type for 'Other'
     }
 }
