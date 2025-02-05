@@ -120,7 +120,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 
 	async handleFollowUpButtonClick() {
         const result = await LightningConfirm.open({
-            message: 'This will send a follow-up email containing an existing link. Do you want to proceed?',
+            message: 'Do you want to resend the link?',
             variant: 'header',
             label: 'Confirm Followup Email Sending'
         });
@@ -132,7 +132,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 
 	async handleGenerateAndSendNewLinkButtonClick() {
         const result = await LightningConfirm.open({
-            message: 'This will generate a new link and send it via email. Do you want to proceed?',
+            message: 'Do you want to generate a new link and send it?',
             variant: 'header',
             label: 'Confirm Generate and Send New Link'
         });
