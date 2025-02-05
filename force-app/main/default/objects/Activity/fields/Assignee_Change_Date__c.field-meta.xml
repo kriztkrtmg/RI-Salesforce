@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Assignee_Change_Date__c</fullName>
-    <description>This field stores the date when the assignee was changed for a saved cancellation task.</description>
     <externalId>false</externalId>
     <label>Assignee Change Date</label>
     <required>false</required>
