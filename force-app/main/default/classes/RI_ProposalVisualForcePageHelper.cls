@@ -279,10 +279,10 @@ public class RI_ProposalVisualForcePageHelper {
 		try {
 			List<String> proposalIds = extractProposalIds(selectedProposals);
 			String proposalHtmlContent = fetchVisualForceTemplate(contactId, policyId, String.join(proposalIds, ','),selectedPageSections);
-			Logger.debug('proposalHtmlContent +++' + proposalHtmlContent);
-			Logger.saveLog();
 			return proposalHtmlContent != null ? proposalHtmlContent : null;
 		} catch (Exception e) {
+			Logger.error('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.saveLog();
 			throw new AuraHandledException(e.getMessage());
 		}
 	}
