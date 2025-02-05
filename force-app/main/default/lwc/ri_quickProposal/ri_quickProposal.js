@@ -770,7 +770,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			if(this.slides.length > 0){
 				this.isLoading = false;
 				this.previewProposalPages = true;
-				console.log("Preview pages are available");
 				return;
 			}
 
@@ -779,7 +778,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				let pagesMaps = new Map(); 
 
 				try {
-					console.log("Generating page contents...");
 					// Generate preview
 					const result = await generateHtmlContentForProposalPages({
 						selectedProposals: this.selectedProposal,
@@ -790,7 +788,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						throw new Error("Failed to generate preview content.");
 					}
 					pagesMaps = new Map(Object.entries(result));;
-					console.log("Preview content generated.");
 				} catch (error) {
 					console.error("Error in createTemplate:", error);
 					this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
@@ -804,21 +801,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						templateName: key,
 						htmlContent: value,
 						folderName: "Renegade Proposals Preview Page",
-						additionalConfig: {
-							html_footer: `<html><body>
-											<p>
-											<span class="pageNumber" 
-													style="margin-left: 15px; 
-														margin-bottom: 200px; 
-														background-color: #fff; 
-														font-size: 14px;">
-											</span>
-											</p>
-										</body></html>`
-						}
+						additionalConfig: null
 					})
 					.then((templateResult) => {
-						console.log("Template created.");
 						const parsedResult = JSON.parse(templateResult);
 
 						if (parsedResult.documents && parsedResult.documents.length > 0) {
@@ -837,9 +822,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 				// Wait for all `createTemplate` calls to finish
 				Promise.all(templatePromises)
-					.then(() => {
-						console.log("All templates processed successfully.");
-					})
 					.catch((error) => {
 						console.error("Error in processing templates:", error);
 					})
@@ -854,7 +836,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 								});
 							});
 
-							this.slides = [...this.slides];
 							this.isLoading = false;
 							this.previewProposalPages = true;
 						} else {
