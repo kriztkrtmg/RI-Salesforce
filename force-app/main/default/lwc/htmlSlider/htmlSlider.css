@@ -1,27 +1,23 @@
-/* Updated htmlSlideShow.css */
 
-/* Slide Info */
 .slide-info {
     text-align: left;
     padding: 7px;
     margin-top: -12px;
 }
 
-/* Slide Container */
 .slide-container {
     position: relative;
     width: 100%;
     margin: 0 auto;
-    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-x: auto; 
     overflow-y: hidden;
-    white-space: nowrap; /* Prevent wrapping */
-    scrollbar-width: thin; /* Firefox scrollbar */
+    white-space: nowrap; 
+    scrollbar-width: thin; 
     scrollbar-color: lightgray transparent;
 }
 
-/* Custom Scrollbar Styling */
 .slide-container::-webkit-scrollbar {
-    height: 8px; /* Horizontal scrollbar */
+    height: 8px; 
 }
 
 .slide-container::-webkit-scrollbar-thumb {
@@ -50,24 +46,21 @@
     --visible-slides: 1;
 }
 
-/* Slides Wrapper */
 .slides-wrapper {
     width: 100%;
     user-select: none;
     display: flex;
     justify-content: flex-start;
-    scroll-snap-type: x mandatory; /* Enables smooth scrolling */
-    -webkit-overflow-scrolling: touch; /* Smooth scrolling for iOS */
+    scroll-snap-type: x mandatory; 
+    -webkit-overflow-scrolling: touch;
 }
 
-/* Slides */
 .slides {
     display: flex;
     gap: 15px;
     padding: 14px;
 }
 
-/* Individual Slide */
 .slide {
     flex: 0 0 calc(100% / var(--visible-slides) - 10px);
     transition: all 0.3s ease;
@@ -80,34 +73,29 @@
     cursor: pointer;
 }
 
-/* Selected Slide */
 .slide.selected {
     border: 2px solid #bee6fa;
     transform: scale(1.05);
     background-color: rgba(0, 0, 255, 0.2);
 }
 
-/* Hover Effects */
 .slide:hover {
     transform: scale(1.1);
     z-index: 10;
     box-shadow: 0px 5px 15px #bee6fa;
 }
 
-/* Disable selection scaling */
 .slide.selected:hover {
     transform: scale(1.1);
     z-index: 10;
     box-shadow: 0px 5px 15px #bee6fa;
 }
 
-/* Remove navigation & indicators */
 .slide-navigation,
 .slide-indicators {
     display: none;
 }
 
-/* Preview Modal */
 .preview-overlay {
     position: fixed;
     top: 0;

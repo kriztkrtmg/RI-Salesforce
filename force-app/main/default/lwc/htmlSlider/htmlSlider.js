@@ -12,10 +12,10 @@ export default class HtmlSlider extends LightningElement {
     @track selectedSlideMap = new Map(); 
     @track preSelectedSlides = new Set(['heading', 'commitment', 'quoteSummary','riskOverview','appointedCarriers', 'crossSell', 'thankYou']);
     @track visibleSlidesCount = 3; 
-    @track isPreviewVisible = false;  // Controls preview visibility
-    @track previewImage = '';  // Holds the preview image URL
 
-    longPressTimeout;  // Stores timeout reference
+    @track isPreviewVisible = false; 
+    @track previewImage = '';  
+    longPressTimeout;
     @track isLongPressTriggered = false;
 
     @api dragThreshold = 50;

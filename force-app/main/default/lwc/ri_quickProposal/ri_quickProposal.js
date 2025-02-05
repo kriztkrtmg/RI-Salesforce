@@ -923,12 +923,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.isCoveragePreviewModalOpen = false;
 		this.resetCoverageDetail();
 	}
-
-	handleProposalPagePreviewDone() {
-		this.template.querySelector(".c-html-slider").dispatchSlideSelectionCompleteEvent();
-		this.previewProposalPages = false;
-	}
-
 	async handleSendProposal() {
 		try {
 			this.isLoading = true;
