@@ -1,0 +1,170 @@
+<messaging:emailTemplate subject="Important: Update on Your {!relatedTo.VRNA__Policy_Type__c} Coverage"
+    recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>Important: Update on Your {!relatedTo.VRNA__Policy_Type__c} Coverage</title>
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #2b6cb0;
+                    margin: 0;
+                    text-align: center;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                    /* Avoid removing if margin reset is critical */
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content" align="center">
+                                <p class="email-title">
+                                    Important Update on Your {!relatedTo.VRNA__Policy_Type__c} Policy
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> We're reaching out to inform you that {!relatedTo.VRNA__Issuing_Carrier__r.Name} has notified us that they will
+                                    not be renewing your {!relatedTo.VRNA__Policy_Type__c} policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}).
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Rest assured, your coverage remains active until the expiration date. We will be reaching out closer to your
+                                    policy expiration date to discuss your options and ensure you stay protected. If you prefer to start exploring
+                                    alternatives now, we invite you to call us for a policy review.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    <a href="tel:770-723-3933" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                        Call Us
+                                    </a>
+                                    ({!relatedTo.Agency_Timings__c})
+                                </p>
+                                <hr />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    Or choose another way to connect:
+                                    <br/>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                        <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                        <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    As a valued client, you're also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage
+                                    types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage
+                                    of these benefits to secure the best possible coverage and savings.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    We're here to support you every step of the way. If you have any questions or want to review your options now, don't hesitate
+                                    to reach out.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <c:emailSignature policyIdentifier="{!null}" />
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
