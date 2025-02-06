@@ -74,7 +74,7 @@
 }
 
 .slide.selected {
-    border: 2px solid #bee6fa;
+    border: 4px solid #bee6fa;
     transform: scale(1.05);
     background-color: rgba(0, 0, 255, 0.2);
 }
