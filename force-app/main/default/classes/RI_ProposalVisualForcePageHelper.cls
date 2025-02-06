@@ -17,7 +17,7 @@ public class RI_ProposalVisualForcePageHelper {
 
 	public static final Map<String,PageReference> PROPOSAL_PAGES = new Map<String,PageReference>();
 	static {
-		PROPOSAL_PAGES.put('heading', Page.Proposal_Page_heading);
+		PROPOSAL_PAGES.put('heading', Page.Proposal_Page_Heading);
 		PROPOSAL_PAGES.put('commitment', Page.Proposal_Page_Commitment);
 		PROPOSAL_PAGES.put('quoteSummary', Page.Proposal_Page_Quote_Summary);
 		PROPOSAL_PAGES.put('riskOverview', Page.Proposal_Page_Risk_Overview);
