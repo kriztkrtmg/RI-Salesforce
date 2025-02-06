@@ -7,6 +7,7 @@ import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSyn
 import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
+import LightningConfirm from 'lightning/confirm';
 
 
 const ENABLE_PREVIEW_LIST = ['jpeg','jpg','pdf'];
@@ -91,7 +92,7 @@ export default class DocumentList extends LightningElement {
 		if (action.name === "download") {
 			this.handleDownload(row);
 		} else if (action.name === "delete") {
-			this.handleDelete(row);
+			this.handleHandleDeleteButtonClick(row);
 		} else if (action.name === "preview") {
 			this.handlePreview(row);
 		}
@@ -117,6 +118,7 @@ export default class DocumentList extends LightningElement {
 	}
 
 	handleDelete(row) {
+		this.isLoading = true;
 		deleteDocument({ docId: row.docId })
 			.then(() => {
 				return refreshApex(this.wiredDocumentResult);
@@ -127,6 +129,8 @@ export default class DocumentList extends LightningElement {
 			.catch((error) => {
 				this.error = error;
 				this.showToast("Error", "Error deleting document", "error");
+			}).finally(() => {
+				this.isLoading = false;
 			})
 	}
 
@@ -213,6 +217,18 @@ export default class DocumentList extends LightningElement {
 				return "application/octet-stream";
 		}
 	}
+
+	async handleHandleDeleteButtonClick(row) {
+        const result = await LightningConfirm.open({
+            message: 'Delete this document?',
+            variant: 'header',
+            label: 'Confirm Delete Document'
+        });
+
+        if (result) {
+            this.handleDelete(row);
+        }
+    }
 
 	triggerDownload(url, fileName) {
 		const link = document.createElement("a");
