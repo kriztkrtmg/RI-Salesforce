@@ -1,3 +1,8 @@
+/**
+ * @description       : Test for RI_TaskSaveCancellationScheduler
+ * @author            : Prakash
+ * @last modified on  : 02-06-2025
+**/
 @isTest
 public class RI_TaskSaveCancellationScheduler_TEST {
 	@isTest
@@ -12,7 +17,7 @@ public class RI_TaskSaveCancellationScheduler_TEST {
 		];
 
 		System.assertEquals(1, scheduledJobs.size(), 'The job should be scheduled once.');
-		System.assertEquals('0 50 08 * * ?', scheduledJobs[0].CronExpression, 'The cron expression should match.');
+		System.assertEquals('0 50 8 * * ?', scheduledJobs[0].CronExpression, 'The cron expression should match.');
 		System.assertEquals('WAITING', scheduledJobs[0].State, 'The job should be in a waiting state.');
 		Datetime expectedNextFireTime = Datetime.newInstance(
 			System.today().year(),
