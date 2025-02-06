@@ -70,7 +70,8 @@ public class RI_ProposalVisualForcePageHelper_TEST {
             new List<Map<String, String>>(), 
             testPolicy.Id, 
             testContact.Id, 
-            new Map<String, List<String>>()
+            new Map<String, List<String>>(),
+            new List<String>()
         );
         Test.stopTest();
 
@@ -81,7 +82,7 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     static void testGeneratePagePreviewFailure() {
         Test.startTest();
         String preview = RI_ProposalVisualForcePageHelper.generatePagePreview(
-            null, null, null, null, null
+            null, null, null, null, null,null
         );
         Test.stopTest();
 
