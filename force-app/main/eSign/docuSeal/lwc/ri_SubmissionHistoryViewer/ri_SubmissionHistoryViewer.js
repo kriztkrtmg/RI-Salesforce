@@ -32,7 +32,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                 if (submission.Status__c === 'Completed') {
                     try {
                         this.documentUrlsMapList = await getDocumentUrls({ submissionId: submission.Submission_ID__c });
-                        downloadFiles = this.getRowActions(this.documentUrlsMapList); 
+                        downloadFiles = this.getRowActions(this.documentUrlsMapList, submission.Completed_Form_URL__c); 
                     } catch (error) {
                         console.error('Error fetching document URLs:', error);
                     }
@@ -67,7 +67,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         }
     }
 
-    getRowActions(documentUrlsMapList) {
+    getRowActions(documentUrlsMapList, completedFormUrl) {
         const uniqueFiles = new Map(); // Use Map to prevent duplicates
 
         if (documentUrlsMapList && documentUrlsMapList.length > 0) {
@@ -83,6 +83,14 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                         });
                     }
                 });
+            });
+        }
+        if(completedFormUrl){
+            uniqueFiles.set('Completed Form', {
+                label: 'View Completed Form',
+                name: 'download',
+                value: completedFormUrl,
+                iconName: 'utility:asset_audit'
             });
         }
 
@@ -119,6 +127,11 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             { 
                 label: 'Status', 
                 fieldName: 'Status__c' ,
+                sortable: true
+            },
+            {
+                label: 'Recipient Email',
+                fieldName: 'Recipient_Email__c',
                 sortable: true
             },
             { 

@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 01-25-2025
+ * @last modified on  : 02-05-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -155,8 +155,10 @@ public with sharing class RI_DocuSealSubmissionController {
 
     @AuraEnabled(cacheable=true)
     public static List<ESign_Submission__c> getSubmissions(String policyId) {
-        return [SELECT Id, Recipient_Name__c, Status__c, Document_Type__c , Completed_At__c, Declined_At__c, 
-                Sent_At__c, Opened_At__c, Decline_Reason__c, Submission_ID__c
+        return [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
+                Completed_Form_URL__c,  Status__c, Document_Type__c , 
+                Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
+                Decline_Reason__c, Submission_ID__c
                 FROM ESign_Submission__c 
                 WHERE Linked_Policy__c = :policyId
                 ORDER BY Sent_At__c DESC];
