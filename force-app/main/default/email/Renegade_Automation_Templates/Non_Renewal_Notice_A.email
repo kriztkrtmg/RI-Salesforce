@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Important: Update on Your {!relatedTo.VRNA__Policy_Type__c} Coverage"
+<messaging:emailTemplate subject="Important: Update on Your {!relatedTo.VRNA__Policy_Type__c} Insurance Coverage"
     recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
         <html>
