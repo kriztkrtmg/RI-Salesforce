@@ -244,13 +244,10 @@ public class RI_ProposalVisualForcePageHelper {
 					htmlContentMap.put(pageName,htmlBlob.toString());
 				}
 			} catch (Exception e) {
-				System.debug('Error fetching Visualforce template: ' + e.getMessage());
-				Logger.debug('proposal preview HtmlContent error' + JSON.serialize(e));
+				Logger.error('proposal preview HtmlContent error' + JSON.serialize(e));
 				Logger.saveLog();
 				throw new AuraHandledException(e.getMessage());
 			}
-			Logger.debug('proposal preview HtmlContent +++' + JSON.serialize(htmlContentMap));
-			Logger.saveLog();
 			return htmlContentMap;
 	}
 
@@ -321,7 +318,8 @@ public class RI_ProposalVisualForcePageHelper {
 			Blob htmlBlob = vfPage.getContent();
 			return htmlBlob.toString();
 		} catch (Exception e) {
-			System.debug('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.error('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.saveLog();
 		}
 		return null;
 	}

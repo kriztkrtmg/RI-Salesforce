@@ -57,8 +57,8 @@
 
 .slides {
     display: flex;
-    gap: 15px;
-    padding: 14px;
+    gap: 28px;
+    padding: 32px 16px;
 }
 
 .slide {
@@ -66,7 +66,7 @@
     transition: all 0.3s ease;
     transform: scale(1);
     border-radius: 8px;
-    border: 2px solid lightgray;
+    border: 4px solid lightgray;
     overflow: hidden;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -74,7 +74,7 @@
 }
 
 .slide.selected {
-    border: 4px solid #bee6fa;
+    border: 5px solid #a6def9;
     transform: scale(1.05);
     background-color: rgba(0, 0, 255, 0.2);
 }
@@ -82,13 +82,13 @@
 .slide:hover {
     transform: scale(1.1);
     z-index: 10;
-    box-shadow: 0px 5px 15px #bee6fa;
+    box-shadow: 0px 5px 15px #a6def9;
 }
 
 .slide.selected:hover {
     transform: scale(1.1);
     z-index: 10;
-    box-shadow: 0px 5px 15px #bee6fa;
+    box-shadow: 0px 5px 15px #a6def9;
 }
 
 .slide-navigation,
@@ -101,8 +101,8 @@
     top: 0;
     left: -86px;
     width: 100vw;
-    height: 88vh;
-    background: lightgoldenrodyellow;
+    height: 100vh;
+    background: rgb(211 211 211 / 89%);
     display: flex;
     align-items: center;
     justify-content: center;
