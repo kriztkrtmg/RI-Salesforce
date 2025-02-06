@@ -1,5 +1,5 @@
 public without sharing class RI_TaskSaveCancellation implements Schedulable {
-
+    
     public void execute(SchedulableContext sc) {
         processTasksWithPolicyDetails();
     }
@@ -8,7 +8,7 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
         if (tasks.isEmpty()) {
             return;
         }
-
+        
         Set<Id> policyIds = extractPolicyIds(tasks);
         Map<Id, VRNA__Policy__c> policyMap = getPolicyDetails(policyIds);
         List<Task> tasksToUpdate = getTasksForReassignment(tasks, policyMap);
@@ -19,14 +19,14 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
             SELECT Id, OwnerId, WhatId, Assignee_Change_Date__c, Status
             FROM Task
             WHERE RecordType.DeveloperName = 'Save_Cancellation' 
-                AND Status != 'Completed'
-                AND WhatId IN (
-                    SELECT Id FROM VRNA__Policy__c 
-                    WHERE VRNA__Branch__c = 'Platform' 
-                    AND VRNA__Department__c = 'Personal'
-                    AND VRNA__House__c = false 
-                    AND VRNA__Initial_Premium_Amount__c >= 5000
-                )
+            AND Status != 'Completed'
+            AND WhatId IN (
+                SELECT Id FROM VRNA__Policy__c 
+                WHERE VRNA__Branch__c = 'Platform' 
+                AND VRNA__Department__c = 'Personal'
+                AND VRNA__House__c = false 
+                AND VRNA__Initial_Premium_Amount__c >= 5000
+            )
         ];
     }
     public static Set<Id> extractPolicyIds(List<Task> tasks) {
@@ -54,18 +54,16 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
         if (daysToAdd < 0) {
             return startDate;
         }
-        Integer additionalDays = 3; 
         String dayOfWeek = dt.format('E');
-    
         switch on dayOfWeek {
             when 'Sun' {
-                additionalDays = 4;
+                daysToAdd += 1;
             }
             when 'Thu', 'Fri', 'Sat' {
-                additionalDays = 5;
-        	}
+                daysToAdd += 2;
+            }
         }
-        return startDate.addDays(additionalDays);
+        return startDate.addDays(daysToAdd);
     }
     public static List<Task> getTasksForReassignment(List<Task> tasks, Map<Id, VRNA__Policy__c> policyMap) {
         List<Task> tasksToUpdate = new List<Task>();
@@ -90,21 +88,21 @@ public without sharing class RI_TaskSaveCancellation implements Schedulable {
     public static void updateReassignedTasks(List<Task> tasksToUpdate) {
         if (!tasksToUpdate.isEmpty()) {
             List<Database.SaveResult> results = Database.update(tasksToUpdate, false);
-			logSaveResults(results);
+            logSaveResults(results);
         }
     }
     
-	// Log save results, handling errors in bulk
-	private static void logSaveResults(List<Database.SaveResult> results) {
-		List<String> errorMessages = new List<String>();
-		for (Database.SaveResult result : results) {
-			if (!result.isSuccess()) {
-				errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
-			}
-		}
-		if (!errorMessages.isEmpty()) {
-			Logger.error(String.join(errorMessages, '\n'));
-			Logger.saveLog();
-		}
-	}
+    // Log save results, handling errors in bulk
+    private static void logSaveResults(List<Database.SaveResult> results) {
+        List<String> errorMessages = new List<String>();
+        for (Database.SaveResult result : results) {
+            if (!result.isSuccess()) {
+                errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
+            }
+        }
+        if (!errorMessages.isEmpty()) {
+            Logger.error(String.join(errorMessages, '\n'));
+            Logger.saveLog();
+        }
+    }
 }
