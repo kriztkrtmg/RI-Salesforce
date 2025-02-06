@@ -92,7 +92,7 @@ export default class DocumentList extends LightningElement {
 		if (action.name === "download") {
 			this.handleDownload(row);
 		} else if (action.name === "delete") {
-			this.handleHandleDeleteButtonClick(row);
+			this.handleDeleteButtonClick(row);
 		} else if (action.name === "preview") {
 			this.handlePreview(row);
 		}
@@ -218,11 +218,11 @@ export default class DocumentList extends LightningElement {
 		}
 	}
 
-	async handleHandleDeleteButtonClick(row) {
+	async handleDeleteButtonClick(row) {
         const result = await LightningConfirm.open({
-            message: 'Delete this document?',
+            message: 'Do you want to delete this document?',
             variant: 'header',
-            label: 'Confirm Delete Document'
+            label: 'Confirm Document Deletion'
         });
 
         if (result) {
