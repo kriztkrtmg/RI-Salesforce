@@ -1,3 +1,8 @@
+/**
+ * @description       : Test for RI_DocusealWebhookHandler
+ * @author            : Arijeet
+ * @last modified on  : 02-06-2025
+**/
 @isTest
 private class RI_DocusealWebhookHandler_TEST {
     
@@ -125,12 +130,11 @@ private class RI_DocusealWebhookHandler_TEST {
             WHERE Name = 'Test Account'
             ];
         
-        
-        
         String mockPayload = '{' +
             '"event_type": "' + eventType + '",' +
             '"timestamp": "2023-01-01T00:00:00Z",' +
             '"data": {' +
+                '"email": "test@example.com' +
                 '"submission_id": "test-submission-id",' +
                 '"status": "completed",' +
                 '"template": {' +
@@ -146,6 +150,11 @@ private class RI_DocusealWebhookHandler_TEST {
                         '"url": "https://test-document-url.com"' +
                     '}' +
                 ']' +
+                '"submission":{'+
+                    '"id":1153370,' +
+                    '"status":"completed",' + 
+                    '"url":"https://docuseal.com/e/J1sQMJNDa5ttRd"'+
+                '}'+
             '}' +
         '}';
         return mockPayload;
