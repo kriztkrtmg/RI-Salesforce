@@ -358,7 +358,7 @@
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2025-02-01</startDate>
-            <startTime>09:30:00.000Z</startTime>
+            <startTime>12:30:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
