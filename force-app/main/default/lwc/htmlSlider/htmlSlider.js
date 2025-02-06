@@ -197,7 +197,7 @@ export default class HtmlSlider extends LightningElement {
             this.isPreviewVisible = true;
             this.previewImage = slide.image;
             this.isLongPressTriggered = true; // Set flag to prevent selection
-        }, 600); // Opens preview after 600ms hold
+        }, 300); // Opens preview after 300ms hold
     }
 
     /** Stops long-press if user releases before threshold */
