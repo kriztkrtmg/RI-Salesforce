@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocusealWebhookTriggerHandler_TEST
  * @author            : Arijeet
- * @last modified on  : 01-24-2025
+ * @last modified on  : 02-06-2025
 **/
 @isTest
 private class RI_DocusealWebhookTriggerHandler_TEST {
@@ -13,19 +13,22 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 Submission_ID__c = '001x000000ABCDEF',
                 Event_Type__c = 'form.viewed',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Opened'
+                Status__c = 'Opened',
+                Recipient_Email__c = 'test1@example.com'
             ),
             new Docuseal_Webhook_Entry__c(
                 Submission_ID__c = '001x000000FEDCBA',
                 Event_Type__c = 'form.completed',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Completed'
+                Status__c = 'Completed',
+                Recipient_Email__c = 'test2@example.com'
             ),
             new Docuseal_Webhook_Entry__c(
                 Submission_ID__c = '001x000000FEDCBD',
                 Event_Type__c = 'form.declined',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Declined'
+                Status__c = 'Declined',
+                Recipient_Email__c = 'test3@example.com'
             )
         };
 
@@ -36,8 +39,8 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 Opened_At__c = null,
                 Completed_At__c = null,
                 Declined_At__c = null,
-                Recipient_Email__c = 'abc@yop.com',
-                Role__c ='Submitter',
+                Recipient_Email__c = 'test1@example.com',
+                Role__c = 'Submitter',
                 Submission_URL__c = 'http://xyz.com',
                 Template_Name__c = 'Test Template', 
                 Document_Type__c = 'Signed Application'
@@ -48,8 +51,20 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 Opened_At__c = null,
                 Completed_At__c = null,
                 Declined_At__c = null,
-                Recipient_Email__c = 'abc@yop.com',
-                Role__c ='Submitter',
+                Recipient_Email__c = 'test2@example.com',
+                Role__c = 'Submitter',
+                Submission_URL__c = 'http://xyz.com',
+                Template_Name__c = 'Test Template', 
+                Document_Type__c = 'Signed Application'
+            ),
+            new ESign_Submission__c(
+                Submission_ID__c = '001x000000FEDCBD',
+                Status__c = 'Sent',
+                Opened_At__c = null,
+                Completed_At__c = null,
+                Declined_At__c = null,
+                Recipient_Email__c = 'test3@example.com',
+                Role__c = 'Submitter',
                 Submission_URL__c = 'http://xyz.com',
                 Template_Name__c = 'Test Template', 
                 Document_Type__c = 'Signed Application'
@@ -64,23 +79,27 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
         // Assert
         List<ESign_Submission__c> updatedSubmissions = [
-            SELECT ID, Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c
+            SELECT Id, Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, Recipient_Email__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c IN ('001x000000ABCDEF', '001x000000FEDCBA', '001x000000FEDCBD')
+            ORDER BY Submission_ID__c
         ];
 
-        System.assertEquals(2, updatedSubmissions.size(), 'Two submissions should be updated');
+        System.assertEquals(3, updatedSubmissions.size(), 'Three submissions should be updated');
 
         for (ESign_Submission__c submission : updatedSubmissions) {
             if (submission.Submission_ID__c == '001x000000ABCDEF') {
                 System.assertEquals('Opened', submission.Status__c, 'Status should be Opened');
+                System.assertEquals('test1@example.com', submission.Recipient_Email__c, 'Recipient email should match');
                 System.assertNotEquals(null, submission.Opened_At__c, 'Opened At should not be null');
             } else if (submission.Submission_ID__c == '001x000000FEDCBA') {
                 System.assertEquals('Completed', submission.Status__c, 'Status should be Completed');
-                System.assertNotEquals(null, submission.Completed_At__c, 'Completed At should not be empty');
+                System.assertEquals('test2@example.com', submission.Recipient_Email__c, 'Recipient email should match');
+                System.assertNotEquals(null, submission.Completed_At__c, 'Completed At should not be null');
             } else if (submission.Submission_ID__c == '001x000000FEDCBD') {
-                System.assertEquals('Completed', submission.Status__c, 'Status should be Declined');
-                System.assertNotEquals(null, submission.Declined_At__c, 'Declined At should not be empty');
+                System.assertEquals('Declined', submission.Status__c, 'Status should be Declined');
+                System.assertEquals('test3@example.com', submission.Recipient_Email__c, 'Recipient email should match');
+                System.assertNotEquals(null, submission.Declined_At__c, 'Declined At should not be null');
             }
         }
     }
@@ -93,19 +112,22 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 Submission_ID__c = null,
                 Event_Type__c = 'form.viewed',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Opened'
+                Status__c = 'Opened',
+                Recipient_Email__c = null
             ),
             new Docuseal_Webhook_Entry__c(
                 Submission_ID__c = '001x000000FEDCBA',
                 Event_Type__c = 'form.completed',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Completed'
+                Status__c = 'Completed',
+                Recipient_Email__c = 'test2@example.com'
             ),
             new Docuseal_Webhook_Entry__c(
                 Submission_ID__c = '001x000000FEDCBD',
                 Event_Type__c = 'form.declined',
                 Event_At__c = Datetime.now(),
-                Status__c = 'Declined'
+                Status__c = 'Declined',
+                Recipient_Email__c = 'wrong@example.com' // Email doesn't match any submission
             )
         };
 
@@ -116,8 +138,8 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
                 Opened_At__c = null,
                 Completed_At__c = null,
                 Declined_At__c = null,
-                Recipient_Email__c = 'abc@yop.com',
-                Role__c ='Submitter',
+                Recipient_Email__c = 'test2@example.com',
+                Role__c = 'Submitter',
                 Submission_URL__c = 'http://xyz.com',
                 Template_Name__c = 'Test Template', 
                 Document_Type__c = 'Signed Application'
@@ -132,13 +154,61 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
         // Assert
         List<ESign_Submission__c> updatedSubmissions = [
-            SELECT Id,Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c
+            SELECT Id, Submission_ID__c, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, Recipient_Email__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c = '001x000000FEDCBA'
         ];
 
         System.assertEquals(1, updatedSubmissions.size(), 'Only one valid submission should be updated');
         System.assertEquals('Completed', updatedSubmissions[0].Status__c, 'Status should be updated to Completed');
-        System.assertNotEquals(null, updatedSubmissions[0].Completed_At__c, 'Completed At should not be empty');
+        System.assertEquals('test2@example.com', updatedSubmissions[0].Recipient_Email__c, 'Recipient email should match');
+        System.assertNotEquals(null, updatedSubmissions[0].Completed_At__c, 'Completed At should not be null');
+    }
+
+    @isTest
+    static void testHandleAfterInsertMismatchedRecipient() {
+        // Arrange
+        List<Docuseal_Webhook_Entry__c> newEntries = new List<Docuseal_Webhook_Entry__c>{
+            new Docuseal_Webhook_Entry__c(
+                Submission_ID__c = '001x000000ABCDEF',
+                Event_Type__c = 'form.viewed',
+                Event_At__c = Datetime.now(),
+                Status__c = 'Opened',
+                Recipient_Email__c = 'wrong@example.com' // Mismatched email
+            )
+        };
+
+        List<ESign_Submission__c> existingSubmissions = new List<ESign_Submission__c>{
+            new ESign_Submission__c(
+                Submission_ID__c = '001x000000ABCDEF',
+                Status__c = 'Sent',
+                Opened_At__c = null,
+                Completed_At__c = null,
+                Declined_At__c = null,
+                Recipient_Email__c = 'correct@example.com',
+                Role__c = 'Submitter',
+                Submission_URL__c = 'http://xyz.com',
+                Template_Name__c = 'Test Template', 
+                Document_Type__c = 'Signed Application'
+            )
+        };
+        insert existingSubmissions;
+
+        // Act
+        Test.startTest();
+        RI_DocusealWebhookTriggerHandler.handleAfterInsert(newEntries);
+        Test.stopTest();
+
+        // Assert
+        List<ESign_Submission__c> updatedSubmissions = [
+            SELECT Id, Status__c, Opened_At__c
+            FROM ESign_Submission__c
+            WHERE Submission_ID__c = '001x000000ABCDEF'
+            AND Recipient_Email__c = 'correct@example.com'
+        ];
+
+        System.assertEquals(1, updatedSubmissions.size(), 'Submission should still exist');
+        System.assertEquals('Sent', updatedSubmissions[0].Status__c, 'Status should not be updated due to mismatched email');
+        System.assertEquals(null, updatedSubmissions[0].Opened_At__c, 'Opened At should remain null');
     }
 }
