@@ -199,7 +199,7 @@
             </conditions>
             <conditions>
                 <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
+                <operator>Contains</operator>
                 <rightValue>
                     <stringValue>Remarket</stringValue>
                 </rightValue>
