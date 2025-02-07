@@ -234,7 +234,12 @@ public with sharing class RI_EmailController {
 
 	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
 		if (String.isNotBlank(fromAddress)) {
-			if (fromAddress == 'donotreply@renegadeinsurance.com' || fromAddress == 'renewals@renegadeinsurance.com') {
+			Set<String> orgWideEmailAddresses = new Set<String>{
+				'donotreply@renegadeinsurance.com',
+				'renewals@renegadeinsurance.com',
+				'plchanges@renegadeinsurance.com'
+			};
+			if (orgWideEmailAddresses.contains(fromAddress)) {
 				List<OrgWideEmailAddress> orgWideEmails = [
 					SELECT Id
 					FROM OrgWideEmailAddress
