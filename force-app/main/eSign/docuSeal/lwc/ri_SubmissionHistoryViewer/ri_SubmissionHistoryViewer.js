@@ -242,4 +242,8 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             this.sortData();
         }
     }
+
+    get hasSubmissions() {
+        return this.submissions && this.submissions.length > 0;
+    }
 }
