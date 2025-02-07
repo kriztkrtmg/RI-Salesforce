@@ -74,8 +74,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -120,8 +119,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -220,8 +218,7 @@
                                     <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Submit_This_Policy_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Submit_This_Policy_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -263,8 +260,7 @@
                             <value>VRNA__Policy__c.Lock_Unlock_This_Policy</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -1035,6 +1031,16 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Risk_Category__c</fieldItem>
+                <identifier>RecordRisk_Category__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f63891c6-bdfc-4ed8-84b0-7b982d12dc18</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1128,6 +1134,18 @@
             <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_DocuSealTemplateBuilder</componentName>
+                <identifier>c_ri_DocuSealTemplateBuilder</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SubmissionHistoryViewer</componentName>
+                <identifier>c_ri_SubmissionHistoryViewer</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-8d475760-d8c3-4406-8749-03283850a296</name>
