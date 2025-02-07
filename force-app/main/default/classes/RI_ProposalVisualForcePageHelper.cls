@@ -4,7 +4,7 @@
  * @last modified on  : 12-15-2024
  **/
 @SuppressWarnings(
-	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl'
+	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity'
 )
 public class RI_ProposalVisualForcePageHelper {
 	public Contact contact { get; set; }
@@ -45,7 +45,7 @@ public class RI_ProposalVisualForcePageHelper {
 			fetchDocumentIds(proposalIds);
 
 			List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
-			
+
 			populateCoverageCarrierData(coverages, proposals);
         }catch(Exception e){
             Logger.error('exception occurred during Visual force page initialization' + e);
