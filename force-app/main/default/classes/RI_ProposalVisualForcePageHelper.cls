@@ -32,19 +32,25 @@ public class RI_ProposalVisualForcePageHelper {
 
 
 	private void initializeParameters() {
-		String contactId = ApexPages.currentPage().getParameters().get('contactId');
-		String policyId = ApexPages.currentPage().getParameters().get('policyId');
-		String proposalIds = ApexPages.currentPage().getParameters().get('proposalIds');
+        try{
+			String contactId = ApexPages.currentPage().getParameters().get('contactId');
+			String policyId = ApexPages.currentPage().getParameters().get('policyId');
+			String proposalIds = ApexPages.currentPage().getParameters().get('proposalIds');
 
-		contact = fetchContact(contactId);
-		policy = fetchPolicy(policyId);
-		user = fetchUserFromPolicy(policy);
+			contact = fetchContact(contactId);
+			policy = fetchPolicy(policyId);
+			proposals = fetchProposals(proposalIds);
+			user = fetchUserFromPolicy(policy);
 
-		proposals = fetchProposals(proposalIds);
-		fetchDocumentIds(proposalIds);
+			fetchDocumentIds(proposalIds);
 
-		List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
-		populateCoverageCarrierData(coverages, proposals);
+			List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
+			
+			populateCoverageCarrierData(coverages, proposals);
+        }catch(Exception e){
+            Logger.error('exception occurred during Visual force page initialization' + e);
+			Logger.saveLog();
+        }
 	}
 
 	private Contact fetchContact(String contactId) {
@@ -221,35 +227,81 @@ public class RI_ProposalVisualForcePageHelper {
 		String policyId,
 		Id contactId
 	) {
-		if (selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null){
-			return null;
-		}
+			if (selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null){
+				return null;
+			}
 
-		Map<String,String> htmlContentMap = new Map<String,String>();
+			Map<String,String> htmlContentMap = new Map<String,String>();
 	
 			List<String> proposalIds = extractProposalIds(selectedProposals);
-
+        
 			if (Test.isRunningTest()) {
 				htmlContentMap.put('pageName','<html><body>Mock Preview Content</body></html>');
 				return htmlContentMap;
 			}
+
+			Map<String,Boolean> visibleProposalPages = generateVisiblePagesMap(policyId);
 			
 			try {
 				for(String pageName : PROPOSAL_PAGES.keySet()) {
-					PageReference vfPage = PROPOSAL_PAGES.get(pageName);
-					vfPage.getParameters().put('contactId', contactId);
-					vfPage.getParameters().put('policyId', policyId);
-					vfPage.getParameters().put('proposalIds', String.join(proposalIds, ','));
-					Blob htmlBlob = vfPage.getContent();
-					htmlContentMap.put(pageName,htmlBlob.toString());
+					Boolean shouldInclude = !visibleProposalPages.containsKey(pageName) || visibleProposalPages.get(pageName);
+					if(shouldInclude){
+						PageReference vfPage = PROPOSAL_PAGES.get(pageName);
+						vfPage.getParameters().put('contactId', contactId);
+						vfPage.getParameters().put('policyId', policyId);
+						vfPage.getParameters().put('proposalIds', String.join(proposalIds, ','));
+						Blob htmlBlob = vfPage.getContent();
+						htmlContentMap.put(pageName,htmlBlob.toString());
+					}
 				}
 			} catch (Exception e) {
-				Logger.error('proposal preview HtmlContent error' + JSON.serialize(e));
+				Logger.error('proposal preview HtmlContent error' + e);
 				Logger.saveLog();
 				throw new AuraHandledException(e.getMessage());
 			}
 			return htmlContentMap;
 	}
+
+	private static Map<String,Boolean> generateVisiblePagesMap(String policyId) {
+		Map<String,Boolean> visibleProposalPages = new Map<String,Boolean>();
+		
+		// Early return if no policy ID provided
+		if (String.isBlank(policyId)) {
+			return visibleProposalPages;
+		}
+	
+		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(Id.valueOf(policyId));
+		if (policies.isEmpty()) {
+			return visibleProposalPages;
+		}
+	
+		VRNA__Policy__c policy = policies[0];
+		String policyType = policy.VRNA__Policy_Type__c;
+		String department = policy.VRNA__Department__c;
+	
+		// Define sets for cleaner policy type checking
+		Set<String> riskOverviewEligiblePolicyTypes = new Set<String>{
+			'Personal Auto',
+			'Homeowners',
+			'Personal Umbrella'
+		};
+	
+		Set<String> crossSellEligibleTypes = new Set<String>{
+			'Personal Auto',
+			'Homeowners'
+		};
+	
+		// Determine page visibility
+		Boolean showRiskOverview = riskOverviewEligiblePolicyTypes.contains(policyType) || department == 'Commercial';
+		
+		Boolean showCrossSell = crossSellEligibleTypes.contains(policyType) && department == 'Personal';
+	
+		visibleProposalPages.put('riskOverview', showRiskOverview);
+		visibleProposalPages.put('crossSell', showCrossSell);
+	
+		return visibleProposalPages;
+	}
+	
 
 	@AuraEnabled
 	public static String generatePagePreview(
