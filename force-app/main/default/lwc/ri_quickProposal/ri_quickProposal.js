@@ -789,6 +789,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					}
 					pagesMaps = new Map(Object.entries(result));;
 				} catch (error) {
+					this.isLoading = false;
 					console.error("Error in createTemplate:", error);
 					this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
 					return;
@@ -813,7 +814,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						}
 					})
 					.catch((error) => {
+						this.isLoading = false;
 						console.error("Error creating template:", error);
+						this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
 						return null;
 					});
 
@@ -823,7 +826,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				// Wait for all `createTemplate` calls to finish
 				Promise.all(templatePromises)
 					.catch((error) => {
+						this.isLoading = false;
 						console.error("Error in processing templates:", error);
+						this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
 					})
 					.finally(() => {
 
@@ -835,10 +840,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 									imageId: key
 								});
 							});
-
 							this.isLoading = false;
 							this.previewProposalPages = true;
 						} else {
+							// go to the Email preview directly if proposalPreviewDetails is empty
+							this.isLoading = false;
+							this.handlePreviewProposalWrapper();
 							console.warn("proposalPreviewDetails is empty, no slides added.");
 						}
 					});

@@ -121,17 +121,10 @@ export default class HtmlSlider extends LightningElement {
                 slideClassValue: ''
             };
         }).sort((a, b) => a.order - b.order);
-
-        // Ensure selectedSlideMap is correctly initialized
-        this.preSelectedSlides.forEach(imageId => {
-            if (!this.selectedSlideMap.has(imageId)) {
-                this.selectedSlideMap.set(imageId, 0); 
-            }
-        });
     
         // Update selectedSlideMap indices
         this.slides.forEach((slide, index) => {
-            if (this.selectedSlideMap.has(slide.imageId)) {
+            if (this.preSelectedSlides.has(slide.imageId)) {
                 this.selectedSlideMap.set(slide.imageId, index);
             }
         });
