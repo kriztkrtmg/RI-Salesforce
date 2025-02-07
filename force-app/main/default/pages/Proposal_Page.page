@@ -543,7 +543,7 @@
         </apex:outputPanel>
       </div>
       <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'riskOverview'), true, false)}">
-        <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commerical'}">
+        <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commercial'}">
           <div class="section">
             <h2>Risk Overview</h2>
             <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>

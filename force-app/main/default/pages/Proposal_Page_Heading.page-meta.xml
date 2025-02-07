@@ -3,5 +3,5 @@
     <apiVersion>62.0</apiVersion>
     <availableInTouch>true</availableInTouch>
     <confirmationTokenRequired>false</confirmationTokenRequired>
-    <label>Proposal Page heading</label>
+    <label>Proposal Page Heading</label>
 </ApexPage>
