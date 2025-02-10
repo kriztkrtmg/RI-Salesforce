@@ -6390,6 +6390,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Agency_Phones__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Agency_Timings__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6671,6 +6676,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Risk_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Risk_Category__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
