@@ -717,27 +717,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.isLoading = false;
 	}
 	handlePartnerSelectChange(event) {
-		this.isLoading = true;
 		this.selectedPartnerId = event.detail.recordId;
-		this.selectedAccountId = null;
-		if (this.selectedPartnerId) {
-			this.isSelectedPartner = true;
-		} else {
-			this.isSelectedPartner = false;
-		}
-		this.isLoading = false;
 	}
 
 	handleCustomerSelectChange(event) {
-		this.isLoading = true;
 		this.selectedCustomerId = event.detail.recordId;
-		this.selectedAccountId = null;
-		if (this.selectedCustomerId) {
-			this.isSelectedCustomer = true;
-		} else {
-			this.isSelectedCustomer = false;
-		}
-		this.isLoading = false;
 	}
 
 	handleAccountSelectChange(event) {
