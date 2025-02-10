@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-06-2025
+ * @last modified on  : 02-10-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -187,7 +187,7 @@ global without sharing class RI_DocusealWebhookHandler {
         try{
             Logger.info('Prepping files to upload: ' + fileName + ' ' + fileUrl);
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
-                fileName, 
+                fileName + PDF_EXT, // Adding the file extension by default
                 PDF_EXT, 
                 getGenCode(fileName), 
                 fileUrl, 
