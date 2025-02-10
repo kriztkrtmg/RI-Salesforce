@@ -3373,6 +3373,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Call_Log__c.Duration_In_Seconds__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Call_Log__c.Duration__c</field>
         <readable>true</readable>
     </fieldPermissions>
