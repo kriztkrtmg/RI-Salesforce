@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agency_Phones__c</fullName>
+    <description>This field holds the information about phone numbers with respect to agencies.</description>
+    <externalId>false</externalId>
+    <formula>CASE(
+    VRNA__Branch__c,
+    &quot;Savannah&quot;, &quot;8437842311&quot;,
+    &quot;Peacock Insurance Agency&quot;, &quot;8437842311&quot;,
+    &quot;Mckenzie Insurance Services LLC&quot;, &quot;8437842311&quot;,
+
+    &quot;Insurance Holding Co.&quot;, &quot;3058172885&quot;,
+
+    &quot;Morning Star Insurance Agency&quot;, &quot;4072686000&quot;,
+
+    &quot;Golden Insurance&quot;, &quot;3059443030&quot;,
+    &quot;Florida United Insurance&quot;, &quot;3059443030&quot;,
+    &quot;Leon Insurance&quot;, &quot;3059443030&quot;,
+    &quot;First Avenue Insurance&quot;, &quot;3059443030&quot;,
+
+    &quot;Gary L Harrington Insurance&quot;, &quot;8507841688&quot;,
+
+    &quot;Janus Insurance Group&quot;, &quot;7707233933&quot;,
+    &quot;Durbin Creek Insurance&quot;, &quot;7707233933&quot;,
+    &quot;Charleston&quot;, &quot;7707233933&quot;,
+    &quot;Platform&quot;, &quot;7707233933&quot;,
+
+    &quot;JSI &amp; Associates, LLC&quot;, &quot;2813542101&quot;,
+
+    &quot;Active Auto Insurance&quot;, &quot;3214503076&quot;,
+    &quot;All-Star Insurance&quot;, &quot;3214503076&quot;,
+
+    &quot;HIG Insurance&quot;, &quot;3869445555&quot;,
+
+    &quot;7707233933&quot;
+)</formula>
+    <label>Agency Phones</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
