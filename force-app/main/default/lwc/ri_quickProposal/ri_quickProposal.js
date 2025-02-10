@@ -103,7 +103,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	wiredContact;
 	wiredPolicyRecordType;
 	@track selectedPartnerId = "";
+	@track selectedCustomerId = "";
 	@track isSelectedPartner = false;
+	@track isSelectedCustomer = false;
 	@track isPreviewModalOpen = false;
 	@track previewProposalPages = false;
 	@track isDisabledPreview = true;
@@ -343,6 +345,23 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		],
 		filterLogic: "1 OR 2 OR 3 OR 4"
 	};
+
+	customerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Customer"
+			},
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Former Customer"
+			}
+		],
+		filterLogic: "1 OR 2"
+	};
+
 	accountManagerFilterCriteria = {
 		criteria: [
 			{
@@ -698,16 +717,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.isLoading = false;
 	}
 	handlePartnerSelectChange(event) {
-		this.isLoading = true;
 		this.selectedPartnerId = event.detail.recordId;
-		this.selectedAccountId = null;
-		if (this.selectedPartnerId) {
-			this.isSelectedPartner = true;
-		} else {
-			this.isSelectedPartner = false;
-		}
-		this.isLoading = false;
 	}
+
+	handleCustomerSelectChange(event) {
+		this.selectedCustomerId = event.detail.recordId;
+	}
+
 	handleAccountSelectChange(event) {
 		this.isLoading = true;
 		this.selectedAccountId = event.detail.recordId;
@@ -1016,7 +1032,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.referralSource = value;
 			if (this.referralSource === "Referral Partner") {
 				this.isSelectedPartner = true;
+				this.isSelectedCustomer = false;
+			} else if (this.referralSource === "Customer Referral") {
+				this.isSelectedCustomer = true;
+				this.isSelectedPartner = false;
 			} else {
+				this.isSelectedCustomer = false;
 				this.isSelectedPartner = false;
 			}
 		} else if (field === "coverageType") {
@@ -1107,6 +1128,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					isValid = false;
 					missingFields.push("Referral Partner");
 					this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
+				} else if(this.referralSource === "Customer Referral" && !this.selectedCustomerId) {
+					isValid = false;
+					missingFields.push("Customer Name");
+					this.showErrorMessage("selectedCustomerId", "Customer Name is required");
 				}
 			}
 			if (!this.street) {
@@ -1332,6 +1357,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			accountData.Mailing_County__c = this.county;
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Partner__c = this.selectedPartnerId;
+			accountData.Customer_Name__c = this.selectedCustomerId;
+
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
 					this.selectedPolicyId = result;
@@ -1440,6 +1467,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.zip = "";
 		this.county = "";
 		this.selectedPartnerId = "";
+		this.selectedCustomerId = "";
+		this.isSelectedCustomer = false;
+		this.isSelectedPartner = false;
 		this.emailBodyHtml = "";
 		this.emailBodyPlain = "";
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
