@@ -118,6 +118,9 @@ public with sharing class RI_QuickProposal {
 		if (accountData.containsKey('Partner__c') && isNotNullOrEmpty((String) accountData.get('Partner__c'))) {
 			account.Partner__c = (Id) accountData.get('Partner__c').trim();
 		}
+		if (accountData.containsKey('Customer_Name__c') && isNotNullOrEmpty((String) accountData.get('Customer_Name__c'))) {
+			account.Customer_Name__c = (Id) accountData.get('Customer_Name__c').trim();
+		}
 		insert account;
 		return account;
 	}
