@@ -84,6 +84,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Risk_Category__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Offered_Auto_Pay_Declined_by_insured__c</field>
             </layoutItems>
             <layoutItems>
