@@ -109,7 +109,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text" style="text-align: center;">
-                                    <a href="tel:770-723-3933" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
                                         Call Us
                                     </a>
                                     ({!relatedTo.Agency_Timings__c})
