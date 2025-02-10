@@ -769,11 +769,11 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_RenegadeAuthCalloutService</apexClass>
+        <apexClass>RI_RemarketController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_RemarketController</apexClass>
+        <apexClass>RI_RenegadeAuthCalloutService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -3983,12 +3983,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Docuseal_Webhook_Entry__c.Completed_Form_URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Docuseal_Webhook_Entry__c.Document_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Docuseal_Webhook_Entry__c.Document_URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Docuseal_Webhook_Entry__c.Recipient_Email__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4133,6 +4143,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ESign_Submission__c.Completed_Form_URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ESign_Submission__c.Decline_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4179,6 +4194,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ESign_Submission__c.Submission_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ESign_Submission__c.Submission_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4364,6 +4384,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Received_Non_Renewal_on_Current_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Remarket_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5938,6 +5963,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Remarket_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Response_to_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6029,11 +6059,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.of_Days_Past_Due_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.Remarket_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8699,6 +8724,34 @@
     </objectPermissions>
     <pageAccesses>
         <apexPage>Proposal_Page</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Appointed_Carriers</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Commitment</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Cross_Sell</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Heading</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Quote_Summary</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Risk_Overview</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Thank_You</apexPage>
         <enabled>true</enabled>
     </pageAccesses>
     <pageAccesses>

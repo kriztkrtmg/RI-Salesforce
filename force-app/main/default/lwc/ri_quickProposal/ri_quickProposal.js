@@ -38,6 +38,9 @@ import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
 import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
 import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
+import generateHtmlContentForProposalPages from '@salesforce/apex/RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages';
+
+
 export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
 	@track isOpenedInRecord = false;
@@ -102,6 +105,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedPartnerId = "";
 	@track isSelectedPartner = false;
 	@track isPreviewModalOpen = false;
+	@track previewProposalPages = false;
 	@track isDisabledPreview = true;
 	@track isDisabledSend = false;
 	@track emailBodyHtml = "";
@@ -133,7 +137,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	templateResponse = "";
 	toEmailAddress = "";
 	replyToEmailAddress = "";
-
+	// Tracked slides array
+    @track slides = [];
+	selectedSlidesArray = [];
 	get hasPermission() {
         return hasPermission;
     }
@@ -364,6 +370,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 
+	@api
+	get proposalLoadingMessage() {
+		return `Almost there, ${this.selectedPolicyName}'s proposal is being created.`;
+	}
+
 	connectedCallback() {
 		if (this.recordId) {
 			this.selectedPolicyId = this.recordId;
@@ -479,6 +490,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.selectedProposal = selectedRows;
 			this.isDisabledPreview = false;
 			this.templateResponse = "";
+			this.slides = [];
 			this.pdfFileName = "";
 			this.proposalHtmlContent = "";
 		} else {
@@ -486,6 +498,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.selectedProposal = null; // Reset if no rows are selected
 			this.templateResponse = "";
 			this.pdfFileName = "";
+			this.slides = [];
 		}
 	}
 	handleProposalRowAction(event) {
@@ -739,9 +752,105 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 
+	handleAllSlideEvents(event) {
+		if(event.detail.selectedSlides !== null){
+			this.selectedSlidesArray = event.detail.selectedSlides;
+			console.log(JSON.stringify(this.selectedSlidesArray));
+		}
+	}
+
 	handlePreviewProposalWrapper() {
 		this.handlePreviewProposal();
 		this.handlePreviewPDF();
+	}
+
+	async handlePreviewProposalPages() {
+			this.isLoading = true;
+
+			if(this.slides.length > 0){
+				this.isLoading = false;
+				this.previewProposalPages = true;
+				return;
+			}
+
+			if (this.selectedProposal.length > 0) {
+				let proposalPreviewDetails = new Map();
+				let pagesMaps = new Map(); 
+
+				try {
+					// Generate preview
+					const result = await generateHtmlContentForProposalPages({
+						selectedProposals: this.selectedProposal,
+						policyId: this.selectedPolicyId,
+						contactId: this.selectedContactId
+					});
+					if (!result) {
+						throw new Error("Failed to generate preview content.");
+					}
+					pagesMaps = new Map(Object.entries(result));;
+				} catch (error) {
+					this.isLoading = false;
+					console.error("Error in createTemplate:", error);
+					this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+					return;
+				}
+
+				const templatePromises = [];
+
+				pagesMaps.forEach((value, key) => {
+					const templatePromise = createTemplate({
+						templateName: key,
+						htmlContent: value,
+						folderName: "Renegade Proposals Preview Page",
+						additionalConfig: null
+					})
+					.then((templateResult) => {
+						const parsedResult = JSON.parse(templateResult);
+
+						if (parsedResult.documents && parsedResult.documents.length > 0) {
+							proposalPreviewDetails.set(parsedResult.name, parsedResult.documents[0].preview_image_url);
+						} else {
+							throw new Error("No documents found in the template result.");
+						}
+					})
+					.catch((error) => {
+						this.isLoading = false;
+						console.error("Error creating template:", error);
+						this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+						return null;
+					});
+
+					templatePromises.push(templatePromise);
+				});
+
+				// Wait for all `createTemplate` calls to finish
+				Promise.all(templatePromises)
+					.catch((error) => {
+						this.isLoading = false;
+						console.error("Error in processing templates:", error);
+						this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+					})
+					.finally(() => {
+
+						if (proposalPreviewDetails.size > 0) {
+							this.slides = [];
+							proposalPreviewDetails.forEach((value, key) => {
+								this.slides.push({
+									image: value,
+									imageId: key
+								});
+							});
+							this.isLoading = false;
+							this.previewProposalPages = true;
+						} else {
+							// go to the Email preview directly if proposalPreviewDetails is empty
+							this.isLoading = false;
+							this.handlePreviewProposalWrapper();
+							console.warn("proposalPreviewDetails is empty, no slides added.");
+						}
+					});
+					
+			}
 	}
 
 	handlePreviewProposal() {
@@ -798,6 +907,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	handleCloseModal() {
 		// Close the modal and reset its state
 		this.isPreviewModalOpen = false;
+		this.previewProposalPages = false;
 		this.isCoveragePreviewModalOpen = false;
 		this.resetCoverageDetail();
 	}
@@ -1515,7 +1625,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				additionalParams: this.additionalParams,
 				policyId: this.selectedPolicyId,
 				contactId: this.selectedContactId,
-				docIds: this.docIds
+				docIds: this.docIds,
+				selectedPageSections: this.selectedSlidesArray
 			});
 			if (!result) {
 				throw new Error("Failed to generate preview content.");

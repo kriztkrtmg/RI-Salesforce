@@ -4,7 +4,7 @@
  * @last modified on  : 12-15-2024
  **/
 @SuppressWarnings(
-	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl'
+	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity'
 )
 public class RI_ProposalVisualForcePageHelper {
 	public Contact contact { get; set; }
@@ -13,25 +13,44 @@ public class RI_ProposalVisualForcePageHelper {
 	public Account user { get; set; }
 	public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
 	public Map<String, String> carrierNameVSdocIdsMap { get; set; }
+	public List<String> selectedPageSections { get; set; }
+
+	public static final Map<String,PageReference> PROPOSAL_PAGES = new Map<String,PageReference>();
+	static {
+		PROPOSAL_PAGES.put('heading', Page.Proposal_Page_Heading);
+		PROPOSAL_PAGES.put('commitment', Page.Proposal_Page_Commitment);
+		PROPOSAL_PAGES.put('quoteSummary', Page.Proposal_Page_Quote_Summary);
+		PROPOSAL_PAGES.put('riskOverview', Page.Proposal_Page_Risk_Overview);
+		PROPOSAL_PAGES.put('appointedCarriers', Page.Proposal_Page_Appointed_Carriers);
+		PROPOSAL_PAGES.put('crossSell', Page.Proposal_Page_Cross_Sell);
+		PROPOSAL_PAGES.put('thankYou', Page.Proposal_Page_Thank_You);
+	}
 
 	public RI_ProposalVisualForcePageHelper() {
 		initializeParameters();
 	}
 
+
 	private void initializeParameters() {
-		String contactId = ApexPages.currentPage().getParameters().get('contactId');
-		String policyId = ApexPages.currentPage().getParameters().get('policyId');
-		String proposalIds = ApexPages.currentPage().getParameters().get('proposalIds');
+        try{
+			String contactId = ApexPages.currentPage().getParameters().get('contactId');
+			String policyId = ApexPages.currentPage().getParameters().get('policyId');
+			String proposalIds = ApexPages.currentPage().getParameters().get('proposalIds');
 
-		contact = fetchContact(contactId);
-		policy = fetchPolicy(policyId);
-		user = fetchUserFromPolicy(policy);
+			contact = fetchContact(contactId);
+			policy = fetchPolicy(policyId);
+			proposals = fetchProposals(proposalIds);
+			user = fetchUserFromPolicy(policy);
 
-		proposals = fetchProposals(proposalIds);
-		fetchDocumentIds(proposalIds);
+			fetchDocumentIds(proposalIds);
 
-		List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
-		populateCoverageCarrierData(coverages, proposals);
+			List<Proposed_Coverage__c> coverages = fetchCoverages(proposalIds);
+
+			populateCoverageCarrierData(coverages, proposals);
+        }catch(Exception e){
+            Logger.error('exception occurred during Visual force page initialization' + e);
+			Logger.saveLog();
+        }
 	}
 
 	private Contact fetchContact(String contactId) {
@@ -203,30 +222,116 @@ public class RI_ProposalVisualForcePageHelper {
 	}
 
 	@AuraEnabled
+	public static Map<String,String> generateHtmlContentForProposalPages(
+		List<Map<String, String>> selectedProposals,
+		String policyId,
+		Id contactId
+	) {
+			if (selectedProposals == null || selectedProposals.isEmpty() || policyId == null || contactId == null){
+				return null;
+			}
+
+			Map<String,String> htmlContentMap = new Map<String,String>();
+	
+			List<String> proposalIds = extractProposalIds(selectedProposals);
+        
+			if (Test.isRunningTest()) {
+				htmlContentMap.put('pageName','<html><body>Mock Preview Content</body></html>');
+				return htmlContentMap;
+			}
+
+			Map<String,Boolean> visibleProposalPages = generateVisiblePagesMap(policyId);
+			
+			try {
+				for(String pageName : PROPOSAL_PAGES.keySet()) {
+					Boolean shouldInclude = !visibleProposalPages.containsKey(pageName) || visibleProposalPages.get(pageName);
+					if(shouldInclude){
+						PageReference vfPage = PROPOSAL_PAGES.get(pageName);
+						vfPage.getParameters().put('contactId', contactId);
+						vfPage.getParameters().put('policyId', policyId);
+						vfPage.getParameters().put('proposalIds', String.join(proposalIds, ','));
+						Blob htmlBlob = vfPage.getContent();
+						htmlContentMap.put(pageName,htmlBlob.toString());
+					}
+				}
+			} catch (Exception e) {
+				Logger.error('proposal preview HtmlContent error' + e);
+				Logger.saveLog();
+				throw new AuraHandledException(e.getMessage());
+			}
+			return htmlContentMap;
+	}
+
+	private static Map<String,Boolean> generateVisiblePagesMap(String policyId) {
+		Map<String,Boolean> visibleProposalPages = new Map<String,Boolean>();
+		
+		// Early return if no policy ID provided
+		if (String.isBlank(policyId)) {
+			return visibleProposalPages;
+		}
+	
+		List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(Id.valueOf(policyId));
+		if (policies.isEmpty()) {
+			return visibleProposalPages;
+		}
+	
+		VRNA__Policy__c policy = policies[0];
+		String policyType = policy.VRNA__Policy_Type__c;
+		String department = policy.VRNA__Department__c;
+	
+		// Define sets for cleaner policy type checking
+		Set<String> riskOverviewEligiblePolicyTypes = new Set<String>{
+			'Personal Auto',
+			'Homeowners',
+			'Personal Umbrella'
+		};
+	
+		Set<String> crossSellEligibleTypes = new Set<String>{
+			'Personal Auto',
+			'Homeowners'
+		};
+	
+		// Determine page visibility
+		Boolean showRiskOverview = riskOverviewEligiblePolicyTypes.contains(policyType) || department == 'Commercial';
+		
+		Boolean showCrossSell = crossSellEligibleTypes.contains(policyType) && department == 'Personal';
+	
+		visibleProposalPages.put('riskOverview', showRiskOverview);
+		visibleProposalPages.put('crossSell', showCrossSell);
+	
+		return visibleProposalPages;
+	}
+	
+
+	@AuraEnabled
 	public static String generatePagePreview(
 		List<Map<String, String>> selectedProposals,
 		List<Map<String, String>> additionalParams,
 		String policyId,
 		Id contactId,
-		Map<String, List<String>> docIds
+		Map<String, List<String>> docIds,
+		List<String> selectedPageSections
 	) {
-		return mergeTemplate(selectedProposals, additionalParams, policyId, contactId);
+		return mergeTemplate(selectedProposals, additionalParams, policyId, contactId,selectedPageSections);
 	}
 
 	private static String mergeTemplate(
 		List<Map<String, String>> selectedProposals,
 		List<Map<String, String>> additionalParams,
 		Id policyId,
-		Id contactId
+		Id contactId,
+		List<String> selectedPageSections
 	) {
 		if (isInvalidInput(selectedProposals, additionalParams, policyId, contactId))
 			return null;
 
 		try {
 			List<String> proposalIds = extractProposalIds(selectedProposals);
-			String proposalHtmlContent = fetchVisualForceTemplate(contactId, policyId, String.join(proposalIds, ','));
+			String proposalHtmlContent = fetchVisualForceTemplate(contactId, policyId, String.join(proposalIds, ','),selectedPageSections);
 			return proposalHtmlContent != null ? proposalHtmlContent : null;
 		} catch (Exception e) {
+			Logger.error('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.saveLog();
 			throw new AuraHandledException(e.getMessage());
 		}
 	}
@@ -251,7 +356,7 @@ public class RI_ProposalVisualForcePageHelper {
 		return proposalIds;
 	}
 
-	private static String fetchVisualForceTemplate(String contactId, String policyId, String proposalIds) {
+	private static String fetchVisualForceTemplate(String contactId, String policyId, String proposalIds,List<String> selectedPageSections) {
 		if (Test.isRunningTest()) {
 			return '<html><body>Mock Preview Content</body></html>';
 		}
@@ -260,10 +365,13 @@ public class RI_ProposalVisualForcePageHelper {
 			vfPage.getParameters().put('contactId', contactId);
 			vfPage.getParameters().put('policyId', policyId);
 			vfPage.getParameters().put('proposalIds', proposalIds);
+			vfPage.getParameters().put('selectedPageSections', String.join(selectedPageSections, ','));
+			
 			Blob htmlBlob = vfPage.getContent();
 			return htmlBlob.toString();
 		} catch (Exception e) {
-			System.debug('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.error('Error fetching Visualforce template: ' + e.getMessage());
+			Logger.saveLog();
 		}
 		return null;
 	}

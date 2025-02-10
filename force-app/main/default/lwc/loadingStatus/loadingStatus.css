@@ -61,3 +61,11 @@
         opacity: 1;
     }
 }
+
+.loading-message {
+    position: absolute;
+    top: 52%;
+    left: 52%;
+    transform: translate(-50%, calc(-50% + 2rem));
+    font-size: large;
+}

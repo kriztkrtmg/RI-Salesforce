@@ -542,321 +542,327 @@
           </table>
         </apex:outputPanel>
       </div>
-      <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commerical'}">
-        <div class="section">
-          <h2>Risk Overview</h2>
-          <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>
-          <br />
-          <p class="risk-title">
-            <strong>{!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance</strong>
-          </p>
-          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto'}">
-            <table class="risk-table">
-              <thead>
-                <tr>
-                  <th>Risk Category</th>
-                  <th>Description</th>
-                  <th>Recommended Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight: bold"> Liability Coverage </td>
-                  <td> Pays for damages or injuries to others if the insured driver is at fault in an accident. </td>
-                  <td>Legal requirements in most states and protects against lawsuits.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Collision Coverage </td>
-                  <td> Covers damage to the insured’s vehicle resulting from an accident, regardless of fault. </td>
-                  <td>Helps repair or replace the vehicle without significant financial burden.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Comprehensive Coverage </td>
-                  <td> Protects against non-collision-related damages like theft, vandalism, or natural disasters. </td>
-                  <td>Covers a wide range of unexpected events that can damage the vehicle.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Uninsured/Underinsured Motorist </td>
-                  <td>Covers damages if the at-fault driver has insufficient or no insurance.</td>
-                  <td>Protects against drivers who may not carry adequate liability coverage.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Medical Payments/PIP </td>
-                  <td>Covers medical expenses for the driver and passengers, regardless of fault.</td>
-                  <td>Provides immediate financial support for injury-related costs.</td>
-                </tr>
-                <!-- Add more rows as necessary -->
-              </tbody>
-            </table>
-          </apex:outputPanel>
-          <!-- Check if the Policy Type is 'Homeowners' -->
-          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Homeowners'}">
-            <table class="risk-table">
-              <thead>
-                <tr>
-                  <th>Risk Category</th>
-                  <th>Description</th>
-                  <th>Recommended Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight: bold">Property Damage</td>
-                  <td> Protects against structural damage to the home caused by perils like fire, windstorms, hail, or vandalism. </td>
-                  <td> Property damage can result in significant repair costs that exceed a homeowner’s budget. </td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Liability Protection </td>
-                  <td>Covers legal and medical expenses if someone is injured on the property.</td>
-                  <td> Prevents out-of-pocket expenses for lawsuits, which can be financially devastating. </td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Personal Property Coverage </td>
-                  <td> Protects belongings inside the home, such as furniture, electronics, and clothing, against theft or damage. </td>
-                  <td> Replacement costs for personal property can add up quickly, especially for high-value items. </td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold">Loss of Use</td>
-                  <td> Covers temporary living expenses if the home becomes uninhabitable due to a covered peril. </td>
-                  <td>Ensures financial support during home repairs or rebuilding.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Optional Coverages </td>
-                  <td>Flood, Earthquake, or High-Value Item endorsements to extend protection.</td>
-                  <td>Protects against risks not covered under standard policies.</td>
-                </tr>
-                <!-- Add more rows as necessary -->
-              </tbody>
-            </table>
-          </apex:outputPanel>
-          <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Umbrella'}">
-            <table class="risk-table">
-              <thead>
-                <tr>
-                  <th>Risk Category</th>
-                  <th>Description</th>
-                  <th>Recommended Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight: bold"> Excess Liability Protection </td>
-                  <td> Provides additional liability coverage beyond the limits of standard home and auto policies. </td>
-                  <td>Shields personal assets from high-cost lawsuits.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Broader Coverage </td>
-                  <td> Covers claims that standard policies may exclude, such as libel, slander, or false arrest. </td>
-                  <td>Protects against less common but potentially costly liability risks.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Worldwide Coverage </td>
-                  <td>Extends liability protection to incidents occurring outside the U.S.</td>
-                  <td>Ideal for clients who travel frequently and face liability risks abroad.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> High-Cost Liability Scenarios </td>
-                  <td> Covers catastrophic claims, such as major accidents involving multiple injuries or fatalities. </td>
-                  <td>Protects clients from financial ruin in extreme situations.</td>
-                </tr>
-                <!-- Add more rows as necessary -->
-              </tbody>
-            </table>
-          </apex:outputPanel>
-          <apex:outputPanel rendered="{!policy.VRNA__Department__c == 'Commercial'}">
-            <table class="risk-table">
-              <thead>
-                <tr>
-                  <th>Risk Category</th>
-                  <th>Description</th>
-                  <th>Recommended Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight: bold"> Commercial General Liability </td>
-                  <td> Covers claims of bodily injury or property damage arising from business operations. </td>
-                  <td>Protects against common risks that could result in lawsuits.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Business Property </td>
-                  <td> Protects business-owned buildings, equipment, and inventory from damage or loss. </td>
-                  <td>Ensures financial recovery after damage to essential assets.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Business Interruption </td>
-                  <td> Replaces lost income if the business is unable to operate due to a covered event. </td>
-                  <td>Maintains cash flow during disruptions, preventing financial instability.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold">Cyber Liability</td>
-                  <td> Covers costs associated with data breaches, cyber-attacks, or customer information theft. </td>
-                  <td>Essential for businesses relying on digital operations and data storage.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Professional Liability </td>
-                  <td> Protects against claims of negligence, errors, or omissions in professional services. </td>
-                  <td>Shields service providers from lawsuits due to mistakes or perceived failures.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Employment Practices Liability (EPLI) </td>
-                  <td> Covers claims of wrongful employment practices such as discrimination, harassment, or wrongful termination. </td>
-                  <td>Reduces financial exposure for employment-related lawsuits.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Directors &amp; Officers (D&amp;O) </td>
-                  <td> Protects directors and officers of a company against claims of mismanagement or fiduciary breaches. </td>
-                  <td>Protects leadership from personal liability in business decisions.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Product Liability </td>
-                  <td>Covers legal costs and damages if a product causes injury or damage.</td>
-                  <td>Essential for businesses manufacturing or selling products.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Errors &amp; Omissions (E&amp;O) </td>
-                  <td> Protects service providers against claims of errors or omissions in their professional work. </td>
-                  <td>Vital for consultants or professional service providers.</td>
-                </tr>
-                <tr>
-                  <td style="font-weight: bold"> Workers' Compensation </td>
-                  <td>Covers medical expenses and lost wages for employees injured on the job.</td>
-                  <td>Required by law in most states and ensures employee protection.</td>
-                </tr>
-                <!-- Add more rows as necessary -->
-              </tbody>
-            </table>
-          </apex:outputPanel>
-        </div>
+      <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'riskOverview'), true, false)}">
+        <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners' || policy.VRNA__Policy_Type__c == 'Personal Umbrella' || policy.VRNA__Department__c == 'Commercial'}">
+          <div class="section">
+            <h2>Risk Overview</h2>
+            <p> Understanding the key risks associated with your insurance allows you to make informed decisions. Below are the primary risks and recommended coverages tailored for your needs. </p>
+            <br />
+            <p class="risk-title">
+              <strong>{!JSENCODE(policy.VRNA__Policy_Type__c)} Insurance</strong>
+            </p>
+            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Auto'}">
+              <table class="risk-table">
+                <thead>
+                  <tr>
+                    <th>Risk Category</th>
+                    <th>Description</th>
+                    <th>Recommended Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: bold"> Liability Coverage </td>
+                    <td> Pays for damages or injuries to others if the insured driver is at fault in an accident. </td>
+                    <td>Legal requirements in most states and protects against lawsuits.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Collision Coverage </td>
+                    <td> Covers damage to the insured’s vehicle resulting from an accident, regardless of fault. </td>
+                    <td>Helps repair or replace the vehicle without significant financial burden.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Comprehensive Coverage </td>
+                    <td> Protects against non-collision-related damages like theft, vandalism, or natural disasters. </td>
+                    <td>Covers a wide range of unexpected events that can damage the vehicle.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Uninsured/Underinsured Motorist </td>
+                    <td>Covers damages if the at-fault driver has insufficient or no insurance.</td>
+                    <td>Protects against drivers who may not carry adequate liability coverage.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Medical Payments/PIP </td>
+                    <td>Covers medical expenses for the driver and passengers, regardless of fault.</td>
+                    <td>Provides immediate financial support for injury-related costs.</td>
+                  </tr>
+                  <!-- Add more rows as necessary -->
+                </tbody>
+              </table>
+            </apex:outputPanel>
+            <!-- Check if the Policy Type is 'Homeowners' -->
+            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Homeowners'}">
+              <table class="risk-table">
+                <thead>
+                  <tr>
+                    <th>Risk Category</th>
+                    <th>Description</th>
+                    <th>Recommended Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: bold">Property Damage</td>
+                    <td> Protects against structural damage to the home caused by perils like fire, windstorms, hail, or vandalism. </td>
+                    <td> Property damage can result in significant repair costs that exceed a homeowner’s budget. </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Liability Protection </td>
+                    <td>Covers legal and medical expenses if someone is injured on the property.</td>
+                    <td> Prevents out-of-pocket expenses for lawsuits, which can be financially devastating. </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Personal Property Coverage </td>
+                    <td> Protects belongings inside the home, such as furniture, electronics, and clothing, against theft or damage. </td>
+                    <td> Replacement costs for personal property can add up quickly, especially for high-value items. </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold">Loss of Use</td>
+                    <td> Covers temporary living expenses if the home becomes uninhabitable due to a covered peril. </td>
+                    <td>Ensures financial support during home repairs or rebuilding.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Optional Coverages </td>
+                    <td>Flood, Earthquake, or High-Value Item endorsements to extend protection.</td>
+                    <td>Protects against risks not covered under standard policies.</td>
+                  </tr>
+                  <!-- Add more rows as necessary -->
+                </tbody>
+              </table>
+            </apex:outputPanel>
+            <apex:outputPanel rendered="{!policy.VRNA__Policy_Type__c == 'Personal Umbrella'}">
+              <table class="risk-table">
+                <thead>
+                  <tr>
+                    <th>Risk Category</th>
+                    <th>Description</th>
+                    <th>Recommended Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: bold"> Excess Liability Protection </td>
+                    <td> Provides additional liability coverage beyond the limits of standard home and auto policies. </td>
+                    <td>Shields personal assets from high-cost lawsuits.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Broader Coverage </td>
+                    <td> Covers claims that standard policies may exclude, such as libel, slander, or false arrest. </td>
+                    <td>Protects against less common but potentially costly liability risks.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Worldwide Coverage </td>
+                    <td>Extends liability protection to incidents occurring outside the U.S.</td>
+                    <td>Ideal for clients who travel frequently and face liability risks abroad.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> High-Cost Liability Scenarios </td>
+                    <td> Covers catastrophic claims, such as major accidents involving multiple injuries or fatalities. </td>
+                    <td>Protects clients from financial ruin in extreme situations.</td>
+                  </tr>
+                  <!-- Add more rows as necessary -->
+                </tbody>
+              </table>
+            </apex:outputPanel>
+            <apex:outputPanel rendered="{!policy.VRNA__Department__c == 'Commercial'}">
+              <table class="risk-table">
+                <thead>
+                  <tr>
+                    <th>Risk Category</th>
+                    <th>Description</th>
+                    <th>Recommended Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: bold"> Commercial General Liability </td>
+                    <td> Covers claims of bodily injury or property damage arising from business operations. </td>
+                    <td>Protects against common risks that could result in lawsuits.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Business Property </td>
+                    <td> Protects business-owned buildings, equipment, and inventory from damage or loss. </td>
+                    <td>Ensures financial recovery after damage to essential assets.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Business Interruption </td>
+                    <td> Replaces lost income if the business is unable to operate due to a covered event. </td>
+                    <td>Maintains cash flow during disruptions, preventing financial instability.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold">Cyber Liability</td>
+                    <td> Covers costs associated with data breaches, cyber-attacks, or customer information theft. </td>
+                    <td>Essential for businesses relying on digital operations and data storage.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Professional Liability </td>
+                    <td> Protects against claims of negligence, errors, or omissions in professional services. </td>
+                    <td>Shields service providers from lawsuits due to mistakes or perceived failures.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Employment Practices Liability (EPLI) </td>
+                    <td> Covers claims of wrongful employment practices such as discrimination, harassment, or wrongful termination. </td>
+                    <td>Reduces financial exposure for employment-related lawsuits.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Directors &amp; Officers (D&amp;O) </td>
+                    <td> Protects directors and officers of a company against claims of mismanagement or fiduciary breaches. </td>
+                    <td>Protects leadership from personal liability in business decisions.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Product Liability </td>
+                    <td>Covers legal costs and damages if a product causes injury or damage.</td>
+                    <td>Essential for businesses manufacturing or selling products.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Errors &amp; Omissions (E&amp;O) </td>
+                    <td> Protects service providers against claims of errors or omissions in their professional work. </td>
+                    <td>Vital for consultants or professional service providers.</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold"> Workers' Compensation </td>
+                    <td>Covers medical expenses and lost wages for employees injured on the job.</td>
+                    <td>Required by law in most states and ensures employee protection.</td>
+                  </tr>
+                  <!-- Add more rows as necessary -->
+                </tbody>
+              </table>
+            </apex:outputPanel>
+          </div>
+        </apex:outputpanel>
       </apex:outputpanel>
-      <div class="section">
-        <h2>Our Trusted Carriers</h2>
-        <div class="container-fluid">
-          <div class="row">
-            <!-- First Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_allstate.png" class="card-img-top" alt="Allstate" style="width: 100%; height: 150px; object-fit: contain" />
+      
+      <apex:outputPanel rendered="{!IF(CONTAINS($CurrentPage.parameters.selectedPageSections, 'appointedCarriers'), true, false)}">
+        <div class="section">
+          <h2>Our Trusted Carriers</h2>
+          <div class="container-fluid">
+            <div class="row">
+              <!-- First Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_allstate.png" class="card-img-top" alt="Allstate" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_americanrisk.png" class="card-img-top" alt="American Risk" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_cabrillo.png" class="card-img-top" alt="Cabrillo" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_clearcover.png" class="card-img-top" alt="Clearcover" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_americanrisk.png" class="card-img-top" alt="American Risk" style="width: 100%; height: 150px; object-fit: contain" />
+            <div class="row">
+              <!-- Second Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_dairyland.png" class="card-img-top" alt="Dairyland" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_edison.png" class="card-img-top" alt="Edison" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_elephant.png" class="card-img-top" alt="Elephant" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_farmersofsalem.png" class="card-img-top" alt="Farmers of Salem" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_cabrillo.png" class="card-img-top" alt="Cabrillo" style="width: 100%; height: 150px; object-fit: contain" />
+            <div class="row">
+              <!-- Third Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_lemonade.png" class="card-img-top" alt="Lemonade" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_missionselect.png" class="card-img-top" alt="Mission Select" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_nationalgeneral.png" class="card-img-top" alt="National General" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_neptune.png" class="card-img-top" alt="Neptune" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_clearcover.png" class="card-img-top" alt="Clearcover" style="width: 100%; height: 150px; object-fit: contain" />
+            <div class="row">
+              <!-- Fourth Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_olympus.png" class="card-img-top" alt="Olympus" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_openly.png" class="card-img-top" alt="Openly" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_progressive.png" class="card-img-top" alt="Progressive" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safeco.png" class="card-img-top" alt="Safeco" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
-          </div>
-          <div class="row">
-            <!-- Second Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_dairyland.png" class="card-img-top" alt="Dairyland" style="width: 100%; height: 150px; object-fit: contain" />
+            <div class="row">
+              <!-- Fifth Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safepoint.png" class="card-img-top" alt="Safepoint" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_stillwater.png" class="card-img-top" alt="Stillwater" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_thegeneralinsurance.png" class="card-img-top" alt="The General Insurance" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
+              </div>
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_unpr2.png" class="card-img-top" alt="Unpr2" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_edison.png" class="card-img-top" alt="Edison" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_elephant.png" class="card-img-top" alt="Elephant" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_farmersofsalem.png" class="card-img-top" alt="Farmers of Salem" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <!-- Third Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_lemonade.png" class="card-img-top" alt="Lemonade" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_missionselect.png" class="card-img-top" alt="Mission Select" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_nationalgeneral.png" class="card-img-top" alt="National General" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_neptune.png" class="card-img-top" alt="Neptune" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <!-- Fourth Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_olympus.png" class="card-img-top" alt="Olympus" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_openly.png" class="card-img-top" alt="Openly" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_progressive.png" class="card-img-top" alt="Progressive" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safeco.png" class="card-img-top" alt="Safeco" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <!-- Fifth Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_safepoint.png" class="card-img-top" alt="Safepoint" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_stillwater.png" class="card-img-top" alt="Stillwater" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_thegeneralinsurance.png" class="card-img-top" alt="The General Insurance" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_unpr2.png" class="card-img-top" alt="Unpr2" style="width: 100%; height: 150px; object-fit: contain" />
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <!-- Sixth Row -->
-            <div class="col-3 mb-4">
-              <div class="card">
-                <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_wellington.png" class="card-img-top" alt="Wellington" style="width: 100%; height: 150px; object-fit: contain" />
+            <div class="row">
+              <!-- Sixth Row -->
+              <div class="col-3 mb-4">
+                <div class="card">
+                  <img src="https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_wellington.png" class="card-img-top" alt="Wellington" style="width: 100%; height: 150px; object-fit: contain" />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </apex:outputPanel>
+
       <apex:outputPanel rendered="{!(policy.VRNA__Policy_Type__c == 'Personal Auto' || policy.VRNA__Policy_Type__c == 'Homeowners') && policy.VRNA__Department__c == 'Personal'}">
         <div class="section">
           <h2>More Ways to Protect What Matters </h2>

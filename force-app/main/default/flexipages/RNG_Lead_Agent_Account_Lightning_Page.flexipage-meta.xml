@@ -961,6 +961,48 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>Agency</value>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealSubmissionHandler</componentName>
+                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SubmissionHistoryViewer</componentName>
+                <identifier>c_ri_SubmissionHistoryViewer</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-fe8a452a-da3f-420b-ada1-7a9e5ac54492</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-fe8a452a-da3f-420b-ada1-7a9e5ac54492</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>ESign Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-a450889b-521e-4480-8c27-b3fa4f194abc</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_DocumentUploadPage</componentName>
                 <identifier>c_ri_DocumentUploadPage</identifier>
             </componentInstance>
@@ -994,11 +1036,11 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>folderName</name>
-                    <value>Agency</value>
+                    <name>accordionSections</name>
+                    <value>Facet-a450889b-521e-4480-8c27-b3fa4f194abc</value>
                 </componentInstanceProperties>
-                <componentName>ri_DocuSealSubmissionHandler</componentName>
-                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+                <componentName>flexipage:accordion</componentName>
+                <identifier>flexipage_accordion</identifier>
             </componentInstance>
         </itemInstances>
         <name>sidebar</name>
