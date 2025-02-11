@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-10-2025
+ * @last modified on  : 02-11-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -9,6 +9,7 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
     private static final String PDF_EXT = '.pdf';
+    private static final String DEFAULT_SIGN_FIELD = 'Signature Field 1';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -33,6 +34,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global List<SubmissionDetails> submitters;
         global TemplateDetails template;
         global List<DocumentDetails> documents;
+        global List<FieldValue> values;
         global String submission_url;
         global String submission_id;
         global String decline_reason;
@@ -51,7 +53,6 @@ global without sharing class RI_DocusealWebhookHandler {
         global DateTime opened_at;
         global DateTime sent_at;
         global String slug;
-        global List<FieldValue> values;
         global Map<String, Object> metadata;
     }
     
@@ -85,9 +86,9 @@ global without sharing class RI_DocusealWebhookHandler {
 
         try {
 
-            if(!Test.isRunningTest()){
-                String secret = req.headers.get(AUTH_KEY);
-                if (secret == '' || !validateAuth(secret)) {
+            String secret = req.headers.get(AUTH_KEY);
+            if (secret == '' || !validateAuth(secret)) {
+                if(!Test.isRunningTest()){
                     res.statusCode = 401;
                     res.responseBody = Blob.valueOf('Unauthorized');
                     return;
@@ -131,8 +132,13 @@ global without sharing class RI_DocusealWebhookHandler {
                         if(payload.data.submission.status == 'completed'){
                             webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
                             insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+                            sendCompletedFormNotification( webhookEntry.External_ID__c, document.name);                            
                         }                        
                         insertWebhookEntry(webhookEntry);
+                    }
+                    //Checking if any signature field is present
+                    if (getFieldValue(payload.data.values, DEFAULT_SIGN_FIELD) != null){
+                        Logger.info('Signature field is present');
                     }
                 }
             }                
@@ -162,6 +168,9 @@ global without sharing class RI_DocusealWebhookHandler {
             String expectedSecret = RI_DocuSealHelper.getWebhookKey();    
             if (expectedSecret == null || expectedSecret == '') {
                 throw new RI_DocuSealService.RI_DocuSealException('Missing or invalid auth key');
+            }
+            if(Test.isRunningTest()){
+                return true;
             }
             return secret == expectedSecret;        
         } catch(Exception e) {
@@ -226,5 +235,48 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
         return 'OTH'; // Default type for 'Other'
+    }
+
+    // Method to send custom notification
+    private static void sendCompletedFormNotification(String externalId, String documentName) {
+        try {
+            List<SObject> parentRecords;
+            
+            // Find the parent record based on external ID
+            if (externalId.startsWith('001')) {
+                parentRecords = Database.query(
+                'SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1');
+            } else if (externalId.startsWith('a0W')) {
+                parentRecords = Database.query(
+                'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1');
+            }
+
+            if (!parentRecords.isEmpty()) {
+                // Create custom notification
+                CustomNotificationType notificationType = [
+                    SELECT Id, DeveloperName 
+                    FROM CustomNotificationType 
+                    WHERE DeveloperName = 'E_Sign_Completed'
+                    LIMIT 1
+                ];
+
+                Messaging.CustomNotification notification = new Messaging.CustomNotification();                
+                notification.setTitle('eSign Received');
+                notification.setBody(documentName + ' request has been completed and the signed copy is now available in the Documents tab.');
+                notification.setNotificationTypeId(notificationType.Id);
+                notification.setTargetId(externalId);
+                
+                // Target the owner of the parent record
+                notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
+                Logger.info('Notification sent for external ID: ' + externalId);
+            } else {
+                Logger.warn('No parent record found for external ID: ' + externalId);
+            }
+        } catch (Exception e) {
+            Logger.error('Error sending notification: ' + e.getMessage());
+        }
+        finally{
+            Logger.saveLog();
+        }
     }
 }

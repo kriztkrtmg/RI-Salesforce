@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Arijeet
  * @group             :
- * @last modified on  : 01-23-2025
+ * @last modified on  : 02-11-2025
  * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
  **/
 @isTest
@@ -54,7 +54,6 @@ private class RI_DocuSealService_TEST {
 		submitter.opened_at = System.now();
 		submitter.sent_at = System.now();
 		submitter.slug = 'test-slug';
-		submitter.values = new List<RI_DocuSealWebhookHandler.FieldValue>();
 		submitter.metadata = new Map<String, Object>();
 
 		// Create test submitter details
