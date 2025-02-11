@@ -428,7 +428,7 @@ TEXT($Record.VRNA__Policy_Type__c) &amp; &quot;, &quot; &amp; {!$Record.VRNA__Po
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <subflows>
         <name>Determine_Sender_Receiver</name>
         <label>Determine Sender/Receiver</label>

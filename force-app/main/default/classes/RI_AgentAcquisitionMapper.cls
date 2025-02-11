@@ -76,50 +76,74 @@ public without sharing class RI_AgentAcquisitionMapper {
 					agentAcquisition.misdemeanorIndicator
 					? 'Yes'
 					: 'No';
-				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator != null ?
-					agentAcquisition.felonyIndicator 
-					? 'Yes'
-					: 'No': null;
-				account.Convicted_charged_with_military_offense__c = agentAcquisition.militaryOffenseIndicator !=
-					null ? agentAcquisition.militaryOffenseIndicator
-					? 'Yes'
-					: 'No' : null;
+				account.Felony_conviction_deferral_or_charge__c = agentAcquisition.felonyIndicator != null
+					? agentAcquisition.felonyIndicator ? 'Yes' : 'No'
+					: null;
+				account.Convicted_charged_with_military_offense__c = agentAcquisition.militaryOffenseIndicator != null
+					? agentAcquisition.militaryOffenseIndicator ? 'Yes' : 'No'
+					: null;
 				account.Involved_in_administrative_proceeding__c = agentAcquisition.administrativeProceedingIndicator !=
-					null ? agentAcquisition.administrativeProceedingIndicator
-					? 'Yes'
-					: 'No' : null;
-				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator != null ?
-					agentAcquisition.bankruptcyIndicator
-					? 'Yes'
-					: 'No': null;
-				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator != null ?
-					agentAcquisition.unpaidTaxesIndicator
-					? 'Yes'
-					: 'No': null;
-				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator != null ?
-					agentAcquisition.fraudIndicator
-					? 'Yes'
-					: 'No' : null;
+					null
+					? agentAcquisition.administrativeProceedingIndicator ? 'Yes' : 'No'
+					: null;
+				account.Judgment_bankruptcy_for_overdue_monies__c = agentAcquisition.bankruptcyIndicator != null
+					? agentAcquisition.bankruptcyIndicator ? 'Yes' : 'No'
+					: null;
+				account.Notified_of_delinquent_tax_obligation__c = agentAcquisition.unpaidTaxesIndicator != null
+					? agentAcquisition.unpaidTaxesIndicator ? 'Yes' : 'No'
+					: null;
+				account.Liable_in_lawsuit_or_proceeding_fraud__c = agentAcquisition.fraudIndicator != null
+					? agentAcquisition.fraudIndicator ? 'Yes' : 'No'
+					: null;
 				account.Insurance_contract_ended_for_misconduct__c = agentAcquisition.relationshipTerminatedIndicator !=
-					null ? agentAcquisition.relationshipTerminatedIndicator
-					? 'Yes'
-					: 'No' : null;
+					null
+					? agentAcquisition.relationshipTerminatedIndicator ? 'Yes' : 'No'
+					: null;
 
 				// Map Work Experience (if any)
 				if (agentAcquisition.workExperience != null && !agentAcquisition.workExperience.isEmpty()) {
-					RI_OpportunityDetail.WorkExperience firstWorkExperience = agentAcquisition.workExperience[0];
+					String workExperienceDetails = '';
 
-					account.Employer_Name__c = firstWorkExperience.employersName;
-					account.Position__c = firstWorkExperience.position;
-					account.Experience__c = firstWorkExperience.totalYearsOfExperience;
-					account.From__c = RI_Utils.convertEpochStringToDateWithTimeReset(firstWorkExperience.fromDate);
-					account.Till__c = RI_Utils.convertEpochStringToDateWithTimeReset(firstWorkExperience.tillDate);
-					if (firstWorkExperience.employersAddress != null) {
-						RI_Address employersAddress = firstWorkExperience.employersAddress;
-						account.City__c = employersAddress.city;
-						account.State__c = employersAddress.stateCode;
-						account.Country__c = employersAddress.countryCode != null ? employersAddress.countryCode : 'US';
+					for (RI_OpportunityDetail.WorkExperience workExperience : agentAcquisition.workExperience) {
+						workExperienceDetails =
+							workExperienceDetails +
+							'Total Years of Experience: ' +
+							workExperience.totalYearsOfExperience +
+							' Years\n' +
+							(String.isNotBlank(workExperience.fromDate)
+								? 'From: ' +
+								  RI_Utils.convertEpochStringToDateWithTimeReset(workExperience.fromDate).format() +
+								  '\n'
+								: '') +
+							(String.isNotBlank(workExperience.tillDate)
+								? 'To: ' +
+								  RI_Utils.convertEpochStringToDateWithTimeReset(workExperience.tillDate).format() +
+								  '\n'
+								: '') +
+							'Employer\'s Name: ' +
+							workExperience.employersName +
+							'\n' +
+							'Position: ' +
+							workExperience.position +
+							'\n';
+
+						if (workExperience.employersAddress != null) {
+							RI_Address employersAddress = workExperience.employersAddress;
+							workExperienceDetails +=
+								'Address: ' +
+								employersAddress.line1 +
+								', ' +
+								employersAddress.city +
+								', ' +
+								(employersAddress.stateCode != null ? employersAddress.stateCode : '') +
+								' ' +
+								(employersAddress.countryCode != null ? employersAddress.countryCode : 'US') +
+								'\n';
+						}
+
+						workExperienceDetails += '\n\n';
 					}
+					account.Work_Experience__c = workExperienceDetails;
 				}
 			}
 		}
