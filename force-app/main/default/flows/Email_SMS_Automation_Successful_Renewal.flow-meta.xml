@@ -97,7 +97,7 @@
         <locationY>0</locationY>
         <filterFormula>AND(
   NOT({!$Record.CCV_Policy__c}),  
-  ISCHANGED({!$Record.RecordType.DeveloperName}),  
+  ISCHANGED({!$Record.RecordTypeId}),
   BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),  
   ISCHANGED({!$Record.VRNA__Status__c}),  
   OR(
@@ -105,7 +105,6 @@
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;),
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Rewritten&quot;)
   ),  
-  ISNULL({!$Record.VRNA__Superseded_By__c}),  
   OR(
     ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;),
     ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
