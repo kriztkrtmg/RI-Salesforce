@@ -4992,6 +4992,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Risk_Category__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Email_To_Be_Sent__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6073,6 +6078,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Wind_Mitigation_discount__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Agency_Phones__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
