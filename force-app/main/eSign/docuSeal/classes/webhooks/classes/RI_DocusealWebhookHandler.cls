@@ -10,6 +10,8 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String AUTH_KEY = 'Auth-Key';
     private static final String PDF_EXT = '.pdf';
     private static final String DEFAULT_SIGN_FIELD = 'Signature Field 1';
+    private static final String DEFAULT_DOC_TYPE = 'OTH';
+    private static final String DEFAULT_ROLE = 'Recipient';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -22,6 +24,7 @@ global without sharing class RI_DocusealWebhookHandler {
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class WebhookData {
         global String id;
+        global String source;
         global String email;
         global String status;
         global DateTime sent_at;
@@ -86,8 +89,8 @@ global without sharing class RI_DocusealWebhookHandler {
 
         try {
 
-            String secret = req.headers.get(AUTH_KEY);
-            if (secret == '' || !validateAuth(secret)) {
+                String secret = req.headers.get(AUTH_KEY);
+                if (secret == '' || !validateAuth(secret)) {
                 if(!Test.isRunningTest()){
                     res.statusCode = 401;
                     res.responseBody = Blob.valueOf('Unauthorized');
@@ -112,7 +115,22 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Recipient_Email__c = payload.data.email;
             webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
 
-            switch on payload.event_type{
+            switch on payload.event_type{                
+                when 'submission.created'{
+                    if ((payload.data.source == 'api') && 
+                        (payload.data.template.name == 'FDD' || payload.data.template.name == 'NDA')
+                       ){
+                        Logger.info('Submitters: '+ payload.data.submitters);
+                        Logger.saveLog();
+                        for(SubmissionDetails recipient: payload.data.submitters){                  
+                            Account leadAccount = getLeadAccount(recipient.email);
+                            if (leadAccount != null){
+                                recipient.external_id = leadAccount.Id;
+                                insertESignSubmissions(recipient, payload.data.template.name, true);            
+                            }
+                        }
+                    }
+                }
                 when 'form.viewed'{
                     webhookEntry.Event_At__c = payload.data.opened_at;                                        
                     insertWebhookEntry(webhookEntry);
@@ -234,7 +252,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 return 'HOMEWM';
             }
         }
-        return 'OTH'; // Default type for 'Other'
+        return DEFAULT_DOC_TYPE; // Default type for 'Other'
     }
 
     // Method to send custom notification
@@ -276,6 +294,54 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.error('Error sending notification: ' + e.getMessage());
         }
         finally{
+            Logger.saveLog();
+        }
+    }
+    
+    private static Account getLeadAccount(String email){
+        Account leadAccount = [SELECT id FROM account 
+                               WHERE VRNA__Email__c =: email
+                               AND recordType.DeveloperName = 'Agent_Account_Suspect_Prospect' 
+                               LIMIT 1];        
+        Logger.info('Lead Account for submission: ' + leadAccount);
+        Logger.saveLog();
+        return leadAccount;
+    }
+    
+    private static void insertESignSubmissions(
+        SubmissionDetails submitter, 
+        String templateName, 
+        Boolean isAccount)
+    {
+        ESign_Submission__c newSubmission = new ESign_Submission__c();
+        try{
+            if (isAccount) {
+                newSubmission.Linked_Account__c = submitter.external_id;
+            }
+            else{
+                newSubmission.Linked_Policy__c = submitter.external_id;
+            }
+            newSubmission.Submission_ID__c = submitter.id;
+            newSubmission.Recipient_Name__c = submitter.name;
+            newSubmission.Recipient_Email__c = submitter.email;
+            newSubmission.Recipient_Phone__c = submitter.phone;
+            newSubmission.Document_Type__c = DEFAULT_DOC_TYPE;
+            newSubmission.Role__c = submitter.role != null ? submitter.role: DEFAULT_ROLE;
+            newSubmission.Status__c = submitter.status;
+            newSubmission.Sent_At__c = submitter.sent_at;
+            newSubmission.Submission_URL__c = SLUG_HOST + submitter.slug;
+            newSubmission.Template_Name__c = templateName;  
+            
+            if (!Schema.sObjectType.ESign_Submission__c.isCreateable()) {
+                Logger.error('Insufficient permissions to create records in ESign_Submission__c');
+                Logger.saveLog();
+            }
+            else{
+                insert newSubmission;            
+            }
+        }
+        catch (Exception e){
+            Logger.error('Error in inserting to ESign_Submission__c for submission.created event: ' + e);
             Logger.saveLog();
         }
     }
