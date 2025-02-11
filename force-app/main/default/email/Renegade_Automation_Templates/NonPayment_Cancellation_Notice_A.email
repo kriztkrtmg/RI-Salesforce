@@ -1,0 +1,129 @@
+<messaging:emailTemplate subject="Action Needed: Your Insurance Coverage is at Risk" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody >
+        <html>
+
+        <head>
+          <title>Action Needed: Your Insurance Coverage is at Risk</title>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <style>
+                body {
+                    font-family: 'NoirNo1', sans-serif;
+                    color: #333333;
+                    line-height: 1.6;
+                }
+
+                .container {
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 20px;
+                    border: 1px solid #ddd;
+                }
+
+                .header {
+                    text-align: center;
+                    padding: 10px 0;
+                }
+
+                .header h2 {
+                    color: #2b6cb0;
+                }
+
+                .content {
+                    padding: 20px 0;
+                }
+
+                .cta-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    background-color: #2b6cb0;
+                    color: #ffffff;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+
+                .alt-options {
+                    padding-top: 20px;
+                    font-size: 0.9em;
+                    text-align: center;
+                    color: #555555;
+                }
+
+                .alt-options a {
+                    color: #2b6cb0;
+                    text-decoration: none;
+                }
+
+                .footer {
+                    padding: 0;
+                    font-size: 0.9em;
+                    text-align: left;
+                }
+            </style>
+        </head>
+
+        <body>
+            <div class="container">
+                <!-- Header Section -->
+                <div class="header">
+                    <h2>Your Insurance Coverage is at Risk</h2>
+                </div>
+
+                <!-- Main Content Section -->
+                <div class="content">
+                    <p>Dear {!recipient.FirstName},</p>
+                    <p>
+                        We've received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}. It is at risk of cancellation due to an outstanding payment.
+                    </p>
+                  
+                  <p>
+                   To ensure your coverage remains active, please make your payment directly to the carrier before <apex:outputText value=" {0,date,MMM dd, yyyy}">
+                                                            <apex:param value="{!relatedTo.VRNA__Cancellation_Date__c}" />
+                                                        </apex:outputText>, as per your notice of pending cancellation.
+                  </p>
+                  
+                  <!-- Primary CTA: Payment Link if Available -->
+            <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Billing_Company__r.Payment_Link__c))}"><a href="{!relatedTo.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank" class="cta-button">Make a Payment</a></apex:outputPanel>
+                    <hr />
+                  
+                  <p>
+                    We understand that unexpected circumstances can arise, and we are here to assist you. If you have any questions or need help with your payment, please feel free to reach out to us. 
+                  </p>
+                  
+                  
+                   <!-- Alternative Options -->
+            <div class="alt-options">
+              Choose a way to connect:<br/>
+                <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                   <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                   <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
+                </apex:outputPanel> | 
+                <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a> <br />
+                <span>({!relatedTo.Agency_Timings__c})</span>
+            </div>
+                  <br/>
+                    
+
+                    <!-- Signature Section -->
+                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                </div>
+                <!-- Logo Section at the Bottom -->
+                <div>
+                <c:riEmailFooter />
+            </div>
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
