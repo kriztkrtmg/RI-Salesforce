@@ -240,11 +240,17 @@ global without sharing class RI_DocusealWebhookHandler {
     // Method to send custom notification
     private static void sendCompletedFormNotification(String externalId, String documentName) {
         try {
+            List<SObject> parentRecords;
+            
             // Find the parent record based on external ID
-            List<SObject> parentRecords = Database.query(
-                'SELECT Id, Name, CreatedBy.ID FROM ' + getParentObjectApiName(externalId) + 
-                ' WHERE ID = \''+ externalId + '\' LIMIT 1'
-            );
+            if (externalId.startsWith('001')) {
+                parentRecords = Database.query(
+                'SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1');
+            } else if (externalId.startsWith('a0W')) {
+                parentRecords = Database.query(
+                'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1');
+            }
+
             if (!parentRecords.isEmpty()) {
                 // Create custom notification
                 CustomNotificationType notificationType = [
@@ -272,17 +278,5 @@ global without sharing class RI_DocusealWebhookHandler {
         finally{
             Logger.saveLog();
         }
-    }
-
-    // Helper method to determine the parent object based on external ID
-    private static String getParentObjectApiName(String externalId) {
-        // Implement logic to map external IDs to specific Salesforce objects
-        if (externalId.startsWith('001')) {
-            return 'Account';
-        } else if (externalId.startsWith('a0W')) {
-            return 'VRNA__Policy__c';
-        }
-        // Add more mappings as needed
-        return 'Account'; // Fallback to Account if no specific mapping
     }
 }
