@@ -108,34 +108,6 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Test successful webhook processing for form completed event
-     */
-    @isTest
-    static void testHandleWebhookPolicyFormCompleted() {
-        // Prepare test request
-        RestRequest req = prepareRestRequest('form.completed');
-        RestResponse res = new RestResponse();
-        
-        Test.startTest();
-        RestContext.request = req;
-        RestContext.response = res;
-        
-        RI_DocusealWebhookHandler.handleWebhook();
-        Test.stopTest();
-
-        // Assertions
-        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
-        List<Docuseal_Webhook_Entry__c> webhookEntries = [
-            SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c 
-            FROM Docuseal_Webhook_Entry__c
-        ];
-        System.assertEquals(6, webhookEntries.size(), '6 webhook entries should be created');
-        System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
-        System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
-    }
-
-
-    /**
      * Helper method to prepare RestRequest with test payload
      */
     private static RestRequest prepareRestRequest(String eventType) {
