@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
     <decisions>
@@ -18,7 +18,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_the_Related_Policy_Record</targetReference>
+                <targetReference>Assign_Email_SMS_To_Be_Sent</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -26,7 +26,7 @@
     <decisions>
         <name>Is_Valid_Policy</name>
         <label>Is Valid Policy?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Invalid</defaultConnectorLabel>
         <rules>
@@ -72,8 +72,7 @@
         <description>Formula to check if Carrier Short Name exists and then use it</description>
         <name>Carrier_Name</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c})), {!$Record.VRNA__Issuing_Carrier__r.Carrier_Short_Name__c}, {!$Record.VRNA__Issuing_Carrier__r.Name})</expression>
     </formulas>
     <interviewLabel>Email/SMS Automation - Non-Renewal {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Email/SMS Automation - Non-Renewal</label>
@@ -127,8 +126,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Update_the_Related_Policy_Record</name>
-        <label>Update the Related Policy Record</label>
+        <name>Assign_Email_SMS_To_Be_Sent</name>
+        <label>Assign Email/SMS To Be Sent</label>
         <locationX>50</locationX>
         <locationY>647</locationY>
         <inputAssignments>
@@ -146,7 +145,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Valid_Policy</targetReference>
@@ -181,7 +180,6 @@
     <textTemplates>
         <name>NonRenewalSMSBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
+        <text>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!Carrier_Name} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
     </textTemplates>
 </Flow>

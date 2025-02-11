@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Email</name>
@@ -185,14 +185,12 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>Send Email and SMS daily based on the type of email/sms to be sent for a policy, determined by value in the Email_To_Be_Sent__c and SMS_To_Be_Sent__c fields of a policy.</description>
+    <description>Send Email and SMS daily based on the type of email/sms to be sent for a policy, determined by value in the Email_To_Be_Sent__c and SMS_To_Be_Sent__c fields of a policy.</description>
     <environments>Default</environments>
     <formulas>
-        <name>carrierName</name>
+        <name>carrierShortName</name>
         <dataType>String</dataType>
-        <expression
-		>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>smsTemplate</name>
@@ -200,6 +198,8 @@
         <expression>CASE(
     {!$Record.SMS_To_Be_Sent__c}, 
     &apos;NonRenewalSMS&apos;, {!NonRenewalSMSTemplate}, 
+    &apos;SuccessfulRenewalSMS&apos;, {!SuccessfulRenewalSMSTemplate},
+    &apos;PolicyLapseSMS&apos;, {!PolicyLapseSMSTemplate},
     &apos;&apos;
 )</expression>
     </formulas>
@@ -383,7 +383,16 @@
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!carrierName} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. -Renegade Insurance</text>
+        <text>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, {!carrierShortName} has decided not to renew your policy, {!$Record.VRNA__Policy_Number__c}. Pls check your email to review your options. - Renegade Insurance</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PolicyLapseSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, your {!carrierShortName} {!$Record.VRNA__Policy_Type__c} insurance, {!$Record.VRNA__Policy_Number__c}, has lapsed. Pls call {!$Record.Agency_Phones__c} ASAP to reinstate your coverage and avoid a gap. Ignore if paid. - Renegade Insurance</text>
+    </textTemplates>
+    <textTemplates>
+        <name>SuccessfulRenewalSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!$Record.VRNA__Account__r.VRNA__First_Name__c}, thank you for renewing your {!carrierShortName} {!$Record.VRNA__Policy_Type__c} insurance ({!$Record.VRNA__Policy_Number__c}); we're here to support you with any questions or additional coverage needs. - Renegade Insurance</text>
     </textTemplates>
 </Flow>
