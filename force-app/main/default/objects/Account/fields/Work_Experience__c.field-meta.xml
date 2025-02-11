@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Work_Experience__c</fullName>
+    <description>Used to store the users experience in the text form</description>
+    <externalId>false</externalId>
+    <label>Work Experience</label>
+    <length>7000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>25</visibleLines>
+</CustomField>
