@@ -38,5 +38,11 @@
                 fetch-results={showQuoteResults}
                 display-only="true">
             </c-quote-presentation-table>
+            <template if:true={renegadeAppointedProviderOptions}>
+                <br/>
+                <p>Didn't get the quote you wanted? Check out the below carriers.</p>
+                <br/>
+                <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
+            </template>
     </c-modal>
 </template>
