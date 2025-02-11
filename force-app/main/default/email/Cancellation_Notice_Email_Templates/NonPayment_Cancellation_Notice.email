@@ -29,6 +29,9 @@
                 }
 
                 .header h2 {
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
                     color: #2b6cb0;
                 }
 
@@ -72,6 +75,11 @@
 
         <body>
             <div class="container">
+            
+                <!-- Renegade Logo-->
+                <div>
+                    <c:riEmailHeader />
+                </div>
                 <!-- Header Section -->
                 <div class="header">
                     <h2>Your Insurance Coverage is at Risk</h2>
