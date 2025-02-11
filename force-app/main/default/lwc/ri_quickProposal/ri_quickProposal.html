@@ -365,6 +365,17 @@
 											required
 										></lightning-record-picker>
 									</template>
+									<template if:true={isSelectedCustomer}>
+										<lightning-record-picker
+											label="Customer Name:"
+											placeholder="Search Customer Name.."
+											object-api-name="Account"
+											onchange={handleCustomerSelectChange}
+											value={selectedCustomerId}
+											filter={customerFilterCriteria}
+											required
+										></lightning-record-picker>
+									</template>
 									<lightning-input-address
 										address-label="Address:"
 										street-label="Street"
