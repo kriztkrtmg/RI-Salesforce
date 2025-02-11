@@ -118,6 +118,36 @@ public without sharing class RI_QuotingPicklistController {
         }
         return groupCarrierWrapper(carriers);
     }
+
+    @AuraEnabled
+    public static List<RI_CarrierWrapper> fetchRenegadeAppointedCarriers(Id quoteRequestId) {
+        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
+        String stateCode = extractRatingState(quoteRequest);
+        String lobType = quoteRequest.Line_of_Business_Type__c;
+        String integrationType =  'RENEGADE_APPOINTED';
+
+        if (String.isNotBlank(stateCode)) {
+            List<RI_LOBCarrier> lobCarriers = RI_LOBCarrierService.getCarriersByStateLobTypeAndIntegrationType(
+                lobType,
+                stateCode,
+                integrationType
+            );
+            return RI_LOBCarrier.convertToCarrierWrapper(lobCarriers);
+        }else{
+            Logger.error('Could not fetch renegade appointed carriers for quoteRequestId ', quoteRequestId);
+            Logger.saveLog();
+            return null;
+        }
+    }
+
+    private static String extractRatingState(Quote_Request__c quoteRequest){
+        if(quoteRequest.Line_of_Business_Type__c.equalsIgnorecase('HOME') && quoteRequest.Property__c != null){
+            return quoteRequest.Property__r.Property_State__c;
+        }else{
+            Account associatedAccount = [SELECT Id,ShippingStateCode FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
+            return associatedAccount.ShippingStateCode;
+        }
+    }
     
     public static Map<String,List<RI_CarrierWrapper>> groupCarrierWrapper(List<RI_CarrierWrapper> carrierWrappers){
         Map<String, List<RI_CarrierWrapper>> groupedCarrierWrapper = new Map<String,List<RI_CarrierWrapper>>();

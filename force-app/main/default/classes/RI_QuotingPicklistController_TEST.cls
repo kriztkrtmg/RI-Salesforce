@@ -3,6 +3,9 @@
 )
 @IsTest
 public class RI_QuotingPicklistController_TEST {
+	@TestVisible
+	static final String RENEGADE_APPOINTED_CARRIER_MOCK_RESPONSE = '[{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"AUTO","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED"}]},{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"lineOfBusiness":"AUTO","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"RENEGADE_APPOINTED"}]}]';
+	
 	@IsTest
 	static void shouldReturnAddressMapByPolicyAndLob() {
 		Account account = RI_TestUtility.createAccount('Account A');
@@ -104,6 +107,43 @@ public class RI_QuotingPicklistController_TEST {
 				'Should return renegade appointed carriers with count 1.'
 			);
 		}
+		Test.stopTest();
+	}
+
+	@IsTest
+	static void shouldReturnRenegadeAppointedCarriers() {
+		Account account = RI_TestUtility.createAccount('Test Account');
+		account.Id = null;
+        account.ShippingStateCode = 'GA';
+		insert account;
+
+		VRNA__Policy__c policy = new VRNA__Policy__c();
+		policy.VRNA__Account__c = account.Id;
+		policy.VRNA__Policy_Type__c = 'Accident';
+		insert policy;
+
+		Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
+		quoteRequest.Policy__c = policy.Id;
+		quoteRequest.Line_of_Business_Type__c = 'AUTO';
+		insert quoteRequest;
+
+		HttpResponse carrierRes = new HttpResponse();
+		carrierRes.setStatusCode(200);
+		carrierRes.setBody(RENEGADE_APPOINTED_CARRIER_MOCK_RESPONSE);
+		RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+			RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(RENEGADE_APPOINTED_CARRIER_MOCK_RESPONSE)
+		);
+		mock.addResponse(carrierRes);
+		
+        Test.setMock(HttpCalloutMock.class, mock);
+		Test.startTest();
+		List<RI_CarrierWrapper> carriers = RI_QuotingPicklistController.fetchRenegadeAppointedCarriers(quoteRequest.Id);
+		System.assertEquals(2, carriers.size(), 'Should return RENEGADE_APPOINTED carriers.');
+		System.assertEquals(
+				2,
+				carriers.size(),
+				'Should return 2 Renegade appointed carriers.'
+		);
 		Test.stopTest();
 	}
 
