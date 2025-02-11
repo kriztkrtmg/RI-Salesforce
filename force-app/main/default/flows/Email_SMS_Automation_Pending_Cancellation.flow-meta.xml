@@ -252,7 +252,7 @@
     </decisions>
     <description>Email/SMS Automation for Pending Cancellation</description>
     <environments>Default</environments>
-    <interviewLabel>Email/SMS Automation - Non-Renewal {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel>Email/SMS Automation for Pending Cancellation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Email/SMS Automation - Pending-Cancellation</label>
     <processMetadataValues>
         <name>BuilderType</name>
