@@ -99,7 +99,9 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     getRenegadeAppointedCarriers(quoteRequestId){
         fetchRenegadeAppointedCarriers({quoteRequestId: quoteRequestId})
             .then(data => {
-                this.renegadeAppointedProviderOptions = data;
+                if(data){
+                    this.renegadeAppointedProviderOptions = data;
+                }
             })        
             .catch(error => {
                 console.log(error);
