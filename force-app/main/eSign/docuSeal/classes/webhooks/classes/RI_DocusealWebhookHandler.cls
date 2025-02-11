@@ -34,7 +34,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global List<SubmissionDetails> submitters;
         global TemplateDetails template;
         global List<DocumentDetails> documents;
-        global List<FieldValues> values;
+        global List<FieldValue> values;
         global String submission_url;
         global String submission_id;
         global String decline_reason;
@@ -69,7 +69,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global String url;
     }
 
-    global class FieldValues {
+    global class FieldValue {
         global String field;
         global String value;
     }
@@ -182,8 +182,8 @@ global without sharing class RI_DocusealWebhookHandler {
     
     // Helper method to extract field value 
     // from values array on form completeion
-    private static String getFieldValue(List<FieldValues> values, String fieldName) {
-        for (FieldValues fv : values) {
+    private static String getFieldValue(List<FieldValue> values, String fieldName) {
+        for (FieldValue fv : values) {
             if (fv.field == fieldName) {
                 return fv.value;
             }
