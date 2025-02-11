@@ -33,7 +33,6 @@ export default class ExternalTextViewer extends LightningElement {
         
         try {
             const response = await fetch(this.fileUrl);
-            console.log(response)
             if (response.ok) {
                 this.fileContent = await response.text();
             } else {
