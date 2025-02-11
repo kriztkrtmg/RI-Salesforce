@@ -1,7 +1,7 @@
 /**
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
- * @last modified on  : 02-07-2025
+ * @last modified on  : 02-11-2025
 **/
 @isTest
 private class RI_DocusealWebhookHandler_TEST {
@@ -18,6 +18,13 @@ private class RI_DocusealWebhookHandler_TEST {
             Phone = '1234567890'
         );
         insert testAccount;
+
+        RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
+			webhook_key__c = 'testWebhookKey1',
+			key__c = 'adminKey1',
+			adminEmail__c = 'admin1@renegadeinsurance.com'
+		);
+		insert testCred;
     }
 
     /**
@@ -95,11 +102,10 @@ private class RI_DocusealWebhookHandler_TEST {
             SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c 
             FROM Docuseal_Webhook_Entry__c
         ];
-        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+        System.assertEquals(6, webhookEntries.size(), '6 webhook entries should be created');
         System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
         System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
     }
-
 
     /**
      * Helper method to prepare RestRequest with test payload
@@ -124,13 +130,13 @@ private class RI_DocusealWebhookHandler_TEST {
      */
     private static String createMockPayload(String eventType) {
         
-         Account testAccount = [
-            SELECT Id, VRNA__External_ID__c 
+        Account testAccount = [
+            SELECT Id 
             FROM Account 
             WHERE Name = 'Test Account'
             ];
         
-            String mockPayload = '{' +
+        String mockPayload = '{' +
             '"event_type": "' + eventType + '",' +
             '"timestamp": "2023-01-01T00:00:00Z",' +
             '"data": {' +
@@ -146,6 +152,26 @@ private class RI_DocusealWebhookHandler_TEST {
                 '"decline_reason": "Test decline reason",' +
                 '"documents": [' +
                     '{' +
+                        '"name": "Driver Exclusion Documentation",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Signed Application",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "UM/UIM Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Signed Terrorism Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Wind Mitigation Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
                         '"name": "Test Document",' +
                         '"url": "https://test-document-url.com"' +
                     '}' +
@@ -154,7 +180,13 @@ private class RI_DocusealWebhookHandler_TEST {
                     '"id":"1153370",' +
                     '"status":"completed",' + 
                     '"url":"https://docuseal.com/e/J1sQMJNDa5ttRd"'+
-                '}'+
+                '},'+
+                '"values":[' +
+                    '{' + 
+                        '"field":"Signature Field 1",' +
+                        '"value":"https://docuseal.com/file/WyI0NjBhNTFhfc74ca624858ed81b681/signature.png"' +
+                    '}' +
+                ']' +
             '}' +
         '}';
         return mockPayload;
