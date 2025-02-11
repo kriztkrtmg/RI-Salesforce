@@ -30,7 +30,19 @@ export default class DocumentList extends LightningElement {
 		{ label: "File Name", fieldName: "fileName", type: "text" },
 		{ label: "Description", fieldName: "description", type: "text" },
 		{ label: "Added By", fieldName: "addWho", type: "text" },
-		{ label: "Added Date", fieldName: "addDate", type: "date" },
+		{ 
+			label: "Added Date", 
+			fieldName: "addDate", 
+			type: "date", 
+			typeAttributes:{
+				year: "numeric",
+				month: "long",
+				day: "2-digit",
+				hour: "2-digit",
+				minute: "2-digit",
+				second: "2-digit"
+			} 
+		},
 		{ label: "Notes", fieldName: "notes", type: "text" },
 		{
 			label: "Actions",
