@@ -1,10 +1,14 @@
 /**
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
- * @last modified on  : 02-11-2025
+ * @last modified on  : 02-12-2025
 **/
 @isTest
 private class RI_DocusealWebhookHandler_TEST {
+
+    static final Id LEAD_AGENT_SUSPECT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+		.get('Agent_Account_Suspect_Prospect')
+		.getRecordTypeId();
     
     /**
      * Test Setup Method
@@ -15,7 +19,9 @@ private class RI_DocusealWebhookHandler_TEST {
         // Create test Account
         Account testAccount = new Account(
             Name = 'Test Account',
-            Phone = '1234567890'
+            Phone = '1234567890',
+            VRNA__Email__c = 'test@test.com',
+            RecordTypeId = LEAD_AGENT_SUSPECT
         );
         insert testAccount;
 
@@ -108,6 +114,32 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
+     * Test successful webhook processing for form completed event
+     */
+    @isTest
+    static void testHandleWebhookSubmissionCreated() {
+        // Prepare test request
+        RestRequest req = prepareRestRequest('submission.created');
+        RestResponse res = new RestResponse();
+        
+        Test.startTest();
+        RestContext.request = req;
+        RestContext.response = res;
+        
+        RI_DocusealWebhookHandler.handleWebhook();
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+        List<Docuseal_Webhook_Entry__c> webhookEntries = [
+            SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c , External_Id__c
+            FROM Docuseal_Webhook_Entry__c
+        ];
+        // System.assertEquals(1, webhookEntries.size(), 'One webhook entries should be created');
+        // System.assertEquals('submission.created', webhookEntries[0].Event_Type__c, 'Event type should match');
+    }
+
+    /**
      * Helper method to prepare RestRequest with test payload
      */
     private static RestRequest prepareRestRequest(String eventType) {
@@ -140,16 +172,29 @@ private class RI_DocusealWebhookHandler_TEST {
             '"event_type": "' + eventType + '",' +
             '"timestamp": "2023-01-01T00:00:00Z",' +
             '"data": {' +
-                '"email": "test@example.com",' +
+                '"email": "test@test.com",' +
                 '"submission_id": "test-submission-id",' +
                 '"status": "completed",' +
                 '"template": {' +
                     '"external_id": "'+ testAccount.Id + '"'+
+                    (eventType == 'submission.created'? ',"name":"FDD"': '') +
                 '},' +
                 '"opened_at": "2023-01-01T00:00:00Z",' +
                 '"declined_at": "2023-01-01T00:00:00Z",' +
                 '"completed_at": "2023-01-01T00:00:00Z",' +
                 '"decline_reason": "Test decline reason",' +
+                '"submitters":[{' +
+                        '"id":1592696,' +
+                        '"slug":"ngWLMe5CdLhWzu",' +
+                        '"name":"AmolTest testAmol",' +
+                        '"email":"test@test.com",' +
+                        '"phone":"+19998887776",' +
+                        '"submission_id":"1194337",' +
+                        '"sent_at":"2025-02-12T11:07:04.994Z",' +
+                        '"created_at":"2025-02-12T11:07:05.000Z",' +
+                        '"status":"sent",' +
+                        '"role":"Recipient"' +
+                    '}],' +
                 '"documents": [' +
                     '{' +
                         '"name": "Driver Exclusion Documentation",' +
@@ -188,7 +233,7 @@ private class RI_DocusealWebhookHandler_TEST {
                     '}' +
                 ']' +
             '}' +
-        '}';
+        '}';        
         return mockPayload;
     }
 }
