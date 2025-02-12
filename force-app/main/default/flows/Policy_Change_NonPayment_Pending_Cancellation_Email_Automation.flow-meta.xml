@@ -652,7 +652,7 @@ ISCHANGED({!$Record.VRNA__Cancellation_Date__c}),
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <subflows>
         <name>Determine_Sender_Receiver_Eligibility</name>
         <label>Determine Sender/Receiver Eligibility</label>

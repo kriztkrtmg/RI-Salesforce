@@ -193,6 +193,20 @@
         <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!$Record.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!$Record.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
+        <name>clientName</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    NOT(ISBLANK({!$Record.VRNA__Account__r.VRNA__First_Name__c})),
+    {!$Record.VRNA__Account__r.VRNA__First_Name__c},
+    {!$Record.VRNA__Account__r.VRNA__Last_Name__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>paymentText</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!$Record.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+    </formulas>
+    <formulas>
         <name>smsTemplate</name>
         <dataType>String</dataType>
         <expression>CASE(
@@ -200,6 +214,9 @@
     &apos;NonRenewalSMS&apos;, {!NonRenewalSMSTemplate}, 
     &apos;SuccessfulRenewalSMS&apos;, {!SuccessfulRenewalSMSTemplate},
     &apos;PolicyLapseSMS&apos;, {!PolicyLapseSMSTemplate},
+    &apos;Cancellation_NonPaymentSMS&apos;, {!Cancellation_NonPaymentSMSTemplate},
+    &apos;Cancellation_UW_Reasons_SMS&apos;, {!Cancellation_UW_Reasons_SMSTemplate},
+    &apos;Cancellation_IR_SMS&apos;, {!Cancellation_IR_SMSTemplate},
     &apos;&apos;
 )</expression>
     </formulas>
@@ -380,6 +397,21 @@
         </inputAssignments>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
+    <textTemplates>
+        <name>Cancellation_IR_SMSTemplate</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;Hi {!clientName}, cancellation has been requested for your {!carrierShortName} {!$Record.VRNA__Policy_Type__c} policy. Please check your registered email for more details. -Renegade Ins&lt;/span&gt;&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Cancellation_NonPaymentSMSTemplate</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;Hi {!clientName}, your {!carrierShortName} {!$Record.VRNA__Policy_Type__c} insurance,{!$Record.VRNA__Policy_Number__c}, will cancel on {!$Record.VRNA__Cancellation_Date__c}. {!paymentText} to ensure coverage. -Renegade Ins&lt;/span&gt;&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Cancellation_UW_Reasons_SMSTemplate</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;Hi {!clientName}, your {!carrierShortName} {!$Record.VRNA__Policy_Type__c} insurance,{!$Record.VRNA__Policy_Number__c}, will cancel on {!$Record.VRNA__Cancellation_Date__c}. Please call {!$Record.Agency_Phones__c} to ensure coverage. -Renegade Ins&lt;/span&gt;&lt;/p&gt;</text>
+    </textTemplates>
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
