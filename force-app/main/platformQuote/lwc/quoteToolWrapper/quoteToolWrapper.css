@@ -7,3 +7,8 @@ lightning-button.managecreds {
 	--sds-c-button-brand-color-background: #232A40;
     --sds-c-button-text-color: #F5F7FC;
 }
+
+.slds-modal__content {
+    display: flex;
+    flex-direction: column;
+}

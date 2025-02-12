@@ -3,6 +3,7 @@ public with sharing class RI_LOBCarrierService {
 	public static final String LOB_CODE_AUTO = 'AUTO';
 	public static final String LOB_CODE_FLOOD = 'FLOOD';
 	public static final String STATE_PARAMS = '?stateOrProvinceCode=';
+	public static final String INTEGRATION_TYPE_PARAMS = '&integrationType=';
 	public static final String BASE_URL = '/phoenix/api/v2/line-of-business/{0}/carriers';
 	public static final String BASE_URL_ALL_CARRIERS = '/phoenix/api/v2/line-of-business/carriers';
 	public static final String BASE_URL_TOGGLE_CARRIERS = '/phoenix/api/v2/admin/line-of-business/{0}/carriers/{1}?enable={2}';
@@ -13,7 +14,7 @@ public with sharing class RI_LOBCarrierService {
 
 	public static Map<String, RI_LOBCarrier> getLOBCarriersByCarrierCode(String lineOfBusinessCode) {
 		Map<String, RI_LOBCarrier> lobCarriersByCarrierCodes = new Map<String, RI_LOBCarrier>();
-		List<RI_LOBCarrier> responseCarriers = getLOBCarriers(lineOfBusinessCode, null);
+		List<RI_LOBCarrier> responseCarriers = getLOBCarriers(lineOfBusinessCode, null, null);
 
 		for (RI_LOBCarrier lobCarrier : responseCarriers) {
 			lobCarriersByCarrierCodes.put(lobCarrier.carrierCode, lobCarrier);
@@ -22,7 +23,7 @@ public with sharing class RI_LOBCarrierService {
 		return lobCarriersByCarrierCodes;
 	}
 
-	public static List<RI_LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String state) {
+	public static List<RI_LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String state, String integrationType) {
 		if (!LOB_CODES.contains(lineOfBusinessCode)) {
 			throw new LOBCarrierServiceException('LOB Code not found');
 		}
@@ -32,17 +33,25 @@ public with sharing class RI_LOBCarrierService {
 		if (String.isNotBlank(state)) {
 			carriersEndpoint += STATE_PARAMS + state;
 		}
+		if (String.isNotBlank(integrationType)){
+			carriersEndpoint += INTEGRATION_TYPE_PARAMS + integrationType;
+		}
 
 		String response = performGetRequest(carriersEndpoint);
 		List<RI_LOBCarrier> responseCarriers = (List<RI_LOBCarrier>) JSON.deserialize(
 			response,
 			List<RI_LOBCarrier>.class
 		);
+		
 		return responseCarriers;
 	}
 
+	public static List<RI_LOBCarrier> getCarriersByStateLobTypeAndIntegrationType(String lobType, String state, String integrationType) {
+		return getLOBCarriers(lobType, state, integrationType);
+	}
+
 	public static List<RI_LOBCarrier> getCarriersByStateAndlobType(String state, String lobType) {
-		return getLOBCarriers(lobType, state);
+		return getLOBCarriers(lobType, state, null);
 	}
 
 	public static List<RI_LOBCarrier> getAllCarriers() {
