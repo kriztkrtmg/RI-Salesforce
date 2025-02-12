@@ -121,31 +121,52 @@ public without sharing class RI_QuotingPicklistController {
 
     @AuraEnabled
     public static List<RI_CarrierWrapper> fetchRenegadeAppointedCarriers(Id quoteRequestId) {
-        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        String stateCode = extractRatingState(quoteRequest);
-        String lobType = quoteRequest.Line_of_Business_Type__c;
-        String integrationType =  'RENEGADE_APPOINTED';
+        try{
+            List<Quote_Request__c> quoteRequests = RI_QuoteRequestSelector.getRequestById(quoteRequestId);
+            
+            if(quoteRequests == null){
+                Logger.error('No Quote Request found for quoteRequestId ', quoteRequestId);
+                Logger.saveLog();
+                return null;
+            }
+            
+            Quote_Request__c quoteRequest = quoteRequests[0];
+            String stateCode = extractRatingState(quoteRequest);
+            String lobType = quoteRequest.Line_of_Business_Type__c;
+            String integrationType =  'RENEGADE_APPOINTED';
 
-        if (String.isNotBlank(stateCode)) {
+            if (String.isBlank(stateCode) || String.isBlank(lobType)) {
+                Logger.error('Both State and Lob type are required to fetch Renegade Appointed carriers for quoteRequestId = ', quoteRequestId);
+                Logger.saveLog();
+                return null;
+            }
+
             List<RI_LOBCarrier> lobCarriers = RI_LOBCarrierService.getCarriersByStateLobTypeAndIntegrationType(
-                lobType,
-                stateCode,
-                integrationType
-            );
+                    lobType,
+                    stateCode,
+                    integrationType
+                );
             return RI_LOBCarrier.convertToCarrierWrapper(lobCarriers);
-        }else{
-            Logger.error('Could not fetch renegade appointed carriers for quoteRequestId ', quoteRequestId);
+
+        }catch(Exception e){
+            Logger.error('Exception while Fetching Renegade Appointed carriers for quoteRequestId = ' + quoteRequestId , e.getMessage());
             Logger.saveLog();
             return null;
         }
     }
 
     private static String extractRatingState(Quote_Request__c quoteRequest){
-        if(quoteRequest.Line_of_Business_Type__c.equalsIgnorecase('HOME') && quoteRequest.Property__c != null){
-            return quoteRequest.Property__r.Property_State__c;
-        }else{
-            Account associatedAccount = [SELECT Id,ShippingStateCode FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
-            return associatedAccount.ShippingStateCode;
+        try{
+            if(quoteRequest.Line_of_Business_Type__c.equalsIgnoreCase('HOME') && quoteRequest.Property__c != null){
+                return quoteRequest.Property__r.Property_State__c;
+            }else{
+                Account associatedAccount = [SELECT Id, ShippingStateCode FROM Account WHERE Id=:quoteRequest.Policy__r.VRNA__Account__c];
+                return associatedAccount.ShippingStateCode;
+            }
+        }catch(Exception e){
+            Logger.error('Exception while Extracting State Rating Code', e.getMessage());
+            Logger.saveLog(); 
+            return null;
         }
     }
     

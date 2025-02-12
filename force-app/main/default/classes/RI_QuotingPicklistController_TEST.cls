@@ -114,7 +114,7 @@ public class RI_QuotingPicklistController_TEST {
 	static void shouldReturnRenegadeAppointedCarriers() {
 		Account account = RI_TestUtility.createAccount('Test Account');
 		account.Id = null;
-        account.ShippingStateCode = 'GA';
+		account.ShippingStateCode = 'GA';
 		insert account;
 
 		VRNA__Policy__c policy = new VRNA__Policy__c();
