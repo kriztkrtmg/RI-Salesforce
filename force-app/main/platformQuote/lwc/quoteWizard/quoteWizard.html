@@ -118,7 +118,7 @@
                                         onfailedquoteselected={handleFailedQuoteSelected}
                                         onshowerror={handleShowError}>
             </c-quote-presentation-table>
-            <p style="font-weight: bold; text-align: center; margin:15px;">Didn’t get the quote you wanted? Check out the carriers below.</p>
+            <p style="font-weight: bold;text-align: left;margin-top: 15px;margin-bottom: 15px;margin-left: 6px;">Didn’t get the quote you wanted? Check out the carriers below.</p>
             <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
             <div slot="actions">
                 <lightning-button label="Save Quotes" onclick={handleSavePresentedQuotes}></lightning-button>
