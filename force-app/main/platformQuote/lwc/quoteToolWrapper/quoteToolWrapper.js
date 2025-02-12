@@ -26,10 +26,6 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     activeFilter = "ALL";
     renegadeAppointedProviderOptions;
 
-    get _modal() {
-        return this.template.querySelector("c-modal");
-    }
-
     constructor(){
         super();
         this._initCols();
@@ -92,7 +88,6 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             this.selectedRowId = row.qrId;
             this.getRenegadeAppointedCarriers(row.qrId);
             this.showQuoteResults = true;
-            this._modal.show();
         }
     }
 
@@ -106,6 +101,10 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             .catch(error => {
                 console.log(error);
             });
+    }
+
+    handleModalClose(){
+        this.showQuoteResults = false;
     }
 
     /**
