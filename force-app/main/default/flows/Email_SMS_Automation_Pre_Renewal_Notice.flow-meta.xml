@@ -384,7 +384,7 @@
         ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Commercial&quot;),
         CASE(
             {!$Record.VRNA__Days_Until_Expired__c},
-            15, &quot;PreRenewalCommercialSMS_15&quot;,
+            15, &quot;PreRenewalCommercialSMS_30&quot;,
             7, &quot;PreRenewalCommercialSMS_7&quot;,
             1, &quot;PreRenewalCommercialSMS_1&quot;,
             null
@@ -393,7 +393,7 @@
             ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Trucking&quot;),
             CASE(
                 {!$Record.VRNA__Days_Until_Expired__c},
-                15, &quot;PreRenewalTruckingSMS_15&quot;,
+                15, &quot;PreRenewalTruckingSMS_30&quot;,
                 7, &quot;PreRenewalTruckingSMS_7&quot;,
                 1, &quot;PreRenewalTruckingSMS_1&quot;,
                 null
