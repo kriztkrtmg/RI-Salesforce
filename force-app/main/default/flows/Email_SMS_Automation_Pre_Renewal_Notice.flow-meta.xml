@@ -144,7 +144,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_SMS_To_Be_Sent_AutoPay</targetReference>
+                <targetReference>Assign_SMS_To_Be_Sent_Mortgagee_Pay</targetReference>
             </connector>
             <label>Mortgagee Pay</label>
         </rules>
@@ -166,7 +166,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Assign_SMS_To_Be_Sent_Mortgagee_Pay</targetReference>
+                <targetReference>Assign_SMS_To_Be_Sent_AutoPay</targetReference>
             </connector>
             <label>Auto Pay</label>
         </rules>
@@ -422,7 +422,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <name>Assign_SMS_To_Be_Sent_AutoPay</name>
+        <name>Assign_SMS_To_Be_Sent_Mortgagee_Pay</name>
         <label>Assign SMS To Be Sent</label>
         <locationX>314</locationX>
         <locationY>684</locationY>
@@ -438,7 +438,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <name>Assign_SMS_To_Be_Sent_Mortgagee_Pay</name>
+        <name>Assign_SMS_To_Be_Sent_AutoPay</name>
         <label>Assign SMS To Be Sent</label>
         <locationX>578</locationX>
         <locationY>684</locationY>
