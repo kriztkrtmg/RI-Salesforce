@@ -96,15 +96,20 @@
                                 <apex:outputPanel rendered="{!relatedTo.Payment_Type__c == 'Mortgagee Pay'}">
                                     <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
                                         insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
-                                        0)} day(s). Since your premium is paid through your lender, they are responsible for making the payment.
-                                        We recommend verifying with your lender that the payment will be processed on time to avoid any issues.
+                                        0)} day(s).
+                                    </p>
+                                    <br/>
+                                    <p class="email-text">Since your premium is paid through your lender, they are responsible for making the payment. We recommend verifying
+                                        with your lender that the payment will be processed on time to avoid any issues.
                                     </p>
                                 </apex:outputPanel>
                                 <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
                                     <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
                                         insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
-                                        0)} day(s). Since you are enrolled in auto-pay, your renewal payment is scheduled to be processed automatically
-                                        by the carrier.
+                                        0)} day(s).
+                                    </p>
+                                    <br/>
+                                    <p class="email-text">Since you are enrolled in auto-pay, your renewal payment is scheduled to be processed automatically by the carrier.
                                     </p>
                                 </apex:outputPanel>
                                 <apex:outputPanel rendered="{!NOT(OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay'))}">
@@ -125,6 +130,7 @@
                                         <li>No action is needed if your lender confirms the payment.</li>
                                         <li>If you've changed lenders recently, confirm they have your updated policy details.</li>
                                     </ul>
+                                    <br/>
                                     <p class="email-text">
                                         If you have any questions or need assistance, we're here to help.
                                     </p>
@@ -137,6 +143,7 @@
                                         <li>No action is required if your payment method is current.</li>
                                         <li>If you've recently updated your credit card or bank details, please verify with Test Carrier to ensure a smooth transaction.</li>
                                     </ul>
+                                    <br/>
                                     <p class="email-text">
                                         If you have any questions or need assistance, we're here to help.
                                     </p>
