@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 02-05-2025
+ * @last modified on  : 02-12-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -154,14 +154,37 @@ public with sharing class RI_DocuSealSubmissionController {
     }
 
     @AuraEnabled(cacheable=true)
-    public static List<ESign_Submission__c> getSubmissions(String policyId) {
-        return [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
-                Completed_Form_URL__c,  Status__c, Document_Type__c , 
-                Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
-                Decline_Reason__c, Submission_ID__c
-                FROM ESign_Submission__c 
-                WHERE Linked_Policy__c = :policyId
-                ORDER BY Sent_At__c DESC];
+    public static List<ESign_Submission__c> getSubmissions(String parentId) {
+        List<ESign_Submission__c> result = null;
+        Logger.debug('getSubmissions for ' + parentId);
+        Logger.saveLog();
+        try{
+            if (parentId.startsWith('001')){
+                result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
+                    Completed_Form_URL__c,  Status__c, Document_Type__c , 
+                    Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
+                    Decline_Reason__c, Submission_ID__c
+                    FROM ESign_Submission__c 
+                    WHERE Linked_Account__c = :parentId
+                    ORDER BY Sent_At__c DESC];
+            }
+            else if(parentId.startsWith('a0W')){
+                result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
+                    Completed_Form_URL__c,  Status__c, Document_Type__c , 
+                    Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
+                    Decline_Reason__c, Submission_ID__c
+                    FROM ESign_Submission__c 
+                    WHERE Linked_Policy__c = :parentId 
+                    ORDER BY Sent_At__c DESC];
+            }
+            else {
+                throw new AuraHandledException('Error fetching submission records for '+ parentId);
+            }
+            return result;
+        }
+        catch (Exception e) {
+            throw new AuraHandledException('Error fetching submission records: ' + e.getMessage());
+        }
     }
 
     @AuraEnabled
