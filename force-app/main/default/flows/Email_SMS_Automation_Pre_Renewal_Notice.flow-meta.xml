@@ -4,7 +4,7 @@
     <decisions>
         <name>Determine_Department_or_Policy_Type</name>
         <label>Determine Department or Policy Type?</label>
-        <locationX>1766</locationX>
+        <locationX>1964</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>Invalid Department or Policy Type</defaultConnectorLabel>
         <rules>
@@ -77,7 +77,7 @@
     <decisions>
         <name>Is_Valid_Policy</name>
         <label>Is Valid Policy?</label>
-        <locationX>2492</locationX>
+        <locationX>2723</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>Invalid</defaultConnectorLabel>
         <rules>
@@ -120,12 +120,9 @@
     <decisions>
         <name>Payment_Decision</name>
         <label>Payment Decision?</label>
-        <locationX>578</locationX>
+        <locationX>710</locationX>
         <locationY>576</locationY>
-        <defaultConnector>
-            <targetReference>Assign_SMS_To_Be_Sent_Other</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>All Other Pays</defaultConnectorLabel>
+        <defaultConnectorLabel>Don&apos;t Send SMS</defaultConnectorLabel>
         <rules>
             <name>Mortgagee_Pay</name>
             <conditionLogic>and</conditionLogic>
@@ -170,11 +167,33 @@
             </connector>
             <label>Auto Pay</label>
         </rules>
+        <rules>
+            <name>All_Other_Pays</name>
+            <conditionLogic>NOT(1 OR 2)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Payment_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Mortgagee Pay</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Pay_Mode__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Autopay</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_SMS_To_Be_Sent_Other</targetReference>
+            </connector>
+            <label>All Other Pays</label>
+        </rules>
     </decisions>
     <decisions>
         <name>Should_Send_Email_or_SMS_Home</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>578</locationX>
+        <locationX>710</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -225,7 +244,7 @@
     <decisions>
         <name>Should_Send_Email_or_SMS_Personal</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>1634</locationX>
+        <locationX>1898</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -278,7 +297,7 @@
     <decisions>
         <name>Should_Send_Email_or_SMS_Trucking_Commercial</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>2426</locationX>
+        <locationX>2690</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -422,22 +441,6 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <name>Assign_SMS_To_Be_Sent_Mortgagee_Pay</name>
-        <label>Assign SMS To Be Sent</label>
-        <locationX>314</locationX>
-        <locationY>684</locationY>
-        <connector>
-            <targetReference>Send_Email_SMS</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>SMS_To_Be_Sent__c</field>
-            <value>
-                <stringValue>PreRenewalMortgageePaySMS</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
         <name>Assign_SMS_To_Be_Sent_AutoPay</name>
         <label>Assign SMS To Be Sent</label>
         <locationX>578</locationX>
@@ -449,6 +452,22 @@
             <field>SMS_To_Be_Sent__c</field>
             <value>
                 <stringValue>PreRenewalAutoPaySMS</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Assign_SMS_To_Be_Sent_Mortgagee_Pay</name>
+        <label>Assign SMS To Be Sent</label>
+        <locationX>314</locationX>
+        <locationY>684</locationY>
+        <connector>
+            <targetReference>Send_Email_SMS</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>SMS_To_Be_Sent__c</field>
+            <value>
+                <stringValue>PreRenewalMortgageePaySMS</stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -470,7 +489,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>2366</locationX>
+        <locationX>2597</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Valid_Policy</targetReference>
@@ -579,7 +598,7 @@
     <subflows>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
-        <locationX>578</locationX>
+        <locationX>710</locationX>
         <locationY>960</locationY>
         <flowName>Email_SMS_Automation_Send_Email_and_SMS_Subflow</flowName>
         <inputAssignments>
