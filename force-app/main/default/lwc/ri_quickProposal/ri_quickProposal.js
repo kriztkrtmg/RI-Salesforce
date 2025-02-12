@@ -143,7 +143,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
     @track slides = [];
 	selectedSlidesArray = [];
 	get hasPermission() {
-        return hasPermission;
+        return true;
     }
 
 	quoteColumns = [

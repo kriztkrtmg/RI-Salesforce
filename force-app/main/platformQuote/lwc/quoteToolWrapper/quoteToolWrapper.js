@@ -2,6 +2,7 @@ import { LightningElement, api, track } from "lwc";
 import { loadStyle }                        from 'lightning/platformResourceLoader';
 import getQuoteRequests from "@salesforce/apex/RI_QuotingController.getQuoteRequests";
 import cloneQuoteRequest from "@salesforce/apex/RI_QuotingController.cloneQuoteRequest";
+import fetchRenegadeAppointedCarriers from "@salesforce/apex/RI_QuotingPicklistController.fetchRenegadeAppointedCarriers";
 import {reduceErrors}   from "c/baseUtils";
 import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
@@ -21,12 +22,9 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     quoteRequestId;
     originalData;
     selectedRowId;
-    showQuoteResults;
+    @track showQuoteResults;
     activeFilter = "ALL";
-
-    get _modal() {
-        return this.template.querySelector("c-modal");
-    }
+    @track renegadeAppointedProviderOptions;
 
     constructor(){
         super();
@@ -88,9 +86,25 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             this._cloneRequest(row.qrId);
         }else if(action.name === "showResults"){
             this.selectedRowId = row.qrId;
+            this.getRenegadeAppointedCarriers(row.qrId);
             this.showQuoteResults = true;
-            this._modal.show();
         }
+    }
+
+    getRenegadeAppointedCarriers(quoteRequestId){
+        fetchRenegadeAppointedCarriers({quoteRequestId: quoteRequestId})
+            .then(data => {
+                if(data){
+                    this.renegadeAppointedProviderOptions = data;
+                }
+            })        
+            .catch(error => {
+                console.log(error);
+            });
+    }
+
+    handleModalClose(){
+        this.showQuoteResults = false;
     }
 
     /**
@@ -221,4 +235,6 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             },
         });
     }
+
+    // getCarriersForOpportunityAndLOB({ lobType:this.lineOfBusiness, quoteRequestId: this._quoteRequestId })
 }

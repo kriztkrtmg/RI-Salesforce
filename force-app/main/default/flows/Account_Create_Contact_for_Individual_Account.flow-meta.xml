@@ -124,6 +124,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>MailingCountryCode</field>
+            <value>
+                <elementReference>$Record.BillingCountryCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>MailingPostalCode</field>
             <value>
                 <elementReference>$Record.BillingPostalCode</elementReference>

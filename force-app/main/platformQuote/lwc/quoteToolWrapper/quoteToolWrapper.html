@@ -32,11 +32,41 @@
             </template>
         </lightning-layout-item>
     </lightning-layout>
-    <c-modal header="Quote Results" size="medium">
-            <c-quote-presentation-table 
-                quote-request-id={selectedRowId}
-                fetch-results={showQuoteResults}
-                display-only="true">
-            </c-quote-presentation-table>
-    </c-modal>
+    
+    <template if:true={showQuoteResults}>
+        <section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="modal-heading-01"
+			class="slds-modal slds-fade-in-open slds-modal_medium"
+		>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+                    <lightning-button-icon
+                        class="slds-modal__close"
+                        title="Close"
+                        icon-name="utility:close"
+                        icon-class="slds-button_icon-inverse"
+                        onclick={handleModalClose}>
+                    </lightning-button-icon>
+					<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Quote Results</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
+                    <c-quote-presentation-table 
+                        quote-request-id={selectedRowId}
+                        fetch-results={showQuoteResults}
+                        display-only="true">
+                    </c-quote-presentation-table>
+                    <template if:true={renegadeAppointedProviderOptions} >
+                        <p style="font-weight: bold;text-align: left;margin-top: 15px;margin-bottom: 15px;margin-left: 6px;">Didn’t get the quote you wanted? Check out the carriers below.</p>
+                        <c-carrier-display-table carriers-to-display={renegadeAppointedProviderOptions}></c-carrier-display-table>
+                    </template>
+				</div>
+				<div class="slds-modal__footer hidden"></div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
 </template>
