@@ -4,6 +4,20 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
     <label>Current Carrier</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Account.VRNA__Issuing_Carrier__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.RecordType.DeveloperName</field>
+            <operation>equals</operation>
+            <value>Carrier_Broker_Billing_Company</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>Account</referenceTo>
     <relationshipLabel>Product Offerings (Current Carrier)</relationshipLabel>
     <relationshipName>Product_Offerings1</relationshipName>
