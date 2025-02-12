@@ -29,6 +29,9 @@
                 }
 
                 .header h2 {
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
                     color: #2b6cb0;
                 }
 
@@ -72,6 +75,11 @@
 
         <body>
             <div class="container">
+            
+                <!-- Renegade Logo-->
+                <div>
+                    <c:riEmailHeader />
+                </div>
                 <!-- Header Section -->
                 <div class="header">
                     <h2>Your Insurance Coverage is at Risk</h2>
@@ -108,60 +116,19 @@
                 <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
                    <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
                 </apex:outputPanel> | 
-                <a href="tel:7707233933">Call Us: 770-723-3933</a> <br />
+                <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a> <br />
                 <span>({!relatedTo.Agency_Timings__c})</span>
             </div>
                   <br/>
                     
 
                     <!-- Signature Section -->
-                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                    <c:emailSignature policyIdentifier="{!null}" />
                 </div>
                 <!-- Logo Section at the Bottom -->
-                <div style="background:#CBEBFB;background-color:#CBEBFB;margin:0px auto;max-width:600px;">
-                    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#CBEBFB;background-color:#CBEBFB;width:100%;">
-                        <tbody>
-                            <tr>
-                                <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:left;">
-                                    <!-- Logo Column -->
-                                    <div class="mj-column-per-20 mj-outlook-group-fix" style="display:inline-block;vertical-align:top;width:20%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:8px 15px 0 30px;word-break:break-word;">
-                                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td style="width:65px;">
-                                                                        <img alt="Renegade" height="auto" src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="65" />
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <!-- Address Column -->
-                                    <div class="mj-column-per-80 mj-outlook-group-fix" style="display:inline-block;vertical-align:top;width:75%;">
-                                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
-                                            <tbody>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 15px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:#646977;">
-                                                            9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <div>
+                <c:riEmailFooter />
+            </div>
             </div>
         </body>
 
