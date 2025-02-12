@@ -93,40 +93,67 @@
                         </tr>
                         <tr>
                             <td class="email-content">
-                                <p class="email-text"> This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} day(s).
-                                </p>
+                                <apex:outputPanel rendered="{!relatedTo.Payment_Type__c == 'Mortgagee Pay'}">
+                                    <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
+                                        insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
+                                        0)} day(s). Since your premium is paid through your lender, they are responsible for making the payment.
+                                        We recommend verifying with your lender that the payment will be processed on time to avoid any issues.
+                                    </p>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
+                                    <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
+                                        insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
+                                        0)} day(s). Since you are enrolled in auto-pay, your renewal payment is scheduled to be processed automatically
+                                        by the carrier.
+                                    </p>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!NOT(OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay'))}">
+                                    <p class="email-text"> This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance
+                                        policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
+                                        0)} day(s).
+                                    </p>
+                                </apex:outputPanel>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
-                                <p class="email-text">
-                                    To ensure continuous coverage{!IF(
-                                        AND(
-                                            relatedTo.VRNA__Department__c == 'Personal',
-                                            relatedTo.VRNA__Policy_Type__c == 'Homeowners'
-                                        ),
-                                        ' and protection for your home',
-                                        IF(
-                                            AND(
-                                                relatedTo.VRNA__Department__c == 'Personal',
-                                                relatedTo.VRNA__Policy_Type__c == 'Personal Auto'
-                                            ),
-                                            ' and protection for your vehicle',
-                                            IF(
-                                                relatedTo.VRNA__Department__c == 'Commercial',
-                                                ' and protection for your business',
-                                                IF(
-                                                    relatedTo.VRNA__Department__c == 'Trucking',
-                                                    ' and protection for your vehicle',
-                                                    ''
-                                                )
-                                            )
-                                        )
-                                    )}, please complete your payment directly to the carrier as per your renewal notice. If you'd like assistance with the renewal process, you may also connect with us.
-                                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Billing_Company__r.Payment_Link__c))}">
-                                        <a href="{!relatedTo.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">Make a Payment</a>
-                                    </apex:outputPanel>
-                                </p>
+                                <apex:outputPanel rendered="{!relatedTo.Payment_Type__c == 'Mortgagee Pay'}">
+                                    <p class="email-text">
+                                        <strong>What to do next:</strong>
+                                    </p>
+                                    <ul class="email-text">
+                                        <li>No action is needed if your lender confirms the payment.</li>
+                                        <li>If you've changed lenders recently, confirm they have your updated policy details.</li>
+                                    </ul>
+                                    <p class="email-text">
+                                        If you have any questions or need assistance, we're here to help.
+                                    </p>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
+                                    <p class="email-text">
+                                        <strong>What to do next:</strong>
+                                    </p>
+                                    <ul class="email-text">
+                                        <li>No action is required if your payment method is current.</li>
+                                        <li>If you've recently updated your credit card or bank details, please verify with Test Carrier to ensure a smooth transaction.</li>
+                                    </ul>
+                                    <p class="email-text">
+                                        If you have any questions or need assistance, we're here to help.
+                                    </p>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!NOT(OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay'))}">
+                                    <p class="email-text">
+                                        To ensure continuous coverage{!IF( AND( relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy_Type__c == 'Homeowners'
+                                        ), ' and protection for your home', IF( AND( relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Policy_Type__c
+                                        == 'Personal Auto' ), ' and protection for your vehicle', IF( relatedTo.VRNA__Department__c == 'Commercial',
+                                        ' and protection for your business', IF( relatedTo.VRNA__Department__c == 'Trucking', ' and protection for
+                                        your vehicle', '' ) ) ) )}, please complete your payment directly to the carrier as per your renewal notice.
+                                        If you'd like assistance with the renewal process, you may also connect with us.
+                                        <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Billing_Company__r.Payment_Link__c))}">
+                                            <a href="{!relatedTo.VRNA__Billing_Company__r.Payment_Link__c}" target="_blank" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">Make a Payment</a>
+                                        </apex:outputPanel>
+                                    </p>
+                                </apex:outputPanel>
                                 <hr />
                             </td>
                         </tr>
@@ -136,12 +163,12 @@
                                     Or choose a way to connect:
                                     <br/>
                                     <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
-                                        <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a> | 
+                                        <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a> |
                                     </apex:outputPanel>
                                     <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
-                                        <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a> | 
+                                        <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a> |
                                     </apex:outputPanel>
-                                    <a href="tel:7707233933">Call Us: 770-723-3933</a>
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
                                     <br/> ({!relatedTo.Agency_Timings__c})
                                 </p>
                             </td>
@@ -149,7 +176,9 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text">
-                                    As a valued client, you're also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage of these benefits to secure the best possible coverage and savings.
+                                    As a valued client, you're also eligible for complimentary quotes from 50+ carriers and policy reviews across all coverage
+                                    types - home, auto, umbrella, motorcycle, RV, boats, business and more. We encourage you to take advantage of
+                                    these benefits to secure the best possible coverage and savings.
                                 </p>
                             </td>
                         </tr>
