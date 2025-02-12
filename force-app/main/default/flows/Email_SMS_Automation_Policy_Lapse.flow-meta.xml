@@ -78,6 +78,9 @@
         <label>Assign Email/SMS To Be Sent</label>
         <locationX>242</locationX>
         <locationY>384</locationY>
+        <connector>
+            <targetReference>Send_Email_SMS</targetReference>
+        </connector>
         <inputAssignments>
             <field>Email_To_Be_Sent__c</field>
             <value>
@@ -109,12 +112,25 @@
                 <targetReference>Should_Send_Email</targetReference>
             </connector>
             <label>Scheduled Event</label>
-            <offsetNumber>4</offsetNumber>
-            <offsetUnit>Days</offsetUnit>
+            <offsetNumber>108</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
             <recordField>VRNA__Expiration_Date__c</recordField>
             <timeSource>RecordField</timeSource>
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Send_Email_SMS</name>
+        <label>Send Email/SMS</label>
+        <locationX>242</locationX>
+        <locationY>492</locationY>
+        <flowName>Email_SMS_Automation_Send_Email_and_SMS_Subflow</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
 </Flow>
