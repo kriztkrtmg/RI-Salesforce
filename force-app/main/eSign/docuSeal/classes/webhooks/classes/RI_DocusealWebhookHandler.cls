@@ -305,6 +305,7 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
+    @future(callout=true)
     private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {        
         
         try{
