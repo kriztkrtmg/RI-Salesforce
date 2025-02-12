@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Info_unavailable_needs_instant_quote__c</fullName>
+    <defaultValue>false</defaultValue>
+    <externalId>false</externalId>
+    <inlineHelpText>I do not have the above info, client needs an instant quote.</inlineHelpText>
+    <label>Info unavailable, needs instant quote.</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
