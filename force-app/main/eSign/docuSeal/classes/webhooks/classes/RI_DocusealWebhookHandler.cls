@@ -137,9 +137,7 @@ global without sharing class RI_DocusealWebhookHandler {
             if(payloadBody.contains('submission.created')) {
                 payloadBody = payloadBody.replaceFirst('"submitters":\\[\\{"id":[0-9]+\\}\\],', '');
             }
-
             payload = (WebhookPayload)JSON.deserialize(payloadBody, WebhookPayload.class);
-            Logger.info('Payload deserialized: ' + JSON.serialize(payload));
         }
 
         private void setupWebhookEntry() {
@@ -157,8 +155,12 @@ global without sharing class RI_DocusealWebhookHandler {
                 ){
                     webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
                 }
+                else{
+                    webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
+                }
             }
             else{
+                webhookEntry.Submission_ID__c = payload.data.id;
                 webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
             }
         }
@@ -185,6 +187,9 @@ global without sharing class RI_DocusealWebhookHandler {
                 if (!isAgencySubmission()) {return;}
                 
                 for(SubmissionDetails recipient : payload.data.submitters) {
+                    //Overriding the value as this is the crrect value to be used later
+                    recipient.id =  webhookEntry.Submission_ID__c; 
+                    
                     processRecipient(recipient);
                 }
             } catch(Exception e) {
@@ -248,7 +253,7 @@ global without sharing class RI_DocusealWebhookHandler {
 
         private void checkSignatureField() {
             if (getFieldValue(payload.data.values, DEFAULT_SIGN_FIELD) != null) {
-                Logger.info('Signature field is present');
+                Logger.debug('Signature field is present');
             }
         }
 
@@ -303,7 +308,6 @@ global without sharing class RI_DocusealWebhookHandler {
     private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {        
         
         try{
-            Logger.info('Prepping files to upload: ' + fileName + ' ' + fileUrl);
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
                 fileName + PDF_EXT, // Adding the file extension by default
                 PDF_EXT, 
@@ -312,7 +316,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 externalId
             );        
             if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
-                Logger.info('File uploaded successfully: ' + fileName);
+                Logger.debug('File uploaded successfully: ' + fileName);
             } else {
                 Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode() );
             }
@@ -377,7 +381,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 
                 // Target the owner of the parent record
                 notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
-                Logger.info('Notification sent for external ID: ' + externalId);
+                Logger.debug('Notification sent for external ID: ' + externalId);
             } else {
                 Logger.warn('No parent record found for external ID: ' + externalId);
             }
@@ -393,9 +397,7 @@ global without sharing class RI_DocusealWebhookHandler {
         Account leadAccount = [SELECT id FROM account 
                                WHERE VRNA__Email__c =: email
                                AND recordType.DeveloperName = 'Agent_Account_Suspect_Prospect' 
-                               LIMIT 1];        
-        Logger.info('Lead Account for submission: ' + leadAccount);
-        Logger.saveLog();
+                               LIMIT 1];    
         return leadAccount;
     }
     
