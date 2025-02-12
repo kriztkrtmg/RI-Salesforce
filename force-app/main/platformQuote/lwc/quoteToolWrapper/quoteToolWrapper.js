@@ -22,9 +22,9 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     quoteRequestId;
     originalData;
     selectedRowId;
-    showQuoteResults;
+    @track showQuoteResults;
     activeFilter = "ALL";
-    renegadeAppointedProviderOptions;
+    @track renegadeAppointedProviderOptions;
 
     constructor(){
         super();
