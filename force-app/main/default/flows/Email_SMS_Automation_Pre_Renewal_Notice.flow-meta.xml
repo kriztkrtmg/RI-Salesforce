@@ -4,7 +4,7 @@
     <decisions>
         <name>Determine_Department_or_Policy_Type</name>
         <label>Determine Department or Policy Type?</label>
-        <locationX>1964</locationX>
+        <locationX>1766</locationX>
         <locationY>360</locationY>
         <defaultConnectorLabel>Invalid Department or Policy Type</defaultConnectorLabel>
         <rules>
@@ -77,7 +77,7 @@
     <decisions>
         <name>Is_Valid_Policy</name>
         <label>Is Valid Policy?</label>
-        <locationX>2723</locationX>
+        <locationX>2492</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>Invalid</defaultConnectorLabel>
         <rules>
@@ -120,9 +120,12 @@
     <decisions>
         <name>Payment_Decision</name>
         <label>Payment Decision?</label>
-        <locationX>710</locationX>
+        <locationX>578</locationX>
         <locationY>576</locationY>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnector>
+            <targetReference>Assign_SMS_To_Be_Sent_Other</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>All Other Pays</defaultConnectorLabel>
         <rules>
             <name>Mortgagee_Pay</name>
             <conditionLogic>and</conditionLogic>
@@ -167,33 +170,11 @@
             </connector>
             <label>Auto Pay</label>
         </rules>
-        <rules>
-            <name>Other_Pay</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Payment_Type__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Mortgagee Pay</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Pay_Mode__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Autopay</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_SMS_To_Be_Sent_Other</targetReference>
-            </connector>
-            <label>Other Pay</label>
-        </rules>
     </decisions>
     <decisions>
         <name>Should_Send_Email_or_SMS_Home</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>710</locationX>
+        <locationX>578</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -244,7 +225,7 @@
     <decisions>
         <name>Should_Send_Email_or_SMS_Personal</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>1898</locationX>
+        <locationX>1634</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -297,7 +278,7 @@
     <decisions>
         <name>Should_Send_Email_or_SMS_Trucking_Commercial</name>
         <label>Should Send Email or SMS?</label>
-        <locationX>2690</locationX>
+        <locationX>2426</locationX>
         <locationY>468</locationY>
         <defaultConnectorLabel>None</defaultConnectorLabel>
         <rules>
@@ -384,7 +365,7 @@
         ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Commercial&quot;),
         CASE(
             {!$Record.VRNA__Days_Until_Expired__c},
-            15, &quot;PreRenewalCommercialSMS_30&quot;,
+            30, &quot;PreRenewalCommercialSMS_30&quot;,
             7, &quot;PreRenewalCommercialSMS_7&quot;,
             1, &quot;PreRenewalCommercialSMS_1&quot;,
             null
@@ -393,7 +374,7 @@
             ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Trucking&quot;),
             CASE(
                 {!$Record.VRNA__Days_Until_Expired__c},
-                15, &quot;PreRenewalTruckingSMS_30&quot;,
+                30, &quot;PreRenewalTruckingSMS_30&quot;,
                 7, &quot;PreRenewalTruckingSMS_7&quot;,
                 1, &quot;PreRenewalTruckingSMS_1&quot;,
                 null
@@ -489,7 +470,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>2597</locationX>
+        <locationX>2366</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Valid_Policy</targetReference>
@@ -598,7 +579,7 @@
     <subflows>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
-        <locationX>710</locationX>
+        <locationX>578</locationX>
         <locationY>960</locationY>
         <flowName>Email_SMS_Automation_Send_Email_and_SMS_Subflow</flowName>
         <inputAssignments>
