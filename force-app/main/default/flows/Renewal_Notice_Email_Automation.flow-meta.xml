@@ -484,7 +484,7 @@ ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;),
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <subflows>
         <name>Determine_Sender_Receiver</name>
         <label>Determine Sender Receiver</label>
