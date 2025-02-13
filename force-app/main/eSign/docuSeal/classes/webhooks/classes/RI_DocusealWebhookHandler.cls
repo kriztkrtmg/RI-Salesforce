@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-11-2025
+ * @last modified on  : 02-12-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -10,6 +10,8 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String AUTH_KEY = 'Auth-Key';
     private static final String PDF_EXT = '.pdf';
     private static final String DEFAULT_SIGN_FIELD = 'Signature Field 1';
+    private static final String DEFAULT_DOC_TYPE = 'OTH';
+    private static final String DEFAULT_ROLE = 'Recipient';
 
     // Inner class to match the webhook payload structure
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
@@ -22,6 +24,7 @@ global without sharing class RI_DocusealWebhookHandler {
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class WebhookData {
         global String id;
+        global String source;
         global String email;
         global String status;
         global DateTime sent_at;
@@ -44,6 +47,7 @@ global without sharing class RI_DocusealWebhookHandler {
     global class SubmissionDetails {        
         global String id;
         global String external_id;
+        global String submission_id;
         global String name;
         global String email;
         global String phone;
@@ -78,80 +82,190 @@ global without sharing class RI_DocusealWebhookHandler {
         global String status;
         global String url;
     }
-    
+
     @HttpPost
     global static void handleWebhook() {
-        RestRequest req = RestContext.request;
-        RestResponse res = RestContext.response;
+        WebhookProcessor processor = new WebhookProcessor();
+        processor.process();
+    }
+    private class WebhookProcessor {
+        private RestRequest req;
+        private RestResponse res;
+        private WebhookPayload payload;
+        private Docuseal_Webhook_Entry__c webhookEntry;
 
-        try {
+        public WebhookProcessor() {
+            this.req = RestContext.request;
+            this.res = RestContext.response;
+            this.webhookEntry = new Docuseal_Webhook_Entry__c();
+        }
 
+        public void process() {
+            try {
+                if (!authenticateRequest()) {return;}
+                
+                deserializePayload();
+                if (payload == null) {return;}
+                
+                setupWebhookEntry();
+                processWebhookEvent();
+                
+                sendSuccessResponse();
+            } catch (Exception e) {
+                handleError(e);
+            } finally {
+                Logger.saveLog();
+            }
+        }
+
+        private Boolean authenticateRequest() {
             String secret = req.headers.get(AUTH_KEY);
             if (secret == '' || !validateAuth(secret)) {
                 if(!Test.isRunningTest()){
                     res.statusCode = 401;
                     res.responseBody = Blob.valueOf('Unauthorized');
-                    return;
+                    return false;
                 }
             }
+            return true;
+        }
 
-            Logger.debug('@@Webhook Payload: ' + req.requestBody.toString());
+        private void deserializePayload() {
+            String payloadBody = req.requestBody.toString();
+            Logger.debug('@@Webhook Payload: ' + payloadBody);
 
-            // Parse the incoming JSON payload
-            WebhookPayload payload = (WebhookPayload)JSON.deserialize(
-                req.requestBody.toString(), 
-                WebhookPayload.class
-            );
+            if(payloadBody.contains('submission.created')) {
+                payloadBody = payloadBody.replaceFirst('"submitters":\\[\\{"id":[0-9]+\\}\\],', '');
+            }
+            payload = (WebhookPayload)JSON.deserialize(payloadBody, WebhookPayload.class);
+        }
 
-            // Create a Webhook Entry record
-            Docuseal_Webhook_Entry__c webhookEntry = new Docuseal_Webhook_Entry__c();
-            webhookEntry.Submission_ID__c = payload.data.submission_id;
+        private void setupWebhookEntry() {
             webhookEntry.Event_Type__c = payload.event_type;
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
-            webhookEntry.Recipient_Email__c = payload.data.email;
-            webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
 
-            switch on payload.event_type{
-                when 'form.viewed'{
-                    webhookEntry.Event_At__c = payload.data.opened_at;                                        
-                    insertWebhookEntry(webhookEntry);
+            if(payload.event_type != 'submission.created') {
+                webhookEntry.Submission_ID__c = payload.data.submission_id;
+                webhookEntry.Recipient_Email__c = payload.data.email;
+                if(
+                    payload.data.template.name != 'FDD' && 
+                    payload.data.template.name != 'NDA' && 
+                    payload.data.template.external_id != null
+                ){
+                    webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
                 }
-                when 'form.declined'{
-                    webhookEntry.Event_At__c = payload.data.declined_at;     
-                    webhookEntry.Comments__c = payload.data.decline_reason;
-                    insertWebhookEntry(webhookEntry);
+                else{
+                    webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
                 }
-                when 'form.completed'{
-                    for(DocumentDetails document: payload.data.documents){
-                        webhookEntry.Id = null;
-                        webhookEntry.Event_At__c = payload.data.completed_at;
-                        webhookEntry.Document_Type__c = document.name;
-                        webhookEntry.Document_URL__c = document.url;
-                        //Check if the final status is completed before inserting to VDocs
-                        if(payload.data.submission.status == 'completed'){
-                            webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
-                            insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
-                            sendCompletedFormNotification( webhookEntry.External_ID__c, document.name);                            
-                        }                        
-                        insertWebhookEntry(webhookEntry);
-                    }
-                    //Checking if any signature field is present
-                    if (getFieldValue(payload.data.values, DEFAULT_SIGN_FIELD) != null){
-                        Logger.info('Signature field is present');
-                    }
+            }
+            else{
+                webhookEntry.Submission_ID__c = payload.data.id;
+                webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
+            }
+        }
+
+        private void processWebhookEvent() {
+            switch on payload.event_type {
+                when 'submission.created' {
+                    handleSubmissionCreated();
                 }
-            }                
+                when 'form.viewed' {
+                    handleFormViewed();
+                }
+                when 'form.declined' {
+                    handleFormDeclined();
+                }
+                when 'form.completed' {
+                    handleFormCompleted();
+                }
+            }
+        }
+
+        private void handleSubmissionCreated() {
+            try {
+                if (!isAgencySubmission()) {return;}
+                
+                for(SubmissionDetails recipient : payload.data.submitters) {
+                    //Overriding the value as this is the crrect value to be used later
+                    recipient.id =  webhookEntry.Submission_ID__c; 
+                    
+                    processRecipient(recipient);
+                }
+            } catch(Exception e) {
+                Logger.error('Error processing submission.created event: ' + e.getMessage());
+            }
+        }
+
+        private Boolean isAgencySubmission() {
+            if(Test.isRunningTest()){
+                return true;
+            }
+            return (payload.data.source == 'api') && 
+                   (payload.data.template.name == 'FDD' || payload.data.template.name == 'NDA');
+        }
+
+        private void processRecipient(SubmissionDetails recipient) {            
+            Account leadAccount = getLeadAccount(recipient.email);
+            if (leadAccount != null) {
+                recipient.external_id = leadAccount.Id;
+                insertESignSubmissions(recipient, payload.data.template.name, true);
+            }
+        }
+
+        private void handleFormViewed() {
+            webhookEntry.Event_At__c = payload.data.opened_at;
+            insertWebhookEntry(webhookEntry);
+        }
+
+        private void handleFormDeclined() {
+            webhookEntry.Event_At__c = payload.data.declined_at;
+            webhookEntry.Comments__c = payload.data.decline_reason;
+            insertWebhookEntry(webhookEntry);
+        }
+
+        private void handleFormCompleted() {
+            for(DocumentDetails document : payload.data.documents) {
+                Logger.debug('document: ' + JSON.serialize(document));
+                Logger.saveLog();
+                processCompletedDocument(document);
+            }
+            checkSignatureField();
+        }
+
+        private void processCompletedDocument(DocumentDetails document) {
+            webhookEntry.Id = null;
+            webhookEntry.Event_At__c = payload.data.completed_at;
+            webhookEntry.Document_Type__c = document.name;
+            webhookEntry.Document_URL__c = document.url;
+
+            if(payload.data.submission.status == 'completed') {
+                handleCompletedSubmission(document);
+            }
+            insertWebhookEntry(webhookEntry);
+        }
+
+        private void handleCompletedSubmission(DocumentDetails document) {
+            webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
+            insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+            sendCompletedFormNotification(webhookEntry.External_ID__c, document.name);
+        }
+
+        private void checkSignatureField() {
+            if (getFieldValue(payload.data.values, DEFAULT_SIGN_FIELD) != null) {
+                Logger.debug('Signature field is present');
+            }
+        }
+
+        private void sendSuccessResponse() {
             res.statusCode = 200;
             res.responseBody = Blob.valueOf('Webhook event processed successfully for ' + payload.event_type);
-        } catch (Exception e) {
-            // Log and handle any errors
+        }
+
+        private void handleError(Exception e) {
             Logger.error('@@Webhook processing error: ' + e.getMessage());
             res.statusCode = 500;
             res.responseBody = Blob.valueOf('Error processing webhook: ' + e.getMessage());
-        }
-        finally{
-            Logger.saveLog();
         }
     }
 
@@ -191,10 +305,10 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
-    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {
+    @future(callout=true)
+    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {        
         
         try{
-            Logger.info('Prepping files to upload: ' + fileName + ' ' + fileUrl);
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
                 fileName + PDF_EXT, // Adding the file extension by default
                 PDF_EXT, 
@@ -203,7 +317,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 externalId
             );        
             if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
-                Logger.info('File uploaded successfully: ' + fileName);
+                Logger.debug('File uploaded successfully: ' + fileName);
             } else {
                 Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode() );
             }
@@ -234,7 +348,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 return 'HOMEWM';
             }
         }
-        return 'OTH'; // Default type for 'Other'
+        return DEFAULT_DOC_TYPE; // Default type for 'Other'
     }
 
     // Method to send custom notification
@@ -268,7 +382,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 
                 // Target the owner of the parent record
                 notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
-                Logger.info('Notification sent for external ID: ' + externalId);
+                Logger.debug('Notification sent for external ID: ' + externalId);
             } else {
                 Logger.warn('No parent record found for external ID: ' + externalId);
             }
@@ -276,6 +390,52 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.error('Error sending notification: ' + e.getMessage());
         }
         finally{
+            Logger.saveLog();
+        }
+    }
+    
+    private static Account getLeadAccount(String email){
+        Account leadAccount = [SELECT id FROM account 
+                               WHERE VRNA__Email__c =: email
+                               AND recordType.DeveloperName = 'Agent_Account_Suspect_Prospect' 
+                               LIMIT 1];    
+        return leadAccount;
+    }
+    
+    private static void insertESignSubmissions(
+        SubmissionDetails submitter, 
+        String templateName, 
+        Boolean isAccount)
+    {
+        ESign_Submission__c newSubmission = new ESign_Submission__c();
+        try{
+            if (isAccount) {
+                newSubmission.Linked_Account__c = submitter.external_id;
+            }
+            else{
+                newSubmission.Linked_Policy__c = submitter.external_id;
+            }
+            newSubmission.Submission_ID__c = submitter.id;
+            newSubmission.Recipient_Name__c = submitter.name;
+            newSubmission.Recipient_Email__c = submitter.email;
+            newSubmission.Recipient_Phone__c = submitter.phone;
+            newSubmission.Document_Type__c = templateName;
+            newSubmission.Role__c = submitter.role != null ? submitter.role: DEFAULT_ROLE;
+            newSubmission.Status__c = submitter.status;
+            newSubmission.Sent_At__c = submitter.sent_at;
+            newSubmission.Submission_URL__c = SLUG_HOST + submitter.slug;
+            newSubmission.Template_Name__c = templateName;  
+            
+            if (!Schema.sObjectType.ESign_Submission__c.isCreateable()) {
+                Logger.error('Insufficient permissions to create records in ESign_Submission__c');
+                Logger.saveLog();
+            }
+            else{
+                insert newSubmission;            
+            }
+        }
+        catch (Exception e){
+            Logger.error('Error in inserting to ESign_Submission__c for submission.created event: ' + e);
             Logger.saveLog();
         }
     }
