@@ -25,7 +25,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 		this.isGenerating = true;
 		this.agentAcquisitionFormURL = "";
 		this.outreachId = "";
-		getOrCreateAgentAcquisitionOutreachForm({ userId: this.recordId })
+		getOrCreateAgentAcquisitionOutreachForm({ recordId: this.recordId })
 			.then((data) => {
 				if (data) {
 					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
@@ -105,7 +105,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	}
 
 	handleGetLink() {
-		getAgentAcquisitionOutreachForm({ userId: this.recordId })
+		getAgentAcquisitionOutreachForm({ recordId: this.recordId })
 			.then((data) => {
 				if (data) {
 					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
