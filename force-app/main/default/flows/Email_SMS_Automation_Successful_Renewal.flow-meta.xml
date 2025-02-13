@@ -98,11 +98,10 @@
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterFormula>AND(
   NOT({!$Record.CCV_Policy__c}),  
-  ISCHANGED({!$Record.RecordTypeId}),
   BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),  
-  ISCHANGED({!$Record.VRNA__Status__c}),  
   OR(
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;),
