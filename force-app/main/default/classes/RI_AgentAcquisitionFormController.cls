@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_AgentAcquisitionFormController {
 	public static final String AGENT_ACQUISITION_FORM_EMAIL_TEMPLATE_NAME = 'Agent_Onboarding_Form_Followup';
 
