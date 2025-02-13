@@ -33,31 +33,15 @@ public with sharing class RI_AgentAcquisitionFormController {
 	}
 
 	@AuraEnabled(cacheable=false)
-	public static Outreach__C getOrCreateAgentAcquisitionOutreachForm(Id userId) {
-		if (userId != null) {
+	public static Outreach__C getOrCreateAgentAcquisitionOutreachForm(Id recordId) {
+		if (recordId != null) {
 			Account account;
-			List<Account> accounts = [
-				SELECT
-					Id,
-					VRNA__Email__c,
-					VRNA__First_Name__c,
-					VRNA__Last_Name__c,
-					Home_Phone_Number__c,
-					Phone,
-					VRNA__Cell_Phone__c,
-					BillingStreet,
-					BillingCity,
-					BillingStateCode,
-					BillingCountryCode,
-					BillingPostalCode,
-					BillingCountry
-				FROM Account
-				WHERE VRNA__Producers_User_Record__c = :userId
-			];
+			List<Account> accounts = fetchAccounts(recordId);
+
 			if (accounts != null && !accounts.isEmpty()) {
 				account = accounts[0];
 			} else {
-				account = createEmployeeAccount(userId);
+				account = createEmployeeAccount(recordId);
 			}
 
 			if (account != null) {
@@ -79,27 +63,11 @@ public with sharing class RI_AgentAcquisitionFormController {
 	}
 
 	@AuraEnabled
-	public static Outreach__c getAgentAcquisitionOutreachForm(Id userId) {
-		if (userId != null) {
+	public static Outreach__c getAgentAcquisitionOutreachForm(Id recordId) {
+		if (recordId != null) {
+
 			Account account;
-			List<Account> accounts = [
-				SELECT
-					Id,
-					VRNA__Email__c,
-					VRNA__First_Name__c,
-					VRNA__Last_Name__c,
-					Home_Phone_Number__c,
-					Phone,
-					VRNA__Cell_Phone__c,
-					BillingStreet,
-					BillingCity,
-					BillingStateCode,
-					BillingCountryCode,
-					BillingPostalCode,
-					BillingCountry
-				FROM Account
-				WHERE VRNA__Producers_User_Record__c = :userId
-			];
+			List<Account> accounts = fetchAccounts(recordId);
 
 			if (accounts != null && !accounts.isEmpty()) {
 				List<Outreach__C> outreaches = [
@@ -114,6 +82,24 @@ public with sharing class RI_AgentAcquisitionFormController {
 				}
 			}
 		}
+		return null;
+	}
+
+	private static List<Account> fetchAccounts(Id recordId) {
+		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
+		String query = 'SELECT Id, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c, ' +
+					   'Home_Phone_Number__c, Phone, VRNA__Cell_Phone__c, BillingStreet, BillingCity, ' +
+					   'BillingStateCode, BillingCountryCode, BillingPostalCode, BillingCountry ' +
+					   'FROM Account WHERE ';
+	
+		if (recordSObjectType == 'Account') {
+			query += 'Id = :recordId';
+			return Database.query(query);
+		} else if (recordSObjectType == 'User') {
+			query += 'VRNA__Producers_User_Record__c = :recordId';
+			return Database.query(query);
+		}
+	
 		return null;
 	}
 
