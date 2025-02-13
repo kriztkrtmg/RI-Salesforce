@@ -65,7 +65,6 @@ public with sharing class RI_AgentAcquisitionFormController {
 	@AuraEnabled
 	public static Outreach__c getAgentAcquisitionOutreachForm(Id recordId) {
 		if (recordId != null) {
-
 			Account account;
 			List<Account> accounts = fetchAccounts(recordId);
 
@@ -87,11 +86,12 @@ public with sharing class RI_AgentAcquisitionFormController {
 
 	private static List<Account> fetchAccounts(Id recordId) {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
-		String query = 'SELECT Id, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c, ' +
-					   'Home_Phone_Number__c, Phone, VRNA__Cell_Phone__c, BillingStreet, BillingCity, ' +
-					   'BillingStateCode, BillingCountryCode, BillingPostalCode, BillingCountry ' +
-					   'FROM Account WHERE ';
-	
+		String query =
+			'SELECT Id, VRNA__Email__c, VRNA__First_Name__c, VRNA__Last_Name__c, ' +
+			'Home_Phone_Number__c, Phone, VRNA__Cell_Phone__c, BillingStreet, BillingCity, ' +
+			'BillingStateCode, BillingCountryCode, BillingPostalCode, BillingCountry ' +
+			'FROM Account WHERE ';
+
 		if (recordSObjectType == 'Account') {
 			query += 'Id = :recordId';
 			return Database.query(query);
@@ -99,7 +99,7 @@ public with sharing class RI_AgentAcquisitionFormController {
 			query += 'VRNA__Producers_User_Record__c = :recordId';
 			return Database.query(query);
 		}
-	
+
 		return null;
 	}
 
