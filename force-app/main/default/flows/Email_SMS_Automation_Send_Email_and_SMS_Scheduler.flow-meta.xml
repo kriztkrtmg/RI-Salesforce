@@ -1,6 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
+    <decisions>
+        <name>Is_Valid_Policy</name>
+        <label>Is Valid Policy?</label>
+        <locationX>182</locationX>
+        <locationY>252</locationY>
+        <defaultConnectorLabel>Invalid</defaultConnectorLabel>
+        <rules>
+            <name>Valid</name>
+            <conditionLogic>(NOT (1 OR (2 AND 3)) OR 4)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Remarket</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Email_SMS</targetReference>
+            </connector>
+            <label>Valid</label>
+        </rules>
+    </decisions>
     <description>Send Email and SMS daily based on the type of email/sms to be sent for a policy, determined by value in the Email_To_Be_Sent__c and SMS_To_Be_Sent__c fields of a policy.</description>
     <environments>Default</environments>
     <interviewLabel>Email/SMS Automation - Send Email and SMS Scheduler {!$Flow.CurrentDateTime}</interviewLabel>
@@ -25,10 +68,10 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Send_Email_SMS</targetReference>
+            <targetReference>Is_Valid_Policy</targetReference>
         </connector>
         <filterLogic>or</filterLogic>
         <filters>
@@ -57,8 +100,8 @@
     <subflows>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
-        <locationX>176</locationX>
-        <locationY>252</locationY>
+        <locationX>50</locationX>
+        <locationY>360</locationY>
         <flowName>Email_SMS_Automation_Send_Email_and_SMS_Subflow</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>
