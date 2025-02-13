@@ -18,7 +18,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     @track filteredSubmissions = [];
     @track allSubmissions = []; // To store the original data
 
-    @wire(getSubmissions, { policyId: '$recordId' })
+    @wire(getSubmissions, { parentId: '$recordId' })
     async wiredSubmissions(result) {
         this.wiredSubmissionsResult = result;
         const { error, data } = result;

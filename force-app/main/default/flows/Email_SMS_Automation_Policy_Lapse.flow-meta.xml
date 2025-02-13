@@ -32,7 +32,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Pending</stringValue>
@@ -98,10 +98,10 @@
     <start>
         <locationX>50</locationX>
         <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterFormula>AND(
   NOT({!$Record.CCV_Policy__c}),  
   BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),  
-  ISCHANGED({!$Record.VRNA__Status__c}),  
   ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Expired&quot;)
 )</filterFormula>
         <object>VRNA__Policy__c</object>
