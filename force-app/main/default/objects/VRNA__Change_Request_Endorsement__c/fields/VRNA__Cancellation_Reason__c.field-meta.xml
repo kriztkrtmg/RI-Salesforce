@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Cancellation Reason</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -209,6 +209,12 @@
                 <label>One Shot / Special Event</label>
             </value>
             <value>
+                <fullName>Otherss</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Otherss</label>
+            </value>
+            <value>
                 <fullName>Out of Business</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -303,6 +309,12 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Work Completed</label>
+            </value>
+            <value>
+                <fullName>others</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>others</label>
             </value>
         </valueSetDefinition>
     </valueSet>

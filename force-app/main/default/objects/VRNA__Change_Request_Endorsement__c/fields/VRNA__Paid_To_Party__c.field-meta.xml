@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Paid_To_Party__c</fullName>
+    <deprecated>false</deprecated>
+    <externalId>false</externalId>
+    <label>Paid To Party</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Agency</fullName>
+                <default>false</default>
+                <label>Agency</label>
+            </value>
+            <value>
+                <fullName>Billing Company</fullName>
+                <default>false</default>
+                <label>Billing Company</label>
+            </value>
+            <value>
+                <fullName>Finance Company</fullName>
+                <default>false</default>
+                <label>Finance Company</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
