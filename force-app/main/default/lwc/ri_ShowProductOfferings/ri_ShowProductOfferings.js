@@ -22,6 +22,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     wiredOpportunitiesResult;
     @track clPolicyRecord = '';
     @track plPolicyRecord = '';
+    @track isCurrentlyInsured = '';
+    @track infoValue = false;
+    @track Current_Carrier__c = null;
+    @track selectedCarrierAccountId = ''
+    @track sourceType = '';
+
 
     // Getting record types for PL Prospective and CL Prospective
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT }) wireAccountData(objectInfo,error){
@@ -144,10 +150,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         refreshApex(this.wiredOpportunitiesResult);
     }
 
-    handleNew() {        
+    handleNew() {
+        this.sourceType = this.recordId.startsWith('001') ? 'Account' : 'Policy';       
         this.currentOpportunity = { 
             Master_Account__c: this.recordId.startsWith('001')?   this.recordId : this.masterAccount,
-            Master_Policy__c: this.recordId.startsWith('001') ? null: this.recordId
+            Master_Policy__c: this.recordId.startsWith('001') ? null: this.recordId,
+            Opportunity_Source__c: this.sourceType
         };
         this.isModalOpen = true;
     }
@@ -177,6 +185,23 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleSave() {
+        if (!this.currentOpportunity.Is_it_currently_Insured__c) {
+            this.showToast('Error', 'Is it currently Insured? is required', 'error');
+            return; 
+        }
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
+            if (!this.currentOpportunity.Current_Expiration__c || this.currentOpportunity.Current_Expiration__c === '') {
+                this.showToast('Error', 'Current Expiration is required when the policy is currently insured.', 'error');
+                return;
+            }
+        }
+
+        if (this.currentOpportunity.Is_it_currently_Insured__c !== 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
+            if (!this.currentOpportunity.Follow_Up_Date__c) {
+                this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
+                return;
+            }
+        }
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
                 this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
@@ -188,12 +213,41 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 console.error('Error saving opportunity:', error);
             });
     }
-
     handleInputChange(event) {
         const field = event.target.dataset.field;
-        this.currentOpportunity[field] = event.target.value;
+        let value = event.target.value;
+        if (event.target.type === 'checkbox') {
+            value = event.target.checked; 
+        }
+        this.currentOpportunity = { ...this.currentOpportunity, [field]: value };
+        if (field === 'Is_it_currently_Insured__c'){
+            this.isCurrentlyInsured = value === 'Yes';
+            this.showFollowUpDate = (value === 'No' || value === 'Maybe');
+            }
+         if (field === 'Info_unavailable_needs_instant_quote__c')
+            {
+            this.infoValue = value;
+            }    
     }
-
+    handleCarrierSelectChange(event) {
+        this.selectedCarrierAccountId = event.detail.recordId;
+        this.currentOpportunity = { ...this.currentOpportunity, Current_Carrier__c: this.selectedCarrierAccountId };
+	}
+    carrierAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Issuing_Carrier__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND 2"
+	}; 
     showToast(title, message, variant) {
         this.dispatchEvent(
             new ShowToastEvent({
