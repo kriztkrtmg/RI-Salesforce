@@ -22,7 +22,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api recordId;
     @api objectApiName;
 
-    @track fileSelectorDisabled = true;
     currentUserEmail = '';
     currentUserName = '';
 
@@ -41,6 +40,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track signerName ='';
     @track signerEmail ='';
     @track signerPhone ='';
+
+    get isFileInputDisabled() {
+        return !this.documentType || this.documentType === 'NA';
+    }
 
     @wire(getObjectInfo, { objectApiName: '$folderName' })
     relatedObjectInfo;
@@ -99,7 +102,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
         const reader = new FileReader();
         reader.onload = () => {
-            const base64 = reader.result.split(',')[1];
             this.uploadFileToAPI(
                 this.recordId,
                 this.signerName, 
@@ -115,7 +117,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     handleDocumentTypeChange(event) {
         this.documentType = event.target.value;
-        this.fileSelectorDisabled = false;
     }
 
     handleSignerEmailChange(event){
@@ -164,9 +165,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             //response status and success status checking
 			if (!response.ok) {
 				this.isError = true;
+                this.isLoading = false;
 				throw new Error(`Upload Failed HTTP status : ${response.status}`);
 			}
-            
+            this.isLoading = false;
             const responseData = await response.json();
             console.log(responseData);
             this.documentUrl = responseData?.documents?.[0]?.url;
@@ -333,7 +335,11 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.hasScriptLoaded = false; // Reset script load status
         this.documentType = '';
         this.selectedDocumentType = '';
-        this.fileSelectorDisabled = true;
+        // Reset the file input
+        const fileInput = this.template.querySelector('lightning-input[type="file"]');
+        if (fileInput) {
+            fileInput.value = '';
+        }
         this.template.querySelectorAll('lightning-input-field').forEach(field => field.reset());
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear the builder content
