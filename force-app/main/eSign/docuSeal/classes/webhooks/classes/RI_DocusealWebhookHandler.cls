@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-12-2025
+ * @last modified on  : 02-14-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -42,6 +42,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global String submission_id;
         global String decline_reason;
         global Submission submission;
+        global String external_id;
     }    
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class SubmissionDetails {        
@@ -135,7 +136,7 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.debug('@@Webhook Payload: ' + payloadBody);
 
             if(payloadBody.contains('submission.created')) {
-                payloadBody = payloadBody.replaceFirst('"submitters":\\[\\{"id":[0-9]+\\}\\],', '');
+                payloadBody = payloadBody.replaceFirst('"submitters":\\[(?:\\{"id":[0-9]+\\},?)+\\],', '');
             }
             payload = (WebhookPayload)JSON.deserialize(payloadBody, WebhookPayload.class);
         }
@@ -156,12 +157,12 @@ global without sharing class RI_DocusealWebhookHandler {
                     webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
                 }
                 else{
-                    webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
+                    webhookEntry.External_ID__c = payload.data.external_id;
                 }
             }
             else{
                 webhookEntry.Submission_ID__c = payload.data.id;
-                webhookEntry.External_ID__c = getLeadAccount(payload.data.email).Id;
+                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
             }
         }
 
@@ -189,7 +190,7 @@ global without sharing class RI_DocusealWebhookHandler {
                 for(SubmissionDetails recipient : payload.data.submitters) {
                     //Overriding the value as this is the crrect value to be used later
                     recipient.id =  webhookEntry.Submission_ID__c; 
-                    
+                    recipient.external_id = webhookEntry.External_ID__c;
                     processRecipient(recipient);
                 }
             } catch(Exception e) {
@@ -205,12 +206,8 @@ global without sharing class RI_DocusealWebhookHandler {
                    (payload.data.template.name == 'FDD' || payload.data.template.name == 'NDA');
         }
 
-        private void processRecipient(SubmissionDetails recipient) {            
-            Account leadAccount = getLeadAccount(recipient.email);
-            if (leadAccount != null) {
-                recipient.external_id = leadAccount.Id;
-                insertESignSubmissions(recipient, payload.data.template.name, true);
-            }
+        private void processRecipient(SubmissionDetails recipient) {
+            insertESignSubmissions(recipient, payload.data.template.name, true);
         }
 
         private void handleFormViewed() {
@@ -234,6 +231,8 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private void processCompletedDocument(DocumentDetails document) {
+            Logger.debug('processCompletedDocument document: ' + JSON.serialize(document));
+            Logger.saveLog();
             webhookEntry.Id = null;
             webhookEntry.Event_At__c = payload.data.completed_at;
             webhookEntry.Document_Type__c = document.name;
@@ -246,6 +245,8 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private void handleCompletedSubmission(DocumentDetails document) {
+            Logger.debug('handleCompletedSubmission document: ' + JSON.serialize(document));
+            Logger.saveLog();
             webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
             insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
             sendCompletedFormNotification(webhookEntry.External_ID__c, document.name);
@@ -392,14 +393,6 @@ global without sharing class RI_DocusealWebhookHandler {
         finally{
             Logger.saveLog();
         }
-    }
-    
-    private static Account getLeadAccount(String email){
-        Account leadAccount = [SELECT id FROM account 
-                               WHERE VRNA__Email__c =: email
-                               AND recordType.DeveloperName = 'Agent_Account_Suspect_Prospect' 
-                               LIMIT 1];    
-        return leadAccount;
     }
     
     private static void insertESignSubmissions(

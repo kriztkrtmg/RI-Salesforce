@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 02-12-2025
+ * @last modified on  : 02-14-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -48,13 +48,14 @@ public with sharing class RI_DocuSealSubmissionController {
         List<Map<String, Object>> submitterDetails,
         Map<String, Object> additionalConfig
     ) {
-        List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails);
+        List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails, externalId);
         Map<String, Object> submissionBody = prepareSubmissionBody(templateId, externalId, processedSubmitters, additionalConfig);
         return executeSubmission(submissionBody);
     }
 
     private static List<Map<String, Object>> prepareSubmitters(
-        List<Map<String, Object>> submitterDetails) 
+        List<Map<String, Object>> submitterDetails,
+        String externalId) 
     {
         try {
             List<Map<String, Object>> processedSubmitters = new List<Map<String, Object>>();
@@ -68,7 +69,8 @@ public with sharing class RI_DocuSealSubmissionController {
                     'values' => submitter.values,
                     'application_key' => RI_DocuSealHelper.getApiKey(),
                     'send_email' => submitter.sendEmail,
-                    'send_sms' => submitter.sendSms
+                    'send_sms' => submitter.sendSms,
+                    'external_id' => externalId
                 };
                 if (!submitter.fields.isEmpty()) {
                     submitterMap.put('fields', submitter.fields);
