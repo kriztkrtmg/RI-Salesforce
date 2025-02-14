@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocuSealTemplatePDFController
  * @author            : Arijeet
- * @last modified on  : 01-24-2025
+ * @last modified on  : 02-14-2025
 **/
 @isTest
 private class RI_DocuSealTemplatePDFController_TEST {
@@ -84,6 +84,18 @@ private class RI_DocuSealTemplatePDFController_TEST {
         try {
             RI_DocuSealTemplatePDFController.generateJWT(submissionBody);
             System.assert(false, 'Expected an exception to be thrown');
+        } catch (Exception e) {
+            System.assertEquals('Script-thrown exception', e.getMessage(), 'Expected an exception to be thrown');
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testGetSynergyUrlforUpload() {        
+        Test.startTest();
+        try {
+            String url = RI_DocuSealTemplatePDFController.getSynergyUrlforUpload();
+            System.assertNotEquals(null, url, 'URL was expected');
         } catch (Exception e) {
             System.assertEquals('Script-thrown exception', e.getMessage(), 'Expected an exception to be thrown');
         }

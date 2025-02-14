@@ -2,7 +2,7 @@
  * @description       : Controller for the Users to create PDF e-Sign templates
  * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
  * @group             : 
- * @last modified on  : 01-23-2025
+ * @last modified on  : 02-14-2025
  * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
 **/
 
@@ -63,5 +63,20 @@ public with sharing class RI_DocuSealTemplatePDFController {
             throw new AuraHandledException('Empty submission body');
         }
         return RI_DocuSealHelper.generateJWT(submissionBody);
+    }
+
+    @AuraEnabled
+    public static string getSynergyUrlforUpload(){
+        try {
+			Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+			if (settings != null) {
+				return settings.Renegade_Base_URL__c + '/synergy/api/v1/docuseal/file';
+			}
+			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
+		} catch (Exception e) {
+			Logger.error('Error fetching Synergy upload URL: ' + e.getMessage());
+			Logger.saveLog();
+			throw e;
+		}
     }
 }
