@@ -43,6 +43,7 @@ export default class Ri_S3AudioDownloader extends LightningElement {
                 this.showToast();
             }
         } catch (error) {
+            console.error('Error checking URL:', error);
             this.showToast();
         }
     }
