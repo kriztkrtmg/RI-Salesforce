@@ -105,7 +105,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             this.uploadFileToAPI(
                 this.recordId,
                 this.signerName, 
-                this.documentType, 
+                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
                 file);
         };
         reader.onerror = (error) => {
