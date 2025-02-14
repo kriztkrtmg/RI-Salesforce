@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the PDF Template Builder
   @author            : Arijeet
-  @last modified on  : 01-22-2025
+  @last modified on  : 02-14-2025
 -->
 <template>
     <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
@@ -68,8 +68,17 @@
                             label="Select the type above and upload the file to be sent for signing" 
                             accept=".pdf,.doc,.docx"
                             onchange={handleFileChange}
-                            disabled={fileSelectorDisabled}>
+                            disabled={isFileInputDisabled}>
                         </lightning-input>
+                        <template if:true={isLoading}>
+                            <div class="slds-spinner_container">
+                                <div role="status" class="slds-spinner slds-spinner_large slds-spinner_brand">
+                                    <span class="slds-assistive-text">Please wait while the file uploads...</span>
+                                    <div class="slds-spinner__dot-a"></div>
+                                    <div class="slds-spinner__dot-b"></div>
+                                </div>
+                            </div>
+                        </template>
                     </lightning-layout-item>
                 </lightning-layout>
             </lightning-layout-item>
