@@ -101,7 +101,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		}
 
 		if (flowType == 'AGENT_ACQUISITION') {
-			return RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
+			account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
+			if (String.isNotBlank(outreachRequestId)) {
+				updateOutreachRequest();
+			}
+			return account;
 		}
 
 		if (String.isBlank(account.RecordTypeId) && String.isNotBlank(insuranceType)) {
