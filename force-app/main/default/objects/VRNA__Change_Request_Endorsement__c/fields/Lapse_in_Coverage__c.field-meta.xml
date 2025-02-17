@@ -6,7 +6,7 @@
     <externalId>false</externalId>
     <inlineHelpText>For Reinstatement, was there a lap in coverage?</inlineHelpText>
     <label>Lapse in Coverage?</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>
