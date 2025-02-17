@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Payment_Related_Risk__c</fullName>
+    <description>This field categorizes risks related to payment issues. It helps identify financial risks that could impact policy continuity and client retention.</description>
+    <externalId>false</externalId>
+    <label>Payment Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Expiring_Discounts</fullName>
+                <default>false</default>
+                <label>Expiring Discounts</label>
+            </value>
+            <value>
+                <fullName>Manual_Payment</fullName>
+                <default>false</default>
+                <label>Manual Payment</label>
+            </value>
+            <value>
+                <fullName>Missed_Payments</fullName>
+                <default>false</default>
+                <label>Missed Payments</label>
+            </value>
+            <value>
+                <fullName>Premium_Increase_Greater_Than_25</fullName>
+                <default>false</default>
+                <label>Premium Increase Greater Than 25%</label>
+            </value>
+            <value>
+                <fullName>Premium_Increase_Without_Endorsement</fullName>
+                <default>false</default>
+                <label>Premium Increase Without Endorsement</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

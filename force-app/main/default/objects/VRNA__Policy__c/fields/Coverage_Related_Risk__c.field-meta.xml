@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Coverage_Related_Risk__c</fullName>
+    <description>This field categorizes risks related to policy coverage. It helps in identifying gaps in coverage and potential exposures.</description>
+    <externalId>false</externalId>
+    <label>Coverage Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Inadequate_Coverage_Limits</fullName>
+                <default>false</default>
+                <label>Inadequate Coverage Limits</label>
+            </value>
+            <value>
+                <fullName>Monoline_Policy</fullName>
+                <default>false</default>
+                <label>Monoline Policy</label>
+            </value>
+            <value>
+                <fullName>New_Assets_Uninsured</fullName>
+                <default>false</default>
+                <label>New Assets Uninsured</label>
+            </value>
+            <value>
+                <fullName>No_Bundled_Policies</fullName>
+                <default>false</default>
+                <label>No Bundled Policies</label>
+            </value>
+            <value>
+                <fullName>No_Cross_Sell_Products</fullName>
+                <default>false</default>
+                <label>No Cross-Sell Products</label>
+            </value>
+            <value>
+                <fullName>No_Umbrella_Coverage</fullName>
+                <default>false</default>
+                <label>No Umbrella Coverage</label>
+            </value>
+            <value>
+                <fullName>Non_Standard_Endorsements</fullName>
+                <default>false</default>
+                <label>Non-Standard Endorsements</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

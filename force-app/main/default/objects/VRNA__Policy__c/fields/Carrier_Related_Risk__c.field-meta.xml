@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carrier_Related_Risk__c</fullName>
+    <description>This field categorizes risks associated with carrier-related actions. It helps in assessing the impact of carrier decisions on policy management.</description>
+    <externalId>false</externalId>
+    <label>Carrier Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Carrier_De_Population</fullName>
+                <default>false</default>
+                <label>Carrier De-Population</label>
+            </value>
+            <value>
+                <fullName>Carrier_Non_Renewal</fullName>
+                <default>false</default>
+                <label>Carrier Non-Renewal</label>
+            </value>
+            <value>
+                <fullName>Lapsed_Policy_History</fullName>
+                <default>false</default>
+                <label>Lapsed Policy History</label>
+            </value>
+            <value>
+                <fullName>Pending_Policy_Inspection</fullName>
+                <default>false</default>
+                <label>Pending Policy Inspection</label>
+            </value>
+            <value>
+                <fullName>Pending_Underwriting_Decision</fullName>
+                <default>false</default>
+                <label>Pending Underwriting Decision</label>
+            </value>
+            <value>
+                <fullName>Policy_Delays</fullName>
+                <default>false</default>
+                <label>Policy Delays</label>
+            </value>
+            <value>
+                <fullName>Previously_Remarketed_Policy</fullName>
+                <default>false</default>
+                <label>Previously Remarketed Policy</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>
