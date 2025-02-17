@@ -2975,6 +2975,11 @@
         <field>Driver__c.Years_Experience__c</field>
         <readable>true</readable>
     </fieldPermissions>
+     <fieldPermissions>
+        <editable>false</editable>
+        <field>ESign_Submission__c.Request_Age_Days__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Agency_Billed_Premium_Financed__c</field>
@@ -4888,6 +4893,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Legacy_Prior_Expired_PolicyId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Limit_Category__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

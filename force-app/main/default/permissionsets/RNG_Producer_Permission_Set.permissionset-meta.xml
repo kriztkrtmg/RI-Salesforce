@@ -4201,6 +4201,11 @@
         <field>ESign_Submission__c.Recipient_Phone__c</field>
         <readable>true</readable>
     </fieldPermissions>
+     <fieldPermissions>
+        <editable>false</editable>
+        <field>ESign_Submission__c.Request_Age_Days__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>ESign_Submission__c.Sent_At__c</field>
@@ -7074,6 +7079,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Limit_Category__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
