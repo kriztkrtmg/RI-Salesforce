@@ -355,7 +355,7 @@
             <field>FlowType__c</field>
             <operator>NotEqualTo</operator>
             <value>
-                <stringValue>AGENT_ACQUISITION_FORM</stringValue>
+                <stringValue>AGENT_ACQUISITION</stringValue>
             </value>
         </filters>
         <object>Outreach__c</object>
