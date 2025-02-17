@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 02-05-2025
+ * @last modified on  : 02-14-2025
 **/
 public with sharing class RI_DocuSealSubmissionController {
     /**
@@ -48,13 +48,14 @@ public with sharing class RI_DocuSealSubmissionController {
         List<Map<String, Object>> submitterDetails,
         Map<String, Object> additionalConfig
     ) {
-        List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails);
+        List<Map<String, Object>> processedSubmitters = prepareSubmitters(submitterDetails, externalId);
         Map<String, Object> submissionBody = prepareSubmissionBody(templateId, externalId, processedSubmitters, additionalConfig);
         return executeSubmission(submissionBody);
     }
 
     private static List<Map<String, Object>> prepareSubmitters(
-        List<Map<String, Object>> submitterDetails) 
+        List<Map<String, Object>> submitterDetails,
+        String externalId) 
     {
         try {
             List<Map<String, Object>> processedSubmitters = new List<Map<String, Object>>();
@@ -68,7 +69,8 @@ public with sharing class RI_DocuSealSubmissionController {
                     'values' => submitter.values,
                     'application_key' => RI_DocuSealHelper.getApiKey(),
                     'send_email' => submitter.sendEmail,
-                    'send_sms' => submitter.sendSms
+                    'send_sms' => submitter.sendSms,
+                    'external_id' => externalId
                 };
                 if (!submitter.fields.isEmpty()) {
                     submitterMap.put('fields', submitter.fields);
@@ -154,14 +156,37 @@ public with sharing class RI_DocuSealSubmissionController {
     }
 
     @AuraEnabled(cacheable=true)
-    public static List<ESign_Submission__c> getSubmissions(String policyId) {
-        return [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
-                Completed_Form_URL__c,  Status__c, Document_Type__c , 
-                Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
-                Decline_Reason__c, Submission_ID__c
-                FROM ESign_Submission__c 
-                WHERE Linked_Policy__c = :policyId
-                ORDER BY Sent_At__c DESC];
+    public static List<ESign_Submission__c> getSubmissions(String parentId) {
+        List<ESign_Submission__c> result = null;
+        Logger.debug('getSubmissions for ' + parentId);
+        Logger.saveLog();
+        try{
+            if (parentId.startsWith('001')){
+                result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
+                    Completed_Form_URL__c,  Status__c, Document_Type__c , 
+                    Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
+                    Decline_Reason__c, Submission_ID__c
+                    FROM ESign_Submission__c 
+                    WHERE Linked_Account__c = :parentId
+                    ORDER BY Sent_At__c DESC];
+            }
+            else if(parentId.startsWith('a0W')){
+                result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
+                    Completed_Form_URL__c,  Status__c, Document_Type__c , 
+                    Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
+                    Decline_Reason__c, Submission_ID__c
+                    FROM ESign_Submission__c 
+                    WHERE Linked_Policy__c = :parentId 
+                    ORDER BY Sent_At__c DESC];
+            }
+            else {
+                throw new AuraHandledException('Error fetching submission records for '+ parentId);
+            }
+            return result;
+        }
+        catch (Exception e) {
+            throw new AuraHandledException('Error fetching submission records: ' + e.getMessage());
+        }
     }
 
     @AuraEnabled

@@ -2,10 +2,11 @@ import { LightningElement, wire, track, api } from 'lwc';
 import { getObjectInfo} from 'lightning/uiObjectInfoApi';
 import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import uploadFile from '@salesforce/apex/RI_DocuSealTemplatePDFController.uploadFile';
 import generateJWT from '@salesforce/apex/RI_DocuSealTemplatePDFController.generateJWT';
 import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
 import ESIGN_SUBMISSION_OBJECT from '@salesforce/schema/ESign_Submission__c';
 
 import POLICY_NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
@@ -21,7 +22,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api recordId;
     @api objectApiName;
 
-    @track fileSelectorDisabled = true;
     currentUserEmail = '';
     currentUserName = '';
 
@@ -40,6 +40,10 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track signerName ='';
     @track signerEmail ='';
     @track signerPhone ='';
+
+    get isFileInputDisabled() {
+        return !this.documentType || this.documentType === 'NA';
+    }
 
     @wire(getObjectInfo, { objectApiName: '$folderName' })
     relatedObjectInfo;
@@ -86,24 +90,33 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     
     handleFileChange(event) {
         const file = event.target.files[0];
+        const maxSize = 50 * 1024 * 1024; //50 MB Limit
+
+        if (file.size > maxSize) {
+            this.showToast('Error', 'Selected file exceeds the allowed limit (50MB)', 'error');
+            return;
+        }
+
         this.isLoading = true;
         this.error = null;
 
         const reader = new FileReader();
         reader.onload = () => {
-            const base64 = reader.result.split(',')[1];
             this.uploadFileToAPI(
                 this.recordId,
                 this.signerName, 
-                this.documentType, 
-                base64);
+                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
+                file);
+        };
+        reader.onerror = (error) => {
+            this.showToast('Error', 'Error reading file', 'error');
+            this.isLoading = false;
         };
         reader.readAsDataURL(file);
     }
 
     handleDocumentTypeChange(event) {
         this.documentType = event.target.value;
-        this.fileSelectorDisabled = false;
     }
 
     handleSignerEmailChange(event){
@@ -114,17 +127,57 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.signerPhone = event.target.value;
     }
 
-    async uploadFileToAPI(parentID, templateName, fileName, base64Data) {
+    async uploadFileToAPI(parentID, templateName, fileName, file) {
         try {
-            const responseStr = await uploadFile({ parentID, templateName, fileName, base64Data });
-            const response = JSON.parse(responseStr);
-            this.documentUrl = response?.documents?.[0]?.url;
-            this.templateId = response?.id;
+
+            //Getting the synergy token
+            const token = await getSynergyToken();
+			console.log('Got Synergy Token: ', token!=null);
+            
+            // Get upload URL
+            const url = await getSynergyUrlforUpload();
+            
+            //Building the request for Synergy endpoint
+            const myHeaders = new Headers();
+			myHeaders.append("Authorization", "Bearer " + token);
+
+            
+            const requestBody = JSON.stringify({
+                parentId: parentID,
+                templateName : templateName,
+                fileName : fileName
+            });
+
+            const formData = new FormData();
+			formData.append('file', file);
+			formData.append("uploadRequest", requestBody);
+        
+            // Configure request options
+            const requestOptions = {
+				method: "POST",
+				headers: myHeaders,
+				body: formData,
+				redirect: "follow"
+			};
+
+            //Calling the endpoint
+            const response = await fetch(url, requestOptions);
+            //response status and success status checking
+			if (!response.ok) {
+				this.isError = true;
+                this.isLoading = false;
+				throw new Error(`Upload Failed HTTP status : ${response.status}`);
+			}
+            this.isLoading = false;
+            const responseData = await response.json();
+            console.log(responseData);
+            this.documentUrl = responseData?.documents?.[0]?.url;
+            this.templateId = responseData?.id;
             if (this.templateId) {
                 this.openModal();
             }
         } catch (error) {
-            console.error('@@Error uploading file:', error);
+            console.error('@@Error uploading file:', JSON.stringify(error));
             this.error = error.message;
         } finally {
             this.isLoading = false;
@@ -158,6 +211,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         } catch (error) {
             console.error('@@Error loading builder script:', error);
             this.error = error.message;
+            this.closeModal();  
         }
     }
 
@@ -281,7 +335,12 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         this.hasScriptLoaded = false; // Reset script load status
         this.documentType = '';
         this.selectedDocumentType = '';
-        this.fileSelectorDisabled = true;
+        // Reset the file input
+        const fileInput = this.template.querySelector('lightning-input[type="file"]');
+        if (fileInput) {
+            fileInput.value = '';
+        }
+        this.template.querySelectorAll('lightning-input-field').forEach(field => field.reset());
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear the builder content
     }

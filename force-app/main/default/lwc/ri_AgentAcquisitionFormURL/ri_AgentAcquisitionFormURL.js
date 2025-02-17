@@ -4,7 +4,7 @@ import getOrCreateAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAc
 import getAgentAcquisitionOutreachForm from "@salesforce/apex/RI_AgentAcquisitionFormController.getAgentAcquisitionOutreachForm";
 import removeOutreach from "@salesforce/apex/RI_AgentAcquisitionFormController.removeOutreach";
 import sendFollowUpEmail from "@salesforce/apex/RI_AgentAcquisitionFormController.sendFollowUpEmail";
-import LightningConfirm from 'lightning/confirm';
+import LightningConfirm from "lightning/confirm";
 
 export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	@api recordId;
@@ -25,7 +25,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 		this.isGenerating = true;
 		this.agentAcquisitionFormURL = "";
 		this.outreachId = "";
-		getOrCreateAgentAcquisitionOutreachForm({ userId: this.recordId })
+		getOrCreateAgentAcquisitionOutreachForm({ recordId: this.recordId })
 			.then((data) => {
 				if (data) {
 					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
@@ -88,7 +88,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 				this.waitForLink();
 			});
 	}
-	
+
 	handleFollowUpEmailSend() {
 		this.isGenerating = true;
 		sendFollowUpEmail({ outreachId: this.outreachId })
@@ -105,7 +105,7 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	}
 
 	handleGetLink() {
-		getAgentAcquisitionOutreachForm({ userId: this.recordId })
+		getAgentAcquisitionOutreachForm({ recordId: this.recordId })
 			.then((data) => {
 				if (data) {
 					this.agentAcquisitionFormURL = data.Outreach_URL__c || "";
@@ -119,28 +119,28 @@ export default class RI_AgentAcquisitionFormURL extends LightningElement {
 	}
 
 	async handleFollowUpButtonClick() {
-        const result = await LightningConfirm.open({
-            message: 'Resend the link now?',
-            variant: 'header',
-            label: 'Confirm Follow-up Email Sending'
-        });
+		const result = await LightningConfirm.open({
+			message: "Resend the link now?",
+			variant: "header",
+			label: "Confirm Follow-up Email Sending"
+		});
 
-        if (result) {
-            this.handleFollowUpEmailSend();
-        }
-    }
+		if (result) {
+			this.handleFollowUpEmailSend();
+		}
+	}
 
 	async handleGenerateAndSendNewLinkButtonClick() {
-        const result = await LightningConfirm.open({
-            message: 'Generate a new link and send it now?',
-            variant: 'header',
-            label: 'Confirm Generate and Send New Link'
-        });
+		const result = await LightningConfirm.open({
+			message: "Generate a new link and send it now?",
+			variant: "header",
+			label: "Confirm Generate and Send New Link"
+		});
 
-        if (result) {
-            this.handleRegenerateLink();
-        }
-    }
+		if (result) {
+			this.handleRegenerateLink();
+		}
+	}
 
 	showToast(title, message, variant) {
 		this.dispatchEvent(

@@ -1,10 +1,10 @@
-<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews"
+<messaging:emailTemplate subject="{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews"
     recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
         <html>
 
         <head>
-            <title>{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews</title>
+            <title>{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews</title>
 
             <!-- External font import -->
             <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
@@ -82,7 +82,7 @@
                         <tr>
                             <td class="email-content" align="center">
                                 <p class="email-title">
-                                    {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Day(s) Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews
+                                    {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews
                                 </p>
                             </td>
                         </tr>
@@ -96,7 +96,7 @@
                                 <apex:outputPanel rendered="{!relatedTo.Payment_Type__c == 'Mortgagee Pay'}">
                                     <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
                                         insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
-                                        0)} day(s).
+                                        0)} days.
                                     </p>
                                     <br/>
                                     <p class="email-text">Since your premium is paid through your lender, they are responsible for making the payment. We recommend verifying
@@ -106,7 +106,7 @@
                                 <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
                                     <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
                                         insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
-                                        0)} day(s).
+                                        0)} days.
                                     </p>
                                     <br/>
                                     <p class="email-text">Since you are enrolled in auto-pay, your renewal payment is scheduled to be processed automatically by the carrier.
@@ -115,7 +115,7 @@
                                 <apex:outputPanel rendered="{!NOT(OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay'))}">
                                     <p class="email-text"> This is a reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance
                                         policy with policy number {!relatedTo.VRNA__Policy_Number__c} is set to renew in just {!ROUND(relatedTo.VRNA__Days_Until_Expired__c,
-                                        0)} day(s).
+                                        0)} days.
                                     </p>
                                 </apex:outputPanel>
                             </td>
@@ -124,7 +124,7 @@
                             <td class="email-content">
                                 <apex:outputPanel rendered="{!relatedTo.Payment_Type__c == 'Mortgagee Pay'}">
                                     <p class="email-text">
-                                        <strong>What to do next:</strong>
+                                        <strong>What to Do Next?</strong>
                                     </p>
                                     <ul class="email-text">
                                         <li>No action is needed if your lender confirms the payment.</li>
@@ -137,7 +137,7 @@
                                 </apex:outputPanel>
                                 <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
                                     <p class="email-text">
-                                        <strong>What to do next:</strong>
+                                        <strong>What to Do Next?</strong>
                                     </p>
                                     <ul class="email-text">
                                         <li>No action is required if your payment method is current.</li>
@@ -167,7 +167,12 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text" style="text-align: center;">
-                                    Or choose a way to connect:
+                                    <apex:outputPanel rendered="{!OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay')}">
+                                        Choose a way to connect:
+                                    </apex:outputPanel>
+                                    <apex:outputPanel rendered="{!NOT(OR(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c == 'Mortgagee Pay'))}">
+                                        Or choose a way to connect:
+                                    </apex:outputPanel>
                                     <br/>
                                     <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
                                         <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a> |

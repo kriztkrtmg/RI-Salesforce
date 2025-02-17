@@ -2290,6 +2290,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_AgentAcquisitionFormURL</componentName>
+                <identifier>c_ri_AgentAcquisitionFormURL</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>
