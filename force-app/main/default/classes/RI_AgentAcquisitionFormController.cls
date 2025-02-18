@@ -120,7 +120,8 @@ public with sharing class RI_AgentAcquisitionFormController {
 				StateCode,
 				PostalCode,
 				VRNA__Branch__c,
-				VRNA__Agency__c
+				VRNA__Agency__c,
+				CountryCode
 			FROM User
 			WHERE Id = :userId
 		];
@@ -142,6 +143,7 @@ public with sharing class RI_AgentAcquisitionFormController {
 			account.BillingState = users[0].State;
 			account.BillingStateCode = users[0].StateCode;
 			account.BillingPostalCode = users[0].PostalCode;
+			account.BillingCountryCode = users[0].CountryCode;
 			account.Branch__c = users[0].VRNA__Branch__c;
 			account.Agency__c = users[0].VRNA__Agency__c;
 			account.VRNA__Active_Employee__c = true;
