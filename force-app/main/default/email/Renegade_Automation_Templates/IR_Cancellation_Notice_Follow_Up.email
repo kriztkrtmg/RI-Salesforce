@@ -45,7 +45,7 @@
                     font-size: 27px;
                     font-weight: bold;
                     line-height: 1.5;
-                    color: #15a858;
+                    color: #118F47;
                     margin: 0;
                     text-align: center;
                 }
