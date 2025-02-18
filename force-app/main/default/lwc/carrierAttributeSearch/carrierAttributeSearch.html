@@ -2,7 +2,7 @@
   @description       : 
   @author            : ArijeetC
   @group             : 
-  @last modified on  : 08-27-2024
+  @last modified on  : 02-18-2025
 -->
 <template>
     <lightning-card>
@@ -37,7 +37,14 @@
                     </div>
                   </template>
                   <template if:false={isLoading}>
-                    <lightning-datatable data={data} columns={columns} key-field="id" hide-checkbox-column="true">
+                    <lightning-datatable 
+                        data={data} 
+                        columns={columns} 
+                        key-field="id" 
+                        onsort={handleSort} 
+                        sorted-by={sortBy}
+                        sorted-direction={sortDirection}  
+                        hide-checkbox-column="true">
                     </lightning-datatable>
                   </template>
             </div>
