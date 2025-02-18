@@ -1,20 +1,16 @@
 <template>
     <lightning-card>
 		<template if:true={recordId}>
-			<template if:true={isLoading}>
-				<lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+			<c-loading-status is-loading={isLoading}></c-loading-status>
+			<template if:true={callLogs}>
+				<lightning-datatable key-field="Id" data={callLogs} columns={columns} hide-checkbox-column>
+				</lightning-datatable>
 			</template>
-			<template if:false={isLoading}>
-				<template if:true={callLogs}>
-					<lightning-datatable key-field="Id" data={callLogs} columns={columns} hide-checkbox-column>
-					</lightning-datatable>
-				</template>
-				<template if:false={callLogs}>
-					<div style="text-align: center; font-size:medium;">{noCallLogs}</div>
-				</template>
-				<template if:true={error}>
-					<div class="slds-text-color_error slds-m-left_large">Error loading call logs : {error}</div>
-				</template>
+			<template if:false={callLogs}>
+				<div style="text-align: center; font-size:medium;">{noCallLogs}</div>
+			</template>
+			<template if:true={error}>
+				<div class="slds-text-color_error slds-m-left_large">Error loading call logs : {error}</div>
 			</template>
 		</template>
 	</lightning-card>
