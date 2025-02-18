@@ -26,6 +26,11 @@
                 <default>false</default>
                 <label>Renegade Insurance Holdco, Inc</label>
             </value>
+            <value>
+                <fullName>Renegade Insurance Franchising LLC</fullName>
+                <default>false</default>
+                <label>Renegade Insurance Franchising LLC</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

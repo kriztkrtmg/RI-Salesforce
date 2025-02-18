@@ -103,6 +103,11 @@
                 <default>false</default>
                 <label>Savannah</label>
             </value>
+            <value>
+                <fullName>Matt Gaby</fullName>
+                <default>false</default>
+                <label>Matt Gaby</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -175,6 +180,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Platform</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Matt Gaby</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
