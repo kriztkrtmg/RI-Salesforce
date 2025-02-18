@@ -106,7 +106,21 @@ public with sharing class RI_AgentAcquisitionFormController {
 
 	private static Account createEmployeeAccount(Id userId) {
 		List<User> users = [
-			SELECT Id, Name, Email, FirstName, LastName, Phone, MobilePhone, Street, City, State, StateCode, PostalCode
+			SELECT
+				Id,
+				Name,
+				Email,
+				FirstName,
+				LastName,
+				Phone,
+				MobilePhone,
+				Street,
+				City,
+				State,
+				StateCode,
+				PostalCode,
+				VRNA__Branch__c,
+				VRNA__Agency__c
 			FROM User
 			WHERE Id = :userId
 		];
