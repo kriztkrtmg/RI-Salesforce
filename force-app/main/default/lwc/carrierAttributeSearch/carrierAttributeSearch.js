@@ -32,6 +32,8 @@ export default class CarrierAttributeSearch extends LightningElement {
     @track totalPages = 0;
     @track disablePrevious = true;
     @track disableNext = true;
+    @track sortDirection = 'asc'; // Initialize sort direction
+    @track sortBy; // Initialize sort by field
 
     @track data = [];
     @track columns = [
