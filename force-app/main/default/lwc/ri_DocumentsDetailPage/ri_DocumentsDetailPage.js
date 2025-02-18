@@ -4,6 +4,7 @@ import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
 import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl";
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import isEAndOEvent from "@salesforce/apex/RI_DocumentUploadController.isEAndOEvent";
 import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
@@ -238,9 +239,18 @@ export default class DocumentList extends LightningElement {
         });
 
         if (result) {
-            this.handleDelete(row);
-        }
-    }
+			isEAndOEvent({whatId: this.recordId, documentId: row.docId})
+			.then((response) => {
+				if(!response){
+					this.handleDelete(row);
+				} else{
+					this.showToast("Error", `Error And Omission Notes checked document can not be deleted`, "error");
+				}
+			}).catch((error) => {
+				this.showToast("Error", error.body.message, "error");
+			});
+		}
+	}
 
 	triggerDownload(url, fileName) {
 		const link = document.createElement("a");
