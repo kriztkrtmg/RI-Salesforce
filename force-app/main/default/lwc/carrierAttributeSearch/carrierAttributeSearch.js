@@ -32,6 +32,8 @@ export default class CarrierAttributeSearch extends LightningElement {
     @track totalPages = 0;
     @track disablePrevious = true;
     @track disableNext = true;
+    @track sortDirection = 'asc'; // Initialize sort direction
+    @track sortBy; // Initialize sort by field
 
     @track data = [];
     @track columns = [
@@ -41,16 +43,18 @@ export default class CarrierAttributeSearch extends LightningElement {
             typeAttributes: { 
                 label: { fieldName: 'Carrier_Name__c' }, 
                 target: '_self' 
-            }},
-        { label: 'State', fieldName: 'State__c' },
-        { label: 'Line of Business', fieldName: 'Appointed_LOBs__c' },
-        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
+            },
+            sortable: true,
+            sortFieldName: 'Carrier_Name__c'},
+        { label: 'State', fieldName: 'State__c', sortable: true },
+        { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
+        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
-        { label: 'Discount', fieldName: 'Discounts__c' },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c' },
-        { label: 'Apointment Fees', fieldName: 'Fee' },
-        { label: 'NB Appetite', fieldName: 'Rating__c' },
-        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean'}
+        { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
+        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },
+        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
+        { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
+        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true}
         // { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
@@ -175,7 +179,8 @@ export default class CarrierAttributeSearch extends LightningElement {
         return data.map(row => {
             return {
                 ...row,
-                Fee: '$ '+row.Appointment_Fees__c,
+                Fee: (row.Appointment_Fees__c === undefined) ? 'N/A' : 
+                ('$ ' + row.Appointment_Fees__c),
                 CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
             };
         });
@@ -259,5 +264,50 @@ export default class CarrierAttributeSearch extends LightningElement {
 
     generateCarrierPortalUrl(row) {
         return row.Carrier__r.Carrier_Portal_URL__c;
+    }
+
+    handleSort(event) {
+        // Get the field to sort by - either the sortFieldName if provided, or the fieldName
+        const fieldName = event.detail.fieldName;
+        const columnDef = this.columns.find(column => column.fieldName === fieldName);
+        
+        // Use sortFieldName if provided, otherwise use fieldName
+        this.sortBy = columnDef.sortFieldName || fieldName;
+        
+        // If clicking the same column, toggle the direction
+        if (this.lastSortBy === this.sortBy) {
+            this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // New column clicked, start with ascending
+            this.sortDirection = 'asc';
+        }
+        
+        this.lastSortBy = this.sortBy;
+        this.sortData();
+    }
+
+    sortData() {
+        const cloneData = [...this.data];
+        cloneData.sort((a, b) => {
+            const aValue = this.getSortValue(a[this.sortBy]);
+            const bValue = this.getSortValue(b[this.sortBy]);
+            
+            const isAsc = this.sortDirection === 'asc';
+            if (aValue > bValue) {
+                return isAsc ? 1 : -1;
+            }
+            if (aValue < bValue) {
+                return isAsc ? -1 : 1;
+            }
+            return 0;  // values are equal
+        });
+        this.data = cloneData;
+    }
+
+    getSortValue(value) {
+        // Handle different types of values for sorting
+        if (value === null || value === undefined) return '';
+        if (value instanceof Date) return value.getTime();
+        return value.toString().toLowerCase();
     }
 }
