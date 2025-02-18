@@ -110,6 +110,10 @@
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Limit_Category__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Policy_Term__c</field>
             </layoutItems>
