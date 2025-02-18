@@ -288,19 +288,38 @@ export default class CarrierAttributeSearch extends LightningElement {
 
     sortData() {
         const cloneData = [...this.data];
+        console.log('SortBy: ',this.sortBy);
         cloneData.sort((a, b) => {
-            const aValue = this.getSortValue(a[this.sortBy]);
-            const bValue = this.getSortValue(b[this.sortBy]);
-            
-            const isAsc = this.sortDirection === 'asc';
-            if (aValue > bValue) {
-                return isAsc ? 1 : -1;
+            if (this.sortBy === 'Fee') {
+                console.log('@@Before Values', a[this.sortBy], b[this.sortBy]);
+                const aValue = a[this.sortBy] === undefined || a[this.sortBy] === null ? -1 : parseFloat(a[this.sortBy].replaceAll('$', ''));
+                const bValue = b[this.sortBy] === undefined || b[this.sortBy] === null ? -1 : parseFloat(b[this.sortBy].replaceAll('$', ''));
+                
+                console.log('@@Values: ',aValue, bValue);
+                
+                const isAsc = this.sortDirection === 'asc';
+                if (aValue > bValue) {
+                    return isAsc ? 1 : -1;
+                }
+                if (aValue < bValue) {
+                    return isAsc ? -1 : 1;
+                }
+                return 0;  // values are equal
+            } 
+            else {                
+                const aValue = this.getSortValue(a[this.sortBy]);
+                const bValue = this.getSortValue(b[this.sortBy]);
+                
+                const isAsc = this.sortDirection === 'asc';
+                if (aValue > bValue) {
+                    return isAsc ? 1 : -1;
+                }
+                if (aValue < bValue) {
+                    return isAsc ? -1 : 1;
+                }
+                return 0;  // values are equal
             }
-            if (aValue < bValue) {
-                return isAsc ? -1 : 1;
-            }
-            return 0;  // values are equal
-        });
+            });
         this.data = cloneData;
     }
 
