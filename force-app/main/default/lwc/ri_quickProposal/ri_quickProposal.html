@@ -7,8 +7,18 @@
 	<div>
 		<template if:true={hasPermission}>
 			<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
-			<c-loading-status is-loading={isLoading} is-success={isSuccess} is-error={isError} message={proposalLoadingMessage}></c-loading-status>
+			<c-loading-status
+				is-loading={isLoading}
+				is-success={isSuccess}
+				is-error={isError}
+				message={proposalLoadingMessage}
+			></c-loading-status>
 			<lightning-card>
+				<div class="slds-m-around_medium">
+					<template if:true={isOpenedInRecord}>
+						<strong style="font-size: 1rem">Proposals</strong><br />
+					</template>
+				</div>
 				<div class="slds-m-around_medium">
 					<template if:false={isOpenedInRecord}>
 						<template if:false={isSelectedAccount}>
@@ -73,7 +83,7 @@
 												name="proposalEditCarrier"
 												label="Issuing Carrier"
 												value={currentProposal.CarrierName}
-												disabled=true
+												disabled="true"
 											></lightning-input>
 											<lightning-input
 												name="proposalEditPremium"
@@ -569,27 +579,32 @@
 							<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Proposal Preview</h1>
 						</div>
 						<div class="slds-modal__content slds-p-around_medium slds-grid slds-grid_align-items-start">
-						<div>
-							<template if:true={slides}>
-								<c-html-slider 
-									html-contents={slides}
-									visible-slides-count=3
-									drag-threshold=50
-									onslidechange={handleAllSlideEvents}
-									onslideinitialize={handleAllSlideEvents}
-								></c-html-slider>
-							</template>
-						</div>
+							<div>
+								<template if:true={slides}>
+									<c-html-slider
+										html-contents={slides}
+										visible-slides-count="3"
+										drag-threshold="50"
+										onslidechange={handleAllSlideEvents}
+										onslideinitialize={handleAllSlideEvents}
+									></c-html-slider>
+								</template>
+							</div>
 						</div>
 						<div class="slds-modal__footer">
-							<div style="display:flex; justify-content: space-between;">
+							<div style="display: flex; justify-content: space-between">
 								<div class="slds-text-align_left slds-grid slds-grid_vertical-align-center">
-									<lightning-icon icon-name="utility:info" size="xx-small" class="slds-p-right_xx-small"></lightning-icon>
-									<p style="font-size: 0.75rem; color: #212a3f; margin-bottom: 0;">
-										Click on the 'Risk Overview' or 'Our Trusted Carriers' pages (highlighted in blue) to remove them from the proposal. Click again to add them back. 
+									<lightning-icon
+										icon-name="utility:info"
+										size="xx-small"
+										class="slds-p-right_xx-small"
+									></lightning-icon>
+									<p style="font-size: 0.75rem; color: #212a3f; margin-bottom: 0">
+										Click on the 'Risk Overview' or 'Our Trusted Carriers' pages (highlighted in
+										blue) to remove them from the proposal. Click again to add them back.
 									</p>
 								</div>
-								<div class="slds-text-align_right" style="width:400px;">
+								<div class="slds-text-align_right" style="width: 400px">
 									<lightning-button
 										variant="neutral"
 										label="Close"
