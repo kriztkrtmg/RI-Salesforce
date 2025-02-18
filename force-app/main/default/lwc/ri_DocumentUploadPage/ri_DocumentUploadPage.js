@@ -4,6 +4,7 @@ import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.p
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import createEvent from "@salesforce/apex/RI_DocumentUploadController.createEvent";
 
 export default class DocumentUploadForm extends LightningElement {
 	@api recordId;
@@ -15,11 +16,13 @@ export default class DocumentUploadForm extends LightningElement {
 	@track isFileUploadDisabled = true;
 	@track isFileUploadedDisabled = true;
 	@track notes = "";
+	@track eAndO = true;
 	@track isFileTypeNotOther = true;
 	@track customDocumentType;
 	@api isLoading = false; 
     @api isSuccess = false; 
     @api isError = false;
+	documentId = "";
 
 	fileAccept = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
 
@@ -140,6 +143,14 @@ export default class DocumentUploadForm extends LightningElement {
 				throw new Error(`Upload Failed HTTP status : ${response.status}`);
 			}
 
+			const jsonResponse = await response.json();
+
+			if(jsonResponse.docId && this.eAndO) {
+				console.log('Document Id Fetched');
+				this.documentId = jsonResponse.docId;
+				this.handleCreateEvent();
+			}
+
 			this.isSuccess = true;
 			this.showToast("Success", `Document name: ${this.fileName} uploaded successfully`, "success");
 			this.clearForm();
@@ -166,6 +177,27 @@ export default class DocumentUploadForm extends LightningElement {
 	handleNotesChange(event) {
 		this.notes = event.target.value;
 	}
+
+	handleEAndOChange(event) {
+		this.eAndO = event.target.value;
+	}
+
+	handleCreateEvent() {
+
+		createEvent({
+			whatId: this.recordId,
+            subject: 'Document Uploaded - ' + this.fileName,
+			description: this.notes ? this.notes : "Document Name: " + this.fileName,
+			documentId : this.documentId
+        })
+        .then(event => {
+            console.log('Event Created, Event Subject: ' + event.Subject);
+        })
+        .catch((error) => {
+			console.error('Error creating event:', error);
+        });
+
+    }
 
 	clearForm() {
 		this.documentType = "";
