@@ -179,7 +179,7 @@ export default class CarrierAttributeSearch extends LightningElement {
         return data.map(row => {
             return {
                 ...row,
-                Fee: '$ '+row.Appointment_Fees__c,
+                Fee: row.Appointment_Fees__c ? '$ '+row.Appointment_Fees__c : 'N/A',
                 CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
             };
         });
