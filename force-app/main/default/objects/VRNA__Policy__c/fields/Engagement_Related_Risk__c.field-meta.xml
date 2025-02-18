@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Engagement_Related_Risk__c</fullName>
+    <description>This field categorizes risks related to client engagement. It helps in identifying potential retention risks.</description>
+    <externalId>false</externalId>
+    <label>Engagement Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Client_Dissatisfaction_Flagged</fullName>
+                <default>false</default>
+                <label>Client Dissatisfaction Flagged</label>
+            </value>
+            <value>
+                <fullName>Low_Engagement_Score</fullName>
+                <default>false</default>
+                <label>Low Engagement Score</label>
+            </value>
+            <value>
+                <fullName>Missing_Contact_Information</fullName>
+                <default>false</default>
+                <label>Missing Contact Information</label>
+            </value>
+            <value>
+                <fullName>No_Recent_Contact</fullName>
+                <default>false</default>
+                <label>No Recent Contact</label>
+            </value>
+            <value>
+                <fullName>No_Risk_Review_Conducted</fullName>
+                <default>false</default>
+                <label>No Risk Review Conducted</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

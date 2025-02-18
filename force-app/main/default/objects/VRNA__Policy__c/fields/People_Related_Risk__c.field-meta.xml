@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>People_Related_Risk__c</fullName>
+    <description>This field categorizes risks related to personnel changes and relationships. It helps in identifying potential disruptions in service and client management.</description>
+    <externalId>false</externalId>
+    <label>People Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Broker_of_Record_Change</fullName>
+                <default>false</default>
+                <label>Broker of Record Change</label>
+            </value>
+            <value>
+                <fullName>Client_Relationship_Duration_Concern</fullName>
+                <default>false</default>
+                <label>Client Relationship Duration Concern</label>
+            </value>
+            <value>
+                <fullName>House_Account</fullName>
+                <default>false</default>
+                <label>House Account</label>
+            </value>
+            <value>
+                <fullName>Inactive_Producer</fullName>
+                <default>false</default>
+                <label>Inactive Producer</label>
+            </value>
+            <value>
+                <fullName>Recent_Change_in_Account_Manager</fullName>
+                <default>false</default>
+                <label>Recent Change in Account Manager</label>
+            </value>
+            <value>
+                <fullName>Recent_Change_in_Service_Staff</fullName>
+                <default>false</default>
+                <label>Recent Change in Service Staff</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>
