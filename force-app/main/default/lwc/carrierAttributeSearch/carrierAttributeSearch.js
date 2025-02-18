@@ -41,16 +41,17 @@ export default class CarrierAttributeSearch extends LightningElement {
             typeAttributes: { 
                 label: { fieldName: 'Carrier_Name__c' }, 
                 target: '_self' 
-            }},
-        { label: 'State', fieldName: 'State__c' },
-        { label: 'Line of Business', fieldName: 'Appointed_LOBs__c' },
-        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
+            },
+            sortable: true},
+        { label: 'State', fieldName: 'State__c', sortable: true },
+        { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
+        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
-        { label: 'Discount', fieldName: 'Discounts__c' },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c' },
-        { label: 'Apointment Fees', fieldName: 'Fee' },
-        { label: 'NB Appetite', fieldName: 'Rating__c' },
-        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean'}
+        { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
+        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },
+        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
+        { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
+        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true}
         // { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
@@ -259,5 +260,42 @@ export default class CarrierAttributeSearch extends LightningElement {
 
     generateCarrierPortalUrl(row) {
         return row.Carrier__r.Carrier_Portal_URL__c;
+    }
+
+    handleSort(event) {
+        // If clicking the same column, toggle the direction
+        if (this.sortBy === event.detail.fieldName) {
+            this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // New column clicked, start with ascending
+            this.sortBy = event.detail.fieldName;
+            this.sortDirection = 'asc';
+        }
+        this.sortData();
+    }
+
+    sortData() {
+        const cloneData = [...this.data];
+        cloneData.sort((a, b) => {
+            const aValue = this.getSortValue(a[this.sortBy]);
+            const bValue = this.getSortValue(b[this.sortBy]);
+            
+            const isAsc = this.sortDirection === 'asc';
+            if (aValue > bValue) {
+                return isAsc ? 1 : -1;
+            }
+            if (aValue < bValue) {
+                return isAsc ? -1 : 1;
+            }
+            return 0;  // values are equal
+        });
+        this.data = cloneData;
+    }
+
+    getSortValue(value) {
+        // Handle different types of values for sorting
+        if (value === null || value === undefined) return '';
+        if (value instanceof Date) return value.getTime();
+        return value.toString().toLowerCase();
     }
 }
