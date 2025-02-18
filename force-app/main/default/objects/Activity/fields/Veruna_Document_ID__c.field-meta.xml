@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Veruna_Document_ID__c</fullName>
+    <description>This field store the document ID which is returned by the VDOC after the document is uploaded.</description>
+    <externalId>false</externalId>
+    <label>Veruna Document ID</label>
+    <length>255</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
