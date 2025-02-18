@@ -44,7 +44,8 @@ export default class CarrierAttributeSearch extends LightningElement {
                 label: { fieldName: 'Carrier_Name__c' }, 
                 target: '_self' 
             },
-            sortable: true},
+            sortable: true,
+            sortFieldName: 'Carrier_Name__c'},
         { label: 'State', fieldName: 'State__c', sortable: true },
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
         { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
@@ -265,14 +266,22 @@ export default class CarrierAttributeSearch extends LightningElement {
     }
 
     handleSort(event) {
+        // Get the field to sort by - either the sortFieldName if provided, or the fieldName
+        const fieldName = event.detail.fieldName;
+        const columnDef = this.columns.find(column => column.fieldName === fieldName);
+        
+        // Use sortFieldName if provided, otherwise use fieldName
+        this.sortBy = columnDef.sortFieldName || fieldName;
+        
         // If clicking the same column, toggle the direction
-        if (this.sortBy === event.detail.fieldName) {
+        if (this.lastSortBy === this.sortBy) {
             this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
             // New column clicked, start with ascending
-            this.sortBy = event.detail.fieldName;
             this.sortDirection = 'asc';
         }
+        
+        this.lastSortBy = this.sortBy;
         this.sortData();
     }
 
