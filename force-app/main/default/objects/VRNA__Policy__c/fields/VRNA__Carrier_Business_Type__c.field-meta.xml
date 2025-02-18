@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Carrier Business Type</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -26,6 +26,12 @@
                 <fullName>Rewrite</fullName>
                 <default>false</default>
                 <label>Rewrite</label>
+            </value>
+            <value>
+                <fullName>Undefined</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Undefined</label>
             </value>
         </valueSetDefinition>
     </valueSet>
