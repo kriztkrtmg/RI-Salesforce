@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Risk_Profile_Related_Risk__c</fullName>
+    <description>This field identifies risks associated with changes in the insured entity's risk profile. It helps in assessing and managing policy adjustments based on evolving risk conditions.</description>
+    <externalId>false</externalId>
+    <label>Risk Profile Related Risk</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Aging_Asset</fullName>
+                <default>false</default>
+                <label>Aging Asset</label>
+            </value>
+            <value>
+                <fullName>Change_in_Risk_Profile</fullName>
+                <default>false</default>
+                <label>Change in Risk Profile</label>
+            </value>
+            <value>
+                <fullName>High_Risk_Location</fullName>
+                <default>false</default>
+                <label>High-Risk Location</label>
+            </value>
+            <value>
+                <fullName>Increased_Usage_or_Exposure</fullName>
+                <default>false</default>
+                <label>Increased Usage or Exposure</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>
