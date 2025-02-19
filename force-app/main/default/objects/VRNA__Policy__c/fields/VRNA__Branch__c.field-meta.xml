@@ -103,9 +103,9 @@
                 <label>Durbin Creek Insurance</label>
             </value>
             <value>
-                <fullName>Matt Gaby</fullName>
+                <fullName>Bellwether Risk Management, LLC</fullName>
                 <default>false</default>
-                <label>Matt Gaby</label>
+                <label>Bellwether Risk Management, LLC</label>
             </value>
         </valueSetDefinition>
         <valueSettings>
@@ -182,7 +182,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Matt Gaby</valueName>
+            <valueName>Bellwether Risk Management, LLC</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
