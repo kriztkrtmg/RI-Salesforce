@@ -207,6 +207,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     handleModalClose() {
         this.isCurrentlyInsured = false;
         this.showFollowUpDate = false;
+        this.infoValue = false;
         this.isModalOpen = false;
     }
 
