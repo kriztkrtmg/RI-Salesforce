@@ -4,7 +4,7 @@
  * @last modified on  : 02-05-2025
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public with sharing class RI_DocumentUploadController {
+public without sharing class RI_DocumentUploadController {
 	@AuraEnabled
 	public static void saveDocument(
 		String base64Data,
@@ -312,7 +312,7 @@ public with sharing class RI_DocumentUploadController {
 		List<Event> events = [
 			SELECT Id
 			FROM Event
-			WHERE WhatId = :whatId AND Document_E_O_Checked__c = true AND Veruna_Document_ID__c = :documentId
+			WHERE Document_E_O_Checked__c = TRUE AND Veruna_Document_ID__c = :documentId
 			ORDER BY CreatedDate DESC
 		];
 		if (events == null || events.size() == 0) {
