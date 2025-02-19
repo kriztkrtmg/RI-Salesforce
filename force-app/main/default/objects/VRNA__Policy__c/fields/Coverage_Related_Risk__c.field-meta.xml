@@ -15,49 +15,41 @@
             <value>
                 <fullName>Coverage_Gaps_Identified</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Coverage Gaps Identified</label>
             </value>
             <value>
                 <fullName>Inadequate_Coverage_Limits</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Inadequate Coverage Limits</label>
             </value>
             <value>
                 <fullName>Monoline_Policy</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Monoline Policy</label>
             </value>
             <value>
                 <fullName>New_Assets_Uninsured</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>New Assets Uninsured</label>
             </value>
             <value>
                 <fullName>No_Bundled_Policies</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>No Bundled Policies</label>
             </value>
             <value>
                 <fullName>No_Cross_Sell_Products</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>No Cross-Sell Products</label>
             </value>
             <value>
                 <fullName>No_Umbrella_Coverage</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>No Umbrella Coverage</label>
             </value>
             <value>
                 <fullName>Non_Standard_Endorsements</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Non-Standard Endorsements</label>
             </value>
         </valueSetDefinition>

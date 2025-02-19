@@ -15,19 +15,16 @@
             <value>
                 <fullName>High_Severity_Claims</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>High-Severity Claims</label>
             </value>
             <value>
                 <fullName>Multiple_Claims</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Multiple Claims</label>
             </value>
             <value>
                 <fullName>Open_or_Unresolved_Claims</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Open or Unresolved Claims</label>
             </value>
             <value>
