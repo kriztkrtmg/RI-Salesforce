@@ -153,6 +153,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         this.infoValue = false;
         this.selectedCarrierAccountId = "";
         this.Info_unavailable_needs_instant_quote__c = false;
+        this.Follow_Up_Date__c = ""
+        this.showFollowUpDate = false;
     }
 
     handleNew() {
@@ -169,6 +171,23 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         const opportunityId = event.target.dataset.id;
         this.currentOpportunity = { ...this.opportunities.find(opp => opp.Id === opportunityId) };
         this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes')
+            {
+            this.isCurrentlyInsured = true;
+            this.selectedCarrierAccountId = this.currentOpportunity.Current_Carrier__c;       
+            }
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'No' || this.currentOpportunity.Is_it_currently_Insured__c === 'Maybe')
+            {
+                this.showFollowUpDate = true;
+                this.Follow_Up_Date__c = this.currentOpportunity.Follow_Up_Date__c;
+            }
+        if (this.currentOpportunity.Info_unavailable_needs_instant_quote__c)
+            {
+                this.infoValue = true;
+                this.Interested__c = this.currentOpportunity.Interested__c;
+                this.Info_unavailable_needs_instant_quote__c = true;
+            }
+        
         this.isModalOpen = true;
     }
 
@@ -186,6 +205,9 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleModalClose() {
+        this.isCurrentlyInsured = false;
+        this.showFollowUpDate = false;
+        this.infoValue = false;
         this.isModalOpen = false;
     }
 
