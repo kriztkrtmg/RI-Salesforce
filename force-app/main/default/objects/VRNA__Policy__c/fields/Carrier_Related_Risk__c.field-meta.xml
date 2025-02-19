@@ -24,7 +24,7 @@
             </value>
             <value>
                 <fullName>Lapsed_Policy_History</fullName>
-                <default>false</default> 
+                <default>false</default>
                 <label>Lapsed Policy History</label>
             </value>
             <value>
@@ -34,12 +34,12 @@
             </value>
             <value>
                 <fullName>Pending_Underwriting_Decision</fullName>
-                <default>false</default>       
+                <default>false</default>
                 <label>Pending Underwriting Decision</label>
             </value>
             <value>
                 <fullName>Policy_Delays</fullName>
-                <default>false</default>               
+                <default>false</default>       
                 <label>Policy Delays</label>
             </value>
             <value>
