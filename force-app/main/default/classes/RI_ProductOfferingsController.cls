@@ -7,7 +7,7 @@ public with sharing class RI_ProductOfferingsController {
     
     @AuraEnabled(cacheable=true)
     public static List<Product_Offering__c> getProductOfferings(String recordId) {
-        return [SELECT Id, Name, Policy_Type__c, Interested__c,CreatedDate,Is_it_currently_Insured__c,Opportunity_Source__c, Remarks__c, Follow_Up_Date__c, Master_Policy__c, 
+        return [SELECT Id, Name, Policy_Type__c, Interested__c, CreatedDate, Is_it_currently_Insured__c, Opportunity_Source__c, Remarks__c, Follow_Up_Date__c, Master_Policy__c, 
 				Master_Policy__r.Name
                 FROM Product_Offering__c 
                 WHERE Master_Account__c = :recordId 
