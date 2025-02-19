@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_P_and_C</fullName>
     <active>true</active>
@@ -135,6 +135,37 @@
         </values>
     </picklistValues>
     <picklistValues>
+	    <picklist>Carrier_Related_Risk__c</picklist>
+        <values>
+            <fullName>Carrier_De_Population</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Carrier_Non_Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lapsed_Policy_History</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending_Policy_Inspection</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending_Underwriting_Decision</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy_Delays</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Previously_Remarketed_Policy</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Carrier_requested_photos__c</picklist>
         <values>
             <fullName>No</fullName>
@@ -157,6 +188,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Claims_Related_Risk__c</picklist>
+        <values>
+            <fullName>High_Severity_Claims</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Multiple_Claims</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Open_or_Unresolved_Claims</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recent_Claims_Filed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Commission_Status__c</picklist>
         <values>
             <fullName>Eligible</fullName>
@@ -164,6 +214,37 @@
         </values>
         <values>
             <fullName>Exempt</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Coverage_Related_Risk__c</picklist>
+        <values>
+            <fullName>Inadequate_Coverage_Limits</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Monoline_Policy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New_Assets_Uninsured</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No_Bundled_Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No_Cross_Sell_Products</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No_Umbrella_Coverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non_Standard_Endorsements</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -197,6 +278,88 @@
         </values>
         <values>
             <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Documents_Related_Risk__c</picklist>
+        <values>
+            <fullName>Compliance_Document_Gaps</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Delayed_Document_Submission</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Incomplete_Policy_Application</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inconsistent_Supporting_Documents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Incorrect_Documentation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Late_Document_Notification</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missing_Inspection_Reports</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missing_Key_Policy_Documents</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missing_Proof_of_Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missing_Proof_of_Ownership</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outdated_Policy_Information</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending_Endorsements</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pending_Underwriting_Document_Approval</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unverified_Customer_Documents</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Engagement_Related_Risk__c</picklist>
+        <values>
+            <fullName>Client_Dissatisfaction_Flagged</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low_Engagement_Score</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missing_Contact_Information</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No_Recent_Contact</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No_Risk_Review_Conducted</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -505,6 +668,29 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Payment_Related_Risk__c</picklist>
+        <values>
+            <fullName>Expiring_Discounts</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual_Payment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Missed_Payments</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_Greater_Than_25</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_Without_Endorsement</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Payment_Type__c</picklist>
         <values>
             <fullName>ACH / EFT</fullName>
@@ -548,6 +734,33 @@
         </values>
         <values>
             <fullName>Wire Transfer</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>People_Related_Risk__c</picklist>
+        <values>
+            <fullName>Broker_of_Record_Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Client_Relationship_Duration_Concern</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>House_Account</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inactive_Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recent_Change_in_Account_Manager</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recent_Change_in_Service_Staff</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -641,6 +854,44 @@
         </values>
         <values>
             <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Risk_Category__c</picklist>
+        <values>
+            <fullName>Critical</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>High</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moderate</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Risk_Profile_Related_Risk__c</picklist>
+        <values>
+            <fullName>Aging_Asset</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Change_in_Risk_Profile</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>High_Risk_Location</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Increased_Usage_or_Exposure</fullName>
             <default>false</default>
         </values>
     </picklistValues>
