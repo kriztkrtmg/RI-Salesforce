@@ -248,6 +248,9 @@
         <relatedList>VRNA__Inland_Marine_Scheduled_Equipment__c.VRNA__Change_Request_Endorsement__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <relatedList>RelatedEntityHistoryList</relatedList>
+    </relatedLists>
+    <relatedLists>
         <customButtons>VRNA__New_Hazard</customButtons>
         <customButtons>VRNA__Change_Delete</customButtons>
         <excludeButtons>New</excludeButtons>
