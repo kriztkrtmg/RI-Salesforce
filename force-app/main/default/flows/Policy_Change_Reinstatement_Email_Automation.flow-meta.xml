@@ -224,5 +224,5 @@ ISPICKVAL({!$Record.VRNA__Status__c},&quot;Finished&quot;)
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
