@@ -80,7 +80,21 @@
               </tr>
               <tr>
                 <td class="email-content">
-                  <p>This is to confirm that {!relatedTo.Name} has been successfully onboarded to the system.</p> Agent Details: <br /> Agent Name: {!relatedTo.Name} <br /> Agent Email: {!relatedTo.VRNA__Email__c} <p> Please click <a href="{!relatedTo.Deep_Link__c}">here</a> for more details. </p>
+                  <p>This is to confirm that {!relatedTo.Name} has been successfully onboarded to the system.</p>
+                  <b>
+                    <u> Agent Details:</u>
+                  </b>
+                  <div style="margin-left: 20px;">
+                    <b>Name:</b> {!relatedTo.Name} <br />
+                    <b>Email:</b> {!relatedTo.VRNA__Email__c} <br />
+                    <apex:outputPanel rendered="{!NOT(ISNULL(relatedTo.Agency__c))}">
+                      <b>Agency:</b> {!relatedTo.Agency__c} <br />
+                    </apex:outputPanel>
+                    <apex:outputPanel rendered="{!NOT(ISNULL(relatedTo.Branch__c))}">
+                      <b>Branch:</b> {!relatedTo.Branch__c}
+                    </apex:outputPanel>
+                  </div>
+                  <p> Please click <a href="{!relatedTo.Deep_Link__c}">here</a> for more details. </p>
                   <p> Thanks and regards, <br />Team Renegade </p>
                 </td>
               </tr>

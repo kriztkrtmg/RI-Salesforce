@@ -307,6 +307,20 @@ public with sharing class RI_DocumentUploadController {
 		return event;
 	}
 
+	@AuraEnabled
+	public static Boolean isEAndOEvent(Id whatId, String documentId) {
+		List<Event> events = [
+			SELECT Id
+			FROM Event
+			WHERE WhatId = :whatId AND Document_E_O_Checked__c = true AND Veruna_Document_ID__c = :documentId
+			ORDER BY CreatedDate DESC
+		];
+		if (events == null || events.size() == 0) {
+			return false;
+		}
+		return true;
+	}
+
 	@AuraEnabled(cacheable=true)
 	public static String getPrecisBaseUrl() {
 		try {
