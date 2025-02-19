@@ -39,7 +39,7 @@
             </value>
             <value>
                 <fullName>Policy_Delays</fullName>
-                <default>false</default>       
+                <default>false</default>
                 <label>Policy Delays</label>
             </value>
             <value>
