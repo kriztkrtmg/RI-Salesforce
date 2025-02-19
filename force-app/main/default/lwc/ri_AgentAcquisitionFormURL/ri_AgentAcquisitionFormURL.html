@@ -14,14 +14,33 @@
 
 				<!-- Show "Generate Link" button only if the link is empty -->
 				<template if:false={agentAcquisitionFormURL}>
-					<lightning-button label="Generate and Send Link" variant="brand" onclick={handleGenerateLink}> </lightning-button>
+					<lightning-button label="Generate and Send Link" variant="brand" onclick={handleGenerateLink}>
+					</lightning-button>
 				</template>
 
 				<!-- Show "Copy Link" and "Regenerate Link" buttons only if the link is present -->
 				<template if:true={agentAcquisitionFormURL}>
-					<lightning-button-icon icon-name="utility:copy" alternative-text="Copy" variant="neutral" onclick={handleCopyLink} class="slds-m-right_small"> </lightning-button-icon>
-					<lightning-button label="Send Follow-up Email" variant="brand" onclick={handleFollowUpButtonClick} class="slds-m-right_small"> </lightning-button>
-					<lightning-button label="Generate/Send New Link" variant="brand" onclick={handleGenerateAndSendNewLinkButtonClick} > </lightning-button>
+					<lightning-button-icon
+						icon-name="utility:copy"
+						alternative-text="Copy"
+						variant="neutral"
+						onclick={handleCopyLink}
+						class="slds-m-right_small"
+					>
+					</lightning-button-icon>
+					<lightning-button
+						label="Send Follow-up Email"
+						variant="brand"
+						onclick={handleFollowUpButtonClick}
+						class="slds-m-right_small"
+					>
+					</lightning-button>
+					<lightning-button
+						label="Generate &amp; Send New Link"
+						variant="brand"
+						onclick={handleGenerateAndSendNewLinkButtonClick}
+					>
+					</lightning-button>
 				</template>
 			</div>
 		</div>
