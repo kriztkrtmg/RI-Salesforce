@@ -143,11 +143,16 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     refreshData() {
-        this.wiredOpportunities({ recordId: this.recordId });
+        this.wiredOpportunities({ recordId: this.recordId });    
     }
 
     handleRefresh() {
         refreshApex(this.wiredOpportunitiesResult);
+        this.Is_it_currently_Insured__c = false;
+        this.isCurrentlyInsured = false;
+        this.infoValue = false;
+        this.selectedCarrierAccountId = "";
+        this.Info_unavailable_needs_instant_quote__c = false;
     }
 
     handleNew() {
@@ -185,8 +190,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleSave() {
+        if (!this.currentOpportunity.Policy_Type__c) {
+            this.showToast('Error', 'Policy Type is required.', 'error');
+            return; 
+        }
         if (!this.currentOpportunity.Is_it_currently_Insured__c) {
-            this.showToast('Error', 'Is it currently Insured? is required', 'error');
+            this.showToast('Error', 'Is it currently Insured? is required.', 'error');
             return; 
         }
         if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {

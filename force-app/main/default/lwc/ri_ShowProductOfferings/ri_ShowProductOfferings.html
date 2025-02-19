@@ -112,6 +112,7 @@
                     <lightning-combobox name ='currentlyInsured' label="Is it currently Insured?" value={currentOpportunity.Is_it_currently_Insured__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Is_it_currently_Insured__c" required class="slds-m-bottom_small"></lightning-combobox>
                     <template if:true={isCurrentlyInsured}>
                         <lightning-record-picker
+                            key={selectedCarrierAccountId}
                             label="Current Carrier:"
                             placeholder="Search Carrier Account..."
                             object-api-name="Account"
