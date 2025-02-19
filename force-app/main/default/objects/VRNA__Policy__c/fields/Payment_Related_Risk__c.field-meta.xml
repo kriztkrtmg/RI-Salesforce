@@ -15,6 +15,7 @@
             <value>
                 <fullName>Expiring_Discounts</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Expiring Discounts</label>
             </value>
             <value>

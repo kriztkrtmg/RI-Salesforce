@@ -15,11 +15,13 @@
             <value>
                 <fullName>Broker_of_Record_Change</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Broker of Record Change</label>
             </value>
             <value>
                 <fullName>Client_Relationship_Duration_Concern</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Client Relationship Duration Concern</label>
             </value>
             <value>
@@ -30,16 +32,19 @@
             <value>
                 <fullName>Inactive_Producer</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Inactive Producer</label>
             </value>
             <value>
                 <fullName>Recent_Change_in_Account_Manager</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Recent Change in Account Manager</label>
             </value>
             <value>
                 <fullName>Recent_Change_in_Service_Staff</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Recent Change in Service Staff</label>
             </value>
         </valueSetDefinition>

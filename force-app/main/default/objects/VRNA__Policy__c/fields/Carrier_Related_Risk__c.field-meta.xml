@@ -25,6 +25,7 @@
             <value>
                 <fullName>Lapsed_Policy_History</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Lapsed Policy History</label>
             </value>
             <value>
@@ -35,16 +36,19 @@
             <value>
                 <fullName>Pending_Underwriting_Decision</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Pending Underwriting Decision</label>
             </value>
             <value>
                 <fullName>Policy_Delays</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Policy Delays</label>
             </value>
             <value>
                 <fullName>Previously_Remarketed_Policy</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Previously Remarketed Policy</label>
             </value>
         </valueSetDefinition>

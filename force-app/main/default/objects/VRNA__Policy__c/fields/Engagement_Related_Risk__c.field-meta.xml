@@ -15,11 +15,13 @@
             <value>
                 <fullName>Client_Dissatisfaction_Flagged</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Client Dissatisfaction Flagged</label>
             </value>
             <value>
                 <fullName>Low_Engagement_Score</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Low Engagement Score</label>
             </value>
             <value>
@@ -30,11 +32,13 @@
             <value>
                 <fullName>No_Recent_Contact</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>No Recent Contact</label>
             </value>
             <value>
                 <fullName>No_Risk_Review_Conducted</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>No Risk Review Conducted</label>
             </value>
         </valueSetDefinition>

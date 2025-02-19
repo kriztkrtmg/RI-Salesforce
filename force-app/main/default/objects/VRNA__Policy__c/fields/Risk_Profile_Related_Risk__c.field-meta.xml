@@ -15,21 +15,25 @@
             <value>
                 <fullName>Aging_Asset</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Aging Asset</label>
             </value>
             <value>
                 <fullName>Change_in_Risk_Profile</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Change in Risk Profile</label>
             </value>
             <value>
                 <fullName>High_Risk_Location</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>High-Risk Location</label>
             </value>
             <value>
                 <fullName>Increased_Usage_or_Exposure</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Increased Usage or Exposure</label>
             </value>
         </valueSetDefinition>

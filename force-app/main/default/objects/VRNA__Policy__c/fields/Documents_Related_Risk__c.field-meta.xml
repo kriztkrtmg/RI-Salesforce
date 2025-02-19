@@ -15,21 +15,31 @@
             <value>
                 <fullName>Compliance_Document_Gaps</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Compliance Document Gaps</label>
             </value>
             <value>
                 <fullName>Delayed_Document_Submission</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Delayed Document Submission</label>
+            </value>
+            <value>
+                <fullName>Expired_or_Invalid_Documents</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Expired or Invalid Documents</label>
             </value>
             <value>
                 <fullName>Incomplete_Policy_Application</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Incomplete Policy Application</label>
             </value>
             <value>
                 <fullName>Inconsistent_Supporting_Documents</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Inconsistent Supporting Documents</label>
             </value>
             <value>
@@ -40,46 +50,55 @@
             <value>
                 <fullName>Late_Document_Notification</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Late Document Notification</label>
             </value>
             <value>
                 <fullName>Missing_Inspection_Reports</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Missing Inspection Reports</label>
             </value>
             <value>
                 <fullName>Missing_Key_Policy_Documents</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Missing Key Policy Documents</label>
             </value>
             <value>
                 <fullName>Missing_Proof_of_Insurance</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Missing Proof of Insurance</label>
             </value>
             <value>
                 <fullName>Missing_Proof_of_Ownership</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Missing Proof of Ownership</label>
             </value>
             <value>
                 <fullName>Outdated_Policy_Information</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Outdated Policy Information</label>
             </value>
             <value>
                 <fullName>Pending_Endorsements</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Pending Endorsements</label>
             </value>
             <value>
                 <fullName>Pending_Underwriting_Document_Approval</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Pending Underwriting Document Approval</label>
             </value>
             <value>
                 <fullName>Unverified_Customer_Documents</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Unverified Customer Documents</label>
             </value>
         </valueSetDefinition>
