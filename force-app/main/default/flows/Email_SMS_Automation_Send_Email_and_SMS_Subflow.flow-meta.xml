@@ -230,6 +230,7 @@
             &apos;NonRenewalSMS&apos;, {!NonRenewalSMSTemplate}, 
             &apos;SuccessfulRenewalSMS&apos;, {!SuccessfulRenewalSMSTemplate},
             &apos;PolicyLapseSMS&apos;, {!PolicyLapseSMSTemplate},
+            &apos;PolicyReinstatementSMS&apos;, {!PolicyReinstatementSMSTemplate},
             &apos;Cancellation_NonPaymentSMS&apos;, {!Cancellation_NonPaymentSMSTemplate},
             &apos;Cancellation_UW_Reasons_SMS&apos;, {!Cancellation_UW_Reasons_SMSTemplate},
             &apos;Cancellation_IR_SMS&apos;, {!Cancellation_IR_SMSTemplate},
@@ -421,6 +422,11 @@
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Hi {!clientName}, {!carrierShortName} has decided not to renew your policy, {!PolicyRecord.VRNA__Policy_Number__c}. Pls check your email to review your options. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PolicyReinstatementSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy, {!PolicyRecord.VRNA__Policy_Number__c}, has been reinstated. Let us know if you need any assistance. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PolicyLapseSMSTemplate</name>
