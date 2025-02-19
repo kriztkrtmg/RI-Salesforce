@@ -169,6 +169,10 @@
     <picklistValues>
         <picklist>Coverage_Related_Risk__c</picklist>
         <values>
+            <fullName>Coverage_Gaps_Identified</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Inadequate_Coverage_Limits</fullName>
             <default>false</default>
         </values>
@@ -238,6 +242,10 @@
         </values>
         <values>
             <fullName>Delayed_Document_Submission</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Expired_or_Invalid_Documents</fullName>
             <default>false</default>
         </values>
         <values>
