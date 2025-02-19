@@ -181,6 +181,13 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 this.showFollowUpDate = true;
                 this.Follow_Up_Date__c = this.currentOpportunity.Follow_Up_Date__c;
             }
+        if (this.currentOpportunity.Info_unavailable_needs_instant_quote__c)
+            {
+                this.infoValue = true;
+                this.Interested__c = this.currentOpportunity.Interested__c;
+                this.Info_unavailable_needs_instant_quote__c = true;
+            }
+        
         this.isModalOpen = true;
     }
 
