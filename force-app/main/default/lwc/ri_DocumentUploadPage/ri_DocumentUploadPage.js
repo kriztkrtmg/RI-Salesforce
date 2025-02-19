@@ -211,6 +211,7 @@ export default class DocumentUploadForm extends LightningElement {
 		this.isLoading = false;
 		this.isError = false;
 		this.isSuccess = false;
+		this.eAndO = true;
 
 		const fileInput = this.template.querySelector("#fileInput");
 		if (fileInput) {
