@@ -41,9 +41,11 @@
                     <thead>
                         <tr class="slds-line-height_reset">
                             <th>Policy Type</th>
+                            <th>Outreach Date</th>
                             <th>Interest Level</th>
-                            <th>Remarks</th>
+                            <th>Is it currently Insured?</th>
                             <th>Follow-Up Date</th>
+                            <th>Quick Notes</th>
                             <template if:true={isAccountRecord}>
                                 <th>Original Policy</th>
                             </template>
@@ -54,17 +56,26 @@
                         <template for:each={opportunities} for:item="opp">
                             <tr key={opp.Id}>
                                 <td>{opp.Policy_Type__c}</td>
-                                <td style={opp.rowStyle}>{opp.Interested__c}</td>
                                 <td>
-                                    <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
+                                    <lightning-formatted-date-time 
+                                        value={opp.CreatedDate}
+                                        year="numeric"
+                                        month="short"
+                                        day="numeric">
+                                    </lightning-formatted-date-time>
                                 </td>
-                                <td>
+                                <td style={opp.rowStyle}>{opp.Interested__c}</td>
+                                <td>{opp.Is_it_currently_Insured__c}</td>
+                                <td> 
                                     <lightning-formatted-date-time 
                                         value={opp.Follow_Up_Date__c}
                                         year="numeric"
                                         month="short"
                                         day="numeric">
                                     </lightning-formatted-date-time>
+                                </td>
+                                <td>
+                                    <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
                                 </td>
                                 <template if:true={isAccountRecord}>
                                     <td>
@@ -97,14 +108,60 @@
                     <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">{modalTitle}</h2>
                 </header>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-                    <lightning-combobox label="Policy Type" value={currentOpportunity.Policy_Type__c} options={policyTypeOptions} onchange={handleInputChange} data-field="Policy_Type__c"></lightning-combobox>
-                    <lightning-combobox label="Interest Level" value={currentOpportunity.Interest_Level__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Interested__c"></lightning-combobox>
-                    <lightning-input-rich-text label="Remarks" value={currentOpportunity.Remarks__c} onchange={handleInputChange} data-field="Remarks__c"></lightning-input-rich-text>
-                    <lightning-input type="date" label="Follow-Up Date" value={currentOpportunity.Follow_Up_Date__c} onchange={handleInputChange} data-field="Follow_Up_Date__c"></lightning-input>
+                    <lightning-combobox label="Policy Type" value={currentOpportunity.Policy_Type__c} options={policyTypeOptions} onchange={handleInputChange} data-field="Policy_Type__c" required class="slds-m-bottom_small"></lightning-combobox>
+                    <lightning-combobox name ='currentlyInsured' label="Is it currently Insured?" value={currentOpportunity.Is_it_currently_Insured__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Is_it_currently_Insured__c" required class="slds-m-bottom_small"></lightning-combobox>
+                    <template if:true={isCurrentlyInsured}>
+                        <lightning-record-picker
+                            key={selectedCarrierAccountId}
+                            label="Current Carrier:"
+                            placeholder="Search Carrier Account..."
+                            object-api-name="Account"
+                            value={selectedCarrierAccountId}
+                            onchange={handleCarrierSelectChange}
+                            filter={carrierAccountFilterCriteria}
+                            class="slds-m-bottom_small">
+                        </lightning-record-picker>
+                        <lightning-input type="number" name = "currentPremium" label="Current Premium" value={currentOpportunity.Current_Premium__c} onchange={handleInputChange} data-field="Current_Premium__c" class="slds-m-bottom_small" formatter="currency"></lightning-input>
+                        <lightning-input type="date" name = "currentExpiration" label="Current Expiration" value={currentOpportunity.Current_Expiration__c} onchange={handleInputChange} data-field="Current_Expiration__c" required class="slds-m-bottom_small"></lightning-input>
+                    </template>
+                    <template if:true={showFollowUpDate}>
+                        <lightning-input type="date" name = "followUpDate" label="Follow-Up Date" value={currentOpportunity.Follow_Up_Date__c} onchange={handleInputChange} data-field="Follow_Up_Date__c" required class="slds-m-bottom_small"></lightning-input>
+                    </template>
+                    <lightning-layout horizontal-align="start" vertical-align="center" class="slds-m-bottom_small">
+                        <lightning-layout-item size="auto">
+                            <lightning-input 
+                                type="checkbox" 
+                                name="info" 
+                                label="Info unavailable, needs instant quote." 
+                                value={currentOpportunity.Info_unavailable_needs_instant_quote__c} 
+                                onchange={handleInputChange} 
+                                data-field="Info_unavailable_needs_instant_quote__c" 
+                                title="I do not have the above info, client needs an instant quote.">
+                            </lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="auto">
+                            <lightning-helptext content="I do not have the above info, client needs an instant quote." class="slds-m-left_x-small slds-m-top_xx-small"></lightning-helptext>
+                        </lightning-layout-item>
+                    </lightning-layout>                    
+                    <template if:true={infoValue}>
+                        <lightning-combobox label="Interest Level" value={currentOpportunity.Interested__c} options={interestLevelOptions} onchange={handleInputChange} data-field="Interested__c" class="slds-m-bottom_small"></lightning-combobox>
+                    </template>
+                    <lightning-layout vertical-align="center">
+                        <lightning-layout-item size="12">
+                            <label class="slds-form-element__label" for="remarks">Quick Notes</label>
+                            <lightning-helptext content="Producer quoting this opportunity will refer to your notes." class="slds-m-left_x-small"></lightning-helptext>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-input-rich-text 
+                        id="remarks"
+                        value={currentOpportunity.Remarks__c} 
+                        onchange={handleInputChange} 
+                        data-field="Remarks__c" 
+                        class="slds-m-bottom_small">
+                    </lightning-input-rich-text>
                     <template if:true={isAccountRecord}>
-                        <lightning-combobox label="Original Policy" value={currentOpportunity.Master_Policy__c} options={policyOptions} onchange={handlePolicyChange}></lightning-combobox>                    
-                    </template>                   
-                    
+                        <lightning-combobox label="Original Policy" value={currentOpportunity.Master_Policy__c} options={policyOptions} onchange={handlePolicyChange} class="slds-m-bottom_small"></lightning-combobox>
+                    </template>
                 </div>
                 <footer class="slds-modal__footer">
                     <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Cancel</button>
