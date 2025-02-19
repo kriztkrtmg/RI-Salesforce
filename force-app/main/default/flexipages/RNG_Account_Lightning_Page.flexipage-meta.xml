@@ -1031,6 +1031,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_CallLogDetails</componentName>
+                <identifier>c_ri_CallLogDetails</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-39a729eb-8dc5-4bda-803b-30952027c7a6</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Account.Id</value>
@@ -1700,6 +1710,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab12</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-39a729eb-8dc5-4bda-803b-30952027c7a6</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Call Logs</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab8</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2719,6 +2743,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_CallLogDetails</componentName>
+                <identifier>c_ri_CallLogDetails2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-ven994ita2d</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
@@ -3119,6 +3153,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-ven994ita2d</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Call Logs</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab20</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
