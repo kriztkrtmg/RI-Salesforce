@@ -4,7 +4,6 @@ import getCallLogsByAccountId from "@salesforce/apex/RI_CallLogController.getCal
 export default class Ri_CallLogDetails extends LightningElement {
     @api recordId;
 
-    error;
     callLogs;
     isLoading = true;
     noCallLogs = 'Currently, no call details are available for this account.'
@@ -46,10 +45,9 @@ export default class Ri_CallLogDetails extends LightningElement {
                         Interaction_Creation_Time__c : strUtcDt
                     };
                 });
-                this.error = undefined;
             }
         } else if (error) {
-            this.error = error;
+            console.error("Error loading call logs :" + error);
             this.callLogs = undefined;
         }
         this.isLoading = false;
