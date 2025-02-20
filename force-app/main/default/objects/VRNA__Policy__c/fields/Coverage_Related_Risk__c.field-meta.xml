@@ -13,6 +13,11 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
+                <fullName>Coverage_Gaps_Identified</fullName>
+                <default>false</default>
+                <label>Coverage Gaps Identified</label>
+            </value>
+            <value>
                 <fullName>Inadequate_Coverage_Limits</fullName>
                 <default>false</default>
                 <label>Inadequate Coverage Limits</label>

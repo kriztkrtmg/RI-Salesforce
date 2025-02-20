@@ -23,6 +23,11 @@
                 <label>Delayed Document Submission</label>
             </value>
             <value>
+                <fullName>Expired_or_Invalid_Documents</fullName>
+                <default>false</default>
+                <label>Expired or Invalid Documents</label>
+            </value>
+            <value>
                 <fullName>Incomplete_Policy_Application</fullName>
                 <default>false</default>
                 <label>Incomplete Policy Application</label>
