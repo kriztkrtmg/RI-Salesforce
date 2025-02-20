@@ -239,6 +239,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
                 return;
             }
+            const followUpDate = new Date(this.currentOpportunity.Follow_Up_Date__c);
+            const currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+            if (followUpDate < currentDate) 
+                {
+                this.showToast('Error', 'Follow Up date cannot be in the past.', 'error');
+                return;
+                }
         }
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
