@@ -244,7 +244,7 @@ export default class DocumentList extends LightningElement {
 				if(!response){
 					this.handleDelete(row);
 				} else{
-					this.showToast("Error", `Error and Omission Notes checked documents cannot be deleted.`, "error");
+					this.showToast("Error", `Error and Omission related documents cannot be deleted.`, "error");
 				}
 			}).catch((error) => {
 				this.showToast("Error", error.body.message, "error");
