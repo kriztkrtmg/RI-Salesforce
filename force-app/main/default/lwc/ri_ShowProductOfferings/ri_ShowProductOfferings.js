@@ -8,6 +8,7 @@ import deleteAccountOfferings from '@salesforce/apex/RI_ProductOfferingsControll
 import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
+import LightningConfirm from 'lightning/confirm';
 
 export default class Ri_ShowProductOfferings extends LightningElement {
     @api recordId;
@@ -191,19 +192,25 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         this.isModalOpen = true;
     }
 
-    handleDelete(event) {
+    async handleDelete(event) {
         const opportunityId = event.target.dataset.id;
-        deleteAccountOfferings({ offeringId: opportunityId })
-            .then(() => {
-                this.showToast('Success', 'Cross-Sell Opportunity deleted', 'success');
-                this.handleRefresh();
-            })
-            .catch(error => {
-                this.showToast('Error', 'Error deleting Cross-Sell Opportunity', 'error');
-                console.error('Error deleting opportunity:', error);
-            });
+        const result = await LightningConfirm.open({
+            message: 'Do you want to delete this Cross-Sell Opportunity?',
+            variant: 'header',
+            label: 'Confirm Deletion'
+        });
+        if (result) {
+            deleteAccountOfferings({ offeringId: opportunityId })
+                .then(() => {
+                    this.showToast('Success', 'Cross-Sell Opportunity deleted', 'success');
+                    this.handleRefresh();
+                })
+                .catch(error => {
+                    this.showToast('Error', 'Error deleting Cross-Sell Opportunity', 'error');
+                    console.error('Error deleting opportunity:', error);
+                });
+        }
     }
-
     handleModalClose() {
         this.isCurrentlyInsured = false;
         this.showFollowUpDate = false;
@@ -232,6 +239,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
                 return;
             }
+            const followUpDate = new Date(this.currentOpportunity.Follow_Up_Date__c);
+            const currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+            if (followUpDate < currentDate) 
+                {
+                this.showToast('Error', 'Follow Up date cannot be in the past.', 'error');
+                return;
+                }
         }
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
