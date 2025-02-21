@@ -223,6 +223,16 @@
                 <identifier>RecordState_of_Residence_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Initial_Lead_Score__c</fieldItem>
+                <identifier>RecordInitial_Lead_Score_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-07rmrkq8oh5y</name>
         <type>Facet</type>
     </flexiPageRegions>
