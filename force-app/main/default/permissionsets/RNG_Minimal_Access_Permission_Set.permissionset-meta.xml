@@ -1072,6 +1072,10 @@
         <enabled>true</enabled>
         <name>VRNA__Record_Type_SF_IDs__c</name>
     </customSettingAccesses>
+    <customSettingAccesses>
+        <enabled>true</enabled>
+        <name>VRNA__Veruna_Support__c</name>
+    </customSettingAccesses>
     <description
 	>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
     <fieldPermissions>

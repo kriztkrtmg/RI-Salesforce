@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_custom_notification</name>
@@ -42,7 +42,6 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_email_to_agent_on_lead_submission</name>
@@ -86,7 +85,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_email_to_client_on_lead_submission</name>
@@ -133,7 +131,6 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -215,7 +212,8 @@
     <formulas>
         <name>Notificationbody</name>
         <dataType>String</dataType>
-        <expression>&quot;Name: &quot; &amp; {!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
+        <expression
+		>&quot;Name: &quot; &amp; {!$Record.VRNA__First_Name__c} &amp; &quot; &quot; &amp; {!$Record.VRNA__Last_Name__c} 
 &amp; &quot; Inbound Lead Form Name: &quot; &amp; {!$Record.Inbound_Lead_Form__r.Name} 
 &amp; IF(
     NOT(ISBLANK({!$Record.Effective_Date__c})),
@@ -302,6 +300,13 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
