@@ -8828,16 +8828,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Information_Display__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Interest_End_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Interest_Owner__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8869,11 +8859,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__LOB__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__LSP__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
