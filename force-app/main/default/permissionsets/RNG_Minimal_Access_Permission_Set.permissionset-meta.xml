@@ -209,6 +209,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_FetchEmailSenderDetailsController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_FieldPairingSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1076,8 +1080,7 @@
         <enabled>true</enabled>
         <name>VRNA__Veruna_Support__c</name>
     </customSettingAccesses>
-    <description
-	>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
+    <description>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
@@ -8305,11 +8308,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__AA__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Add_l_No_Fault__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8341,6 +8339,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Airport__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Schedule__c.VRNA__All_Owned_Vehicle__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8426,6 +8429,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Broadened_No_Fault__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Schedule__c.VRNA__Building_Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8670,11 +8678,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Dollar_Field_Box__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Driver__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8745,11 +8748,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Exhibited_Indicator__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__FEIN__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8796,21 +8794,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__First_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__For_Hire_Passenger_Vehicle__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__For_Hire__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Foreign_Gross_Sales__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9275,11 +9258,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__PropertyItem_ItemDetail_BlanketExclusion__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__PropertyItem_ItemDetail_Capacity__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9375,11 +9353,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Registrant1_First_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Registrant1_Last_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9396,11 +9369,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Registrant2_Driver_s_License__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Registrant2_First_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9671,11 +9639,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Use_Vehicle__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Use__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
