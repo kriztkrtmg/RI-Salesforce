@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements Schedulable {
 	public void execute(SchedulableContext sc) {
 		List<VRNA__Change_Request_Endorsement__c> recordsToProcess = fetchRecords();
@@ -7,7 +7,95 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		}
 
 		Map<Id, VRNA__Change_Request_Endorsement__c> policyToLatestPCHMap = getPolicyToLatestPCHMap(recordsToProcess);
-		processNotifications(policyToLatestPCHMap);
+		List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
+		// Fetch all related data upfront
+		NotificationDataCache dataCache = new NotificationDataCache(policyToLatestPCHMap.values());
+		processNotifications(policyToLatestPCHMap, dataCache);
+	}
+
+	//Cache class to hold all queried data
+	private without sharing class NotificationDataCache {
+		public Map<Id, Contact> accountToContactMap;
+		public Map<String, EmailTemplate> templateNameToTemplateMap;
+		public Map<String, OrgWideEmailAddress> displayNameToOrgWideEmailMap;
+		public Map<Id, RI_DetermineSenderReceiver.Result> policySenderReceiverMap;
+
+		public NotificationDataCache(List<VRNA__Change_Request_Endorsement__c> records) {
+			initializeContactMap(records);
+			initializeTemplateMap();
+			initializeOrgWideEmailMap();
+			initializeSenderReceiverMap(records);
+		}
+
+		private void initializeContactMap(List<VRNA__Change_Request_Endorsement__c> records) {
+			Set<Id> accountIds = new Set<Id>();
+			for (VRNA__Change_Request_Endorsement__c record : records) {
+				accountIds.add(record.VRNA__Policy__r.VRNA__Account__c);
+			}
+
+			accountToContactMap = new Map<Id, Contact>();
+			for (Contact contact : [
+				SELECT Id, AccountId, Email
+				FROM Contact
+				WHERE AccountId IN :accountIds AND Email != NULL
+			]) {
+				if (!accountToContactMap.containsKey(contact.AccountId)) {
+					accountToContactMap.put(contact.AccountId, contact);
+				}
+			}
+		}
+
+		private void initializeTemplateMap() {
+			templateNameToTemplateMap = new Map<String, EmailTemplate>();
+			for (EmailTemplate template : [
+				SELECT Id, DeveloperName
+				FROM EmailTemplate
+				WHERE
+					DeveloperName IN (
+						'UW_Cancellation_Notice_Follow_Up',
+						'IR_Cancellation_Notice_Follow_Up',
+						'NonPayment_Cancellation_Notice_Followup',
+						'BlankOther_Cancellation_Notice_Follow_Up'
+					)
+					AND IsActive = TRUE
+			]) {
+				templateNameToTemplateMap.put(template.DeveloperName, template);
+			}
+		}
+
+		private void initializeOrgWideEmailMap() {
+			displayNameToOrgWideEmailMap = new Map<String, OrgWideEmailAddress>();
+			for (OrgWideEmailAddress owa : [
+				SELECT Id, Address, DisplayName
+				FROM OrgWideEmailAddress
+				WHERE IsVerified = TRUE
+			]) {
+				displayNameToOrgWideEmailMap.put(owa.DisplayName, owa);
+			}
+		}
+
+		private void initializeSenderReceiverMap(List<VRNA__Change_Request_Endorsement__c> records) {
+			policySenderReceiverMap = new Map<Id, RI_DetermineSenderReceiver.Result>();
+			Set<Id> policyIds = new Set<Id>();
+			for (VRNA__Change_Request_Endorsement__c record : records) {
+				policyIds.add(record.VRNA__Policy__c);
+			}
+
+			RI_DetermineSenderReceiver senderReceiver = new RI_DetermineSenderReceiver();
+			for (Id policyId : policyIds) {
+				policySenderReceiverMap.put(policyId, senderReceiver.determineSenderReceiver(policyId));
+			}
+		}
+	}
+
+	private class NotificationResult {
+		public List<Messaging.SingleEmailMessage> emails;
+		public List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessages;
+
+		public NotificationResult() {
+			this.emails = new List<Messaging.SingleEmailMessage>();
+			this.smsMessages = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
+		}
 	}
 
 	// Helper methods for the execution flow
@@ -29,10 +117,19 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c,
 				VRNA__Policy__r.VRNA__Account__r.Phone,
 				VRNA__Policy__r.VRNA__Billing_Company__r.Carrier_Short_Name__c,
-				VRNA__Policy__r.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c
+				VRNA__Policy__r.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c,
+				VRNA__Policy__r.Payment_Type__c,
+				VRNA__Policy__r.Pay_Mode__c,
+				VRNA__Policy__r.Agency_Phones__c
 			FROM VRNA__Change_Request_Endorsement__c
 			WHERE
-				VRNA__Cancellation_Reason__c IN ('Non-Payment', 'Insured\'s Request', 'Underwriting Reasons')
+				VRNA__Cancellation_Reason__c IN (
+					'Non-Payment',
+					'Insured\'s Request',
+					'Underwriting Reasons',
+					'Other',
+					''
+				)
 				AND VRNA__Type__c = 'Cancellation'
 				AND VRNA__Status__c IN ('Finished', 'Completed by System')
 				AND VRNA__Is_Pushed__c = TRUE
@@ -63,44 +160,67 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	}
 
 	// Process notifications for each record
-	private void processNotifications(Map<Id, VRNA__Change_Request_Endorsement__c> recordsMap) {
-		List<VRNA__Change_Request_Endorsement__c> updates = new List<VRNA__Change_Request_Endorsement__c>();
+	private void processNotifications(
+		Map<Id, VRNA__Change_Request_Endorsement__c> recordsMap,
+		NotificationDataCache dataCache
+	) {
+		List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
+		List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
 		for (VRNA__Change_Request_Endorsement__c record : recordsMap.values()) {
 			Integer daysUntilCancellation = Date.today().daysBetween(record.VRNA__Policy__r.VRNA__Cancellation_Date__c);
 
 			if (shouldSendNotification(record.Types_of_Email_Sent__c, daysUntilCancellation)) {
-				RI_DetermineSenderReceiver.Result senderReceiverInfo = new RI_DetermineSenderReceiver()
-					.determineSenderReceiver(record.VRNA__Policy__c);
-				String senderName = senderReceiverInfo.finalSenderUser.Name;
+				RI_DetermineSenderReceiver.Result senderReceiverInfo = dataCache.policySenderReceiverMap.get(
+					record.VRNA__Policy__c
+				);
 
 				if (senderReceiverInfo.isReceiverAllowed) {
-					record = sendNotification(record, daysUntilCancellation, senderName);
-					updates.add(record);
+					String senderName = senderReceiverInfo.finalSenderUser.Name;
+					NotificationResult notificationResult = sendNotification(
+						record,
+						daysUntilCancellation,
+						senderName,
+						dataCache
+					);
+					emailsToSend.addAll(notificationResult.emails);
+					smsMessagesToSend.addAll(notificationResult.smsMessages);
 				}
 			}
 		}
-		if (!updates.isEmpty()) {
-			update updates;
+
+		// Bulk send emails
+		if (!emailsToSend.isEmpty()) {
+			Messaging.sendEmail(emailsToSend);
+		}
+
+		// Bulk send SMS
+		if (!smsMessagesToSend.isEmpty()) {
+			TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
 		}
 	}
 
 	private Boolean shouldSendNotification(String emailTypesSent, Integer daysUntilCancellation) {
-		return String.isEmpty(emailTypesSent) ||
-			(daysUntilCancellation == 5 && !emailTypesSent.contains('CF_5_DAY')) ||
-			(daysUntilCancellation == 1 && !emailTypesSent.contains('CF_1_DAY'));
+		return (daysUntilCancellation == 5) || (daysUntilCancellation == 1);
 	}
 
 	// Send email and SMS notifications
-	private VRNA__Change_Request_Endorsement__c sendNotification(
+	private NotificationResult sendNotification(
 		VRNA__Change_Request_Endorsement__c record,
 		Integer daysUntilCancellation,
-		String senderName
+		String senderName,
+		NotificationDataCache dataCache
 	) {
+		NotificationResult result = new NotificationResult();
 		// Email setup
-		EmailTemplate template = getEmailTemplate(record, daysUntilCancellation);
-		Contact contact = fetchContact(record.VRNA__Policy__r.VRNA__Account__c);
-		OrgWideEmailAddress orgEmail = fetchOrgWideEmail(senderName);
-
+		EmailTemplate template = getEmailTemplate(record, daysUntilCancellation, dataCache.templateNameToTemplateMap);
+		Contact contact = (dataCache.accountToContactMap != null &&
+			dataCache.accountToContactMap.containsKey(record.VRNA__Policy__r.VRNA__Account__c))
+			? dataCache.accountToContactMap.get(record.VRNA__Policy__r.VRNA__Account__c)
+			: null;
+		OrgWideEmailAddress orgEmail = (dataCache.displayNameToOrgWideEmailMap != null &&
+			dataCache.displayNameToOrgWideEmailMap.containsKey(senderName))
+			? dataCache.displayNameToOrgWideEmailMap.get(senderName)
+			: null;
 		// SMS setup
 		String smsBody = getSMSBody(record, daysUntilCancellation);
 		String phone = record.VRNA__Policy__r.VRNA__Account__r.Phone;
@@ -111,94 +231,74 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 			email.setTemplateId(template.Id);
 			email.setTargetObjectId(contact.Id);
 			email.setWhatId(record.VRNA__Policy__c);
-			email.setSenderDisplayName(orgEmail.Address);
+			email.setOrgWideEmailAddressId(orgEmail.Id);
 			email.setSaveAsActivity(true);
-			Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
-
-			// Update the email sent tracking information
-			record.Types_of_Email_Sent__c = updateEmailTypesSent(record.Types_of_Email_Sent__c, daysUntilCancellation);
+			result.emails.add(email);
 		}
 
 		// Send SMS
 		if (smsBody != null && phone != null && contact != null) {
-			TwilioSF.TwilioSendSMS.sendSMSToNumber(phone, smsBody, contact.Id);
+			result.smsMessages.add(new TwilioSF.TwilioSendSMS.SmsDetail(phone, smsBody, contact.Id));
 		}
-
-		return record;
+		return result;
 	}
 
-	private String updateEmailTypesSent(String emailTypesSent, Integer daysUntilCancellation) {
-		String type = daysUntilCancellation == 5 ? 'CF_5_DAY' : 'CF_1_DAY';
-		List<String> types = String.isNotBlank(emailTypesSent) ? emailTypesSent.split(',') : new List<String>();
-		types.add(type);
-		return String.join(types, ',');
-	}
-
-	private EmailTemplate getEmailTemplate(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
+	private EmailTemplate getEmailTemplate(
+		VRNA__Change_Request_Endorsement__c record,
+		Integer daysUntilCancellation,
+		Map<String, EmailTemplate> templateMap
+	) {
 		Map<String, String> reasonToTemplate = new Map<String, String>{
 			'Underwriting Reasons' => 'UW_Cancellation_Notice_Follow_Up',
 			'Insured\'s Request' => daysUntilCancellation == 1 ? 'IR_Cancellation_Notice_Follow_Up' : null,
-			'Non-Payment' => (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct')
+			'Non-Payment' => (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct' &&
+				record.VRNA__Policy__r.Payment_Type__c != 'Mortgagee Pay' &&
+				record.VRNA__Policy__r.Pay_Mode__c != 'Autopay')
 				? 'NonPayment_Cancellation_Notice_Followup'
 				: null
 		};
-		String templateName = reasonToTemplate.get(record.VRNA__Cancellation_Reason__c);
+		String cancellationReason = record.VRNA__Cancellation_Reason__c;
+		String templateName = (cancellationReason == null ||
+			cancellationReason == 'Other')
+			? 'BlankOther_Cancellation_Notice_Follow_Up'
+			: reasonToTemplate.get(cancellationReason);
 
-		if (templateName == null) {
-			return null;
-		}
-
-		List<EmailTemplate> templates = [
-			SELECT Id
-			FROM EmailTemplate
-			WHERE DeveloperName = :templateName AND IsActive = TRUE
-			LIMIT 1
-		];
-
-		return templates.isEmpty() ? null : templates[0];
-	}
-
-	private Contact fetchContact(Id accountId) {
-		List<Contact> contacts = [
-			SELECT Id, Email
-			FROM Contact
-			WHERE AccountId = :accountId AND Email != NULL
-			LIMIT 1
-		];
-		return contacts.isEmpty() ? null : contacts[0];
-	}
-
-	private OrgWideEmailAddress fetchOrgWideEmail(String displayName) {
-		List<OrgWideEmailAddress> emails = [
-			SELECT Id, Address
-			FROM OrgWideEmailAddress
-			WHERE DisplayName = :displayName AND IsVerified = TRUE
-			LIMIT 1
-		];
-		return emails.isEmpty() ? null : emails[0];
+		return templateMap.get(templateName);
 	}
 
 	private String getSMSBody(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
 		Map<String, Map<Integer, String>> smsTemplates = new Map<String, Map<Integer, String>>{
 			'Underwriting Reasons' => new Map<Integer, String>{
-				1 => 'Hi {0}, your {1} policy may cancel tomorrow. Call 770-723-3933 asap to ensure coverage. Ignore if reinstated.',
-				5 => 'Hi {0}, your {1} insurance may cancel on {5}. Call 770-723-3933 to discuss options for continuous protection. Ignore if reinstated.'
+				1 => 'Hi {0}, your {1} policy may cancel tomorrow. Call {6} asap to ensure coverage. Ignore if reinstated.',
+				5 => 'Hi {0}, your {1} insurance may cancel on {5}. Call {6} to discuss options for continuous protection. Ignore if reinstated.'
 			},
 			'Insured\'s Request' => new Map<Integer, String>{
-				1 => 'Hi {0}, your {1} insurance policy will cancel tomorrow. Please call 770-723-3933 to maintain uninterrupted coverage.'
+				1 => 'Hi {0}, your {1} insurance policy will cancel tomorrow. Please call {6} to maintain uninterrupted coverage.'
 			},
-			'Non-Payment' => (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct')
+			'Non-Payment' => (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct' &&
+				record.VRNA__Policy__r.Payment_Type__c != 'Mortgagee Pay' &&
+				record.VRNA__Policy__r.Pay_Mode__c != 'Autopay')
 				? new Map<Integer, String>{
-						1 => 'Hi {0}, your {1} insurance, {2}, will cancel tomorrow. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
-						5 => 'Hi {0}, your {3} {1} insurance will cancel on {5}. Pay online @ {4} or call 770-723-3933 for continuous protection. Ignore if paid.'
+						1 => 'Hi {0}, your {1} insurance, {2}, will cancel tomorrow. Please call {6} to ensure coverage. Ignore if paid.',
+						5 => 'Hi {0}, your {3} {1} insurance will cancel on {5}. Pay online @ {4} or call {6} for continuous protection. Ignore if paid.'
 				  }
 				: null
 		};
 
-		// Check if the map exists for the cancellation reason
-		Map<Integer, String> daysToMessageMap = smsTemplates.get(record.VRNA__Cancellation_Reason__c);
+		// Default template for 'Other' or null cancellation reason
+		Map<Integer, String> defaultTemplate = new Map<Integer, String>{
+			1 => 'Hi {0}, your {1} policy may cancel tomorrow. Call {6} asap to ensure coverage. Ignore if reinstated.',
+			5 => 'Hi {0}, your {1} insurance may cancel on {5}. Call {6} to discuss options for continuous protection. Ignore if reinstated.'
+		};
 
-		// If the map or template for daysUntilCancellation is null, return null early
+		// Handle null or 'Other' cancellation reason
+		String cancellationReason = record.VRNA__Cancellation_Reason__c;
+		Map<Integer, String> daysToMessageMap = (cancellationReason == null ||
+			cancellationReason == 'Other')
+			? defaultTemplate
+			: smsTemplates.get(cancellationReason);
+
+		// If no matching template, return null
 		String template = (daysToMessageMap != null) ? daysToMessageMap.get(daysUntilCancellation) : null;
 		if (template == null) {
 			return null;
@@ -215,6 +315,13 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				Time.newInstance(0, 0, 0, 0)
 			)
 			.format('MMM dd, yyyy'); // {5}
+		String agencyPhone = record.VRNA__Policy__r.Agency_Phones__c; // {6}
+		String formattedPhone =
+			agencyPhone.substring(0, 3) +
+			'-' +
+			agencyPhone.substring(3, 6) +
+			'-' +
+			agencyPhone.substring(6);
 
 		// Use String.format to replace placeholders in the template with actual values
 		return String.format(
@@ -225,7 +332,8 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				policyNumber,
 				carrierShortName,
 				carrierShortLink,
-				formattedCancellationDate
+				formattedCancellationDate,
+				formattedPhone
 			}
 		);
 	}
