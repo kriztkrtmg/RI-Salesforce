@@ -8430,11 +8430,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Building_Description__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Building__c</field>
         <readable>true</readable>
     </fieldPermissions>
