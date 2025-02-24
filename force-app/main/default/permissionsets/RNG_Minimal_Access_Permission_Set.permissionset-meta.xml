@@ -8343,11 +8343,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__All_Owned_Vehicle__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Amount_of_Insurance_Co_insurance__c</field>
         <readable>true</readable>
     </fieldPermissions>
