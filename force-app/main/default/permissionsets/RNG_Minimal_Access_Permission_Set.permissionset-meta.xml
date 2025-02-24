@@ -8303,16 +8303,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.Legacy_Schedule_ID__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Add_l_No_Fault__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Additional_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8414,26 +8404,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Body_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Breach_of_Warranty__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Broadened_No_Fault__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Building_Description__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Building__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8743,17 +8713,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__FEIN__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__FG__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__FTW__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8784,11 +8744,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Field_box_DED__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__First_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8844,11 +8799,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__GVW_GCW__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__General_Aggregate_Limit__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8929,21 +8879,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Last_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Leaseback_Owner__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Leased_Indicator__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Leased_or_Owned__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9169,11 +9104,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__PD_Each_Occurrence_Limit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__PP__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
