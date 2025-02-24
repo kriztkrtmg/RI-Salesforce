@@ -3,7 +3,7 @@
     <fullName>Template_Name__c</fullName>
     <externalId>false</externalId>
     <label>Template Name</label>
-    <length>60</length>
+    <length>120</length>
     <required>true</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
