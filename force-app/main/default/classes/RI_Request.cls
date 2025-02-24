@@ -5,6 +5,7 @@ public with sharing class RI_Request {
 
 	// Map of trigger handlers based on context
 	static Map<String, Type> handlerMap = new Map<String, Type>{
+		'BEFORE_INSERT' => BeforeInsert.class,
 		'BEFORE_UPDATE' => BeforeUpdate.class,
 		'AFTER_INSERT' => AfterInsert.class,
 		'AFTER_UPDATE' => AfterUpdate.class
@@ -25,6 +26,28 @@ public with sharing class RI_Request {
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(Request__c[] history, Request__c[] current) {
 			handleAppointmentInsert(current);
+		}
+	}
+
+	@SuppressWarnings('PMD.ApexCRUDViolation')
+	public with sharing class BeforeInsert implements HandleTrigger {
+		public void handle(Request__c[] history, Request__c[] current) {
+			List<Id> carrierIds = new List<Id>();
+      for (Request__c request : current) {
+        carrierIds.add(request.Carrier_Name__c);
+      }
+			List<Account> accounts = [SELECT Id, Appointment_Requirements__c from Account WHERE Id IN :carrierIds];
+
+			Map<Id, Account> accountsMap = new Map<Id, Account>(accounts);
+			for (Request__c request : current) {
+				if (
+					request.Request_Type__c == 'Carrier Appointment' &&
+					request.Request_Subtype__c == 'Appointment'
+				) {
+
+					request.Appointment_Requirement__c = accountsMap.get(request.Carrier_Name__c).Appointment_Requirements__c;
+				}
+			}
 		}
 	}
 

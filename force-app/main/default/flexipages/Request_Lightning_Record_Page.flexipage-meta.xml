@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -572,6 +572,52 @@
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Commissions</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Appointment_Timeline__c</fieldItem>
+                <identifier>RecordAppointment_Timeline_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Appointment_Requirement__c</fieldItem>
+                <identifier>RecordAppointment_Requirement_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Subtype__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Appointment</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
