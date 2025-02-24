@@ -1362,6 +1362,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ActitiviesDetailPage</componentName>
+                <identifier>c_ri_ActitiviesDetailPage</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-e7cec507-101c-4a3a-8bfc-9c895fdc4606</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
@@ -1878,6 +1888,20 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
+                    <value>Facet-e7cec507-101c-4a3a-8bfc-9c895fdc4606</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>E&amp;O Notes/Activity</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
                     <value>Facet-sddxoyw0hze</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2044,6 +2068,19 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-4b279c45-e25e-401a-b4e5-a35d11c9b1ac</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>recordId</name>
+                </componentInstanceProperties>
+                <componentName>ri_ActitiviesDetailPage</componentName>
+                <identifier>c_ri_ActitiviesDetailPage3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-6b5e6de4-597a-4931-88f9-958fbf61d026</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2247,6 +2284,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab12</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-6b5e6de4-597a-4931-88f9-958fbf61d026</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>E&amp;O Notes/Activity</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab15</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2507,6 +2558,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ActitiviesDetailPage</componentName>
+                <identifier>c_ri_ActitiviesDetailPage2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-r5x1acubw0g</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-8ed18810-5b9a-4326-a7a3-505a2ae9d310</value>
@@ -2545,6 +2606,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab12</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-r5x1acubw0g</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>E&amp;O Notes/Activity</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab14</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-9303b541-134d-474a-812c-dd1c1c830be2</name>
