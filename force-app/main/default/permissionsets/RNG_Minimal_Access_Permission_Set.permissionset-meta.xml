@@ -8318,27 +8318,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Aircraft__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Airplane_Number__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Airport__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Amount_of_Insurance_Co_insurance__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Annual_Gross_Sales__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8374,26 +8359,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__BI_Annual_Premium__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__BI_Each_Occurrence_Limit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__BI_Each_Person_Limit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Blanket__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Bld__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8468,47 +8433,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Class_Code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Class_SubCode__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Class__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Client_Vehicle__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Co_Owner__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Coll_Sym_del__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Comm_l__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Commercial_Use_Indicator__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9458,27 +9388,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Sym_Age__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Taxes_Assessments__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Temporary_Vehicle__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Territory__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Test_Custom_Field__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9489,11 +9404,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Tot_Prem__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Total_Building_Area__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9518,16 +9428,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Type_of_Entity_Obligee__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Type_of_Entity_Principal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Type_of_Entity_Producer__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -9539,11 +9439,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Undrins_Motor__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__Unins_Motor__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9574,16 +9469,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__WC_Class_Code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__X15_Miles2__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Schedule__c.VRNA__X15_Miles__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
