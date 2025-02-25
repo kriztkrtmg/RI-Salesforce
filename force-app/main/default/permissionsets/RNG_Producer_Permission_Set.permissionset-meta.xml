@@ -1296,6 +1296,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Appointment_Requirements__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Approach__c</field>
         <readable>true</readable>
@@ -5673,6 +5678,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Agent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Appointment_Requirement__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Request__c.Appointment_Timeline__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
