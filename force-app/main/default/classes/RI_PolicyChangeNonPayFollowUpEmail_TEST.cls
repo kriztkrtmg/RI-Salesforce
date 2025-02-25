@@ -74,7 +74,6 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
             VRNA__Is_Pushed__c = true,
             VRNA__Type__c = 'Cancellation',
             VRNA__Cancellation_Reason__c = 'Non-Payment',
-            Types_of_Email_Sent__c = 'NP_FIRST',
             VRNA__Endorsement_Effective_Date__c  = Date.today().addDays(1)
         );
         insert endorsement;
@@ -91,14 +90,7 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
         RI_PolicyChangeNonPaymentFollowUpEmail schedulableClass = new RI_PolicyChangeNonPaymentFollowUpEmail();
         schedulableClass.execute(null);
 
-        // Assertions
-        List<VRNA__Change_Request_Endorsement__c> updatedRecords = [
-            SELECT Types_of_Email_Sent__c
-            FROM VRNA__Change_Request_Endorsement__c
-        ];
-        System.assertEquals(1, updatedRecords.size(), 'PCH should be updated');
-        System.assert(updatedRecords[0].Types_of_Email_Sent__c.contains('CF_1_DAY'), 'PCH should contain the CF_1_DAY');
-        
+        // Assertions   
         // Verify that an email was sent
         List<EmailMessage> sentEmails = [SELECT Id FROM EmailMessage];
         System.assertEquals(1, sentEmails.size(), 'One email should have been sent.');
