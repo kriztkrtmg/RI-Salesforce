@@ -62,6 +62,9 @@
         <assignmentItems>
             <assignToReference>SMSToBeSent</assignToReference>
             <operator>Assign</operator>
+            <value>
+                <stringValue>Cancellation_OtherBlank_SMS</stringValue>
+            </value>
         </assignmentItems>
         <connector>
             <targetReference>Assign_Email_SMS_To_Be_Sent</targetReference>

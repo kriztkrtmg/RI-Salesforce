@@ -404,6 +404,11 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </subflows>
     <textTemplates>
+        <name>Cancellation_BlankOther_SMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Pls call {!PolicyRecord.Agency_Phones__c} to ensure coverage. -Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
         <name>Cancellation_IR_SMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>Hi {!clientName}, cancellation has been requested for your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy. Please check your registered email for more details. - Renegade Ins</text>
