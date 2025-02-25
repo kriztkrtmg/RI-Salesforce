@@ -250,7 +250,7 @@ export default class ActivityList extends LightningElement {
 					OwnerName: event.Owner ? event.Owner.Name : null,
 					AssignedToUrl: event.OwnerId ? `/lightning/r/${event.OwnerId}/view` : null,
 					CreatedDate: event.CreatedDate || new Date().toISOString(),
-					isClosed: event.EndDateTime ? new Date(event.EndDateTime) < new Date() : false
+					isClosed: event.EndDateTime ? new Date(event.EndDateTime).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0) : false
 				};
 
 				if (formattedEvent.isClosed) {

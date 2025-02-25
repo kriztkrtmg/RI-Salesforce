@@ -179,7 +179,7 @@ export default class DocumentUploadForm extends LightningElement {
 	}
 
 	handleEAndOChange(event) {
-		this.eAndO = event.target.value;
+		this.eAndO = event.target.checked;
 	}
 
 	handleCreateEvent() {
