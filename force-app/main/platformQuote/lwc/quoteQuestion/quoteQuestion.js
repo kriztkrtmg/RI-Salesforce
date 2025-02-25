@@ -53,6 +53,7 @@ export default class QuoteQuestion extends LightningElement {
              */
             if(
                 this._question.hasFollowUp &&
+                !!this._question.followUps &&
                 this._question.followUps.some(followup =>  !!followup.validationFailedMessage)
             ){
                 let answer = this._question.answer;
