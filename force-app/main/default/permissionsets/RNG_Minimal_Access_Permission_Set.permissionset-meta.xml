@@ -1423,6 +1423,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Field_Marketing_Representative__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.From__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7707,7 +7712,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.VRNA__Sub_Producer_2__c</field>
         <readable>true</readable>
     </fieldPermissions>

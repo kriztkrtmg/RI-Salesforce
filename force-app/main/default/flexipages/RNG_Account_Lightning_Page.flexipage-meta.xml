@@ -113,6 +113,26 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCustomer_Service_Rep_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Field_Marketing_Representative__c</fieldItem>
+                <identifier>RecordField_Marketing_Representative__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
                 <identifier>RecordLearn_About_Us_Source_cField</identifier>
             </fieldInstance>
@@ -1966,6 +1986,16 @@
                         <rightValue>HIG Insurance</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Field_Marketing_Representative__c</fieldItem>
+                <identifier>RecordField_Marketing_Representative_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
