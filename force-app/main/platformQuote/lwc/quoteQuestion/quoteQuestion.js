@@ -1,4 +1,4 @@
-import {LightningElement, api} from "lwc";
+import {LightningElement, api, track} from "lwc";
 
 const LIGHTNING_INPUT_NODE_NAME = "LIGHTNING-INPUT";
 const LIGHTNING_COMBOBOX_NODE_NAME = "LIGHTNING-COMBOBOX";
@@ -34,6 +34,8 @@ export default class QuoteQuestion extends LightningElement {
         return this._passedInChoices;
     }
 
+    @track currentAnswerHasValidationMessageMap = new Map();
+
     @api
     set question(value){
         if(this._question !== value) {
@@ -43,6 +45,19 @@ export default class QuoteQuestion extends LightningElement {
                 this._question.answer !== undefined && 
                 !this._question.hasDependentQuestion
             ){
+             /**
+             * Checks if the current question has follow-up questions with validation failures
+             * If validation failures exist in any follow-up questions:
+             * - Gets the current question's answer
+             * - Maps that answer to true in currentAnswerHasValidationMessageMap to track validation state
+             */
+            if(
+                this._question.hasFollowUp &&
+                this._question.followUps.some(followup =>  !!followup.validationFailedMessage)
+            ){
+                let answer = this._question.answer;
+                this.currentAnswerHasValidationMessageMap.set(answer, true);
+            }
                 this._fireEvents();
             }
         }
@@ -256,11 +271,17 @@ export default class QuoteQuestion extends LightningElement {
             //This is pretty hacky, but if a question has a ton of choices
             //locker service has to bundle all of that up, so just remove them.
             //This keeps the UI responsive
+            let followUpsForAssociatedAnswerHasValidationMessage = this.currentAnswerHasValidationMessageMap.has(this._question.answer)
             if(this._question.choices && this._question.choices.length > 100){
                 this._question.choices = [];
             }
             this.dispatchEvent(
-                new CustomEvent("followup", {detail: this._question})
+                new CustomEvent("followup", {
+                    detail: {
+                        question: this._question,
+                        hasValidationMessage: followUpsForAssociatedAnswerHasValidationMessage
+                    }
+                })
             );
         }
         if (this._question.hasDependentQuestion) {

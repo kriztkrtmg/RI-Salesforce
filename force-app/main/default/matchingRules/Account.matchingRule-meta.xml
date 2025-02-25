@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <MatchingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <matchingRules>
+        <fullName>Agent_Account_Matching_Rule</fullName>
+        <booleanFilter>(1 OR 2) AND 3</booleanFilter>
+        <description>This matching rule is designed to identify potential duplicate agent accounts based on similar email and phone fields.</description>
+        <label>Agent Account Matching Rule</label>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>VRNA__Email__c</fieldName>
+            <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>Phone</fieldName>
+            <matchingMethod>Phone</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>Record_Type_Initial__c</fieldName>
+            <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
+        <ruleStatus>Active</ruleStatus>
+    </matchingRules>
+    <matchingRules>
         <fullName>Business_Account_Matching_Rule</fullName>
         <booleanFilter>1 AND (2 OR 3) AND 4</booleanFilter>
         <description

@@ -161,6 +161,14 @@
     </nameField>
     <pluralLabel>Call Logs</pluralLabel>
     <searchLayouts>
+        <searchResultsAdditionalFields>Interaction_Creation_Time__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Channel_Name__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Channel_Id__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Customer_Number__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Direction__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Agent_Names__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>CSAT_Score__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Duration__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Interaction_Id__c</searchResultsAdditionalFields>
     </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
