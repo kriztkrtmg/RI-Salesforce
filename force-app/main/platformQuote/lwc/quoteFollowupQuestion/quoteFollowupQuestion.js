@@ -73,10 +73,10 @@ export default class QuoteFollowupQuestion extends LightningElement {
     }
 
     getFollowupQuestions(event) {
-        let triggeringQuestion = event.detail;
+        let triggeringQuestion = event.detail.question;
+        let associatedAnswerHasValidationMessage = event.detail.hasValidationMessage;
 
-        //Return followup questions if already available and not fetch the questions again
-        if(triggeringQuestion.followUps != null){
+        if(associatedAnswerHasValidationMessage){
             this.followupQuestions = [... triggeringQuestion.followUps];
             return;
         }
