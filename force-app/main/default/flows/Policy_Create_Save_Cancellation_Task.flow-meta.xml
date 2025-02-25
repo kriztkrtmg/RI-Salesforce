@@ -578,7 +578,10 @@
     IF(
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Flat Cancelled&quot;),
         IF(
-            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+            OR(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+            ),
             IF(
                 {!$Record.VRNA__House__c}, 
                 &quot;Account Manager&quot;,  
@@ -712,7 +715,10 @@ TODAY() +1
             	&quot;Benefits&quot;, 1,
             	0
         	) = 1,
-            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+            OR(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+            )
         ),
         CASE(
             {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
@@ -731,7 +737,10 @@ TODAY() +1
             	&quot;Benefits&quot;, 1,
             	0
         	) = 1,
-            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+            OR(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+            )
         ),
         &quot;Account Manager&quot;,
         IF(
@@ -806,6 +815,19 @@ TODAY() +1
                     NULL
                 )
             ),
+        &quot;Rewrite&quot;,
+            IF(
+                AND(
+                    {!daysUntilCancellation} &gt;= 0,
+                    {!daysUntilCancellation} &lt;= 90
+                ),
+                &quot;Producer&quot;,
+                IF(
+                    {!daysUntilCancellation} &gt; 90,
+                    &quot;Account Manager&quot;,
+                    NULL
+                )
+            ),
         &quot;Renewal&quot;, &quot;Account Manager&quot;,
         NULL
     ),
@@ -856,7 +878,10 @@ TODAY() +1
         AND(
             {!daysUntilCancellation} &gt;= 0,
             {!daysUntilCancellation} &lt;= 90,
-            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+            OR(
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+            )
         ),
         CASE(
             {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
@@ -867,7 +892,10 @@ TODAY() +1
         IF(
             AND(
                 {!daysUntilCancellation} &gt; 90,
-                ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;)
+                OR(
+                    ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                    ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+                )
             ),
             &quot;Account Manager&quot;,
             IF(
@@ -905,6 +933,7 @@ TODAY() +1
     CASE(
         {!$Record.VRNA__Agency_Business_Type__c},
         &quot;New Business&quot;, &quot;Cancellation JSI NB Queue&quot;,
+        &quot;Rewrite&quot;, &quot;Cancellation JSI NB Queue&quot;,
         &quot;Renewal&quot;, &quot;Cancellation JSI Renewal Queue&quot;,
         NULL
     ),
@@ -947,13 +976,19 @@ TODAY() +1
     CASE(
         {!$Record.VRNA__Agency_Business_Type__c},
         &quot;New Business&quot;,
-        IF(
-            {!daysUntilCancellation} &lt;= 90,
-            &quot;Producer&quot;,
-            &quot;Account Manager&quot;
-        ),
+            IF(
+                {!daysUntilCancellation} &lt;= 90,
+                &quot;Producer&quot;,
+                &quot;Account Manager&quot;
+            ),
+        &quot;Rewrite&quot;,
+            IF(
+                {!daysUntilCancellation} &lt;= 90,
+                &quot;Producer&quot;,
+                &quot;Account Manager&quot;
+            ),
         &quot;Renewal&quot;,
-        &quot;Account Manager&quot;,
+            &quot;Account Manager&quot;,
         NULL
     ),
     NULL
@@ -984,6 +1019,24 @@ TODAY() +1
     CASE(
         {!$Record.VRNA__Agency_Business_Type__c},
         &quot;New Business&quot;,
+            IF(
+                AND(
+                    {!daysUntilCancellation} &gt;= 0,
+                    {!daysUntilCancellation} &lt;= 90
+                ),
+                CASE(
+                    {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                    &quot;Other&quot;, &quot;Cancellation Morningstar NB Queue&quot;,
+                    &quot;&quot;, &quot;Cancellation Morningstar NB Queue&quot;,
+                    &quot;Producer&quot;
+                ),
+                IF(
+                    {!daysUntilCancellation} &gt; 90,
+                    &quot;Account Manager&quot;,
+                    NULL
+                )
+            ),
+        &quot;Rewrite&quot;,
             IF(
                 AND(
                     {!daysUntilCancellation} &gt;= 0,
@@ -1088,6 +1141,19 @@ TODAY() +1
                 &quot;&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
                 &quot;Default&quot;
             ),
+        &quot;Rewrite&quot;,
+            CASE(
+                {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
+                &quot;Non-Payment&quot;, &quot;CSR&quot;,
+                &quot;AOR&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Broker of Record Change&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Insured&apos;s Request&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Underwriting Reasons&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Other&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Not Taken&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;&quot;, IF({!$Record.VRNA__House__c}, &quot;Account Manager&quot;, &quot;Producer&quot;),
+                &quot;Default&quot;
+            ),
         &quot;Renewal&quot;,
             CASE(
                 {!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c},
@@ -1119,6 +1185,7 @@ TODAY() +1
         ),
         OR(
             ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
+            ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;Rewrite&quot;),
             ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;Renewal&quot;)
         ),
         ISPICKVAL($Record.VRNA__Branch__c, &quot;Platform&quot;)
@@ -1141,7 +1208,10 @@ TODAY() +1
             IF(
                 AND(
                     TEXT({!Get_Cancellation_PCH_On_Policy.VRNA__Cancellation_Reason__c}) = &quot;Not Taken&quot;,
-                    ISPICKVAL($Record.VRNA__Agency_Business_Type__c, &quot;New Business&quot;)
+                    OR(
+                        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+                        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+                    )
                 ),
                 IF(
                     {!$Record.VRNA__House__c},
@@ -1173,7 +1243,10 @@ TODAY() +1
         {!daysUntilCancellation} &lt;= 0
     ),
     IF(
-        ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+        OR(
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;New Business&quot;),
+            ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
+        ),
         IF(
             {!$Record.VRNA__House__c},
             &quot;Account Manager&quot;,
