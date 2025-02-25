@@ -225,8 +225,7 @@
         ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;)
     ),
     {!$Record.RecordType.DeveloperName} = &quot;Written_P_and_C&quot;,
-    ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Platform&quot;),
-    {!$Record.VRNA__Effective_Date__c} &gt;= TODAY()
+    ISPICKVAL({!$Record.VRNA__Branch__c}, &quot;Platform&quot;)
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>

@@ -1,0 +1,100 @@
+<template>
+	<lightning-card title="Activities" icon-name="standard:task">
+		<c-loading-status
+			is-loading={isLoading}
+			is-success={isSuccess}
+			is-error={isError}
+			message={proposalLoadingMessage}
+		></c-loading-status>
+		<div class="slds-grid slds-m-bottom_small">
+			<div class="slds-col slds-grow">
+				<lightning-input
+					type="search"
+					label="Search"
+					placeholder="Enter keywords..."
+					name="searchKeyword"
+					value={searchKeyword}
+					onchange={handleSearch}
+				>
+				</lightning-input>
+			</div>
+			<div class="slds-col slds-no-flex slds-align-bottom">
+				<lightning-button
+					icon-name="utility:refresh"
+					alternative-text="Refresh"
+					variant="border-filled"
+					onclick={handleRefresh}
+					class="slds-m-left_xx-small slds-m-bottom_xx-small"
+					size="medium"
+				>
+				</lightning-button>
+			</div>
+		</div>
+		<lightning-tabset>
+			<!-- Open Activities -->
+			<lightning-tab label="Opened">
+				<template if:true={openTasks.length}>
+					<h4 class="slds-text-heading_small slds-m-bottom_small"><strong>Tasks</strong></h4>
+					<lightning-datatable
+						key-field="Id"
+						data={filteredOpenTasks}
+						columns={taskColumns}
+						hide-checkbox-column="true"
+						onrowaction={handleRowAction}
+					>
+					</lightning-datatable>
+				</template>
+				<template if:false={openTasks.length}>
+					<p class="slds-text-color_error slds-m-vertical_medium">No opened tasks found.</p>
+				</template>
+				<template if:true={openEvents.length}>
+					<h2 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_small">
+						<strong>Events</strong>
+					</h2>
+					<lightning-datatable
+						key-field="Id"
+						data={filteredOpenEvents}
+						columns={eventColumns}
+						hide-checkbox-column="true"
+						onrowaction={handleRowAction}
+					>
+					</lightning-datatable>
+				</template>
+				<template if:false={openEvents.length}>
+					<p class="slds-m-vertical_medium">No opened events found.</p>
+				</template>
+			</lightning-tab>
+			<!-- Closed Activities -->
+			<lightning-tab label="Closed">
+				<template if:true={closedTasks.length}>
+					<h2 class="slds-m-bottom_small"><strong>Tasks</strong></h2>
+					<lightning-datatable
+						key-field="Id"
+						data={filteredClosedTasks}
+						columns={taskColumns}
+						hide-checkbox-column="true"
+						onrowaction={handleRowAction}
+					>
+					</lightning-datatable>
+				</template>
+				<template if:false={closedTasks.length}>
+					<p class="slds-text-color_error slds-m-vertical_medium">No closed tasks found.</p>
+				</template>
+				<template if:true={closedEvents.length}>
+					<h2 class="slds-m-top_medium slds-m-bottom_small"><strong>Events</strong></h2>
+					<lightning-datatable
+						key-field="Id"
+						data={filteredClosedEvents}
+						columns={eventColumns}
+						hide-checkbox-column="true"
+						onrowaction={handleRowAction}
+					>
+					</lightning-datatable>
+				</template>
+				<template if:false={closedEvents.length}>
+					<p class="slds-m-vertical_medium">No closed events found.</p>
+				</template>
+			</lightning-tab>
+		</lightning-tabset>
+	</lightning-card>
+</template>
