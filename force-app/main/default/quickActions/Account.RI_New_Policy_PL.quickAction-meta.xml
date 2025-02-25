@@ -90,6 +90,11 @@
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
+                <field>VRNA__Sub_Producer_2__c</field>
+                <uiBehavior>Edit</uiBehavior>
+            </quickActionLayoutItems>
+            <quickActionLayoutItems>
+                <emptySpace>false</emptySpace>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
                 <uiBehavior>Required</uiBehavior>
             </quickActionLayoutItems>

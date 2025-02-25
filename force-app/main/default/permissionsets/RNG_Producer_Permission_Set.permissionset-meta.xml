@@ -1506,6 +1506,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Field_Marketing_Representative__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.From__c</field>
         <readable>true</readable>
@@ -4210,7 +4215,7 @@
         <field>ESign_Submission__c.Recipient_Phone__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>ESign_Submission__c.Request_Age_Days__c</field>
         <readable>true</readable>

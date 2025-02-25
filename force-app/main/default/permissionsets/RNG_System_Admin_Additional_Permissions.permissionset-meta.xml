@@ -532,6 +532,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Field_Marketing_Representative__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Financing_needed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3700,7 +3705,7 @@
         <field>Product_Offering__c.Info_unavailable_needs_instant_quote__c</field>
         <readable>true</readable>
     </fieldPermissions>
-       <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Product_Offering__c.Opportunity_Source__c</field>
         <readable>true</readable>

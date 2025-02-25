@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Restrict_FMR_Field_Edit</fullName>
+    <active>true</active>
+    <description>Restricts editing of VRNA__Sub_Producer_2__c (Field Marketing Representative) to Service Users and users with Bypass Validation permissions at all stages. Producers can edit only when the policy status is &apos;Pre-Qualification</description>
+    <errorConditionFormula>AND(
+    NOT(OR(
+        $Permission.RNG_Service_User_Permission_Set,
+        $Permission.Bypass_Object_Validation_Rules,
+        AND(
+            ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
+            $Permission.RNG_Producer_Permission
+        )
+    )),
+    ISCHANGED(VRNA__Sub_Producer_2__c)
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Sub_Producer_2__c</errorDisplayField>
+    <errorMessage>You don&apos;t have permission to update this field. To make updates, please contact your Account Manager or Service Team.</errorMessage>
+</ValidationRule>
