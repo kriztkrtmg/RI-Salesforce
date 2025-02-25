@@ -4,6 +4,7 @@
     <excludeButtons>DeleteSeries</excludeButtons>
     <excludeButtons>FollowupEvent</excludeButtons>
     <excludeButtons>FollowupTask</excludeButtons>
+    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>ViewSeries</excludeButtons>
     <layoutSections>
         <customLabel>false</customLabel>
@@ -78,6 +79,10 @@
         <editHeading>true</editHeading>
         <label>Notes Log (Please use Edit button to add comments)</label>
         <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>VRNA__Enter_Notes__c</field>
+            </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Description</field>
