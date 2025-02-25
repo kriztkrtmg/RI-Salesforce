@@ -8,6 +8,11 @@
     <lookupFilter>
         <active>true</active>
         <filterItems>
+            <field>Account.VRNA__Record_Type_Name__c</field>
+            <operation>equals</operation>
+            <value>Employee</value>
+        </filterItems>
+        <filterItems>
             <field>Account.VRNA__Vendor_Type__c</field>
             <operation>equals</operation>
             <value>Sub-Producer</value>

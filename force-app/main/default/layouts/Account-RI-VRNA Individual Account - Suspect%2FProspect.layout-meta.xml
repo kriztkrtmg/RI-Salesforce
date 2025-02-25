@@ -354,17 +354,6 @@
         <fields>NAME</fields>
         <relatedList>Product_Offering__c.Master_Account__c</relatedList>
     </relatedLists>
-    <relatedLists>
-        <fields>ACCOUNT.NAME</fields>
-        <fields>VRNA__D_B_A__c</fields>
-        <fields>ACCOUNT.TYPE</fields>
-        <fields>ACCOUNT.ADDRESS1_STATE_CODE</fields>
-        <fields>ACCOUNT.PHONE1</fields>
-        <fields>ACCOUNT.RECORDTYPE</fields>
-        <fields>VRNA__NAIC__c</fields>
-        <fields>Account_Type__c</fields>
-        <relatedList>Account.Field_Marketing_Representative__c</relatedList>
-    </relatedLists>
     <relatedObjects>ParentId</relatedObjects>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>
