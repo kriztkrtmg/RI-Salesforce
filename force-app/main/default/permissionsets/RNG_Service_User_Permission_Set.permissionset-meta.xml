@@ -2239,6 +2239,10 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <tabSettings>
+        <tab>Call_Log__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
         <tab>HelpMe__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
