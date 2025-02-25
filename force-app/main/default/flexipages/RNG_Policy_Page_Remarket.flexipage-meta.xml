@@ -2932,6 +2932,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ActitiviesDetailPage</componentName>
+                <identifier>c_ri_ActitiviesDetailPage</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-d274aa0c-0469-464e-b71a-9dba924e3537</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>quoteToolWrapper</componentName>
                 <identifier>c_quoteToolWrapper3</identifier>
             </componentInstance>
@@ -3154,6 +3164,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>customTab12</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-d274aa0c-0469-464e-b71a-9dba924e3537</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>E&amp;O Notes/Activity</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab17</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -5441,6 +5465,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>recordId</name>
+                </componentInstanceProperties>
+                <componentName>ri_ActitiviesDetailPage</componentName>
+                <identifier>c_ri_ActitiviesDetailPage2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-tuf2dryn8tn</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>quoteToolWrapper</componentName>
                 <identifier>c_quoteToolWrapper</identifier>
             </componentInstance>
@@ -5663,6 +5700,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab5</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-tuf2dryn8tn</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>E&amp;O Notes/Activity</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab18</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
