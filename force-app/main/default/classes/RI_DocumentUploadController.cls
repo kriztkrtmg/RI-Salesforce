@@ -302,6 +302,7 @@ public without sharing class RI_DocumentUploadController {
 		event.EndDateTime = System.now();
 		event.Description = description;
 		event.Document_E_O_Checked__c = true;
+		event.Type = 'E&O Notes';
 		event.Veruna_Document_ID__c = documentId;
 		insert event;
 		return event;
