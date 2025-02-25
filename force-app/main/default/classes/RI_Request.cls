@@ -29,22 +29,25 @@ public with sharing class RI_Request {
 		}
 	}
 
-	@SuppressWarnings('PMD.ApexCRUDViolation')
 	public with sharing class BeforeInsert implements HandleTrigger {
 		public void handle(Request__c[] history, Request__c[] current) {
-			List<Id> carrierIds = new List<Id>();
-      for (Request__c request : current) {
+			populateRequestValues(current);
+		}
+
+		@SuppressWarnings('PMD.ApexCRUDViolation')
+    private void populateRequestValues(Request__c[] createdRequests) {
+      List<Id> carrierIds = new List<Id>();
+      for (Request__c request : createdRequests) {
         carrierIds.add(request.Carrier_Name__c);
       }
 			List<Account> accounts = [SELECT Id, Appointment_Requirements__c from Account WHERE Id IN :carrierIds];
 
 			Map<Id, Account> accountsMap = new Map<Id, Account>(accounts);
-			for (Request__c request : current) {
+			for (Request__c request : createdRequests) {
 				if (
 					request.Request_Type__c == 'Carrier Appointment' &&
 					request.Request_Subtype__c == 'Appointment'
 				) {
-
 					request.Appointment_Requirement__c = accountsMap.get(request.Carrier_Name__c).Appointment_Requirements__c;
 				}
 			}
