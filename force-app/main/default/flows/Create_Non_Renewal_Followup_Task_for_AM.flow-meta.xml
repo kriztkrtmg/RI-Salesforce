@@ -4,13 +4,13 @@
     <assignments>
         <name>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Carrier Related Risk Flags to a Variable</label>
-        <locationX>1018</locationX>
-        <locationY>755</locationY>
+        <locationX>578</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Loop_Through_All_Carrier_Related_Risk_Flags.Carrier_Related_Risk__c</elementReference>
+                <elementReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -28,14 +28,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Through_All_Carrier_Related_Risk_Flags</targetReference>
+            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Add_Carrier_Non_Renewal_Flag_to_a_Variable</name>
         <label>Add Carrier Non Renewal Flag to a Variable</label>
-        <locationX>754</locationX>
-        <locationY>755</locationY>
+        <locationX>314</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -44,14 +44,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Through_All_Carrier_Related_Risk_Flags</targetReference>
+            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_the_existing_Carrier_Related_Risk_Flags_to_a_Variable</name>
         <label>Assign the existing Carrier Related Risk Flags to a Variable</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignmentItems>
             <assignToReference>carrierRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -66,10 +66,10 @@
     <decisions>
         <name>Carrier_Non_Renewal_Risk_Flagged</name>
         <label>Carrier Non Renewal Risk Flagged?</label>
-        <locationX>358</locationX>
-        <locationY>431</locationY>
+        <locationX>248</locationX>
+        <locationY>323</locationY>
         <defaultConnector>
-            <targetReference>Loop_Through_All_Carrier_Related_Risk_Flags</targetReference>
+            <targetReference>Is_Carrier_Related_Risks_Empty</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -91,8 +91,8 @@
     <decisions>
         <name>Does_Non_Renewal_Followup_Task_Already_Exists</name>
         <label>Does Non-Renewal Followup Task Already Exists?</label>
-        <locationX>358</locationX>
-        <locationY>1439</locationY>
+        <locationX>248</locationX>
+        <locationY>1139</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -113,8 +113,8 @@
     <decisions>
         <name>Is_Carrier_Related_Risks_Empty</name>
         <label>Is Carrier Related Risks Empty?</label>
-        <locationX>886</locationX>
-        <locationY>647</locationY>
+        <locationX>446</locationX>
+        <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Carrier_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -123,14 +123,14 @@
             <name>Empty</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Loop_Through_All_Carrier_Related_Risk_Flags.Carrier_Related_Risk__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</leftValueReference>
                 <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Loop_Through_All_Carrier_Related_Risk_Flags.Carrier_Related_Risk__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Policy__r.Carrier_Related_Risk__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -146,20 +146,6 @@
     <environments>Default</environments>
     <interviewLabel>Policy Change Request - Non-Renewal {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change Request - Non-Renewal</label>
-    <loops>
-        <name>Loop_Through_All_Carrier_Related_Risk_Flags</name>
-        <label>Loop Through All Carrier Related Risk Flags</label>
-        <locationX>666</locationX>
-        <locationY>539</locationY>
-        <collectionReference>Get_Related_Policy_Record</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Is_Carrier_Related_Risks_Empty</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Update_the_Policy_s_Status_and_Carrier_Related_Risk</targetReference>
-        </noMoreValuesConnector>
-    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -182,8 +168,8 @@
     <recordCreates>
         <name>Create_Non_Renewal_Follow_Up_Task</name>
         <label>Create Non Renewal Follow Up Task</label>
-        <locationX>226</locationX>
-        <locationY>1547</locationY>
+        <locationX>116</locationX>
+        <locationY>1247</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -244,8 +230,8 @@
     <recordLookups>
         <name>Get_Non_Renewal_Task_Related_to_the_Policy</name>
         <label>Get Non Renewal Task Related to the Policy</label>
-        <locationX>358</locationX>
-        <locationY>1331</locationY>
+        <locationX>248</locationX>
+        <locationY>1031</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Non_Renewal_Followup_Task_Already_Exists</targetReference>
@@ -274,8 +260,8 @@
     <recordLookups>
         <name>Get_Record_Type_For_Non_Renewal_Followup_Task</name>
         <label>Get Record Type For Non-Renewal Followup Task</label>
-        <locationX>358</locationX>
-        <locationY>1223</locationY>
+        <locationX>248</locationX>
+        <locationY>923</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Non_Renewal_Task_Related_to_the_Policy</targetReference>
@@ -301,32 +287,11 @@
         <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <name>Get_Related_Policy_Record</name>
-        <label>Get Related Policy Record</label>
-        <locationX>358</locationX>
-        <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Carrier_Non_Renewal_Risk_Flagged</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.VRNA__Policy__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordUpdates>
         <name>Update_the_Policy_s_Status_and_Carrier_Related_Risk</name>
         <label>Update the Policy&apos;s Status and Carrier Related Risk</label>
-        <locationX>358</locationX>
-        <locationY>1115</locationY>
+        <locationX>248</locationX>
+        <locationY>815</locationY>
         <connector>
             <targetReference>Get_Record_Type_For_Non_Renewal_Followup_Task</targetReference>
         </connector>
@@ -345,12 +310,12 @@
         <inputReference>$Record.VRNA__Policy__r</inputReference>
     </recordUpdates>
     <start>
-        <locationX>232</locationX>
+        <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Related_Policy_Record</targetReference>
+            <targetReference>Carrier_Non_Renewal_Risk_Flagged</targetReference>
         </connector>
-        <filterLogic>(1 OR (2 AND 3)) AND 4 AND 5</filterLogic>
+        <filterLogic>(1 OR (2 AND 3)) AND 4 AND 5 AND 6</filterLogic>
         <filters>
             <field>VRNA__Type__c</field>
             <operator>EqualTo</operator>
@@ -382,6 +347,13 @@
         <filters>
             <field>VRNA__Is_Pushed__c</field>
             <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>IsChanged</operator>
             <value>
                 <booleanValue>true</booleanValue>
             </value>

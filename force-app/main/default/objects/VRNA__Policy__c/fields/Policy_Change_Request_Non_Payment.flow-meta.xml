@@ -4,13 +4,13 @@
     <assignments>
         <name>Add_All_Other_Payment_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Payment Related Risk Flags to a Variable</label>
-        <locationX>1018</locationX>
-        <locationY>755</locationY>
+        <locationX>578</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Loop_Through_All_Payment_Related_Risk_Flags.Payment_Related_Risk__c</elementReference>
+                <elementReference>$Record.VRNA__Policy__r.Payment_Related_Risk__c</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -28,14 +28,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Through_All_Payment_Related_Risk_Flags</targetReference>
+            <targetReference>Update_the_Policy_s_Payment_Related_Risk</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Add_Missed_Payments_Flag_to_a_Variable</name>
         <label>Add Missed Payments Flag to a Variable</label>
-        <locationX>754</locationX>
-        <locationY>755</locationY>
+        <locationX>314</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -44,14 +44,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Through_All_Payment_Related_Risk_Flags</targetReference>
+            <targetReference>Update_the_Policy_s_Payment_Related_Risk</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_the_existing_Payment_Related_Risk_Flags_to_a_Variable</name>
         <label>Assign the existing Payment Related Risk Flags to a Variable</label>
         <locationX>50</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <assignmentItems>
             <assignToReference>paymentRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -66,8 +66,8 @@
     <decisions>
         <name>Is_Payment_Related_Risks_Empty</name>
         <label>Is Payment Related Risks Empty?</label>
-        <locationX>886</locationX>
-        <locationY>647</locationY>
+        <locationX>446</locationX>
+        <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Payment_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -76,15 +76,15 @@
             <name>Empty</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Loop_Through_All_Payment_Related_Risk_Flags.Payment_Related_Risk__c</leftValueReference>
-                <operator>IsBlank</operator>
+                <leftValueReference>$Record.VRNA__Policy__r.Payment_Related_Risk__c</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Loop_Through_All_Payment_Related_Risk_Flags.Payment_Related_Risk__c</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>$Record.VRNA__Policy__r.Payment_Related_Risk__c</leftValueReference>
+                <operator>IsBlank</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
@@ -98,10 +98,10 @@
     <decisions>
         <name>Missed_Payments_Risk_Flagged</name>
         <label>Missed Payments Risk Flagged?</label>
-        <locationX>358</locationX>
-        <locationY>431</locationY>
+        <locationX>248</locationX>
+        <locationY>323</locationY>
         <defaultConnector>
-            <targetReference>Loop_Through_All_Payment_Related_Risk_Flags</targetReference>
+            <targetReference>Is_Payment_Related_Risks_Empty</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -124,20 +124,6 @@
     <environments>Default</environments>
     <interviewLabel>Policy Change Request - Non-Payment {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy Change Request - Non-Payment</label>
-    <loops>
-        <name>Loop_Through_All_Payment_Related_Risk_Flags</name>
-        <label>Loop Through All Payment Related Risk Flags</label>
-        <locationX>666</locationX>
-        <locationY>539</locationY>
-        <collectionReference>Get_Related_Policy_Record</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Is_Payment_Related_Risks_Empty</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Update_the_Policy_s_Payment_Related_Risk</targetReference>
-        </noMoreValuesConnector>
-    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -157,32 +143,11 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
-    <recordLookups>
-        <name>Get_Related_Policy_Record</name>
-        <label>Get Related Policy Record</label>
-        <locationX>358</locationX>
-        <locationY>323</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Missed_Payments_Risk_Flagged</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.VRNA__Policy__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>VRNA__Policy__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordUpdates>
         <name>Update_the_Policy_s_Payment_Related_Risk</name>
         <label>Update the Policy&apos;s Payment Related Risk</label>
-        <locationX>358</locationX>
-        <locationY>1115</locationY>
+        <locationX>248</locationX>
+        <locationY>815</locationY>
         <inputAssignments>
             <field>Payment_Related_Risk__c</field>
             <value>
@@ -192,10 +157,10 @@
         <inputReference>$Record.VRNA__Policy__r</inputReference>
     </recordUpdates>
     <start>
-        <locationX>232</locationX>
+        <locationX>122</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Related_Policy_Record</targetReference>
+            <targetReference>Missed_Payments_Risk_Flagged</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -224,6 +189,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Non-Payment</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>VRNA__Change_Request_Endorsement__c</object>
