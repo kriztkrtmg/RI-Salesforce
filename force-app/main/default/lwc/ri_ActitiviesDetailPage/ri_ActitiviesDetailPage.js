@@ -13,7 +13,6 @@ export default class ActivityList extends LightningElement {
 	@track filteredClosedTasks = [];
 	@track filteredClosedEvents = [];
 	@track searchKeyword = "";
-	@track error;
 	wiredActivitiesResult;
 	isLoading = false;
 
@@ -156,18 +155,6 @@ export default class ActivityList extends LightningElement {
 		}
 	];
 
-	wiredDocuments(result) {
-		this.wiredDocumentResult = result;
-		const { error, data } = result;
-		if (data) {
-			this.documents = data.map((doc) => ({ ...doc }));
-			this.error = undefined;
-		} else if (error || data == null) {
-			this.documents = [];
-			this.error = error;
-		}
-	}
-
 	@wire(getActivities, { recordId: "$recordId" })
 	wiredActivities(result) {
 		this.wiredActivitiesResult = result;
@@ -187,57 +174,9 @@ export default class ActivityList extends LightningElement {
 						let records = data[key]; // List of Task/Event records
 
 						if (key === "Task") {
-							records.forEach((task) => {
-								if (task && task.Id) {
-									const formattedTask = {
-										Id: task.Id,
-										TaskUrl: `/lightning/r/${task.Id}/view`,
-										Subject: task.Subject || "No Subject",
-										Description: task.Description || "No Description",
-										Status: task.Status || "Unknown",
-										WhatId: task.WhatId || null,
-										Type: task.Type,
-										ActivityDate: task.ActivityDate,
-										Priority: task.Priority || "Normal",
-										OwnerId: task.OwnerId || null,
-										OwnerName: task.Owner ? task.Owner.Name : null,
-										AssignedToUrl: task.OwnerId ? `/lightning/r/${task.OwnerId}/view` : null,
-										CreatedDate: task.CreatedDate || new Date().toISOString(),
-										isClosed: task.Status === "Completed"
-									};
-
-									if (formattedTask.isClosed) {
-										closedTasks.push(formattedTask);
-									} else {
-										openTasks.push(formattedTask);
-									}
-								}
-							});
+							this.mapTasks(records, openTasks, closedTasks);
 						} else if (key === "Event") {
-							records.forEach((event) => {
-								if (event && event.Id) {
-									const formattedEvent = {
-										Id: event.Id,
-										EventUrl: `/lightning/r/${event.Id}/view`,
-										Subject: event.Subject || "No Subject",
-										Type: event.Type,
-										Description: event.Description || "No Description",
-										EndDateTime: event.EndDateTime || null,
-										WhatId: event.WhatId || null,
-										OwnerId: event.OwnerId || null,
-										OwnerName: event.Owner ? event.Owner.Name : null,
-										AssignedToUrl: event.OwnerId ? `/lightning/r/${event.OwnerId}/view` : null,
-										CreatedDate: event.CreatedDate || new Date().toISOString(),
-										isClosed: event.EndDateTime ? new Date(event.EndDateTime) < new Date() : false
-									};
-
-									if (formattedEvent.isClosed) {
-										closedEvents.push(formattedEvent);
-									} else {
-										openEvents.push(formattedEvent);
-									}
-								}
-							});
+							this.mapEvents(records, openEvents, closedEvents);
 						}
 					}
 				}
@@ -259,13 +198,68 @@ export default class ActivityList extends LightningElement {
 				this.filteredClosedEvents = [...this.closedEvents];
 			} else if (error) {
 				console.error("Error fetching activities:", error);
-				this.error = error;
 			}
 		} catch (err) {
 			console.error("An unexpected error occurred:", err);
 		} finally {
 			this.isLoading = false;
 		}
+	}
+
+	mapTasks(records, openTasks, closedTasks) {
+		records.forEach((task) => {
+			if (task && task.Id) {
+				const formattedTask = {
+					Id: task.Id,
+					TaskUrl: `/lightning/r/${task.Id}/view`,
+					Subject: task.Subject || "No Subject",
+					Description: task.Description || "No Description",
+					Status: task.Status || "Unknown",
+					WhatId: task.WhatId || null,
+					Type: task.Type,
+					ActivityDate: task.ActivityDate,
+					Priority: task.Priority || "Normal",
+					OwnerId: task.OwnerId || null,
+					OwnerName: task.Owner ? task.Owner.Name : null,
+					AssignedToUrl: task.OwnerId ? `/lightning/r/${task.OwnerId}/view` : null,
+					CreatedDate: task.CreatedDate || new Date().toISOString(),
+					isClosed: task.Status === "Completed"
+				};
+
+				if (formattedTask.isClosed) {
+					closedTasks.push(formattedTask);
+				} else {
+					openTasks.push(formattedTask);
+				}
+			}
+		});
+	}
+
+	mapEvents(records, openEvents, closedEvents) {
+		records.forEach((event) => {
+			if (event && event.Id) {
+				const formattedEvent = {
+					Id: event.Id,
+					EventUrl: `/lightning/r/${event.Id}/view`,
+					Subject: event.Subject || "No Subject",
+					Type: event.Type,
+					Description: event.Description || "No Description",
+					EndDateTime: event.EndDateTime || null,
+					WhatId: event.WhatId || null,
+					OwnerId: event.OwnerId || null,
+					OwnerName: event.Owner ? event.Owner.Name : null,
+					AssignedToUrl: event.OwnerId ? `/lightning/r/${event.OwnerId}/view` : null,
+					CreatedDate: event.CreatedDate || new Date().toISOString(),
+					isClosed: event.EndDateTime ? new Date(event.EndDateTime) < new Date() : false
+				};
+
+				if (formattedEvent.isClosed) {
+					closedEvents.push(formattedEvent);
+				} else {
+					openEvents.push(formattedEvent);
+				}
+			}
+		});
 	}
 
 	handleSearch(event) {
@@ -276,41 +270,18 @@ export default class ActivityList extends LightningElement {
 	search() {
 		const keyword = this.searchKeyword.toLowerCase();
 
-		this.filteredOpenTasks = this.openTasks.filter(
-			(task) =>
-				(task.Subject && task.Subject.toLowerCase().includes(keyword)) ||
-				(task.Type && task.Type.toLowerCase().includes(keyword)) ||
-				(task.Description && task.Description.toLowerCase().includes(keyword)) ||
-				(task.Status && task.Status.toLowerCase().includes(keyword)) ||
-				(task.OwnerName && task.OwnerName.toLowerCase().includes(keyword))
-		);
+		const filterItems = (items) => {
+			return items.filter((item) =>
+				["Subject", "Type", "Description", "Status", "OwnerName"].some(
+					(key) => item[key] && item[key].toLowerCase().includes(keyword)
+				)
+			);
+		};
 
-		this.filteredClosedTasks = this.closedTasks.filter(
-			(task) =>
-				(task.Subject && task.Subject.toLowerCase().includes(keyword)) ||
-				(task.Type && task.Type.toLowerCase().includes(keyword)) ||
-				(task.Description && task.Description.toLowerCase().includes(keyword)) ||
-				(task.Status && task.Status.toLowerCase().includes(keyword)) ||
-				(task.OwnerName && task.OwnerName.toLowerCase().includes(keyword))
-		);
-
-		this.filteredOpenEvents = this.openEvents.filter(
-			(e) =>
-				(e.Subject && e.Subject.toLowerCase().includes(keyword)) ||
-				(e.Type && e.Type.toLowerCase().includes(keyword)) ||
-				(e.Description && e.Description.toLowerCase().includes(keyword)) ||
-				(e.Status && e.Status.toLowerCase().includes(keyword)) ||
-				(e.OwnerName && e.OwnerName.toLowerCase().includes(keyword))
-		);
-
-		this.filteredClosedEvents = this.closedEvents.filter(
-			(e) =>
-				(e.Subject && e.Subject.toLowerCase().includes(keyword)) ||
-				(e.Type && e.Type.toLowerCase().includes(keyword)) ||
-				(e.Description && e.Description.toLowerCase().includes(keyword)) ||
-				(e.Status && e.Status.toLowerCase().includes(keyword)) ||
-				(e.OwnerName && e.OwnerName.toLowerCase().includes(keyword))
-		);
+		this.filteredOpenTasks = filterItems(this.openTasks);
+		this.filteredClosedTasks = filterItems(this.closedTasks);
+		this.filteredOpenEvents = filterItems(this.openEvents);
+		this.filteredClosedEvents = filterItems(this.closedEvents);
 	}
 
 	handleRefresh() {
