@@ -2,8 +2,8 @@
 <MatchingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <matchingRules>
         <fullName>Agent_Account_Matching_Rule</fullName>
-        <booleanFilter>(1 OR 2) AND 3</booleanFilter>
-        <description>This matching rule is designed to identify potential duplicate agent accounts based on similar email and phone fields.</description>
+        <booleanFilter>(1 OR 2) AND 3 AND 4 AND 5</booleanFilter>
+        <description>This matching rule is designed to identify potential duplicate agent accounts based on similar first name, last name, email and phone fields.</description>
         <label>Agent Account Matching Rule</label>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
@@ -19,6 +19,16 @@
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
             <fieldName>Record_Type_Initial__c</fieldName>
             <matchingMethod>Exact</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>VRNA__First_Name__c</fieldName>
+            <matchingMethod>FirstName</matchingMethod>
+        </matchingRuleItems>
+        <matchingRuleItems>
+            <blankValueBehavior>NullNotAllowed</blankValueBehavior>
+            <fieldName>VRNA__Last_Name__c</fieldName>
+            <matchingMethod>LastName</matchingMethod>
         </matchingRuleItems>
         <ruleStatus>Active</ruleStatus>
     </matchingRules>
