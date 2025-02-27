@@ -9,7 +9,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>(1 OR 2 OR 3) AND (4 OR 5)</conditionLogic>
+            <conditionLogic>(1 OR 2 OR 3) AND (4 OR 5) AND 6</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -45,6 +45,13 @@
                     <stringValue>Rewrite</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Effective_Date__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>DateThreshold</elementReference>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assign_Email_SMS_To_Be_Sent</targetReference>
             </connector>
@@ -52,6 +59,11 @@
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>DateThreshold</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() - 2</expression>
+    </formulas>
     <interviewLabel>Email/SMS Automation - Successful Renewal {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Email/SMS Automation - Successful Renewal</label>
     <processMetadataValues>
@@ -110,7 +122,7 @@
   OR(
     ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Renewal&quot;),
     ISPICKVAL({!$Record.VRNA__Agency_Business_Type__c}, &quot;Rewrite&quot;)
-  )  
+  )
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>
