@@ -16,36 +16,41 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
-                    # Ensure the script is executable
-                    - chmod +x validatePullRequest.sh
-                    # Creating text file to preserve the test output
-                    - touch test_output1.txt
-                    - chmod 666 test_output1.txt
-                    # Extract server key
-                    - base64 -d <<< $SERVER_KEY > server.key
-                    # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                    # Run Unit test in Val org and skip without failing the pipeline
-                    - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
-                    - echo "$command_output" > test_output1.txt
-                    - | 
-                      if grep -iq "This test is already in the execution queue." test_output1.txt; then
-                        echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
-                        cat test_output1.txt
-                        #Pass other val org here. 
-                        ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
-                      else
-                        if grep -iq "Outcome              Failed" test_output1.txt; then
+                      # Ensure the script is executable
+                      - chmod +x validatePullRequest.sh
+                      # Creating text file to preserve the test output
+                      - touch test_output1.txt
+                      - chmod 666 test_output1.txt
+                      # Extract server key
+                      - base64 -d <<< $SERVER_KEY > server.key
+                      # JWT Authentication to Val org
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                      # Run Unit test in Val org and skip without failing the pipeline
+                      - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
+                      - echo "$command_output" > test_output1.txt
+                      - |
+                          if grep -iq "This test is already in the execution queue." test_output1.txt; then
                             echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
                             cat test_output1.txt
-                            exit 1
-                        else
-                            cat test_output1.txt
-                            # Validate changes in Val org
-                            sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
-                        fi
-                      fi
-                    
+                            #Pass other val org here. 
+                            ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                          else
+                            if grep -iq "Outcome              Failed" test_output1.txt; then
+                                echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
+                                cat test_output1.txt
+                                exit 1
+                            else
+                                cat test_output1.txt
+                                # Validate changes in Val org
+                                sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
+                                # Send success notification to Teams
+                                curl -X POST -H 'Content-Type: application/json' \
+                                -d '{
+                                    "text": "Validation Passed for PR: '$BITBUCKET_PR_TITLE'. Unit tests passed successfully. Deployment validation was successful."
+                                }' https://joinsagecom.webhook.office.com/webhookb2/c96143f3-9353-403e-b4b7-38561231718f@bf16a9ad-7c55-459e-ab66-7e8c76752065/IncomingWebhook/6ddca6a9dd144979ad5a79927f2ad3fe/ae1f01e9-3eb6-4248-a5d5-9aa7bfcd9f52/V2zLNaimLlqq4keAHocTMd-LuOHtSDK3ttadBhlWJf9ns1
+                            fi
+                          fi
+
     branches:
         develop:
             - step:
@@ -77,7 +82,7 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to QA Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Disable 
+                      # Disable
                       # Run Unit test QA org
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
@@ -105,7 +110,7 @@ pipelines:
                       - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in UAT org
                       - sf project deploy start --target-org UAT -d "force-app/main" -c -w 30
-                      
+
         master:
             - step:
                   name: Code Quality - PMD Check
