@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Renewal_Decision_Logged__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Add the final decision of the renewal</inlineHelpText>
+    <label>Renewal Decision Logged</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Renew As-Is</fullName>
+                <default>false</default>
+                <label>Renew As-Is</label>
+            </value>
+            <value>
+                <fullName>Renew with Changes</fullName>
+                <default>false</default>
+                <label>Renew with Changes</label>
+            </value>
+            <value>
+                <fullName>Switch to New Carrier</fullName>
+                <default>false</default>
+                <label>Switch to New Carrier</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
