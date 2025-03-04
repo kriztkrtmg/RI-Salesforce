@@ -124,7 +124,9 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 ...row,
                 rowStyle: this.getRowStyle(row.Interested__c),
                 OriginalPolicyUrl: row.Master_Policy__c!= null? `/lightning/r/Policy__c/${row.Master_Policy__c}/view`: '',
-                OriginalPolicyName: row.Master_Policy__c!= null? row.Master_Policy__r.Name:''
+                OriginalPolicyName: row.Master_Policy__c!= null? row.Master_Policy__r.Name:'',
+                CrossSellPolicyName: row.Cross_Sell_Policy__c!= null? row.Cross_Sell_Policy__r.Name:'',
+                CrossSellPolicyUrl: row.Cross_Sell_Policy__c ? `/lightning/r/Policy__c/${row.Cross_Sell_Policy__c}/view` : ''
             };
         });
     }
