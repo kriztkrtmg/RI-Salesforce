@@ -35,6 +35,25 @@ public with sharing class RI_Product_OfferingHandler {
     
     private static Map<Id, VRNA__Policy__c> createPolicyFromAccount(List<Product_Offering__c> records) {
         Map<Id, VRNA__Policy__c> productToPolicyMap = new Map<Id, VRNA__Policy__c>();
+        Set<Id> accountIds = getAccountIdsFromProductOfferings(records);
+        
+        if (accountIds.isEmpty()) {
+            return productToPolicyMap;
+        }
+        
+        Map<Id, Account> accountMap = queryAccounts(accountIds);
+        for (Product_Offering__c product : records) {
+            if (product.Master_Account__c != null && accountMap.containsKey(product.Master_Account__c)) {
+                VRNA__Policy__c newPolicy = createPolicyFromAccount(accountMap.get(product.Master_Account__c), product);
+                productToPolicyMap.put(product.Id, newPolicy);
+            }
+        }
+        
+        insertPolicies(productToPolicyMap.values());
+        return productToPolicyMap;
+    }
+    
+    private static Set<Id> getAccountIdsFromProductOfferings(List<Product_Offering__c> records) {
         Set<Id> accountIds = new Set<Id>();
         
         // Collect all unique Master Account IDs from Product Offerings
@@ -43,58 +62,56 @@ public with sharing class RI_Product_OfferingHandler {
                 accountIds.add(product.Master_Account__c);
             }
         }
-        
-        // Query the related accounts
-        Map<Id, Account> accountMap = new Map<Id, Account>([
+        return accountIds;
+    }
+    
+    private static Map<Id, Account> queryAccounts(Set<Id> accountIds) {
+        return new Map<Id, Account>([
             SELECT Id, Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, 
             Agency__c, Branch__c, VRNA__House_Account__c, 
             VRNA__Account_Department__c, RecordType.DeveloperName 
             FROM Account 
             WHERE Id IN :accountIds
         ]);
+    }
+    
+    private static VRNA__Policy__c createPolicyFromAccount(Account relatedAccount, Product_Offering__c product) {
+        VRNA__Policy__c newPolicy = new VRNA__Policy__c();
         
-        // Create policies based on account information
-        for (Product_Offering__c product : records) {
-            if (product.Master_Account__c != null && accountMap.containsKey(product.Master_Account__c)) {
-                Account relatedAccount = accountMap.get(product.Master_Account__c);
-                VRNA__Policy__c newPolicy = new VRNA__Policy__c();
-                
-                // Set Record Type and Department based on Account type
-                if (relatedAccount.RecordType.DeveloperName != null && 
-                    relatedAccount.RecordType.DeveloperName.startsWith('Individual_Account_')) {
-                        newPolicy.RecordTypeId = POLICY_PROSPECTIVE_PL;
-                        newPolicy.VRNA__Department__c = 'Personal';
-                    } 
-                if (relatedAccount.RecordType.DeveloperName != null && 
-                    relatedAccount.RecordType.DeveloperName.startsWith('Business_Account_')) {
-                        newPolicy.RecordTypeId = POLICY_PROSPECTIVE_CL;
-                        newPolicy.VRNA__Department__c = 'Commercial';
-                    }
-                
-                // Populate the policy fields
-                newPolicy.VRNA__Account__c = relatedAccount.Id;
-                newPolicy.VRNA__Policy_Type__c = product.Policy_Type__c;
-                newPolicy.Cross_Sell__c = true;
-                newPolicy.VRNA__Status__c = STATUS_PRE_QUALIFICATION;
-                newPolicy.Cross_Sell_Source__c = CROSS_SELL_SOURCE;
-                newPolicy.VRNA__House__c = relatedAccount.VRNA__House_Account__c ? true : false;
-				newPolicy.VRNA__Primary_Producer__c = relatedAccount.VRNA__House_Account__c ? null : relatedAccount.VRNA__Primary_Producer__c;
-                newPolicy.VRNA__Account_Manager__c = relatedAccount.VRNA__Account_Manager__c;
-                newPolicy.VRNA__Branch__c = relatedAccount.Branch__c;
-                newPolicy.VRNA__Agency__c = relatedAccount.Agency__c;
-                
-                // Add the policy to the map
-                productToPolicyMap.put(product.Id, newPolicy);
+        setPolicyRecordTypeAndDepartment(newPolicy, relatedAccount);
+        
+        newPolicy.VRNA__Account__c = relatedAccount.Id;
+        newPolicy.VRNA__Policy_Type__c = product.Policy_Type__c;
+        newPolicy.Cross_Sell__c = true;
+        newPolicy.VRNA__Status__c = STATUS_PRE_QUALIFICATION;
+        newPolicy.Cross_Sell_Source__c = CROSS_SELL_SOURCE;
+        newPolicy.VRNA__House__c = relatedAccount.VRNA__House_Account__c ? true : false; 
+        newPolicy.VRNA__Primary_Producer__c = relatedAccount.VRNA__House_Account__c ? null : relatedAccount.VRNA__Primary_Producer__c;
+        newPolicy.VRNA__Account_Manager__c = relatedAccount.VRNA__Account_Manager__c;
+        newPolicy.VRNA__Branch__c = relatedAccount.Branch__c;
+        newPolicy.VRNA__Agency__c = relatedAccount.Agency__c;
+        
+        return newPolicy;
+    }
+    
+    private static void setPolicyRecordTypeAndDepartment(VRNA__Policy__c policy, Account relatedAccount) {
+        if (relatedAccount.RecordType.DeveloperName != null) {
+            if (relatedAccount.RecordType.DeveloperName.startsWith('Individual_Account_')) {
+                policy.RecordTypeId = POLICY_PROSPECTIVE_PL;
+                policy.VRNA__Department__c = 'Personal';
+            } 
+            if (relatedAccount.RecordType.DeveloperName.startsWith('Business_Account_')) {
+                policy.RecordTypeId = POLICY_PROSPECTIVE_CL;
+                policy.VRNA__Department__c = 'Commercial';
             }
         }
-        
-        // Insert the policies with error handling
-        if (!productToPolicyMap.isEmpty()) {
-            List<Database.SaveResult> results = Database.insert(productToPolicyMap.values(), false);
+    }
+    
+    private static void insertPolicies(List<VRNA__Policy__c> policies) {
+        if (!policies.isEmpty()) {
+            List<Database.SaveResult> results = Database.insert(policies, false);
             logSaveResults(results);
         }
-        
-        return productToPolicyMap;
     }
     
     // Log save results, handling errors in bulk
