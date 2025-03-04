@@ -3,7 +3,7 @@
     <fullName>Reason_for_Unsuccessful_Winback__c</fullName>
     <externalId>false</externalId>
     <label>Reason for Unsuccessful Winback</label>
-    <length>32768</length>
+    <length>3000</length>
     <trackHistory>false</trackHistory>
     <type>LongTextArea</type>
     <visibleLines>3</visibleLines>

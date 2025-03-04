@@ -184,26 +184,6 @@
                 <identifier>RecordLanguage_Preference_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Successful_Winback__c</fieldItem>
-                <identifier>RecordBusiness_Account_Customer__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Unsuccessful_Winback__c</fieldItem>
-                <identifier>RecordReason_for_Unsuccessful_Winback__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-b47bfbd7-5a5b-42e2-ad21-13696e618dcb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -216,40 +196,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Type</fieldItem>
                 <identifier>RecordTypeField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Successful_Winback__c</fieldItem>
-                <identifier>RecordSuccessful_Winback_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Type}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Winback Customer</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Unsuccessful_Winback__c</fieldItem>
-                <identifier>RecordReason_for_Unsuccessful_Winback_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Successful_Winback__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>No</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
