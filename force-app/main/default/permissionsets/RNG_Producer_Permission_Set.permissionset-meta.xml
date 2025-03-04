@@ -525,6 +525,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_ProductOffering_TaskHandler</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PropertyHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5870,6 +5874,16 @@
         <field>Task.Additional_Details__c</field>
         <readable>true</readable>
     </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Closure_Reason_CrossSell__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Closure_Reason_CrossSell__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Agency_Billed_Premium_Financed__c</field>
@@ -9036,6 +9050,10 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Task.Policy_Submission_Task</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Task.Cross_Sell_Task</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
