@@ -1,11 +1,12 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public class RI_ServiceRequestAssignmentHelper {
         public String priority;
+        public String assignment;
         public Integer slaHours;
         
         public RI_ServiceRequestAssignmentHelper(String priority, String assignment, Integer slaHours) {
             this.priority = priority;
-            public String assignment;
+            this.assignment = assignment;
             this.slaHours = slaHours;
         }
 
