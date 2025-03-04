@@ -28,9 +28,17 @@ public with sharing class RI_ServiceRequestController {
             RI_ServiceRequestAssignmentHelper.initializeAssignmentRules();
             RI_ServiceRequestAssignmentHelper assignmentMap = RI_ServiceRequestAssignmentHelper.getAssignmentInfo(serviceRequest.serviceRequestType, serviceRequest.subType);
 
-            ID ownerID = (policy.Customer_Service_Representative__r != null && policy.Customer_Service_Representative__r.IsActive) 
-                            ? policy.Customer_Service_Representative__c 
-                            : policy.VRNA__Account_Manager__c;
+
+            // Determine Owner ID based on assignment rules
+            ID ownerID;
+
+            if (assignmentMap.assignment.equals('AM')) {
+                ownerID = policy.VRNA__Account_Manager__c;
+            } else {
+                Boolean isCsrAvailable = (policy.Customer_Service_Representative__c != null && policy.Customer_Service_Representative__r.IsActive);
+
+                ownerID = isCsrAvailable ? policy.Customer_Service_Representative__c : policy.VRNA__Account_Manager__c;
+            }
 
             Task newTask = new Task(
                 RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get(SERVICE_REQUEST_RECORD_TYPE).getRecordTypeId(),
