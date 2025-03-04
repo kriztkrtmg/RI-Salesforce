@@ -1,22 +1,20 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public class RI_ServiceRequestAssignmentHelper {
         public String priority;
-        public String assignment;
         public Integer slaHours;
         
-        public RI_ServiceRequestAssignmentHelper(String priority, String assignment, Integer slaHours) {
+        public RI_ServiceRequestAssignmentHelper(String priority, Integer slaHours) {
             this.priority = priority;
-            this.assignment = assignment;
             this.slaHours = slaHours;
         }
 
         private static Map<String, Map<String, RI_ServiceRequestAssignmentHelper>> rulesMap = new Map<String, Map<String, RI_ServiceRequestAssignmentHelper>>();
 
-        private static void addRule(String requestType, String subCategory, String priority, String assignment, Integer slaHours) {
+        private static void addRule(String requestType, String subCategory, String priority,  Integer slaHours) {
             if (!rulesMap.containsKey(requestType)) {
                 rulesMap.put(requestType, new Map<String, RI_ServiceRequestAssignmentHelper>());
             }
-            rulesMap.get(requestType).put(subCategory, new RI_ServiceRequestAssignmentHelper(priority, assignment, slaHours));
+            rulesMap.get(requestType).put(subCategory, new RI_ServiceRequestAssignmentHelper(priority, slaHours));
         }
 
         public static RI_ServiceRequestAssignmentHelper getAssignmentInfo(String requestType, String subCategory) {
