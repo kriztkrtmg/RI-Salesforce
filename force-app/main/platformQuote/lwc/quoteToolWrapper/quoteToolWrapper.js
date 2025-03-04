@@ -6,6 +6,7 @@ import fetchRenegadeAppointedCarriers from "@salesforce/apex/RI_QuotingPicklistC
 import {reduceErrors}   from "c/baseUtils";
 import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
+import getPolicyDetails from "@salesforce/apex/RI_QuotingController.getPolicyDetails";
 
 
 import styleSheet from "@salesforce/resourceUrl/CSS_Animations";
@@ -22,6 +23,9 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     quoteRequestId;
     originalData;
     selectedRowId;
+    quoteEligibility = false;
+    lineOfBusiness;
+    effectiveDate;
     @track showQuoteResults;
     activeFilter = "ALL";
     @track renegadeAppointedProviderOptions;
@@ -32,9 +36,24 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     }
 
     connectedCallback(){
+        this.handlePolicyDetails();
         loadStyle(this, styleSheet);
         this._getQuoteRequests();
     }
+
+    handlePolicyDetails(){
+        getPolicyDetails({policyId: this.recordId})
+            .then(data => {
+                console.log("Policy Info from getPolicyDetails:", data);
+                this.quoteEligibility = data.isEligibleForQuoting;
+                this.lineOfBusiness = data.lobType;
+                this.effectiveDate = data.effectiveDate;
+            })
+            .catch(error => {
+                this._showError(error);
+            });
+    }
+
     /**
      * Top level button functions
      */
@@ -49,6 +68,7 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     handleNewQuote(event){
         this.quoteRequestId = null;
         this.showTable = false;
+        this.handlePolicyDetails();
     }
 
     /**
@@ -164,6 +184,8 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
             this.originalData = requests;
             this.quoteRequests = requests;
             this.loading = false;
+            // If there are no quote requests, then we should show the quote wizard directly instead of empty table.
+            this.showTable = requests && requests.length > 0;
         })
         .catch(error => {
             this._showError(error);

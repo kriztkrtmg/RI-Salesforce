@@ -15,8 +15,6 @@ import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHel
 import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
 import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
 
-import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
-
 import {reduceErrors}       from "c/baseUtils";
 import {configureQuestion}  from "c/quoteQuestionUtils";
 import { RefreshEvent} from 'lightning/refresh';
@@ -24,7 +22,6 @@ import { RefreshEvent} from 'lightning/refresh';
 const ERROR_TITLE = "An error has occurred";
 const NOTICE_TITLE = "Notice";
 const SUCCESS_TITLE = "Success";
-const ACCOUNT_NAME_PLACEHOLDER = "ACCOUNT_NAME";
 const NO_PROVIDERS_ERROR = "There are no providers avaiable for the selected state. Please select a new state to proceed.";
 const INVALID_QUOTE_NOTICE = "Any failed or pending quotes will not be created for the Opportunity.";
 const NO_QUOTES_SELECTED_NOTICE = "No quotes were selected to save. Please make a selection to save quotes to the Opportunity.";
@@ -56,11 +53,10 @@ export default class QuoteWizard extends LightningElement {
     @track renegadeAppointedProviderOptions=[];
     @track inRetryPattern;
     @track showRetrySpinner;
-    
-    lineOfBusiness;
+    @api lineOfBusiness;
+    @api effectiveDate;
     selectedQuoteCodes;
     quickQuote = true;
-    image;
     subtitle;
     stepHeader;
     currentStep;
@@ -79,7 +75,6 @@ export default class QuoteWizard extends LightningElement {
     noProvidersErrorMessage;
     retryMessage;
     //Step Names
-    lob_step = "lobSelectionStep";
     address_step = "addressConfirmationStep";
     effective_date_step = "effectiveDateConfirmationStep";
     carrier_step = "carrierSelectionStep";
@@ -89,7 +84,6 @@ export default class QuoteWizard extends LightningElement {
     quote_save_step = "quoteSaveStep";
     quote_success_step = "quoteSuccessStep";
 
-    _oppAccName;
     _stepHeaderOptions;
     _selectedProviderCodes;
 
@@ -98,39 +92,27 @@ export default class QuoteWizard extends LightningElement {
         const currentStep = event.detail.currentStep;
         this.currentStep = currentStep;
         const stepHeaderOption = this._stepHeaderOptions.get(currentStep);
-        if (currentStep === this.lob_step) {
-            this.stepHeader = stepHeaderOption.title.replace(ACCOUNT_NAME_PLACEHOLDER, this._oppAccName);
-        } else {
-            this.stepHeader = stepHeaderOption.title;
-        }
+        this.stepHeader = stepHeaderOption.title;
         this.subtitle = stepHeaderOption.subtitle;
     }
 
-    /**
-     * Step : Select LOB
-     */
-    handleLobSelection(event) {
-        const lob = event.detail.item;
-        this.lineOfBusiness = lob;
-        this.bufferLoading = true;
-        createQuoteRequest({lobType: lob, opportunityId: this.recordId})
-            .then(quoteRequestId =>{
-                this._quoteRequestId = quoteRequestId;
-                this._jumpToWizardStep(this.effective_date_step);
-                this.bufferLoading = false;
-            })
-            .catch(error => {
-                this._showError(error);
-                this.bufferLoading = false;
-            });
-    }
 
     /**
      * Step : Effective Date Confirmed
      */
     proceedToAddressConfirmation(event){
         //Have to do this here since confirmation LWC lifecycle hooks are called before we have lob
-        this._jumpToWizardStep(this.address_step);
+        //↑↑↑This statement is written way earlier↑↑↑
+        createQuoteRequest({lobType: this.lineOfBusiness, opportunityId: this.recordId})
+            .then(quoteRequestId =>{
+                this._quoteRequestId = quoteRequestId;
+                this._jumpToWizardStep(this.address_step);
+                this.bufferLoading = false;
+            })
+            .catch(error => {
+                this._showError(error);
+                this.bufferLoading = false;
+            });
     }
     /**
      * Step : Address Confirmed
@@ -492,21 +474,12 @@ export default class QuoteWizard extends LightningElement {
         this.providerOptions = [];
         this.initialLoading = true;
         this.bufferLoading = false;
-        this.lineOfBusiness = '';
         this._selectedProviderCodes = [];
         this.selectedQuoteCodes = [];
         this.noProvidersErrorMessage = NO_PROVIDERS_ERROR;
         this.retryCount = 0;
         this.inRetryPattern = false;
         this.providersAvailable = false;
-        this.image = {
-            "Auto": LOB_ICONS + "/Auto.png",
-            "Auto_Filled": LOB_ICONS + "/Auto_Filled.png",
-            "Home": LOB_ICONS + "/Home.png",
-            "Home_Filled": LOB_ICONS + "/Home_Filled.png",
-            "Flood": LOB_ICONS + "/Flood.png",
-            "Flood_Filled": LOB_ICONS + "/Flood_Filled.png",
-        };
         this._stepHeaderOptions = this._buildStepHeaders();
     }
 
@@ -515,7 +488,7 @@ export default class QuoteWizard extends LightningElement {
         const payload = {policyId: this.recordId};
         getOnloadValues(payload)
             .then(data => {
-                this._oppAccName = data.accName;
+                //Do nothing
             })
             .catch(error => {
                 this._showError(error);
@@ -546,9 +519,9 @@ export default class QuoteWizard extends LightningElement {
                 } else {
                     //This is new QR flow.
                     let wizard = this.template.querySelector("c-wizard");
-                    wizard.currentStep = this.lob_step;
-                    const stepHeaderOption = this._stepHeaderOptions.get(this.lob_step);
-                    this.stepHeader = stepHeaderOption.title.replace(ACCOUNT_NAME_PLACEHOLDER, this._oppAccName);
+                    wizard.currentStep = this.effective_date_step;
+                    const stepHeaderOption = this._stepHeaderOptions.get(this.effective_date_step);
+                    this.stepHeader = stepHeaderOption.title;
                     this.subtitle = stepHeaderOption.subtitle;
                     this.initialLoading = false;
                 }
@@ -699,8 +672,8 @@ export default class QuoteWizard extends LightningElement {
         }else{
             let stepName = this._getMapKeyFromLabelValue(lastStep);
             if(stepName === null || stepName === undefined || stepName === ""){
-                //Old quote request with no current step set default to lob selection
-                stepName = this.lob_step;
+                //Old quote request with no current step set default to effective date confirmation
+                stepName = this.effective_date_step;
             }
             switch (stepName) {
                 case this.carrier_step:
@@ -722,11 +695,6 @@ export default class QuoteWizard extends LightningElement {
 
     _buildStepHeaders(){
         let res = new Map();
-        res.set(this.lob_step, {
-            title: `What lines are we adding today for ${ACCOUNT_NAME_PLACEHOLDER}?`,
-            subtitle: "Please select all that apply.",
-            label: "Line Of Business Selection"
-        });
         res.set(this.effective_date_step, {
             title: "Effective Date Confirmation",
             subtitle: "Please confirm the effective date you would like to use for this quote.",

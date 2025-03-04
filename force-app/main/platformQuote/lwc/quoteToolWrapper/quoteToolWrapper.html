@@ -23,12 +23,19 @@
                 </template>
             </template>
             <template if:false={showTable}>
-                <c-quote-wizard 
-                    class="quoteWizard" 
-                    onresettool={handleResetTool}
-                    record-id={recordId} 
-                    quote-request-id={quoteRequestId}>
-                </c-quote-wizard>
+                <template if:true={quoteEligibility}>
+                    <c-quote-wizard 
+                        class="quoteWizard" 
+                        onresettool={handleResetTool}
+                        record-id={recordId} 
+                        quote-request-id={quoteRequestId}
+                        line-of-business={lineOfBusiness}
+                        effective-date={effectiveDate}>
+                    </c-quote-wizard>
+                </template>
+                <template if:false={quoteEligibility}>
+                    <div class="slds-text-heading_large slds-m-top_medium slds-text-align_center">Quoting tool not available for this type of policy.</div>
+                </template> 
             </template>
         </lightning-layout-item>
     </lightning-layout>
