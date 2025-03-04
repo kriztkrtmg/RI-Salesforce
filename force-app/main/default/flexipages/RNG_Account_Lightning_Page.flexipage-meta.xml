@@ -238,6 +238,33 @@
                 <identifier>RecordAutomated_Insured_Communication_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Successful_Winback__c</fieldItem>
+                <identifier>RecordSuccessful_Winback_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Reason_for_Unsuccessful_Winback__c</fieldItem>
+                <identifier>RecordReason_for_Unsuccessful_Winback_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Successful_Winback__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-3ce77227-20fc-47a0-8a50-4569c83e92f7</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2177,6 +2204,33 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
                 <identifier>RecordAutomated_Insured_Communication_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Successful_Winback__c</fieldItem>
+                <identifier>RecordSuccessful_Winback_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Reason_for_Unsuccessful_Winback__c</fieldItem>
+                <identifier>RecordReason_for_Unsuccessful_Winback_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Successful_Winback__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2142467e-0d05-429c-a782-674974999826</name>
