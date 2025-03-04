@@ -20,7 +20,9 @@ public with sharing class RI_Product_OfferingHandler {
     }
     
     public static void prepareDataForInsert(List<Product_Offering__c> newRecords) {
-        if (newRecords == null || newRecords.isEmpty()) return;
+        if (newRecords == null || newRecords.isEmpty()) {
+            return;
+        }
         
         Map<Id, VRNA__Policy__c> productToPolicyMap = createPolicyFromAccount(newRecords);
         
