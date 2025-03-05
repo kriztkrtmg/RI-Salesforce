@@ -2,7 +2,7 @@ import { LightningElement, api, track } from "lwc";
 import { loadStyle }                        from 'lightning/platformResourceLoader';
 import getQuoteRequests from "@salesforce/apex/RI_QuotingController.getQuoteRequests";
 import cloneQuoteRequest from "@salesforce/apex/RI_QuotingController.cloneQuoteRequest";
-import fetchRenegadeAppointedCarriers from "@salesforce/apex/RI_QuotingPicklistController.fetchRenegadeAppointedCarriers";
+import fetchRenegadeAppointedCarriers from "@salesforce/apex/RI_QuotingPicklistController.fetchAppointedCarriers";
 import {reduceErrors}   from "c/baseUtils";
 import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';

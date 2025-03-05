@@ -14,9 +14,7 @@ import createAssetsOnAccount           from "@salesforce/apex/RI_QuotingControll
 import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHelper.saveQuoteRequestStep";
 import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
 import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
-import fetchCarrierAttributes          from "@salesforce/apex/RI_CarrierAttributeController.fetchCarrierAttributes";
-import getSimpleQuery                  from "@salesforce/apex/RI_CarrierAttributeController.getSimpleQuery";
-
+import fetchAppointedCarriers                from "@salesforce/apex/RI_QuotingPicklistController.fetchAppointedCarriers";
 
 import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 
@@ -93,6 +91,7 @@ export default class QuoteWizard extends LightningElement {
     quote_success_step = "quoteSuccessStep";
 
     _oppAccName;
+    _policyLob;
     _stepHeaderOptions;
     _selectedProviderCodes;
 
@@ -136,7 +135,7 @@ export default class QuoteWizard extends LightningElement {
         this._jumpToWizardStep(this.address_step);
     }
     /**
-     * Step : Address Confirmed
+     * Step : Address Confirmed`
      */
     proceedToCarrierSelect(event){
         getCarriersForOpportunityAndLOB({ lobType:this.lineOfBusiness, quoteRequestId: this._quoteRequestId })
@@ -175,25 +174,11 @@ export default class QuoteWizard extends LightningElement {
                     //     });
                     // }
                 }
-
-                getSimpleQuery().then(baseQuery => {
-                    fetchCarrierAttributes({
-                        filter: {
-                            state: this.selectedState,
-                            lob: this.lineOfBusiness,
-                            appetites: ['Accepting with Restrictions','Accepting'],
-                            raterAvailable: false
-                        },
-                        query: baseQuery
-                    }).then(carrierAttributes => {
-                        this.renegadeAppointedProviderOptions = carrierAttributes;
-                    }).catch(error => {
-                        console.log("Error in fetchCarrierAttributes",error);
-                    });
+                fetchAppointedCarriers({quoteRequestId: this._quoteRequestId})
+                .then(carrierAttributes => {
+                    this.renegadeAppointedProviderOptions = carrierAttributes;
                 }).catch(error => {
-                    console.log("Error in getSimpleQuery", error);
-                }).finally(() => {
-                    this.renegadeAppointedProviderOptions = [];
+                    console.log("Error in fetchCarrierAttributes",error);
                 });
 
                 
@@ -539,6 +524,7 @@ export default class QuoteWizard extends LightningElement {
         getOnloadValues(payload)
             .then(data => {
                 this._oppAccName = data.accName;
+                this._policyLob = data.lob;
             })
             .catch(error => {
                 this._showError(error);
