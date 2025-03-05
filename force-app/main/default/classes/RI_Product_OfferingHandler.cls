@@ -25,10 +25,11 @@ public with sharing class RI_Product_OfferingHandler {
         }
         
         Map<Id, VRNA__Policy__c> productToPolicyMap = createPolicyFromAccount(newRecords);
-        
-        for (Product_Offering__c product : newRecords) {
-            if (productToPolicyMap.containsKey(product.Id)) {
-                product.Cross_Sell_Policy__c = productToPolicyMap.get(product.Id).Id;
+        if(!productToPolicyMap.isEmpty()){
+            for (Product_Offering__c product : newRecords) {
+                if (productToPolicyMap.containsKey(product.Id)) {
+                    product.Cross_Sell_Policy__c = productToPolicyMap.get(product.Id).Id;
+                }
             }
         }
     }
@@ -44,7 +45,7 @@ public with sharing class RI_Product_OfferingHandler {
         Map<Id, Account> accountMap = queryAccounts(accountIds);
         for (Product_Offering__c product : records) {
             if (product.Master_Account__c != null && accountMap.containsKey(product.Master_Account__c)) {
-                VRNA__Policy__c newPolicy = createPolicyFromAccount(accountMap.get(product.Master_Account__c), product);
+                VRNA__Policy__c newPolicy = createPolicy(accountMap.get(product.Master_Account__c), product);
                 productToPolicyMap.put(product.Id, newPolicy);
             }
         }
@@ -75,7 +76,7 @@ public with sharing class RI_Product_OfferingHandler {
         ]);
     }
     
-    private static VRNA__Policy__c createPolicyFromAccount(Account relatedAccount, Product_Offering__c product) {
+    private static VRNA__Policy__c createPolicy(Account relatedAccount, Product_Offering__c product) {
         VRNA__Policy__c newPolicy = new VRNA__Policy__c();
         
         setPolicyRecordTypeAndDepartment(newPolicy, relatedAccount);

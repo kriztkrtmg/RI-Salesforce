@@ -22,8 +22,8 @@ private class RI_Product_OfferingHandler_TEST {
         
         insert new List<User>{producerUser, accountManagerUser};
             
-            // Create Individual Account
-            Account individualAccount = RI_TestUtility.createAccount('Test Individual Account');
+        // Create Individual Account
+        Account individualAccount = RI_TestUtility.createAccount('Test Individual Account');
         individualAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
         individualAccount.VRNA__Primary_Producer__c = producerUser.Id;
         individualAccount.VRNA__House_Account__c = false;
@@ -34,7 +34,7 @@ private class RI_Product_OfferingHandler_TEST {
         businessAccount.VRNA__Primary_Producer__c = producerUser.Id;
         businessAccount.VRNA__House_Account__c = false;        
         insert new List<Account>{individualAccount, businessAccount};
-            }
+    }
     
     @isTest
     static void businessOfferingCreation() {
