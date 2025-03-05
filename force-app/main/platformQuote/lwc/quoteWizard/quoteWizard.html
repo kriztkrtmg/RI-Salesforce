@@ -9,28 +9,13 @@
                 {subtitle}
             </div>
         </div>
-        <c-wizard-step label="Line Of Business" name={lob_step} hide-next-button>
-            <div class="slds-align_absolute-center">
-                <c-visual-picker>
-                    <!--TODO item is currently hardcoded, fix later -->
-                    <c-visual-pickable label="Home" item="HOME" onselected={handleLobSelection} class="lobOption">
-                        <img src={image.Home_Filled}>
-                    </c-visual-pickable>
-                    <c-visual-pickable label="Auto" item="AUTO" onselected={handleLobSelection} class="lobOption">
-                        <img src={image.Auto_Filled}>
-                    </c-visual-pickable>
-                    <c-visual-pickable label="Flood" item="FLOOD" onselected={handleLobSelection} class="lobOption">
-                        <img src={image.Flood_Filled}>
-                    </c-visual-pickable>
-                </c-visual-picker>
-            </div>
-        </c-wizard-step>
         <c-wizard-step label="Effective Date Confirmation" name={effective_date_step} hide-next-button>
             <div class="slds-align_absolute-center slds-size_large" >
                 <c-quote-effective-date-confirmation 
-                    policy-id={recordId} 
+                    policy-id={recordId}
                     ondateconfirmed={proceedToAddressConfirmation}
-                    lob-type={lineOfBusiness}>
+                    lob-type={lineOfBusiness}
+                    effective-date={effectiveDate}>
                 </c-quote-effective-date-confirmation>
             </div>
         </c-wizard-step> 

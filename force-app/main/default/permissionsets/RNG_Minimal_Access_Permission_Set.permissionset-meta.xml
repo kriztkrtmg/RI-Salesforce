@@ -493,6 +493,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PolicyRiskFlagging</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicySelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -506,6 +510,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_ProductOfferingsController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Product_OfferingHandler</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -6531,7 +6539,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Claims_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6541,7 +6549,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Coverage_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6601,7 +6609,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Documents_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6611,7 +6619,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Engagement_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6771,7 +6779,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Payment_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6786,7 +6794,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.People_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6861,7 +6869,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Risk_Profile_Related_Risk__c</field>
         <readable>true</readable>
     </fieldPermissions>

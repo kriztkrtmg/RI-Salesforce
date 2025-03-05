@@ -124,7 +124,9 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 ...row,
                 rowStyle: this.getRowStyle(row.Interested__c),
                 OriginalPolicyUrl: row.Master_Policy__c!= null? `/lightning/r/Policy__c/${row.Master_Policy__c}/view`: '',
-                OriginalPolicyName: row.Master_Policy__c!= null? row.Master_Policy__r.Name:''
+                OriginalPolicyName: row.Master_Policy__c!= null? row.Master_Policy__r.Name:'',
+                CrossSellPolicyName: row.Cross_Sell_Policy__c!= null? row.Cross_Sell_Policy__r.Name:'',
+                CrossSellPolicyUrl: row.Cross_Sell_Policy__c ? `/lightning/r/Policy__c/${row.Cross_Sell_Policy__c}/view` : ''
             };
         });
     }
@@ -218,6 +220,13 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         this.isModalOpen = false;
     }
 
+    checkIfDateInThePast(date) {
+        const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0); 
+        const inputDate = new Date(date);
+        return inputDate < currentDate;
+    }
+
     handleSave() {
         if (!this.currentOpportunity.Policy_Type__c) {
             this.showToast('Error', 'Policy Type is required.', 'error');
@@ -232,6 +241,10 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 this.showToast('Error', 'Current Expiration is required when the policy is currently insured.', 'error');
                 return;
             }
+            if (this.checkIfDateInThePast(this.currentOpportunity.Current_Expiration__c)) {
+                this.showToast('Error', 'Current Expiration date cannot be in the past.', 'error');
+                return;
+            }
         }
 
         if (this.currentOpportunity.Is_it_currently_Insured__c !== 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
@@ -239,11 +252,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
                 return;
             }
-            const followUpDate = new Date(this.currentOpportunity.Follow_Up_Date__c);
-            const currentDate = new Date();
-            currentDate.setHours(0, 0, 0, 0);
-            if (followUpDate < currentDate) 
-                {
+            if (this.checkIfDateInThePast(this.currentOpportunity.Follow_Up_Date__c)) {
                 this.showToast('Error', 'Follow Up date cannot be in the past.', 'error');
                 return;
                 }
