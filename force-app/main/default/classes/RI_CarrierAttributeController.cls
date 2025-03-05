@@ -17,6 +17,17 @@
     }
 
     /**
+     * @description Method to prepare the simple query that can be used over multiple filter methods
+     * @return query string
+     */
+    @AuraEnabled(cacheable = true)
+    public static String getSimpleQuery() {
+        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c ,Carrier__r.Carrier_Portal_URL__c ' +
+                ' FROM Carrier_Attribute__c ' + 
+                ' WHERE Carrier__c != \'\'';
+    }
+
+    /**
      * @description Method to provide query filter for state
      * @param state
      * @return string
@@ -111,6 +122,23 @@
     }
 
     /**
+    * @description Method to provide query filter for appetites
+    * @param appetites List of appetite values to filter by
+    * @return string Filter clause for the query
+    */
+    public static String getAppetiteFilter(List<String> appetites){
+        if (appetites != null && !appetites.isEmpty()){
+            String includeClause = '';
+            for (String appetite : appetites) {
+                includeClause += '\'' + appetite + '\',';
+            }
+            includeClause = includeClause.substring(0, includeClause.length() - 1);
+            return ' AND Rating__c INCLUDES (' + includeClause + ')';
+        }
+        return '';
+    }
+
+    /**
      * @description Method to provide filtered objects from Carrier_Attribute__c
      * @param filter
      * @return query result 
@@ -131,6 +159,27 @@
 
     }
 
+    /**
+     * @description Method to provide filtered objects from Carrier_Attribute__c
+     * @param filter filter parameters
+     * @param query base query
+     * @return query result 
+     */
+    @AuraEnabled
+    public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_CarrierAttributeFilter filter, String query)
+    {
+        if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
+            throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
+        }
+        if (filter != null && String.isNotBlank(query)) {
+            query = query +  getFilterClauses(filter);
+        }
+        query = query + ' LIMIT 500';
+        List<Carrier_Attribute__c> results = Database.query(query);
+        return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
+
+    }
+
     private static String getFilterClauses(RI_CarrierAttributeFilter filter) {
         String filterClauses = '';
         filterClauses += getStateFilter(filter.state);
@@ -139,6 +188,7 @@
         filterClauses += getDiscountsFilter(filter.discounts);
         filterClauses += getTagsFilter(filter.additionalQualifier);
         filterClauses += getStatusFilter(filter.appointmentStatus);
+        filterClauses += getAppetiteFilter(filter.appetites);
         filterClauses += getRaterFilter(filter.raterAvailable);
         return filterClauses;
     }
