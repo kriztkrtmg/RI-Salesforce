@@ -27,6 +27,7 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			updateParentPackageIdOnChildPolicies(current);
+			RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
 		}
 	}
 
@@ -52,6 +53,18 @@ public with sharing class RI_Policy {
 			RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
 			RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
 			RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
+
+			List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
+			for (VRNA__Policy__c policy : current) {
+				if (
+					policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
+				) {
+					initialPremiumUpdatedPolicies.add(policy);
+				}
+			}
+			if (!initialPremiumUpdatedPolicies.isEmpty()) {
+				RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
+			}
 		}
 	}
 
