@@ -14,6 +14,7 @@ public without sharing class RI_PolicySelector {
 		'VRNA__Department__c',
 		'VRNA__Policy_Type__c',
 		'VRNA__Effective_Date__c',
+		'VRNA__Policy_Issuing_State_picklist__c',
 		'VRNA__Account__r.Name'
 	};
 
