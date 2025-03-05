@@ -102,7 +102,6 @@ export default class QuoteWizard extends LightningElement {
      */
     proceedToAddressConfirmation(event){
         //Have to do this here since confirmation LWC lifecycle hooks are called before we have lob
-        //↑↑↑This statement is written way earlier↑↑↑
         createQuoteRequest({lobType: this.lineOfBusiness, opportunityId: this.recordId})
             .then(quoteRequestId =>{
                 this._quoteRequestId = quoteRequestId;

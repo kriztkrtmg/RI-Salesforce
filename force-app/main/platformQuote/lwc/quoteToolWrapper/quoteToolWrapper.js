@@ -44,7 +44,6 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     handlePolicyDetails(){
         getPolicyDetails({policyId: this.recordId})
             .then(data => {
-                console.log("Policy Info from getPolicyDetails:", data);
                 this.quoteEligibility = data.isEligibleForQuoting;
                 this.lineOfBusiness = data.lobType;
                 this.effectiveDate = data.effectiveDate;
