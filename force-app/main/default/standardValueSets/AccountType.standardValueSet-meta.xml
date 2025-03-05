@@ -46,4 +46,9 @@
         <default>false</default>
         <label>Agent Suspect/Prospect</label>
     </standardValue>
+    <standardValue>
+        <fullName>Winback Customer</fullName>
+        <default>false</default>
+        <label>Winback Customer</label>
+    </standardValue>
 </StandardValueSet>
