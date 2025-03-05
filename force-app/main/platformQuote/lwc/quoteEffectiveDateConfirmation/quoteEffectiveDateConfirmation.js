@@ -1,7 +1,6 @@
 import { LightningElement, api, track }    from 'lwc';
 import { ShowToastEvent }           from "lightning/platformShowToastEvent";
 import { reduceErrors }             from "c/baseUtils";
-import getPolicyEffectiveDate  from "@salesforce/apex/RI_QuotingController.getPolicyEffectiveDate";
 import savePolicyEffectiveDate from "@salesforce/apex/RI_QuotingController.savePolicyEffectiveDate";
 
 const ERROR_TITLE = "An error has occured.";
@@ -16,7 +15,6 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
     set policyId(value){
         console.log("PolicyID = "+value);
         this._policyId = value;
-        this._refreshValues();
     }
     get policyId(){
         return this._policyId;
@@ -34,10 +32,10 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
     _lobType;
     //Dates
     todaysDate;
-    effectiveDate;
+    @api effectiveDate;
     //Messages to the user
     @track lobWarning;
-    originalEffectiveDate;
+
     message;
 
     constructor(){
@@ -82,19 +80,7 @@ export default class QuoteEffectiveDateConfirmation extends LightningElement {
             this.lobWarning = HOME_WARNING;
         }
     }
-
-    _refreshValues(){
-        getPolicyEffectiveDate({policyId : this._policyId})
-            .then(data => {
-                console.log("Effective Date from the Policy = "+data);
-                this.effectiveDate = data;
-                this.originalEffectiveDate = data;
-            })
-            .catch(error => {
-                this._showError(error);
-            });
-    }
-
+    
     _showError(error){
         const reducedError = reduceErrors(error);
         this.dispatchEvent(

@@ -792,4 +792,57 @@ public class RI_QuotingController_TEST {
 		addressPayload.addressData = addressData;
 		return addressPayload;
 	}
+    
+    @IsTest
+    static void getPolicyDetailsTest(){
+        Account acc = RI_TestUtility.createAccount('Test Account1');
+        insert acc;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        policy.VRNA__Policy_Type__c = 'Homeowners';
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+        policy.VRNA__House__c = true;
+        policy.VRNA__Agency__c = null;
+        policy.VRNA__Branch__c = null;
+        insert policy;
+        
+        Test.startTest();
+        Map<String, Object> result = RI_QuotingController.getPolicyDetails(policy.Id);
+        Test.stopTest();
+        
+        System.assertEquals(
+            true,
+            result.containsKey('lobType'),
+            'lobType key should exist for Homeowners policy types.'
+        );
+        
+        System.assertEquals(
+            'HOME',
+            result.get('lobType'),
+            'lobType should be HOME because policyType is Homeowners.'
+        );
+    }
+    
+    @IsTest
+    static void getPolicyDetailsFailTest(){
+        Account acc = RI_TestUtility.createAccount('Test Account1');
+        insert acc;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Quoting', false);
+        policy.VRNA__Policy_Type__c = 'Golf Cart';
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+        policy.VRNA__House__c = true;
+        policy.VRNA__Agency__c = null;
+        policy.VRNA__Branch__c = null;
+        insert policy;
+        
+        Test.startTest();
+        Map<String, Object> result = RI_QuotingController.getPolicyDetails(policy.Id);
+        Test.stopTest();
+        
+        System.assertEquals(
+            null, 
+            result.get('lobType'),
+            'lobType should be null for unsupported policy types like Golf Cart.'
+        );
+    }
+    
 }
