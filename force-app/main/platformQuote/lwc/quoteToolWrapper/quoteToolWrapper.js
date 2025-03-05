@@ -7,7 +7,7 @@ import {reduceErrors}   from "c/baseUtils";
 import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
 import getPolicyDetails from "@salesforce/apex/RI_QuotingController.getPolicyDetails";
-
+import fetchAppointedCarriersForPolicy from "@salesforce/apex/RI_QuotingPicklistController.fetchAppointedCarriersForPolicy";
 
 import styleSheet from "@salesforce/resourceUrl/CSS_Animations";
 
@@ -23,7 +23,7 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
     quoteRequestId;
     originalData;
     selectedRowId;
-    quoteEligibility = false;
+    @track quoteEligibility;
     lineOfBusiness;
     effectiveDate;
     @track showQuoteResults;
@@ -41,12 +41,30 @@ export default class QuoteToolWrapper extends NavigationMixin(LightningElement) 
         this._getQuoteRequests();
     }
 
+    renderedCallback(){
+        if(!this.quoteEligibility){
+            fetchAppointedCarriersForPolicy({policyId: this.recordId})
+                .then(data => {
+                    if(data != null && data.length > 0){
+                    this.renegadeAppointedProviderOptions = data;
+                    }
+                })
+                .catch(error => {
+                    console.log("error while fetching the appointed carrier for the policy:",error);
+                    this._showError(error);
+                });
+        }
+    }
+
     handlePolicyDetails(){
         getPolicyDetails({policyId: this.recordId})
             .then(data => {
+                
+
                 this.quoteEligibility = data.isEligibleForQuoting;
                 this.lineOfBusiness = data.lobType;
                 this.effectiveDate = data.effectiveDate;
+                
             })
             .catch(error => {
                 this._showError(error);
