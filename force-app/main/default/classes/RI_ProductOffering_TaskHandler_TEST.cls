@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.MethodNamingConventions')
+@SuppressWarnings('PMD.ExcessiveParameterList)
 @isTest
 public class RI_ProductOffering_TaskHandler_TEST {
     @testSetup
@@ -61,7 +61,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
     
     
     @isTest
-    static void testCreateTask_CurrentlyInsuredWithExpiration() {
+    static void TestCreateTask_CurrentlyInsuredWithExpiration() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
         
@@ -83,7 +83,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         
     }    
     @isTest
-    static void testCreateTask_NeedsInstantQuoteYes() {
+    static void TestCreateTask_NeedsInstantQuoteYes() {
         // Create test Product Offering for "Needs Instant Quote Yes" scenario
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id,VRNA__Primary_Producer__c from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
@@ -105,7 +105,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         
     }
     @isTest
-    static void testCreateTask_NeedsInstantQuoteMaybe() {
+    static void TestCreateTask_NeedsInstantQuoteMaybe() {
         // Create test Product Offering for "Needs Instant Quote Yes" scenario
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id,VRNA__Primary_Producer__c from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
@@ -125,7 +125,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
     }
     @isTest
-    static void testCreateTask_NotInsuredWithFollowUpDate() {
+    static void TestCreateTask_NotInsuredWithFollowUpDate() {
         // Create test Product Offering for "Not Insured with Follow-up Date" scenario
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
@@ -146,7 +146,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assert(createdTask.Description.contains('Client is not insured! - Please follow-up with a'), 'Task description should match the scenario.');
     }
     @isTest
-    static void testCreateTask_NotInsuredNeedsInstantQuote() {
+    static void TestCreateTask_NotInsuredNeedsInstantQuote() {
         // Create test Product Offering for "Not Insured Needs Instant Quote" scenario
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id,VRNA__Primary_Producer__c from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
@@ -166,7 +166,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
     }
     @isTest
-    static void testCreateTask_MaybeInsuredWithFollowUpDate() {
+    static void TestCreateTask_MaybeInsuredWithFollowUpDate() {
         // Create test Product Offering for "Maybe Insured with Follow-up Date" scenario
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id,VRNA__Primary_Producer__c from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
@@ -187,7 +187,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
     }     
     
     @isTest
-    static void testSendEmailToProducer() {
+    static void TestSendEmailToProducer() {
         // Query test data
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
@@ -218,7 +218,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
     }
     
     @isTest
-    static void testSendEmailToProducer_ErrorHandling() {
+    static void TestSendEmailToProducer_ErrorHandling() {
         // Arrange: Create test data
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
