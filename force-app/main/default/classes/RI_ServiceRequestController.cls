@@ -9,16 +9,9 @@ public with sharing class RI_ServiceRequestController {
         if (recordId == null) {
             return null;
         }
-        return [SELECT Id, Name, VRNA__Account_Manager__c FROM VRNA__Policy__c WHERE Id = :recordId LIMIT 1];
+        return [SELECT Id, Name, VRNA__Account_Manager__c, Customer_Service_Representative__c, Customer_Service_Representative__r.IsActive FROM VRNA__Policy__c WHERE Id = :recordId LIMIT 1];
     }
 
-    public static Id getQueueId(){
-        Group csrGroup  = [select Id from Group where Type = 'Queue' AND DeveloperNAME = 'CSR_Queue'];
-        if (csrGroup != null){
-            return csrGroup.Id;
-        }
-        return null;
-    }
 
     @AuraEnabled
     public static void createServiceRequest(RI_ServiceRequestHelper serviceRequest) {
@@ -36,9 +29,16 @@ public with sharing class RI_ServiceRequestController {
             RI_ServiceRequestAssignmentHelper assignmentMap = RI_ServiceRequestAssignmentHelper.getAssignmentInfo(serviceRequest.serviceRequestType, serviceRequest.subType);
 
 
-            ID ownerID = assignmentMap.assignment.equals('AM') ?
-                    (policy.VRNA__Account_Manager__c != null ? policy.VRNA__Account_Manager__c: getQueueId())
-                    : getQueueId();
+            // Determine Owner ID based on assignment rules
+            ID ownerID;
+
+            if (assignmentMap.assignment.equals('AM')) {
+                ownerID = policy.VRNA__Account_Manager__c;
+            } else {
+                Boolean isCsrAvailable = (policy.Customer_Service_Representative__c != null && policy.Customer_Service_Representative__r.IsActive);
+
+                ownerID = isCsrAvailable ? policy.Customer_Service_Representative__c : policy.VRNA__Account_Manager__c;
+            }
 
             Task newTask = new Task(
                 RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get(SERVICE_REQUEST_RECORD_TYPE).getRecordTypeId(),
