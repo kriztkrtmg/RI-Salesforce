@@ -14,6 +14,9 @@ import createAssetsOnAccount           from "@salesforce/apex/RI_QuotingControll
 import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHelper.saveQuoteRequestStep";
 import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
 import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
+import fetchAppointedCarriers                from "@salesforce/apex/RI_QuotingPicklistController.fetchAppointedCarriers";
+
+import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 
 import {reduceErrors}       from "c/baseUtils";
 import {configureQuestion}  from "c/quoteQuestionUtils";
@@ -114,7 +117,7 @@ export default class QuoteWizard extends LightningElement {
             });
     }
     /**
-     * Step : Address Confirmed
+     * Step : Address Confirmed`
      */
     proceedToCarrierSelect(event){
         getCarriersForOpportunityAndLOB({ lobType:this.lineOfBusiness, quoteRequestId: this._quoteRequestId })
@@ -153,10 +156,16 @@ export default class QuoteWizard extends LightningElement {
                     //     });
                     // }
                 }
+                fetchAppointedCarriers({quoteRequestId: this._quoteRequestId})
+                .then(carrierAttributes => {
+                    this.renegadeAppointedProviderOptions = carrierAttributes;
+                }).catch(error => {
+                    console.log("Error in fetchCarrierAttributes",error);
+                });
 
-                if(carrierMap.has(RENEGADE_APPOINTED) && carrierMap.get(RENEGADE_APPOINTED).length>0){
-                    this.renegadeAppointedProviderOptions = carrierMap.get(RENEGADE_APPOINTED);
-                }
+                
+
+
 
                 this._jumpToWizardStep(this.carrier_step);
                 const carrierSelector = this.template.querySelector('.carrierSelector');
@@ -685,6 +694,7 @@ export default class QuoteWizard extends LightningElement {
             };
         }
     }
+
 
     _getMapKeyFromLabelValue(val){
         return [...this._stepHeaderOptions.entries()]
