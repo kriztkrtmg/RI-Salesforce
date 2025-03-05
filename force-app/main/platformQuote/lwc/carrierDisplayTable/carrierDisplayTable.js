@@ -11,10 +11,17 @@ export default class CarrierDisplayTable extends LightningElement {
     __carriersToDisplay = [];
 
     @api set carriersToDisplay(value) {
-        this.__carriersToDisplay = value.map(provider=>({...provider,renegadeAppointed:  "YES", hyperlinkName: "Carrier Portal"}));
+        let uniqueCarriers  =  this.getUniqueList(value, 'Carrier_Name__c');
+        this.__carriersToDisplay = uniqueCarriers.map(provider=>({...provider,renegadeAppointed:  "YES", hyperlinkName: "Carrier Portal"})).filter(provider => provider.renegadeAppointed == "YES");
     }
 
     get carriersToDisplay() {
         return this.__carriersToDisplay;
+    }
+
+    getUniqueList(arr, key) {
+        const uniqueMap = new Map();
+        arr.forEach(item => uniqueMap.set(item[key], item));
+        return Array.from(uniqueMap.values());
     }
 }
