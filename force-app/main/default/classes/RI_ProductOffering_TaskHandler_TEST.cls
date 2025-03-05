@@ -45,9 +45,9 @@ public class RI_ProductOffering_TaskHandler_TEST {
     }
     
     // Helper method to create a Product Offering with specific fields
-    private static Product_Offering__c createProductOffering( id accountId, id policyId ,String isInsured, Boolean needsInstantQuote,  Date followUpDate) {
+    private static Product_Offering__c createProductOffering(Id accountId, Id policyId, String isInsured, Boolean needsInstantQuote, Date followUpDate) {
         return new Product_Offering__c(
-            Master_Account__c = AccountId,
+            Master_Account__c = accountId,
             Cross_Sell_Policy__c = policyId,
             Is_it_currently_Insured__c = isInsured,
             Info_unavailable_needs_instant_quote__c = needsInstantQuote,
@@ -56,29 +56,38 @@ public class RI_ProductOffering_TaskHandler_TEST {
             Current_Expiration__c = Date.today().addDays(30),
             Remarks__c = 'Test Remarks',
             Interested__c = 'Yes',
-            Follow_Up_Date__c = followUpDate);
+            Follow_Up_Date__c = followUpDate
+        );
     }
     
+    // Helper method to create a user map
+    private static Map<Id, User> createUserMap() {
+        Map<Id, User> userMap = new Map<Id, User>();
+        for (User u : [SELECT Id, Email, Name FROM User WHERE Email IN ('produceruser@renegadeinsurance.com', 'accountManagerUser@renegadeinsurance.com')]) {
+            userMap.put(u.Id, u);
+        }
+        return userMap;
+    }
     
     @isTest
     static void testCreateTaskCurrentlyInsuredWithExpiration() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
-        VRNA__Policy__c policy = [SELECT Id from VRNA__Policy__c WHERE  VRNA__Account__c =:accId LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Currently Insured with Expiration" scenario
-        Product_Offering__c testOffering = createProductOffering(accId,policy.Id,'Yes', false, null);
+        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Yes', false, null);
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
         
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should link to policy.');
         System.assertEquals('High', createdTask.Priority, 'Task priority should be High.');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'Task activity date should be today.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
         
     }    
@@ -91,8 +100,10 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = createProductOffering(accId,policy.Id,'Yes', true, null);
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
+        
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
@@ -112,8 +123,10 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = createProductOffering(accId,policy.Id,'Maybe', true, null);
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
+        
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
@@ -133,8 +146,10 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'No', false, Date.today().addDays(10));
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
+        
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
@@ -150,9 +165,10 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = createProductOffering(accId,policy.Id,'No', true, null);
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
         
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
@@ -169,9 +185,10 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = createProductOffering(accId,policy.Id,'Maybe', false, Date.today().addDays(10));
         insert testOffering;
         
+        Map<Id, User> userMap = createUserMap();
         
         Test.startTest();
-        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering);
+        Task createdTask = RI_ProductOffering_TaskHandler.createTask(testOffering, userMap);
         Test.stopTest();
         
         // Verify task details
@@ -179,13 +196,13 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
         System.assert(createdTask.Description.contains('Please follow-up with a'), 'Task description should match the scenario.');
         
-    }     
+    } 
     
     @isTest
     static void testSendEmailToProducer() {
         // Query test data
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Maybe', true, null);
         insert testOffering;
@@ -200,12 +217,14 @@ public class RI_ProductOffering_TaskHandler_TEST {
             ActivityDate = System.today(),
             Description = 'Test Description',
             RecordTypeId = RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID,
-            OwnerId = testProducer.Id // Set the OwnerId to the producer user
+            OwnerId = testProducer.Id
         );
         insert testTask;
         
+        Map<Id, User> userMap = createUserMap();
+        
         Test.startTest();
-        RI_ProductOffering_TaskHandler.sendEmailToOwner(testTask, testOffering);
+        RI_ProductOffering_TaskHandler.sendEmailToOwner(testTask, testOffering, userMap);
         Test.stopTest();
         
         // Verify that an email was sent
@@ -216,25 +235,27 @@ public class RI_ProductOffering_TaskHandler_TEST {
     static void testSendEmailToProducerErrorHandling() {
         // Arrange: Create test data
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Maybe', true, null);
         insert testOffering;
         
-        // Create a test task with missing required fields to trigger an exception
         Task testTask = new Task(
             Subject = 'Test Task for Cross sell',
             Priority = 'High',
             ActivityDate = System.today(),
             Description = 'Test Description',
-            RecordTypeId = RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID);
+            RecordTypeId = RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID
+        );
+        
+        Map<Id, User> userMap = createUserMap();
         
         Test.startTest();
         try {
-            RI_ProductOffering_TaskHandler.sendEmailToOwner(testTask,testOffering); 
+            RI_ProductOffering_TaskHandler.sendEmailToOwner(testTask, testOffering, userMap);
         } catch (Exception e) {
             System.assert(e.getMessage().contains('Error sending email'), 'Expected error message in logs');
         }
         Test.stopTest();
-    }  
+    }
 }

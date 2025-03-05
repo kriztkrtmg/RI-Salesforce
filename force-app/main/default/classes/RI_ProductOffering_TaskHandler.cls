@@ -36,13 +36,25 @@ public with sharing class RI_ProductOffering_TaskHandler {
             AND Cross_Sell_Policy__r.Cross_Sell_Source__c = 'Identified Offering'
         ];
         
+        // Collect all owner IDs to query user details in bulk
+        Set<Id> ownerIds = new Set<Id>();
+        for (Product_Offering__c offering : offerings) {
+            ownerIds.add(offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c);
+        }
+        
+        // Query user details in bulk
+        Map<Id, User> userMap = new Map<Id, User>([
+            SELECT Id, Email, Name FROM User WHERE Id IN :ownerIds
+        ]);
+        
         // Loop through the product offerings and create tasks
         for (Product_Offering__c offering : offerings) {
-            Task newTask = createTask(offering);
+            Task newTask = createTask(offering, userMap);
             if (newTask != null) {
                 tasksToInsert.add(newTask);
             }
         }  
+        
         if (!tasksToInsert.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(tasksToInsert, false);
             logSaveResults(results);
@@ -66,27 +78,13 @@ public with sharing class RI_ProductOffering_TaskHandler {
     }
     
     // Create a task based on the product offering's details
-    public static Task createTask(Product_Offering__c offering) {
+    public static Task createTask(Product_Offering__c offering, Map<Id, User> userMap) {
         Task newTask = new Task();
-        if (offering.Cross_Sell_Policy__r.VRNA__House__c) {
-            newTask.OwnerId = offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c;
-        } else {
-            newTask.OwnerId = offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
-        }
+		newTask.OwnerId = offering.Cross_Sell_Policy__r.VRNA__House__c ?
+            offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
         newTask.WhatId = offering.Cross_Sell_Policy__c;
         newTask.RecordTypeId = CROSS_SELL_RT_ID;
         newTask.Status = 'Not Started'; 
-        
-        // Query the email and name of the task owner (Account Manager or Primary Producer)
-        String ownerEmail = '';
-        String ownerName = '';
-        Id ownerId = newTask.OwnerId;
-        
-        if (ownerId != null) {
-            User owner = [SELECT Id, Email, Name FROM User WHERE Id = :ownerId LIMIT 1];
-            ownerEmail = owner.Email;
-            ownerName = owner.Name;
-        }
         
         // Determine task type and priority based on conditions
         if (offering.Is_it_currently_Insured__c == 'Yes' && offering.Current_Expiration__c != null) {
@@ -95,7 +93,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Currently Insured with Expiration');
-            sendEmailToOwner(newTask, offering);
         } 
         else if ((offering.Is_it_currently_Insured__c == 'Yes' || offering.Is_it_currently_Insured__c == 'Maybe') && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
@@ -103,7 +100,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Needs Instant Quote');
-            sendEmailToOwner(newTask, offering);
         } 
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Follow_Up_Date__c != NULL) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
@@ -112,7 +108,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Cross-sell Quote';
             newTask.ActivityDate = offering.Follow_Up_Date__c.date();
             newTask.Description = buildTaskDescription(offering, 'Not Insured with Follow-up Date');
-            sendEmailToOwner(newTask, offering);
         } 
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' uninsured - Lead by ' + offering.CreatedBy.Name;
@@ -120,7 +115,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Not Insured Needs Instant Quote');
-            sendEmailToOwner(newTask, offering);
         } 
         else if (offering.Is_it_currently_Insured__c == 'Maybe' && offering.Follow_Up_Date__c != NULL) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
@@ -129,8 +123,11 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Cross-sell Quote';
             newTask.ActivityDate = offering.Follow_Up_Date__c.date();
             newTask.Description = buildTaskDescription(offering, 'Maybe Insured with Follow-up Date');
-            sendEmailToOwner(newTask, offering);
         } 
+        
+        // Send email to the task owner
+        sendEmailToOwner(newTask, offering, userMap);
+        
         return newTask;
     }
     
@@ -201,12 +198,11 @@ public with sharing class RI_ProductOffering_TaskHandler {
     }
     
     // Method to send email to the task owner (Account Manager or Primary Producer)
-    public static void sendEmailToOwner(Task task, Product_Offering__c offering) {
+    public static void sendEmailToOwner(Task task, Product_Offering__c offering, Map<Id, User> userMap) {
         try {
-            // Query the owner's email and name using task.OwnerId
-            User owner = [SELECT Id, Email, Name FROM User WHERE Id = :task.OwnerId LIMIT 1];
+            User owner = userMap.get(task.OwnerId);
             
-            if (owner.Email != null) {
+            if (owner != null && owner.Email != null) {
                 // Create the email message
                 Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
                 
