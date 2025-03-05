@@ -658,6 +658,24 @@ public class RI_TestUtility {
 		);
 		return location;
 	}
+    
+    @TestVisible
+    public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
+        Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
+        Map<String, String> lobMapper = new Map<String, String>{
+            'Homeowners' => 'HOME',
+            'Personal Auto' => 'AUTO',
+            'Flood' => 'FLOOD'
+        };
+        record.DeveloperName = 'TEST_MAPPER';
+        record.MasterLabel = 'Test Mapper';
+        record.Policy_Type__c = policyType;
+        
+        if (lobMapper.containsKey(policyType)) {
+        	record.Line_of_Business__c = lobMapper.get(policyType);
+    	}
+        return record;
+    }
 
 	@TestVisible
 	public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
