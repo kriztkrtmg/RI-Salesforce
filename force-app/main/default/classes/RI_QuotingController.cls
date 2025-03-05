@@ -608,6 +608,56 @@ public without sharing class RI_QuotingController {
         return returnDate;
     }
 
+    @AuraEnabled
+    public static Map<String, Object> getPolicyDetails(Id policyId) {
+        Map<String, Object> policyInfo = new Map<String, Object>{
+            'effectiveDate' => Date.today(),
+            'lobType' => null,
+            'isEligibleForQuoting' => false
+        };
+
+        if (policyId == null) {
+            return policyInfo;
+        }
+
+        VRNA__Policy__c policy = [SELECT VRNA__Effective_Date__c, VRNA__Policy_Type__c FROM VRNA__Policy__c WHERE Id=:policyId LIMIT 1];
+
+        if (policy != null) {
+            if (policy.VRNA__Effective_Date__c != null) {
+                policyInfo.put('effectiveDate', policy.VRNA__Effective_Date__c);
+            }
+            
+            String lob = getLineOfBusiness(policy.VRNA__Policy_Type__c);
+            if(lob != null) {
+                policyInfo.put('lobType', lob);
+                policyInfo.put('isEligibleForQuoting', true);
+            }
+        }
+
+        return policyInfo;
+    }
+
+    // Method to get corresponding the Line of Business (LOB) from custom metadata types.
+    private static String getLineOfBusiness(String policyType) {
+        Quote_Lob_Mapper__mdt quoteLobMapper = null;
+        try {
+            if(Test.isRunningTest()) {
+                quoteLobMapper = RI_TestUtility.createQuoteLobMapper(policyType);
+            } else {
+                quoteLobMapper = [
+                SELECT Line_of_Business__c
+                FROM Quote_Lob_Mapper__mdt
+                WHERE Policy_Type__c = :policyType
+                LIMIT 1];
+            }
+            return quoteLobMapper != null ? quoteLobMapper.Line_of_Business__c : null;
+        } catch (Exception e) {
+            Logger.error('Error getting Line of Business: ' + e.getMessage(), e);
+            Logger.saveLog();
+            return null;
+        }
+    }
+
     /**
      * Private Helpers
      */
