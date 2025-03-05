@@ -27,6 +27,7 @@ public with sharing class RI_QuoteRequestSelector {
         'Policy__r.Primary_Contact__r.MailingCity', 
         'Policy__r.Primary_Contact__r.MailingStateCode', 
         'Policy__r.Primary_Contact__r.MailingPostalCode',
+        'Policy__r.VRNA__Policy_Type__c',
         'Rating_Response__c',
         'Vehicles__c',
         'Current_Asset__c'
