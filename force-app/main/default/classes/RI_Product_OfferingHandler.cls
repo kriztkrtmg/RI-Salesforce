@@ -14,8 +14,12 @@ public with sharing class RI_Product_OfferingHandler {
         if (Trigger.isBefore) {
             if (Trigger.isInsert) {
                 prepareDataForInsert(newList);
+            }  
+        }
+        if (Trigger.isAfter) {
+            if (Trigger.isInsert) {
+                RI_ProductOffering_TaskHandler.createTasksForProductOfferings(newList);
             }
-            
         }
     }
     
