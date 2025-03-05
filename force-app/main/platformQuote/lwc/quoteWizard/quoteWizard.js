@@ -14,6 +14,9 @@ import createAssetsOnAccount           from "@salesforce/apex/RI_QuotingControll
 import saveQuoteRequestStep            from "@salesforce/apex/RI_QuoteRequestHelper.saveQuoteRequestStep";
 import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
 import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
+import fetchCarrierAttributes          from "@salesforce/apex/RI_CarrierAttributeController.fetchCarrierAttributes";
+import getSimpleQuery                  from "@salesforce/apex/RI_CarrierAttributeController.getSimpleQuery";
+
 
 import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
 
@@ -173,9 +176,29 @@ export default class QuoteWizard extends LightningElement {
                     // }
                 }
 
-                if(carrierMap.has(RENEGADE_APPOINTED) && carrierMap.get(RENEGADE_APPOINTED).length>0){
-                    this.renegadeAppointedProviderOptions = carrierMap.get(RENEGADE_APPOINTED);
-                }
+                getSimpleQuery().then(baseQuery => {
+                    fetchCarrierAttributes({
+                        filter: {
+                            state: this.selectedState,
+                            lob: this.lineOfBusiness,
+                            appetites: ['Accepting with Restrictions','Accepting'],
+                            raterAvailable: false
+                        },
+                        query: baseQuery
+                    }).then(carrierAttributes => {
+                        this.renegadeAppointedProviderOptions = carrierAttributes;
+                    }).catch(error => {
+                        console.log("Error in fetchCarrierAttributes",error);
+                    });
+                }).catch(error => {
+                    console.log("Error in getSimpleQuery", error);
+                }).finally(() => {
+                    this.renegadeAppointedProviderOptions = [];
+                });
+
+                
+
+
 
                 this._jumpToWizardStep(this.carrier_step);
                 const carrierSelector = this.template.querySelector('.carrierSelector');
@@ -713,6 +736,7 @@ export default class QuoteWizard extends LightningElement {
             };
         }
     }
+
 
     _getMapKeyFromLabelValue(val){
         return [...this._stepHeaderOptions.entries()]
