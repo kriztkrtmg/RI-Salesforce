@@ -196,7 +196,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     
     // Method to sanitize remarks
     private static String sanitizeRemarks(String remarks) {
-        if (remarks == null) return '';
+        if (remarks == null){ return '';}
         return remarks.contains('<') ? remarks.replaceAll('<[^>]+>', '') : remarks;
     }
     

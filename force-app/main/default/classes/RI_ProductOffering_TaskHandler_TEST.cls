@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.VariableNamingConventions')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.MethodNamingConventions')
 @isTest
 public class RI_ProductOffering_TaskHandler_TEST {
     @testSetup
