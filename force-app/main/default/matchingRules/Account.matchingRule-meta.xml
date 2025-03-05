@@ -3,7 +3,8 @@
     <matchingRules>
         <fullName>Agent_Account_Matching_Rule</fullName>
         <booleanFilter>(1 OR 2) AND 3 AND 4 AND 5</booleanFilter>
-        <description>This matching rule is designed to identify potential duplicate agent accounts based on similar first name, last name, email and phone fields.</description>
+        <description
+		>This matching rule is designed to identify potential duplicate agent accounts based on similar first name, last name, email and phone fields.</description>
         <label>Agent Account Matching Rule</label>
         <matchingRuleItems>
             <blankValueBehavior>NullNotAllowed</blankValueBehavior>
@@ -30,7 +31,7 @@
             <fieldName>VRNA__Last_Name__c</fieldName>
             <matchingMethod>LastName</matchingMethod>
         </matchingRuleItems>
-        <ruleStatus>Active</ruleStatus>
+        <ruleStatus>Inactive</ruleStatus>
     </matchingRules>
     <matchingRules>
         <fullName>Business_Account_Matching_Rule</fullName>
