@@ -22,7 +22,7 @@
      */
     @AuraEnabled(cacheable = true)
     public static String getSimpleQuery() {
-        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c ,Carrier__r.Carrier_Portal_URL__c ' +
+        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c ' +
                 ' FROM Carrier_Attribute__c ' + 
                 ' WHERE Carrier__c != \'\'';
     }
@@ -33,8 +33,10 @@
      * @return string
      */
     public static String getStateFilter(String state){
-        if (state != null && state != '' && state != 'All'){
+        if (state != null && state != '' && state != 'All' && !state.contains(' - ')){
             return ' AND State__c = \'' + String.escapeSingleQuotes(state) + '\'';
+        }else if(state.contains(' - ')){
+            return ' AND State__c LIKE \'%' + String.escapeSingleQuotes(state) + '%\'';
         }
         return '';
     }
@@ -115,8 +117,10 @@
      * @return string
      */
     public static String getRaterFilter(String raterAvailable){
-        if (raterAvailable != null && raterAvailable != '' && raterAvailable != 'All'){
+        if (raterAvailable != null && raterAvailable != '' && raterAvailable != 'All' && raterAvailable != 'false'){
             return ' AND Rater_Available__c = true';
+        }else if(raterAvailable == 'false'){
+            return ' AND Rater_Available__c = false';
         }
         return '';
     }
@@ -133,7 +137,7 @@
                 includeClause += '\'' + appetite + '\',';
             }
             includeClause = includeClause.substring(0, includeClause.length() - 1);
-            return ' AND Rating__c INCLUDES (' + includeClause + ')';
+            return ' AND Rating__c IN (' + includeClause + ')';
         }
         return '';
     }
