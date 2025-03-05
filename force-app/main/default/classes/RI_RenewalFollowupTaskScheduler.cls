@@ -43,6 +43,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 			FROM VRNA__Policy__c
 			WHERE
 				VRNA__Expiration_Date__c IN :new List<Date>{ clCheckDate, plCheckDate, plHomeCheckDate }
+				AND CCV_Policy__c = FALSE
 				AND RecordType.Name IN ('Written PL', 'Written CL', 'Written Benefits')
 				AND (VRNA__Cancellation_Date__c = NULL
 				OR VRNA__Cancellation_Date__c > :today)
