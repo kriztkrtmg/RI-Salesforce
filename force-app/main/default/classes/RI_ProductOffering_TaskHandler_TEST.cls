@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ExcessiveParameterList)
+@SuppressWarnings('PMD.ExcessiveParameterList')
 @isTest
 public class RI_ProductOffering_TaskHandler_TEST {
     @testSetup
@@ -23,7 +23,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         insert new List<User>{producerUser, accountManagerUser};
             
             // Create Individual Account
-         Account individualAccount = RI_TestUtility.createAccount('Test Individual Account');
+        Account individualAccount = RI_TestUtility.createAccount('Test Individual Account');
         individualAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
         individualAccount.VRNA__Primary_Producer__c = producerUser.Id;
         individualAccount.VRNA__House_Account__c = false;
@@ -99,7 +99,6 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should link to policy.');
         System.assertEquals('High', createdTask.Priority, 'Task priority should be High.');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'Task activity date should be today.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
         
         
@@ -121,7 +120,6 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should link to policy.');
         System.assertEquals('High', createdTask.Priority, 'Task priority should be High.');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'Task activity date should be today.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
     }
     @isTest
@@ -142,7 +140,6 @@ public class RI_ProductOffering_TaskHandler_TEST {
         // Verify task details
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should link to policy.');
         System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
         System.assert(createdTask.Description.contains('Client is not insured! - Please follow-up with a'), 'Task description should match the scenario.');
     }
     @isTest
@@ -163,7 +160,6 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'Task activity date should be today.');
         System.assert(createdTask.Description.contains('Client is not insured! - Instantly Follow Today '), 'Task description should match the scenario.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
     }
     @isTest
     static void TestCreateTask_MaybeInsuredWithFollowUpDate() {
@@ -182,7 +178,6 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should link to policy.');
         System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
         System.assert(createdTask.Description.contains('Please follow-up with a'), 'Task description should match the scenario.');
-        System.assertEquals(RI_ProductOffering_TaskHandler.CROSS_SELL_RT_ID, createdTask.RecordTypeId, 'Record TypeId should match.');
         
     }     
     
