@@ -3,7 +3,7 @@ public with sharing class RI_PolicyRiskFlagging {
 	public static void evaluateAndFlagPaymentRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
 		Map<Id, Id> currentToPriorPolicyIds = new Map<Id, Id>();
 		for (VRNA__Policy__c policy : currentPolicies) {
-			if (policy.VRNA__Prior_Expired_Policy__c != null) {
+			if (policy.VRNA__Prior_Expired_Policy__c != null && policy.VRNA__Initial_Premium_Amount__c != null) {
 				currentToPriorPolicyIds.put(policy.Id, policy.VRNA__Prior_Expired_Policy__c);
 			}
 		}
@@ -75,7 +75,7 @@ public with sharing class RI_PolicyRiskFlagging {
 	private static Set<String> evaluateRiskFlags(
 		VRNA__Policy__c policy,
 		VRNA__Policy__c priorPolicy,
-		Map<Id, Boolean> policyHasPCH
+		Map<Id, Boolean> priorPolicyHasPCH
 	) {
 		Set<String> riskFlags = new Set<String>();
 
@@ -94,7 +94,7 @@ public with sharing class RI_PolicyRiskFlagging {
 			riskFlags.add('Premium_Increase_Greater_Than_25');
 		}
 
-		if (premiumIncrease >= 15 && !policyHasPCH.containsKey(priorPolicy.Id)) {
+		if (premiumIncrease >= 15 && !priorPolicyHasPCH.containsKey(priorPolicy.Id)) {
 			riskFlags.add('Premium_Increase_Without_Endorsement');
 		}
 
