@@ -155,6 +155,42 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
+    @AuraEnabled
+    public static List<Carrier_Attribute__c> fetchAppointedCarriers(Id quoteRequestId) {
+        List<Quote_Request__c> quoteRequests = RI_QuoteRequestSelector.getRequestById(quoteRequestId);
+            
+        if(quoteRequests == null){
+            Logger.error('No Quote Request found for quoteRequestId ', quoteRequestId);
+            Logger.saveLog();
+            return null;
+        }
+
+        try{
+            Quote_Request__c quoteRequest = quoteRequests[0];
+            String stateCode = extractRatingState(quoteRequest);
+            String policyLob = quoteRequest.Policy__r.VRNA__Policy_Type__c;
+            
+            //use new custom metadata later.
+            String carrierAttributeState = stateCode + ' - ';
+            String carrierAttributeLob =  policyLob == 'AUTO' ? 'Auto' : policyLob;
+            List<String> appetites = new List<String>{'Accepting with Restrictions','Accepting'};
+
+            RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
+            filter.state = carrierAttributeState;
+            filter.lob = carrierAttributeLob;
+            filter.appetites = appetites;
+            filter.raterAvailable = 'false';
+
+            String baseQuery = RI_CarrierAttributeController.getSimpleQuery();
+
+            return RI_CarrierAttributeController.fetchCarrierAttributes(filter,baseQuery);
+        }catch(Exception e){
+            Logger.error('Exception while Fetching Appetite Appointed carriers for quoteRequestId = ' + quoteRequestId + ' message::' + e.getMessage());
+            Logger.saveLog();
+            return null;
+        }
+    }
+
     private static String extractRatingState(Quote_Request__c quoteRequest){
         try{
             if(quoteRequest.Line_of_Business_Type__c.equalsIgnoreCase('HOME') && quoteRequest.Property__c != null){
