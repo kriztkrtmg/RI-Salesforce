@@ -19,7 +19,7 @@ public class RI_Policy_TEST {
 			FROM Product_Offering__c
 			WHERE Master_Account__c = :acc.Id
 		];
-		System.assertEquals(2, offerings.size(), 'Two offerings should be created: Personal Auto and Flood');
+		System.assertEquals(0, offerings.size(), 'No offerings should be created: Personal Auto and Flood');
 		Test.stopTest();
 	}
 
@@ -41,7 +41,7 @@ public class RI_Policy_TEST {
 			FROM Product_Offering__c
 			WHERE Master_Account__c = :acc.Id
 		];
-		System.assertEquals(1, offerings.size(), 'One offering should be created: Homeowners');
+		System.assertEquals(0, offerings.size(), 'No offering should be created: Homeowners');
 		Test.stopTest();
 	}
 
@@ -98,7 +98,7 @@ public class RI_Policy_TEST {
 			FROM Product_Offering__c
 			WHERE Master_Account__c = :acc.Id
 		];
-		System.assertEquals(2, offerings.size(), 'Two offerings should be created: Personal Auto and Flood');
+		System.assertEquals(0, offerings.size(), 'No offerings should be created: Personal Auto and Flood');
 
 		VRNA__Policy__c newHomeownersPolicy = RI_TestUtility.createPolicy(acc.Id, null, false);
 		newHomeownersPolicy.VRNA__Policy_Type__c = 'Homeowners';
@@ -111,7 +111,7 @@ public class RI_Policy_TEST {
 			WHERE Master_Account__c = :acc.Id
 		];
 		System.assertEquals(
-			2,
+			0,
 			additionalOfferings.size(),
 			'No additional offerings should be created if all required offerings already exist'
 		);

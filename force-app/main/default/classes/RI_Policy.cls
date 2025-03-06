@@ -38,9 +38,11 @@ public with sharing class RI_Policy {
 			}
 			RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
 
+			/* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
 				createOfferings(current);
 			}
+				*/
 		}
 	}
 
@@ -132,6 +134,8 @@ public with sharing class RI_Policy {
 
 	/**
 	 * Method to create product offerings for the current policy.
+	 * Commented out for now as this is not required for now. It was causing issue of creating offering and 
+	 * policy at the same time.
 	 */
 	private static void createOfferings(VRNA__Policy__c[] policyListNew) {
 		// Get accounts related to new policies
@@ -220,4 +224,5 @@ public with sharing class RI_Policy {
 			insert newOfferings;
 		}
 	}
+	 */
 }
