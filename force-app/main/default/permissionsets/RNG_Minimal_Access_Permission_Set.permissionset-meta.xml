@@ -8465,6 +8465,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Property_Section__c.VRNA__Parent_Schedule_Address_Info__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Additional_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
