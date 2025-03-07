@@ -34,7 +34,7 @@ export default class DocumentUploadForm extends LightningElement {
 			this.documentTypeOptions = Object.keys(codes).map((key) => ({
 				label: codes[key],
 				value: key
-			}));
+			})).sort((a, b) => a.label.localeCompare(b.label));
 		} else if (error) {
 			this.showToast("Error", "File types not available for upload", "error");
 			console.log(error.body.message);
