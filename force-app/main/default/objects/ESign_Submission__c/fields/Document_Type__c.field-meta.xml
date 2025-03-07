@@ -97,6 +97,11 @@
                 <label>Sprinkler System Discount Proof</label>
             </value>
             <value>
+                <fullName>Subscriber Agreement</fullName>
+                <default>false</default>
+                <label>Subscriber Agreement</label>
+            </value>
+            <value>
                 <fullName>UM/UIM Form</fullName>
                 <default>false</default>
                 <label>UM/UIM Form</label>

@@ -84,6 +84,31 @@ global without sharing class RI_DocusealWebhookHandler {
         global String url;
     }
 
+    // Map to store document types and their corresponding abbreviations
+    // This needs to be updated when a new doc type is added to VDocs
+    // that needs to be enabled for eSign
+    private static final Map<String, String> DOCUMENT_TYPES = new Map<String, String> {
+        'Driver Exclusion Documentation' => 'AUTODREXL',
+        'Signed Application' => 'SIGNAPP',
+        'UM/UIM Form' => 'SIGNUMUIM',
+        'Signed Terrorism Form'=> 'SIGNTRIA',
+        'Wind Mitigation Form' => 'HOMEWM',
+        'Subscriber Agreement'=> 'SUBSAGR',
+        'EFT Authorization Form'=> 'EFTAF',
+        'Sales Deed'=> 'SALEDEED',
+        'Multi Policy Discount Proof'=> 'MPDP',
+        'Low Mileage Discount Proof'=> 'LMDP',
+        'Gated Community Discount Proof'=> 'GCDP',
+        'Sprinkler System Discount Proof'=> 'SSDP',
+        'Other Structure Coverage B Exclusion'=> 'OSCBEX',
+        'Law and Ordinance Coverage Form'=> 'LOCF',
+        'Intake Form'=> 'INTAKE',
+        'Property Appraisers Office File'=> 'PAOFFILE',
+        'Permits'=> 'PERMITS',
+        'Cancellation'=> 'CANCELL'
+    };
+
+
     @HttpPost
     global static void handleWebhook() {
         WebhookProcessor processor = new WebhookProcessor();
@@ -330,67 +355,9 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.saveLog();
         }
     }
-    
-    // This method needs to be updated when a new doc type is added to VDocs
-    // that needs to be enabled for eSign
     private static String getGenCode(String fileName) {
-        switch on fileName {
-            when 'Driver Exclusion Documentation' {
-                return 'AUTODREXL';
-            }
-            when 'Signed Application' {
-                return 'SIGNAPP';
-            }
-            when 'UM/UIM Form' {
-                return 'SIGNUMUIM';
-            }
-            when 'Signed Terrorism Form'{
-                return 'SIGNTRIA';
-            }
-            when 'Wind Mitigation Form' {
-                return 'HOMEWM';
-            }
-            when 'Subscriber Agreement'{
-                return 'SUBSAGR';
-            }
-            when 'EFT Authorization Form'{
-                return 'EFTAF';
-            }
-            when 'Sales Deed'{
-                return 'SALEDEED';
-            }
-            when 'Multi Policy Discount Proof'{
-                return 'MPDP';
-            }
-            when 'Low Mileage Discount Proof'{
-                return 'LMDP';
-            }
-            when 'Gated Community Discount Proof'{
-                return 'GCDP';
-            }
-            when 'Sprinkler System Discount Proof'{
-                return 'SSDP';
-            }
-            when 'Other Structure Coverage B Exclusion'{
-                return 'OSCBEX';
-            }
-            when 'Law and Ordinance Coverage Form'{
-                return 'LOCF';
-            }
-            when 'Intake Form'{
-                return 'INTAKE';
-            }
-            when 'Property Appraisers Office File'{
-                return 'PAOFFILE';
-            }
-            when 'Permits'{
-                return 'PERMITS';
-            }
-            when 'Cancellation'{
-                return 'CANCELL';
-            }
-        }
-        return DEFAULT_DOC_TYPE; // Default type for 'Other'
+        String genCode = DOCUMENT_TYPES.get(fileName);
+        return genCode != null? genCode : DEFAULT_DOC_TYPE;
     }
 
     // Method to send custom notification
