@@ -17,9 +17,64 @@
                 <label>ACORD Forms</label>
             </value>
             <value>
+                <fullName>Cancellation</fullName>
+                <default>false</default>
+                <label>Cancellation</label>
+            </value>
+            <value>
                 <fullName>Driver Exclusion Documentation</fullName>
                 <default>false</default>
                 <label>Driver Exclusion Documentation</label>
+            </value>
+            <value>
+                <fullName>EFT Authorization Form</fullName>
+                <default>false</default>
+                <label>EFT Authorization Form</label>
+            </value>
+            <value>
+                <fullName>Gated Community Discount Proof</fullName>
+                <default>false</default>
+                <label>Gated Community Discount Proof</label>
+            </value>
+            <value>
+                <fullName>Intake Form</fullName>
+                <default>false</default>
+                <label>Intake Form</label>
+            </value>
+            <value>
+                <fullName>Law and Ordinance Coverage Form</fullName>
+                <default>false</default>
+                <label>Law and Ordinance Coverage Form</label>
+            </value>
+            <value>
+                <fullName>Low Mileage Discount Proof</fullName>
+                <default>false</default>
+                <label>Low Mileage Discount Proof</label>
+            </value>
+            <value>
+                <fullName>Multi Policy Discount Proof</fullName>
+                <default>false</default>
+                <label>Multi Policy Discount Proof</label>
+            </value>
+            <value>
+                <fullName>Other Structure Coverage B Exclusion</fullName>
+                <default>false</default>
+                <label>Other Structure Coverage B Exclusion</label>
+            </value>
+            <value>
+                <fullName>Permits</fullName>
+                <default>false</default>
+                <label>Permits</label>
+            </value>
+            <value>
+                <fullName>Property Appraisers Office File</fullName>
+                <default>false</default>
+                <label>Property Appraisers Office File</label>
+            </value>
+            <value>
+                <fullName>Sales Deed</fullName>
+                <default>false</default>
+                <label>Sales Deed</label>
             </value>
             <value>
                 <fullName>Signed Application</fullName>
@@ -37,6 +92,11 @@
                 <label>Signed Terrorism Form</label>
             </value>
             <value>
+                <fullName>Sprinkler System Discount Proof</fullName>
+                <default>false</default>
+                <label>Sprinkler System Discount Proof</label>
+            </value>
+            <value>
                 <fullName>UM/UIM Form</fullName>
                 <default>false</default>
                 <label>UM/UIM Form</label>
@@ -45,11 +105,6 @@
                 <fullName>Wind Mitigation Form</fullName>
                 <default>false</default>
                 <label>Wind Mitigation Form</label>
-            </value>
-            <value>
-                <fullName>Subscriber Agreement</fullName>
-                <default>false</default>
-                <label>Subscriber Agreement</label>
             </value>
             <value>
                 <fullName>Other</fullName>
