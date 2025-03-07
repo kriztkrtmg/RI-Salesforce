@@ -2,6 +2,7 @@ import { LightningElement, api } from 'lwc';
 
 const columns = [
     { label: 'Carrier Name', fieldName: 'Carrier_Name__c' },
+    { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
     { label: 'Renegade Appointed', fieldName: 'renegadeAppointed' },
     { label: 'Link', fieldName: 'Quoting_Portal_URL__c', type: 'url' , typeAttributes:{label:{fieldName: 'hyperlinkName'}, target: 'carrierWebsite'}}
 ]
@@ -11,17 +12,27 @@ export default class CarrierDisplayTable extends LightningElement {
     __carriersToDisplay = [];
 
     @api set carriersToDisplay(value) {
-        let uniqueCarriers  =  this.getUniqueList(value, 'Carrier_Name__c');
-        this.__carriersToDisplay = uniqueCarriers.map(provider=>({...provider,renegadeAppointed:  "YES", hyperlinkName: "Carrier Portal"})).filter(provider => provider.renegadeAppointed == "YES");
+        let uniqueCarriers  =  this.getUniqueRows(value);
+        this.__carriersToDisplay = uniqueCarriers.map(provider=>({...provider,renegadeAppointed: "Yes", hyperlinkName: "Carrier Portal"}));
     }
 
     get carriersToDisplay() {
         return this.__carriersToDisplay;
     }
 
-    getUniqueList(arr, key) {
-        const uniqueMap = new Map();
-        arr.forEach(item => uniqueMap.set(item[key], item));
-        return Array.from(uniqueMap.values());
+    getUniqueRows(data) {
+        const seen = new Map();
+        return data.filter(obj => {
+            
+            const objWithoutId = {...obj};
+            delete objWithoutId.Id;
+
+            const key = JSON.stringify(Object.entries(objWithoutId).sort());
+            if (seen.has(key)) {
+                return false;
+            }
+            seen.set(key, true);
+            return true;
+        });
     }
 }
