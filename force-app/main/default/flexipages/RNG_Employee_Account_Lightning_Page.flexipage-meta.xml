@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -2324,6 +2324,48 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>Agency</value>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealSubmissionHandler</componentName>
+                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SubmissionHistoryViewer</componentName>
+                <identifier>c_ri_SubmissionHistoryViewer</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-1d186ea0-5cb6-4ffe-bc0b-faac6f2e826b</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-1d186ea0-5cb6-4ffe-bc0b-faac6f2e826b</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>ESign Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-1d10ffd0-8a34-4edb-8ccc-14a818511326</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_AgentAcquisitionFormURL</componentName>
                 <identifier>c_ri_AgentAcquisitionFormURL</identifier>
                 <visibilityRule>
@@ -2369,6 +2411,16 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>accordionSections</name>
+                    <value>Facet-1d10ffd0-8a34-4edb-8ccc-14a818511326</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordion</componentName>
+                <identifier>flexipage_accordion</identifier>
             </componentInstance>
         </itemInstances>
         <name>sidebar</name>
