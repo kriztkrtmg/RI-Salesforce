@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 02-14-2025
+ * @last modified on  : 03-07-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -331,6 +331,8 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
     
+    // This method needs to be updated when a new doc type is added to VDocs
+    // that needs to be enabled for eSign
     private static String getGenCode(String fileName) {
         switch on fileName {
             when 'Driver Exclusion Documentation' {
@@ -347,6 +349,45 @@ global without sharing class RI_DocusealWebhookHandler {
             }
             when 'Wind Mitigation Form' {
                 return 'HOMEWM';
+            }
+            when 'Subscriber Agreement'{
+                return 'SUBSAGR';
+            }
+            when 'EFT Authorization Form'{
+                return 'EFTAF';
+            }
+            when 'Sales Deed'{
+                return 'SALEDEED';
+            }
+            when 'Multi Policy Discount Proof'{
+                return 'MPDP';
+            }
+            when 'Low Mileage Discount Proof'{
+                return 'LMDP';
+            }
+            when 'Gated Community Discount Proof'{
+                return 'GCDP';
+            }
+            when 'Sprinkler System Discount Proof'{
+                return 'SSDP';
+            }
+            when 'Other Structure Coverage B Exclusion'{
+                return 'OSCBEX';
+            }
+            when 'Law and Ordinance Coverage Form'{
+                return 'LOCF';
+            }
+            when 'Intake Form'{
+                return 'INTAKE';
+            }
+            when 'Property Appraisers Office File'{
+                return 'PAOFFILE';
+            }
+            when 'Permits'{
+                return 'PERMITS';
+            }
+            when 'Cancellation'{
+                return 'CANCELL';
             }
         }
         return DEFAULT_DOC_TYPE; // Default type for 'Other'
