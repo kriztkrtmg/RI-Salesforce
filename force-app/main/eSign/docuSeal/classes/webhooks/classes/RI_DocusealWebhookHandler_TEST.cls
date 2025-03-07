@@ -1,7 +1,7 @@
 /**
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
- * @last modified on  : 02-12-2025
+ * @last modified on  : 03-07-2025
 **/
 @isTest
 private class RI_DocusealWebhookHandler_TEST {
@@ -108,7 +108,7 @@ private class RI_DocusealWebhookHandler_TEST {
             SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c 
             FROM Docuseal_Webhook_Entry__c
         ];
-        System.assertEquals(6, webhookEntries.size(), '6 webhook entries should be created');
+        System.assertEquals(19, webhookEntries.size(), '19 webhook entries should be created');
         System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
         System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
     }
@@ -218,6 +218,58 @@ private class RI_DocusealWebhookHandler_TEST {
                     '},' +
                     '{' +
                         '"name": "Test Document",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "EFT Authorization Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Sales Deed",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Multi Policy Discount Proof",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Low Mileage Discount Proof",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Gated Community Discount Proof",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Sprinkler System Discount Proof",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Other Structure Coverage B Exclusion",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Law and Ordinance Coverage Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Intake Form",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Property Appraisers Office File",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Permits",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Cancellation",' +
+                        '"url": "https://test-document-url.com"' +
+                    '},' +
+                    '{' +
+                        '"name": "Subscriber Agreement",' +
                         '"url": "https://test-document-url.com"' +
                     '}' +
                 '],' +
