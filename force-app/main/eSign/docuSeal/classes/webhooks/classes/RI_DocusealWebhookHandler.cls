@@ -105,7 +105,8 @@ global without sharing class RI_DocusealWebhookHandler {
         'Intake Form'=> 'INTAKE',
         'Property Appraisers Office File'=> 'PAOFFILE',
         'Permits'=> 'PERMITS',
-        'Cancellation'=> 'CANCELL'
+        'Cancellation'=> 'CANCELL',
+        'AOR'=> 'AOR'
     };
 
 
