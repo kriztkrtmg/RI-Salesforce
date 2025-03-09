@@ -35,21 +35,27 @@ public with sharing class RI_ProductOffering_TaskHandler {
             AND Cross_Sell_Policy__r.Cross_Sell__c = TRUE  
             AND Cross_Sell_Policy__r.Cross_Sell_Source__c = 'Identified Offering'
         ];
-        
-        // Collect all owner IDs to query user details in bulk
-        Set<Id> ownerIds = new Set<Id>();
-        for (Product_Offering__c offering : offerings) {
-            ownerIds.add(offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c);
+
+        if (offerings.isEmpty()) {
+            return;
         }
         
-        // Query user details in bulk
-        Map<Id, User> userMap = new Map<Id, User>([
-            SELECT Id, Email, Name FROM User WHERE Id IN :ownerIds
-        ]);
-        
-        // Loop through the product offerings and create tasks
+        Set<Id> ownerIds = new Set<Id>();
         for (Product_Offering__c offering : offerings) {
-            Task newTask = createTask(offering, userMap);
+            String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+            if (ownerId != null) {
+                ownerIds.add(ownerId);
+            }
+        }
+        
+        Map<Id, User> userMap = getUserMap(ownerIds);
+        if (userMap.isEmpty()) {
+            return;
+        }
+        
+        // Loop through the product offerings and create tasks to insert
+        for (Product_Offering__c offering : offerings) {
+            Task newTask = createTask(offering,userMap);
             if (newTask != null) {
                 tasksToInsert.add(newTask);
             }
@@ -59,6 +65,12 @@ public with sharing class RI_ProductOffering_TaskHandler {
             List<Database.SaveResult> results = Database.insert(tasksToInsert, false);
             logSaveResults(results);
         }
+    }
+
+    private static Map<Id, User> getUserMap(Set<Id> ownerIds) {
+        return new Map<Id, User>([
+            SELECT Id, Email, Name FROM User WHERE Id IN :ownerIds and IsActive = true
+        ]);
     }
     
     // Log save results, handling errors in bulk
@@ -78,37 +90,28 @@ public with sharing class RI_ProductOffering_TaskHandler {
     }
     
     // Create a task based on the product offering's details
-    public static Task createTask(Product_Offering__c offering, Map<Id, User> userMap) {
+    public static Task createTask(Product_Offering__c offering,Map<Id, User> userMap ) {
         Task newTask = new Task();
-		newTask.OwnerId = offering.Cross_Sell_Policy__r.VRNA__House__c ?
-            offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+        String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+        if (!userMap.containsKey(ownerId)) {
+            return new Task();
+        }
+
+        newTask.OwnerId = ownerId;
         newTask.WhatId = offering.Cross_Sell_Policy__c;
         newTask.RecordTypeId = CROSS_SELL_RT_ID;
-        newTask.Status = 'Not Started'; 
+        newTask.Status = 'Not Started';
+
         
         // Determine task type and priority based on conditions
-        if (offering.Is_it_currently_Insured__c == 'Yes' && offering.Current_Expiration__c != null) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
-            newTask.Priority = 'High';
-            newTask.Type = 'Instant Cross-sell Quote';
-            newTask.ActivityDate = System.today();
-            newTask.Description = buildTaskDescription(offering, 'Currently Insured with Expiration');
-        } 
-        else if ((offering.Is_it_currently_Insured__c == 'Yes' || offering.Is_it_currently_Insured__c == 'Maybe') && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
+
+         if ((offering.Is_it_currently_Insured__c == 'Yes' || offering.Is_it_currently_Insured__c == 'Maybe') && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'High';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Needs Instant Quote');
-        } 
-        else if (offering.Is_it_currently_Insured__c == 'No' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
-                DateTime.newInstance(offering.Follow_Up_Date__c.date(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy'); 
-            newTask.Priority = 'Normal';
-            newTask.Type = 'Cross-sell Quote';
-            newTask.ActivityDate = offering.Follow_Up_Date__c.date();
-            newTask.Description = buildTaskDescription(offering, 'Not Insured with Follow-up Date');
-        } 
+        }
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
             newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' uninsured - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'Normal';
@@ -116,18 +119,36 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Not Insured Needs Instant Quote');
         } 
-        else if (offering.Is_it_currently_Insured__c == 'Maybe' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
-                DateTime.newInstance(offering.Follow_Up_Date__c.date(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
+        else if (offering.Is_it_currently_Insured__c == 'Yes' && offering.Current_Expiration__c != null) {
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
+            newTask.Priority = 'High';
+            newTask.Type = 'Instant Cross-sell Quote';
+            newTask.ActivityDate = System.today();
+            newTask.Description = buildTaskDescription(offering, 'Currently Insured with Expiration');
+        } 
+        else if (offering.Is_it_currently_Insured__c == 'No' && offering.Follow_Up_Date__c != NULL) {
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+                DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy'); 
             newTask.Priority = 'Normal';
             newTask.Type = 'Cross-sell Quote';
-            newTask.ActivityDate = offering.Follow_Up_Date__c.date();
-            newTask.Description = buildTaskDescription(offering, 'Maybe Insured with Follow-up Date');
+            newTask.ActivityDate = offering.Follow_Up_Date__c.dateGmt();
+            newTask.Description = buildTaskDescription(offering, 'Not Insured with Follow-up Date');
         } 
+
+        else if (offering.Is_it_currently_Insured__c == 'Maybe' && offering.Follow_Up_Date__c != NULL) {
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+                DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
+            newTask.Priority = 'Normal';
+            newTask.Type = 'Cross-sell Quote';
+            newTask.ActivityDate = offering.Follow_Up_Date__c.dateGmt();
+            newTask.Description = buildTaskDescription(offering, 'Maybe Insured with Follow-up Date');
+        }
+        else {
+            return new Task();
+        }
         
         // Send email to the task owner
-        sendEmailToOwner(newTask, offering, userMap);
-        
+        sendEmailToOwner(newTask, offering,userMap );
         return newTask;
     }
     
@@ -176,7 +197,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Method for "Not Insured with Follow-up Date" scenario
     private static String buildNotInsuredFollowUpDescription(Product_Offering__c offering) {
         return 'Client is not insured! - Please follow-up with a ' + offering.Policy_Type__c + ' quote on ' +
-            DateTime.newInstance(offering.Follow_Up_Date__c.date(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy') + '\n';
+            DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy') + '\n';
     }
     
     // Method for "Not Insured Needs Instant Quote" scenario
@@ -188,7 +209,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Method for "Maybe Insured with Follow-up Date" scenario
     private static String buildMaybeInsuredFollowUpDescription(Product_Offering__c offering) {
         return 'Please follow-up with a ' + offering.Policy_Type__c + ' quote on ' +
-            DateTime.newInstance(offering.Follow_Up_Date__c.date(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy') + '\n';
+            DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy') + '\n';
     }
     
     // Method to sanitize remarks
@@ -198,7 +219,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     }
     
     // Method to send email to the task owner (Account Manager or Primary Producer)
-    public static void sendEmailToOwner(Task task, Product_Offering__c offering, Map<Id, User> userMap) {
+    public static void sendEmailToOwner(Task task, Product_Offering__c offering,Map<Id, User> userMap ) {
         try {
             User owner = userMap.get(task.OwnerId);
             
