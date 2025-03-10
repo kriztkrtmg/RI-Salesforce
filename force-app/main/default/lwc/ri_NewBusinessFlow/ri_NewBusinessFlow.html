@@ -1,0 +1,35 @@
+<template>
+	<div class="container">
+		<div class="content">
+			<h2>Add Business</h2>
+			<p>Add client or business to get started!</p>
+			<div class="cards">
+				<div class="card left-card">
+					<p>Start by selecting a line of business:</p>
+					<form>
+						<lightning-radio-group
+							label="Select the line of business:"
+							options={lobOptions}
+							value={selectedLOB}
+							onchange={handleLOBChange}
+						></lightning-radio-group>
+						<lightning-record-picker
+							label="Search for an account:"
+							placeholder="Enter the name of the existing account to search"
+							object-api-name="Account"
+							onchange={handleAccountSelectChange}
+							value={selectedAccountId}
+							filter={insuredAccountFilterCriteria}
+						></lightning-record-picker>
+					</form>
+				</div>
+				<div class="card right-card">
+					<form>
+						<label for="signature">Sign on Signature</label>
+						<button type="submit">Sign</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</template>

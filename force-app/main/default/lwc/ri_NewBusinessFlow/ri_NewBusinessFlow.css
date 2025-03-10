@@ -1,0 +1,71 @@
+body {
+	font-family: Arial, sans-serif;
+	margin: 0;
+	padding: 0;
+	background: linear-gradient(to right, #00467f, #a5cc82); /* Background */
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	width: 100%;
+}
+
+.container {
+	width: 90%; /* Full width for the container */
+	height: 80vh; /* Increased height for the container */
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+	background: white;
+	border-radius: 10px;
+	box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+	text-align: center;
+	box-sizing: border-box;
+}
+
+.cards {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	width: 100%;
+	gap: 20px; /* Added gap between cards */
+}
+
+.card {
+	width: 48%; /* Increased width for larger cards */
+	height: 60%; /* Increased height to make the card larger */
+	padding: 40px; /* Increased padding for more space inside the card */
+	background: #f7f7f7;
+	border-radius: 10px;
+	box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+	text-align: left;
+	box-sizing: border-box;
+}
+
+.card form {
+	display: flex;
+	flex-direction: column;
+}
+
+.card form input {
+	margin-bottom: 15px; /* Increased margin for better spacing */
+	padding: 12px;
+	font-size: 16px;
+}
+
+.card form button {
+	align-self: flex-end;
+	padding: 15px 30px; /* Increased button size */
+	background: #333;
+	color: #fff;
+	border: none;
+	border-radius: 5px;
+	cursor: pointer;
+	font-size: 16px;
+}
+
+.card form button:hover {
+	background: #555;
+}
