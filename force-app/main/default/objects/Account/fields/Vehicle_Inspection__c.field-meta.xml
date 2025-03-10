@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Vehicle_Inspection__c</fullName>
+    <description>Records the percentage of vehicle inspection completed</description>
     <externalId>false</externalId>
     <label>Vehicle Inspection (%)</label>
     <precision>4</precision>

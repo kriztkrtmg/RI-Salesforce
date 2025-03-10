@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Texted__c</fullName>
     <defaultValue>false</defaultValue>
+    <description>Marks whether the customer was contacted via text message</description>
     <externalId>false</externalId>
     <label>Texted?</label>
     <trackHistory>false</trackHistory>
