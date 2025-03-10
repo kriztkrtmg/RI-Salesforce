@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Eligible_Winback_Customer__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates if the policy qualifies for win-back eligibility and can be marked as &apos;Winback Successful&apos;</description>
+    <externalId>false</externalId>
+    <label>Eligible Winback Customer</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
