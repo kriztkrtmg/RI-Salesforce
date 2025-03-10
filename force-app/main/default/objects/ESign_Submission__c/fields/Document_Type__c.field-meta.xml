@@ -17,6 +17,11 @@
                 <label>ACORD Forms</label>
             </value>
             <value>
+                <fullName>AOR</fullName>
+                <default>false</default>
+                <label>AOR</label>
+            </value>
+            <value>
                 <fullName>Cancellation</fullName>
                 <default>false</default>
                 <label>Cancellation</label>
