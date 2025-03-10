@@ -44,30 +44,14 @@ public class RI_ProductOffering_TaskHandler_TEST {
         insert testPolicy;
         
     }
-    
-    // Helper method to create a Product Offering with specific fields
-    private static Product_Offering__c createProductOffering(Id accountId, Id policyId, String isInsured, Boolean needsInstantQuote, Date followUpDate) {
-        return new Product_Offering__c(
-            Master_Account__c = accountId,
-            Cross_Sell_Policy__c = policyId,
-            Is_it_currently_Insured__c = isInsured,
-            Info_unavailable_needs_instant_quote__c = needsInstantQuote,
-            Policy_Type__c = 'Motorcycle',
-            Current_Premium__c = 1000,
-            Current_Expiration__c = Date.today().addDays(30),
-            Remarks__c = 'Test Remarks',
-            Interested__c = 'Yes',
-            Follow_Up_Date__c = followUpDate
-        );
-    }
-    
+     
     @isTest
     static void testCreateTaskCurrentlyInsuredWithExpiration() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
         // Create a product offering with 'Yes' for currently insured and needs instant quote
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Yes', false, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Yes', false, null);
         insert testOffering;
 
 
@@ -94,7 +78,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Needs Instant Quote Yes" scenario
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Yes', true, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Yes', true, null);
         insert testOffering;
         
         Test.startTest();
@@ -118,7 +102,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Needs Instant Quote Yes" scenario
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Yes', true, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Yes', true, null);
         insert testOffering;
         
         Test.startTest();
@@ -142,7 +126,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Not Insured with Follow-up Date" scenario
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'No', false, Date.today().addDays(10));
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'No', false, Date.today().addDays(10));
         insert testOffering;
         
         Test.startTest();
@@ -157,8 +141,8 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(1, tasks.size(), 'Expected one task to be created');
         System.assertEquals(testOffering.Follow_Up_Date__c, createdTask.ActivityDate, 'Task activity date should be today.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
-        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be High.');
-        System.assertEquals('Cross-sell Quote', createdTask.Type, 'Type should be Instant Cross-sell Quote');
+        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
+        System.assertEquals('Cross-sell Quote', createdTask.Type, 'Type should be Cross-sell Quote');
         
         
     }
@@ -169,7 +153,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Not Insured Needs Instant Quote" scenario
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'No', true, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'No', true, null);
         insert testOffering;
         
         
@@ -185,7 +169,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(1, tasks.size(), 'Expected one task to be created');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'Task activity date should be today.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
-        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be High.');
+        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
         System.assertEquals('Instant Cross-sell Quote', createdTask.Type, 'Type should be Instant Cross-sell Quote');
     }
     @isTest
@@ -194,7 +178,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
         // Create test Product Offering for "Maybe Insured with Follow-up Date" scenario
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Maybe', false, Date.today().addDays(10));
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', false, Date.today().addDays(10));
         insert testOffering;
         Test.startTest();
         RI_ProductOffering_TaskHandler.createTasksForProductOfferings(new List<Product_Offering__c>{testOffering});
@@ -208,8 +192,8 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assertEquals(1, tasks.size(), 'Expected one task to be created');
         System.assertEquals(testOffering.Follow_Up_Date__c, createdTask.ActivityDate, 'Task activity date should be today.');
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
-        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be High.');
-        System.assertEquals('Cross-sell Quote', createdTask.Type, 'Type should be Instant Cross-sell Quote');
+        System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
+        System.assertEquals('Cross-sell Quote', createdTask.Type, 'Type should be Cross-sell Quote');
     }
     @isTest
     static void testSendEmailToProducer() {
@@ -217,7 +201,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Maybe', true, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', true, null);
         insert testOffering;
         
         // Query the producer user
@@ -249,7 +233,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
         
-        Product_Offering__c testOffering = createProductOffering(accId, policy.Id, 'Maybe', true, null);
+        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', true, null);
         insert testOffering;
         
         Task testTask = new Task(
