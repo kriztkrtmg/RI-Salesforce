@@ -12,9 +12,9 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>AD&amp;D</fullName>
+                <fullName>Accidental Death &amp; Dismemberment</fullName>
                 <default>false</default>
-                <label>AD&amp;D</label>
+                <label>Accidental Death &amp; Dismemberment</label>
             </value>
             <value>
                 <fullName>Agriculture Liability</fullName>
@@ -27,11 +27,6 @@
                 <label>Artisans</label>
             </value>
             <value>
-                <fullName>Auto</fullName>
-                <default>false</default>
-                <label>Auto</label>
-            </value>
-            <value>
                 <fullName>Boiler And Machinery</fullName>
                 <default>false</default>
                 <label>Boiler And Machinery</label>
@@ -42,14 +37,14 @@
                 <label>Business Automobile</label>
             </value>
             <value>
-                <fullName>Business Owners Policy</fullName>
+                <fullName>Business Owners</fullName>
                 <default>false</default>
-                <label>Business Owners Policy</label>
+                <label>Business Owners</label>
             </value>
             <value>
-                <fullName>Commercial Auto</fullName>
+                <fullName>Commercial Cyber And Privacy Liability</fullName>
                 <default>false</default>
-                <label>Commercial Auto</label>
+                <label>Commercial Cyber And Privacy Liability</label>
             </value>
             <value>
                 <fullName>Commercial Inland Marine</fullName>
@@ -87,11 +82,6 @@
                 <label>Crime</label>
             </value>
             <value>
-                <fullName>Cyber Liability</fullName>
-                <default>false</default>
-                <label>Cyber Liability</label>
-            </value>
-            <value>
                 <fullName>Directors And Officers</fullName>
                 <default>false</default>
                 <label>Directors And Officers</label>
@@ -117,11 +107,6 @@
                 <label>Errors And Omissions</label>
             </value>
             <value>
-                <fullName>Event</fullName>
-                <default>false</default>
-                <label>Event</label>
-            </value>
-            <value>
                 <fullName>Excess Flood</fullName>
                 <default>false</default>
                 <label>Excess Flood</label>
@@ -132,9 +117,9 @@
                 <label>Excess Liability</label>
             </value>
             <value>
-                <fullName>Fiduciary Liability</fullName>
+                <fullName>Fiduciary</fullName>
                 <default>false</default>
-                <label>Fiduciary Liability</label>
+                <label>Fiduciary</label>
             </value>
             <value>
                 <fullName>Fine Arts</fullName>
@@ -217,6 +202,11 @@
                 <label>Ocean Marine</label>
             </value>
             <value>
+                <fullName>Personal Auto</fullName>
+                <default>false</default>
+                <label>Personal Auto</label>
+            </value>
+            <value>
                 <fullName>Personal Inland Marine</fullName>
                 <default>false</default>
                 <label>Personal Inland Marine</label>
@@ -267,6 +257,11 @@
                 <label>Small Farm/Ranch</label>
             </value>
             <value>
+                <fullName>Special Event</fullName>
+                <default>false</default>
+                <label>Special Event</label>
+            </value>
+            <value>
                 <fullName>Surety</fullName>
                 <default>false</default>
                 <label>Surety</label>
@@ -297,9 +292,9 @@
                 <label>Watercraft</label>
             </value>
             <value>
-                <fullName>Wind</fullName>
+                <fullName>Wind Policies</fullName>
                 <default>false</default>
-                <label>Wind</label>
+                <label>Wind Policies</label>
             </value>
             <value>
                 <fullName>Worker&apos;s Compensation</fullName>
@@ -319,6 +314,12 @@
                 <label>Annuity</label>
             </value>
             <value>
+                <fullName>Auto</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Auto</label>
+            </value>
+            <value>
                 <fullName>BOP Liability</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -331,16 +332,22 @@
                 <label>BOP Property</label>
             </value>
             <value>
-                <fullName>Business Owners</fullName>
+                <fullName>Business Owners Policy</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Business Owners</label>
+                <label>Business Owners Policy</label>
             </value>
             <value>
                 <fullName>Cancer Policy</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Cancer Policy</label>
+            </value>
+            <value>
+                <fullName>Commercial Auto</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Commercial Auto</label>
             </value>
             <value>
                 <fullName>Computers</fullName>
@@ -383,12 +390,6 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Individual Life</label>
-            </value>
-            <value>
-                <fullName>Personal Auto</fullName>
-                <default>false</default>
-                <isActive>false</isActive>
-                <label>Personal Auto</label>
             </value>
             <value>
                 <fullName>Recreational Vehicles</fullName>

@@ -3,13 +3,17 @@
     <actionCalls>
         <name>Send_Email</name>
         <label>Send Email</label>
-        <locationX>396</locationX>
+        <locationX>528</locationX>
         <locationY>1548</locationY>
         <actionName>RI_SendEmailAction</actionName>
         <actionType>apex</actionType>
         <connector>
             <targetReference>Should_Send_SMS</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>For_Every_Policy</targetReference>
+        </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>fromAddress</name>
@@ -65,6 +69,10 @@
         <connector>
             <targetReference>For_Every_Policy</targetReference>
         </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>For_Every_Policy</targetReference>
+        </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>message</name>
@@ -84,7 +92,7 @@
     <assignments>
         <name>Set_Email_Variables</name>
         <label>Set Email Variables</label>
-        <locationX>715</locationX>
+        <locationX>1144</locationX>
         <locationY>1008</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
@@ -107,7 +115,7 @@
     <assignments>
         <name>Set_Final_Cancellation_Email_Variables</name>
         <label>Set Final Cancellation Email Variables</label>
-        <locationX>1056</locationX>
+        <locationX>1584</locationX>
         <locationY>1008</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
@@ -131,7 +139,7 @@
     <decisions>
         <name>Has_the_email_been_sent_previously</name>
         <label>Has the email been sent previously?</label>
-        <locationX>550</locationX>
+        <locationX>880</locationX>
         <locationY>1440</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
@@ -156,7 +164,7 @@
     <decisions>
         <name>Is_Contact_record_available</name>
         <label>Is Contact record available?</label>
-        <locationX>715</locationX>
+        <locationX>1144</locationX>
         <locationY>1224</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
@@ -181,8 +189,11 @@
     <decisions>
         <name>Should_email_be_sent_to_policy</name>
         <label>Should email be sent to policy?</label>
-        <locationX>1256</locationX>
+        <locationX>1760</locationX>
         <locationY>792</locationY>
+        <defaultConnector>
+            <targetReference>For_Every_Policy</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -224,7 +235,7 @@
     <decisions>
         <name>Should_Send_SMS</name>
         <label>Should Send SMS?</label>
-        <locationX>396</locationX>
+        <locationX>528</locationX>
         <locationY>1656</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
@@ -249,7 +260,7 @@
     <decisions>
         <name>When_was_the_policy_cancelled</name>
         <label>When was the policy cancelled?</label>
-        <locationX>1017</locationX>
+        <locationX>1496</locationX>
         <locationY>900</locationY>
         <defaultConnector>
             <targetReference>For_Every_Policy</targetReference>
@@ -360,7 +371,7 @@ TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_Associated_Contact</name>
         <label>Get Associated Contact</label>
-        <locationX>715</locationX>
+        <locationX>1144</locationX>
         <locationY>1116</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -472,7 +483,7 @@ TEXT({!For_Every_Policy.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_Previously_Sent_Email</name>
         <label>Get Previously Sent Email</label>
-        <locationX>550</locationX>
+        <locationX>880</locationX>
         <locationY>1332</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
