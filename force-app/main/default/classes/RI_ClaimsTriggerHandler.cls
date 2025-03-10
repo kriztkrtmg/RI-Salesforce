@@ -19,7 +19,7 @@ public with sharing class RI_ClaimsTriggerHandler {
 
 	public with sharing class AfterInsert implements HandleTrigger {
 		public void handle(VRNA__Claims__c[] history, VRNA__Claims__c[] current) {
-            RI_PolicyRiskFlagging.flagClaimsRiskToPolicy(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagClaimsRelatedRisk(current);
 		}
 	}
 }
