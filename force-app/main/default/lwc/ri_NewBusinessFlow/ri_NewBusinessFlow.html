@@ -22,6 +22,9 @@
 							filter={insuredAccountFilterCriteria}
 						></lightning-record-picker>
 					</form>
+					<template if:true={isPersonal}>
+						<c-new-business-flow-personal-form></c-new-business-flow-personal-form>
+					</template>
 				</div>
 				<div class="card right-card">
 					<form>
