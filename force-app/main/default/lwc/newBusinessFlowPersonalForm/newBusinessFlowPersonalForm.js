@@ -1,3 +1,264 @@
-import { LightningElement } from "lwc";
+import { LightningElement, track, wire, api } from "lwc";
+import { getPicklistValues } from "lightning/uiObjectInfoApi";
+import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
+import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
+import createAccountOrPolicy from '@salesforce/apex/RI_QuickProposal.createAccountOrPolicy';
+import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 
-export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {}
+export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
+    @track policyCoverageOptions = [];
+    @track referralSourceOptions = [];
+    @track policyRecordTypeId;
+    @track accountRecordTypeId; // Add accountRecordTypeId to wire the referral source picklist
+    // Define properties to hold form field values
+    @track firstName = '';
+    @track lastName = '';
+    @track homePhone = '';
+    @track mobilePhone = '';
+    @track email = '';
+    @track policyCoverageType = '';
+    @track effectiveDate = '';
+    @track howDidCustomerFindUs = '';
+    @track selectedCustomerId = '';
+    @track customerFilterCriteria = {}; // This would be the filter criteria for the customer record picker
+    @track referralFilterCriteria ={};
+    @track isSelectedCustomer = false; // Show/hide the customer picker based on certain conditions
+    @track isSelectedPartner = false; // Add isSelectedPartner to track referral source logic
+    @track isOthersSelected = false; // Show/hide the "Specify Others" field if true
+    @track street;
+    @track city;
+    @track state;
+    @track county;
+    @track zip;
+
+    @wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
+    wiredPolicyRecordTypeId(wireResult) {
+        const { data, error } = wireResult;
+        this.wiredPolicyRecordType = wireResult;
+        if (data) {
+            this.policyRecordTypeId = data;
+        } else if (error) {
+            this.error = error.body.message;
+        }
+    }
+
+    @wire(getAccountRecordTypeId, { lob: "Personal" }) // Wire for Account record type ID
+    wiredAccountRecordTypeId(wireResult) {
+        const { data, error } = wireResult;
+        if (data) {
+            this.accountRecordTypeId = data;
+        } else if (error) {
+            this.error = error.body.message;
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: "$policyRecordTypeId",
+        fieldApiName: POLICY_TYPE_FIELD
+    })
+    wiredPicklistValues({ data, error }) {
+        if (error) {
+            console.error("Error fetching picklist values for policyCoverageOptions:", error);
+            return;
+        }
+        if (data) {
+            this.policyCoverageOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value
+            }));
+            console.log("Policy Coverage Options:", this.policyCoverageOptions);
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: "$accountRecordTypeId",
+        fieldApiName: REFFERAL_TYPE_FIELD
+    })
+    wiredReferralSourcePicklistValues({ data, error }) {
+        if (error) {
+            console.error("Error fetching picklist values for referralSourceField:", error);
+            return;
+        }
+        if (data) {
+            this.referralSourceOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value
+            }));
+            console.log("Referral Source Options:", this.referralSourceOptions);
+        }
+    }
+
+    handleFieldChange(event) {
+        const field = event.target.name;
+        const value = event.target.value; // Correct the assignment to field value
+        if (field === "firstName") {
+            this.firstName = value;
+        } else if (field === "lastName") {
+            this.lastName = value;
+        } else if (field === "email") {
+            this.email = value;
+        } else if (field === "homePhone") {
+			this.homePhone = value;
+		} else if (field === "mobilePhone") {
+			this.mobilePhone = value;
+        } else if (field === "policyCoverageType") {
+			this.policyCoverageType = value;
+		} else if (field === "effectiveDate") {
+			this.effectiveDate = value;
+       } else if (field === "howDidCustomerFindUs") {
+            this.howDidCustomerFindUs = value;
+            if (this.howDidCustomerFindUs === "Referral Partner") {
+                this.isSelectedPartner = true;
+                this.isSelectedCustomer = false;
+            } else if (this.howDidCustomerFindUs === "Customer Referral") {
+                this.isSelectedCustomer = true;
+                this.isSelectedPartner = false;
+            } else {
+                this.isSelectedCustomer = false;
+                this.isSelectedPartner = false;
+            }
+        }
+    }
+
+    // Handles the customer record selection change
+    handleCustomerSelectChange(event) {
+        this.selectedCustomerId = event.detail.value;
+        this.isSelectedCustomer = Boolean(this.selectedCustomerId);
+    }
+    
+    // Handles the referral record selection change
+    handleReferralSelectChange(event) {
+        this.selectedReferralId = event.detail.value;
+        this.isSelectedPartner = Boolean(this.selectedPartnerId);
+    }
+
+    validateFields() {
+		let isValid = true;
+		let missingFields = [];
+		// Reset the error messages for all fields before validation
+		this.resetFieldErrors();
+		if (!this.selectedAccountId) {
+			// Personal validation
+			if (!this.firstName) {
+				isValid = false;
+				missingFields.push("First Name");
+				this.showErrorMessage("firstName", "First Name is required");
+			}
+			if (!this.lastName) {
+				isValid = false;
+				missingFields.push("Last Name");
+				this.showErrorMessage("lastName", "Last Name is required");
+			}
+			if (!this.email) {
+				isValid = false;
+				missingFields.push("Email");
+				this.showErrorMessage("email", "Email is required");
+			}
+			if (!this.homePhone) {
+				isValid = false;
+				missingFields.push("Phone");
+				this.showErrorMessage("homePhone", "Phone is required");
+			}
+			if (!this.howDidCustomerFindUs) {
+				isValid = false;
+				missingFields.push("Referral Source");
+				this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
+			} else {
+				if (this.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
+					isValid = false;
+					missingFields.push("Referral Partner");
+					this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
+				} else if(this.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
+					isValid = false;
+					missingFields.push("Customer Name");
+					this.showErrorMessage("selectedCustomerId", "Customer Name is required");
+				}
+			}
+			if (!this.street) {
+				isValid = false;
+				missingFields.push("Street");
+				this.showErrorMessage("street", "Street is required");
+			}
+			if (!this.city) {
+				isValid = false;
+				missingFields.push("City");
+				this.showErrorMessage("city", "City is required");
+			}
+			if (!this.state) {
+				isValid = false;
+				missingFields.push("State");
+				this.showErrorMessage("state", "State is required");
+			}
+			if (!this.zip) {
+				isValid = false;
+				missingFields.push("Zip Code");
+				this.showErrorMessage("zip", "Zip Code is required");
+			}
+		}
+		// Common validation
+		if (!this.policyCoverageType) {
+			isValid = false;
+			missingFields.push("Policy Coverage Type");
+			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
+		}
+		if (!this.effectiveDate) {
+			isValid = false;
+			missingFields.push("Effective Date");
+			this.showErrorMessage("effectiveDate", "Effective Date is required");
+		}
+		// If validation fails, show a toast and return false
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+			return false;
+		}
+		return true;
+	}
+
+    // Handles the save button click (e.g., to create an account or policy)
+    handleCreateAccountOrPolicy() {
+            if (this.validateFields()) {
+                const accountData = {};
+                this.isLoading = true;
+                accountData.VRNA__First_Name__c = this.firstName;
+                accountData.VRNA__Last_Name__c = this.lastName;
+                accountData.Phone = this.homePhone;
+                accountData.VRNA__Cell_Phone__c = this.mobilePhone;
+                accountData.VRNA__Email__c = this.email;
+                accountData.Name = this.firstName + " " + this.lastName;
+                accountData.VRNA__Effective_Date__c = this.effectiveDate;
+                accountData.VRNA__Policy_Type__c = this.policyCoverageType;
+                accountData.VRNA__Referral_Source__c = this.howDidCustomerFindUs;
+                accountData.ShippingStreet = this.street;
+                accountData.ShippingCity = this.city;
+                accountData.ShippingStateCode = this.state;
+                accountData.ShippingPostalCode = this.zip;
+                accountData.Mailing_County__c = this.county;
+                accountData.AccountId = this.selectedAccountId;
+                accountData.Partner__c = this.selectedPartnerId;
+                accountData.Customer_Name__c = this.selectedCustomerId;
+    
+                createAccountOrPolicy({ accountData })
+                    .then((result) => {
+                        if (this.isSelectedAccount) {
+                            this.showToast("Success", "Policy created successfully", "success");
+                        } else {
+                            this.showToast("Success", "Account and Policy created successfully", "success");
+                        }
+                        this.isSelectedAccount =false;
+                    })
+                    .catch((error) => {
+                        this.showToast("Error", error.body.message, "error");
+                    })
+                    .finally(() => {
+                        this.isLoading = false;
+                    });
+            }
+        }
+
+        // Handles changes in the address component (optional)
+    addressInputChange(event) {
+        // Example to capture address changes (you can expand this if needed)
+        console.log('Address Input Changed:', event.detail);
+    }
+    }

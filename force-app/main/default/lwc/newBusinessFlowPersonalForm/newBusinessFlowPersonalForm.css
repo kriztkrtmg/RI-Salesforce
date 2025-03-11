@@ -1,0 +1,23 @@
+.personal-form {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  
+  .left-section, .right-section {
+    flex: 1;
+  }
+  
+  .right-section {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .lightning-input,
+  .lightning-combobox,
+  .lightning-record-picker,
+  .lightning-radio-group,
+  .lightning-input-address {
+    margin-bottom: 15px;
+  }
+  

@@ -25,6 +25,9 @@
 					<template if:true={isPersonal}>
 						<c-new-business-flow-personal-form></c-new-business-flow-personal-form>
 					</template>
+					<template if:true={isCommercial}>
+						<c-new-business-flow-commercial-form></c-new-business-flow-commercial-form>
+					</template>
 				</div>
 				<div class="card right-card">
 					<form>

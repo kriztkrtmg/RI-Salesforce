@@ -1,0 +1,96 @@
+<template>
+    <div class="commercial-form">
+        <h2 style="font-weight: bold;">Commercial</h2>
+        <!-- Left Section (Company Details) -->
+        <div class="left-section">
+            <lightning-input
+                label="Company Name:"
+                name="companyName"
+                value={companyName}
+                onchange={handleFieldChange}
+                required>
+            </lightning-input>
+
+            <lightning-input 
+                label="FEIN/SS:" 
+                name="fein" 
+                value={fein}
+                onchange={handleFieldChange}>
+            </lightning-input>
+
+            <lightning-input 
+                label="Date Business Started:"
+                name="businessStartDate" 
+                value={businessStartDate}
+                type="date" onchange={handleFieldChange}></lightning-input>
+            <lightning-input label="First Name:" name="firstName"
+                value={firstName} onchange={handleFieldChange}
+                required></lightning-input>
+            <lightning-input label="Last Name:" name="lastName" value={lastName}
+                onchange={handleFieldChange}
+                required></lightning-input>
+            <lightning-input label="Business Phone:" name="homePhone"
+                value={homePhone} onchange={handleFieldChange}
+                type="phone" required></lightning-input>
+            <lightning-input label="Mobile Phone:" name="mobilePhone"
+                value={mobilePhone} onchange={handleFieldChange}
+                type="phone"></lightning-input>
+            <lightning-input label="Email:" name="email" value={email}
+                onchange={handleFieldChange} type="email"
+                required></lightning-input>
+
+                <lightning-input-address address-label="Address:"
+                street-label="Street" city-label="City"
+                country-label="Country" province-label="State/Province"
+                postal-code-label="Zip/Postal Code"
+                onchange={addressInputChange} show-address-lookup
+                required></lightning-input-address>
+        </div>
+
+        <!-- Right Section (Policy and Others) -->
+        <div class="right-section">
+            <lightning-combobox label="Policy / Coverage Type:"
+                name="policyCoverageType" value={policyCoverageType}
+                options={policyCoverageOptions} onchange={handleFieldChange}
+                required></lightning-combobox>
+            <lightning-input label="Effective Date:" value={effectiveDate}
+                name="effectiveDate"
+                onchange={handleFieldChange} type="date" data-id="effectiveDate"
+                required></lightning-input>
+
+            <lightning-combobox label="How did the customer find you?"
+                name="howDidCustomerFindUs"
+                value={howDidCustomerFindUs} options={referralSourceOptions}
+                onchange={handleFieldChange}
+                required></lightning-combobox>
+
+            <template if:true={isSelectedCustomer}>
+                <lightning-record-picker label="Customer Name:"
+                    placeholder="Search Customer Name.."
+                    object-api-name="Account"
+                    onchange={handleCustomerSelectChange}
+                    value={selectedCustomerId}
+                    filter={customerFilterCriteria}
+                    required></lightning-record-picker>
+            </template>
+
+            <template if:true={isSelectedPartner}>
+				<lightning-record-picker
+					label="Referral Partner:"
+					placeholder="Search Referral Partner.."
+					object-api-name="Account"
+					onchange={handleReferralSelectChange}
+					value={selectedReferralId}
+					filter={referralFilterCriteria}
+					required
+				></lightning-record-picker>
+			</template>
+
+        </div>
+    </div>
+    <lightning-button
+	label="Save"
+	onclick={handleCreateAccountOrPolicy}
+	variant="brand"
+	></lightning-button>
+</template>
