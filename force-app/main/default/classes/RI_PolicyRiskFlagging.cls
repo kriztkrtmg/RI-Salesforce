@@ -55,7 +55,7 @@ public with sharing class RI_PolicyRiskFlagging {
 	 * @param priorPolicyIds IDs of prior policies to fetch
 	 * @return Map of policy IDs to policy records
 	 */
-	private static Map<Id, VRNA__Policy__c> fetchPriorPolicies(Collection<Id> priorPolicyIds) {
+	private static Map<Id, VRNA__Policy__c> fetchPriorPolicies(List<Id> priorPolicyIds) {
 		return new Map<Id, VRNA__Policy__c>(
 			[
 				SELECT Id, VRNA__Current_Annual_Premium__c, Payment_Related_Risk__c
