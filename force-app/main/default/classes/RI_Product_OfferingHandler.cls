@@ -70,7 +70,7 @@ public with sharing class RI_Product_OfferingHandler {
         return new Map<Id, Account>([
             SELECT Id, Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, 
             Agency__c, Branch__c, VRNA__House_Account__c, 
-            VRNA__Account_Department__c, RecordType.DeveloperName 
+            VRNA__Account_Department__c, RecordType.DeveloperName, ShippingStateCode
             FROM Account 
             WHERE Id IN :accountIds
         ]);
@@ -91,6 +91,7 @@ public with sharing class RI_Product_OfferingHandler {
         newPolicy.VRNA__Account_Manager__c = relatedAccount.VRNA__Account_Manager__c;
         newPolicy.VRNA__Branch__c = relatedAccount.Branch__c;
         newPolicy.VRNA__Agency__c = relatedAccount.Agency__c;
+        newPolicy.VRNA__Policy_Issuing_State_picklist__c = relatedAccount.ShippingStateCode;
         
         return newPolicy;
     }
