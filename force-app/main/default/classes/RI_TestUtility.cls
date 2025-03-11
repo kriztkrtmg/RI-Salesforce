@@ -424,6 +424,15 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
+    @TestVisible
+	static Task createTaskWithoutWhatId() {
+		Task task = new Task();
+		task.Status = 'Not Started';
+		task.Subject = 'Test Task';
+        task.ActivityDate = System.today();
+        task.Priority = 'High';
+		return task;
+	}
 
 	@TestVisible
 	static Event createEvent(Id whatId) {

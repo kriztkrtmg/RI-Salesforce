@@ -208,14 +208,8 @@ public class RI_ProductOffering_TaskHandler_TEST {
         User testProducer = [SELECT Id, Email FROM User WHERE Email = 'produceruser@renegadeinsurance.com' LIMIT 1];
         
         // Create a test task
-        Task testTask = new Task(
-            Subject = 'Test Task for Cross sell',
-            Priority = 'High',
-            ActivityDate = System.today(),
-            Description = 'Test Description',
-            RecordTypeId = CROSS_SELL_RECORDTYPE_ID,
-            OwnerId = testProducer.Id
-        );
+        Task testTask = RI_TestUtility.createTaskWithoutWhatId();
+        testTask.RecordTypeId = CROSS_SELL_RECORDTYPE_ID;
         insert testTask;
         
         
@@ -236,13 +230,9 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', true, null);
         insert testOffering;
         
-        Task testTask = new Task(
-            Subject = 'Test Task for Cross sell',
-            Priority = 'High',
-            ActivityDate = System.today(),
-            Description = 'Test Description',
-            RecordTypeId = CROSS_SELL_RECORDTYPE_ID
-        );
+        Task testTask = RI_TestUtility.createTaskWithoutWhatId();
+        testTask.RecordTypeId = CROSS_SELL_RECORDTYPE_ID;
+        insert testTask;
         
         
         Test.startTest();
