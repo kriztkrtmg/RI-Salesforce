@@ -16,8 +16,6 @@ import getQuoteRequestData             from "@salesforce/apex/RI_QuoteRequestSel
 import validateAnswers                 from "@salesforce/apex/RI_QuotingController.validateAnswers";
 import fetchAppointedCarriers                from "@salesforce/apex/RI_QuotingPicklistController.fetchAppointedCarriers";
 
-import LOB_ICONS from "@salesforce/resourceUrl/lobIcons";
-
 import {reduceErrors}       from "c/baseUtils";
 import {configureQuestion}  from "c/quoteQuestionUtils";
 import { RefreshEvent} from 'lightning/refresh';
@@ -32,8 +30,6 @@ const NO_QUOTES_SELECTED_NOTICE = "No quotes were selected to save. Please make 
 const RETRY_TIMES = [5000, 10000, 15000, 30000, 30000, 30000];
 
 const RATER_AVAILABLE = "RATER_AVAILABLE";
-const RENEGADE_APPOINTED = "RENEGADE_APPOINTED";
-
 export default class QuoteWizard extends LightningElement {
 
 
