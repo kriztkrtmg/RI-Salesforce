@@ -1,40 +1,90 @@
 <template>
-	<div class="container">
-		<div class="content">
-			<h2>Add Business</h2>
-			<p>Add client or business to get started!</p>
-			<div class="cards">
-				<div class="card left-card">
-					<p>Start by selecting a line of business:</p>
-					<form>
+	<div class="bg-light">
+		<div class="container-box">
+			<div class="box-left-container">
+				<template if:true={isLobSelection}>
+					<div class="header">Add Business</div>
+					<p>Add client or business to get started!</p>
+				</template>
+				<template if:true={isNewBusiness}>
+					<div class="header">New Business</div>
+					<p>Start with a new client or business!</p>
+				</template>
+				<br />
+				<div class="box-left">
+					<template if:true={isLobSelection}>
+						<p>Start by selecting a line of business:</p>
 						<lightning-radio-group
 							label="Select the line of business:"
 							options={lobOptions}
 							value={selectedLOB}
-							onchange={handleLOBChange}
+							name="selectedLOB"
+							onchange={handleFieldChange}
+							class="custom-spacing"
+							type="button"
 						></lightning-radio-group>
-						<lightning-record-picker
-							label="Search for an account:"
-							placeholder="Enter the name of the existing account to search"
-							object-api-name="Account"
-							onchange={handleAccountSelectChange}
-							value={selectedAccountId}
-							filter={insuredAccountFilterCriteria}
-						></lightning-record-picker>
-					</form>
-					<template if:true={isPersonal}>
-						<c-new-business-flow-personal-form></c-new-business-flow-personal-form>
+
+						<!-- Separate box for Search for Account -->
+						<div class="search-account-box">
+							<lightning-record-picker
+								label="Search for an account:"
+								placeholder="Account to search"
+								object-api-name="Account"
+								name="selectedAccountId"
+								onchange={handleFieldChange}
+								value={selectedAccountId}
+								filter={insuredAccountFilterCriteria}
+								class="custom-spacing"
+							></lightning-record-picker>
+							<br />
+							<p>Leave this blank and click <b>Next</b> to start with a new customer.</p>
+						</div>
+
+						<!-- Add button here -->
+						<div class="submit-button-container">
+							<lightning-button
+								label="Next"
+								onclick={handleNextClick}
+								class="custom-spacing"
+							></lightning-button>
+						</div>
+					</template>
+					<template if:true={isNewBusiness}>
+						<!-- Conditional rendering for personal form -->
+						<template if:true={isPersonal}>
+							<c-new-business-flow-personal-form
+								class="custom-spacing"
+							></c-new-business-flow-personal-form>
+						</template>
+						<template if:true={isCommercial}>
+							<c-new-business-flow-commercial-form
+								class="custom-spacing"
+							></c-new-business-flow-commercial-form>
+						</template>
+						<div class="submit-button-container">
+							<lightning-button
+								label="Back"
+								onclick={handleBackClick}
+								class="custom-spacing"
+							></lightning-button>
+						</div>
 					</template>
 					<template if:true={isCommercial}>
 						<c-new-business-flow-commercial-form></c-new-business-flow-commercial-form>
 					</template>
 				</div>
-				<div class="card right-card">
-					<form>
-						<label for="signature">Sign on Signature</label>
-						<button type="submit">Sign</button>
-					</form>
+			</div>
+			<div class="box-right">
+				<h3>Did you know?</h3>
+				<br />
+				<p>eSign on Salesforce!</p>
+				<br />
+				<div class="image-container">
+					<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
 				</div>
+				<br />
+				<strong>Where do I find it?</strong><br />
+				Go to the documents tab under any policy.<br />
 			</div>
 		</div>
 	</div>

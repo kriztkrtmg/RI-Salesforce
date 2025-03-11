@@ -1,71 +1,96 @@
-body {
-	font-family: Arial, sans-serif;
+:host {
+	display: block;
+	height: 100vh; /* Ensure full viewport height */
+	width: 100vw; /* Ensure full viewport width */
 	margin: 0;
 	padding: 0;
-	background: linear-gradient(to right, #00467f, #a5cc82); /* Background */
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 100vh;
-	width: 100%;
+	overflow: hidden; /* Prevent content overflow */
+	background: linear-gradient(310deg, #bee6fa 40%, transparent 0%);
 }
 
-.container {
-	width: 90%; /* Full width for the container */
-	height: 80vh; /* Increased height for the container */
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	padding: 20px;
-	background: white;
-	border-radius: 10px;
-	box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-	text-align: center;
-	box-sizing: border-box;
+html,
+body {
+	background-color: white !important;
 }
 
-.cards {
+.container-box {
 	display: flex;
 	justify-content: space-between;
-	align-items: flex-start;
-	width: 100%;
-	gap: 20px; /* Added gap between cards */
+	align-items: flex-start; /* Align boxes to the top */
+	padding: 20px;
+	margin: 0 auto; /* Center the container on the page */
+	max-width: 1500px;
 }
 
-.card {
-	width: 48%; /* Increased width for larger cards */
-	height: 60%; /* Increased height to make the card larger */
-	padding: 40px; /* Increased padding for more space inside the card */
-	background: #f7f7f7;
+.box-left-container {
+	width: 48%; /* Take up 48% of the width to allow space between boxes */
+}
+
+.box-left {
+	background: white;
+	padding: 50px;
 	border-radius: 10px;
-	box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
-	text-align: left;
-	box-sizing: border-box;
-}
-
-.card form {
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+	margin-top: 10px;
+	width: 800px;
 	display: flex;
 	flex-direction: column;
+	justify-content: space-between;
 }
 
-.card form input {
-	margin-bottom: 15px; /* Increased margin for better spacing */
-	padding: 12px;
-	font-size: 16px;
+.box-right {
+	width: 25%; /* Take up 48% of the width */
+	background: white;
+	padding: 10px;
+	border-radius: 10px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
-.card form button {
-	align-self: flex-end;
-	padding: 15px 30px; /* Increased button size */
-	background: #333;
-	color: #fff;
-	border: none;
-	border-radius: 5px;
-	cursor: pointer;
-	font-size: 16px;
+.header {
+	font-size: 1.5rem;
+	font-weight: bold;
+	margin-bottom: 10px;
 }
 
-.card form button:hover {
-	background: #555;
+.search-account-box {
+	background-color: #f0f0f0; /* Light grey background */
+	padding: 15px;
+	border-radius: 10px;
+	margin-top: 20px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.submit-button-container {
+	display: flex;
+	justify-content: flex-end; /* Aligns the button to the right */
+	margin-top: 20px; /* Space between fields and the button */
+}
+.image-container {
+	position: relative;
+	height: 300px; /* You can adjust this to your preferred height */
+	width: 100%; /* Full width of the container */
+	overflow: hidden; /* Ensures no overflow */
+}
+
+.full-size-image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover; /* Ensures the image covers the container and maintains aspect ratio */
+}
+
+.radio-horizontal lightning-input {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 20px; /* Add spacing between options */
+}
+
+.box-right p {
+	font-size: 18px;
+}
+.box-right h3 {
+	font-size: 35px;
+	font-weight: bold;
+}
+.image-container img {
+	box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.4);
+	border-radius: 15px;
 }
