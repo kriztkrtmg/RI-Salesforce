@@ -7,16 +7,30 @@ public class RI_ProposedCarrier_TEST {
     private static Map<String, Object> setupTestData() {
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
+
+        VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(account.Id, 'Quoting', false);
+        priorPolicy.VRNA__House__c = true;
+        priorPolicy.VRNA__House__c = true;
+        priorPolicy.VRNA__Agency__c = null;
+        priorPolicy.VRNA__Branch__c = null;
+        priorPolicy.Is_Superseded_Policy_Proposed__c = false;
+        priorPolicy.VRNA__Expiration_Date__c = Date.today().addDays(5);
+        priorPolicy.VRNA__Effective_Date__c = Date.today().addDays(-355);
+
+        insert priorPolicy;
+
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Quoting', false);
         policy.VRNA__House__c = true;
         policy.VRNA__Agency__c = null;
         policy.VRNA__Branch__c = null;
+        policy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
         policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
         insert policy;
         
         Map<String, Object> testData = new Map<String, Object>{
             'account' => account,
-            'policy' => policy
+            'policy' => policy,
+            'priorPolicy' => priorPolicy
         };
         return testData;
     }
@@ -108,6 +122,11 @@ public class RI_ProposedCarrier_TEST {
             policy.VRNA__Status__c,
             'Policy status should be Proposal because update should succeed.'
         );
+
+        VRNA__Policy__c priorPolicy = [SELECT Is_Superseded_Policy_Proposed__c FROM VRNA__Policy__c WHERE Id = :((VRNA__Policy__c) testData.get('priorPolicy')).Id];
+
+        System.assertEquals(true, priorPolicy.Is_Superseded_Policy_Proposed__c, 'Prior policy should be marked as superseded.');
+
     }
     
     @isTest
