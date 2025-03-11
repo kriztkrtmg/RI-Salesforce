@@ -1,7 +1,13 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyRiskFlagging {
+	/**
+	 * Evaluates and flags payment-related risks for policies
+	 * @param currentPolicies List of policies to evaluate
+	 */
 	public static void evaluateAndFlagPaymentRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
 		Map<Id, Id> currentToPriorPolicyIds = new Map<Id, Id>();
+
+		// Filter policies that have prior expired policies and initial premium amounts
 		for (VRNA__Policy__c policy : currentPolicies) {
 			if (policy.VRNA__Prior_Expired_Policy__c != null && policy.VRNA__Initial_Premium_Amount__c != null) {
 				currentToPriorPolicyIds.put(policy.Id, policy.VRNA__Prior_Expired_Policy__c);
@@ -12,28 +18,44 @@ public with sharing class RI_PolicyRiskFlagging {
 			return;
 		}
 
+		// Fetch necessary data
 		Map<Id, VRNA__Policy__c> priorPoliciesMap = fetchPriorPolicies(currentToPriorPolicyIds.values());
 		Map<Id, Boolean> priorPolicyHasPCH = fetchPCHRecords(priorPoliciesMap.keySet());
 
+		// Process and update risk flags
 		updatePaymentRelatedRiskFlags(currentPolicies, priorPoliciesMap, priorPolicyHasPCH);
 	}
 
+	/**
+	 * Evaluates and flags claims-related risks
+	 * @param currentClaims List of claims to evaluate
+	 */
 	public static void evaluateAndFlagClaimsRelatedRisk(List<VRNA__Claims__c> currentClaims) {
 		Set<Id> policyIds = new Set<Id>();
-		for (VRNA__Claims__c claims : currentClaims) {
-			policyIds.add(claims.VRNA__Policy__c);
+
+		// Extract policy IDs from claims
+		for (VRNA__Claims__c claim : currentClaims) {
+			if (claim.VRNA__Policy__c != null) {
+				policyIds.add(claim.VRNA__Policy__c);
+			}
 		}
 
 		if (policyIds.isEmpty()) {
 			return;
 		}
 
+		// Fetch and process claims data
 		Map<Id, List<VRNA__Claims__c>> policiesToAllRelatedClaims = fetchPoliciesToAllRelatedClaims(policyIds);
 		Map<Id, VRNA__Policy__c> policiesMap = fetchClaimsRelatedPolicies(policiesToAllRelatedClaims.keySet());
 		updateClaimsRelatedRiskFlags(policiesToAllRelatedClaims, policiesMap);
 	}
 
-	private static Map<Id, VRNA__Policy__c> fetchPriorPolicies(List<Id> priorPolicyIds) {
+	/**
+	 * Fetches prior policies with required fields
+	 * @param priorPolicyIds IDs of prior policies to fetch
+	 * @return Map of policy IDs to policy records
+	 */
+	private static Map<Id, VRNA__Policy__c> fetchPriorPolicies(Collection<Id> priorPolicyIds) {
 		return new Map<Id, VRNA__Policy__c>(
 			[
 				SELECT Id, VRNA__Current_Annual_Premium__c, Payment_Related_Risk__c
@@ -43,6 +65,11 @@ public with sharing class RI_PolicyRiskFlagging {
 		);
 	}
 
+	/**
+	 * Fetches all claims related to given policies
+	 * @param policyIds Set of policy IDs
+	 * @return Map of policy IDs to lists of related claims
+	 */
 	private static Map<Id, List<VRNA__Claims__c>> fetchPoliciesToAllRelatedClaims(Set<Id> policyIds) {
 		Map<Id, List<VRNA__Claims__c>> policiesToAllRelatedClaims = new Map<Id, List<VRNA__Claims__c>>();
 
@@ -60,6 +87,11 @@ public with sharing class RI_PolicyRiskFlagging {
 		return policiesToAllRelatedClaims;
 	}
 
+	/**
+	 * Fetches policies with claims-related risk fields
+	 * @param policyIds Set of policy IDs
+	 * @return Map of policy IDs to policy records
+	 */
 	private static Map<Id, VRNA__Policy__c> fetchClaimsRelatedPolicies(Set<Id> policyIds) {
 		return new Map<Id, VRNA__Policy__c>(
 			[
@@ -70,8 +102,14 @@ public with sharing class RI_PolicyRiskFlagging {
 		);
 	}
 
+	/**
+	 * Fetches Policy Change History records for given policies
+	 * @param policyIds Set of policy IDs
+	 * @return Map of policy IDs to boolean indicating if PCH exists
+	 */
 	private static Map<Id, Boolean> fetchPCHRecords(Set<Id> policyIds) {
 		Map<Id, Boolean> policyHasPCH = new Map<Id, Boolean>();
+
 		for (VRNA__Change_Request_Endorsement__c pch : [
 			SELECT VRNA__Policy__c
 			FROM VRNA__Change_Request_Endorsement__c
@@ -87,6 +125,12 @@ public with sharing class RI_PolicyRiskFlagging {
 		return policyHasPCH;
 	}
 
+	/**
+	 * Updates payment-related risk flags on policies
+	 * @param currentPolicies List of current policies
+	 * @param priorPoliciesMap Map of prior policies
+	 * @param priorPolicyHasPCH Map indicating if prior policies have PCH records
+	 */
 	private static void updatePaymentRelatedRiskFlags(
 		List<VRNA__Policy__c> currentPolicies,
 		Map<Id, VRNA__Policy__c> priorPoliciesMap,
@@ -114,6 +158,13 @@ public with sharing class RI_PolicyRiskFlagging {
 		}
 	}
 
+	/**
+	 * Evaluates payment-related risk flags for a policy
+	 * @param policy Current policy
+	 * @param priorPolicy Prior policy
+	 * @param priorPolicyHasPCH Map indicating if prior policies have PCH records
+	 * @return Set of risk flags
+	 */
 	private static Set<String> evaluatePaymentRelatedRiskFlags(
 		VRNA__Policy__c policy,
 		VRNA__Policy__c priorPolicy,
@@ -121,10 +172,12 @@ public with sharing class RI_PolicyRiskFlagging {
 	) {
 		Set<String> riskFlags = new Set<String>();
 
+		// Maintain existing risk flags
 		if (priorPolicy.Payment_Related_Risk__c != null) {
 			riskFlags.addAll(priorPolicy.Payment_Related_Risk__c.split(';'));
 		}
 
+		// Calculate premium increase percentage
 		Decimal premiumIncrease = 0;
 		if (priorPolicy.VRNA__Current_Annual_Premium__c > 0) {
 			premiumIncrease =
@@ -132,6 +185,7 @@ public with sharing class RI_PolicyRiskFlagging {
 				priorPolicy.VRNA__Current_Annual_Premium__c) * 100;
 		}
 
+		// Add risk flags based on conditions
 		if (premiumIncrease >= 25) {
 			riskFlags.add('Premium_Increase_Greater_Than_25');
 		}
@@ -143,15 +197,23 @@ public with sharing class RI_PolicyRiskFlagging {
 		return riskFlags;
 	}
 
+	/**
+	 * Updates claims-related risk flags on policies
+	 * @param policiesToAllRelatedClaims Map of policies to their related claims
+	 * @param policiesMap Map of policy IDs to policy records
+	 */
 	private static void updateClaimsRelatedRiskFlags(
 		Map<Id, List<VRNA__Claims__c>> policiesToAllRelatedClaims,
 		Map<Id, VRNA__Policy__c> policiesMap
 	) {
 		List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
-		for (VRNA__Policy__c policy : policiesMap.values()) {
-			Set<String> riskFlags = evaluateClaimsRelatedRiskFlags(policy);
-			String newRiskFlags = String.join(riskFlags, ';');
+		for (Id policyId : policiesToAllRelatedClaims.keySet()) {
+			VRNA__Policy__c policy = policiesMap.get(policyId);
+			List<VRNA__Claims__c> relatedClaims = policiesToAllRelatedClaims.get(policyId);
+
+			Set<String> riskFlags = evaluateClaimsRelatedRiskFlags(policy, relatedClaims);
+			String newRiskFlags = String.join(new List<String>(riskFlags), ';');
 
 			if (newRiskFlags != policy.Claims_Related_Risk__c) {
 				policy.Claims_Related_Risk__c = newRiskFlags;
@@ -164,15 +226,48 @@ public with sharing class RI_PolicyRiskFlagging {
 		}
 	}
 
-	private static Set<String> evaluateClaimsRelatedRiskFlags(VRNA__Policy__c policy) {
+	/**
+	 * Evaluates claims-related risk flags for a policy
+	 * @param policy Policy to evaluate
+	 * @param relatedClaims List of claims related to the policy
+	 * @return Set of risk flags
+	 */
+	private static Set<String> evaluateClaimsRelatedRiskFlags(
+		VRNA__Policy__c policy,
+		List<VRNA__Claims__c> relatedClaims
+	) {
 		Set<String> riskFlags = new Set<String>();
 
+		// Maintain existing risk flags
 		if (policy.Claims_Related_Risk__c != null) {
 			riskFlags.addAll(policy.Claims_Related_Risk__c.split(';'));
 		}
 
+		// Add risk flags based on conditions
 		riskFlags.add('Recent_Claims_Filed');
 
+		if (relatedClaims.size() > 1) {
+			riskFlags.add('Multiple_Claims');
+		}
+
+		if (hasAnyOpenClaims(relatedClaims)) {
+			riskFlags.add('Open_or_Unresolved_Claims');
+		}
+
 		return riskFlags;
+	}
+
+	/**
+	 * Checks if any claims in the list have an 'Open' status
+	 * @param relatedClaims List of claims to check
+	 * @return True if any claim has 'Open' status, false otherwise
+	 */
+	private static Boolean hasAnyOpenClaims(List<VRNA__Claims__c> relatedClaims) {
+		for (VRNA__Claims__c claim : relatedClaims) {
+			if (claim.VRNA__Status__c == 'Open') {
+				return true;
+			}
+		}
+		return false;
 	}
 }
