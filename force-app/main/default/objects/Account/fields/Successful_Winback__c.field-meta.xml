@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Successful_Winback__c</fullName>
+    <description>Indicates whether the win-back attempt was successful</description>
     <externalId>false</externalId>
-    <label>Successful Winback</label>
+    <label>Successful Winback?</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Picklist</type>

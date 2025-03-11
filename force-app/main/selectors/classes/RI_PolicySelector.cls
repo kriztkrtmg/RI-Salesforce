@@ -25,6 +25,7 @@ public without sharing class RI_PolicySelector {
 	}
 
 	static Set<String> fieldListForPolicyNumber = new Set<String>{
+		'CCV_Policy__c',
 		'VRNA__Account__c',
 		'VRNA__Status__c',
 		'VRNA__Policy_Number__c',

@@ -1725,11 +1725,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Reason_for_Unsuccessful_Winback__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Residence_Address__c</field>
         <readable>true</readable>
@@ -1757,11 +1752,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.State__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Successful_Winback__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

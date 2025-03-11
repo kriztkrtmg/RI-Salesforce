@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Reason_for_Unsuccessful_Winback__c</fullName>
+    <description>Captures the reason why the win-back attempt failed</description>
     <externalId>false</externalId>
     <label>Reason for Unsuccessful Winback</label>
     <length>3000</length>

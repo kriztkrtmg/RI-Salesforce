@@ -54,8 +54,12 @@ export default class CarrierAttributeSearch extends LightningElement {
         { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },
         { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
         { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
-        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true}
-        // { label: 'Rater Available?', fieldName: 'Rater_Available__c', type: 'boolean' }
+        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true},
+        { label: 'Rater Available?', fieldName: 'RaterCheck', sortable: true, 
+            cellAttributes: { 
+                class: { fieldName: 'raterColorClass' }
+            }
+        }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
 
@@ -181,6 +185,9 @@ export default class CarrierAttributeSearch extends LightningElement {
                 ...row,
                 Fee: (row.Appointment_Fees__c === undefined) ? 'N/A' : 
                 ('$ ' + row.Appointment_Fees__c),
+                RaterCheck: row.Rater_Available__c ? 'Yes' : 'No',
+                raterColorClass: row.Rater_Available__c ? 
+                    'slds-text-color_success' : 'slds-text-color_error',
                 CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
             };
         });
