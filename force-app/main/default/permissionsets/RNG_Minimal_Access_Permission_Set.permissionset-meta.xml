@@ -4995,6 +4995,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Proposed_Carrier__c.Is_File_Uploaded__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6441,6 +6446,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.AOR_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Is_Superseded_Policy_Proposed__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

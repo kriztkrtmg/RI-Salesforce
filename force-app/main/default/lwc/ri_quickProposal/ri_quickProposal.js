@@ -142,6 +142,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	// Tracked slides array
     @track slides = [];
 	selectedSlidesArray = [];
+	isFileUploaded = false;
 	get hasPermission() {
         return true;
     }
@@ -1245,13 +1246,19 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					recommendedQuote: this.recommendedQuote,
 					fileName: this.fileName
 				};
+				if (this.fileData) {
+					this.isFileUploaded = true;
+				} else {
+					this.isFileUploaded = false;
+				}
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
 					Premium__c: this.quotePremiumAmount,
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
 					Competitive_Quote_Flag__c: this.recommendedQuote,
-					Policy__c: this.selectedPolicyId
+					Policy__c: this.selectedPolicyId,
+					Is_File_Uploaded__c: this.isFileUploaded
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {

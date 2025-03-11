@@ -49,10 +49,10 @@ public with sharing class RI_ProposedCarrier {
 		if (!allPolicyIds.isEmpty()) {
 			validateProposalPolicy(allPolicyIds);
 		}
-
-		if (!mapValuesToUpdatePolicy.isEmpty()) {
-			mapWonPCToPolicy(mapValuesToUpdatePolicy);
-		}
+        
+        if (!mapValuesToUpdatePolicy.isEmpty()) {
+            mapWonPCToPolicy(mapValuesToUpdatePolicy);
+        }
 	}
 
 	private static void validateProposalPolicy(Set<Id> policyIdsToCheck) {

@@ -26,6 +26,8 @@ public without sharing class RI_PolicySelector {
 
 	static Set<String> fieldListForPolicyNumber = new Set<String>{
 		'CCV_Policy__c',
+		'VRNA__Superseded_By__c',
+		'Is_Superseded_Policy_Proposed__c',
 		'VRNA__Account__c',
 		'VRNA__Status__c',
 		'VRNA__Policy_Number__c',
@@ -545,6 +547,18 @@ public without sharing class RI_PolicySelector {
 			FROM VRNA__Policy_PL_Schedule_Item_Junction__c
 			WHERE VRNA__Policy__c = :policyId
 		];
+
+		List<Proposed_Carrier__c> proposals = [
+			SELECT Id, Policy_Term__c, Premium__c, Status__c, Name, Competitive_Quote_Flag__c, Is_File_Uploaded__c,
+				   Carrier_Name__c, Carrier_Name__r.Name,
+				   (SELECT Id, Coverage_Value__c, Coverage_Type__c, Option__c FROM Proposed_Coverages__r)
+			FROM Proposed_Carrier__c
+			WHERE Policy__c = :policyId
+		];		
+
+		if (proposals != null && !proposals.isEmpty()) {
+			policyDetailsResponse.proposals = proposals;
+		}
 
 		// Extract vehicle IDs from the junction object
 		Set<Id> scheduleIds = new Set<Id>();

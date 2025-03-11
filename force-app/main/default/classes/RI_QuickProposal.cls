@@ -211,6 +211,14 @@ public with sharing class RI_QuickProposal {
 				proposedCarrier.Comments__c = (String) quoteData.get('Comments__c').trim();
 			}
 			if (
+				quoteData.containsKey('Is_File_Uploaded__c') &&
+				isNotNullOrEmpty((String) quoteData.get('Is_File_Uploaded__c'))
+			) {
+				proposedCarrier.Is_File_Uploaded__c = Boolean.valueOf(
+					(String) quoteData.get('Is_File_Uploaded__c').trim()
+				);
+			}
+			if (
 				quoteData.containsKey('Competitive_Quote_Flag__c') &&
 				isNotNullOrEmpty((String) quoteData.get('Competitive_Quote_Flag__c'))
 			) {
