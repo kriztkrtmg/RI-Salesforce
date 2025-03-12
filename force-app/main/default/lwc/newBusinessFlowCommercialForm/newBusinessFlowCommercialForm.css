@@ -1,27 +1,45 @@
 /* commercial-form.css */
 .commercial-form {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
 }
 
-.left-section, .right-section {
-    flex: 1;
+.left-section,
+.right-section {
+	flex: 1;
 }
 
 .right-section {
-    display: flex;
-    flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }
 
 .lightning-input,
-  .lightning-combobox,
-  .lightning-record-picker,
-  .lightning-radio-group,
-  .lightning-input-address {
-    margin-bottom: 15px;
-  }
+.lightning-combobox,
+.lightning-record-picker,
+.lightning-radio-group,
+.lightning-input-address {
+	margin-bottom: 15px;
+}
+
+.loading-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000; /* Ensure it stays on top */
+	backdrop-filter: blur(5px); /* Blur effect */
+}
+
+.submit-button-container {
+	display: flex;
+	justify-content: flex-end; /* Aligns the button to the right */
+	margin-top: 20px; /* Space between fields and the button */
+}
 
 /* Optional: You can also add some styling for specific fields */
-
-  
