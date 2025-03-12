@@ -11,11 +11,13 @@ public with sharing class RI_Product_OfferingHandler {
         .getRecordTypeId();
     
     public static void execute(List<Product_Offering__c> newList) {
-        if (Trigger.isBefore) {
-            if (Trigger.isInsert) {
+        if (Trigger.isInsert) {
+            if (Trigger.isBefore) {
                 prepareDataForInsert(newList);
             }
-            
+            if (Trigger.isAfter) {
+                RI_ProductOffering_TaskHandler.createTasksForProductOfferings(newList);
+            }
         }
     }
     
@@ -56,8 +58,6 @@ public with sharing class RI_Product_OfferingHandler {
     
     private static Set<Id> getAccountIdsFromProductOfferings(List<Product_Offering__c> records) {
         Set<Id> accountIds = new Set<Id>();
-        
-        // Collect all unique Master Account IDs from Product Offerings
         for (Product_Offering__c product : records) {
             if (product.Master_Account__c != null) {
                 accountIds.add(product.Master_Account__c);
@@ -116,18 +116,15 @@ public with sharing class RI_Product_OfferingHandler {
         }
     }
     
-    // Log save results, handling errors in bulk
     private static void logSaveResults(List<Database.SaveResult> results) {
         List<String> errorMessages = new List<String>();
         
-        // Check if there were any errors during the DML operation
         for (Database.SaveResult result : results) {
             if (!result.isSuccess()) {
                 errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
             }
         }
         
-        // If there are any errors, log them
         if (!errorMessages.isEmpty()) {
             Logger.error(String.join(errorMessages, '\n'));
             Logger.saveLog();
