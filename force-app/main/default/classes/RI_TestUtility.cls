@@ -424,6 +424,15 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
+    @TestVisible
+	static Task createTaskWithoutWhatId() {
+		Task task = new Task();
+		task.Status = 'Not Started';
+		task.Subject = 'Test Task';
+        task.ActivityDate = System.today();
+        task.Priority = 'High';
+		return task;
+	}
 
 	@TestVisible
 	static Event createEvent(Id whatId) {
@@ -445,6 +454,21 @@ public class RI_TestUtility {
         callLog.Interaction_Id__c = interactionId;
 		return callLog;
 	}
+    @TestVisible
+    static Product_Offering__c createProductOffering(Id accountId, Id policyId, String isInsured, Boolean needsInstantQuote, Date followUpDate) {
+        return new Product_Offering__c(
+            Master_Account__c = accountId,
+            Cross_Sell_Policy__c = policyId,
+            Is_it_currently_Insured__c = isInsured,
+            Info_unavailable_needs_instant_quote__c = needsInstantQuote,
+            Policy_Type__c = 'Motorcycle',
+            Current_Premium__c = 1000,
+            Current_Expiration__c = Date.today().addDays(30),
+            Remarks__c = 'Test Remarks',
+            Interested__c = 'Yes',
+            Follow_Up_Date__c = followUpDate
+        );
+    }
 
 	@TestVisible
 	public static ContentDocumentLink createFile(Id linkedEntityId) {
