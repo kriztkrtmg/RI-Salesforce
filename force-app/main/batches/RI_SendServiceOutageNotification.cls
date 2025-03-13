@@ -104,27 +104,29 @@ public class RI_SendServiceOutageNotification implements Database.Batchable<sObj
                 email.setOrgWideEmailAddressId(sender.Id);
                 
                 emailsToSend.add(email);
+                acc.Phone_Outage_Notification_Sent__c = true; // Uncomment if you have this field
+                accountsToUpdate.add(acc);
             } 
+            
             // If no contact but account has email
-            else if (acc.VRNA__Email__c != null && acc.VRNA__Email__c.trim() != '') {
-                // Create a direct email to the account's email address
-                Messaging.SingleEmailMessage directEmail = new Messaging.SingleEmailMessage();
-                directEmail.setToAddresses(new String[] { acc.VRNA__Email__c });
-                directEmail.setReplyTo(sender.Address);
-                directEmail.setOrgWideEmailAddressId(sender.Id);
-                directEmail.setSaveAsActivity(false); // Cannot save as activity without a recipient Id
-                directEmail.setSubject('Important: Temporary Phone Number Change');
+            // else if (acc.VRNA__Email__c != null && acc.VRNA__Email__c.trim() != '') {
+            //     // Create a direct email to the account's email address
+            //     Messaging.SingleEmailMessage directEmail = new Messaging.SingleEmailMessage();
+            //     directEmail.setToAddresses(new String[] { acc.VRNA__Email__c });
+            //     directEmail.setReplyTo(sender.Address);
+            //     directEmail.setOrgWideEmailAddressId(sender.Id);
+            //     directEmail.setSaveAsActivity(false); // Cannot save as activity without a recipient Id
+            //     directEmail.setSubject('Important: Temporary Phone Number Change');
                 
-                // Need to build the email body manually since we can't use a template without a recipient
-                String emailBody = getServiceOutageEmailBody();
-                directEmail.setHtmlBody(emailBody);
+            //     // Need to build the email body manually since we can't use a template without a recipient
+            //     String emailBody = getServiceOutageEmailBody();
+            //     directEmail.setHtmlBody(emailBody);
                 
-                directEmailsToSend.add(directEmail);
-            }
+            //     directEmailsToSend.add(directEmail);
+            // }
             
             // Mark account as notified (optional)
-            acc.Phone_Outage_Notification_Sent__c = true; // Uncomment if you have this field
-            accountsToUpdate.add(acc);
+            
         }
         System.debug('emailsToSend: ' + emailsToSend.size());
         System.debug('directEmailsToSend: ' + directEmailsToSend.size());
