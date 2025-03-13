@@ -1,3 +1,22 @@
 <template>
-    <p>Added to Sales Pipeline!</p>
+    <div class="success-container">
+        <h1>Success</h1>
+        <p>A Policy has been created.</p>
+        
+        <div class="message-box">
+            <div class="icon-container">
+                <span class="checkmark">&#10003;</span>
+            </div>
+            <div class="text-container">
+                <h2>Added to Sales Pipeline!</h2>
+                <p>A policy on the system has been created – start adding your quotes or launch rater to generate a quote!</p>
+            </div>
+        </div>
+ 
+        <div class="button-container">
+            <lightning-button label="Go to Policy Page" onclick={handleGoToPolicyPage} variant="brand"></lightning-button>
+            <lightning-button label="Launch Rater"></lightning-button>
+            <lightning-button label="Add Quotes"></lightning-button>
+        </div>
+    </div>
 </template>
