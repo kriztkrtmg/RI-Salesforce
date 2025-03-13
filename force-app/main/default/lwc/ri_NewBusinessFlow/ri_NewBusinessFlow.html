@@ -51,6 +51,7 @@
 					</template>
 					<template if:true={isNewBusiness}>
 						<!-- Conditional rendering for personal form -->
+						<template if:false={isExistingAccount}>
 						<template if:true={isPersonal}>
 							<c-new-business-flow-personal-form
 								class="custom-spacing"
@@ -60,6 +61,7 @@
 							<c-new-business-flow-commercial-form
 								class="custom-spacing"
 							></c-new-business-flow-commercial-form>
+						</template>
 						</template>
 						<template if:true={isExistingAccount}>
 							<c-ri-_-new-business-flow-existing-account-form record-id={selectedAccountId}></c-ri-_-new-business-flow-existing-account-form>

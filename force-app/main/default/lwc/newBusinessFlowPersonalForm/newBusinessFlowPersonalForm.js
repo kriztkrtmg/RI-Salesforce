@@ -34,6 +34,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track zip;
 	isLoading = false;
     @track showNewBusinessFlow = false;
+	@track isSaved = false;
+	policyId = "";
 
 	@wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -241,6 +243,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
+					this.policyId = result;
+					this.isSaved = true;
 					this.showToast("Success", "Account and Policy created successfully", "success");
 					this.resetAccountFields();
 				})
