@@ -7,6 +7,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	selectedAccountId = "";
 	isNewBusiness = false;
 	isLobSelection = true;
+	isExistingAccount = false;
 
 	insuredAccountFilterCriteria = {
 		criteria: [
@@ -50,12 +51,8 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 			this.selectedLOB = value;
 		}
 
-		console.log("Selected Account ID: " + this.selectedAccountId);
-		console.log("Selected Account field: " + field);
-		console.log("Selected Account value: " + value);
-
 		if (field === "selectedAccountId") {
-			this.selectedAccountId = value;
+			this.selectedAccountId = event.detail.recordId;
 		}
 	}
 
@@ -64,7 +61,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		this.isNewBusiness = true;
 		this.isLobSelection = false;
 		if (this.selectedAccountId) {
-			console.log("Account ID: " + this.selectedAccountId);
+			this.isExistingAccount = true;
 		} else {
 			// Otherwise, determine if Personal or Commercial LOB is selected
 			if (this.selectedLOB) {
@@ -82,6 +79,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		this.isLobSelection = true;
 		this.selectedAccountId = "";
 		this.selectedLOB = "";
+		this.isExistingAccount = false;
 	}
 
 	toggleLOBFields() {

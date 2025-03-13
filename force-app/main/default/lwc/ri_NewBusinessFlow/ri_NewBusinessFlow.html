@@ -61,6 +61,10 @@
 								class="custom-spacing"
 							></c-new-business-flow-commercial-form>
 						</template>
+						<template if:true={isExistingAccount}>
+							<c-ri-_-new-business-flow-existing-account-form record-id={selectedAccountId}></c-ri-_-new-business-flow-existing-account-form>
+						</template>						
+
 						<div class="submit-button-container">
 							<lightning-button
 								label="Back"

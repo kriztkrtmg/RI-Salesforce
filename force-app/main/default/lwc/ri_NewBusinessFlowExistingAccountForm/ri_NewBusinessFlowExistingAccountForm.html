@@ -1,0 +1,15 @@
+<!-- childComponent.html -->
+<template>
+	<div class="search-account-box">
+		<lightning-record-picker
+			label="Account"
+			placeholder="Account to search"
+			object-api-name="Account"
+			name="recordId"
+			onchange={handleFieldChange}
+			value={recordId}
+			filter={insuredAccountFilterCriteria}
+			class="custom-spacing"
+		></lightning-record-picker>
+	</div>
+</template>
