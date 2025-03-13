@@ -22,6 +22,8 @@ public with sharing class RI_ProductOffering_TaskHandler {
             CreatedBy.Name,
             CreatedDate,
             Cross_Sell_Policy__c,
+            Master_Policy__r.VRNA__House__c,
+            Master_Policy__r.VRNA__Account_Manager__c,
             Cross_Sell_Policy__r.VRNA__House__c,
             Cross_Sell_Policy__r.VRNA__Account_Manager__c,
             Cross_Sell_Policy__r.CreatedDate, 
@@ -42,7 +44,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
         
         Set<Id> ownerIds = new Set<Id>();
         for (Product_Offering__c offering : offerings) {
-            String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+            String ownerId = offering.Master_Policy__r.VRNA__House__c ? offering.Master_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
             if (ownerId != null) {
                 ownerIds.add(ownerId);
             }
@@ -92,7 +94,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Create a task based on the product offering's details
     public static Task createTask(Product_Offering__c offering,Map<Id, User> userMap ) {
         Task newTask = new Task();
-        String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+        String ownerId = offering.Master_Policy__r.VRNA__House__c ? offering.Master_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
         if (!userMap.containsKey(ownerId)) {
             return new Task();
         }

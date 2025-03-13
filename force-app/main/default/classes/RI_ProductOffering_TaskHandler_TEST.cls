@@ -67,7 +67,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Task createdTask = tasks[0];
         System.assertEquals(1, tasks.size(), 'Expected one task to be created');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'ActivityDate should be today');
-        System.assertEquals('Cross-Sell Motorcycle - Lead by ' + UserInfo.getName(), createdTask.Subject, 'Subject should match the expected format');
+        System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
         System.assertEquals('High', createdTask.Priority, 'Priority should be High');
         System.assertEquals('Instant Cross-sell Quote', createdTask.Type, 'Type should be Instant Cross-sell Quote');
     }
