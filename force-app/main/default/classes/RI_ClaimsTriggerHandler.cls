@@ -5,7 +5,7 @@ public with sharing class RI_ClaimsTriggerHandler {
 
 	static Map<String, Type> handlerMap = new Map<String, Type>{
 		'AFTER_INSERT' => AfterInsert.class,
-		'AFTER_UPDATE' => AfterInsert.class
+		'AFTER_UPDATE' => AfterUpdate.class
 	};
 
 	public static void execute(VRNA__Claims__c[] history, VRNA__Claims__c[] current) {
