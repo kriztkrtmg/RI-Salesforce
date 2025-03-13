@@ -3,6 +3,7 @@
  * @author            : Arijeet
  * @last modified on  : 02-14-2025
 **/
+@SuppressWarnings( 'PMD.NcssMethodCount, PMD.CognitiveComplexity' )
 public with sharing class RI_DocuSealSubmissionController {
     /**
      * Represents a submitter in the e-sign process
