@@ -106,28 +106,28 @@ public with sharing class RI_ProductOffering_TaskHandler {
         // Determine task type and priority based on conditions
 
          if ((offering.Is_it_currently_Insured__c == 'Yes' || offering.Is_it_currently_Insured__c == 'Maybe') && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name +' - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'High';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Needs Instant Quote');
         }
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' uninsured - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' uninsured - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'Normal';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Not Insured Needs Instant Quote');
         } 
         else if (offering.Is_it_currently_Insured__c == 'Yes' && offering.Current_Expiration__c != null) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'High';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Currently Insured with Expiration');
         } 
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
                 DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy'); 
             newTask.Priority = 'Normal';
             newTask.Type = 'Cross-sell Quote';
@@ -136,7 +136,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
         } 
 
         else if (offering.Is_it_currently_Insured__c == 'Maybe' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
                 DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
             newTask.Priority = 'Normal';
             newTask.Type = 'Cross-sell Quote';
@@ -168,7 +168,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
                 description += buildNotInsuredFollowUpDescription(offering);
             }
             when 'Not Insured Needs Instant Quote' {
-                description += buildNotInsuredInstantQuoteDescription(offering);
+                description = buildNotInsuredInstantQuoteDescription(offering) + description;
             }
             when 'Maybe Insured with Follow-up Date' {
                 description += buildMaybeInsuredFollowUpDescription(offering);
@@ -203,7 +203,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Method for "Not Insured Needs Instant Quote" scenario
     private static String buildNotInsuredInstantQuoteDescription(Product_Offering__c offering) {
         return 'Client is not insured! - Instantly Follow Today ' + System.today().format() + '\n' +
-            'Interest Level:' + offering.Interested__c + '\n';
+             'Interest Level: ' + offering.Interested__c + '\n';
     }
     
     // Method for "Maybe Insured with Follow-up Date" scenario
