@@ -240,6 +240,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Partner__c = this.selectedPartnerId;
 			accountData.Customer_Name__c = this.selectedCustomerId;
+			accountData.Lob = "Personal";
 
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
