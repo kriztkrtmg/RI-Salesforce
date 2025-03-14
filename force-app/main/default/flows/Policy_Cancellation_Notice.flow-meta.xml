@@ -4,7 +4,7 @@
         <name>Send_Email</name>
         <label>Send Email</label>
         <locationX>182</locationX>
-        <locationY>1308</locationY>
+        <locationY>1200</locationY>
         <actionName>RI_SendEmailAction</actionName>
         <actionType>apex</actionType>
         <connector>
@@ -59,7 +59,7 @@
         <name>Send_SMS</name>
         <label>Send SMS</label>
         <locationX>50</locationX>
-        <locationY>1524</locationY>
+        <locationY>1416</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -81,8 +81,8 @@
     <assignments>
         <name>Set_Email_Variables</name>
         <label>Set Email Variables</label>
-        <locationX>347</locationX>
-        <locationY>576</locationY>
+        <locationX>116</locationX>
+        <locationY>684</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
             <operator>Assign</operator>
@@ -98,14 +98,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Associated_Contact</targetReference>
+            <targetReference>Get_Previously_Sent_Email</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Set_Final_Cancellation_Email_Variables</name>
         <label>Set Final Cancellation Email Variables</label>
-        <locationX>611</locationX>
-        <locationY>684</locationY>
+        <locationX>380</locationX>
+        <locationY>792</locationY>
         <assignmentItems>
             <assignToReference>Sender_Email_Address</assignToReference>
             <operator>Assign</operator>
@@ -121,14 +121,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Associated_Contact</targetReference>
+            <targetReference>Get_Previously_Sent_Email</targetReference>
         </connector>
     </assignments>
     <decisions>
         <name>Has_the_email_been_sent_previously</name>
         <label>Has the email been sent previously?</label>
         <locationX>380</locationX>
-        <locationY>1200</locationY>
+        <locationY>1092</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -147,36 +147,14 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_Contact_record_available</name>
-        <label>Is Contact record available?</label>
-        <locationX>611</locationX>
-        <locationY>984</locationY>
-        <defaultConnectorLabel>Unavailable</defaultConnectorLabel>
-        <rules>
-            <name>Available</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Associated_Contact</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Previously_Sent_Email</targetReference>
-            </connector>
-            <label>Available</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Should_Email_Be_Sent_To_Policy</name>
         <label>Should Email Be Sent To Policy?</label>
-        <locationX>875</locationX>
-        <locationY>252</locationY>
+        <locationX>644</locationX>
+        <locationY>360</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>NOT (1 OR (2 AND 3)) OR 4</conditionLogic>
+            <conditionLogic>(NOT (1 OR (2 AND 3)) OR 4 ) AND 5</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Superseded_By__r.RecordType.DeveloperName</leftValueReference>
                 <operator>StartsWith</operator>
@@ -205,6 +183,13 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Associated_Contact</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>When_Was_The_Policy_Cancelled</targetReference>
             </connector>
@@ -215,7 +200,7 @@
         <name>Should_Send_SMS</name>
         <label>Should Send SMS?</label>
         <locationX>182</locationX>
-        <locationY>1416</locationY>
+        <locationY>1308</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Confirm_Send_SMS</name>
@@ -236,8 +221,8 @@
     <decisions>
         <name>When_Was_The_Policy_Cancelled</name>
         <label>When Was The Policy Cancelled?</label>
-        <locationX>611</locationX>
-        <locationY>360</locationY>
+        <locationX>380</locationX>
+        <locationY>468</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>X2_Days_Ago</name>
@@ -323,11 +308,11 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_Associated_Contact</name>
         <label>Get Associated Contact</label>
-        <locationX>611</locationX>
-        <locationY>876</locationY>
+        <locationX>644</locationX>
+        <locationY>252</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Contact_record_available</targetReference>
+            <targetReference>Should_Email_Be_Sent_To_Policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -344,8 +329,8 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_COO_Email_address</name>
         <label>Get COO Email address</label>
-        <locationX>611</locationX>
-        <locationY>576</locationY>
+        <locationX>380</locationX>
+        <locationY>684</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_Final_Cancellation_Email_Variables</targetReference>
@@ -372,8 +357,8 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_Policy_Cancellation_Email_Template</name>
         <label>Get Policy Cancellation Email Template</label>
-        <locationX>611</locationX>
-        <locationY>468</locationY>
+        <locationX>380</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_COO_Email_address</targetReference>
@@ -394,7 +379,7 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
         <name>Get_Previously_Sent_Email</name>
         <label>Get Previously Sent Email</label>
         <locationX>380</locationX>
-        <locationY>1092</locationY>
+        <locationY>984</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Has_the_email_been_sent_previously</targetReference>
@@ -435,8 +420,8 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
     <recordLookups>
         <name>Get_Restore_Policy_Email_Template</name>
         <label>Get Restore Policy Email Template</label>
-        <locationX>347</locationX>
-        <locationY>468</locationY>
+        <locationX>116</locationX>
+        <locationY>576</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Set_Email_Variables</targetReference>
@@ -454,10 +439,10 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>749</locationX>
+        <locationX>518</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Should_Email_Be_Sent_To_Policy</targetReference>
+            <targetReference>Get_Associated_Contact</targetReference>
         </connector>
         <filterLogic>1 AND 2 AND 3 AND (4 OR 5)</filterLogic>
         <filters>
