@@ -205,7 +205,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Method for "Not Insured Needs Instant Quote" scenario
     private static String buildNotInsuredInstantQuoteDescription(Product_Offering__c offering) {
         return 'Client is not insured! - Instantly Follow Today ' + System.today().format() + '\n' +
-             'Interest Level: ' + offering.Interested__c + '\n';
+            'Interest Level: ' + offering.Interested__c + '\n';
     }
     
     // Method for "Maybe Insured with Follow-up Date" scenario
