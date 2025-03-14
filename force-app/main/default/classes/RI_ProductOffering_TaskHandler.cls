@@ -66,6 +66,23 @@ public with sharing class RI_ProductOffering_TaskHandler {
         if (!tasksToInsert.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(tasksToInsert, false);
             logSaveResults(results);
+
+            // Send emails after tasks are inserted
+            List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+            for (Integer i = 0; i < tasksToInsert.size(); i++) {
+                if (results[i].isSuccess()) {
+                    Messaging.SingleEmailMessage email = sendEmailToOwner(tasksToInsert[i], offerings[i], userMap);
+                    if (email != null) {
+                        emails.add(email);
+                    }
+                }
+            }
+            
+            // Send emails only if there are valid messages to send
+            if (!emails.isEmpty()) {
+                sendEmails(emails);
+            }
+
         }
     }
 
@@ -96,7 +113,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
         Task newTask = new Task();
         String ownerId = offering.Master_Policy__r.VRNA__House__c ? offering.Master_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
         if (!userMap.containsKey(ownerId)) {
-            return new Task();
+            return null; // Skip if owner is not found
         }
 
         newTask.OwnerId = ownerId;
@@ -144,13 +161,10 @@ public with sharing class RI_ProductOffering_TaskHandler {
             newTask.Type = 'Cross-sell Quote';
             newTask.ActivityDate = offering.Follow_Up_Date__c.dateGmt();
             newTask.Description = buildTaskDescription(offering, 'Maybe Insured with Follow-up Date');
-        }
-        else {
-            return new Task();
+        } else {
+            return null; // Skip if no conditions are met
         }
         
-        // Send email to the task owner
-        sendEmailToOwner(newTask, offering,userMap );
         return newTask;
     }
     
@@ -221,7 +235,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     }
     
     // Method to send email to the task owner (Account Manager or Primary Producer)
-    public static void sendEmailToOwner(Task task, Product_Offering__c offering,Map<Id, User> userMap ) {
+    public static Messaging.SingleEmailMessage sendEmailToOwner(Task task, Product_Offering__c offering, Map<Id, User> userMap) {
         try {
             User owner = userMap.get(task.OwnerId);
             
@@ -242,6 +256,8 @@ public with sharing class RI_ProductOffering_TaskHandler {
                 // Set subject - exactly as specified
                 email.setSubject('New Cross-sell Opportunity!');
                 
+                // Generate Task URL
+                String taskUrl = System.Url.getOrgDomainUrl().toExternalForm() + '/' + task.Id;
                 // Determine Due Date based on task priority
                 String dueDate = (task.Priority == 'High') 
                     ? System.today().format() 
@@ -254,6 +270,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
                     'Title: ' + task.Subject + '\n' + 
                     'Related to: ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - ' + offering.Policy_Type__c + '\n' +
                     '\n' + 
+                    'Task Link: ' + taskUrl + '\n' +
                     'Assigned to: ' + owner.Name + '\n' +
                     'Due Date: ' + dueDate + '\n' + 
                     'Priority: ' + task.Priority + '\n' +
@@ -269,11 +286,21 @@ public with sharing class RI_ProductOffering_TaskHandler {
                 email.setHtmlBody('<div style="font-family: Arial, sans-serif; line-height: 1.60;">' + htmlBody + '</div>');
                 email.setSaveAsActivity(false);
                 
-                // Send email
-                Messaging.sendEmail(new Messaging.SingleEmailMessage[] {email});
+                return email; // Return the email object instead of sending it directly
             }
         } catch (Exception e) {
             System.debug('Error sending email: ' + e.getMessage());   
+        }
+        return null; // Return null if no email is created
+    }
+    private static void sendEmails(List<Messaging.SingleEmailMessage> emails) {
+        List<Messaging.SendEmailResult> emailResults = Messaging.sendEmail(emails);
+        for (Messaging.SendEmailResult result : emailResults) {
+            if (result.isSuccess()) {
+                continue;
+            }
+            Logger.error('Failed to send email notification: ' + result.getErrors()[0].getMessage());
+            Logger.saveLog();
         }
     }
 }
