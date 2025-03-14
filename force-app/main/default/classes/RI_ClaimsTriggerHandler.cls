@@ -4,7 +4,8 @@ public with sharing class RI_ClaimsTriggerHandler {
 	}
 
 	static Map<String, Type> handlerMap = new Map<String, Type>{
-		'AFTER_INSERT' => AfterInsert.class
+		'AFTER_INSERT' => AfterInsert.class,
+		'AFTER_UPDATE' => AfterUpdate.class
 	};
 
 	public static void execute(VRNA__Claims__c[] history, VRNA__Claims__c[] current) {
@@ -18,6 +19,12 @@ public with sharing class RI_ClaimsTriggerHandler {
 	}
 
 	public with sharing class AfterInsert implements HandleTrigger {
+		public void handle(VRNA__Claims__c[] history, VRNA__Claims__c[] current) {
+            RI_PolicyRiskFlagging.evaluateAndFlagClaimsRelatedRisk(current);
+		}
+	}
+
+	public with sharing class AfterUpdate implements HandleTrigger {
 		public void handle(VRNA__Claims__c[] history, VRNA__Claims__c[] current) {
             RI_PolicyRiskFlagging.evaluateAndFlagClaimsRelatedRisk(current);
 		}
