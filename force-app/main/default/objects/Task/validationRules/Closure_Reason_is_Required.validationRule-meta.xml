@@ -10,5 +10,5 @@
     ISPICKVAL(Status, &apos;Completed&apos;), 
     ISBLANK(TEXT(Closure_Reason_CrossSell__c))
 )</errorConditionFormula>
-    <errorMessage>Closure Reason is required when the task mark as completed.</errorMessage>
+    <errorMessage>Closure Reason is required when the task is marked as completed.</errorMessage>
 </ValidationRule>
