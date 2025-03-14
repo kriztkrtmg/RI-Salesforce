@@ -1,0 +1,96 @@
+:host {
+	display: block;
+	height: 100vh; /* Ensure full viewport height */
+	width: 100vw; /* Ensure full viewport width */
+	margin: 0;
+	padding: 0;
+	overflow: hidden; /* Prevent content overflow */
+	background: linear-gradient(310deg, #bee6fa 40%, transparent 0%);
+}
+
+html,
+body {
+	background-color: white !important;
+}
+
+.container-box {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start; /* Align boxes to the top */
+	padding: 20px;
+	margin: 0 auto; /* Center the container on the page */
+	max-width: 1500px;
+}
+
+.box-left-container {
+	width: 48%; /* Take up 48% of the width to allow space between boxes */
+}
+
+.box-left {
+	background: white;
+	padding: 50px;
+	border-radius: 10px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+	margin-top: 10px;
+	width: 800px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.box-right {
+	width: 25%; /* Take up 48% of the width */
+	background: white;
+	padding: 10px;
+	border-radius: 10px;
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+	font-size: 1.5rem;
+	font-weight: bold;
+	margin-bottom: 10px;
+}
+
+.search-account-box {
+	background-color: #f0f0f0; /* Light grey background */
+	padding: 15px;
+	border-radius: 10px;
+	margin-top: 20px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.submit-button-container {
+	display: flex;
+	justify-content: flex-end; /* Aligns the button to the right */
+	margin-top: 20px; /* Space between fields and the button */
+}
+.image-container {
+	position: relative;
+	height: 300px; /* You can adjust this to your preferred height */
+	width: 100%; /* Full width of the container */
+	overflow: hidden; /* Ensures no overflow */
+}
+
+.full-size-image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover; /* Ensures the image covers the container and maintains aspect ratio */
+}
+
+.radio-horizontal lightning-input {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 20px; /* Add spacing between options */
+}
+
+.box-right p {
+	font-size: 18px;
+}
+.box-right h3 {
+	font-size: 35px;
+	font-weight: bold;
+}
+.image-container img {
+	box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.4);
+	border-radius: 15px;
+}

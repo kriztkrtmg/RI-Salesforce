@@ -199,6 +199,7 @@ public without sharing class RI_PolicySelector {
 		return policyDetailsResponse;
 	}
 
+	@AuraEnabled(cacheable=true)
 	public static List<VRNA__Policy__c> getPoliciesByAccountId(Id accountId) {
 		String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
 		query += ' WHERE VRNA__Account__c = \'' + accountId + '\'';

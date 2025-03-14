@@ -137,7 +137,9 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.RecordTypeId = (Id) getPolicyRecordTypeId((String) accountData.get('Lob'), accountId);
 				policy.VRNA__Department__c = getDepartmentForLobOrAccount(
-					(String) accountData.get('Lob').trim(),
+					accountData.containsKey('Lob') && accountData.get('Lob') != null
+						? (String) accountData.get('Lob').trim()
+						: '',
 					accountId
 				);
 			}

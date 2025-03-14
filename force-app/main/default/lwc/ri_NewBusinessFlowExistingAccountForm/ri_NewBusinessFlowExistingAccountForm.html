@@ -1,37 +1,87 @@
-<!-- childComponent.html -->
 <template>
-	<div class="search-account-box">
-		<lightning-record-picker
-			label="Account"
-			placeholder="Account to search"
-			object-api-name="Account"
-			name="recordId"
-			onchange={handleFieldChange}
-			value={recordId}
-			filter={insuredAccountFilterCriteria}
-			class="custom-spacing"
-		></lightning-record-picker>
+	<template if:false={isSaved}>
+		<template if:false={showNewBusinessFlow}>
+			<template if:true={isLoading}>
+				<div class="loading-overlay">
+					<c-loading-status
+						is-loading={isLoading}
+						is-success={isSuccess}
+						is-error={isError}
+						message={proposalLoadingMessage}
+					></c-loading-status>
+					<p>Hold on we are saving your details</p>
+				</div>
+			</template>
+			<div class="container-box">
+				<div class="box-left-container">
+					<div class="header">Start with an existing client</div>
+					<p>Add a new business to an existing client!</p>
+					<div class="box-left">
+						<div class="personal-form">
+							<div class="left-section">
+								<lightning-record-picker
+									label="Account"
+									placeholder="Account to search"
+									object-api-name="Account"
+									name="selectedAccountId"
+									onchange={handleFieldChange}
+									value={selectedAccountId}
+									filter={insuredAccountFilterCriteria}
+									class="custom-spacing"
+								></lightning-record-picker>
+								<br />
+								<template if:true={account}>
+									<p><strong>Email:</strong> {email}</p>
+									<p><strong>Mobile No.:</strong> {phone}</p>
+									<p><strong>Address:</strong> {address}</p>
+									<p><strong>Policies:</strong> {existingPolicies}</p>
+								</template>
+								<br />
+								<lightning-combobox
+									label="Policy / Coverage Type:"
+									name="policyCoverageType"
+									value={policyCoverageType}
+									options={policyCoverageOptions}
+									onchange={handleFieldChange}
+									required
+								></lightning-combobox>
+								<lightning-input
+									label="Effective Date:"
+									value={effectiveDate}
+									name="effectiveDate"
+									onchange={handleFieldChange}
+									type="date"
+									data-id="effectiveDate"
+									required
+								></lightning-input>
+							</div>
+							<div class="submit-button-container">
+								<lightning-button
+									label="Save"
+									onclick={handleCreateAccountOrPolicy}
+									variant="brand"
+								></lightning-button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="box-right">
+					<h3>Did you know?</h3>
+					<br />
+					<p>eSign on Salesforce!</p>
+					<br />
+					<div class="image-container">
+						<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+					</div>
+					<br />
+					<strong>Where do I find it?</strong><br />
+					Go to the documents tab under any policy.<br />
+				</div>
+			</div>
+		</template>
+	</template>
 
-		<lightning-combobox
-				label="Policy / Coverage Type:"
-				name="policyCoverageType"
-				value={policyCoverageType}
-				options={policyCoverageOptions}
-				onchange={handleFieldChange}
-				required
-			></lightning-combobox>
-			<lightning-input
-				label="Effective Date:"
-				value={effectiveDate}
-				name="effectiveDate"
-				onchange={handleFieldChange}
-				type="date"
-				data-id="effectiveDate"
-				required
-			></lightning-input>
-	</div>
-
-	<div class="submit-button-container">
-		<lightning-button label="Save" onclick={handleCreateAccountOrPolicy} variant="brand"></lightning-button>
-	</div>
+	<template if:true={isSaved}>
+		<c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+	</template>
 </template>
