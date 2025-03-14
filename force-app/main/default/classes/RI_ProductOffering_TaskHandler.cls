@@ -164,16 +164,16 @@ public with sharing class RI_ProductOffering_TaskHandler {
                 description += buildCurrentlyInsuredDescription(offering);
             }
             when 'Needs Instant Quote' {
-                description += 'This client needs ' + offering.Policy_Type__c + ' quote instantly!.\n';
+                description = 'This client needs ' + offering.Policy_Type__c + ' quote instantly!.\n' + description;
             }
             when 'Not Insured with Follow-up Date' {
-                description += buildNotInsuredFollowUpDescription(offering);
+                description = buildNotInsuredFollowUpDescription(offering) + description;
             }
             when 'Not Insured Needs Instant Quote' {
                 description = buildNotInsuredInstantQuoteDescription(offering) + description;
             }
             when 'Maybe Insured with Follow-up Date' {
-                description += buildMaybeInsuredFollowUpDescription(offering);
+                description = buildMaybeInsuredFollowUpDescription(offering) + description ;
             }
         }
         
