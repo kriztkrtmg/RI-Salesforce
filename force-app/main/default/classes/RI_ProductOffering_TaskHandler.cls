@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ProductOffering_TaskHandler {
     
     public static final Id CROSS_SELL_RT_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
