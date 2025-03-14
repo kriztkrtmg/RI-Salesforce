@@ -11,5 +11,27 @@
 			filter={insuredAccountFilterCriteria}
 			class="custom-spacing"
 		></lightning-record-picker>
+
+		<lightning-combobox
+				label="Policy / Coverage Type:"
+				name="policyCoverageType"
+				value={policyCoverageType}
+				options={policyCoverageOptions}
+				onchange={handleFieldChange}
+				required
+			></lightning-combobox>
+			<lightning-input
+				label="Effective Date:"
+				value={effectiveDate}
+				name="effectiveDate"
+				onchange={handleFieldChange}
+				type="date"
+				data-id="effectiveDate"
+				required
+			></lightning-input>
+	</div>
+
+	<div class="submit-button-container">
+		<lightning-button label="Save" onclick={handleCreateAccountOrPolicy} variant="brand"></lightning-button>
 	</div>
 </template>
