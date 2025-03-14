@@ -1,18 +1,13 @@
 <template>
 	<div class="bg-light">
-		<div class="container-box">
-			<div class="box-left-container">
-				<template if:true={isLobSelection}>
+		<!-- Display business setup section if Next button hasn't been clicked -->
+		<template if:false={isNextButtonClicked}>
+			<div class="container-box">
+				<div class="box-left-container">
 					<div class="header">Add Business</div>
 					<p>Add client or business to get started!</p>
-				</template>
-				<template if:true={isNewBusiness}>
-					<div class="header">New Business</div>
-					<p>Start with a new client or business!</p>
-				</template>
-				<br />
-				<div class="box-left">
-					<template if:true={isLobSelection}>
+					<br />
+					<div class="box-left">
 						<p>Start by selecting a line of business:</p>
 						<lightning-radio-group
 							label="Select the line of business:"
@@ -24,7 +19,7 @@
 							type="button"
 						></lightning-radio-group>
 
-						<!-- Separate box for Search for Account -->
+						<!-- Separate box for searching for Account -->
 						<div class="search-account-box">
 							<lightning-record-picker
 								label="Search for an account:"
@@ -40,7 +35,7 @@
 							<p>Leave this blank and click <b>Next</b> to start with a new customer.</p>
 						</div>
 
-						<!-- Add button here -->
+						<!-- Next button to move to the next section -->
 						<div class="submit-button-container">
 							<lightning-button
 								label="Next"
@@ -48,47 +43,42 @@
 								class="custom-spacing"
 							></lightning-button>
 						</div>
-					</template>
-					<template if:true={isNewBusiness}>
-						<!-- Conditional rendering for personal form -->
-						<template if:false={isExistingAccount}>
-						<template if:true={isPersonal}>
-							<c-new-business-flow-personal-form
-								class="custom-spacing"
-							></c-new-business-flow-personal-form>
-						</template>
-						<template if:true={isCommercial}>
-							<c-new-business-flow-commercial-form
-								class="custom-spacing"
-							></c-new-business-flow-commercial-form>
-						</template>
-						</template>
-						<template if:true={isExistingAccount}>
-							<c-ri-_-new-business-flow-existing-account-form record-id={selectedAccountId}></c-ri-_-new-business-flow-existing-account-form>
-						</template>						
+					</div>
+				</div>
 
-						<div class="submit-button-container">
-							<lightning-button
-								label="Back"
-								onclick={handleBackClick}
-								class="custom-spacing"
-							></lightning-button>
-						</div>
-					</template>
+				<div class="box-right">
+					<h3>Did you know?</h3>
+					<br />
+					<p>eSign on Salesforce!</p>
+					<br />
+					<div class="image-container">
+						<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+					</div>
+					<br />
+					<strong>Where do I find it?</strong><br />
+					Go to the documents tab under any policy.<br />
 				</div>
 			</div>
-			<div class="box-right">
-				<h3>Did you know?</h3>
-				<br />
-				<p>eSign on Salesforce!</p>
-				<br />
-				<div class="image-container">
-					<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
-				</div>
-				<br />
-				<strong>Where do I find it?</strong><br />
-				Go to the documents tab under any policy.<br />
-			</div>
-		</div>
+		</template>
+
+		<!-- Display the forms section when Next button is clicked -->
+		<template if:true={isNextButtonClicked}>
+			<template if:true={isPersonal}>
+				<c-new-business-flow-personal-form
+					oncallgrandparent={handleGrandparentEvent}
+					class="custom-spacing"
+				></c-new-business-flow-personal-form>
+			</template>
+
+			<template if:true={isCommercial}>
+				<c-new-business-flow-commercial-form class="custom-spacing"></c-new-business-flow-commercial-form>
+			</template>
+
+			<template if:true={isExistingAccount}>
+				<c-ri-_-new-business-flow-existing-account-form
+					record-id={selectedAccountId}
+				></c-ri-_-new-business-flow-existing-account-form>
+			</template>
+		</template>
 	</div>
 </template>

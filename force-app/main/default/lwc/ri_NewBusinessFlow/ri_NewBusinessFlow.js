@@ -8,6 +8,8 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	isNewBusiness = false;
 	isLobSelection = true;
 	isExistingAccount = false;
+	isSaved = false;
+	isNextButtonClicked = false;
 
 	insuredAccountFilterCriteria = {
 		criteria: [
@@ -58,6 +60,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 
 	handleNextClick() {
 		// If account is selected, log its ID
+		this.isNextButtonClicked = true;
 		this.isNewBusiness = true;
 		this.isLobSelection = false;
 		if (this.selectedAccountId) {
@@ -80,6 +83,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		this.selectedAccountId = "";
 		this.selectedLOB = "";
 		this.isExistingAccount = false;
+		this.isSaved = false;
 	}
 
 	toggleLOBFields() {
@@ -92,4 +96,10 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		}
 	}
 
+	handleGrandparentFunction(event) {
+		const data = event.detail; // Retrieve the map object
+		console.log("Received Map:", data);
+		this.isSaved = data.isSaved;
+		console.log("isSaved value:", data.isSaved); // Access the key
+	}
 }

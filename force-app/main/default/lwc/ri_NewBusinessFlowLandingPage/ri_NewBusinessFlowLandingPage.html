@@ -1,22 +1,38 @@
 <template>
-    <div class="success-container">
-        <h1>Success</h1>
-        <p>A Policy has been created.</p>
-        
-        <div class="message-box">
-            <div class="icon-container">
-                <span class="checkmark">&#10003;</span>
-            </div>
-            <div class="text-container">
-                <h2>Added to Sales Pipeline!</h2>
-                <p>A policy on the system has been created – start adding your quotes or launch rater to generate a quote!</p>
-            </div>
-        </div>
- 
-        <div class="button-container">
-            <lightning-button label="Go to Policy Page" onclick={handleGoToPolicyPage} variant="brand"></lightning-button>
-            <lightning-button label="Launch Rater"></lightning-button>
-            <lightning-button label="Add Quotes"></lightning-button>
-        </div>
-    </div>
+	<div class="container-box">
+		<div class="box-left-container">
+			<div class="header">Success</div>
+			<p>A Policy has been created.</p>
+			<div class="box-left">
+				<h2 style="font-weight: bold; font-size: 18px">Added to Sales Pipeline!</h2>
+				<p>
+					A policy on the system has been created – start adding your quotes or launch rater to generate a
+					quote!
+				</p>
+				<br />
+				<div class="button-container">
+					<lightning-button
+						label="Go to Policy Page"
+						onclick={handleGoToPolicyPage}
+						variant="brand"
+					></lightning-button>
+					<lightning-button label="Launch Rater"></lightning-button>
+					<lightning-button label="Add Quotes"></lightning-button>
+				</div>
+			</div>
+		</div>
+
+		<div class="box-right">
+			<h3>Did you know?</h3>
+			<br />
+			<p>eSign on Salesforce!</p>
+			<br />
+			<div class="image-container">
+				<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+			</div>
+			<br />
+			<strong>Where do I find it?</strong><br />
+			Go to the documents tab under any policy.<br />
+		</div>
+	</div>
 </template>

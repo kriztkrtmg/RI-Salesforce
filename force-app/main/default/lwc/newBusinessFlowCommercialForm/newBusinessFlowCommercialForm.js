@@ -36,6 +36,8 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@track county;
 	@track postalCode;
 	isLoading = false;
+	isSaved = false;
+	policyId = "";
 
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -272,6 +274,8 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
+					this.policyId = result;
+					this.isSaved = true;
 					this.resetAccountFields();
 					this.showToast("Success", "Account and Policy created successfully", "success");
 				})
