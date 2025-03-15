@@ -7,21 +7,21 @@
 					<div class="header">Add Business</div>
 					<p>Add client or business to get started!</p>
 					<div class="box-left">
-						<p>Start by selecting a line of business:</p>
 						<lightning-radio-group
-							label="Select the line of business:"
+							label="Start by selecting a line of business:"
 							options={lobOptions}
 							value={selectedLOB}
 							name="selectedLOB"
 							onchange={handleFieldChange}
 							class="custom-spacing"
 							type="button"
+							style="font-weight: bold"
 						></lightning-radio-group>
 
 						<!-- Separate box for searching for Account -->
 						<div class="search-account-box">
 							<lightning-record-picker
-								label="Search for an account:"
+								label="Add this business to an existing customer?"
 								placeholder="Account to search"
 								object-api-name="Account"
 								name="selectedAccountId"
@@ -29,6 +29,7 @@
 								value={selectedAccountId}
 								filter={insuredAccountFilterCriteria}
 								class="custom-spacing"
+								style="font-weight: bold"
 							></lightning-record-picker>
 							<br />
 							<p>Leave this blank and click <b>Next</b> to start with a new customer.</p>

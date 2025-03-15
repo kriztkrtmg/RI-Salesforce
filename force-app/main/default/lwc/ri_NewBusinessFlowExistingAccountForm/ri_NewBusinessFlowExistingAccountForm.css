@@ -104,11 +104,11 @@ body {
 
 /* Right Box Styles */
 .box-right p {
-	font-size: 16px;
+	font-size: 10px;
 }
 
 .box-right h3 {
-	font-size: 28px;
+	font-size: 18px;
 	font-weight: bold;
 }
 
@@ -155,15 +155,12 @@ body {
 		height: 200px; /* Smaller image */
 	}
 
-	.box-right h3 {
-		font-size: 24px;
-	}
-
-	.box-right p {
-		font-size: 14px;
-	}
-
 	.full-size-image {
 		border-radius: 10px;
+	}
+	/* Add this to your component's CSS file (e.g., .componentName.css) */
+	.small-button {
+		padding: 2px 5px;
+		font-size: 8px;
 	}
 }

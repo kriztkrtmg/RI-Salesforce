@@ -25,8 +25,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@track effectiveDate = "";
 	@track howDidCustomerFindUs = "";
 	@track selectedCustomerId = "";
-	@track customerFilterCriteria = {}; // This would be the filter criteria for the customer record picker
-	@track referralFilterCriteria = {};
 	@track isSelectedCustomer = false; // Show/hide the customer picker based on certain conditions
 	@track isSelectedPartner = false; // Add isSelectedPartner to track referral source logic
 	@track isOthersSelected = false; // Show/hide the "Specify Others" field if true
@@ -41,6 +39,23 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	policyId = "";
 	@track showNewBusinessFlow = false;
 	@track mapMarkers = [];
+	selectedPartnerId = "";
+
+	customerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Customer"
+			},
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Former Customer"
+			}
+		],
+		filterLogic: "1 OR 2"
+	};
 
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -142,7 +157,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 
 	// Handles the referral record selection change
 	handleReferralSelectChange(event) {
-		this.selectedReferralId = event.detail.recordId;
+		this.selectedPartnerId = event.detail.recordId;
 	}
 
 	// Method to reset the error messages for all fields

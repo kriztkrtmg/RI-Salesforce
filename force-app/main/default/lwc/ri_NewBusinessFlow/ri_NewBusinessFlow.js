@@ -1,12 +1,11 @@
-import { api, LightningElement } from "lwc";
+import { LightningElement } from "lwc";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
 
 export default class Ri_NewBusinessFlow extends LightningElement {
 	selectedLOB = "";
 	isPersonal = false;
 	isCommercial = false;
 	selectedAccountId = "";
-	isNewBusiness = false;
-	isLobSelection = true;
 	isExistingAccount = false;
 	isSaved = false;
 	isNextButtonClicked = false;
@@ -59,10 +58,6 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	}
 
 	handleNextClick() {
-		// If account is selected, log its ID
-		this.isNextButtonClicked = true;
-		this.isNewBusiness = true;
-		this.isLobSelection = false;
 		if (this.selectedAccountId) {
 			this.isExistingAccount = true;
 		} else {
@@ -70,16 +65,14 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 			if (this.selectedLOB) {
 				this.toggleLOBFields(); // Toggle based on selected LOB
 			} else {
-				this.isNewBusiness = false;
-				this.isLobSelection = true;
+				this.showToast("Error", `Please select a LOB or existing customer to continue.`, "error");
+				return;
 			}
 		}
+		this.isNextButtonClicked = true;
 	}
 
 	handleBackClick() {
-		// If account is selected, log its ID
-		this.isNewBusiness = false;
-		this.isLobSelection = true;
 		this.selectedAccountId = "";
 		this.selectedLOB = "";
 		this.isExistingAccount = false;
@@ -101,5 +94,14 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		console.log("Received Map:", data);
 		this.isSaved = data.isSaved;
 		console.log("isSaved value:", data.isSaved); // Access the key
+	}
+
+	showToast(title, message, variant) {
+		const event = new ShowToastEvent({
+			title: title,
+			message: message,
+			variant: variant
+		});
+		this.dispatchEvent(event);
 	}
 }

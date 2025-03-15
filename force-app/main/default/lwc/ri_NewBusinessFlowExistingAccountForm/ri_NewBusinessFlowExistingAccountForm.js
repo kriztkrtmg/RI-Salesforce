@@ -12,7 +12,8 @@ const FIELDS = [
 	"Account.ShippingCity",
 	"Account.ShippingState",
 	"Account.ShippingPostalCode",
-	"Account.VRNA__Email__c"
+	"Account.VRNA__Email__c",
+	"Account.Record_Type_Initial__c"
 ];
 
 export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElement {
@@ -29,7 +30,11 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	@track phone = "";
 	@track address = "";
 	@track email = "";
+	@track customerType = "";
 	@track showNewBusinessFlow = false;
+	@track showOutreachSucess = false;
+	isOutreach = false;
+	@track policyType = "";
 
 	connectedCallback() {
 		// Ensure selectedAccountId is set initially from the recordId
@@ -53,8 +58,6 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	})
 	wiredPicklistValues(result) {
 		try {
-			console.log("Raw Picklist Response:", result);
-
 			if (!this.policyRecordTypeId) {
 				console.warn("Skipping picklist fetch as policyRecordTypeId is undefined.");
 				return;
@@ -89,6 +92,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 		const { name, value } = event.target;
 		if (name === "policyCoverageType") {
 			this.policyCoverageType = value;
+			this.policyType = value;
 		} else if (name === "effectiveDate") {
 			this.effectiveDate = value;
 		} else if (name === "selectedAccountId") {
@@ -140,6 +144,12 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
 					this.policyId = result;
+					if (this.isOutreach) {
+						this.showOutreachSucess = true;
+						this.showToast("Success", "Outreach sent successfully", "success");
+						this.resetAccountFields();
+						return;
+					}
 					this.isSaved = true;
 					this.showToast("Success", "Policy created successfully", "success");
 					this.resetAccountFields();
@@ -159,6 +169,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 			this.account = data.fields;
 			this.phone = this.account?.Phone?.value || "N/A";
 			this.email = this.account?.VRNA__Email__c?.value || "N/A";
+			this.customerType = this.account?.Record_Type_Initial__c?.value || "N/A";
 			const shippingAddress = this.account?.ShippingAddress?.value;
 			this.address = shippingAddress
 				? `${shippingAddress.street}, ${shippingAddress.city}, ${shippingAddress.state}, ${shippingAddress.postalCode}, ${shippingAddress.country}`
@@ -191,6 +202,11 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	resetAccountFields() {
 		this.effectiveDate = "";
 		this.policyCoverageType = "";
+	}
+
+	handleSendOutreach() {
+		this.isOutreach = true;
+		this.handleCreateAccountOrPolicy();
 	}
 
 	showErrorMessage(fieldName, message) {

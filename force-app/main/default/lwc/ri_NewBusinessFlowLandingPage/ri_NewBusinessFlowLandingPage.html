@@ -7,11 +7,25 @@
 				<div class="box-left">
 					<template if:false={isAddQuotes}>
 						<template if:false={isLaunchRater}>
-							<h2 style="font-weight: bold; font-size: 18px">Added to Sales Pipeline!</h2>
-							<p>
-								A policy on the system has been created – start adding your quotes or launch rater to
-								generate a quote!
-							</p>
+							<div class="slds-grid slds-grid_align-spread slds-gutters">
+								<img
+									src={imageUrl}
+									alt="Sales Pipeline"
+									class="slds-m-right_medium"
+									style="max-width: 100px; height: auto; margin-right: 10px"
+								/>
+
+								<div style="text-align: left; margin-top: 20px">
+									<h2 style="font-weight: bold; font-size: 18px; display: inline-block">
+										Added to Sales Pipeline!
+									</h2>
+									<br />
+									<p>
+										A policy on the system has been created – start adding your quotes or launch
+										rater to generate a quote!
+									</p>
+								</div>
+							</div>
 							<br />
 							<div class="submit-button-container">
 								<lightning-button
