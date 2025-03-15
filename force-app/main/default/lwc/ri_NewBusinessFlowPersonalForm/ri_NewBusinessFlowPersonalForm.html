@@ -60,19 +60,6 @@
 									type="email"
 									required
 								></lightning-input>
-							</div>
-							<div class="right-section">
-								<lightning-input-address
-									address-label="Address:"
-									street-label="Street"
-									city-label="City"
-									country-label="Country"
-									province-label="State/Province"
-									postal-code-label="Zip/Postal Code"
-									onchange={addressInputChange}
-									show-address-lookup
-									required
-								></lightning-input-address>
 								<h2 style="font-weight: bold">Policy Details</h2>
 								<br />
 								<!-- Right side (Policy Type, Effective Date, etc.) -->
@@ -123,8 +110,30 @@
 									></lightning-record-picker>
 								</template>
 							</div>
+							<div class="right-section">
+								<lightning-input-address
+									address-label="Address:"
+									street-label="Street"
+									city-label="City"
+									country-label="Country"
+									province-label="State/Province"
+									postal-code-label="Zip/Postal Code"
+									onchange={addressInputChange}
+									show-address-lookup
+									required
+								></lightning-input-address>
+								<div class="slds-m-top_medium">
+									<template if:true={mapMarkers.length}>
+										<lightning-map
+											map-markers={mapMarkers}
+											zoom-level="14"
+											markers-title="Selected Location"
+										></lightning-map>
+									</template>
+								</div>
+							</div>
 						</div>
-						<div class="button-container">
+						<div class="submit-button-container">
 							<lightning-button
 								label="Back"
 								onclick={handleBackClick}

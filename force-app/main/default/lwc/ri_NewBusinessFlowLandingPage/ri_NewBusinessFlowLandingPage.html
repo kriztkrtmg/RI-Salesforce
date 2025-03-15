@@ -13,19 +13,29 @@
 								generate a quote!
 							</p>
 							<br />
-							<div class="button-container">
+							<div class="submit-button-container">
 								<lightning-button
 									label="Add More"
 									onclick={handleAddMore}
 									variant="neutral"
+									class="slds-m-right_medium"
 								></lightning-button>
 								<lightning-button
 									label="Go to Policy Page"
 									onclick={handleGoToPolicyPage}
 									variant="brand"
+									class="slds-m-right_medium"
 								></lightning-button>
-								<lightning-button label="Launch Rater" onclick={handleLaunchRater}></lightning-button>
-								<lightning-button label="Add Quotes" onclick={handleAddQuotes}></lightning-button>
+								<lightning-button
+									label="Launch Rater"
+									onclick={handleLaunchRater}
+									class="slds-m-right_medium"
+								></lightning-button>
+								<lightning-button
+									label="Add Quotes"
+									onclick={handleAddQuotes}
+									class="slds-m-right_medium"
+								></lightning-button>
 							</div>
 						</template>
 					</template>

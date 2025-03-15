@@ -19,7 +19,7 @@
 						<div class="personal-form">
 							<div class="left-section">
 								<lightning-record-picker
-									label="Account"
+									label="Your Customer:"
 									placeholder="Account to search"
 									object-api-name="Account"
 									name="selectedAccountId"
@@ -27,15 +27,18 @@
 									value={selectedAccountId}
 									filter={insuredAccountFilterCriteria}
 									class="custom-spacing"
+									style="font-weight: bold"
 								></lightning-record-picker>
 								<template if:true={account}>
-									<br />
-									<p><strong>Email:</strong> {email}</p>
-									<p><strong>Mobile No.:</strong> {phone}</p>
-									<p><strong>Address:</strong> {address}</p>
-									<p><strong>Policies:</strong> {existingPolicies}</p>
-									<br />
+									<div class="search-account-box">
+										<p><strong>Email:</strong> {email}</p>
+										<p><strong>Mobile No.:</strong> {phone}</p>
+										<p><strong>Address:</strong> {address}</p>
+										<p><strong>Policies:</strong> {existingPolicies}</p>
+									</div>
 								</template>
+								<br />
+								<h2 style="font-weight: bold">Policy Information</h2>
 								<lightning-combobox
 									label="Policy / Coverage Type:"
 									name="policyCoverageType"

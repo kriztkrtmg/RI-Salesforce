@@ -35,10 +35,12 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@track province;
 	@track county;
 	@track postalCode;
+	@track country;
 	isLoading = false;
 	isSaved = false;
 	policyId = "";
 	@track showNewBusinessFlow = false;
+	@track mapMarkers = [];
 
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -296,6 +298,28 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 		this.state = event.target.province;
 		this.county = event.target.county;
 		this.zip = event.target.postalCode;
+		this.country = event.target.country;
+
+		if (this.street && this.city && this.country && this.state && this.zip) {
+			// Format address for the map
+			const fullAddress = `${this.street}, ${this.city}, ${this.state}, ${this.zip}, ${this.country}`;
+
+			// Assign the marker
+			this.mapMarkers = [
+				{
+					location: {
+						Street: this.street,
+						City: this.city,
+						State: this.state,
+						PostalCode: this.zip,
+						Country: this.country
+					},
+					title: "Selected Location",
+					description: fullAddress
+				}
+			];
+			console.log("this.mapMarkers", this.mapMarkers);
+		}
 	}
 
 	resetAccountFields() {

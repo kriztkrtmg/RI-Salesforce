@@ -79,19 +79,6 @@
 									type="email"
 									required
 								></lightning-input>
-							</div>
-							<div class="right-section">
-								<lightning-input-address
-									address-label="Address:"
-									street-label="Street"
-									city-label="City"
-									country-label="Country"
-									province-label="State/Province"
-									postal-code-label="Zip/Postal Code"
-									onchange={addressInputChange}
-									show-address-lookup
-									required
-								></lightning-input-address>
 								<h2 style="font-weight: bold">Policy Details</h2>
 								<br />
 								<lightning-combobox
@@ -140,6 +127,26 @@
 										filter={referralFilterCriteria}
 										required
 									></lightning-record-picker>
+								</template>
+							</div>
+							<div class="right-section">
+								<lightning-input-address
+									address-label="Address:"
+									street-label="Street"
+									city-label="City"
+									country-label="Country"
+									province-label="State/Province"
+									postal-code-label="Zip/Postal Code"
+									onchange={addressInputChange}
+									show-address-lookup
+									required
+								></lightning-input-address>
+								<template if:true={mapMarkers.length}>
+									<lightning-map
+										map-markers={mapMarkers}
+										zoom-level="14"
+										markers-title="Selected Location"
+									></lightning-map>
 								</template>
 							</div>
 						</div>
