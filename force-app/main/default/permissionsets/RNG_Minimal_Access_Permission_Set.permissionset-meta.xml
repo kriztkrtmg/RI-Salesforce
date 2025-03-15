@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>My_Agency</application>
@@ -501,6 +501,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_ProductOffering_TaskHandler</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicyUpsertException</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -522,6 +526,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_PropertySelector</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_ProposalEmailHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_ProposalVisualForcePageHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -570,6 +582,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuestionWrapperHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuickProposal</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -802,6 +818,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_SuccessResponse_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SynergyHttpService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1092,7 +1112,8 @@
         <enabled>true</enabled>
         <name>VRNA__Veruna_Support__c</name>
     </customSettingAccesses>
-    <description>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
+    <description
+	>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
@@ -1290,6 +1311,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Business_Active_or_Not__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Business_Address__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1301,6 +1327,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.CL_Account_Manager__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Called__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1390,6 +1421,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Driver_Inspection__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.E_O_COI__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1411,6 +1447,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Effective_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Eligible_Winback_Customer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1676,6 +1717,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Summary_Download_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Texted__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2385,6 +2431,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Vehicle_Inspection__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Website</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -10244,6 +10295,38 @@
     </pageAccesses>
     <pageAccesses>
         <apexPage>VRNA__NewTaskAccount</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Appointed_Carriers</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Commitment</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Cross_Sell</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Heading</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Quote_Summary</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Risk_Overview</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>Proposal_Page_Thank_You</apexPage>
         <enabled>true</enabled>
     </pageAccesses>
     <recordTypeVisibilities>

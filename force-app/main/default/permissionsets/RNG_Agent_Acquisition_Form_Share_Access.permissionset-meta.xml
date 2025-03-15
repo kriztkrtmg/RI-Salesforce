@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Agent_Acquisition_Form_Visibility</name>
+    </customPermissions>
+    <description>Allows designated users to distribute the Agent Acquisition Form to producers for onboarding purposes.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Agent Acquisition Form Share Access​</label>
+</PermissionSet>

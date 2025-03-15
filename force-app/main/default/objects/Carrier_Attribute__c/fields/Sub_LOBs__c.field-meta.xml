@@ -277,11 +277,11 @@
             <valueName>Personal Excess</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Business Owners Policy</controllingFieldValue>
+            <controllingFieldValue>Business Owners</controllingFieldValue>
             <valueName>Liability</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Business Owners Policy</controllingFieldValue>
+            <controllingFieldValue>Business Owners</controllingFieldValue>
             <valueName>Property</valueName>
         </valueSettings>
         <valueSettings>
@@ -306,56 +306,56 @@
             <valueName>HO6</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Classic/Collectors Car</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Motorcycle</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Non-Owner Policy</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Non-Standard Auto</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <controllingFieldValue>Toys</controllingFieldValue>
             <valueName>RV / Travel Trailer</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Standard Auto</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>ATV UTV</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Compact Tractors</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Electric bicycles</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Mechanical Breakdown</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>PWC Insurance</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>RV Insurance</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Auto</controllingFieldValue>
+            <controllingFieldValue>Personal Auto</controllingFieldValue>
             <valueName>Segway Insurance</valueName>
         </valueSettings>
         <valueSettings>
