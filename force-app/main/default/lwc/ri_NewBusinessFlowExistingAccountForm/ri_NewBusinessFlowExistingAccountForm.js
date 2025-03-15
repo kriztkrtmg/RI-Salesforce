@@ -29,6 +29,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	@track phone = "";
 	@track address = "";
 	@track email = "";
+	@track showNewBusinessFlow = false;
 
 	connectedCallback() {
 		// Ensure selectedAccountId is set initially from the recordId

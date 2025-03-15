@@ -38,6 +38,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	isLoading = false;
 	isSaved = false;
 	policyId = "";
+	@track showNewBusinessFlow = false;
 
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -327,5 +328,9 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			variant: variant
 		});
 		this.dispatchEvent(event);
+	}
+
+	handleBackClick() {
+		this.showNewBusinessFlow = true;
 	}
 }

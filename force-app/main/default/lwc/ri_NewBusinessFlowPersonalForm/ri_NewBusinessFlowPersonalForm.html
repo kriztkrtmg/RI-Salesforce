@@ -7,9 +7,8 @@
 						is-loading={isLoading}
 						is-success={isSuccess}
 						is-error={isError}
-						message={proposalLoadingMessage}
+						message="Hold on we are saving your details"
 					></c-loading-status>
-					<p>Hold on we are saving your details</p>
 				</div>
 			</template>
 			<div class="container-box">
@@ -127,14 +126,15 @@
 						</div>
 						<div class="button-container">
 							<lightning-button
+								label="Back"
+								onclick={handleBackClick}
+								variant="neutral"
+								class="slds-m-right_medium"
+							></lightning-button>
+							<lightning-button
 								label="Save"
 								onclick={handleCreateAccountOrPolicy}
 								variant="brand"
-							></lightning-button>
-							<lightning-button
-								label="Back"
-								onclick={handleBackClick}
-								class="custom-spacing"
 							></lightning-button>
 						</div>
 					</div>
@@ -158,8 +158,10 @@
 		<lightning-button label="Back" onclick={handleBackClick} class="custom-spacing"></lightning-button>
 		</div> -->
 	</template>
-
 	<template if:true={isSaved}>
 		<c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+	</template>
+	<template if:true={showNewBusinessFlow}>
+		<c-ri-_-new-business-flow></c-ri-_-new-business-flow>
 	</template>
 </template>

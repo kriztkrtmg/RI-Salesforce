@@ -6,7 +6,6 @@
 				<div class="box-left-container">
 					<div class="header">Add Business</div>
 					<p>Add client or business to get started!</p>
-					<br />
 					<div class="box-left">
 						<p>Start by selecting a line of business:</p>
 						<lightning-radio-group
@@ -41,6 +40,7 @@
 								label="Next"
 								onclick={handleNextClick}
 								class="custom-spacing"
+								variant="brand"
 							></lightning-button>
 						</div>
 					</div>
@@ -64,14 +64,16 @@
 		<!-- Display the forms section when Next button is clicked -->
 		<template if:true={isNextButtonClicked}>
 			<template if:true={isPersonal}>
-				<c-new-business-flow-personal-form
+				<c-ri-_-new-business-flow-personal-form
 					oncallgrandparent={handleGrandparentEvent}
 					class="custom-spacing"
-				></c-new-business-flow-personal-form>
+				></c-ri-_-new-business-flow-personal-form>
 			</template>
 
 			<template if:true={isCommercial}>
-				<c-new-business-flow-commercial-form class="custom-spacing"></c-new-business-flow-commercial-form>
+				<c-ri-_-new-business-flow-commercial-form
+					class="custom-spacing"
+				></c-ri-_-new-business-flow-commercial-form>
 			</template>
 
 			<template if:true={isExistingAccount}>

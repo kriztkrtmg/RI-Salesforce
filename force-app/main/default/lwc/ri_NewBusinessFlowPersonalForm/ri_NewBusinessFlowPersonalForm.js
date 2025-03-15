@@ -33,7 +33,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track county;
 	@track zip;
 	isLoading = false;
-    @track showNewBusinessFlow = false;
+	@track showNewBusinessFlow = false;
 	@track isSaved = false;
 	policyId = "";
 
@@ -218,8 +218,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 
 	// Handles the save button click (e.g., to create an account or policy)
 
-    @api
-    handleCreateAccountOrPolicy() {
+	@api
+	handleCreateAccountOrPolicy() {
 		if (this.validateFields()) {
 			const accountData = {};
 			this.isLoading = true;
@@ -310,7 +310,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		});
 	}
 
-    handleBackClick() {
-        this.showNewBusinessFlow = true; // Show the component when Back is clicked
-    }
+	handleBackClick() {
+		this.showNewBusinessFlow = true;
+	}
 }

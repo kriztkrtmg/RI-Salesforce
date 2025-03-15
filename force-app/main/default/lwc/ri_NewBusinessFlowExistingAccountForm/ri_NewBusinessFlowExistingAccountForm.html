@@ -7,9 +7,8 @@
 						is-loading={isLoading}
 						is-success={isSuccess}
 						is-error={isError}
-						message={proposalLoadingMessage}
+						message="Hold on we are saving your details"
 					></c-loading-status>
-					<p>Hold on we are saving your details</p>
 				</div>
 			</template>
 			<div class="container-box">
@@ -29,14 +28,14 @@
 									filter={insuredAccountFilterCriteria}
 									class="custom-spacing"
 								></lightning-record-picker>
-								<br />
 								<template if:true={account}>
+									<br />
 									<p><strong>Email:</strong> {email}</p>
 									<p><strong>Mobile No.:</strong> {phone}</p>
 									<p><strong>Address:</strong> {address}</p>
 									<p><strong>Policies:</strong> {existingPolicies}</p>
+									<br />
 								</template>
-								<br />
 								<lightning-combobox
 									label="Policy / Coverage Type:"
 									name="policyCoverageType"
@@ -56,6 +55,12 @@
 								></lightning-input>
 							</div>
 							<div class="submit-button-container">
+								<lightning-button
+									label="Back"
+									onclick={handleBackClick}
+									variant="neutral"
+									class="slds-m-right_medium"
+								></lightning-button>
 								<lightning-button
 									label="Save"
 									onclick={handleCreateAccountOrPolicy}
@@ -83,5 +88,8 @@
 
 	<template if:true={isSaved}>
 		<c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+	</template>
+	<template if:true={showNewBusinessFlow}>
+		<c-ri-_-new-business-flow></c-ri-_-new-business-flow>
 	</template>
 </template>
