@@ -1,322 +1,300 @@
-import { LightningElement, api, track, wire } from "lwc";
-import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { getPicklistValues, getObjectInfo } from "lightning/uiObjectInfoApi";
-import { refreshApex } from "@salesforce/apex";
-import getAccountOfferings from "@salesforce/apex/RI_ProductOfferingsController.getProductOfferings";
-import upsertAccountOfferings from "@salesforce/apex/RI_ProductOfferingsController.upsertProductOffering";
-import deleteAccountOfferings from "@salesforce/apex/RI_ProductOfferingsController.deleteProductOffering";
-import getPoliciesForAccount from "@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount";
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues, getObjectInfo} from 'lightning/uiObjectInfoApi';
+import { refreshApex } from '@salesforce/apex';
+import getAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.getProductOfferings';
+import upsertAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.upsertProductOffering';
+import deleteAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.deleteProductOffering';
+import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsController.getPoliciesForAccount';
 import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
-import LightningConfirm from "lightning/confirm";
+import LightningConfirm from 'lightning/confirm';
 
 export default class Ri_ShowProductOfferings extends LightningElement {
-	@api recordId;
-	@track opportunities = [];
-	@track error;
-	@track isModalOpen = false;
-	@track currentOpportunity = {};
-	@track policyOptions = [];
-	@track policyTypeOptions = [];
-	@track currentPolicyId;
-	@track masterAccount;
-	wiredOpportunitiesResult;
-	@track clPolicyRecord = "";
-	@track plPolicyRecord = "";
-	@track isCurrentlyInsured = "";
-	@track infoValue = false;
-	@track Current_Carrier__c = null;
-	@track selectedCarrierAccountId = "";
-	@track sourceType = "";
-	@track isLoading = false;
+    @api recordId;
+    @track opportunities = [];
+    @track error;
+    @track isModalOpen = false;
+    @track currentOpportunity = {};
+    @track policyOptions = [];
+    @track policyTypeOptions = [];
+    @track currentPolicyId;
+    @track masterAccount;
+    wiredOpportunitiesResult;
+    @track clPolicyRecord = '';
+    @track plPolicyRecord = '';
+    @track isCurrentlyInsured = '';
+    @track infoValue = false;
+    @track Current_Carrier__c = null;
+    @track selectedCarrierAccountId = ''
+    @track sourceType = '';
+    @track isLoading = false;
 
-	// Getting record types for PL Prospective and CL Prospective
-	@wire(getObjectInfo, { objectApiName: POLICY_OBJECT }) wireAccountData(objectInfo, error) {
-		if (objectInfo) {
-			let recordTypeInfo = objectInfo?.data?.recordTypeInfos;
-			if (recordTypeInfo) {
-				this.clPolicyRecord = Object.keys(recordTypeInfo).find(
-					(rtype) => recordTypeInfo[rtype].name === "Prospective CL"
-				);
-				this.plPolicyRecord = Object.keys(recordTypeInfo).find(
-					(rtype) => recordTypeInfo[rtype].name === "Prospective PL"
-				);
-			}
-		} else if (error) {
-			this.error = error;
-		}
+
+    // Getting record types for PL Prospective and CL Prospective
+    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT }) wireAccountData(objectInfo,error){
+        if(objectInfo){            
+            let recordTypeInfo = objectInfo?.data?.recordTypeInfos;
+            if(recordTypeInfo){
+                this.clPolicyRecord = Object.keys(recordTypeInfo).find(rtype=>(recordTypeInfo[rtype].name === 'Prospective CL'));   
+                this.plPolicyRecord = Object.keys(recordTypeInfo).find(rtype=>(recordTypeInfo[rtype].name === 'Prospective PL'));  
+            }
+        } else if (error) {
+            this.error = error;
+        }
+    }
+
+    // Getting PL Policy Types
+    @wire(getPicklistValues, { recordTypeId: '$plPolicyRecord', fieldApiName: POLICY_TYPE_C })
+    wiredPLPicklistValues({ error, data }) {
+        if (data) {
+            this.policyTypeOptions = data.values;
+            this.error = undefined;
+        } else if (error) {
+            this.error = error;
+            this.policyTypeOptions = '';
+        }
+    };
+
+    // Getting CL Policy Types
+    @wire(getPicklistValues, { recordTypeId: '$clPolicyRecord', fieldApiName: POLICY_TYPE_C })
+    wiredCLPicklistValues({ error, data }) {
+        if (data) {
+            this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
+            this.error = undefined;
+        } else if (error) {
+            this.error = error;
+            this.policyTypeOptions = '';
+        }
+    };
+
+    @wire(getAccountOfferings, { recordId: '$recordId' })
+    wiredOpportunities(result) {
+        this.wiredOpportunitiesResult = result;
+        if (result.data) {
+            this.opportunities = this.prepareData(result.data);
+            this.error = undefined;
+        } else if (result.error) {
+            this.error = result.error;
+            this.opportunities = undefined;
+        }
+    }
+
+    @wire(getPoliciesForAccount, { recordId: '$recordId' })
+    wiredPolicies({ error, data }) {
+        if (data) {
+            this.policyOptions = data.map(policy => ({
+                label: `${policy.Name}`,
+                value: policy.Id
+            }));
+            if (data[0])
+                this.masterAccount = data[0].VRNA__Account__c;
+        } else if (error) {
+            console.error('Error fetching policies:', error);
+        }
+    }
+
+    get modalTitle() {
+        return this.currentOpportunity.Id ? 'Edit Cross-Sell Opportunity' : 'New Cross-Sell Opportunity';
+    }
+
+    get interestLevelOptions() {
+        return [
+            { label: 'Yes', value: 'Yes' },
+            { label: 'Maybe', value: 'Maybe' },
+            { label: 'No', value: 'No' }
+        ];
+    }
+
+    get hasOpportunities() {
+        return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
+    }
+
+    get isAccountRecord(){
+        return this.recordId.startsWith('001');
+    }
+
+    handlePolicyChange(event) {
+        this.currentOpportunity.Master_Policy__c = event.detail.value;
+        this.currentPolicyId = event.detail.value;
+    }
+
+    prepareData(data) {
+        return data.map(row => {
+            return {
+                ...row,
+                rowStyle: this.getRowStyle(row.Interested__c),
+                OriginalPolicyUrl: row.Master_Policy__c!= null? `/lightning/r/Policy__c/${row.Master_Policy__c}/view`: '',
+                OriginalPolicyName: row.Master_Policy__c!= null? row.Master_Policy__r.Name:'',
+                CrossSellPolicyName: row.Cross_Sell_Policy__c!= null? row.Cross_Sell_Policy__r.Name:'',
+                CrossSellPolicyUrl: row.Cross_Sell_Policy__c ? `/lightning/r/Policy__c/${row.Cross_Sell_Policy__c}/view` : ''
+            };
+        });
+    }
+
+    getRowStyle(interestLevel) {
+        if (!interestLevel) return '';
+        switch (interestLevel.toLowerCase()) {
+            case 'yes':
+                return 'background-color: #c1f5ce;';
+            case 'maybe':
+                return 'background-color: #eda668;';
+            case 'no':
+                return 'background-color: #f58c95;';
+            default:
+                return '';
+        }
+    }
+
+    refreshData() {
+        this.wiredOpportunities({ recordId: this.recordId });    
+    }
+
+    handleRefresh() {
+        refreshApex(this.wiredOpportunitiesResult);
+        this.Is_it_currently_Insured__c = false;
+        this.isCurrentlyInsured = false;
+        this.infoValue = false;
+        this.selectedCarrierAccountId = "";
+        this.Info_unavailable_needs_instant_quote__c = false;
+        this.Follow_Up_Date__c = ""
+        this.showFollowUpDate = false;
+    }
+
+    handleNew() {
+        this.sourceType = this.recordId.startsWith('001') ? 'Account' : 'Policy';       
+        this.currentOpportunity = { 
+            Master_Account__c: this.recordId.startsWith('001')?   this.recordId : this.masterAccount,
+            Master_Policy__c: this.recordId.startsWith('001') ? null: this.recordId,
+            Opportunity_Source__c: this.sourceType
+        };
+        this.isModalOpen = true;
+    }
+
+    handleEdit(event) {
+        const opportunityId = event.target.dataset.id;
+        this.currentOpportunity = { ...this.opportunities.find(opp => opp.Id === opportunityId) };
+        this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes')
+            {
+            this.isCurrentlyInsured = true;
+            this.selectedCarrierAccountId = this.currentOpportunity.Current_Carrier__c;       
+            }
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'No' || this.currentOpportunity.Is_it_currently_Insured__c === 'Maybe')
+            {
+                this.showFollowUpDate = true;
+                this.Follow_Up_Date__c = this.currentOpportunity.Follow_Up_Date__c;
+            }
+        if (this.currentOpportunity.Info_unavailable_needs_instant_quote__c)
+            {
+                this.infoValue = true;
+                this.Interested__c = this.currentOpportunity.Interested__c;
+                this.Info_unavailable_needs_instant_quote__c = true;
+            }
+        
+        this.isModalOpen = true;
+    }
+
+    async handleDelete(event) {
+        const opportunityId = event.target.dataset.id;
+        const result = await LightningConfirm.open({
+            message: 'Do you want to delete this Cross-Sell Opportunity?',
+            variant: 'header',
+            label: 'Confirm Deletion'
+        });
+        if (result) {
+            deleteAccountOfferings({ offeringId: opportunityId })
+                .then(() => {
+                    this.showToast('Success', 'Cross-Sell Opportunity deleted', 'success');
+                    this.handleRefresh();
+                })
+                .catch(error => {
+                    this.showToast('Error', 'Error deleting Cross-Sell Opportunity', 'error');
+                    console.error('Error deleting opportunity:', error);
+                });
+        }
+    }
+    handleModalClose() {
+        this.isCurrentlyInsured = false;
+        this.showFollowUpDate = false;
+        this.infoValue = false;
+        this.isModalOpen = false;
+    }
+
+    checkIfDateInThePast(date) {
+        const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0); 
+        const inputDate = new Date(date);
+        return inputDate < currentDate;
+    }
+
+    handleSave() {
+        if (!this.currentOpportunity.Policy_Type__c) {
+            this.showToast('Error', 'Policy Type is required.', 'error');
+            return; 
+        }
+        if (!this.currentOpportunity.Is_it_currently_Insured__c) {
+            this.showToast('Error', 'Is it currently Insured? is required.', 'error');
+            return; 
+        }
+        if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
+            if (!this.currentOpportunity.Current_Expiration__c || this.currentOpportunity.Current_Expiration__c === '') {
+                this.showToast('Error', 'Current Expiration is required when the policy is currently insured.', 'error');
+                return;
+            }
+            if (this.checkIfDateInThePast(this.currentOpportunity.Current_Expiration__c)) {
+                this.showToast('Error', 'Current Expiration date cannot be in the past.', 'error');
+                return;
+            }
+        }
+
+        if (this.currentOpportunity.Is_it_currently_Insured__c !== 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
+            if (!this.currentOpportunity.Follow_Up_Date__c) {
+                this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
+                return;
+            }
+            if (this.checkIfDateInThePast(this.currentOpportunity.Follow_Up_Date__c)) {
+                this.showToast('Error', 'Follow Up date cannot be in the past.', 'error');
+                return;
+                }
+        }
+        
+        this.isLoading = true;
+
+        upsertAccountOfferings({ offering: this.currentOpportunity })
+            .then(() => {
+                this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
+                this.handleRefresh();
+            })
+            .catch(error => {
+                this.showToast('Error', 'Error saving Cross-Sell Opportunity', 'error');
+                console.error('Error saving opportunity:', error);
+            }).finally(() => {
+                this.isModalOpen = false;
+                this.isLoading = false;
+            });
+    }
+    handleInputChange(event) {
+        const field = event.target.dataset.field;
+        let value = event.target.value;
+        if (event.target.type === 'checkbox') {
+            value = event.target.checked; 
+        }
+        this.currentOpportunity = { ...this.currentOpportunity, [field]: value };
+        if (field === 'Is_it_currently_Insured__c'){
+            this.isCurrentlyInsured = value === 'Yes';
+            this.showFollowUpDate = (value === 'No' || value === 'Maybe');
+            }
+         if (field === 'Info_unavailable_needs_instant_quote__c')
+            {
+            this.infoValue = value;
+            }    
+    }
+    handleCarrierSelectChange(event) {
+        this.selectedCarrierAccountId = event.detail.recordId;
+        this.currentOpportunity = { ...this.currentOpportunity, Current_Carrier__c: this.selectedCarrierAccountId };
 	}
-
-	// Getting PL Policy Types
-	@wire(getPicklistValues, { recordTypeId: "$plPolicyRecord", fieldApiName: POLICY_TYPE_C })
-	wiredPLPicklistValues({ error, data }) {
-		if (data) {
-			this.policyTypeOptions = data.values;
-			this.error = undefined;
-		} else if (error) {
-			this.error = error;
-			this.policyTypeOptions = "";
-		}
-	}
-
-	// Getting CL Policy Types
-	@wire(getPicklistValues, { recordTypeId: "$clPolicyRecord", fieldApiName: POLICY_TYPE_C })
-	wiredCLPicklistValues({ error, data }) {
-		if (data) {
-			this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
-			this.error = undefined;
-		} else if (error) {
-			this.error = error;
-			this.policyTypeOptions = "";
-		}
-	}
-
-	@wire(getAccountOfferings, { recordId: "$recordId" })
-	wiredOpportunities(result) {
-		this.wiredOpportunitiesResult = result;
-		if (result.data) {
-			this.opportunities = this.prepareData(result.data);
-			this.error = undefined;
-		} else if (result.error) {
-			this.error = result.error;
-			this.opportunities = undefined;
-		}
-	}
-
-	@wire(getPoliciesForAccount, { recordId: "$recordId" })
-	wiredPolicies({ error, data }) {
-		if (data) {
-			this.policyOptions = data.map((policy) => ({
-				label: `${policy.Name}`,
-				value: policy.Id
-			}));
-			if (data[0]) this.masterAccount = data[0].VRNA__Account__c;
-		} else if (error) {
-			console.error("Error fetching policies:", error);
-		}
-	}
-
-	get modalTitle() {
-		return this.currentOpportunity.Id ? "Edit Cross-Sell Opportunity" : "New Cross-Sell Opportunity";
-	}
-
-	get interestLevelOptions() {
-		return [
-			{ label: "Yes", value: "Yes" },
-			{ label: "Maybe", value: "Maybe" },
-			{ label: "No", value: "No" }
-		];
-	}
-
-	get hasOpportunities() {
-		return this.opportunities && (this.opportunities ? this.opportunities.length > 0 : false);
-	}
-
-	get isAccountRecord() {
-		return this.recordId.startsWith("001");
-	}
-
-	handlePolicyChange(event) {
-		this.currentOpportunity.Master_Policy__c = event.detail.value;
-		this.currentPolicyId = event.detail.value;
-	}
-
-	prepareData(data) {
-		return data.map((row) => {
-			return {
-				...row,
-				rowStyle: this.getRowStyle(row.Interested__c),
-				OriginalPolicyUrl:
-					row.Master_Policy__c != null ? `/lightning/r/Policy__c/${row.Master_Policy__c}/view` : "",
-				OriginalPolicyName: row.Master_Policy__c != null ? row.Master_Policy__r.Name : "",
-				CrossSellPolicyName: row.Cross_Sell_Policy__c != null ? row.Cross_Sell_Policy__r.Name : "",
-				CrossSellPolicyUrl: row.Cross_Sell_Policy__c
-					? `/lightning/r/Policy__c/${row.Cross_Sell_Policy__c}/view`
-					: ""
-			};
-		});
-	}
-
-	getRowStyle(interestLevel) {
-		if (!interestLevel) return "";
-		switch (interestLevel.toLowerCase()) {
-			case "yes":
-				return "background-color: #c1f5ce;";
-			case "maybe":
-				return "background-color: #eda668;";
-			case "no":
-				return "background-color: #f58c95;";
-			default:
-				return "";
-		}
-	}
-
-	refreshData() {
-		this.wiredOpportunities({ recordId: this.recordId });
-	}
-
-	handleRefresh() {
-		refreshApex(this.wiredOpportunitiesResult);
-		this.Is_it_currently_Insured__c = false;
-		this.isCurrentlyInsured = false;
-		this.infoValue = false;
-		this.selectedCarrierAccountId = "";
-		this.Info_unavailable_needs_instant_quote__c = false;
-		this.Follow_Up_Date__c = "";
-		this.showFollowUpDate = false;
-	}
-
-	handleNew() {
-		this.sourceType = this.recordId.startsWith("001") ? "Account" : "Policy";
-		this.currentOpportunity = {
-			Master_Account__c: this.recordId.startsWith("001") ? this.recordId : this.masterAccount,
-			Master_Policy__c: this.recordId.startsWith("001") ? null : this.recordId,
-			Opportunity_Source__c: this.sourceType
-		};
-		this.isModalOpen = true;
-	}
-
-	handleEdit(event) {
-		const opportunityId = event.target.dataset.id;
-		this.currentOpportunity = { ...this.opportunities.find((opp) => opp.Id === opportunityId) };
-		this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
-		if (this.currentOpportunity.Is_it_currently_Insured__c === "Yes") {
-			this.isCurrentlyInsured = true;
-			this.selectedCarrierAccountId = this.currentOpportunity.Current_Carrier__c;
-		}
-		if (
-			this.currentOpportunity.Is_it_currently_Insured__c === "No" ||
-			this.currentOpportunity.Is_it_currently_Insured__c === "Maybe"
-		) {
-			this.showFollowUpDate = true;
-			this.Follow_Up_Date__c = this.currentOpportunity.Follow_Up_Date__c;
-		}
-		if (this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
-			this.infoValue = true;
-			this.Interested__c = this.currentOpportunity.Interested__c;
-			this.Info_unavailable_needs_instant_quote__c = true;
-		}
-
-		this.isModalOpen = true;
-	}
-
-	async handleDelete(event) {
-		const opportunityId = event.target.dataset.id;
-		const result = await LightningConfirm.open({
-			message: "Do you want to delete this Cross-Sell Opportunity?",
-			variant: "header",
-			label: "Confirm Deletion"
-		});
-		if (result) {
-			deleteAccountOfferings({ offeringId: opportunityId })
-				.then(() => {
-					this.showToast("Success", "Cross-Sell Opportunity deleted", "success");
-					this.handleRefresh();
-				})
-				.catch((error) => {
-					this.showToast("Error", "Error deleting Cross-Sell Opportunity", "error");
-					console.error("Error deleting opportunity:", error);
-				});
-		}
-	}
-	handleModalClose() {
-		this.isCurrentlyInsured = false;
-		this.showFollowUpDate = false;
-		this.infoValue = false;
-		this.isModalOpen = false;
-	}
-
-	checkIfDateInThePast(date) {
-		const currentDate = new Date();
-		currentDate.setHours(0, 0, 0, 0);
-		const inputDate = new Date(date);
-		return inputDate < currentDate;
-	}
-
-	handleSave() {
-		if (!this.currentOpportunity.Policy_Type__c) {
-			this.showToast("Error", "Policy Type is required.", "error");
-			return;
-		}
-		if (!this.currentOpportunity.Is_it_currently_Insured__c) {
-			this.showToast("Error", "Is it currently Insured? is required.", "error");
-			return;
-		}
-		if (
-			this.currentOpportunity.Is_it_currently_Insured__c === "Yes" &&
-			!this.currentOpportunity.Info_unavailable_needs_instant_quote__c
-		) {
-			if (
-				!this.currentOpportunity.Current_Expiration__c ||
-				this.currentOpportunity.Current_Expiration__c === ""
-			) {
-				this.showToast(
-					"Error",
-					"Current Expiration is required when the policy is currently insured.",
-					"error"
-				);
-				return;
-			}
-			if (this.checkIfDateInThePast(this.currentOpportunity.Current_Expiration__c)) {
-				this.showToast("Error", "Current Expiration date cannot be in the past.", "error");
-				return;
-			}
-		}
-
-		if (
-			this.currentOpportunity.Is_it_currently_Insured__c !== "Yes" &&
-			!this.currentOpportunity.Info_unavailable_needs_instant_quote__c
-		) {
-			if (!this.currentOpportunity.Follow_Up_Date__c) {
-				this.showToast(
-					"Error",
-					"Follow Up date is required when the policy is not currently insured.",
-					"error"
-				);
-				return;
-			}
-			if (this.checkIfDateInThePast(this.currentOpportunity.Follow_Up_Date__c)) {
-				this.showToast("Error", "Follow Up date cannot be in the past.", "error");
-				return;
-			}
-		}
-
-		this.isLoading = true;
-
-		upsertAccountOfferings({ offering: this.currentOpportunity })
-			.then(() => {
-				this.showToast("Success", "Cross-Sell Opportunity saved", "success");
-				this.handleRefresh();
-			})
-			.catch((error) => {
-				this.showToast("Error", "Error saving Cross-Sell Opportunity", "error");
-				console.error("Error saving opportunity:", error);
-			})
-			.finally(() => {
-				this.isModalOpen = false;
-				this.isLoading = false;
-			});
-	}
-	handleInputChange(event) {
-		const field = event.target.dataset.field;
-		let value = event.target.value;
-		if (event.target.type === "checkbox") {
-			value = event.target.checked;
-		}
-		this.currentOpportunity = { ...this.currentOpportunity, [field]: value };
-		if (field === "Is_it_currently_Insured__c") {
-			this.isCurrentlyInsured = value === "Yes";
-			this.showFollowUpDate = value === "No" || value === "Maybe";
-		}
-		if (field === "Info_unavailable_needs_instant_quote__c") {
-			this.infoValue = value;
-		}
-	}
-	handleCarrierSelectChange(event) {
-		this.selectedCarrierAccountId = event.detail.recordId;
-		this.currentOpportunity = { ...this.currentOpportunity, Current_Carrier__c: this.selectedCarrierAccountId };
-	}
-	carrierAccountFilterCriteria = {
+    carrierAccountFilterCriteria = {
 		criteria: [
 			{
 				fieldPath: "RecordType.DeveloperName",
@@ -330,14 +308,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
 			}
 		],
 		filterLogic: "1 AND 2"
-	};
-	showToast(title, message, variant) {
-		this.dispatchEvent(
-			new ShowToastEvent({
-				title: title,
-				message: message,
-				variant: variant
-			})
-		);
-	}
+	}; 
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant,
+            }),
+        );
+    }
 }
