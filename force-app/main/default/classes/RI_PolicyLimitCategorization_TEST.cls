@@ -4,7 +4,7 @@
 @isTest
 public class RI_PolicyLimitCategorization_TEST {
 	@isTest
-	static void testDetermineAutoCategory_Standard() {
+	static void testDetermineAutoCategorStandard() {
 		// Test standard category
 		String category = RI_PolicyLimitCategorization.determineAutoCategory(75000, 150000, 75000);
 		System.assertEquals(
@@ -15,7 +15,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	}
 
 	@isTest
-	static void testDetermineAutoCategory_Preferred() {
+	static void testDetermineAutoCategoryPreferred() {
 		// Test preferred category
 		String category = RI_PolicyLimitCategorization.determineAutoCategory(150000, 300000, 150000);
 		System.assertEquals(
@@ -26,7 +26,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	}
 
 	@isTest
-	static void testDetermineAutoCategory_NonStandard() {
+	static void testDetermineAutoCategoryNonStandard() {
 		// Test non-standard category
 		String category = RI_PolicyLimitCategorization.determineAutoCategory(25000, 50000, 25000);
 		System.assertEquals(
@@ -37,7 +37,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	}
 
 	@isTest
-	static void testDetermineAutoCategory_NullValues() {
+	static void testDetermineAutoCategoryNullValues() {
 		// Test with null values
 		String category = RI_PolicyLimitCategorization.determineAutoCategory(null, 150000, 75000);
 		System.assertEquals(null, category, 'Should return null when any parameter is null');
