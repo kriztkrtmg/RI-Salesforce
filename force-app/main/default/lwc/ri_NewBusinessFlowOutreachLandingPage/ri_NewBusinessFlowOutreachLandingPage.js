@@ -9,6 +9,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	@api policyType;
 
 	handleGoToPolicyPage() {
-		window.open(`/${this.policyId}`, "_self");
+		window.open(`/${this.policyId}`, "_blank");
 	}
 }

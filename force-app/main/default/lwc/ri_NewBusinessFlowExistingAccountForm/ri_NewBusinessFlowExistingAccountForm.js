@@ -2,10 +2,13 @@ import { api, LightningElement, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
+import getDepartmentForLobOrAccount from "@salesforce/apex/RI_QuickProposal.getDepartmentForLobOrAccount";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import { getRecord } from "lightning/uiRecordApi";
 import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
+
 const FIELDS = [
 	"Account.Phone",
 	"Account.ShippingStreet",
@@ -21,6 +24,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	@track policyRecordTypeId;
 	@track policyCoverageType = "";
 	@track effectiveDate = "";
+	@track departmentForLobOrAccount = "";
 	@track isLoading = false;
 	policyId = "";
 	@api recordId;
@@ -37,7 +41,6 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	@track policyType = "";
 
 	connectedCallback() {
-		// Ensure selectedAccountId is set initially from the recordId
 		if (!this.selectedAccountId) {
 			this.selectedAccountId = this.recordId;
 		}
@@ -49,6 +52,15 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 			this.policyRecordTypeId = data;
 		} else if (error) {
 			this.error = error.body?.message || "Unknown error";
+		}
+	}
+
+	@wire(getDepartmentForLobOrAccount, { lob: null, selectedAccountId: "$selectedAccountId" })
+	wiredDepartmentForLobOrAccount({ data, error }) {
+		if (data) {
+			this.departmentForLobOrAccount = data;
+		} else if (error) {
+			this.error = error.body.message || "Unknown error";
 		}
 	}
 
@@ -145,13 +157,11 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 				.then((result) => {
 					this.policyId = result;
 					if (this.isOutreach) {
-						this.showOutreachSucess = true;
-						this.showToast("Success", "Outreach sent successfully", "success");
-						this.resetAccountFields();
-						return;
+						this.handleOutreach();
+					} else {
+						this.isSaved = true;
+						this.showToast("Success", "Policy created successfully", "success");
 					}
-					this.isSaved = true;
-					this.showToast("Success", "Policy created successfully", "success");
 					this.resetAccountFields();
 				})
 				.catch((error) => {
@@ -161,6 +171,36 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 					this.isLoading = false;
 				});
 		}
+	}
+
+	handleSendOutreach() {
+		if (this.departmentForLobOrAccount === 'Personal') {
+			if (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners') {
+				this.isOutreach = true;
+				this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
+				this.handleCreateAccountOrPolicy();
+			} else {
+				this.showToast("Error", "Outreach cannot be sent for the selected policy coverage type." + this.policyCoverageType, "error");
+			}
+		} else {
+			this.showToast("Error", "Outreach cannot be sent for commercial policies.", "error");
+		}
+	}
+
+	handleOutreach() {
+		createOutreach({
+			insuranceType: this.departmentForLobOrAccount,
+			productType: this.productType,
+			accountId: this.selectedAccountId
+		})
+		.then(() => {
+			this.showOutreachSucess = true;
+			this.showToast("Success", "Outreach sent successfully", "success");
+		})
+		.catch((error) => {
+			console.error('Error creating Outreach', error.body.message);
+			this.showToast("Error", "Error creating outreach", "error");
+		});
 	}
 
 	@wire(getRecord, { recordId: "$selectedAccountId", fields: FIELDS })
@@ -202,11 +242,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
 	resetAccountFields() {
 		this.effectiveDate = "";
 		this.policyCoverageType = "";
-	}
-
-	handleSendOutreach() {
-		this.isOutreach = true;
-		this.handleCreateAccountOrPolicy();
+		this.isOutreach = false;
 	}
 
 	showErrorMessage(fieldName, message) {
