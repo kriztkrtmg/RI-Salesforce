@@ -88,6 +88,12 @@
                             {retryMessage}
                         </p>
                     </lightning-card>
+                    <template if:true={renderFetchingTable}>
+                        <c-quote-fetching-table
+                            quote-request-id={quoteRequestId}
+                            carrier-codes={carrierCodes}>
+                        </c-quote-fetching-table>
+                    </template>
                     <template if:true={showRetrySpinner}>
                         <div class="spinner-holder slds-align_absolute-center">
                             <lightning-spinner size="large" variant="brand"></lightning-spinner>
