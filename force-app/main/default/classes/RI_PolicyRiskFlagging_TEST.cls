@@ -387,11 +387,11 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
 			System.assert(
 				policyAfterAccountUpdate.Engagement_Related_Risk__c != null,
-				'Risk flags should be set after first claim'
+				'Risk flags should be set after account update.'
 			);
 			System.assert(
 				policyAfterAccountUpdate.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
-				'Recent Claims Filed flag should be set after first claim'
+				'Missing Contact Information flag should be set after account update.'
 			);
 
 			Test.stopTest();
@@ -422,11 +422,11 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
 			System.assert(
 				policyAfterContactUpdate.Engagement_Related_Risk__c != null,
-				'Risk flags should be set after first claim'
+				'Risk flags should be set after contact update.'
 			);
 			System.assert(
 				policyAfterContactUpdate.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
-				'Recent Claims Filed flag should be set after first claim'
+				'Missing Contact Information flag should be set after contact update.'
 			);
 
 			Test.stopTest();
