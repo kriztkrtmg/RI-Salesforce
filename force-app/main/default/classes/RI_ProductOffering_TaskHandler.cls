@@ -149,8 +149,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             return new Task();
         }
         
-        // Send email to the task owner
-        sendEmailToOwner(newTask, offering,userMap );
         return newTask;
     }
     
@@ -218,62 +216,5 @@ public with sharing class RI_ProductOffering_TaskHandler {
     private static String sanitizeRemarks(String remarks) {
         if (remarks == null){ return '';}
         return remarks.contains('<') ? remarks.replaceAll('<[^>]+>', '') : remarks;
-    }
-    
-    // Method to send email to the task owner (Account Manager or Primary Producer)
-    public static void sendEmailToOwner(Task task, Product_Offering__c offering,Map<Id, User> userMap ) {
-        try {
-            User owner = userMap.get(task.OwnerId);
-            
-            if (owner != null && owner.Email != null) {
-                // Create the email message
-                Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-                
-                // Set recipients
-                email.setToAddresses(new String[]{owner.Email});
-                
-                // Set sender display name to customize "from" field
-                email.setSenderDisplayName('Cross-Sell Notification');
-                
-                // Set reply-to as current user
-                String currentUserEmail = UserInfo.getUserEmail();
-                email.setReplyTo(currentUserEmail);
-                
-                // Set subject - exactly as specified
-                email.setSubject('New Cross-sell Opportunity!');
-                
-                // Determine Due Date based on task priority
-                String dueDate = (task.Priority == 'High') 
-                    ? System.today().format() 
-                    : DateTime.newInstance(task.ActivityDate, Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
-                
-                // Build email body dynamically based on the task description
-                String emailBody = 
-                    'Activity Type: ' + task.Type + '\n' +
-                    '\n' + 
-                    'Title: ' + task.Subject + '\n' + 
-                    'Related to: ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - ' + offering.Policy_Type__c + '\n' +
-                    '\n' + 
-                    'Assigned to: ' + owner.Name + '\n' +
-                    'Due Date: ' + dueDate + '\n' + 
-                    'Priority: ' + task.Priority + '\n' +
-                    '\n' + 
-                    task.Description + '\n' +
-                    '\n' +
-                    'Best Regards' +
-                    '\n' +
-                    'Renegade Insurance';
-                
-                email.setPlainTextBody(emailBody);
-                String htmlBody = emailBody.replace('\n', '<br/>');
-                email.setHtmlBody('<div style="font-family: Arial, sans-serif; line-height: 1.60;">' + htmlBody + '</div>');
-                email.setSaveAsActivity(false);
-                
-                // Send email
-                Messaging.sendEmail(new Messaging.SingleEmailMessage[] {email});
-            }
-        } catch (Exception e) {
-            System.debug('Error sending email: ' + e.getMessage());   
-        }
     }
 }
