@@ -109,9 +109,6 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
     }
 
-    get isAccountRecord(){
-        return this.recordId.startsWith('001');
-    }
 
     handlePolicyChange(event) {
         this.currentOpportunity.Master_Policy__c = event.detail.value;
