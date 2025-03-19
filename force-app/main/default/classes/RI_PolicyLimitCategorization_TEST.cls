@@ -52,7 +52,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	@isTest
 	static void testCategorizeAutoPolicies() {
 		// Create test accounts
-		Account testAccount = new Account(Name = 'Test Customer Account');
+		Account testAccount = RI_TestUtility.createAccount('Test Customer Account');
 		insert testAccount;
 
 		// Create Auto Policies with different dates
@@ -71,27 +71,12 @@ public class RI_PolicyLimitCategorization_TEST {
 		List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ autoPolicy1, autoPolicy2, autoPolicy3 };
 		insert policies;
 
-		// Create coverage options for auto policies
-		VRNA__PL_Coverage_Options__c autoCoverage1 = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = autoPolicy1.Id,
-			VRNA__Bodily_Injury_Liability_Each_Person__c = 75000, // Standard
-			VRNA__Bodily_Injury_Liability_Each_Accident__c = 150000, // Standard
-			VRNA__Property_Damage_Liability__c = 75000 // Standard
-		);
+		VRNA__PL_Coverage_Options__c autoCoverage1 = RI_TestUtility.createAutoCoverage(autoPolicy1.Id, 75000, 150000, 75000);
 
-		VRNA__PL_Coverage_Options__c autoCoverage2 = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = autoPolicy2.Id,
-			VRNA__Bodily_Injury_Liability_Each_Person__c = 150000, // Preferred
-			VRNA__Bodily_Injury_Liability_Each_Accident__c = 300000, // Preferred
-			VRNA__Property_Damage_Liability__c = 150000 // Preferred
-		);
+		VRNA__PL_Coverage_Options__c autoCoverage2 = RI_TestUtility.createAutoCoverage(autoPolicy2.Id, 150000, 300000, 150000);
 
-		VRNA__PL_Coverage_Options__c autoCoverage3 = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = autoPolicy3.Id,
-			VRNA__Bodily_Injury_Liability_Each_Person__c = 25000, // Non-Standard
-			VRNA__Bodily_Injury_Liability_Each_Accident__c = 50000, // Non-Standard
-			VRNA__Property_Damage_Liability__c = 25000 // Non-Standard
-		);
+		VRNA__PL_Coverage_Options__c autoCoverage3 = RI_TestUtility.createAutoCoverage(autoPolicy3.Id, 25000, 50000, 25000);
+
 
 		List<VRNA__PL_Coverage_Options__c> coverages = new List<VRNA__PL_Coverage_Options__c>{
 			autoCoverage1,
@@ -174,7 +159,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	@isTest
 	static void testCategorizeHomePolicies() {
 		// Create test accounts
-		Account testAccount = new Account(Name = 'Test Customer Account');
+		Account testAccount = RI_TestUtility.createAccount('Test Customer Account');
 		insert testAccount;
 		// Create Home Policies
 		VRNA__Policy__c homePolicy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
@@ -189,15 +174,10 @@ public class RI_PolicyLimitCategorization_TEST {
 		insert policies;
 
 		// Create coverage options for home policies
-		VRNA__PL_Coverage_Options__c homeCoverage1 = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = homePolicy1.Id,
-			VRNA__Dwelling_LimitAmount__c = 500000 // Regular
-		);
+		VRNA__PL_Coverage_Options__c homeCoverage1 = RI_TestUtility.createHomeCoverage(homePolicy1.Id, 500000);
 
-		VRNA__PL_Coverage_Options__c homeCoverage2 = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = homePolicy2.Id,
-			VRNA__Dwelling_LimitAmount__c = 1200000 // High Net Worth
-		);
+		VRNA__PL_Coverage_Options__c homeCoverage2 = RI_TestUtility.createHomeCoverage(homePolicy2.Id, 1200000);
+
 
 		List<VRNA__PL_Coverage_Options__c> coverages = new List<VRNA__PL_Coverage_Options__c>{
 			homeCoverage1,
@@ -264,7 +244,7 @@ public class RI_PolicyLimitCategorization_TEST {
 	@isTest
 	static void testBatchExecution() {
 		// Create test accounts
-		Account testAccount = new Account(Name = 'Test Customer Account');
+		Account testAccount = RI_TestUtility.createAccount('Test Customer Account');
 		insert testAccount;
 
 		// Create Auto Policies with different dates
@@ -275,12 +255,7 @@ public class RI_PolicyLimitCategorization_TEST {
 		insert autoPolicy;
 
 		// Create coverage options for auto policies
-		VRNA__PL_Coverage_Options__c autoCoverage = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = autoPolicy.Id,
-			VRNA__Bodily_Injury_Liability_Each_Person__c = 75000, // Standard
-			VRNA__Bodily_Injury_Liability_Each_Accident__c = 150000, // Standard
-			VRNA__Property_Damage_Liability__c = 75000 // Standard
-		);
+		VRNA__PL_Coverage_Options__c autoCoverage = RI_TestUtility.createAutoCoverage(autoPolicy.Id, 75000, 150000, 75000);
 
 		insert autoCoverage;
 
@@ -292,11 +267,7 @@ public class RI_PolicyLimitCategorization_TEST {
 		insert homePolicy;
 
 		// Create coverage options for home policy
-
-		VRNA__PL_Coverage_Options__c homeCoverage = new VRNA__PL_Coverage_Options__c(
-			VRNA__Policy__c = homePolicy.Id,
-			VRNA__Dwelling_LimitAmount__c = 1200000 // High Net Worth
-		);
+		VRNA__PL_Coverage_Options__c homeCoverage = RI_TestUtility.createHomeCoverage(homePolicy.Id, 1200000);
 
 		insert homeCoverage;
 
