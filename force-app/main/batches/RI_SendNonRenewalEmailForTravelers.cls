@@ -34,7 +34,7 @@ public class RI_SendNonRenewalEmailForTravelers implements Database.Batchable<sO
 			);
 
 			// Fetch latest created contact per account
-			Map<Id, Contact> accountToLatestContactMap = getLatestContacts(accountsMap);
+			Map<Id, Contact> accountToLatestContactMap = getContacts(accountsMap);
 
 			// Fetch Email Template & OrgWideEmailAddress
 			EmailTemplate emailTemplate;
@@ -103,10 +103,10 @@ public class RI_SendNonRenewalEmailForTravelers implements Database.Batchable<sO
 	}
 
 	/**
-	 * Fetches the latest created Contact per Account where Email is not null.
+	 * Fetches the Contact per Account where Email is not null, and Email Matches that in Account.
 	 */
-	private Map<Id, Contact> getLatestContacts(Map<Id, Account> accountMap) {
-		Map<Id, Contact> accountToLatestContactMap = new Map<Id, Contact>();
+	private Map<Id, Contact> getContacts(Map<Id, Account> accountMap) {
+		Map<Id, Contact> accountToContactMap = new Map<Id, Contact>();
 
 		try {
 			List<Contact> contacts = [
@@ -117,15 +117,15 @@ public class RI_SendNonRenewalEmailForTravelers implements Database.Batchable<sO
 
 			for (Contact c : contacts) {
 				if (c.Email == accountMap.get(c.AccountId).VRNA__Email__c) {
-					if (!accountToLatestContactMap.containsKey(c.AccountId)) {
-						accountToLatestContactMap.put(c.AccountId, c);
+					if (!accountToContactMap.containsKey(c.AccountId)) {
+						accountToContactMap.put(c.AccountId, c);
 					}
 				}
 			}
 		} catch (Exception e) {
-			Logger.Error('Error fetching latest contacts: ' + e.getMessage());
+			Logger.Error('Error fetching contacts: ' + e.getMessage());
 		}
 
-		return accountToLatestContactMap;
+		return accountToContactMap;
 	}
 }
