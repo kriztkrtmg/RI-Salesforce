@@ -45,8 +45,12 @@ public without sharing class RI_PolicyLimitCategorization {
 				VRNA__Property_Damage_Liability__c
 			FROM VRNA__PL_Coverage_Options__c
 			WHERE VRNA__Policy__c IN :policies
+			ORDER BY CreatedDate DESC
 		]) {
-			policyCoverages.put(coverage.VRNA__Policy__c, coverage);
+			// Store only the latest coverage per policy
+			if (!policyCoverages.containsKey(coverage.VRNA__Policy__c)) {
+				policyCoverages.put(coverage.VRNA__Policy__c, coverage);
+			}
 		}
 
 		List<VRNA__Policy__c> updatedPolicies = new List<VRNA__Policy__c>();
@@ -93,8 +97,12 @@ public without sharing class RI_PolicyLimitCategorization {
 			SELECT Id, VRNA__Policy__c, VRNA__Dwelling_LimitAmount__c
 			FROM VRNA__PL_Coverage_Options__c
 			WHERE VRNA__Policy__c IN :policies
+			ORDER BY CreatedDate DESC
 		]) {
-			policyCoverages.put(coverage.VRNA__Policy__c, coverage);
+			// Store only the latest coverage per policy
+			if (!policyCoverages.containsKey(coverage.VRNA__Policy__c)) {
+				policyCoverages.put(coverage.VRNA__Policy__c, coverage);
+			}
 		}
 
 		List<VRNA__Policy__c> updatedPolicies = new List<VRNA__Policy__c>();
@@ -106,7 +114,11 @@ public without sharing class RI_PolicyLimitCategorization {
 			if (policyRequiresManualUpdate(policy, coverage)) {
 				policy.Limit_Category__c = CATEGORY_MANUAL_UPDATE_REQUIRED;
 				updatedPolicies.add(policy);
-			} else if (coverage != null && coverage.VRNA__Dwelling_LimitAmount__c >= HIGH_NET_WORTH_DWELLING_LIMIT) {
+			} else if (
+				coverage != null &&
+				coverage.VRNA__Dwelling_LimitAmount__c != null &&
+				coverage.VRNA__Dwelling_LimitAmount__c >= HIGH_NET_WORTH_DWELLING_LIMIT
+			) {
 				policy.Limit_Category__c = CATEGORY_HIGH_NET_WORTH;
 				updatedPolicies.add(policy);
 			}
