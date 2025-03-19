@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <actionCalls>
         <name>Redirect_user_to_newly_created_policy</name>
         <label>Redirect user to newly created policy</label>
         <locationX>1095</locationX>
-        <locationY>3848</locationY>
+        <locationY>3908</locationY>
         <actionName>c:ri_RedirectToPolicyQuickCreate</actionName>
         <actionType>component</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -36,6 +36,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Assign_Risk_State</name>
+        <label>Assign Risk State</label>
+        <locationX>1227</locationX>
+        <locationY>1106</locationY>
+        <assignmentItems>
+            <assignToReference>RiskState</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>accountRecord.ShippingStateCode</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>QF_House_Account_Check</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Assign_Selected_Account_Id</name>
         <label>Assign Selected Account Id</label>
         <locationX>963</locationX>
@@ -47,6 +63,13 @@
                 <elementReference>varAccountRecord.Id</elementReference>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>RiskState</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varAccountRecord.ShippingStateCode</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>QF_House_Account_Check</targetReference>
         </connector>
@@ -55,7 +78,7 @@
         <name>Update_Account_Manager_Variable</name>
         <label>Update Account Manager Variable</label>
         <locationX>50</locationX>
-        <locationY>1670</locationY>
+        <locationY>1730</locationY>
         <assignmentItems>
             <assignToReference>varAcctMgrID</assignToReference>
             <operator>Assign</operator>
@@ -225,7 +248,7 @@
         <name>Account_Manager_is_empty</name>
         <label>Account Manager is empty?</label>
         <locationX>468</locationX>
-        <locationY>1346</locationY>
+        <locationY>1406</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
         </defaultConnector>
@@ -244,7 +267,7 @@
                 <leftValueReference>varAcctMgrID</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue />
+                    <stringValue></stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -258,7 +281,7 @@
         <name>Employee_record_found</name>
         <label>Employee record found?</label>
         <locationX>182</locationX>
-        <locationY>1562</locationY>
+        <locationY>1622</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create_Producer_with_AM</targetReference>
         </defaultConnector>
@@ -333,7 +356,7 @@
         <name>Is_User_Account_Manager</name>
         <label>Is User Account Manager</label>
         <locationX>1722</locationX>
-        <locationY>1346</locationY>
+        <locationY>1406</locationY>
         <defaultConnector>
             <targetReference>QF_Policy_Create</targetReference>
         </defaultConnector>
@@ -380,7 +403,7 @@
         <name>QF_AnotherLOB</name>
         <label>AnotherLOB</label>
         <locationX>567</locationX>
-        <locationY>2966</locationY>
+        <locationY>3026</locationY>
         <defaultConnector>
             <targetReference>QF_House_Account_Producer</targetReference>
         </defaultConnector>
@@ -406,7 +429,7 @@
         <name>QF_House_Account_Check</name>
         <label>House Account</label>
         <locationX>1095</locationX>
-        <locationY>1238</locationY>
+        <locationY>1298</locationY>
         <defaultConnector>
             <targetReference>Is_User_Account_Manager</targetReference>
         </defaultConnector>
@@ -431,7 +454,7 @@
         <name>QF_House_Account_Check_LOB</name>
         <label>House Account LOB</label>
         <locationX>567</locationX>
-        <locationY>2618</locationY>
+        <locationY>2678</locationY>
         <defaultConnector>
             <targetReference>QF_CreateLOB_Producer</targetReference>
         </defaultConnector>
@@ -456,7 +479,7 @@
         <name>QF_House_Account_Producer</name>
         <label>ProducerForAccount</label>
         <locationX>1095</locationX>
-        <locationY>3308</locationY>
+        <locationY>3368</locationY>
         <defaultConnector>
             <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </defaultConnector>
@@ -481,7 +504,7 @@
         <name>QF_Need_LOB</name>
         <label>Need LOB</label>
         <locationX>1095</locationX>
-        <locationY>2294</locationY>
+        <locationY>2354</locationY>
         <defaultConnector>
             <targetReference>QF_Update_Premium</targetReference>
         </defaultConnector>
@@ -824,7 +847,7 @@ IF(
         <locationX>1227</locationX>
         <locationY>998</locationY>
         <connector>
-            <targetReference>QF_House_Account_Check</targetReference>
+            <targetReference>Assign_Risk_State</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
@@ -878,7 +901,7 @@ IF(
         <name>QF_CreateLOB_House</name>
         <label>CreateLOB HOUSE</label>
         <locationX>303</locationX>
-        <locationY>2726</locationY>
+        <locationY>2786</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -958,7 +981,7 @@ IF(
         <name>QF_CreateLOB_Producer</name>
         <label>CreateLOB PRODUCER</label>
         <locationX>831</locationX>
-        <locationY>2726</locationY>
+        <locationY>2786</locationY>
         <connector>
             <targetReference>QF_AnotherLOB</targetReference>
         </connector>
@@ -1038,7 +1061,7 @@ IF(
         <name>QF_Policy_Create</name>
         <label>Policy Create HOUSE</label>
         <locationX>2250</locationX>
-        <locationY>1454</locationY>
+        <locationY>1514</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1098,7 +1121,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>accountRecord.ShippingStateCode</elementReference>
+                <elementReference>RiskState</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1119,7 +1142,7 @@ IF(
         <name>QF_Policy_Create_Producer_with_AM</name>
         <label>Policy Create PRODUCER with AM</label>
         <locationX>468</locationX>
-        <locationY>1946</locationY>
+        <locationY>2006</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1185,7 +1208,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>accountRecord.ShippingStateCode</elementReference>
+                <elementReference>RiskState</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1212,7 +1235,7 @@ IF(
         <name>QF_Policy_Create_with_AM</name>
         <label>Policy Create HOUSE with AM</label>
         <locationX>1722</locationX>
-        <locationY>1454</locationY>
+        <locationY>1514</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1278,7 +1301,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>accountRecord.ShippingStateCode</elementReference>
+                <elementReference>RiskState</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1299,7 +1322,7 @@ IF(
         <name>QF_Policy_Create_with_input_AM</name>
         <label>Policy Create HOUSE with input AM</label>
         <locationX>1194</locationX>
-        <locationY>1454</locationY>
+        <locationY>1514</locationY>
         <assignRecordIdToReference>varPolicyID</assignRecordIdToReference>
         <connector>
             <targetReference>QF_Check_For_Package</targetReference>
@@ -1365,7 +1388,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Policy_Issuing_State_picklist__c</field>
             <value>
-                <elementReference>accountRecord.ShippingStateCode</elementReference>
+                <elementReference>RiskState</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1387,7 +1410,7 @@ IF(
         <name>Get_Employee_Record</name>
         <label>Get Employee Record</label>
         <locationX>182</locationX>
-        <locationY>1454</locationY>
+        <locationY>1514</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Employee_record_found</targetReference>
@@ -1541,7 +1564,7 @@ IF(
         <name>QF_Check_For_Package</name>
         <label>Check For Package</label>
         <locationX>1095</locationX>
-        <locationY>2186</locationY>
+        <locationY>2246</locationY>
         <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>QF_Need_LOB</targetReference>
@@ -1575,7 +1598,7 @@ IF(
         <name>QF_Look_Up_PL_LOB_Record_Type</name>
         <label>Look Up PL LOB Record Type</label>
         <locationX>567</locationX>
-        <locationY>2402</locationY>
+        <locationY>2462</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_LOB</targetReference>
@@ -1616,7 +1639,7 @@ IF(
         <name>Add_Producer_to_Account</name>
         <label>Add Producer to Account</label>
         <locationX>831</locationX>
-        <locationY>3416</locationY>
+        <locationY>3476</locationY>
         <connector>
             <targetReference>Redirect_user_to_newly_created_policy</targetReference>
         </connector>
@@ -1643,7 +1666,7 @@ IF(
         <name>QF_Update_Premium</name>
         <label>Update Premium</label>
         <locationX>1623</locationX>
-        <locationY>2402</locationY>
+        <locationY>2462</locationY>
         <connector>
             <targetReference>QF_House_Account_Producer</targetReference>
         </connector>
@@ -1677,7 +1700,7 @@ IF(
         <name>Add_LOB</name>
         <label>Add LOB</label>
         <locationX>567</locationX>
-        <locationY>2510</locationY>
+        <locationY>2570</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -1743,7 +1766,7 @@ IF(
         <name>Error_Screen</name>
         <label>Error Screen</label>
         <locationX>1095</locationX>
-        <locationY>3524</locationY>
+        <locationY>3584</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
@@ -2242,8 +2265,14 @@ REGEX(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({!QF_Mobile_Phone}, &quot;(&qu
         </value>
     </variables>
     <variables>
-        <description
-		>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
+        <name>RiskState</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>This fields helps to identify from where the Quick Create was triggered - Home Page or Global Action or Utility Bar.</description>
         <name>trigger_source</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
