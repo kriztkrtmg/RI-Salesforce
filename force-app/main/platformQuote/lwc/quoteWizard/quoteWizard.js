@@ -27,7 +27,7 @@ const NO_PROVIDERS_ERROR = "There are no providers avaiable for the selected sta
 const INVALID_QUOTE_NOTICE = "Any failed or pending quotes will not be created for the Opportunity.";
 const NO_QUOTES_SELECTED_NOTICE = "No quotes were selected to save. Please make a selection to save quotes to the Opportunity.";
 
-const RETRY_TIMES = [5000, 10000, 15000, 30000, 30000, 30000];
+const RETRY_TIMES = [5000, 8000, 12000, 15000, 20000, 30000, 30000];
 
 const RATER_AVAILABLE = "RATER_AVAILABLE";
 export default class QuoteWizard extends LightningElement {
@@ -82,6 +82,8 @@ export default class QuoteWizard extends LightningElement {
     quote_review_step = "quoteReviewStep";
     quote_save_step = "quoteSaveStep";
     quote_success_step = "quoteSuccessStep";
+    @track renderFetchingTable = false;
+    @track carrierCodes = [];
 
     _stepHeaderOptions;
     _selectedProviderCodes;
@@ -595,7 +597,12 @@ export default class QuoteWizard extends LightningElement {
                     for (let quoteStatus of [...quoteStatuses]) {
                         if (quoteStatus.quoteResultStatus == "PENDING"){
                             hasPendingQuoteStatus = true;
-                            break;
+                        }
+                        else {
+                            if (quoteStatus.carrierData?.carrierCode) {
+                                this.carrierCodes = [...new Set([...this.carrierCodes, quoteStatus.carrierData.carrierCode])];
+                                this.renderFetchingTable = true;
+                            }
                         }
                     }
                 } else {
