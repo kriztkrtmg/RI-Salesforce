@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
  * @group             : 
- * @last modified on  : 03-18-2025
+ * @last modified on  : 03-19-2025
  * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -60,40 +60,36 @@ public with sharing class RI_OutreachFormService {
         public RI_OutreachPostResponse data;
     }
 
+    
     @AuraEnabled
-public static void createOutreach(String productType, String insuranceType, Id accountId) {
-    Account account;
-    Contact matchingContact;
+    public static void createOutreach(String productType, String insuranceType, Id policyId) {
+        VRNA__Policy__c policy;
+        Account account;
+        Contact matchingContact;
 
-    // Query the account
-    account = [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Id = :accountId LIMIT 1];
-    System.debug('Account: ' + account);
+        policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
+        account = [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Id = :policy.VRNA__Account__c LIMIT 1];
+        matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :account.Id AND Email = :account.VRNA__Email__c LIMIT 1];
 
-    // Query the matching contact
-    matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :accountId AND Email = :account.VRNA__Email__c LIMIT 1];
-    System.debug('Matching Contact: ' + matchingContact);
+        if (account != null && matchingContact != null) {
+            // Create the Outreach record
+            Outreach__c newOutreach = new Outreach__c();
+            newOutreach.Name = account.Name + ' - ' + productType + ' - ' + System.today().format();
+            newOutreach.Account__c = account.Id;
+            newOutreach.Product_Type__c = productType;
+            newOutreach.Insurance_Type__c = insuranceType;
+            newOutreach.Contact__c = matchingContact.Id;
+            newOutreach.FlowType__c = 'OUTREACH';
 
-    if (account != null && matchingContact != null) {
-        // Create the Outreach record
-        Outreach__c newOutreach = new Outreach__c();
-        newOutreach.Name = account.Name + ' - ' + productType + ' - ' + System.today().format();
-        newOutreach.Account__c = accountId;
-        newOutreach.Product_Type__c = productType;
-        newOutreach.Insurance_Type__c = insuranceType;
-        newOutreach.Contact__c = matchingContact.Id;
-        newOutreach.FlowType__c = 'OUTREACH';
-
-        System.debug('New Outreach: ' + newOutreach);
-
-        try {
-            insert newOutreach;
-        } catch (DmlException e) {
-            Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
+            try {
+                insert newOutreach;
+            } catch (DmlException e) {
+                Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
+                Logger.saveLog();
+            }
+        } else {
+            Logger.error('No matching contact found for Account: ' + account.Id);
             Logger.saveLog();
         }
-    } else {
-        Logger.error('No matching contact found for Account: ' + accountId);
-        Logger.saveLog();
     }
-}
 }

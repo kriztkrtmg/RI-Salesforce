@@ -4,8 +4,11 @@ import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import { getRecord } from "lightning/uiRecordApi";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
 
 export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track policyCoverageOptions = [];
@@ -35,8 +38,18 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track showNewBusinessFlow = false;
 	@track isSaved = false;
 	policyId = "";
+	@api recordId;
+	@track account;
+	@track selectedAccountId = "";
+	@track existingPolicies = "";
+	@track showOutreachSucess = false;
 	@track mapMarkers = [];
 	selectedPartnerId = "";
+	isOutreach = false;
+	@track policyType = "";
+	@track productType = "";
+	policyType = "";
+	emailParameter = "";
 
 	customerFilterCriteria = {
 		criteria: [
@@ -260,10 +273,20 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			accountData.Lob = "Personal";
 
 			createAccountOrPolicy({ accountData })
-				.then((result) => {
-					this.policyId = result;
-					this.isSaved = true;
+            .then((result) => {
+                this.policyId = result;
+
+                // Check if outreach should be sent
+                if (this.isOutreach) {
+                    this.handleOutreach();
+                } else {
 					this.showToast("Success", "Account and Policy created successfully", "success");
+					this.isSaved = true;
+				}
+
+				this.policyType = this.policyCoverageType;
+				this.emailParameter = this.email;
+				
 					this.resetAccountFields();
 				})
 				.catch((error) => {
@@ -274,6 +297,33 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 				});
 		}
 	}
+
+	handleSendOutreach() {
+		// Check if the policy coverage type is valid for outreach
+		if (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners') {
+			this.isOutreach = true;
+			this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
+			this.handleCreateAccountOrPolicy(); // Proceed to create the account/policy and send outreach
+		} else {
+			this.showToast("Error", "Outreach cannot be sent for the selected policy coverage type: " + this.policyCoverageType, "error");
+		}
+	}
+
+	handleOutreach() {
+        createOutreach({
+            productType: this.productType,
+            insuranceType: "Personal",
+            policyId: this.policyId
+        })
+            .then(() => {
+                this.showOutreachSucess = true;
+                this.showToast("Success", "Outreach sent successfully", "success");
+            })
+            .catch((error) => {
+                console.error("Error creating Outreach", error.body.message);
+                this.showToast("Error", "Error creating outreach", "error");
+            });
+    }
 
 	// Handles changes in the address component (optional)
 	addressInputChange(event) {
