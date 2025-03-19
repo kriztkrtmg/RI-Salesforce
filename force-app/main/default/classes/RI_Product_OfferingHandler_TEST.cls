@@ -34,21 +34,32 @@ private class RI_Product_OfferingHandler_TEST {
         businessAccount.VRNA__Primary_Producer__c = producerUser.Id;
         businessAccount.VRNA__House_Account__c = false;        
         insert new List<Account>{individualAccount, businessAccount};
+        
+        // Create Individual  House Policy
+        VRNA__Policy__c testHousePolicy = RI_TestUtility.createPolicy(individualAccount.Id, 'Pre-Qualification', false);
+        testHousePolicy.Name = 'Test House Policy';
+        testHousePolicy.VRNA__Account_Manager__c = individualAccount.VRNA__Account_Manager__c;
+        testHousePolicy.VRNA__Expiration_Date__c = System.today().addDays(60);
+        testHousePolicy.VRNA__Policy_Type__c = 'Motorcycle';
+        testHousePolicy.VRNA__Department__c = 'Personal';
+        testHousePolicy.VRNA__House__c = true;
+        insert testHousePolicy;
+
+        
+        
+          
     }
-    
     @isTest
     static void businessOfferingCreation() {
         // Fetch accounts created in setup
         Account businessAccount = [SELECT Id, Name, RecordType.DeveloperName, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, 
                                    VRNA__House_Account__c
                                    FROM Account WHERE Name = 'Test Business Account' LIMIT 1];
+
+        Product_Offering__c businessOffering = RI_TestUtility.createProductOffering(businessAccount.Id, null, 'Yes', true, null);
+        businessOffering.Opportunity_Source__c = 'Account';
+        businessOffering.Policy_Type__c = 'Surety';
         
-        Product_Offering__c businessOffering = new Product_Offering__c(
-            Is_it_currently_Insured__c = 'Yes',
-            Info_unavailable_needs_instant_quote__c = true,
-            Policy_Type__c = 'Surety',
-            Master_Account__c = businessAccount.Id
-        );
         
         // Trigger the handler by inserting Product Offerings
         Test.startTest();
@@ -100,12 +111,9 @@ private class RI_Product_OfferingHandler_TEST {
                                      FROM Account WHERE Name = 'Test Individual Account' LIMIT 1];
         
         // Create Individual Product Offering
-        Product_Offering__c individualOffering = new Product_Offering__c(
-            Is_it_currently_Insured__c = 'No',
-            Info_unavailable_needs_instant_quote__c = false,
-            Policy_Type__c = 'Motorcycle',
-            Master_Account__c = individualAccount.Id
-        );
+        Product_Offering__c individualOffering = RI_TestUtility.createProductOffering(individualAccount.Id, null, 'Yes', true, null);
+        individualOffering.Opportunity_Source__c = 'Account';
+        individualOffering.Policy_Type__c = 'Motorcycle';
         
         // Trigger the handler by inserting the Product Offering
         Test.startTest();
@@ -150,19 +158,78 @@ private class RI_Product_OfferingHandler_TEST {
         System.assertEquals('Identified Offering', individualPolicy.Cross_Sell_Source__c, 'Individual Policy should have Cross_Sell_Source__c set to "Identified Offering".');
     }
     @isTest
+    static void individualOfferingCreationHouse() {
+        // Fetch the Individual Account created in setup
+        Account individualAccount = [SELECT Id, Name, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, 
+                                     VRNA__House_Account__c
+                                     FROM Account WHERE Name = 'Test Individual Account' LIMIT 1];
+        
+        
+        VRNA__Policy__c policyHouse = [SELECT Id, VRNA__Account__c , RecordTypeId, 
+                                            VRNA__Department__c, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, 
+                                            VRNA__House__c, VRNA__Status__c
+                                            FROM VRNA__Policy__c  WHERE VRNA__Account__c =: individualAccount.Id  LIMIT 1];
+        
+        // Create Individual Product Offering
+        Product_Offering__c individualOfferingHouse = RI_TestUtility.createProductOffering(individualAccount.Id,null, 'Yes', true, null);
+        individualOfferingHouse.Opportunity_Source__c = 'Policy';
+        individualOfferingHouse.Policy_Type__c = 'Motorcycle';
+        individualOfferingHouse.Master_Policy__c = policyHouse.Id;
+        
+        // Trigger the handler by inserting the Product Offering
+        Test.startTest();
+        insert individualOfferingHouse;
+        Test.stopTest();
+        
+        // Fetch the updated Product Offering
+        individualOfferingHouse = [SELECT Id,Master_Policy__c, Policy_Type__c, Cross_Sell_Policy__c 
+                              FROM Product_Offering__c 
+                              WHERE Master_Policy__c =:policyHouse.Id LIMIT 1];
+        
+        System.debug('individualOfferingHouse'+individualOfferingHouse);
+        // Fetch the policy created by the handler
+        VRNA__Policy__c individualPolicyHouse = [SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c, RecordTypeId, 
+                                            VRNA__Department__c, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, 
+                                            VRNA__House__c, VRNA__Status__c,
+                                            Cross_Sell__c, Cross_Sell_Source__c
+                                            FROM VRNA__Policy__c 
+                                            WHERE Id = :individualOfferingHouse.Cross_Sell_Policy__c LIMIT 1];
+       
+        
+        // Verify that the created Policy matches the Offering details
+        System.assertEquals(individualPolicyHouse.VRNA__Policy_Type__c, individualOfferingHouse.Policy_Type__c, 'Individual House Policy and Offering policy type should match.');
+        
+        // Verify offering is linked to correct Policy
+        System.assertEquals(individualPolicyHouse.Id, individualOfferingHouse.Cross_Sell_Policy__c, 'Individual Offering should be linked to a House policy.');
+        
+        // Verify record type and department for individual policy
+        System.assertEquals(RI_Product_OfferingHandler.POLICY_PROSPECTIVE_PL, individualPolicyHouse.RecordTypeId, 'Policy Record Type should be same.');
+        System.assertEquals('Personal', individualPolicyHouse.VRNA__Department__c, 'Individual policy should have Personal department.');
+        
+        // Verify additional field mappings
+        System.assertEquals(policyHouse.VRNA__Primary_Producer__c, individualPolicyHouse.VRNA__Primary_Producer__c, 'Individual House Policy Primary Producer should match to Original Policy.');
+        System.assertEquals(policyHouse.VRNA__Account_Manager__c, individualPolicyHouse.VRNA__Account_Manager__c, 'Individual Policy Account Manager should match Account Manager.');
+        System.assertEquals(true, individualPolicyHouse.VRNA__House__c, 'House should be checked on Individual House Policy ');
+        
+        // Verify status
+        System.assertEquals('Pre-Qualification', individualPolicyHouse.VRNA__Status__c, 'Individual House Policy should have status set to Pre-Qualification.');
+        
+        // Verify cross-sell flags
+        System.assertEquals(true, individualPolicyHouse.Cross_Sell__c, 'Individual House Policy should have Cross_Sell__c set to true.');
+        System.assertEquals('Identified Offering', individualPolicyHouse.Cross_Sell_Source__c, 'Individual House Policy should have Cross_Sell_Source__c set to "Identified Offering".');
+    }
+    @isTest
     static void personalPolicyRestrictedPicklist() {
         // Fetch the Individual Account created in setup
         Account individualAccount = [SELECT Id, Name, VRNA__Primary_Producer__c, VRNA__Account_Manager__c, 
                                      VRNA__House_Account__c
                                      FROM Account WHERE Name = 'Test Individual Account' LIMIT 1];
         
-        // Create Individual Product Offering with Policy Type 'Surety'
-        Product_Offering__c individualOffering = new Product_Offering__c(
-            Is_it_currently_Insured__c = 'No',
-            Info_unavailable_needs_instant_quote__c = false,
-            Policy_Type__c = 'Surety',
-            Master_Account__c = individualAccount.Id
-        );
+        // Create Individual Product Offering with Policy Type 'Surety'      
+        Product_Offering__c individualOffering = RI_TestUtility.createProductOffering(individualAccount.Id, null, 'Yes', true, null);
+        individualOffering.Opportunity_Source__c = 'Account';
+        individualOffering.Policy_Type__c = 'Surety';
+        
         
         // Trigger the handler by inserting the Product Offering
         Test.startTest();
@@ -184,13 +251,11 @@ private class RI_Product_OfferingHandler_TEST {
                                    VRNA__House_Account__c
                                    FROM Account WHERE Name = 'Test Business Account' LIMIT 1];
         
-        // Create Business Product Offering with Policy Type 'Homeowners'
-        Product_Offering__c businessOffering = new Product_Offering__c(
-            Is_it_currently_Insured__c = 'Yes',
-            Info_unavailable_needs_instant_quote__c = true,
-            Policy_Type__c = 'Homeowners',
-            Master_Account__c = businessAccount.Id
-        );
+        // Create Business Product Offering with Policy Type 'Homeowners
+        Product_Offering__c businessOffering = RI_TestUtility.createProductOffering(businessAccount.Id, null, 'Yes', true, null);
+        businessOffering.Opportunity_Source__c = 'Account';
+        businessOffering.Policy_Type__c = 'Homeowners';
+        
         
         // Trigger the handler by inserting the Product Offering
         Test.startTest();
@@ -205,15 +270,13 @@ private class RI_Product_OfferingHandler_TEST {
         // Verify that no policy shell was created
         System.assertEquals(null, businessOffering.Cross_Sell_Policy__c, 'No policy should be created for Restricted Picklist.');
     }
-    
     @isTest
     static void testNullAccountHandling() {
         // Create Product Offering with null account
-        Product_Offering__c nullAccountOffering = new Product_Offering__c(
-            Is_it_currently_Insured__c = 'Yes',
-            Policy_Type__c = 'Auto',
-            Master_Account__c = null
-        );
+        Product_Offering__c nullAccountOffering = RI_TestUtility.createProductOffering(null, null, 'Yes', true, null);
+        nullAccountOffering.Opportunity_Source__c = 'Account';
+        nullAccountOffering.Policy_Type__c = 'Auto';
+        
         
         Test.startTest();
         insert nullAccountOffering;

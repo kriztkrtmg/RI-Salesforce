@@ -38,16 +38,26 @@ public with sharing class RI_Product_OfferingHandler {
     
     private static Map<Id, VRNA__Policy__c> createPolicyFromAccount(List<Product_Offering__c> records) {
         Map<Id, VRNA__Policy__c> productToPolicyMap = new Map<Id, VRNA__Policy__c>();
-        Set<Id> accountIds = getAccountIdsFromProductOfferings(records);
         
-        if (accountIds.isEmpty()) {
+        // Get account and policy IDs
+        Map<String, Set<Id>> ids = getAccountAndPolicyIdsFromProductOfferings(records);
+        Set<Id> accountIds = ids.get('accountIds');
+        Set<Id> policyIds = ids.get('policyIds');
+        
+        if (accountIds.isEmpty() && policyIds.isEmpty()) {
             return productToPolicyMap;
         }
         
         Map<Id, Account> accountMap = queryAccounts(accountIds);
+        Map<Id, VRNA__Policy__c> policyMap = queryPolicies(policyIds);
+        
         for (Product_Offering__c product : records) {
-            if (product.Master_Account__c != null && accountMap.containsKey(product.Master_Account__c)) {
+            if (product.Master_Account__c != null && product.Opportunity_Source__c == 'Account' && accountMap.containsKey(product.Master_Account__c)) {
                 VRNA__Policy__c newPolicy = createPolicy(accountMap.get(product.Master_Account__c), product);
+                productToPolicyMap.put(product.Id, newPolicy);
+            }
+            if (product.Master_Policy__c != null && product.Opportunity_Source__c == 'Policy' && policyMap.containsKey(product.Master_Policy__c)) {
+                VRNA__Policy__c newPolicy = createPolicyFromPolicy(policyMap.get(product.Master_Policy__c), product);
                 productToPolicyMap.put(product.Id, newPolicy);
             }
         }
@@ -56,14 +66,25 @@ public with sharing class RI_Product_OfferingHandler {
         return productToPolicyMap;
     }
     
-    private static Set<Id> getAccountIdsFromProductOfferings(List<Product_Offering__c> records) {
+    private static Map<String, Set<Id>> getAccountAndPolicyIdsFromProductOfferings(List<Product_Offering__c> records) {
         Set<Id> accountIds = new Set<Id>();
+        Set<Id> policyIds = new Set<Id>();
+        
         for (Product_Offering__c product : records) {
-            if (product.Master_Account__c != null) {
+            if (product.Opportunity_Source__c == 'Account' && product.Master_Account__c != null) {
                 accountIds.add(product.Master_Account__c);
             }
+            if (product.Opportunity_Source__c == 'Policy' && product.Master_Policy__c != null) {
+                policyIds.add(product.Master_Policy__c);
+            }
         }
-        return accountIds;
+        
+        // Return both sets in a map
+        Map<String, Set<Id>> resultMap = new Map<String, Set<Id>>();
+        resultMap.put('accountIds', accountIds);
+        resultMap.put('policyIds', policyIds);
+        
+        return resultMap;
     }
     
     private static Map<Id, Account> queryAccounts(Set<Id> accountIds) {
@@ -76,22 +97,47 @@ public with sharing class RI_Product_OfferingHandler {
         ]);
     }
     
+    private static Map<Id, VRNA__Policy__c> queryPolicies(Set<Id> policyIds) {
+        return new Map<Id, VRNA__Policy__c>([
+            SELECT Id, Name,VRNA__Account__r.RecordType.DeveloperName, 
+			 VRNA__House__c,VRNA__Account_Manager__c, VRNA__Agency__c,
+            VRNA__Primary_Producer__c,VRNA__Branch__c,
+            VRNA__Policy_Issuing_State_picklist__c
+            FROM VRNA__Policy__c 
+            WHERE Id IN :policyIds
+        ]);
+    }
+    
     private static VRNA__Policy__c createPolicy(Account relatedAccount, Product_Offering__c product) {
         VRNA__Policy__c newPolicy = new VRNA__Policy__c();
         
         setPolicyRecordTypeAndDepartment(newPolicy, relatedAccount);
+        setCommonPolicyFields(newPolicy, product);
         
         newPolicy.VRNA__Account__c = relatedAccount.Id;
-        newPolicy.VRNA__Policy_Type__c = product.Policy_Type__c;
-        newPolicy.Cross_Sell__c = true;
-        newPolicy.VRNA__Status__c = STATUS_PRE_QUALIFICATION;
-        newPolicy.Cross_Sell_Source__c = CROSS_SELL_SOURCE;
-        newPolicy.VRNA__House__c = relatedAccount.VRNA__House_Account__c ? true : false; 
-        newPolicy.VRNA__Primary_Producer__c = relatedAccount.VRNA__House_Account__c ? null : relatedAccount.VRNA__Primary_Producer__c;
+        newPolicy.VRNA__House__c = relatedAccount.VRNA__House_Account__c;
+        newPolicy.VRNA__Primary_Producer__c = relatedAccount.VRNA__Primary_Producer__c;
         newPolicy.VRNA__Account_Manager__c = relatedAccount.VRNA__Account_Manager__c;
         newPolicy.VRNA__Branch__c = relatedAccount.Branch__c;
         newPolicy.VRNA__Agency__c = relatedAccount.Agency__c;
         newPolicy.VRNA__Policy_Issuing_State_picklist__c = relatedAccount.ShippingStateCode;
+        
+        return newPolicy;
+    }
+    
+    private static VRNA__Policy__c createPolicyFromPolicy(VRNA__Policy__c relatedPolicy, Product_Offering__c product) {
+        VRNA__Policy__c newPolicy = new VRNA__Policy__c();
+        
+        setPolicyRecordTypeAndDepartment(newPolicy, relatedPolicy.VRNA__Account__r);
+        setCommonPolicyFields(newPolicy, product);
+        
+        newPolicy.VRNA__Account__c = relatedPolicy.VRNA__Account__c;
+        newPolicy.VRNA__House__c = relatedPolicy.VRNA__House__c;
+        newPolicy.VRNA__Primary_Producer__c = relatedPolicy.VRNA__Primary_Producer__c;
+        newPolicy.VRNA__Account_Manager__c = relatedPolicy.VRNA__Account_Manager__c;
+        newPolicy.VRNA__Branch__c = relatedPolicy.VRNA__Branch__c;
+        newPolicy.VRNA__Agency__c = relatedPolicy.VRNA__Agency__c;
+        newPolicy.VRNA__Policy_Issuing_State_picklist__c = relatedPolicy.VRNA__Policy_Issuing_State_picklist__c ;
         
         return newPolicy;
     }
@@ -107,6 +153,13 @@ public with sharing class RI_Product_OfferingHandler {
                 policy.VRNA__Department__c = 'Commercial';
             }
         }
+    }
+    
+    private static void setCommonPolicyFields(VRNA__Policy__c policy, Product_Offering__c product) {
+        policy.VRNA__Policy_Type__c = product.Policy_Type__c;
+        policy.Cross_Sell__c = true;
+        policy.VRNA__Status__c = STATUS_PRE_QUALIFICATION;
+        policy.Cross_Sell_Source__c = CROSS_SELL_SOURCE;
     }
     
     private static void insertPolicies(List<VRNA__Policy__c> policies) {
