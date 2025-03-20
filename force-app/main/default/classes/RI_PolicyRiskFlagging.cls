@@ -386,7 +386,11 @@ public with sharing class RI_PolicyRiskFlagging {
 		}
 
 		// Check if the account has any valid contacts
-		if (accountContactsMap.get(account.Id) == null || accountContactsMap.get(account.Id).isEmpty()) {
+		if (
+			accountContactsMap == null ||
+			accountContactsMap.get(account.Id) == null ||
+			accountContactsMap.get(account.Id).isEmpty()
+		) {
 			riskFlags.add('Missing_Contact_Information');
 		}
 
