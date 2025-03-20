@@ -137,6 +137,9 @@
             <field>VRNA__Billing_Company__c</field>
         </inputAssignments>
         <inputAssignments>
+            <field>VRNA__Default_Agency_Commission__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>VRNA__Effective_Date__c</field>
         </inputAssignments>
         <inputAssignments>

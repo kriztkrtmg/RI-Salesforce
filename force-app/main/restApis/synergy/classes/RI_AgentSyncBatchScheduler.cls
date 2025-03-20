@@ -60,6 +60,6 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 	}
 
 	public void execute(SchedulableContext schedulableContext) {
-		Database.executeBatch(this);
+		Database.executeBatch(this, 5);
 	}
 }

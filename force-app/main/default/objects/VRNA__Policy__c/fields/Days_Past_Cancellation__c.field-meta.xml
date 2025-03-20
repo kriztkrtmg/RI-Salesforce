@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Days_Past_Cancellation__c</fullName>
+    <description>Number of the day(s) past the cancellation date of the policy</description>
+    <externalId>false</externalId>
+    <formula>IF(TODAY() -  VRNA__Cancellation_Date__c &gt;= 0, TODAY() -  VRNA__Cancellation_Date__c, null)</formula>
+    <label>Days Past Cancellation</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
