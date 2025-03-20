@@ -1,4 +1,8 @@
 <template>
+    <template if:true={isCarrierListLoading}>
+        <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+    </template>
+
     <template if:true={loginDataSet}>
         <c-carrier-selection-table key-field="carrierCode" data={providerData} selected-rows={selectedProviders} columns={columns} onrowselection={getSelectedRow} onsetlogin={handleSetLoginControl}></c-carrier-selection-table>
     </template>
