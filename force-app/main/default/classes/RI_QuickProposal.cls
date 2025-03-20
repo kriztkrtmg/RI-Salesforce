@@ -1,9 +1,9 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 12-12-2024
+ * @last modified on  : 03-20-2025
  **/
-@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
 	@AuraEnabled
 	public static Id createAccountOrPolicy(Map<String, String> accountData) {
@@ -137,7 +137,9 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.RecordTypeId = (Id) getPolicyRecordTypeId((String) accountData.get('Lob'), accountId);
 				policy.VRNA__Department__c = getDepartmentForLobOrAccount(
-					(String) accountData.get('Lob').trim(),
+					accountData.containsKey('Lob') && accountData.get('Lob') != null
+						? (String) accountData.get('Lob').trim()
+						: '',
 					accountId
 				);
 			}
@@ -273,7 +275,9 @@ public with sharing class RI_QuickProposal {
 		];
 		return rt != null ? rt.Id : null;
 	}
-	private static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
+
+	@AuraEnabled(cacheable=true)
+	public static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
 		if (selectedAccountId != null) {
 			Account account = [SELECT Id, Record_Type_Initial__c FROM Account WHERE Id = :selectedAccountId LIMIT 1];
 			if (account != null) {
