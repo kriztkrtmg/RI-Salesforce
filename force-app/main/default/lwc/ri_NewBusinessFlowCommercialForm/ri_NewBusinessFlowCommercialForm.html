@@ -1,0 +1,188 @@
+<template>
+	<template if:false={isSaved}>
+		<template if:false={showNewBusinessFlow}>
+			<template if:true={isLoading}>
+				<div class="loading-overlay">
+					<c-loading-status
+						is-loading={isLoading}
+						is-success={isSuccess}
+						is-error={isError}
+						message="Hold on we are saving your details"
+					></c-loading-status>
+				</div>
+			</template>
+			<div class="container-box">
+				<div class="box-left-container">
+					<div class="header">New Business</div>
+					<p>Start with a new client or business!</p>
+					<div class="box-left">
+						<h2 style="font-weight: bold; font-size: 18px">Commercial</h2>
+						<br />
+						<div class="personal-form">
+							<div class="left-section">
+								<h2 style="font-weight: bold">Account Details</h2>
+								<br />
+								<lightning-input
+									label="Company Name:"
+									name="companyName"
+									value={companyName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="FEIN/SS:"
+									name="fein"
+									value={fein}
+									onchange={handleFieldChange}
+								></lightning-input>
+								<lightning-input
+									label="Date Business Started:"
+									name="businessStartDate"
+									value={businessStartDate}
+									type="date"
+									onchange={handleFieldChange}
+								></lightning-input>
+								<lightning-input
+									label="First Name:"
+									name="firstName"
+									value={firstName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Last Name:"
+									name="lastName"
+									value={lastName}
+									onchange={handleFieldChange}
+									required
+								></lightning-input>
+								<lightning-input
+									label="Business Phone:"
+									name="businessPhone"
+									value={businessPhone}
+									onchange={handleFieldChange}
+									type="phone"
+									required
+								></lightning-input>
+								<lightning-input
+									label="Mobile Phone:"
+									name="mobilePhone"
+									value={mobilePhone}
+									onchange={handleFieldChange}
+									type="phone"
+								></lightning-input>
+								<lightning-input
+									label="Email:"
+									name="email"
+									value={email}
+									onchange={handleFieldChange}
+									type="email"
+									required
+								></lightning-input>
+								<h2 style="font-weight: bold">Policy Details</h2>
+								<br />
+								<lightning-combobox
+									label="Policy / Coverage Type:"
+									name="policyCoverageType"
+									value={policyCoverageType}
+									options={policyCoverageOptions}
+									onchange={handleFieldChange}
+									required
+								></lightning-combobox>
+								<lightning-input
+									label="Effective Date:"
+									value={effectiveDate}
+									name="effectiveDate"
+									onchange={handleFieldChange}
+									type="date"
+									data-id="effectiveDate"
+									required
+								></lightning-input>
+								<lightning-combobox
+									label="How did the customer find you?"
+									name="howDidCustomerFindUs"
+									value={howDidCustomerFindUs}
+									options={referralSourceOptions}
+									onchange={handleFieldChange}
+									required
+								></lightning-combobox>
+								<template if:true={isSelectedCustomer}>
+									<lightning-record-picker
+										label="Customer Name:"
+										placeholder="Search Customer Name.."
+										object-api-name="Account"
+										onchange={handleCustomerSelectChange}
+										value={selectedCustomerId}
+										filter={customerFilterCriteria}
+										required
+									></lightning-record-picker>
+								</template>
+								<template if:true={isSelectedPartner}>
+									<lightning-record-picker
+										label="Referral Partner:"
+										placeholder="Search Referral Partner.."
+										object-api-name="Partner__c"
+										onchange={handleReferralSelectChange}
+										value={selectedPartnerId}
+										required
+									></lightning-record-picker>
+								</template>
+							</div>
+							<div class="right-section">
+								<lightning-input-address
+									address-label="Address:"
+									street-label="Street"
+									city-label="City"
+									country-label="Country"
+									province-label="State/Province"
+									postal-code-label="Zip/Postal Code"
+									onchange={addressInputChange}
+									show-address-lookup
+									required
+								></lightning-input-address>
+								<template if:true={mapMarkers.length}>
+									<lightning-map
+										map-markers={mapMarkers}
+										zoom-level="14"
+										markers-title="Selected Location"
+									></lightning-map>
+								</template>
+							</div>
+						</div>
+						<div class="submit-button-container">
+							<lightning-button
+								label="Back"
+								onclick={handleBackClick}
+								variant="neutral"
+								class="slds-m-right_medium"
+							></lightning-button>
+							<lightning-button
+								label="Save"
+								onclick={handleCreateAccountOrPolicy}
+								variant="brand"
+							></lightning-button>
+						</div>
+					</div>
+				</div>
+				<div class="box-right">
+					<h3>Did you know?</h3>
+					<br />
+					<p>eSign on Salesforce!</p>
+					<br />
+					<div class="image-container">
+						<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+					</div>
+					<br />
+					<strong>Where do I find it?</strong><br />
+					Go to the documents tab under any policy.<br />
+				</div>
+			</div>
+		</template>
+	</template>
+	<template if:true={isSaved}>
+		<c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+	</template>
+	<template if:true={showNewBusinessFlow}>
+		<c-ri-_-new-business-flow></c-ri-_-new-business-flow>
+	</template>
+</template>
