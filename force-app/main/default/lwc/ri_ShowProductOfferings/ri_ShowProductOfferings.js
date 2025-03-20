@@ -28,6 +28,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track Current_Carrier__c = null;
     @track selectedCarrierAccountId = ''
     @track sourceType = '';
+    @track isLoading = false;
 
 
     // Getting record types for PL Prospective and CL Prospective
@@ -109,9 +110,6 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
     }
 
-    get isAccountRecord(){
-        return this.recordId.startsWith('001');
-    }
 
     handlePolicyChange(event) {
         this.currentOpportunity.Master_Policy__c = event.detail.value;
@@ -257,15 +255,20 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 return;
                 }
         }
+        
+        this.isLoading = true;
+
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
                 this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
-                this.isModalOpen = false;
                 this.handleRefresh();
             })
             .catch(error => {
                 this.showToast('Error', 'Error saving Cross-Sell Opportunity', 'error');
                 console.error('Error saving opportunity:', error);
+            }).finally(() => {
+                this.isModalOpen = false;
+                this.isLoading = false;
             });
     }
     handleInputChange(event) {

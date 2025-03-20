@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_Account {
 	public static Boolean addressVerified = false;
 
@@ -33,16 +34,45 @@ public with sharing class RI_Account {
 		public void handle(Account[] history, Account[] current) {
 			populateCountyFieldInAccountOnAddressUpdate(history, current);
 			List<Account> ownerUpdatedAccounts = new List<Account>();
+			Set<Id> accountIdsWithEmptyEmailOrPhone = new Set<Id>();
 			Map<Id, Account> historyMap = new Map<Id, Account>(history);
 			for (Account account : current) {
 				if (account.OwnerId != historyMap.get(account.Id).OwnerId) {
 					ownerUpdatedAccounts.add(account);
 				}
+
+				if (
+					account.Phone != historyMap.get(account.Id).Phone ||
+					account.VRNA__Email__c != historyMap.get(account.Id).VRNA__Email__c
+				) {
+					if (String.isBlank(account.Phone) || String.isBlank(account.VRNA__Email__c)) {
+						accountIdsWithEmptyEmailOrPhone.add(account.Id);
+					}
+				}
 			}
+
 			if (!ownerUpdatedAccounts.isEmpty()) {
 				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(ownerUpdatedAccounts);
 			}
+
+			if (!accountIdsWithEmptyEmailOrPhone.isEmpty()) {
+				List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsWithEmptyEmailOrPhone);
+				if (!policies.isEmpty()) {
+					RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
+				}
+			}
 		}
+	}
+
+	/**
+	 * Returns all policies associated to the given accounts
+	 */
+	private static List<VRNA__Policy__c> getAllPoliciesAssociatedToAccounts(Set<Id> accountIds) {
+		return [
+			SELECT Id, VRNA__Account__c, Engagement_Related_Risk__c
+			FROM VRNA__Policy__c
+			WHERE VRNA__Account__c IN :accountIds
+		];
 	}
 
 	/**
