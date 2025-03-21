@@ -412,7 +412,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 			contactToUpdate.Email = null;
 			update contactToUpdate;
 
-			// Verify account updates
+			// Verify contact updates
 			VRNA__Policy__c policyAfterContactUpdate = [
 				SELECT Id, Engagement_Related_Risk__c
 				FROM VRNA__Policy__c
@@ -426,6 +426,40 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 			);
 			System.assert(
 				policyAfterContactUpdate.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
+				'Missing Contact Information flag should be set after contact update.'
+			);
+
+			Test.stopTest();
+		}
+	}
+
+	@IsTest
+	static void testEngagementRelatedRiskFlaggingOnContactDeletion() {
+		setupTestData();
+
+		System.runAs(testUser) {
+			Test.startTest();
+
+			VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
+			insert testPolicy;
+
+			Contact contactToDelete = [SELECT Id, Email, Phone FROM Contact WHERE AccountId = :testAccount.Id LIMIT 1];
+			delete contactToDelete;
+
+			// Verify contact deletion
+			VRNA__Policy__c policyAfterContactDeletion = [
+				SELECT Id, Engagement_Related_Risk__c
+				FROM VRNA__Policy__c
+				WHERE Id = :testPolicy.Id
+				LIMIT 1
+			];
+
+			System.assert(
+				policyAfterContactDeletion.Engagement_Related_Risk__c != null,
+				'Risk flags should be set after contact update.'
+			);
+			System.assert(
+				policyAfterContactDeletion.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
 				'Missing Contact Information flag should be set after contact update.'
 			);
 

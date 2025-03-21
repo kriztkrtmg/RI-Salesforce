@@ -71,7 +71,7 @@ public with sharing class RI_Account {
 		return [
 			SELECT Id, VRNA__Account__c, Engagement_Related_Risk__c
 			FROM VRNA__Policy__c
-			WHERE VRNA__Account__c IN :accountIds
+			WHERE VRNA__Account__c IN :accountIds AND CCV_Policy__c = FALSE
 		];
 	}
 

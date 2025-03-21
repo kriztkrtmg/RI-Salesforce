@@ -1,0 +1,154 @@
+<messaging:emailTemplate subject="Important Update Regarding Your Travelers Insurance Policy"
+    recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>Important Update Regarding Your Travelers Insurance Policy</title>
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                    /* Avoid removing if margin reset is critical */
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> We're reaching out to inform you that Travelers has decided not to renew your policy (Policy Number: {!relatedTo.VRNA__Policy_Number__c}).
+                                    This decision is not specific to your account but is part of broader changes Travelers is making due to increased
+                                    claim losses in recent years. To adjust, they have reduced the number of agencies they work with and the policies
+                                    they renew.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> We understand this may be unexpected, but rest assured, we are here to help. Our team will actively review alternative
+                                    coverage options from our network of 50+ top-rated carriers to find you a policy that fits your needs at a competitive
+                                    rate.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> We will be reaching out within 60 days of your policy's expiration date to guide you through your options. However,
+                                    if you'd like to start exploring alternatives now, we encourage you to connect with us.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}" class="email-button" style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                        Call Us
+                                    </a>
+                                    ({!relatedTo.Agency_Timings__c})
+                                </p>
+                                <hr />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    Or choose another way to connect:
+                                    <br/>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Department__c == 'Benefits')}">
+                                        <a href="https://renegadeinsurance.com/support/personal-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
+                                    <apex:outputPanel rendered="{!OR(relatedTo.VRNA__Department__c == 'Commercial', relatedTo.VRNA__Department__c == 'Trucking')}">
+                                        <a href="https://renegadeinsurance.com/support/commercial-lines/" target="_blank">Submit an Online Request</a>
+                                    </apex:outputPanel>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Thank you for your understanding and continued trust in our services. We're committed to ensuring you remain protected with
+                                    the best coverage.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Best Regards, <br />
+                                    Renegade Service <br />
+                                    Renegade Insurance CA License #6002454
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
