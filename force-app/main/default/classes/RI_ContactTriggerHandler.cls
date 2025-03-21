@@ -5,7 +5,8 @@ public with sharing class RI_ContactTriggerHandler {
 	}
 
 	static Map<String, Type> handlerMap = new Map<String, Type>{
-		'AFTER_UPDATE' => AfterUpdate.class
+		'AFTER_UPDATE' => AfterUpdate.class,
+		'AFTER_DELETE' => AfterDelete.class
 	};
 
 	public static void execute(Contact[] history, Contact[] current) {
@@ -20,7 +21,7 @@ public with sharing class RI_ContactTriggerHandler {
 
 	public with sharing class AfterUpdate implements HandleTrigger {
 		public void handle(Contact[] history, Contact[] current) {
-            Set<Id> accountIdsWithEmptyEmailOrPhoneOnContact = new Set<Id>();
+			Set<Id> accountIdsWithEmptyEmailOrPhoneOnContact = new Set<Id>();
 			Map<Id, Contact> historyMap = new Map<Id, Contact>(history);
 			for (Contact contact : current) {
 				if (
@@ -34,7 +35,26 @@ public with sharing class RI_ContactTriggerHandler {
 			}
 
 			if (!accountIdsWithEmptyEmailOrPhoneOnContact.isEmpty()) {
-				List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsWithEmptyEmailOrPhoneOnContact);
+				List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(
+					accountIdsWithEmptyEmailOrPhoneOnContact
+				);
+				if (!policies.isEmpty()) {
+					RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
+				}
+			}
+		}
+	}
+
+	public with sharing class AfterDelete implements HandleTrigger {
+		public void handle(Contact[] history, Contact[] current) {
+			Set<Id> accountIdsOfDeletedContact = new Set<Id>();
+			for (Contact contact : history) {
+				accountIdsOfDeletedContact.add(contact.AccountId);
+			}
+
+			if (!accountIdsOfDeletedContact.isEmpty()) {
+				List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsOfDeletedContact);
+
 				if (!policies.isEmpty()) {
 					RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
 				}
@@ -46,7 +66,7 @@ public with sharing class RI_ContactTriggerHandler {
 		return [
 			SELECT Id, VRNA__Account__c, Engagement_Related_Risk__c
 			FROM VRNA__Policy__c
-			WHERE VRNA__Account__c IN :accountIds
+			WHERE VRNA__Account__c IN :accountIds AND CCV_Policy__c = FALSE
 		];
 	}
 }
