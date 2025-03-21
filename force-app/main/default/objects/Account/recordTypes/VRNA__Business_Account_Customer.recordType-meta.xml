@@ -210,6 +210,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>New Business Flow</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>QuickCreate</fullName>
             <default>false</default>
         </values>
