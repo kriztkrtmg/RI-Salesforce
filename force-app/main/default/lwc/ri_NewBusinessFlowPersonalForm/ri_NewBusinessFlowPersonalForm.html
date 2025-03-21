@@ -2,7 +2,7 @@
    @description       : 
    @author            : ChangeMeIn@UserSettingsUnder.SFDoc
    @group             : 
-   @last modified on  : 03-19-2025
+   @last modified on  : 03-21-2025
    @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
    -->
    <template>
@@ -68,7 +68,7 @@
 							   type="email"
 							   required
 							   ></lightning-input>
-							<h2 style="font-weight: bold">Policy Details</h2>
+							<h2 class = "slds-m-top_large" style="font-weight: bold">Policy Details</h2>
 							<br />
 							<!-- Right side (Policy Type, Effective Date, etc.) -->
 							<lightning-combobox
@@ -86,7 +86,6 @@
 							   onchange={handleFieldChange}
 							   type="date"
 							   data-id="effectiveDate"
-							   required
 							   ></lightning-input>
 							<lightning-combobox
 							   label="How did the customer find you?"
@@ -148,7 +147,7 @@
 							class="slds-m-right_medium"
 							></lightning-button>
 						 <lightning-button
-							label="Save"
+							label="Next"
 							onclick={handleCreateAccountOrPolicy}
 							variant="brand"
 							></lightning-button>
@@ -158,26 +157,23 @@
 				<div class="box-right">
 				   <h3>Want to Collect Quoting Information?</h3>
 				   <br />
-				   <p>-send a quick link to your client!</p>
+				   <p>- send a quick link to your client!</p>
 				   <br />
 				   <div class="image-container">
-					  <img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+					  <img src="https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png" alt="eSign Image" class="full-size-image" />
 				   </div>
 				   <br />
 				   <div
 					  class="search-account-box"
-					  style="display: flex; align-items: center; justify-content: space-between"
+					  style="align-items: center;"
 					  >
-					  <p style="margin-right: 10px">
 						 An email would be sent to your client with a link to send you all the information you'll
 						 need to quote the policy!
-					  </p>
 					  <div class="submit-button-container">
 						 <lightning-button
 							label="Send Outreach"
 							onclick={handleSendOutreach}
 							variant="brand"
-							class="small-button"
 							></lightning-button>
 					  </div>
 				   </div>

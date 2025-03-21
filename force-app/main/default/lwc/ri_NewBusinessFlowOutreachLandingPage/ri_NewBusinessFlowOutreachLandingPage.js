@@ -2,7 +2,7 @@ import { LightningElement, api } from "lwc";
 import { NavigationMixin } from "lightning/navigation";
 import imageUrl from "@salesforce/resourceUrl/Thumbs_Up";
 
-export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(LightningElement) {
+export default class Ri_NewBusinessFlowOutreachLandingPage extends NavigationMixin(LightningElement) {
 	@api policyId;
 	imageUrl = imageUrl;
 	@api email;
@@ -11,4 +11,15 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	handleGoToPolicyPage() {
 		window.open(`/${this.policyId}`, "_blank");
 	}
+
+	handleGoToTaskCreatePage() {
+		// Construct the URL for Lightning
+		const taskCreateUrl = `/lightning/o/Task/new?recordTypeId=00T&what_id=${this.policyId}}`;
+	
+		// Open the URL in a new tab
+		window.open(taskCreateUrl, "_blank");
+	}
+	
+	
+			
 }

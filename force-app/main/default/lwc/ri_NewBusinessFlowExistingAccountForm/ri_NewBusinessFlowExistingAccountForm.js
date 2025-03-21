@@ -15,6 +15,7 @@ const FIELDS = [
 	"Account.ShippingCity",
 	"Account.ShippingState",
 	"Account.ShippingPostalCode",
+    "Account.ShippingCountry",
 	"Account.VRNA__Email__c",
 	"Account.Record_Type_Initial__c"
 ];
@@ -125,11 +126,6 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             missingFields.push("Policy Coverage Type");
             this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
         }
-        if (!this.effectiveDate) {
-            isValid = false;
-            missingFields.push("Effective Date");
-            this.showErrorMessage("effectiveDate", "Effective Date is required");
-        }
         if (!this.selectedAccountId) {
             isValid = false;
             missingFields.push("Account");
@@ -142,13 +138,13 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
         return true;
     }
 
-    @api
     handleCreateAccountOrPolicy() {
         if (this.validateFields()) {
             const accountData = {
                 VRNA__Effective_Date__c: this.effectiveDate,
                 VRNA__Policy_Type__c: this.policyCoverageType,
-                AccountId: this.selectedAccountId
+                AccountId: this.selectedAccountId,
+                Creation_Source__c : "New Business Flow"
             };
 
             this.isLoading = true;
@@ -180,10 +176,10 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
                 this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
                 this.handleCreateAccountOrPolicy();
             } else {
-                this.showToast("Error", "Outreach cannot be sent for the selected policy coverage type." + this.policyCoverageType, "error");
+                this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type." + this.policyCoverageType);
             }
         } else {
-            this.showToast("Error", "Outreach cannot be sent for commercial policies.", "error");
+            this.showToast("Warning", "Outreach cannot be sent for commercial policies.");
         }
     }
 
@@ -210,9 +206,14 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             this.phone = this.account?.Phone?.value || "N/A";
             this.email = this.account?.VRNA__Email__c?.value || "N/A";
             this.customerType = this.account?.Record_Type_Initial__c?.value || "N/A";
-            const shippingAddress = this.account?.ShippingAddress?.value;
-            this.address = shippingAddress
-                ? `${shippingAddress.street}, ${shippingAddress.city}, ${shippingAddress.state}, ${shippingAddress.postalCode}, ${shippingAddress.country}`
+            const street = this.account?.ShippingStreet?.value;
+            const city = this.account?.ShippingCity?.value;
+            const state = this.account?.ShippingState?.value;
+            const postalCode = this.account?.ShippingPostalCode?.value;
+            const country = this.account?.ShippingCountry?.value;
+    
+            this.address = street || city || state || postalCode || country
+                ? `${street || ""}, ${city || ""}, ${state || ""}, ${postalCode || ""}, ${country || ""}`.replace(/(, )+/g, ", ").replace(/^, |, $/g, "")
                 : "N/A";
         } else if (error) {
             console.error("Error retrieving account:", error);
