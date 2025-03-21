@@ -169,8 +169,8 @@ public without sharing class RI_PolicyLimitCategorization {
 
 		Date cutoffDate = policy.VRNA__Date_First_Written__c.addDays(DAYS_THRESHOLD_FOR_MANUAL_UPDATE);
 
-		// If today is past the cutoff date
-		if (Date.today() > cutoffDate) {
+		// If today is cutoff date
+		if (Date.today() == cutoffDate) {
 			if (policy.VRNA__Policy_Type__c == 'Personal Auto') {
 				// Check Auto-specific coverage fields
 				return coverage == null ||
