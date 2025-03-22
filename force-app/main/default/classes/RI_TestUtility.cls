@@ -1115,8 +1115,7 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
-	static List<RI_Log__c> createLogs() {
-		User testUser = [SELECT Id FROM User LIMIT 1];
+	static List<RI_Log__c> createLogs(User testUser) {
 		List<RI_Log__c> logs = new List<RI_Log__c>();
 
 		logs.add(

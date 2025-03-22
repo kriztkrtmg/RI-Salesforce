@@ -26,7 +26,7 @@ export default class LogFilterComponent extends LightningElement {
     hasLogs = false;
     logs = [];
     allLogs = [];
-    chunkSize = 1;
+    chunkSize = 10;
     offset = 0;
     isLoading = false;
     selectedActionValue = "";
