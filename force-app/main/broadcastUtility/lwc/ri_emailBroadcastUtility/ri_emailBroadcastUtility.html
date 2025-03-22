@@ -1,0 +1,230 @@
+<!--
+  @description       : UI view for the email Broadcast Utility
+  @author            : Arijeet (Optimized by Claude)
+  @last modified on  : 03-22-2025
+-->
+<template>
+    <lightning-card title="Email Broadcast Manager" icon-name="standard:email">
+        <div class="slds-p-around_medium">
+            <!-- Filter Section -->
+            <lightning-accordion class="sldx-box" allow-multiple-sections-open active-section-name={activeSections}>
+                <!-- Policy Filter Section -->
+                <lightning-accordion-section name="policyFilters" label="Policy Filters">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-dual-listbox
+                                name="policyStatus"
+                                label="Policy Status"
+                                source-label="Available"
+                                selected-label="Selected"
+                                options={policyStatusOptions}
+                                value={policyStatus}
+                                onchange={handleFilterChange}
+                                data-field="policyStatus">
+                            </lightning-dual-listbox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-dual-listbox
+                                name="branches"
+                                label="Branches"
+                                source-label="Available"
+                                selected-label="Selected"
+                                options={branchOptions}
+                                value={selectedBranches}
+                                onchange={handleFilterChange}
+                                data-field="selectedBranches">
+                            </lightning-dual-listbox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Include CCV policies" 
+                                checked={includeCcvPolicy}
+                                onchange={handleCheckboxChange}
+                                data-field="includeCcvPolicy">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-input 
+                                type="date" 
+                                label="Effective Date From" 
+                                value={effectiveDateFrom}
+                                onchange={handleFilterChange}
+                                data-field="effectiveDateFrom">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-input 
+                                type="date" 
+                                label="Effective Date To" 
+                                value={effectiveDateTo}
+                                onchange={handleFilterChange}
+                                data-field="effectiveDateTo">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-input 
+                                type="date" 
+                                label="Expiration Date From" 
+                                value={expirationDateFrom}
+                                onchange={handleFilterChange}
+                                data-field="expirationDateFrom">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                            <lightning-input 
+                                type="date" 
+                                label="Expiration Date To" 
+                                value={expirationDateTo}
+                                onchange={handleFilterChange}
+                                data-field="expirationDateTo">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </lightning-accordion-section>
+                
+                <!-- Account Filter Section -->
+                <lightning-accordion-section name="accountFilters" label="Account Filters">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                            <lightning-dual-listbox
+                                name="recordTypes"
+                                label="Record Types"
+                                source-label="Available"
+                                selected-label="Selected"
+                                options={recordTypeOptions}
+                                value={selectedRecordTypes}
+                                onchange={handleFilterChange}
+                                data-field="selectedRecordTypes">
+                            </lightning-dual-listbox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Include non-Automated Communication accounts" 
+                                checked={includeNonAutomatedCommunication}
+                                onchange={handleCheckboxChange}
+                                data-field="includeNonAutomatedCommunication">
+                            </lightning-input>
+                        </div>
+                    </div>
+                </lightning-accordion-section>
+                
+                <!-- Email Option Section -->
+                <lightning-accordion-section name="emailOptions" label="Email Template Options">
+                    <div class="slds-p-around_x-small">
+                        <lightning-combobox
+                            name="emailTemplate"
+                            label="Email Template"
+                            value={selectedEmailTemplate}
+                            options={emailTemplateOptions}
+                            onchange={handleFilterChange}
+                            data-field="selectedEmailTemplate"
+                            required>
+                        </lightning-combobox>
+                    </div>
+                </lightning-accordion-section>
+            </lightning-accordion>           
+
+            <!-- Action Buttons -->
+            <div class="slds-grid slds-gutters slds-m-top_medium">
+                <div class="slds-col slds-size_1-of-3">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Preview Recipients" 
+                        onclick={handlePreviewRecipients}
+                        class="slds-m-right_x-small">
+                    </lightning-button>
+                </div>
+                <div class="slds-col slds-size_2-of-3 slds-text-align_right">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Reset Filters" 
+                        onclick={handleResetFilters}
+                        class="slds-m-right_x-small">
+                    </lightning-button>
+                    <lightning-button 
+                        variant="success" 
+                        label="Send Email Broadcast" 
+                        onclick={handleSendBroadcast}
+                        disabled={isSendDisabled}>
+                    </lightning-button>
+                </div>
+            </div>
+
+            <!-- Preview Results -->
+            <template if:true={showPreview}>
+                <div class="slds-section slds-is-open slds-m-top_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Preview Recipients">
+                            Preview Recipients ({recipientCount})
+                        </span>
+                    </h3>
+                    <div class="slds-section__content">
+                        <div class="slds-p-around_x-small">
+                            <template if:true={isLoading}>
+                                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                            </template>
+                            <template if:false={isLoading}>
+                                <lightning-datatable
+                                    key-field="id"
+                                    data={recipients}
+                                    columns={columns}
+                                    hide-checkbox-column
+                                    aria-label="Recipients table">
+                                </lightning-datatable>
+                                
+                                <div class="slds-text-align_center slds-p-around_medium slds-grid slds-grid_align-center">
+                                    <template if:true={hasPagination}>
+                                        <lightning-button-group class="slds-grid slds-wrap slds-m-horizontal_medium">
+                                            <lightning-button 
+                                                class="slds-border_right"
+                                                label="Previous" 
+                                                onclick={handlePrevious} 
+                                                disabled={isPreviousDisabled}>
+                                            </lightning-button>
+                                            <span class="slds-p-horizontal_small slds-align_absolute-center">
+                                                {pageNumber} of {totalPages}
+                                            </span>
+                                            <lightning-button 
+                                                label="Next" 
+                                                onclick={handleNext} 
+                                                disabled={isNextDisabled}>
+                                            </lightning-button>
+                                        </lightning-button-group>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Send Confirmation Modal -->
+            <template if:true={showSendConfirmation}>
+                <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium" 
+                         aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <lightning-button-icon class="slds-modal__close" title="Close" 
+                                                 icon-name="utility:close" onclick={handleCancelSend}>
+                            </lightning-button-icon>
+                            <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Confirm Email Broadcast</h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                            <p>You are about to send emails to <strong>{recipientCount}</strong> recipients using the 
+                               <strong>{selectedEmailTemplateName}</strong> template.</p>
+                            <p class="slds-m-top_small">Are you sure you want to proceed?</p>
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <lightning-button variant="neutral" label="Cancel" onclick={handleCancelSend} 
+                                            class="slds-m-right_x-small"></lightning-button>
+                            <lightning-button variant="brand" label="Send" onclick={handleConfirmSend}></lightning-button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
