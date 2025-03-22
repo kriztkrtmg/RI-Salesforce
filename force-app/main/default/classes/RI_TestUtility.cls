@@ -1113,4 +1113,36 @@ public class RI_TestUtility {
 			Is_Applicable_For_All_Types__c = false
 		);
 	}
+
+	@TestVisible
+	static List<RI_Log__c> createLogs() {
+		User testUser = [SELECT Id FROM User LIMIT 1];
+		List<RI_Log__c> logs = new List<RI_Log__c>();
+
+		logs.add(
+			new RI_LoggingBuilder('Created', 'Account')
+				.setApiPath('/api/v1/test')
+				.setSatus('Success')
+				.setDescription('Created a new account record')
+				.setNumberOfRecords(1)
+				.setOwnerId(testUser.Id)
+				.setRecordId('001FakeRecordId1')
+				.setSObjectType('Account')
+				.build()
+		);
+
+		logs.add(
+			new RI_LoggingBuilder('Updated', 'Contact')
+				.setApiPath('/api/v1/update')
+				.setSatus('Failed')
+				.setDescription('Failed to update contact record')
+				.setNumberOfRecords(1)
+				.setOwnerId(testUser.Id)
+				.setRecordId('001FakeRecordId2')
+				.setSObjectType('Contact')
+				.build()
+		);
+
+		return logs;
+	}
 }

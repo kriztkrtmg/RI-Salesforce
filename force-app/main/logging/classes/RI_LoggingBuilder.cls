@@ -15,6 +15,10 @@ public without sharing class RI_LoggingBuilder {
         this.sObjectType = sObjectType;
         this.userId = UserInfo.getUserId();
     }
+    
+    public RI_LoggingBuilder(Id userId) {
+        this.userId = userId;
+    }
 
     public RI_LoggingBuilder setApiPath(String apiPath) {
         this.apiPath = apiPath;
