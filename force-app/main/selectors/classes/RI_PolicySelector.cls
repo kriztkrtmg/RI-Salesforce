@@ -475,13 +475,33 @@ public without sharing class RI_PolicySelector {
 			return policyDetailsResponse;
 		}
 		List<VRNA__Policy__c> policies = policyResponse.policies;
-		String policyQuery =
-			'SELECT ' +
-			String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
-			' FROM VRNA__PL_Schedule__c WHERE VRNA__Policy__c = \'' +
-			policies[0].Id +
-			'\'';
-		List<VRNA__PL_Schedule__c> schedules = Database.query(policyQuery);
+		List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
+
+		// Fetch junction records and store in a map
+		List<VRNA__Policy_PL_Schedule_Item_Junction__c> scheduleJunctions = new List<VRNA__Policy_PL_Schedule_Item_Junction__c>(
+			[
+				SELECT Id, VRNA__Policy__c, VRNA__PL_Schedule__c
+				FROM VRNA__Policy_PL_Schedule_Item_Junction__c
+				WHERE VRNA__Policy__c = :policies[0].Id
+			]
+		);
+
+		if (!scheduleJunctions.isEmpty()) {
+			List<Id> scheduleIds = new List<Id>();
+			for (VRNA__Policy_PL_Schedule_Item_Junction__c scheduleJunction : scheduleJunctions) {
+				scheduleIds.add(scheduleJunction.VRNA__PL_Schedule__c);
+			}
+
+			if (!scheduleIds.isEmpty()) {
+				String policyQuery =
+					'SELECT ' +
+					String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
+					' FROM VRNA__PL_Schedule__c WHERE ID IN :scheduleIds ' +
+					'ORDER BY CreatedDate DESC';
+			
+				schedules = Database.query(policyQuery);
+			}			
+		}
 
 		if (!schedules.isEmpty()) {
 			String coverageQuery =
