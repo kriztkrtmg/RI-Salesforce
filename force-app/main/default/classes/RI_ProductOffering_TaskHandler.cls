@@ -22,6 +22,8 @@ public with sharing class RI_ProductOffering_TaskHandler {
             CreatedBy.Name,
             CreatedDate,
             Cross_Sell_Policy__c,
+            Master_Policy__r.VRNA__House__c,
+            Master_Policy__r.VRNA__Account_Manager__c,
             Cross_Sell_Policy__r.VRNA__House__c,
             Cross_Sell_Policy__r.VRNA__Account_Manager__c,
             Cross_Sell_Policy__r.CreatedDate, 
@@ -42,7 +44,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
         
         Set<Id> ownerIds = new Set<Id>();
         for (Product_Offering__c offering : offerings) {
-            String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+            String ownerId = offering.Master_Policy__r.VRNA__House__c ? offering.Master_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
             if (ownerId != null) {
                 ownerIds.add(ownerId);
             }
@@ -92,7 +94,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Create a task based on the product offering's details
     public static Task createTask(Product_Offering__c offering,Map<Id, User> userMap ) {
         Task newTask = new Task();
-        String ownerId = offering.Cross_Sell_Policy__r.VRNA__House__c ? offering.Cross_Sell_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
+        String ownerId = offering.Master_Policy__r.VRNA__House__c ? offering.Master_Policy__r.VRNA__Account_Manager__c : offering.Cross_Sell_Policy__r.VRNA__Primary_Producer__c;
         if (!userMap.containsKey(ownerId)) {
             return new Task();
         }
@@ -106,28 +108,28 @@ public with sharing class RI_ProductOffering_TaskHandler {
         // Determine task type and priority based on conditions
 
          if ((offering.Is_it_currently_Insured__c == 'Yes' || offering.Is_it_currently_Insured__c == 'Maybe') && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name +' - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'High';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Needs Instant Quote');
         }
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Info_unavailable_needs_instant_quote__c == TRUE) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' uninsured - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' is uninsured - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'Normal';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Not Insured Needs Instant Quote');
         } 
         else if (offering.Is_it_currently_Insured__c == 'Yes' && offering.Current_Expiration__c != null) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name;
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - Lead by ' + offering.CreatedBy.Name;
             newTask.Priority = 'High';
             newTask.Type = 'Instant Cross-sell Quote';
             newTask.ActivityDate = System.today();
             newTask.Description = buildTaskDescription(offering, 'Currently Insured with Expiration');
         } 
         else if (offering.Is_it_currently_Insured__c == 'No' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
                 DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy'); 
             newTask.Priority = 'Normal';
             newTask.Type = 'Cross-sell Quote';
@@ -136,7 +138,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
         } 
 
         else if (offering.Is_it_currently_Insured__c == 'Maybe' && offering.Follow_Up_Date__c != NULL) {
-            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
+            newTask.Subject = 'Cross-Sell ' + offering.Policy_Type__c + ' - ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' Lead by ' + offering.CreatedBy.Name + ' Follow-up on ' +
                 DateTime.newInstance(offering.Follow_Up_Date__c.dateGmt(), Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
             newTask.Priority = 'Normal';
             newTask.Type = 'Cross-sell Quote';
@@ -147,8 +149,6 @@ public with sharing class RI_ProductOffering_TaskHandler {
             return new Task();
         }
         
-        // Send email to the task owner
-        sendEmailToOwner(newTask, offering,userMap );
         return newTask;
     }
     
@@ -162,16 +162,16 @@ public with sharing class RI_ProductOffering_TaskHandler {
                 description += buildCurrentlyInsuredDescription(offering);
             }
             when 'Needs Instant Quote' {
-                description += 'This client needs ' + offering.Policy_Type__c + ' quote instantly!.\n';
+                description = 'This client needs ' + offering.Policy_Type__c + ' quote instantly!.\n' + description;
             }
             when 'Not Insured with Follow-up Date' {
-                description += buildNotInsuredFollowUpDescription(offering);
+                description = buildNotInsuredFollowUpDescription(offering) + description;
             }
             when 'Not Insured Needs Instant Quote' {
-                description += buildNotInsuredInstantQuoteDescription(offering);
+                description = buildNotInsuredInstantQuoteDescription(offering) + description;
             }
             when 'Maybe Insured with Follow-up Date' {
-                description += buildMaybeInsuredFollowUpDescription(offering);
+                description = buildMaybeInsuredFollowUpDescription(offering) + description ;
             }
         }
         
@@ -203,7 +203,7 @@ public with sharing class RI_ProductOffering_TaskHandler {
     // Method for "Not Insured Needs Instant Quote" scenario
     private static String buildNotInsuredInstantQuoteDescription(Product_Offering__c offering) {
         return 'Client is not insured! - Instantly Follow Today ' + System.today().format() + '\n' +
-            'Interest Level:' + offering.Interested__c + '\n';
+            'Interest Level: ' + offering.Interested__c + '\n';
     }
     
     // Method for "Maybe Insured with Follow-up Date" scenario
@@ -216,62 +216,5 @@ public with sharing class RI_ProductOffering_TaskHandler {
     private static String sanitizeRemarks(String remarks) {
         if (remarks == null){ return '';}
         return remarks.contains('<') ? remarks.replaceAll('<[^>]+>', '') : remarks;
-    }
-    
-    // Method to send email to the task owner (Account Manager or Primary Producer)
-    public static void sendEmailToOwner(Task task, Product_Offering__c offering,Map<Id, User> userMap ) {
-        try {
-            User owner = userMap.get(task.OwnerId);
-            
-            if (owner != null && owner.Email != null) {
-                // Create the email message
-                Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-                
-                // Set recipients
-                email.setToAddresses(new String[]{owner.Email});
-                
-                // Set sender display name to customize "from" field
-                email.setSenderDisplayName('Cross-Sell Notification');
-                
-                // Set reply-to as current user
-                String currentUserEmail = UserInfo.getUserEmail();
-                email.setReplyTo(currentUserEmail);
-                
-                // Set subject - exactly as specified
-                email.setSubject('New Cross-sell Opportunity!');
-                
-                // Determine Due Date based on task priority
-                String dueDate = (task.Priority == 'High') 
-                    ? System.today().format() 
-                    : DateTime.newInstance(task.ActivityDate, Time.newInstance(0, 0, 0, 0)).format('MM/dd/yyyy');
-                
-                // Build email body dynamically based on the task description
-                String emailBody = 
-                    'Activity Type: ' + task.Type + '\n' +
-                    '\n' + 
-                    'Title: ' + task.Subject + '\n' + 
-                    'Related to: ' + offering.Cross_Sell_Policy__r.VRNA__Account__r.Name + ' - ' + offering.Policy_Type__c + '\n' +
-                    '\n' + 
-                    'Assigned to: ' + owner.Name + '\n' +
-                    'Due Date: ' + dueDate + '\n' + 
-                    'Priority: ' + task.Priority + '\n' +
-                    '\n' + 
-                    task.Description + '\n' +
-                    '\n' +
-                    'Best Regards' +
-                    '\n' +
-                    'Renegade Insurance';
-                
-                email.setPlainTextBody(emailBody);
-                String htmlBody = emailBody.replace('\n', '<br/>');
-                email.setHtmlBody('<div style="font-family: Arial, sans-serif; line-height: 1.60;">' + htmlBody + '</div>');
-                email.setSaveAsActivity(false);
-                
-                // Send email
-                Messaging.sendEmail(new Messaging.SingleEmailMessage[] {email});
-            }
-        } catch (Exception e) {
-            System.debug('Error sending email: ' + e.getMessage());   
-        }
     }
 }

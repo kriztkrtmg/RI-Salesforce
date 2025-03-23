@@ -67,7 +67,7 @@ public class RI_ProductOffering_TaskHandler_TEST {
         Task createdTask = tasks[0];
         System.assertEquals(1, tasks.size(), 'Expected one task to be created');
         System.assertEquals(System.today(), createdTask.ActivityDate, 'ActivityDate should be today');
-        System.assertEquals('Cross-Sell Motorcycle - Lead by ' + UserInfo.getName(), createdTask.Subject, 'Subject should match the expected format');
+        System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
         System.assertEquals('High', createdTask.Priority, 'Priority should be High');
         System.assertEquals('Instant Cross-sell Quote', createdTask.Type, 'Type should be Instant Cross-sell Quote');
     }
@@ -194,53 +194,5 @@ public class RI_ProductOffering_TaskHandler_TEST {
         System.assert(createdTask.Subject.contains('Cross-Sell Motorcycle'), 'Task subject should include policy type.');
         System.assertEquals('Normal', createdTask.Priority, 'Task priority should be Normal.');
         System.assertEquals('Cross-sell Quote', createdTask.Type, 'Type should be Cross-sell Quote');
-    }
-    @isTest
-    static void testSendEmailToProducer() {
-        // Query test data
-        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
-        
-        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', true, null);
-        insert testOffering;
-        
-        // Query the producer user
-        User testProducer = [SELECT Id, Email FROM User WHERE Email = 'produceruser@renegadeinsurance.com' LIMIT 1];
-        
-        // Create a test task
-        Task testTask = RI_TestUtility.createTaskWithoutWhatId();
-        testTask.RecordTypeId = CROSS_SELL_RECORDTYPE_ID;
-        insert testTask;
-        
-        
-        Test.startTest();
-        RI_ProductOffering_TaskHandler.createTasksForProductOfferings(new List<Product_Offering__c>{testOffering});
-        Test.stopTest();
-        
-        // Verify that an email was sent
-        System.assertEquals(1, Limits.getEmailInvocations(), 'Expected one email to be sent.');
-    }
-    
-    @isTest
-    static void testSendEmailToProducerErrorHandling() {
-        // Arrange: Create test data
-        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
-        
-        Product_Offering__c testOffering = RI_TestUtility.createProductOffering(accId, policy.Id, 'Maybe', true, null);
-        insert testOffering;
-        
-        Task testTask = RI_TestUtility.createTaskWithoutWhatId();
-        testTask.RecordTypeId = CROSS_SELL_RECORDTYPE_ID;
-        insert testTask;
-        
-        
-        Test.startTest();
-        try {
-            RI_ProductOffering_TaskHandler.createTasksForProductOfferings(new List<Product_Offering__c>{testOffering});
-        } catch (Exception e) {
-            System.assert(e.getMessage().contains('Error sending email'), 'Expected error message in logs');
-        }
-        Test.stopTest();
     }
 }

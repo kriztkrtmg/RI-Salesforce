@@ -2,7 +2,7 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Closure_Reason_is_Required</fullName>
     <active>true</active>
-    <description>Closure reason is mandatory if task is mark as completed.</description>
+    <description>To mark this task as completed, Closure Reason is required.</description>
     <errorConditionFormula>AND(
     $Permission.Bypass_Object_Validation_Rules = FALSE,
     RecordType.DeveloperName = &apos;Cross_Sell_Task&apos;,
@@ -10,5 +10,5 @@
     ISPICKVAL(Status, &apos;Completed&apos;), 
     ISBLANK(TEXT(Closure_Reason_CrossSell__c))
 )</errorConditionFormula>
-    <errorMessage>Closure Reason is required when the task mark as completed.</errorMessage>
+    <errorMessage>Closure Reason is required to complete this task.</errorMessage>
 </ValidationRule>

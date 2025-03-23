@@ -36,7 +36,7 @@
         <inputParameters>
             <name>recipientId</name>
             <value>
-                <elementReference>Get_Any_Contact.Id</elementReference>
+                <elementReference>Get_Associated_Contact.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -133,7 +133,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Any_Contact</targetReference>
+                <targetReference>Get_Associated_Contact</targetReference>
             </connector>
             <label>Eligible</label>
         </rules>
@@ -151,7 +151,7 @@
             <name>Yes_Email</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Any_Contact</leftValueReference>
+                <leftValueReference>Get_Associated_Contact</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -276,8 +276,8 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Any_Contact</name>
-        <label>Get Any Contact</label>
+        <name>Get_Associated_Contact</name>
+        <label>Get Associated Contact</label>
         <locationX>314</locationX>
         <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
@@ -297,6 +297,20 @@
             </value>
         </filters>
         <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Phone</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
             <field>IsDeleted</field>
             <operator>EqualTo</operator>
             <value>
@@ -305,6 +319,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>

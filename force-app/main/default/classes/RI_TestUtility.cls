@@ -396,6 +396,25 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static VRNA__PL_Coverage_Options__c createAutoCoverage(Id policyId, Decimal biEachPerson, Decimal biEachAccident, Decimal propertyDamage) {
+		VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
+        coverage.VRNA__Policy__c = policyId;
+		coverage.VRNA__Bodily_Injury_Liability_Each_Person__c = biEachPerson;
+		coverage.VRNA__Bodily_Injury_Liability_Each_Accident__c = biEachAccident;
+		coverage.VRNA__Property_Damage_Liability__c = propertyDamage;
+		return coverage;
+	}
+
+	@TestVisible
+	static VRNA__PL_Coverage_Options__c createHomeCoverage(Id policyId, Decimal dwellingLimit) {
+		VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
+        coverage.VRNA__Policy__c = policyId;
+		coverage.VRNA__Dwelling_LimitAmount__c = dwellingLimit;
+		return coverage;
+	}
+
+
+	@TestVisible
 	static VRNA__Policy__c createPolicyWithRecordType(
 		Id accountId,
 		Id recordTypeId,

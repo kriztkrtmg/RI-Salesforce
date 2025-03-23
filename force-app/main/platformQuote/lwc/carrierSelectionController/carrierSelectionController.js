@@ -50,6 +50,7 @@ export default class CarrierSelectionController extends LightningElement {
 
     @api
     loadCarrierData(){
+        this.isCarrierListLoading=true;
         getCarriersListForCredentials()
         .then(result => {
             let setLoginArray = [];
@@ -78,6 +79,7 @@ export default class CarrierSelectionController extends LightningElement {
             }));
         }).finally(() => {
             this.providerData = JSON.parse(JSON.stringify(this.providerData));
+            this.isCarrierListLoading = false;
         });
         
     }

@@ -9,6 +9,7 @@ import getPoliciesForAccount from '@salesforce/apex/RI_ProductOfferingsControlle
 import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
 import LightningConfirm from 'lightning/confirm';
+import { getRecord } from "lightning/uiRecordApi";
 
 export default class Ri_ShowProductOfferings extends LightningElement {
     @api recordId;
@@ -20,6 +21,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track policyTypeOptions = [];
     @track currentPolicyId;
     @track masterAccount;
+    @track masterPolicy;
     wiredOpportunitiesResult;
     @track clPolicyRecord = '';
     @track plPolicyRecord = '';
@@ -28,8 +30,57 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track Current_Carrier__c = null;
     @track selectedCarrierAccountId = ''
     @track sourceType = '';
+    @track isLoading = false;
+    housePolicy = false;
+    activeAMPolicy = false;
+    activeProducerAccount = false;
+    activeAMAccount = false;
+    activeProducerPolicy = false;
 
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [
+            "Account.VRNA__Account_Manager__c",  
+            "Account.VRNA__Primary_Producer__c"  
+        ],
+        optionalFields: [
+            "Account.VRNA__Account_Manager__r.IsActive", 
+            "Account.VRNA__Primary_Producer__r.IsActive" 
+        ]
+    })
+    wiredAccount({ error, data }) {
+        if (data) {
+            this.activeAMAccount = data.fields.VRNA__Account_Manager__r?.value?.fields?.IsActive?.value?? false;
+            this.activeProducerAccount = data.fields.VRNA__Primary_Producer__r?.value?.fields?.IsActive?.value?? false;
 
+        } else if (error) {
+            console.log('error here ' + error.body.message);
+        }
+    }
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [
+            "VRNA__Policy__c.VRNA__Account_Manager__c",  
+            "VRNA__Policy__c.VRNA__Primary_Producer__c",
+            "VRNA__Policy__c.VRNA__House__c",
+        ],
+        optionalFields: [
+            "VRNA__Policy__c.VRNA__Account_Manager__r.IsActive", 
+            "VRNA__Policy__c.VRNA__Primary_Producer__r.IsActive" 
+        ]
+    })
+
+    wiredPolicy({ error, data }) {
+        if (data) {
+            this.housePolicy = data.fields.VRNA__House__c?.value;
+            this.activeAMPolicy = data.fields.VRNA__Account_Manager__r?.value?.fields?.IsActive?.value ?? false;
+            this.activeProducerPolicy = data.fields.VRNA__Primary_Producer__r?.value?.fields?.IsActive?.value ?? false;
+
+        } else if (error) {
+            console.log('error here ' + error.body.message);
+        }
+    }
+     
     // Getting record types for PL Prospective and CL Prospective
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT }) wireAccountData(objectInfo,error){
         if(objectInfo){            
@@ -109,9 +160,6 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
     }
 
-    get isAccountRecord(){
-        return this.recordId.startsWith('001');
-    }
 
     handlePolicyChange(event) {
         this.currentOpportunity.Master_Policy__c = event.detail.value;
@@ -167,6 +215,9 @@ export default class Ri_ShowProductOfferings extends LightningElement {
             Master_Policy__c: this.recordId.startsWith('001') ? null: this.recordId,
             Opportunity_Source__c: this.sourceType
         };
+        if (this.sourceType === 'Policy') {
+            this.masterPolicy = this.recordId;
+        }
         this.isModalOpen = true;
     }
 
@@ -236,6 +287,24 @@ export default class Ri_ShowProductOfferings extends LightningElement {
             this.showToast('Error', 'Is it currently Insured? is required.', 'error');
             return; 
         }
+       // Check if the recordId is from an Account or Policy
+        if (this.recordId.startsWith('001')) {
+
+            if (!this.activeAMAccount || !this.activeProducerAccount) {
+                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive in Account.', 'error');
+                return;
+            }
+        } else {
+
+            if (this.housePolicy && !this.activeAMPolicy) {
+                this.showToast('Error', 'Cannot create offering: Account Manager is missing or inactive in House Policy.', 'error');
+                return;
+            }
+            if (!this.housePolicy && (!this.activeAMPolicy || !this.activeProducerPolicy)) {
+                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive in Non-House Policy.', 'error');
+                return;
+            }
+        }
         if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
             if (!this.currentOpportunity.Current_Expiration__c || this.currentOpportunity.Current_Expiration__c === '') {
                 this.showToast('Error', 'Current Expiration is required when the policy is currently insured.', 'error');
@@ -257,15 +326,20 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 return;
                 }
         }
+        
+        this.isLoading = true;
+
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
                 this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
-                this.isModalOpen = false;
                 this.handleRefresh();
             })
             .catch(error => {
                 this.showToast('Error', 'Error saving Cross-Sell Opportunity', 'error');
                 console.error('Error saving opportunity:', error);
+            }).finally(() => {
+                this.isModalOpen = false;
+                this.isLoading = false;
             });
     }
     handleInputChange(event) {
