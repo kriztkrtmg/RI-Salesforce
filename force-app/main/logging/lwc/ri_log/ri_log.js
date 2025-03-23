@@ -33,6 +33,7 @@ export default class LogFilterComponent extends LightningElement {
     selectedStatusValue = "";
     
     columns = [
+        { label: "Created Date", fieldName: "CreatedDate" },
         { label: "Action", fieldName: "Action__c" },
         { label: "API Path", fieldName: "API_Path__c" },
         { label: "Created By", fieldName: "CreatedBy_Name" },

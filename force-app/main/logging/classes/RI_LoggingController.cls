@@ -55,7 +55,7 @@ public without sharing class RI_LoggingController {
 		if (fetchWithLimit) {
 			// Log query with dynamic conditions
 			String logQuery =
-				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, ' +
+				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, CreatedDate, ' +
 				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name ' +
 				baseQuery +
 				' ORDER BY CreatedDate DESC LIMIT :chunkSize OFFSET :offsetValue';
@@ -72,7 +72,7 @@ public without sharing class RI_LoggingController {
 		}
 		if (fetchAll) {
 			String logQuery =
-				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, ' +
+				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, CreatedDate, ' +
 				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name ' +
 				baseQuery +
 				' ORDER BY CreatedDate DESC';
