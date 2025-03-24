@@ -89,13 +89,6 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 		}
 	}
 
-	handleGrandparentFunction(event) {
-		const data = event.detail; // Retrieve the map object
-		console.log("Received Map:", data);
-		this.isSaved = data.isSaved;
-		console.log("isSaved value:", data.isSaved); // Access the key
-	}
-
 	showToast(title, message, variant) {
 		const event = new ShowToastEvent({
 			title: title,
