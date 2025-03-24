@@ -1,13 +1,12 @@
 import { LightningElement, api, wire, track } from "lwc";
-import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { getRecord, updateRecord } from "lightning/uiRecordApi";
-import { refreshApex } from "@salesforce/apex";
 
 export default class RI_StickyNote extends LightningElement {
 	@api recordId;
 	@api objectApiName;
 	@api fieldApiName;
 	@track noteContent = "";
+	dataLoaded = false; // Flag to ensure callback is only called once
 	wiredRecordResult;
 	saveTimeout;
 
@@ -23,7 +22,8 @@ export default class RI_StickyNote extends LightningElement {
 		fields: "$fields" // Dynamically pass fields
 	})
 	wiredRecord({ data, error }) {
-		if (data) {
+		if (data && !this.dataLoaded) {
+            this.dataLoaded = true;
 			this.noteContent = data.fields[this.fieldApiName].value || "";
 		} else if (error) {
 			console.error("Error retrieving sticky notes:", error);
