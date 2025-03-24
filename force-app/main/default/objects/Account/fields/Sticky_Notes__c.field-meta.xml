@@ -4,7 +4,7 @@
     <externalId>false</externalId>
     <label>Sticky Notes</label>
     <length>10000</length>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <type>Html</type>
     <visibleLines>25</visibleLines>
 </CustomField>
