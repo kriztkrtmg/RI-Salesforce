@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ExcessiveParameterList')
 public without sharing class RI_LoggingController {
 	@AuraEnabled(cacheable=true)
 	public static List<String> getAllSObjects() {
