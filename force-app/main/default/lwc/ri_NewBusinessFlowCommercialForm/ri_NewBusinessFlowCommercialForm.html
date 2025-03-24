@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 03-21-2025
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
 <template>
 	<template if:false={isSaved}>
 		<template if:false={showNewBusinessFlow}>
@@ -79,7 +86,7 @@
 									type="email"
 									required
 								></lightning-input>
-								<h2 style="font-weight: bold">Policy Details</h2>
+								<h2 class = "slds-m-top_large" style="font-weight: bold">Policy Details</h2>
 								<br />
 								<lightning-combobox
 									label="Policy / Coverage Type:"
@@ -96,7 +103,6 @@
 									onchange={handleFieldChange}
 									type="date"
 									data-id="effectiveDate"
-									required
 								></lightning-input>
 								<lightning-combobox
 									label="How did the customer find you?"
@@ -170,7 +176,7 @@
 					<p>eSign on Salesforce!</p>
 					<br />
 					<div class="image-container">
-						<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+						<img src="https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png" alt="eSign Image" class="full-size-image" />
 					</div>
 					<br />
 					<strong>Where do I find it?</strong><br />

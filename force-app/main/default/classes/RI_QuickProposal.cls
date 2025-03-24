@@ -1,9 +1,9 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 12-12-2024
+ * @last modified on  : 03-20-2025
  **/
-@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
 	@AuraEnabled
 	public static Id createAccountOrPolicy(Map<String, String> accountData) {
@@ -124,6 +124,13 @@ public with sharing class RI_QuickProposal {
 		) {
 			account.Customer_Name__c = (Id) accountData.get('Customer_Name__c').trim();
 		}
+		if (
+            accountData.containsKey('Creation_Source__c') &&
+            isNotNullOrEmpty((String) accountData.get('Creation_Source__c'))
+        ) {
+            account.Creation_Source__c = (String) accountData.get('Creation_Source__c').trim();
+        }
+
 		insert account;
 		return account;
 	}
@@ -174,6 +181,12 @@ public with sharing class RI_QuickProposal {
 				isNotNullOrEmpty((String) accountData.get('VRNA__Policy_Type__c'))
 			) {
 				policy.VRNA__Policy_Type__c = (String) accountData.get('VRNA__Policy_Type__c').trim();
+			}
+			if (
+				accountData.containsKey('Creation_Source__c') &&
+				isNotNullOrEmpty((String) accountData.get('Creation_Source__c'))
+			) {
+				policy.Creation_Source__c = (String) accountData.get('Creation_Source__c').trim();
 			}
 			policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
 			insert policy;
@@ -275,7 +288,9 @@ public with sharing class RI_QuickProposal {
 		];
 		return rt != null ? rt.Id : null;
 	}
-	private static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
+
+	@AuraEnabled(cacheable=true)
+	public static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
 		if (selectedAccountId != null) {
 			Account account = [SELECT Id, Record_Type_Initial__c FROM Account WHERE Id = :selectedAccountId LIMIT 1];
 			if (account != null) {

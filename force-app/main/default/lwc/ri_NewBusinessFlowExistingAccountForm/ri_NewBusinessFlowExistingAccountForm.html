@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 03-21-2025
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
 <template>
 	<template if:false={showOutreachSucess}>
 		<template if:false={isSaved}>
@@ -36,7 +43,7 @@
 											<p><strong>Email:</strong> {email}</p>
 											<p><strong>Mobile No.:</strong> {phone}</p>
 											<p><strong>Address:</strong> {address}</p>
-											<p><strong>Policies:</strong> {existingPolicies}</p>
+											<p><strong>Existing Policies:</strong> {existingPolicies}</p>
 										</div>
 									</template>
 									<br />
@@ -56,7 +63,6 @@
 										onchange={handleFieldChange}
 										type="date"
 										data-id="effectiveDate"
-										required
 									></lightning-input>
 								</div>
 								<div class="submit-button-container">
@@ -78,26 +84,23 @@
 					<div class="box-right">
 						<h3>Want to Collect Quoting Information?</h3>
 						<br />
-						<p>-send a quick link to your client!</p>
+						<p>- send a quick link to your client!</p>
 						<br />
 						<div class="image-container">
-							<img src="https://picsum.photos/200/300" alt="eSign Image" class="full-size-image" />
+							<img src="https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png" alt="eSign Image" class="full-size-image" />
 						</div>
 						<br />
 						<div
 							class="search-account-box"
-							style="display: flex; align-items: center; justify-content: space-between"
+							style="align-items: center;"
 						>
-							<p style="margin-right: 10px">
 								An email would be sent to your client with a link to send you all the information you'll
 								need to quote the policy!
-							</p>
 							<div class="submit-button-container">
 								<lightning-button
 									label="Send Outreach"
 									onclick={handleSendOutreach}
 									variant="brand"
-									class="small-button"
 								></lightning-button>
 							</div>
 						</div>
@@ -118,5 +121,10 @@
 			email={email}
 			policy-type={policyType}
 		></c-ri-_-new-business-flow-outreach-landing-page>
+	</template>
+	<template if:true={outreachError}>
+		<div class="slds-text-color_error slds-m-top_small">
+			{outreachError}
+		</div>
 	</template>
 </template>

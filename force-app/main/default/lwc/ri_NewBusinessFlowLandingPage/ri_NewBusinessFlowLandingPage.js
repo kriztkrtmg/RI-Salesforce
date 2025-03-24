@@ -10,7 +10,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	imageUrl = imageUrl;
 
 	handleGoToPolicyPage() {
-		window.open(`/${this.policyId}`, "_self");
+		window.open(`/${this.policyId}`, "_blank");
 	}
 
 	handleAddQuotes() {

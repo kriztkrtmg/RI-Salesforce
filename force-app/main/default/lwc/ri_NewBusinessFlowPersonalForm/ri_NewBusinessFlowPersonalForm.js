@@ -4,6 +4,7 @@ import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 
@@ -11,8 +12,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track policyCoverageOptions = [];
 	@track referralSourceOptions = [];
 	@track policyRecordTypeId;
-	@track accountRecordTypeId; // Add accountRecordTypeId to wire the referral source picklist
-	// Define properties to hold form field values
+	@track accountRecordTypeId;
 	@track firstName = "";
 	@track lastName = "";
 	@track homePhone = "";
@@ -22,9 +22,9 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track effectiveDate = "";
 	@track howDidCustomerFindUs = "";
 	@track selectedCustomerId = "";
-	@track isSelectedCustomer = false; // Show/hide the customer picker based on certain conditions
-	@track isSelectedPartner = false; // Add isSelectedPartner to track referral source logic
-	@track isOthersSelected = false; // Show/hide the "Specify Others" field if true
+	@track isSelectedCustomer = false; 
+	@track isSelectedPartner = false; 
+	@track isOthersSelected = false;
 	@track street;
 	@track city;
 	@track state;
@@ -35,8 +35,18 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track showNewBusinessFlow = false;
 	@track isSaved = false;
 	policyId = "";
+	@api recordId;
+	@track account;
+	@track selectedAccountId = "";
+	@track existingPolicies = "";
+	@track showOutreachSucess = false;
 	@track mapMarkers = [];
 	selectedPartnerId = "";
+	isOutreach = false;
+	@track policyType = "";
+	@track productType = "";
+	policyType = "";
+	emailParameter = "";
 
 	customerFilterCriteria = {
 		criteria: [
@@ -89,7 +99,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 				label: item.label,
 				value: item.value
 			}));
-			console.log("Policy Coverage Options:", this.policyCoverageOptions);
 		}
 	}
 
@@ -107,13 +116,12 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 				label: item.label,
 				value: item.value
 			}));
-			console.log("Referral Source Options:", this.referralSourceOptions);
 		}
 	}
 
 	handleFieldChange(event) {
 		const field = event.target.name;
-		const value = event.target.value; // Correct the assignment to field value
+		const value = event.target.value;
 		if (field === "firstName") {
 			this.firstName = value;
 		} else if (field === "lastName") {
@@ -214,16 +222,10 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			missingFields.push("Zip Code");
 			this.showErrorMessage("zip", "Zip Code is required");
 		}
-		// Common validation
 		if (!this.policyCoverageType) {
 			isValid = false;
 			missingFields.push("Policy Coverage Type");
 			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
-		}
-		if (!this.effectiveDate) {
-			isValid = false;
-			missingFields.push("Effective Date");
-			this.showErrorMessage("effectiveDate", "Effective Date is required");
 		}
 		// If validation fails, show a toast and return false
 		if (!isValid) {
@@ -258,12 +260,23 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			accountData.Partner__c = this.selectedPartnerId;
 			accountData.Customer_Name__c = this.selectedCustomerId;
 			accountData.Lob = "Personal";
+			accountData.Creation_Source__c = "New Business Flow";
 
 			createAccountOrPolicy({ accountData })
-				.then((result) => {
-					this.policyId = result;
-					this.isSaved = true;
+            .then((result) => {
+                this.policyId = result;
+
+                // Check if outreach should be sent
+                if (this.isOutreach) {
+                    this.handleOutreach();
+                } else {
 					this.showToast("Success", "Account and Policy created successfully", "success");
+					this.isSaved = true;
+				}
+
+				this.policyType = this.policyCoverageType;
+				this.emailParameter = this.email;
+				
 					this.resetAccountFields();
 				})
 				.catch((error) => {
@@ -274,6 +287,33 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 				});
 		}
 	}
+
+	handleSendOutreach() {
+		// Check if the policy coverage type is valid for outreach
+		if (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners') {
+			this.isOutreach = true;
+			this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
+			this.handleCreateAccountOrPolicy(); // Proceed to create the account/policy and send outreach
+		} else {
+			this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type: " + this.policyCoverageType);
+		}
+	}
+
+	handleOutreach() {
+        createOutreach({
+            productType: this.productType,
+            insuranceType: "Personal",
+            policyId: this.policyId
+        })
+            .then(() => {
+                this.showOutreachSucess = true;
+                this.showToast("Success", "Outreach sent successfully", "success");
+            })
+            .catch((error) => {
+                console.error("Error creating Outreach", error.body.message);
+                this.showToast("Error", "Error creating outreach", "error");
+            });
+    }
 
 	// Handles changes in the address component (optional)
 	addressInputChange(event) {
@@ -302,7 +342,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 					description: fullAddress
 				}
 			];
-			console.log("this.mapMarkers", this.mapMarkers);
 		}
 	}
 

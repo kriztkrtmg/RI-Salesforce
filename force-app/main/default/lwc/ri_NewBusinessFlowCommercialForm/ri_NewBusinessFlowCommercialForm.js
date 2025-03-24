@@ -250,11 +250,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			missingFields.push("Policy Coverage Type");
 			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
 		}
-		if (!this.effectiveDate) {
-			isValid = false;
-			missingFields.push("Effective Date");
-			this.showErrorMessage("effectiveDate", "Effective Date is required");
-		}
 
 		// If validation fails, show a toast and return false
 		if (!isValid) {
@@ -289,6 +284,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.Partner__c = this.selectedPartnerId;
 			accountData.Customer_Name__c = this.selectedCustomerId;
 			accountData.Lob = "Commercial";
+			accountData.Creation_Source__c = "New Business Flow";
 
 			createAccountOrPolicy({ accountData })
 				.then((result) => {
