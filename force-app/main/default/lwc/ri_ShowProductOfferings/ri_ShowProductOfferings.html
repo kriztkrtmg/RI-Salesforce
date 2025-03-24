@@ -40,23 +40,23 @@
                 <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_small">
                     <thead>
                         <tr class="slds-line-height_reset">
-                            <th>Policy Type</th>
+                            <th>Cross Sell Policy</th>
                             <th>Outreach Date</th>
                             <th>Interest Level</th>
                             <th>Is it currently Insured?</th>
                             <th>Follow-Up Date</th>
                             <th>Quick Notes</th>
-                            <th>Cross Sell Policy</th>
-                            <template if:true={isAccountRecord}>
-                                <th>Original Policy</th>
-                            </template>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <template for:each={opportunities} for:item="opp">
                             <tr key={opp.Id}>
-                                <td>{opp.Policy_Type__c}</td>
+                                <td>
+                                    <template if:true={opp.CrossSellPolicyUrl}>
+                                        <a href={opp.CrossSellPolicyUrl} target="_blank">{opp.CrossSellPolicyName}</a>
+                                    </template>
+                                </td>
                                 <td>
                                     <lightning-formatted-date-time 
                                         value={opp.CreatedDate}
@@ -78,16 +78,6 @@
                                 <td>
                                     <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
                                 </td>
-                                <td>
-                                    <template if:true={opp.CrossSellPolicyUrl}>
-                                        <a href={opp.CrossSellPolicyUrl} target="_blank">{opp.CrossSellPolicyName}</a>
-                                    </template>
-                                </td>
-                                <template if:true={isAccountRecord}>
-                                    <td>
-                                        <a href={opp.OriginalPolicyUrl} target="_blank">{opp.OriginalPolicyName}</a>
-                                    </td>
-                                </template>
                                 <td class="slds-cell-shrink slds-text-align_right">
                                     <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" title="Edit" onclick={handleEdit} data-id={opp.Id} class="slds-m-right_xx-small"></lightning-button-icon>
                                     <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" onclick={handleDelete} data-id={opp.Id}></lightning-button-icon>
@@ -105,6 +95,12 @@
 
     <template if:true={isModalOpen}>
         <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+			<c-loading-status
+				is-loading={isLoading}
+				is-success={isSuccess}
+				is-error={isError}
+				message="Hold on we are saving your details"
+			></c-loading-status>
             <div class="slds-modal__container">
                 <header class="slds-modal__header">
                     <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleModalClose}>
