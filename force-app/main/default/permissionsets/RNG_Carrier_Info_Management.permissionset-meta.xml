@@ -357,6 +357,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Renegade_Appointment_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Special_Notes_on_Additional_State_Appt__c</field>
         <readable>true</readable>
     </fieldPermissions>

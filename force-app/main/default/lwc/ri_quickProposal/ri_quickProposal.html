@@ -497,6 +497,14 @@
 							onchange={handleFieldChange}
 							required
 						></lightning-input>
+						<lightning-combobox
+							label="Status:"
+							name="proposalStatus"
+							value={proposalStatus}
+							options={proposalStatusOptions}
+							onchange={handleFieldChange}
+							required
+						></lightning-combobox>
 						<lightning-layout-item>
 							<!-- <p>Comments:</p> -->
 							<lightning-textarea

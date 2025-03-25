@@ -518,7 +518,7 @@ public without sharing class RI_QuotingController {
      * Called when wanting to get updates on the Transaction from RnQ api
      */
     @AuraEnabled
-    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout){
+    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout, boolean isFinished){
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         if(!makeCallout){
             return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) //This is silly
@@ -529,7 +529,9 @@ public without sharing class RI_QuotingController {
         }
         List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> flattenedResponses = RI_QuoteSubmissionCalloutService.getQuoteResult(quoteRequest);
         // Calling future method for setting the Rating_Response__c field
-        RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        if(isFinished){
+            RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        }
         return flattenedResponses;
     }
 

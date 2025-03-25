@@ -52,7 +52,7 @@ export default class QuotePresentationTable extends LightningElement {
         this.apiQuoteColumns = API_QUOTE_COLUMNS;
     }
     _getQuoteData(){
-        getQuoteResultsForTransactionId({ quoteRequestId:this.quoteRequestId, makeCallout: !this.displayOnly })
+        getQuoteResultsForTransactionId({ quoteRequestId:this.quoteRequestId, makeCallout: !this.displayOnly, isFinished: true })
             .then(data => {
                 this.loading = false;
                 this.quotesReturnedFromApi = data;

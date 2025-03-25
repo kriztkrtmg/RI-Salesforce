@@ -22,7 +22,7 @@
      */
     @AuraEnabled(cacheable = true)
     public static String getSimpleQuery() {
-        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Sub_LOBs__c' +
+        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
                 ' FROM Carrier_Attribute__c ' + 
                 ' WHERE Carrier__c != \'\'';
     }
