@@ -10,7 +10,6 @@
         <targetConfig targets="lightning__RecordPage">
             <property name="objectApiName" type="String" />
             <property name="fieldApiName" type="String" />
-            <property name="recordId" type="String" />
         </targetConfig>
     </targetConfigs>
     
