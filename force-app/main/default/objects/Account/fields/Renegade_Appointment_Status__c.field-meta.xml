@@ -9,7 +9,7 @@
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
-            <sorted>false</sorted>
+            <sorted>true</sorted>
             <value>
                 <fullName>Appointed</fullName>
                 <default>false</default>
@@ -21,14 +21,14 @@
                 <label>Paused</label>
             </value>
             <value>
-                <fullName>Terminated</fullName>
-                <default>false</default>
-                <label>Terminated</label>
-            </value>
-            <value>
                 <fullName>Prospecting</fullName>
                 <default>false</default>
                 <label>Prospecting</label>
+            </value>
+            <value>
+                <fullName>Terminated</fullName>
+                <default>false</default>
+                <label>Terminated</label>
             </value>
         </valueSetDefinition>
     </valueSet>
