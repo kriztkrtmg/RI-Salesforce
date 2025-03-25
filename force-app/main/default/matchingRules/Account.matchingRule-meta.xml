@@ -31,7 +31,7 @@
             <fieldName>VRNA__Last_Name__c</fieldName>
             <matchingMethod>LastName</matchingMethod>
         </matchingRuleItems>
-        <ruleStatus>Inactive</ruleStatus>
+        <ruleStatus>Active</ruleStatus>
     </matchingRules>
     <matchingRules>
         <fullName>Business_Account_Matching_Rule</fullName>
