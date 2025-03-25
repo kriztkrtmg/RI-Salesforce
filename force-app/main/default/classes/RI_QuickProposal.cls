@@ -185,7 +185,10 @@ public with sharing class RI_QuickProposal {
 	public static string createQuote(Map<String, String> quoteData) {
 		try {
 			Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-			proposedCarrier.Status__c = 'Received from Carrier';
+
+			if (quoteData.containsKey('Status__c') && isNotNullOrEmpty((String) quoteData.get('Status__c'))) {
+				proposedCarrier.Status__c = (String) quoteData.get('Status__c');
+			}
 			if (
 				quoteData.containsKey('Carrier_Name__c') && isNotNullOrEmpty((String) quoteData.get('Carrier_Name__c'))
 			) {
