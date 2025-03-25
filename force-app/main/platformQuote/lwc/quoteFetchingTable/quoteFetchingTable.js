@@ -40,7 +40,7 @@ export default class QuoteFetchingTable extends LightningElement {
     }
 
     _getQuoteData(){
-        getQuoteResultsForTransactionId({ quoteRequestId:this.quoteRequestId, makeCallout: true })
+        getQuoteResultsForTransactionId({ quoteRequestId:this.quoteRequestId, makeCallout: true, isFinished: false })
             .then(data => {
                 const filteredData = data.filter(quote => this.carrierCodes.includes(quote.carrierCode));
                 this.quotesReturnedFromApi = filteredData;
