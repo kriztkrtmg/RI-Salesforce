@@ -129,9 +129,9 @@ public without sharing class RI_DocumentUploadController {
 			String data3, //Claim
 			String data4, //Task
 			String data5, //Contact
+			String data7, //Agency
 			String data11, //DocumentOutreach
 			String data12, //ProposedCarrier
-			String data14, //Agency
 			String genCode, 
 			String keywords)
 		*/
@@ -174,8 +174,8 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
-				recordId,
 				null,
+				recordId,
 				null,
 				genCode,
 				keyword
@@ -220,8 +220,8 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
-				recordId,
 				null,
+				recordId,
 				genCode,
 				keyword
 			);
@@ -234,9 +234,9 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
-				null,
-				null,
 				recordId,
+				null,
+				null,
 				genCode,
 				keyword
 			);
@@ -265,9 +265,9 @@ public without sharing class RI_DocumentUploadController {
 			String data3, //Claim
 			String data4, //Task
 			String data5, //Contact
+			String data7, //Agency
 			String data11, //DocumentOutreach
 			String data12, //ProposedCarrier
-			String data14, //Agency
 			String genCode, 
 			String keywords)
 		*/
@@ -276,13 +276,13 @@ public without sharing class RI_DocumentUploadController {
 		} else if (sObjectType.equals(Account.SObjectType)) {
 			request = new RI_VDocSearchRequestDto(recordId, null, null, null, null, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, null, recordId, null, genCode, keyword);
 		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
 			request = new RI_VDocSearchRequestDto(null, null, null, null, recordId, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Task.SObjectType)) {
 			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Agency__c.SObjectType)){
-			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, null, null, recordId, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, null, null, genCode, keyword);
 		}
 		if (request != null) {
 			return RI_VDocAPIService.searchDocuments(request);

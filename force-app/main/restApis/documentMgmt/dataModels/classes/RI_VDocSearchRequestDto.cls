@@ -7,9 +7,9 @@ public without sharing class RI_VDocSearchRequestDto {
     public String data3 { get; set; } //Claim
     public String data4 { get; set; } //Task
     public String data5 { get; set; } //Contact
+    public String data7 { get; set; } //Agency
     public String data11 { get; set; } //DocumentOutreach
     public String data12 { get; set; } //ProposedCarrier
-    public String data14 { get; set; } //Agency
     public String genCode { get; set; }
     public String keywords {get; set;}
 
@@ -21,9 +21,9 @@ public without sharing class RI_VDocSearchRequestDto {
             String data3,
             String data4,
             String data5,
+            String data7,
             String data11,
             String data12,
-            String data14,
             String genCode, 
             String keywords)
         {
@@ -35,9 +35,9 @@ public without sharing class RI_VDocSearchRequestDto {
             this.data3 = data3;
             this.data4 = data4;
             this.data5 = data5;
+            this.data7 = data7;
             this.data11 = data11;
             this.data12 = data12;
-            this.data14 = data14;
             this.genCode = genCode;
             this.keywords = keywords;
         }

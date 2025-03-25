@@ -18,8 +18,8 @@ public without sharing class RI_VDocLinkFileRequest {
     public String data3 { get; set; }
     public String data4 { get; set; }
     public String data5 { get; set; }
+    public String data7 { get; set; }
     public String data11 { get; set; }
-    public String data14 { get; set; }
     public String docId { get; set; }
     public String docSignature { get; set; }
     public String folderId { get; set; }
@@ -44,8 +44,8 @@ public without sharing class RI_VDocLinkFileRequest {
         String data3,
         String data4,
         String data5,
+        String data7,
         String data11,
-        String data14,
         String docId,
         String docSignature,
         String folderId,
@@ -69,8 +69,8 @@ public without sharing class RI_VDocLinkFileRequest {
         this.data3 = data3;
         this.data4 = data4;
         this.data5 = data5;
+        this.data7 = data7;
         this.data11 = data11;
-        this.data14 = data14;
         this.docId = docId;
         this.docSignature = docSignature;
         this.folderId = folderId;
