@@ -322,7 +322,9 @@ public with sharing class RI_VDocAPIService {
 							(searchRequest.Data11 != null &&
 							doc.data11 == searchRequest.Data11) ||
 							(searchRequest.Data12 != null &&
-							doc.data12 == searchRequest.Data12)
+							doc.data12 == searchRequest.Data12) ||
+							(searchRequest.Data14 != null &&
+							doc.data14 == searchRequest.Data14)
 						) {
 							filteredDocs.add(doc);
 						}
