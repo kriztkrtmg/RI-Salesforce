@@ -291,17 +291,17 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (this.recordId.startsWith('001')) {
 
             if (!this.activeAMAccount || !this.activeProducerAccount) {
-                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive in Account.', 'error');
+                this.showToast('Error', 'Both the Producer and Account Manager for this customer are inactive. Please contact your supervisor!', 'error');
                 return;
             }
         } else {
 
             if (this.housePolicy && !this.activeAMPolicy) {
-                this.showToast('Error', 'Cannot create offering: Account Manager is missing or inactive in House Policy.', 'error');
+                this.showToast('Error', 'Cannot create offering: Account Manager is missing or inactive. Please contact your supervisor!', 'error');
                 return;
             }
             if (!this.housePolicy && (!this.activeAMPolicy || !this.activeProducerPolicy)) {
-                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive in Non-House Policy.', 'error');
+                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive. Please contact your supervisor!', 'error');
                 return;
             }
         }
