@@ -173,12 +173,10 @@ public without sharing class RI_QuotingPicklistController {
             //use new custom metadata later.
             String carrierAttributeState = stateCode + ' - ';
             String carrierAttributeLob =  policyLob == 'AUTO' ? 'Auto' : policyLob;
-            List<String> appetites = new List<String>{'Accepting with Restrictions','Accepting'};
 
             RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
             filter.state = carrierAttributeState;
             filter.lob = carrierAttributeLob;
-            filter.appetites = appetites;
             filter.raterAvailable = 'false';
 
             String baseQuery = RI_CarrierAttributeController.getSimpleQuery();
