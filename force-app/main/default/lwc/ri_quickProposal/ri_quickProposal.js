@@ -973,9 +973,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					.catch((error) => {
 						console.error("Error sending email:", error);
 						this.showToast("Error", error.body.message, "error");
-					})
-					.finally(() => {
-						this.isLoading = false;
 					});
 			} catch (error) {
 				console.error("Error sending email:", error);
@@ -1595,9 +1592,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);
-					})
-					.finally(() => {
-						this.isLoading = false;
 					});
 			}
 		} catch (error) {
