@@ -942,6 +942,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Renegade_Appointment_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Resident_State__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4213,6 +4218,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Coverage__c.Option__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Request__c.Quote_Finished_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
