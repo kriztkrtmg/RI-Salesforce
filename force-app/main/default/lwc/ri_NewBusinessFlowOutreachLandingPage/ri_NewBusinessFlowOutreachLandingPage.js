@@ -14,12 +14,9 @@ export default class Ri_NewBusinessFlowOutreachLandingPage extends NavigationMix
 
 	handleGoToTaskCreatePage() {
 		// Construct the URL for Lightning
-		const taskCreateUrl = `/lightning/o/Task/new?recordTypeId=00T&what_id=${this.policyId}}`;
+		const taskCreateUrl = `/lightning/o/Task/new?&recordTypeId=012Hn000000ZBDpIAO&defaultFieldValues=WhatId=${this.policyId}`;
 	
 		// Open the URL in a new tab
 		window.open(taskCreateUrl, "_blank");
 	}
-	
-	
-			
 }
