@@ -141,9 +141,13 @@ public class RI_AgentSyncEntityMapperBatch_TEST {
 		List<NIPR_License__c> updatedLicenses = [SELECT Id, Name, Employee_Account__c FROM NIPR_License__c];
 		System.assert(!updatedLicenses.isEmpty(), 'Licenses should have been updated or inserted');
 
-		List<Account> updatedAccounts = [SELECT Id, Name FROM Account];
+		List<Account> updatedAccounts = [SELECT Id, Name, Last_NIPR_Sync_Date__c FROM Account];
 		System.assert(!updatedAccounts.isEmpty(), 'Accounts should have been updated');
-
+		System.assertEquals(
+			Date.today(),
+			updatedAccounts[0].Last_NIPR_Sync_Date__c.date(),
+			'Account should have the NIPR last synced date'
+		);
 		List<NIPR_Carrier_Appointment__c> updatedCarrierAppointments = [
 			SELECT Id, Name
 			FROM NIPR_Carrier_Appointment__c

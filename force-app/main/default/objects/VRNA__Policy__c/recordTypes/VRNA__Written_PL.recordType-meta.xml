@@ -355,6 +355,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Low_CSAT</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Low_Engagement_Score</fullName>
             <default>false</default>
         </values>
@@ -368,6 +372,14 @@
         </values>
         <values>
             <fullName>No_Risk_Review_Conducted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Persistent_Issue</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unresolved_Issue</fullName>
             <default>false</default>
         </values>
     </picklistValues>

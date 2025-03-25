@@ -32,7 +32,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                 if (submission.Status__c === 'Completed') {
                     try {
                         this.documentUrlsMapList = await getDocumentUrls({ submissionId: submission.Submission_ID__c });
-                        downloadFiles = this.getRowActions(this.documentUrlsMapList, submission.Completed_Form_URL__c); 
+                        downloadFiles = this.getRowActions(this.documentUrlsMapList, submission.Completed_Document_URL__c); 
                     } catch (error) {
                         console.error('Error fetching document URLs:', error);
                     }
@@ -87,10 +87,10 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         }
         if(completedFormUrl){
             uniqueFiles.set('Completed Form', {
-                label: 'View Completed Form',
+                label: 'Download Completed Form',
                 name: 'download',
                 value: completedFormUrl,
-                iconName: 'utility:asset_audit'
+                iconName: 'utility:download'
             });
         }
 

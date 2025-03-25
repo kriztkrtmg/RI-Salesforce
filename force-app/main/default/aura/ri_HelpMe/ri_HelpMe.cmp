@@ -2,6 +2,7 @@
     <aura:attribute name="recordId" type="String" />
     <aura:attribute name="objectApiName" type="String" default="HelpMe__c" />
     <aura:handler name="init" value="{!this}" action="{!c.init}" />
+    <aura:attribute name="isSubmitting" type="Boolean" default="false"/>
     <div class="slds-p-around_medium">
         <lightning:recordEditForm 
             aura:id="recordEditForm"
@@ -16,7 +17,7 @@
             <lightning:inputField fieldName="Subject__c" value="{!v.initialFormValues.Priority__c}" required="true" />
             <lightning:inputField fieldName="Ticket_Details__c" value="{!v.initialFormValues.Ticket_Details__c}"  required="true" />
             <div class="slds-float_right slds-m-top_medium">
-                <lightning:button type="submit" label="Save" class="slds-button slds-button_brand" />
+                <lightning:button type="submit" label="Save" disabled="{!v.isSubmitting}" class="slds-button slds-button_brand" />
             </div>
         </lightning:recordEditForm>
     </div>

@@ -29,6 +29,7 @@ public without sharing class RI_QuoteRequestHelper {
         }
         if (String.isNotBlank(quoteReqResponse)) {
             quoteRequest.Rating_Response__c = quoteReqResponse;
+            quoteRequest.Quote_Finished_Date__c = Datetime.now();
             RI_QuoteResponseHelper.saveQuoteResponseFromRnQ(quoteRequest);
         }
         if (String.isNotBlank(status)) {
