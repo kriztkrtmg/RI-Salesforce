@@ -1,8 +1,10 @@
 <template>
-  <lightning-datatable
-    key-field="carrierCode"
-    data={carriersToDisplay}
-    columns={columns}
-    hide-checkbox-column="true"
-  ></lightning-datatable>
+  <div style="max-height: 350px; overflow-y: auto">
+    <lightning-datatable
+      key-field="carrierCode"
+      data={carriersToDisplay}
+      columns={columns}
+      hide-checkbox-column="true"
+      ></lightning-datatable>
+  </div>
 </template>
