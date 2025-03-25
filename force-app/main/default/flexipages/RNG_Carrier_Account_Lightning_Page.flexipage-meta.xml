@@ -2341,6 +2341,20 @@
                 <identifier>lst_dynamicRelatedList7</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>fieldApiName</name>
+                    <value>Sticky_Notes__c</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>objectApiName</name>
+                    <value>Account</value>
+                </componentInstanceProperties>
+                <componentName>ri_StickyNotes</componentName>
+                <identifier>c_ri_StickyNotes</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
