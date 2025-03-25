@@ -18,6 +18,11 @@
                 <label>Client Dissatisfaction Flagged</label>
             </value>
             <value>
+                <fullName>Low_CSAT</fullName>
+                <default>false</default>
+                <label>Low CSAT</label>
+            </value>
+            <value>
                 <fullName>Low_Engagement_Score</fullName>
                 <default>false</default>
                 <label>Low Engagement Score</label>
@@ -36,6 +41,16 @@
                 <fullName>No_Risk_Review_Conducted</fullName>
                 <default>false</default>
                 <label>No Risk Review Conducted</label>
+            </value>
+            <value>
+                <fullName>Persistent_Issue</fullName>
+                <default>false</default>
+                <label>Persistent Issue</label>
+            </value>
+            <value>
+                <fullName>Unresolved_Issue</fullName>
+                <default>false</default>
+                <label>Unresolved Issue</label>
             </value>
         </valueSetDefinition>
     </valueSet>
