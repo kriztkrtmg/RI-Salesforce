@@ -1488,6 +1488,8 @@
                 <fieldItem>Record.Remarketing_Specialist__c</fieldItem>
                 <identifier>RecordRemarketing_Specialist_cField</identifier>
             </fieldInstance>
+        </itemInstances>
+        <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
