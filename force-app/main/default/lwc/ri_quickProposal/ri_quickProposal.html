@@ -493,6 +493,14 @@
 							onchange={handleFieldChange}
 							required
 						></lightning-input>
+						<lightning-combobox
+							label="Status:"
+							name="proposalStatus"
+							value={proposalStatus}
+							options={proposalStatusOptions}
+							onchange={handleFieldChange}
+							required
+						></lightning-combobox>
 						<lightning-layout-item>
 							<!-- <p>Comments:</p> -->
 							<lightning-textarea
@@ -634,6 +642,12 @@
 					aria-labelledby="modal-heading-01"
 					class="slds-modal slds-fade-in-open slds-modal_full"
 				>
+					<c-loading-status
+						is-loading={isLoading}
+						is-success={isSuccess}
+						is-error={isError}
+						message="Hold on we are saving your details"
+					></c-loading-status>
 					<div class="slds-modal__container">
 						<div class="slds-modal__header">
 							<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Email Preview</h1>

@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <description>Identifies if the business is currently active</description>
     <externalId>false</externalId>
-    <label>Business Active or Not</label>
+    <label>Active Business</label>
     <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

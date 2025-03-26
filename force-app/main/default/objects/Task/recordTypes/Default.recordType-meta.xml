@@ -165,6 +165,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Manual Coverage Update</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mortgagee Change</fullName>
             <default>false</default>
         </values>

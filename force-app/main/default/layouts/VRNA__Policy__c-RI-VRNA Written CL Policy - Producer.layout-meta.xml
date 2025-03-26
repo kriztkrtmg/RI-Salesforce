@@ -132,10 +132,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Risk_Reason__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>Risk_Category__c</field>
             </layoutItems>
             <layoutItems>
@@ -469,10 +465,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Submitted_Date__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>At_Risk__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
