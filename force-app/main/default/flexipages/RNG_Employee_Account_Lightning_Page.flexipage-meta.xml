@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -1433,6 +1433,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.NIPR_Date_of_Birth__c</fieldItem>
                 <identifier>RecordNIPR_Date_of_Birth_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Last_NIPR_Sync_Date__c</fieldItem>
+                <identifier>RecordLast_NIPR_Sync_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-51500f4d-9eff-4bd4-a2dc-667591cf2056</name>

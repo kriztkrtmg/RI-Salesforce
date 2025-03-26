@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 03-07-2025
+ * @last modified on  : 03-24-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks')
@@ -82,6 +82,7 @@ global without sharing class RI_DocusealWebhookHandler {
     global class Submission {        
         global String status;
         global String url;
+        global String combined_document_url;
     }
 
     // Map to store document types and their corresponding abbreviations
@@ -263,6 +264,7 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Event_At__c = payload.data.completed_at;
             webhookEntry.Document_Type__c = document.name;
             webhookEntry.Document_URL__c = document.url;
+            webhookEntry.Combined_Document_URL__c = payload.data.submission.combined_document_url;
 
             if(payload.data.submission.status == 'completed') {
                 handleCompletedSubmission(document);

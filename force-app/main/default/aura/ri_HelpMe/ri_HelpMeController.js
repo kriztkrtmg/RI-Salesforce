@@ -11,12 +11,14 @@
     },
     handleSubmit: function (component, event, helper) {
         event.preventDefault(); // Prevent the default submit
+        component.set("v.isSubmitting", true); // Set flag to true before submission
         var fields = event.getParam("fields");
         fields.Requestor__c = $A.get("$SObjectType.CurrentUser.Id"); 
-        component.find("recordEditForm").submit(fields); 
+        component.find("recordEditForm").submit(fields);
     },
 
     handleSuccess: function (component, event, helper) {
+        component.set("v.isSubmitting", false); // Reset flag on success
 
         //Clearing the form after submition
         component.set("v.recordId", null);
@@ -62,6 +64,8 @@
     },
 
     handleError: function (component, event, helper) {
+        component.set("v.isSubmitting", false); // Reset flag on error
+        
         var errors = event.getParams().error;
         console.error(errors);
         var toastEvent = $A.get("e.force:showToast");

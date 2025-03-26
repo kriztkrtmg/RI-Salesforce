@@ -328,6 +328,7 @@ public class RI_AgentSyncEntityMapperBatch implements Database.Batchable<sObject
 		Account account,
 		List<Account> accountsToUpdate
 	) {
+		account.Last_NIPR_Sync_Date__c = DateTime.now();
 		if (contactDetail != null) {
 			if (contactDetail.firstName != null && contactDetail.firstName != '') {
 				account.NIPR_First_Name__c = contactDetail.firstName;
