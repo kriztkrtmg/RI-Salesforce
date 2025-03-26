@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>My_Agency</application>
@@ -1096,10 +1096,6 @@
         <apexClass>VRNA__PolicyUtilities_Test</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <classAccesses>
-        <apexClass>RI_FetchEmailSenderDetailsController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
@@ -1112,8 +1108,7 @@
         <enabled>true</enabled>
         <name>VRNA__Veruna_Support__c</name>
     </customSettingAccesses>
-    <description
-	>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
+    <description>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
@@ -1719,7 +1714,7 @@
         <field>Account.State__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
         <editable>false</editable>
         <field>Account.Successful_Winback__c</field>
         <readable>true</readable>
@@ -3811,6 +3806,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Docuseal_Webhook_Entry__c.Combined_Document_URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Driver__c.Accident_Past_Five_Years__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3937,6 +3937,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Driver__c.Years_Experience__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ESign_Submission__c.Completed_Document_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
