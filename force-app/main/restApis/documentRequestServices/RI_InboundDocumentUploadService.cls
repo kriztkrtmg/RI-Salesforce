@@ -441,34 +441,36 @@ public with sharing class RI_InboundDocumentUploadService {
 			LIMIT 1
 		];
 
-		if (agency == null)
-		{
+		if (agency != null && !agency.isEmpty()){		
+			String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
+			return new RI_VDocUploadFileRequest(
+				null,  // accountId
+				null, // accountName
+				user.Id, // userId
+				user.FirstName + ' ' + user.LastName, // addWho
+				requestBody.attachmentType, // fileType
+				null, // fileTypeDesc
+				agency.Name + '-' + documentTypeDesc, // fileDesc
+				documentType, // fileCode
+				requestBody.attachmentLabel, // fileName
+				requestBody.attachmentBlob, // file
+				null, // policyId
+				null, // policyName
+				null, // claimId
+				null, // contactId
+				parentId, // agencyId
+				null, // taskId
+				null, // docOutreachId
+				null, // proposedCarrierId
+				finalNotes, // notes
+				'Policy', // cabinetId
+				null // keywords
+			);
+		else {
+			setErrorResponse('Agency not found with ID: ' + parentId);
 			return null;
+
 		}
-		String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
-		return new RI_VDocUploadFileRequest(
-			null,  // accountId
-			null, // accountName
-			user.Id, // userId
-			user.FirstName + ' ' + user.LastName, // addWho
-			requestBody.attachmentType, // fileType
-			null, // fileTypeDesc
-			agency.Name + '-' + documentTypeDesc, // fileDesc
-			documentType, // fileCode
-			requestBody.attachmentLabel, // fileName
-			requestBody.attachmentBlob, // file
-			null, // policyId
-			null, // policyName
-			null, // claimId
-			null, // contactId
-			parentId, // agencyId
-			null, // taskId
-			null, // docOutreachId
-			null, // proposedCarrierId
-			finalNotes, // notes
-			'Policy', // cabinetId
-			null // keywords
-		);
 	}
 
 	/**
