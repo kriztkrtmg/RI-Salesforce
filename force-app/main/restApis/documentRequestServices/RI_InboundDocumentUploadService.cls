@@ -47,6 +47,8 @@ public with sharing class RI_InboundDocumentUploadService {
 			return createTaskUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		} else if (sObjectType.equals(Proposed_Carrier__c.SObjectType)) {
 			return createProposedCarrierUploadRequest( parentId,requestBody,notes,documentType,currentUser, documentTypeDesc);
+		} else if (sObjectType.equals(Agency__c.SObjectType)){
+			return createAgencyUploadRequest(parentId, requestBody, notes, documentType, currentUser, documentTypeDesc);
 		}
 
 
@@ -68,26 +70,27 @@ public with sharing class RI_InboundDocumentUploadService {
 				: 'Document Name: ' + requestBody.attachmentLabel + ' for account: ' + account.Name;
 
 			return new RI_VDocUploadFileRequest(
-				parentId,
-				account.Name,
-				user.Id,
-				user.FirstName + ' ' + user.LastName,
-				requestBody.attachmentType,
-				null,
-				account.Name + '-' + documentTypeDesc,
-				documentType,
-				requestBody.attachmentLabel,
-				requestBody.attachmentBlob,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				finalNotes,
-				'Policy',
-				null
+				parentId, // accountId
+				account.Name, // accountName
+				user.Id, // userId
+				user.FirstName + ' ' + user.LastName, // addWho
+				requestBody.attachmentType, // fileType
+				null, // fileTypeDesc
+				account.Name + '-' + documentTypeDesc, // fileDesc
+				documentType, // fileCode
+				requestBody.attachmentLabel, // fileName
+				requestBody.attachmentBlob, // file
+				null, // policyId
+				null, // policyName
+				null, // claimId
+				null, // contactId
+				null, // agencyId
+				null, // taskId
+				null, // docOutreachId
+				null, // proposedCarrierId
+				finalNotes, // notes
+				'Policy', // cabinetId
+				null // keywords
 			);
 		} else {
 			setErrorResponse('Account not found with ID: ' + parentId);
@@ -119,26 +122,27 @@ public with sharing class RI_InboundDocumentUploadService {
 					);
 				}
 				return new RI_VDocUploadFileRequest(
-					account.Id,
-					account.Name,
-					user.Id,
-					user.FirstName + ' ' + user.LastName,
-					requestBody.attachmentType,
-					null,
-					policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + effectiveDate,
-					documentType,
-					requestBody.attachmentLabel,
-					requestBody.attachmentBlob,
-					policy.Id,
-					policy.Name,
-					null,
-					null,
-					null,
-					requestBody.documentRequestId,
-					null,
-					finalNotes,
-					'Policy',
-					null
+					parentId,                   // accountId
+					account.Name,               // accountName
+					user.Id,                    // userId
+					user.FirstName + ' ' + user.LastName, // addWho
+					requestBody.attachmentType, // fileType
+					null,                       // fileTypeDesc
+					account.Name + '-' + documentTypeDesc, // fileDesc
+					documentType,               // fileCode
+					requestBody.attachmentLabel, // fileName
+					requestBody.attachmentBlob, // file
+					null,                       // policyId
+					null,                       // policyName
+					null,                       // claimId
+					null,                       // contactId
+					null,                       // agencyId
+					null,                       // taskId
+					null,                       // docOutreachId
+					null,                       // proposedCarrierId
+					finalNotes,                 // notes
+					'Policy',                   // cabinetId
+					null                        // keywords
 				);
 			} else {
 				setErrorResponse('Account not found for policy with ID: ' + parentId);
@@ -172,28 +176,59 @@ public with sharing class RI_InboundDocumentUploadService {
 					String finalNotes = String.isNotBlank(notes)
 						? notes
 						: 'Document Name: ' + requestBody.attachmentLabel + ' for Claim: ' + claim.Name;
-					
+					String effectiveDate = '';
+					if (policy.VRNA__Effective_Date__c != null) {
+						effectiveDate = '-'+ RI_Utils.convertDateAndTimeToDate(
+								(DateTime) policy.VRNA__Effective_Date__c,
+								'MMM dd yyyy'
+							);
+					}
+					/*
+					RI_VDocUploadFileRequest(
+						String accountId,
+						String accountName,
+						String userId,
+						String addWho,
+						String fileType,
+						String fileTypeDesc,
+						String fileDesc,
+						String fileCode,
+						String fileName,
+						String file,
+						String policyId,
+						String policyName,
+						String claimId,
+						String contactId,
+						String agencyId,
+						String taskId,
+						String docOutreachId,
+						String proposedCarrierId,
+						String notes,
+						String cabinetId,
+						String keywords)
+					*/
 					return new RI_VDocUploadFileRequest(
-						account.Id,
-						account.Name,
-						user.Id,
-						user.FirstName + ' ' + user.LastName,
-						requestBody.attachmentType,
-						null,
-						claim.VRNA__Claim_Name__c + '-' + documentTypeDesc,
-						documentType,
-						requestBody.attachmentLabel,
-						requestBody.attachmentBlob,
-						policy.Id,
-						policy.Name,
-						claim.Id,
-						null,
-						null,
-						requestBody.documentRequestId,
-						null,
-						finalNotes,
-						'Policy',
-						null
+						account.Id,                 // accountId
+						account.Name,               // accountName
+						user.Id,                    // userId
+						user.FirstName + ' ' + user.LastName, // addWho
+						requestBody.attachmentType, // fileType
+						null,                       // fileTypeDesc
+						policy.VRNA__Policy_Type__c + '-' + documentTypeDesc + effectiveDate, // fileDesc
+						documentType,               // fileCode
+						requestBody.attachmentLabel, // fileName
+						requestBody.attachmentBlob, // file
+						policy.Id,                  // policyId
+						policy.Name,                // policyName
+						claim.Id,                   // claimId
+						null,                       // contactId
+						null,                       // agencyId
+						null,                       // taskId
+						requestBody.documentRequestId, // docOutreachId
+						null,                       // proposedCarrierId
+						finalNotes,                 // notes
+						'Policy',                   // cabinetId
+						null                        // keywords
 					);
 
 				} else {
@@ -236,28 +271,52 @@ public with sharing class RI_InboundDocumentUploadService {
 		}
 
 		String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
-
+		/*
+		RI_VDocUploadFileRequest(
+			String accountId,
+			String accountName,
+			String userId,
+			String addWho,
+			String fileType,
+			String fileTypeDesc,
+			String fileDesc,
+			String fileCode,
+			String fileName,
+			String file,
+			String policyId,
+			String policyName,
+			String claimId,
+			String contactId,
+			String agencyId,
+			String taskId,
+			String docOutreachId,
+			String proposedCarrierId,
+			String notes,
+			String cabinetId,
+			String keywords)
+		*/
 		return new RI_VDocUploadFileRequest(
-			proposedCarrier.Policy__r.VRNA__Account__c,
-			proposedCarrier.Policy__r.VRNA__Account__r.Name,
-			user.Id,
-			user.FirstName + ' ' + user.LastName,
-			requestBody.attachmentType,
-			null,
-			proposedCarrier.Name + '-' + proposedCarrier.Carrier_Name__c + '-' + documentTypeDesc,
-			documentType,
-			requestBody.attachmentLabel,
-			requestBody.attachmentBlob,
-			proposedCarrier.Policy__c,
-			proposedCarrier.Policy__r.Name,
-			null,
-			null,
-			null,
-			null,
-			parentId,
-			finalNotes,
-			'Policy',
-			null
+			proposedCarrier.Policy__r.VRNA__Account__c,  // accountId
+			proposedCarrier.Policy__r.VRNA__Account__r.Name, // accountName
+			user.Id, // userId
+			user.FirstName + ' ' + user.LastName, // addWho
+			requestBody.attachmentType, // fileType
+			null, // fileTypeDesc
+			proposedCarrier.Name + '-' + proposedCarrier.Carrier_Name__c + '-' + documentTypeDesc, // fileDesc
+			documentType, // fileCode
+			requestBody.attachmentLabel, // fileName
+			requestBody.attachmentBlob, // file
+			proposedCarrier.Policy__c, // policyId
+			proposedCarrier.Policy__r.Name, // policyName
+			null, // claimId
+			null, // contactId
+			null, // agencyId
+			null, // taskId
+			null, // docOutreachId
+			parentId, // proposedCarrierId
+			finalNotes, // notes
+			'Policy', // cabinetId
+			null // keywords
 		);
 	}
 
@@ -336,26 +395,27 @@ public with sharing class RI_InboundDocumentUploadService {
 				: 'Document Name: ' + requestBody.attachmentLabel + ' for selectedTask: ' + selectedTask.Type;
 			
 			return new RI_VDocUploadFileRequest(
-				accountId,
-				accountName,
-				user.Id,
-				user.FirstName + ' ' + user.LastName,
-				requestBody.attachmentType,
-				null,
-				selectedTask.Type + '-' + documentTypeDesc,
-				documentType,
-				requestBody.attachmentLabel,
-				requestBody.attachmentBlob,
-				policyId,
-				policyName,
-				null,
-				null,
-				selectedTask.Id,
-				requestBody.documentRequestId,
-				null,
-				finalNotes,
-				'Policy',
-				null
+				accountId, // accountId
+				accountName, // accountName
+				user.Id, // userId
+				user.FirstName + ' ' + user.LastName, // addWho
+				requestBody.attachmentType, // fileType
+				null, // fileTypeDesc
+				selectedTask.Type + '-' + documentTypeDesc, // fileDesc
+				documentType, // fileCode
+				requestBody.attachmentLabel, // fileName
+				requestBody.attachmentBlob, // file
+				policyId, // policyId
+				policyName, // policyName
+				null, // claimId
+				null, // contactId
+				null, // agencyId
+				selectedTask.Id, // taskId
+				requestBody.documentRequestId, // docOutreachId
+				null, // proposedCarrierId
+				finalNotes, // notes
+				'Policy', // cabinetId
+				null // keywords
 			);
 			
 		} else {
@@ -364,6 +424,52 @@ public with sharing class RI_InboundDocumentUploadService {
 			}
 	}
 
+	private static RI_VDocUploadFileRequest createAgencyUploadRequest(
+		Id parentId,
+		RI_IncomingDocumentUploadRequest requestBody,
+		String notes,
+		String documentType,
+		User user,
+		String documentTypeDesc
+	) {
+		Agency__c agency = [
+			SELECT
+				Id,
+				Name
+			FROM Agency__c
+			WHERE Id =: parentId
+			LIMIT 1
+		];
+
+		if (agency == null)
+		{
+			return null;
+		}
+		String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
+		return new RI_VDocUploadFileRequest(
+			null,  // accountId
+			null, // accountName
+			user.Id, // userId
+			user.FirstName + ' ' + user.LastName, // addWho
+			requestBody.attachmentType, // fileType
+			null, // fileTypeDesc
+			agency.Name + '-' + documentTypeDesc, // fileDesc
+			documentType, // fileCode
+			requestBody.attachmentLabel, // fileName
+			requestBody.attachmentBlob, // file
+			null, // policyId
+			null, // policyName
+			null, // claimId
+			null, // contactId
+			parentId, // agencyId
+			null, // taskId
+			null, // docOutreachId
+			null, // proposedCarrierId
+			finalNotes, // notes
+			'Policy', // cabinetId
+			null // keywords
+		);
+	}
 
 	/**
 	 * Processes the upload request.
