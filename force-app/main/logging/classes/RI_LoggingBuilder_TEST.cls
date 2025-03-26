@@ -10,7 +10,7 @@ private class RI_LoggingBuilder_TEST {
 			// Act: Use RI_LoggingBuilder to build a log record
 			logEntry = new RI_LoggingBuilder('Created', 'Account')
 				.setApiPath('/api/v1/test')
-				.setSatus('Success') // Note: There's a typo in the original class (should be setStatus)
+				.setStatus('Success')
 				.setDescription('Test log entry for Apex test class')
 				.setNumberOfRecords(5)
 				.setOwnerId(testUser.Id)
