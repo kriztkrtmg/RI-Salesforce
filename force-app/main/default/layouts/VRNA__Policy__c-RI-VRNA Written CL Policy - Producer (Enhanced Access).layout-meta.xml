@@ -448,7 +448,7 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>At_Risk__c</field>
+                <field>Risk_Category__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
