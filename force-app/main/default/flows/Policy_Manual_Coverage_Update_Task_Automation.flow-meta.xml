@@ -2,8 +2,8 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
     <decisions>
-        <name>Eligbile_for_task_creation</name>
-        <label>Eligbile for task creation?</label>
+        <name>Eligible_for_task_creation</name>
+        <label>Eligible for task creation?</label>
         <locationX>182</locationX>
         <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
@@ -18,10 +18,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Latest_Coverage</leftValueReference>
+                <leftValueReference>Get_Existing_Manual_Coverage_Update_Task</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -108,26 +108,38 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <name>Get_Latest_Coverage</name>
-        <label>Get Latest Coverage</label>
+        <name>Get_Existing_Manual_Coverage_Update_Task</name>
+        <label>Get Existing Manual Coverage Update Task</label>
         <locationX>182</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Eligbile_for_task_creation</targetReference>
+            <targetReference>Eligible_for_task_creation</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>VRNA__Policy__c</field>
+            <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Manual Coverage Update</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>VRNA__PL_Coverage_Options__c</object>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Desc</sortOrder>
+        <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -137,7 +149,7 @@
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Latest_Coverage</targetReference>
+            <targetReference>Get_Existing_Manual_Coverage_Update_Task</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
