@@ -261,4 +261,9 @@
         <default>false</default>
         <label>Cross-sell Quote</label>
     </standardValue>
+    <standardValue>
+        <fullName>Manual Coverage Update</fullName>
+        <default>false</default>
+        <label>Manual Coverage Update</label>
+    </standardValue>
 </StandardValueSet>
