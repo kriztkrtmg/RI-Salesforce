@@ -1028,6 +1028,14 @@
                 <fieldItem>Record.Remarketing_Specialist__c</fieldItem>
                 <identifier>RecordRemarketing_Specialist_cField</identifier>
             </fieldInstance>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Is_differentiated__c</fieldItem>
+                <identifier>RecordIs_differentiated_cField</identifier>
+            </fieldInstance>
         </itemInstances>
         <name>Facet-167b9315-c786-4238-9c33-e29ca2e9c30b</name>
         <type>Facet</type>
