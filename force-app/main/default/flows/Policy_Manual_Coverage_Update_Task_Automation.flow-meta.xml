@@ -11,7 +11,7 @@
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_NB_Queue</leftValueReference>
+                <leftValueReference>Get_NB_Audit_Queue</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -77,7 +77,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Get_NB_Queue.Id</elementReference>
+                <elementReference>Get_NB_Audit_Queue.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -143,8 +143,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_NB_Queue</name>
-        <label>Get NB Queue</label>
+        <name>Get_NB_Audit_Queue</name>
+        <label>Get NB Audit Queue</label>
         <locationX>182</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
@@ -156,7 +156,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>New_Business_Queue</stringValue>
+                <stringValue>New_Business_Audit_Queue</stringValue>
             </value>
         </filters>
         <filters>
@@ -174,7 +174,7 @@
         <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_NB_Queue</targetReference>
+            <targetReference>Get_NB_Audit_Queue</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
