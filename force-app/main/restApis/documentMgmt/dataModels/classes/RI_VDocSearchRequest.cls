@@ -4,7 +4,7 @@
  * @group             : 
  * @last modified on  : 07-26-2024
 **/
-@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList', 'PMD.ExcessivePublicCount')
 public without sharing class RI_VDocSearchRequest {
     public String AttachClientId { get; set; }
     public String CabinetId { get; set; }
