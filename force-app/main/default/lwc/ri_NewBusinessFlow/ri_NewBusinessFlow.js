@@ -7,7 +7,6 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	isCommercial = false;
 	selectedAccountId = "";
 	isExistingAccount = false;
-	isSaved = false;
 	isNextButtonClicked = false;
 
 	insuredAccountFilterCriteria = {
@@ -70,13 +69,6 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 			}
 		}
 		this.isNextButtonClicked = true;
-	}
-
-	handleBackClick() {
-		this.selectedAccountId = "";
-		this.selectedLOB = "";
-		this.isExistingAccount = false;
-		this.isSaved = false;
 	}
 
 	toggleLOBFields() {
