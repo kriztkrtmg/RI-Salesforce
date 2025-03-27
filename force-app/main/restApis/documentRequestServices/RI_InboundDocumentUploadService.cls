@@ -122,7 +122,7 @@ public with sharing class RI_InboundDocumentUploadService {
 					);
 				}
 				return new RI_VDocUploadFileRequest(
-					parentId,                   // accountId
+					account.Id,                   // accountId
 					account.Name,               // accountName
 					user.Id,                    // userId
 					user.FirstName + ' ' + user.LastName, // addWho
@@ -132,8 +132,8 @@ public with sharing class RI_InboundDocumentUploadService {
 					documentType,               // fileCode
 					requestBody.attachmentLabel, // fileName
 					requestBody.attachmentBlob, // file
-					null,                       // policyId
-					null,                       // policyName
+					policy.Id,                       // policyId
+					policy.Name,                       // policyName
 					null,                       // claimId
 					null,                       // contactId
 					null,                       // agencyId
