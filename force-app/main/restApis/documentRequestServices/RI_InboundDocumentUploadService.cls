@@ -184,7 +184,6 @@ public with sharing class RI_InboundDocumentUploadService {
 					String finalNotes = String.isNotBlank(notes)
 						? notes
 						: 'Document Name: ' + requestBody.attachmentLabel + ' for Claim: ' + claim.Name;
-					}
 					/*
 					RI_VDocUploadFileRequest(
 						String accountId,
