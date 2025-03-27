@@ -431,23 +431,36 @@ public with sharing class RI_InboundDocumentUploadService {
 		String documentType,
 		User user,
 		String documentTypeDesc
-	) {
-		Agency__c agency = [
-			SELECT
-				Id,
-				Name
-			FROM Agency__c
-			WHERE Id =: parentId
-			LIMIT 1
-		];
+		){
+		try {
+			// Query the agency with proper error handling for empty results
+			List<Agency__c> agencies = [
+				SELECT Id, Name
+				FROM Agency__c
+				WHERE Id = :parentId
+				LIMIT 1
+			];
 
-		if (agency != null && !agency.isEmpty()){		
-			String finalNotes = String.isNotBlank(notes) ? notes : 'Document Name: ' + requestBody.attachmentLabel;
+			if (agencies.isEmpty()) {
+				setErrorResponse('Agency not found with ID: ' + parentId);
+				return null;
+			}
+
+			Agency__c agency = agencies[0];
+			
+			// Build the notes with null check for requestBody.attachmentLabel
+			String finalNotes = String.isNotBlank(notes) 
+				? notes 
+				: 'Document Name: ' + (String.isNotBlank(requestBody.attachmentLabel) 
+					? requestBody.attachmentLabel 
+					: 'Untitled Document');
+			
+			// Create and return the request object
 			return new RI_VDocUploadFileRequest(
 				null,  // accountId
-				null, // accountName
+				agency.Name, // accountName
 				user.Id, // userId
-				user.FirstName + ' ' + user.LastName, // addWho
+				(user.FirstName + ' ' + user.LastName).trim(), // addWho (with trim to handle null names)
 				requestBody.attachmentType, // fileType
 				null, // fileTypeDesc
 				agency.Name + '-' + documentTypeDesc, // fileDesc
@@ -466,12 +479,10 @@ public with sharing class RI_InboundDocumentUploadService {
 				'Policy', // cabinetId
 				null // keywords
 			);
-		else {
-			setErrorResponse('Agency not found with ID: ' + parentId);
+		} catch (Exception e) {
+			setErrorResponse('Error creating agency upload request: ' + e.getMessage());
 			return null;
-
-		}
-	}
+		}}
 
 	/**
 	 * Processes the upload request.
