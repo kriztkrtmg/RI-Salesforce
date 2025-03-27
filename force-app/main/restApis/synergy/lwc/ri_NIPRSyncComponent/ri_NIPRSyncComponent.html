@@ -1,0 +1,38 @@
+<template>
+	<lightning-card title="NIPR Sync">
+		<div class="slds-m-around_medium">
+			<lightning-input
+				type="datetime-local"
+				label="Last NIPR Run Date/Time"
+				value={lastNiprRunDate}
+				disabled
+			></lightning-input>
+			<br />
+			<lightning-button
+				label="Run NIPR Sync"
+				variant="brand"
+				onclick={handleRunSync}
+				disabled={isButtonDisabled}
+				class="slds-m-top_medium"
+			>
+			</lightning-button>
+			<br />
+			<br />
+			<template if:true={isNPMEmptyOrLessThan24Hours}>
+				<p style="color: #df7408">
+					Either the National Producer Number is missing, or the last run was less than 24 hours ago.
+				</p></template
+			>
+			<template if:true={refreshPage}>
+				<p style="color: #df7408">
+					Please refresh the page after some time and avoid running the NIPR sync again for 24 hours.
+				</p></template
+			>
+			<template if:false={refreshPage}>
+				<template if:false={isButtonDisabled}>
+					<p style="color: #df7408">Please avoid running the NIPR multiple times.</p></template
+				>
+			</template>
+		</div>
+	</lightning-card>
+</template>
