@@ -285,19 +285,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Change of Agent</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Chargeback or Fraudulent Transaction</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Compliance Issues</fullName>
             <default>false</default>
         </values>
         <values>
@@ -313,15 +305,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Expired Payment Method</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Failed Inspection</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Financial Instability of Business</fullName>
             <default>false</default>
         </values>
         <values>
@@ -338,22 +322,6 @@
         </values>
         <values>
             <fullName>Increased Risk Exposure</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insufficient Funds</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insurer%27s Business Strategy Changes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Licensing Problems</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mergers %26 Acquisitions</fullName>
             <default>false</default>
         </values>
         <values>
@@ -377,10 +345,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Not Taken</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Photo Proofs Not Provided</fullName>
             <default>false</default>
         </values>
@@ -394,10 +358,6 @@
         </values>
         <values>
             <fullName>Policyholder Requested Payment Plan Termination</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policyholder Requested Termination</fullName>
             <default>false</default>
         </values>
         <values>
@@ -442,10 +402,6 @@
         </values>
         <values>
             <fullName>Voidance Due to Credit Card Error</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Work Completed</fullName>
             <default>false</default>
         </values>
     </picklistValues>
