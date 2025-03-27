@@ -2,7 +2,7 @@
 	'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.ExcessiveParameterList, PMD.VariableNamingConventions, PMD.ApexSuggestUsingNamedCred'
 )
 public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, Database.AllowsCallouts, Schedulable {
-	public Database.QueryLocator start(Database.BatchableContext BC) {
+	public Database.QueryLocator start(Database.BatchableContext bc) {
 		return Database.getQueryLocator(
 			[
 				SELECT Id, National_Producer_Number__c
@@ -15,7 +15,7 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 		);
 	}
 
-	public void execute(Database.BatchableContext BC, List<Account> scope) {
+	public void execute(Database.BatchableContext bc, List<Account> scope) {
 		String token = 'Bearer ' + RI_SynergyHttpService.getToken();
 
 		List<RI_AgentSyncEntityRequest> agentSyncEntityRequests = new List<RI_AgentSyncEntityRequest>();
@@ -26,10 +26,20 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 			agentSyncEntityRequest.npm = account.National_Producer_Number__c;
 			agentSyncEntityRequests.add(agentSyncEntityRequest);
 		}
+		if (!agentSyncEntityRequests.isEmpty()) {
+			sendAgentSyncRequest(JSON.serialize(agentSyncEntityRequests));
+		}
+	}
 
-		String jsonRequest = JSON.serialize(agentSyncEntityRequests);
+	@AuraEnabled
+	public static void sendAgentSyncRequest(String jsonRequest) {
+		System.System.debug('Request' + jsonRequest);
 
-		Logger.info('Create agent sync request payload: ' + jsonRequest);
+		if (jsonRequest == null || String.isEmpty(jsonRequest)) {
+			return;
+		}
+
+		String token = 'Bearer ' + RI_SynergyHttpService.getToken();
 
 		Http http = new Http();
 		HttpRequest request = new HttpRequest();
@@ -55,7 +65,7 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 		}
 	}
 
-	public void finish(Database.BatchableContext BC) {
+	public void finish(Database.BatchableContext bc) {
 		System.debug('RI_AgentSyncBatchScheduler Batch job finished.');
 	}
 
