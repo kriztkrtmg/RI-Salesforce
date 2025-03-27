@@ -1,7 +1,11 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
-	private static final Group RENEWAL_QUEUE  = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'];
-	
+	private static final Group RENEWAL_QUEUE = [
+		SELECT Id
+		FROM Group
+		WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
+	];
+
 	public void execute(SchedulableContext sc) {
 		Date today = Date.today();
 		List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
@@ -203,13 +207,9 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	}
 
 	private static Task createRenewalTask(VRNA__Policy__c policy, Date dueDate) {
-		Id taskOwnerId = policy.VRNA__Branch__c == 'Platform' && policy.VRNA__Department__c == 'Personal'
-			? RENEWAL_QUEUE.Id
-			: policy.VRNA__Account_Manager__c;
-
-  	return new Task(
+		return new Task(
 			WhatId = policy.Id,
-			OwnerId = taskOwnerId,
+			OwnerId = RENEWAL_QUEUE.Id,
 			Subject = 'Renewal Follow-up - ' +
 				policy.VRNA__Policy_Type__c +
 				' - ' +
