@@ -170,18 +170,20 @@ public with sharing class RI_InboundDocumentUploadService {
 			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(claim.VRNA__Policy__c);
 			if (policies != null && !policies.isEmpty()) {
 				VRNA__Policy__c policy = policies[0];
+				String effectiveDate = '';
+				if (policy.VRNA__Effective_Date__c != null) {
+					effectiveDate = '-'+ RI_Utils.convertDateAndTimeToDate(
+							(DateTime) policy.VRNA__Effective_Date__c,
+							'MMM dd yyyy'
+						);
+				}
+				
 				Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
 				if (account != null) {
 					
 					String finalNotes = String.isNotBlank(notes)
 						? notes
 						: 'Document Name: ' + requestBody.attachmentLabel + ' for Claim: ' + claim.Name;
-					String effectiveDate = '';
-					if (policy.VRNA__Effective_Date__c != null) {
-						effectiveDate = '-'+ RI_Utils.convertDateAndTimeToDate(
-								(DateTime) policy.VRNA__Effective_Date__c,
-								'MMM dd yyyy'
-							);
 					}
 					/*
 					RI_VDocUploadFileRequest(
