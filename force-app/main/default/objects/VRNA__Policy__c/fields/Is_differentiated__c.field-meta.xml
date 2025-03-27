@@ -5,7 +5,7 @@
     <description
 	>This field is used to differentiate between policies, such as those transferred from one owner to another. It can be used for multiple purposes.</description>
     <externalId>false</externalId>
-    <label>Platform owner transfered?</label>
+    <label>Platform Transferred?</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

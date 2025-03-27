@@ -7,4 +7,5 @@ public class RI_CarrierAttributeFilter {
   @AuraEnabled public String additionalQualifier { get; set; }
   @AuraEnabled public List<String> appetites {get; set;}
   @AuraEnabled public String raterAvailable { get; set; }
+  @AuraEnabled public String department { get; set; }
 }
