@@ -34,8 +34,18 @@ export default class CarrierAttributeSearch extends LightningElement {
     @track disableNext = true;
     @track sortDirection = 'asc'; // Initialize sort direction
     @track sortBy; // Initialize sort by field
+    @track department = 'All';
 
     @track data = [];
+
+    departmentOptions = [
+        { label: 'All', value: 'All' },
+        { label: 'Personal', value: 'Personal' },
+        { label: 'Commercial', value: 'Commercial' },
+        { label: 'Life', value: 'Life' },
+        { label: 'Trucking', value: 'Trucking' }
+    ];
+
     @track columns = [
         { label: 'Carrier Name', 
             fieldName: 'CarrierUrl', 
@@ -128,6 +138,7 @@ export default class CarrierAttributeSearch extends LightningElement {
             this.additionalQualifier = '';
             this.selectedAppointmentStatus = 'All';
             this.selectedRaterAvailable = 'All';
+            this.department = 'All';
             this.selectedState = event.target.value;
         }
         else if (field === 'lob') {
@@ -136,6 +147,7 @@ export default class CarrierAttributeSearch extends LightningElement {
             this.additionalQualifier = '';
             this.selectedAppointmentStatus = 'All';
             this.selectedRaterAvailable = 'All';
+            this.department = 'All';
             getSubLobPicklistValues({ lobValue: event.target.value })
                 .then(result => {
                     this.subLobOptions = result.map(subLob => ({ label: subLob, value: subLob }));
@@ -171,6 +183,11 @@ export default class CarrierAttributeSearch extends LightningElement {
         else if (field === 'raterAvailable') {
             this.selectedRaterAvailable = event.target.value;
         }
+        else if (field === 'department') {
+            this.selectedAppointmentStatus = 'All';
+            this.selectedRaterAvailable = 'All';
+            this.department = event.target.value;
+        }
         
         this.handleSearch();
     }
@@ -204,7 +221,8 @@ export default class CarrierAttributeSearch extends LightningElement {
                     discounts: this.selectedDiscounts,
                     appointmentStatus: this.selectedAppointmentStatus,
                     additionalQualifier: this.additionalQualifier,
-                    raterAvailable: this.selectedRaterAvailable
+                    raterAvailable: this.selectedRaterAvailable,
+                    department: this.department
                 }
             })
             .then(result => {

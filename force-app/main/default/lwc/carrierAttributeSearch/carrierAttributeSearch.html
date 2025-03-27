@@ -14,6 +14,11 @@
                 </lightning-combobox>
             </div>
             <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
+                <lightning-combobox label="Department" placeholder="Select Department" options={departmentOptions} onchange={handleInputChange}
+                    data-id="department" value={department}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
                 <lightning-combobox label="Line of Business" placeholder="Select LOB" options={lobOptions} onchange={handleInputChange}
                     data-id="lob" value={selectedLob}>
                 </lightning-combobox>
