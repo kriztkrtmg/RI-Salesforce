@@ -457,8 +457,8 @@ public with sharing class RI_InboundDocumentUploadService {
 			
 			// Create and return the request object
 			return new RI_VDocUploadFileRequest(
-				null,  // accountId
-				agency.Name, // accountName
+				agency.Id,  // accountId (Added agencyId instead of accountId because this is required by vdocs)
+				agency.Name, // accountName (Added Agency Name instead of accountId because this is required by vdocs)
 				user.Id, // userId
 				(user.FirstName + ' ' + user.LastName).trim(), // addWho (with trim to handle null names)
 				requestBody.attachmentType, // fileType
