@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList', 'PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocSearchRequestDto {
     public String attachClientId { get; set; } //Account
     public String cabinetId { get; set; }
