@@ -7,28 +7,28 @@
 <template>
     <lightning-card>
         <div class="slds-grid slds-wrap slds-var-m-around_medium">
-            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-combobox label="State" placeholder="Select State"
                     options={stateOptions} onchange={handleInputChange} data-id="state"
                     value={selectedState}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-combobox label="Department" placeholder="Select Department" options={departmentOptions} onchange={handleInputChange}
                     data-id="department" value={department}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-combobox label="Line of Business" placeholder="Select LOB" options={lobOptions} onchange={handleInputChange}
                     data-id="lob" value={selectedLob}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-6 slds-var-p-around_x-small">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-combobox label="Sub LOB" placeholder="Select Sub-LOB" options={subLobOptions}
                     onchange={handleInputChange} data-id="subLob" value={selectedSubLob}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_5-of-12 slds-var-p-around_x-small">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-input label="Additional Tags" placeholder="Enter keywords separated by comma" value={additionalQualifier}
                     onblur={handleInputChange} data-id="additionalQualifier"></lightning-input>
             </div>
