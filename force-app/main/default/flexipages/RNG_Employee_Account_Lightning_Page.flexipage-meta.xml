@@ -1435,6 +1435,16 @@
                 <identifier>RecordNIPR_Date_of_Birth_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Last_NIPR_Sync_Date__c</fieldItem>
+                <identifier>RecordLast_NIPR_Sync_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-51500f4d-9eff-4bd4-a2dc-667591cf2056</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2385,6 +2395,19 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_NIPRSyncComponent</componentName>
+                <identifier>c_ri_NIPRSyncComponent</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>
@@ -2427,6 +2450,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:accordion</componentName>
                 <identifier>flexipage_accordion</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>fieldApiName</name>
+                    <value>Sticky_Notes__c</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>objectApiName</name>
+                    <value>Account</value>
+                </componentInstanceProperties>
+                <componentName>ri_StickyNotes</componentName>
+                <identifier>c_ri_StickyNotes</identifier>
             </componentInstance>
         </itemInstances>
         <name>sidebar</name>

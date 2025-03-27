@@ -1,6 +1,12 @@
 <template>
     <div class="slds-grid slds-grid_vertical">
         <div class="slds-col slds-size_1-of-1">
+            <c-loading-status
+                is-loading={isLoading}
+                is-success={isSuccess}
+                is-error={isError}
+                message="Hold on we are saving your details"
+            ></c-loading-status>
             <lightning-card>
                 <div class="slds-var-p-around_large">
                     <form class="slds-form_stacked">

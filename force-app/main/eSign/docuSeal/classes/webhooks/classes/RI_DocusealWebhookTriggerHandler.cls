@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 02-06-2025
+ * @last modified on  : 03-24-2025
 **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
 
@@ -140,6 +140,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Status__c = entry.Status__c;
             }
             when 'form.completed' {
+                submission.Completed_Document_URL__c = entry.Combined_Document_URL__c;
                 submission.Status__c = entry.Status__c;
                 submission.Completed_At__c = entry.Event_At__c;
                 submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;

@@ -9,6 +9,7 @@ export default class Ri_CreateServiceRequest extends LightningElement {
     @track policyId = '';
     @track policyName = '';
     @track serviceRequestTypeOptions = [];
+    @track isLoading = false;
 
     @wire(EnclosingUtilityId) utilityId;
 
@@ -81,6 +82,7 @@ export default class Ri_CreateServiceRequest extends LightningElement {
             this.showToast('Incomplete Request', 'Please enter the details of your request', 'warning');
             return;        
         }
+        this.isLoading = true;
 
         createServiceRequest({ 
             serviceRequest: {
@@ -99,6 +101,8 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         .catch(error => {
             console.error('Error creating Service Request:', error);
             this.showToast('Error', 'Error creating Service Request', 'error'); 
+        }).finally(() => {
+            this.isLoading = false;
         });
     }
 

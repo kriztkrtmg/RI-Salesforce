@@ -25,6 +25,7 @@ public class RI_PolicyLimitCategorizationBatch implements Database.Batchable<SOb
 				SELECT Id, Name, VRNA__Date_First_Written__c, Limit_Category__c, VRNA__Policy_Type__c
 				FROM VRNA__Policy__c
 				WHERE Limit_Category__c = NULL AND VRNA__Policy_Type__c = :policyType
+				AND CCV_Policy__c = false
 			]
 		);
 	}
