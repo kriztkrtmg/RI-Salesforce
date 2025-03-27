@@ -596,7 +596,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>RReconstruction Completed</fullName>
+            <fullName>Reconstruction Completed</fullName>
             <default>false</default>
         </values>
     </picklistValues>

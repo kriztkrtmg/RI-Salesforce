@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Remarket_PL</fullName>
     <active>true</active>
@@ -414,10 +414,6 @@
         </values>
         <values>
             <fullName>Change in Business Operations</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Change of Agent</fullName>
             <default>false</default>
         </values>
         <values>

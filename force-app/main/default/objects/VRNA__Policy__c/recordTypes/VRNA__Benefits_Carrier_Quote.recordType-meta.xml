@@ -226,10 +226,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Change of Agent</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
