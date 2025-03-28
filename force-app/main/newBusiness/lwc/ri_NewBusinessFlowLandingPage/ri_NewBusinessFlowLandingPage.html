@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 03-27-2025
+  @last modified on  : 03-28-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -11,18 +11,17 @@
 			<div class="box-left-container">
 				<template if:false={isAddQuotes}>
 					<template if:false={isLaunchRater}>
-
-				<div class="header">Success</div>
-				<p>A Policy has been created.</p>
+						<div class="header">Success</div>
+						<p>A Policy has been created.</p>
 					</template>
 				</template>
 				<template if:true={isAddQuotes}>
-				<div class="header">Add Quotes</div>
-				<p>Start adding quotes that you've generated!</p>
+					<div class="header">Add Quotes</div>
+					<p>Start adding quotes that you've generated!</p>
 				</template>
 				<template if:true={isLaunchRater}>
-				<div class="header">Rater</div>
-				<p>Start by adding all information about the client to start quoting!</p>
+					<div class="header">Rater</div>
+					<p>Start by adding all information about the client to start quoting!</p>
                 </template>
 				<div class="box-left">
 					<template if:false={isAddQuotes}>
@@ -142,7 +141,7 @@
 				<p> - look impressive!</p>
 				<br />
 				<div class="image-container">
-					<img src="https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/proposal_sample.png" alt="eSign Image" class="full-size-image" />
+					<img src="https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/proposal_sample.png" alt="Add Quote Image" class="full-size-image" />
 				</div>
 				<br />
 				Add your quotes and send a professional proposal along with a custom email - Start by clicking <strong> Add Quotes! </strong>
