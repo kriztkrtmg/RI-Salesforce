@@ -44,6 +44,22 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track productType = "";
 	emailParameter = "";
 
+	customerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Customer"
+			},
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Former Customer"
+			}
+		],
+		filterLogic: "1 OR 2"
+	};
+
 	@wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;
