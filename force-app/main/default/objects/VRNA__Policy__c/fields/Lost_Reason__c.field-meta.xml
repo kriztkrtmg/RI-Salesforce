@@ -18,6 +18,11 @@
                 <label>Agent Not Providing Docs</label>
             </value>
             <value>
+                <fullName>Agents Licensing Issue</fullName>
+                <default>false</default>
+                <label>Agents Licensing Issue</label>
+            </value>
+            <value>
                 <fullName>Business Structure Changes</fullName>
                 <default>false</default>
                 <label>Business Structure Changes</label>
@@ -33,11 +38,6 @@
                 <label>Change in Business Operations</label>
             </value>
             <value>
-                <fullName>Change of Agent</fullName>
-                <default>false</default>
-                <label>Change of Agent</label>
-            </value>
-            <value>
                 <fullName>Changes in Business Insurance Needs</fullName>
                 <default>false</default>
                 <label>Changes in Business Insurance Needs</label>
@@ -46,11 +46,6 @@
                 <fullName>Chargeback or Fraudulent Transaction</fullName>
                 <default>false</default>
                 <label>Chargeback or Fraudulent Transaction</label>
-            </value>
-            <value>
-                <fullName>Compliance Issues</fullName>
-                <default>false</default>
-                <label>Compliance Issues</label>
             </value>
             <value>
                 <fullName>Contents Sold/Out of Business/Risk Covered is Sold</fullName>
@@ -68,19 +63,9 @@
                 <label>Duplicate NFIP Policies</label>
             </value>
             <value>
-                <fullName>Expired Payment Method</fullName>
-                <default>false</default>
-                <label>Expired Payment Method</label>
-            </value>
-            <value>
                 <fullName>Failed Inspection</fullName>
                 <default>false</default>
                 <label>Failed Inspection</label>
-            </value>
-            <value>
-                <fullName>Financial Instability of Business</fullName>
-                <default>false</default>
-                <label>Financial Instability of Business</label>
             </value>
             <value>
                 <fullName>Fraudulent Information Provided</fullName>
@@ -101,26 +86,6 @@
                 <fullName>Increased Risk Exposure</fullName>
                 <default>false</default>
                 <label>Increased Risk Exposure</label>
-            </value>
-            <value>
-                <fullName>Insufficient Funds</fullName>
-                <default>false</default>
-                <label>Insufficient Funds</label>
-            </value>
-            <value>
-                <fullName>Insurer&apos;s Business Strategy Changes</fullName>
-                <default>false</default>
-                <label>Insurer&apos;s Business Strategy Changes</label>
-            </value>
-            <value>
-                <fullName>Licensing Problems</fullName>
-                <default>false</default>
-                <label>Licensing Problems</label>
-            </value>
-            <value>
-                <fullName>Mergers &amp; Acquisitions</fullName>
-                <default>false</default>
-                <label>Mergers &amp; Acquisitions</label>
             </value>
             <value>
                 <fullName>Misrating</fullName>
@@ -148,14 +113,14 @@
                 <label>Non-Renewal Due to Risk Profile Changes</label>
             </value>
             <value>
-                <fullName>Not Taken</fullName>
-                <default>false</default>
-                <label>Not Taken</label>
-            </value>
-            <value>
                 <fullName>Photo Proofs Not Provided</fullName>
                 <default>false</default>
                 <label>Photo Proofs Not Provided</label>
+            </value>
+            <value>
+                <fullName>Policyholder Requested Payment Plan Termination</fullName>
+                <default>false</default>
+                <label>Policyholder Requested Payment Plan Termination</label>
             </value>
             <value>
                 <fullName>Policy Lapse Due to Missed Payments</fullName>
@@ -166,16 +131,6 @@
                 <fullName>Policy Rewritten</fullName>
                 <default>false</default>
                 <label>Policy Rewritten</label>
-            </value>
-            <value>
-                <fullName>Policyholder Requested Payment Plan Termination</fullName>
-                <default>false</default>
-                <label>Policyholder Requested Payment Plan Termination</label>
-            </value>
-            <value>
-                <fullName>Policyholder Requested Termination</fullName>
-                <default>false</default>
-                <label>Policyholder Requested Termination</label>
             </value>
             <value>
                 <fullName>Previous Claims History Not Disclosed</fullName>
@@ -193,9 +148,19 @@
                 <label>Proof of Garaging Address</label>
             </value>
             <value>
+                <fullName>Reconstruction Completed</fullName>
+                <default>false</default>
+                <label>Reconstruction Completed</label>
+            </value>
+            <value>
                 <fullName>Regulatory Changes</fullName>
                 <default>false</default>
                 <label>Regulatory Changes</label>
+            </value>
+            <value>
+                <fullName>Renovation Completed</fullName>
+                <default>false</default>
+                <label>Renovation Completed</label>
             </value>
             <value>
                 <fullName>Signed Application Not Shared</fullName>
@@ -231,11 +196,6 @@
                 <fullName>Voidance Due to Credit Card Error</fullName>
                 <default>false</default>
                 <label>Voidance Due to Credit Card Error</label>
-            </value>
-            <value>
-                <fullName>Work Completed</fullName>
-                <default>false</default>
-                <label>Work Completed</label>
             </value>
         </valueSetDefinition>
     </valueSet>

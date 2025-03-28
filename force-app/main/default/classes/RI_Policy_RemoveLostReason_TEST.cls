@@ -25,8 +25,8 @@ public class RI_Policy_RemoveLostReason_TEST {
 			testPolicy.VRNA__Status__c = 'Non-Renewed';
 			testPolicy.Approval_Status__c = 'Submitted';
 			testPolicy.Signed_Application_provided__c = 'Yes';
-			testPolicy.Lost_Reason__c = 'Not Taken';
-			testPolicy.Detailed_Lost_Reason__c = 'Not Taken Detailed Reason';
+			testPolicy.Lost_Reason__c = 'Unhappy with Agent';
+			testPolicy.Detailed_Lost_Reason__c = 'Unhappy with Agent Detailed Reason';
 			insert testPolicy;
 
 			VRNA__Change_Request_Endorsement__c testPolicyChange = new VRNA__Change_Request_Endorsement__c(

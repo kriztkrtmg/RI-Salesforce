@@ -178,10 +178,6 @@
             <fullName>Voidance Prior to Effective Date</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Work Completed</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Cancellation_Method__c</picklist>
