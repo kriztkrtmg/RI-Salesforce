@@ -266,8 +266,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 						this.showToast("Success", "Account and Policy created successfully", "success");
 						this.isSaved = true;
 					}
-
-					this.resetAccountFields();
 				})
 				.catch((error) => {
 					this.showToast("Error", error.body.message, "error");

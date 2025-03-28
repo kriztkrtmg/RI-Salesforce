@@ -43,19 +43,18 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	}
 
 	handleFieldChange(event) {
-		const field = event.target.name;
-		const value = event.target.value;
+        const { name, value } = event.target;
 
-		// Update properties based on field names
-		if (field === "selectedLOB") {
-			this.selectedLOB = value;
-		}
-
-		if (field === "selectedAccountId") {
-			this.selectedAccountId = event.detail.recordId;
-		}
-	}
-
+        switch(name) {
+            case "selectedLOB":
+                this.selectedLOB = value;
+                break;
+            case "selectedAccountId":
+                this.selectedAccountId = event.detail.recordId || "";
+                break;
+        }
+    }
+	
 	handleNextClick() {
 		if (this.selectedAccountId || this.selectedLOB) {
 			if (this.selectedAccountId) {
