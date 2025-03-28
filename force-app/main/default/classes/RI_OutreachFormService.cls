@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 03-27-2025
+ * @last modified on  : 03-28-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -67,8 +67,20 @@ public with sharing class RI_OutreachFormService {
         Account account;
         Contact matchingContact;
 
-        policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
-        account = [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Id = :policy.VRNA__Account__c LIMIT 1];
+        // Fetches Policy + Account data in one SOQL
+    policy = [
+        SELECT Id, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c 
+        FROM VRNA__Policy__c 
+        WHERE Id = :policyId 
+        LIMIT 1
+    ];
+    
+    // Assign Account data from the Policy query
+    account = new Account(
+        Id = policy.VRNA__Account__c,
+        Name = policy.VRNA__Account__r.Name,
+        VRNA__Email__c = policy.VRNA__Account__r.VRNA__Email__c
+    );
         matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :account.Id AND Email = :account.VRNA__Email__c LIMIT 1];
 
         if (account != null && matchingContact != null) {
