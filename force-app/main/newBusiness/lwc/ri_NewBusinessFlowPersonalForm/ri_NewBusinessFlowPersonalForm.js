@@ -63,7 +63,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;
-		this.wiredPolicyRecordType = wireResult;
 		if (data) {
 			this.policyRecordTypeId = data;
 		} else if (error) {
@@ -261,13 +260,12 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 					// Check if outreach should be sent
 					if (this.isOutreach) {
 						this.handleOutreach();
+						this.policyType = this.policyCoverageType;
+					    this.emailParameter = this.email;
 					} else {
 						this.showToast("Success", "Account and Policy created successfully", "success");
 						this.isSaved = true;
 					}
-
-					this.policyType = this.policyCoverageType;
-					this.emailParameter = this.email;
 
 					this.resetAccountFields();
 				})

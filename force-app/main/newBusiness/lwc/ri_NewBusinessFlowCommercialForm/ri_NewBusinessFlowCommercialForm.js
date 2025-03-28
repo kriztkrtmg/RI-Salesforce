@@ -59,7 +59,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;
-		this.wiredPolicyRecordType = wireResult;
 		if (data) {
 			this.policyRecordTypeId = data;
 		} else if (error) {
