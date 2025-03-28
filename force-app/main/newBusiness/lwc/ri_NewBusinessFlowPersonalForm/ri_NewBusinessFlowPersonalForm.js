@@ -13,23 +13,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track referralSourceOptions = [];
 	@track policyRecordTypeId;
 	@track accountRecordTypeId;
-	@track firstName = "";
-	@track lastName = "";
-	@track homePhone = "";
-	@track mobilePhone = "";
-	@track email = "";
-	@track policyCoverageType = "";
-	@track effectiveDate = "";
-	@track howDidCustomerFindUs = "";
-	@track selectedCustomerId = "";
-	@track isSelectedCustomer = false;
-	@track isSelectedPartner = false;
-	@track street;
-	@track city;
-	@track state;
-	@track county;
-	@track zip;
-	@track country;
 	isLoading = false;
 	@track showNewBusinessFlow = false;
 	@track isSaved = false;
@@ -38,11 +21,29 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track selectedAccountId = "";
 	@track showOutreachSuccess = false;
 	@track mapMarkers = [];
-	@track selectedPartnerId = "";
 	isOutreach = false;
 	@track policyType = "";
 	@track productType = "";
 	emailParameter = "";
+	@track formData = {
+        businessStartDate: '',
+        firstName: '',
+        lastName: '',
+        businessPhone: '',
+        mobilePhone: '',
+        email: '',
+        policyCoverageType: '',
+        effectiveDate: '',
+        howDidCustomerFindUs: '',
+		street: '',
+        city: '',
+        state: '',
+        zip: '',
+		selectedCustomerId : '',
+		selectedPartnerId : ''
+    };
+    @track isSelectedPartner = false;
+    @track isSelectedCustomer = false;
 
 	customerFilterCriteria = {
 		criteria: [
@@ -115,36 +116,13 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	}
 
 	handleFieldChange(event) {
-		const field = event.target.name;
-		const value = event.target.value;
-		if (field === "firstName") {
-			this.firstName = value;
-		} else if (field === "lastName") {
-			this.lastName = value;
-		} else if (field === "email") {
-			this.email = value;
-		} else if (field === "homePhone") {
-			this.homePhone = value;
-		} else if (field === "mobilePhone") {
-			this.mobilePhone = value;
-		} else if (field === "policyCoverageType") {
-			this.policyCoverageType = value;
-		} else if (field === "effectiveDate") {
-			this.effectiveDate = value;
-		} else if (field === "howDidCustomerFindUs") {
-			this.howDidCustomerFindUs = value;
-			if (this.howDidCustomerFindUs === "Referral Partner") {
-				this.isSelectedPartner = true;
-				this.isSelectedCustomer = false;
-			} else if (this.howDidCustomerFindUs === "Customer Referral") {
-				this.isSelectedCustomer = true;
-				this.isSelectedPartner = false;
-			} else {
-				this.isSelectedCustomer = false;
-				this.isSelectedPartner = false;
-			}
-		}
-	}
+        const { name, value } = event.target;
+        this.formData[name] = value;
+        if (name === 'howDidCustomerFindUs') {
+            this.isSelectedPartner = value === 'Referral Partner';
+            this.isSelectedCustomer = value === 'Customer Referral';
+        }
+    }
 
 	// Handles the customer record selection change
 	handleCustomerSelectChange(event) {
@@ -162,27 +140,27 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		this.resetFieldErrors();
 		// Reset the error messages for all fields before validation
 		// Personal validation
-		if (!this.firstName) {
+		if (!this.formData.firstName) {
 			isValid = false;
 			missingFields.push("First Name");
 			this.showErrorMessage("firstName", "First Name is required");
 		}
-		if (!this.lastName) {
+		if (!this.formData.lastName) {
 			isValid = false;
 			missingFields.push("Last Name");
 			this.showErrorMessage("lastName", "Last Name is required");
 		}
-		if (!this.email) {
+		if (!this.formData.email) {
 			isValid = false;
 			missingFields.push("Email");
 			this.showErrorMessage("email", "Email is required");
 		}
-		if (!this.homePhone) {
+		if (!this.formData.homePhone) {
 			isValid = false;
 			missingFields.push("Phone");
 			this.showErrorMessage("homePhone", "Phone is required");
 		}
-		if (!this.howDidCustomerFindUs) {
+		if (!this.formData.howDidCustomerFindUs) {
 			isValid = false;
 			missingFields.push("Referral Source");
 			this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
@@ -213,7 +191,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			isValid = false;
 			missingFields.push("Zip Code");
 		}
-		if (!this.policyCoverageType) {
+		if (!this.formData.policyCoverageType) {
 			isValid = false;
 			missingFields.push("Policy Coverage Type");
 			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
@@ -233,23 +211,23 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		if (this.validateFields()) {
 			const accountData = {};
 			this.isLoading = true;
-			accountData.VRNA__First_Name__c = this.firstName;
-			accountData.VRNA__Last_Name__c = this.lastName;
-			accountData.Phone = this.homePhone;
-			accountData.VRNA__Cell_Phone__c = this.mobilePhone;
-			accountData.VRNA__Email__c = this.email;
-			accountData.Name = this.firstName + " " + this.lastName;
-			accountData.VRNA__Effective_Date__c = this.effectiveDate;
-			accountData.VRNA__Policy_Type__c = this.policyCoverageType;
-			accountData.VRNA__Referral_Source__c = this.howDidCustomerFindUs;
+			accountData.VRNA__First_Name__c = this.formData.firstName;
+			accountData.VRNA__Last_Name__c = this.formData.lastName;
+			accountData.Phone = this.formData.homePhone;
+			accountData.VRNA__Cell_Phone__c = this.formData.mobilePhone;
+			accountData.VRNA__Email__c = this.formData.email;
+			accountData.Name = this.formData.firstName + " " + this.formData.lastName;
+			accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
+			accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
+			accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
+			accountData.Partner__c = this.selectedPartnerId;
+			accountData.Customer_Name__c = this.selectedCustomerId;
 			accountData.ShippingStreet = this.street;
 			accountData.ShippingCity = this.city;
 			accountData.ShippingStateCode = this.state;
 			accountData.ShippingPostalCode = this.zip;
 			accountData.Mailing_County__c = this.county;
 			accountData.AccountId = this.selectedAccountId;
-			accountData.Partner__c = this.selectedPartnerId;
-			accountData.Customer_Name__c = this.selectedCustomerId;
 			accountData.Lob = "Personal";
 			accountData.Creation_Source__c = "New Business Flow";
 
@@ -260,8 +238,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 					// Check if outreach should be sent
 					if (this.isOutreach) {
 						this.handleOutreach();
-						this.policyType = this.policyCoverageType;
-					    this.emailParameter = this.email;
+						this.policyType = this.formData.policyCoverageType;
+					    this.emailParameter = this.formData.email;
 					} else {
 						this.showToast("Success", "Account and Policy created successfully", "success");
 						this.isSaved = true;
@@ -278,12 +256,12 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 
 	handleSendOutreach() {
 		// Check if the policy coverage type is valid for outreach
-		if (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners') {
+		if (this.formData.policyCoverageType === 'Personal Auto' || this.formData.policyCoverageType === 'Homeowners') {
 			this.isOutreach = true;
-			this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
+			this.productType = this.formData.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
 			this.handleCreateAccountOrPolicy(); // Proceed to create the account/policy and send outreach
 		} else {
-			this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type: " + this.policyCoverageType);
+			this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type: " + this.formData.policyCoverageType);
 		}
 	}
 
@@ -334,13 +312,13 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	}
 
 	resetAccountFields() {
-		this.firstName = "";
-		this.lastName = "";
-		this.homePhone = "";
-		this.mobilePhone = "";
-		this.email = "";
-		this.effectiveDate = "";
-		this.policyCoverageType = "";
+		this.formData.firstName = "";
+		this.formData.lastName = "";
+		this.formData.homePhone = "";
+		this.formData.mobilePhone = "";
+		this.formData.email = "";
+		this.formData.effectiveDate = "";
+		this.formData.policyCoverageType = "";
 		this.referralSource = "";
 		this.street = "";
 		this.city = "";
