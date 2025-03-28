@@ -22,9 +22,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track effectiveDate = "";
 	@track howDidCustomerFindUs = "";
 	@track selectedCustomerId = "";
-	@track isSelectedCustomer = false; 
-	@track isSelectedPartner = false; 
-	@track isOthersSelected = false;
+	@track isSelectedCustomer = false;
+	@track isSelectedPartner = false;
 	@track street;
 	@track city;
 	@track state;
@@ -36,33 +35,14 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	@track isSaved = false;
 	policyId = "";
 	@api recordId;
-	@track account;
 	@track selectedAccountId = "";
-	@track existingPolicies = "";
 	@track showOutreachSucess = false;
 	@track mapMarkers = [];
-	selectedPartnerId = "";
+	@track selectedPartnerId = "";
 	isOutreach = false;
 	@track policyType = "";
 	@track productType = "";
-	policyType = "";
 	emailParameter = "";
-
-	customerFilterCriteria = {
-		criteria: [
-			{
-				fieldPath: "Type",
-				operator: "eq",
-				value: "Customer"
-			},
-			{
-				fieldPath: "Type",
-				operator: "eq",
-				value: "Former Customer"
-			}
-		],
-		filterLogic: "1 OR 2"
-	};
 
 	@wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
@@ -205,22 +185,18 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		if (!this.street) {
 			isValid = false;
 			missingFields.push("Street");
-			this.showErrorMessage("street", "Street is required");
 		}
 		if (!this.city) {
 			isValid = false;
 			missingFields.push("City");
-			this.showErrorMessage("city", "City is required");
 		}
 		if (!this.state) {
 			isValid = false;
 			missingFields.push("State");
-			this.showErrorMessage("state", "State is required");
 		}
 		if (!this.zip) {
 			isValid = false;
 			missingFields.push("Zip Code");
-			this.showErrorMessage("zip", "Zip Code is required");
 		}
 		if (!this.policyCoverageType) {
 			isValid = false;
@@ -263,20 +239,20 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			accountData.Creation_Source__c = "New Business Flow";
 
 			createAccountOrPolicy({ accountData })
-            .then((result) => {
-                this.policyId = result;
+				.then((result) => {
+					this.policyId = result;
 
-                // Check if outreach should be sent
-                if (this.isOutreach) {
-                    this.handleOutreach();
-                } else {
-					this.showToast("Success", "Account and Policy created successfully", "success");
-					this.isSaved = true;
-				}
+					// Check if outreach should be sent
+					if (this.isOutreach) {
+						this.handleOutreach();
+					} else {
+						this.showToast("Success", "Account and Policy created successfully", "success");
+						this.isSaved = true;
+					}
 
-				this.policyType = this.policyCoverageType;
-				this.emailParameter = this.email;
-				
+					this.policyType = this.policyCoverageType;
+					this.emailParameter = this.email;
+
 					this.resetAccountFields();
 				})
 				.catch((error) => {
@@ -300,20 +276,20 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	}
 
 	handleOutreach() {
-        createOutreach({
-            productType: this.productType,
-            insuranceType: "Personal",
-            policyId: this.policyId
-        })
-            .then(() => {
-                this.showOutreachSucess = true;
-                this.showToast("Success", "Outreach sent successfully", "success");
-            })
-            .catch((error) => {
-                console.error("Error creating Outreach", error.body.message);
-                this.showToast("Error", "Error creating outreach", "error");
-            });
-    }
+		createOutreach({
+			productType: this.productType,
+			insuranceType: "Personal",
+			policyId: this.policyId
+		})
+			.then(() => {
+				this.showOutreachSucess = true;
+				this.showToast("Success", "Outreach sent successfully", "success");
+			})
+			.catch((error) => {
+				console.error("Error creating Outreach", error.body.message);
+				this.showToast("Error", "Error creating outreach", "error");
+			});
+	}
 
 	// Handles changes in the address component (optional)
 	addressInputChange(event) {
@@ -366,7 +342,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	}
 
 	showErrorMessage(fieldName, message) {
-		const inputField = this.template.querySelector(`[name=${fieldName}]`);
+		const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
 		if (inputField) {
 			inputField.setCustomValidity(message);
 			inputField.reportValidity(); // Trigger display of error message

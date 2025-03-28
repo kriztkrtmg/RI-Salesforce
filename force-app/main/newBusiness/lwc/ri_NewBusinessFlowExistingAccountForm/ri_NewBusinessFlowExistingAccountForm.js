@@ -247,7 +247,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     }
 
     showErrorMessage(fieldName, message) {
-        const inputField = this.template.querySelector(`[name=${fieldName}]`);
+        const inputField = this.template.querySelector(`[ data-id ="${fieldName}"]`);
         if (inputField) {
             inputField.setCustomValidity(message);
             inputField.reportValidity();

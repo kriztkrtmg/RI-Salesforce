@@ -33,6 +33,7 @@
 							<br />
 							<lightning-input
 							   label="First Name:"
+							   data-id = "firstName"
 							   name="firstName"
 							   value={firstName}
 							   onchange={handleFieldChange}
@@ -40,6 +41,7 @@
 							   ></lightning-input>
 							<lightning-input
 							   label="Last Name:"
+							   data-id = "lastName"
 							   name="lastName"
 							   value={lastName}
 							   onchange={handleFieldChange}
@@ -47,6 +49,7 @@
 							   ></lightning-input>
 							<lightning-input
 							   label="Home Phone:"
+							   data-id = "homePhone"
 							   name="homePhone"
 							   value={homePhone}
 							   onchange={handleFieldChange}
@@ -55,6 +58,7 @@
 							   ></lightning-input>
 							<lightning-input
 							   label="Mobile Phone:"
+							   data-id = "mobilePhone"
 							   name="mobilePhone"
 							   value={mobilePhone}
 							   onchange={handleFieldChange}
@@ -62,6 +66,7 @@
 							   ></lightning-input>
 							<lightning-input
 							   label="Email:"
+							   data-id = "email"
 							   name="email"
 							   value={email}
 							   onchange={handleFieldChange}
@@ -70,9 +75,9 @@
 							   ></lightning-input>
 							<h2 class = "slds-m-top_large" style="font-weight: bold">Policy Details</h2>
 							<br />
-							<!-- Right side (Policy Type, Effective Date, etc.) -->
 							<lightning-combobox
 							   label="Policy / Coverage Type:"
+							   data-id = "policyCoverageType"
 							   name="policyCoverageType"
 							   value={policyCoverageType}
 							   options={policyCoverageOptions}
@@ -81,14 +86,15 @@
 							   ></lightning-combobox>
 							<lightning-input
 							   label="Effective Date:"
+							   data-id = "effectiveDate"
 							   value={effectiveDate}
 							   name="effectiveDate"
 							   onchange={handleFieldChange}
 							   type="date"
-							   data-id="effectiveDate"
 							   ></lightning-input>
 							<lightning-combobox
 							   label="How did the customer find you?"
+							   data-id = "howDidCustomerFindUs"
 							   name="howDidCustomerFindUs"
 							   value={howDidCustomerFindUs}
 							   options={referralSourceOptions}
@@ -98,6 +104,7 @@
 							<template if:true={isSelectedCustomer}>
 							   <lightning-record-picker
 								  label="Customer Name:"
+								  data-id = "selectedCustomerId"
 								  placeholder="Search Customer Name.."
 								  object-api-name="Account"
 								  onchange={handleCustomerSelectChange}
@@ -108,6 +115,7 @@
 							<template if:true={isSelectedPartner}>
 							   <lightning-record-picker
 								  label="Referral Partner:"
+								  data-id = "selectedPartnerId"
 								  placeholder="Search Referral Partner.."
 								  object-api-name="Partner__c"
 								  onchange={handleReferralSelectChange}

@@ -171,7 +171,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 
 	// Method to show error message next to the field
 	showErrorMessage(fieldName, message) {
-		const inputField = this.template.querySelector(`[name=${fieldName}]`);
+		const inputField = this.template.querySelector(`[data-id ="${fieldName}"]`);
 		if (inputField) {
 			inputField.setCustomValidity(message);
 			inputField.reportValidity(); // Trigger display of error message
@@ -222,22 +222,18 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 		if (!this.street) {
 			isValid = false;
 			missingFields.push("Street");
-			this.showErrorMessage("street", "Street is required");
 		}
 		if (!this.city) {
 			isValid = false;
 			missingFields.push("City");
-			this.showErrorMessage("city", "City is required");
 		}
 		if (!this.state) {
 			isValid = false;
 			missingFields.push("State");
-			this.showErrorMessage("state", "State/Province is required");
 		}
 		if (!this.zip) {
 			isValid = false;
 			missingFields.push("Zip Code");
-			this.showErrorMessage("zip", "Zip Code is required");
 		}
 		if (!this.companyName) {
 			isValid = false;
