@@ -57,18 +57,17 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	}
 
 	handleNextClick() {
-		if (this.selectedAccountId) {
-			this.isExistingAccount = true;
-		} else {
-			// Otherwise, determine if Personal or Commercial LOB is selected
-			if (this.selectedLOB) {
-				this.toggleLOBFields(); // Toggle based on selected LOB
+		if (this.selectedAccountId || this.selectedLOB) {
+			if (this.selectedAccountId) {
+				this.isExistingAccount = true;
 			} else {
-				this.showToast("Error", `Please select a LOB or existing customer to continue.`, "error");
-				return;
+				// Otherwise, determine if Personal or Commercial LOB is selected
+				this.toggleLOBFields(); // Toggle based on selected LOB
 			}
+			this.isNextButtonClicked = true;
+		} else {
+			this.showToast("Error", `Please select a LOB or existing customer to continue.`, "error");
 		}
-		this.isNextButtonClicked = true;
 	}
 
 	toggleLOBFields() {

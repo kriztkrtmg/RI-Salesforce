@@ -27,7 +27,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@track selectedCustomerId = "";
 	@track isSelectedCustomer = false; // Show/hide the customer picker based on certain conditions
 	@track isSelectedPartner = false; // Add isSelectedPartner to track referral source logic
-	@track isOthersSelected = false; // Show/hide the "Specify Others" field if true
 	@track street;
 	@track city;
 	@track province;

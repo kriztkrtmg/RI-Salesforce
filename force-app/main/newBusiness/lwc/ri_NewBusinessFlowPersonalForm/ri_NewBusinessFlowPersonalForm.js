@@ -36,7 +36,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	policyId = "";
 	@api recordId;
 	@track selectedAccountId = "";
-	@track showOutreachSucess = false;
+	@track showOutreachSuccess = false;
 	@track mapMarkers = [];
 	@track selectedPartnerId = "";
 	isOutreach = false;
@@ -282,7 +282,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			policyId: this.policyId
 		})
 			.then(() => {
-				this.showOutreachSucess = true;
+				this.showOutreachSuccess = true;
 				this.showToast("Success", "Outreach sent successfully", "success");
 			})
 			.catch((error) => {

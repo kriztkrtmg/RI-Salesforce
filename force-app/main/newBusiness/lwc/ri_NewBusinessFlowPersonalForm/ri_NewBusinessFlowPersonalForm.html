@@ -2,11 +2,11 @@
    @description       : 
    @author            : Sumee
    @group             : 
-   @last modified on  : 03-27-2025
+   @last modified on  : 03-28-2025
    @last modified by  : Sumee
    -->
    <template>
-	<template if:false={showOutreachSucess}>
+	<template if:false={showOutreachSuccess}>
 	   <template if:false={isSaved}>
 		  <template if:false={showNewBusinessFlow}>
 			 <template if:true={isLoading}>
@@ -196,7 +196,7 @@
 	<template if:true={showNewBusinessFlow}>
 	   <c-ri-_-new-business-flow></c-ri-_-new-business-flow>
 	</template>
-	<template if:true={showOutreachSucess}>
+	<template if:true={showOutreachSuccess}>
 	   <c-ri-_-new-business-flow-outreach-landing-page
 		  policy-id={policyId}
 		  email={emailParameter}

@@ -39,6 +39,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     @track showNewBusinessFlow = false;
     @track showOutreachSucess = false;
     isOutreach = false;
+    isSaved = false;
     @track policyType = "";
 
     connectedCallback() {
