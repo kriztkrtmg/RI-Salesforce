@@ -8,6 +8,7 @@ import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 
 export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement {
+	esignImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png";
 	@track policyCoverageOptions = [];
 	@track referralSourceOptions = [];
 	@track policyRecordTypeId;

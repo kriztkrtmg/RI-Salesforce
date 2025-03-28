@@ -41,6 +41,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     isOutreach = false;
     isSaved = false;
     @track policyType = "";
+    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png"
 
     connectedCallback() {
         if (!this.selectedAccountId) {

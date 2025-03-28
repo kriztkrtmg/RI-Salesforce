@@ -8,6 +8,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	isLaunchRater = false;
 	addMore = false;
 	imageUrl = imageUrl;
+	quoteImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/proposal_sample.png"
 
 	handleGoToPolicyPage() {
 		window.open(`/${this.policyId}`, "_blank");

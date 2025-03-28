@@ -5,6 +5,7 @@ import imageUrl from "@salesforce/resourceUrl/Thumbs_Up";
 export default class Ri_NewBusinessFlowOutreachLandingPage extends NavigationMixin(LightningElement) {
 	@api policyId;
 	imageUrl = imageUrl;
+	exploreMarketsImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/explore_markets_sample.png";
 	@api email;
 	@api policyType;
 

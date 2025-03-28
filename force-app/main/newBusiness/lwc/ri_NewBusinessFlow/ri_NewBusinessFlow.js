@@ -8,6 +8,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	selectedAccountId = "";
 	isExistingAccount = false;
 	isNextButtonClicked = false;
+	esignImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png";
 
 	insuredAccountFilterCriteria = {
 		criteria: [

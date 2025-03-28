@@ -44,6 +44,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     };
     @track isSelectedPartner = false;
     @track isSelectedCustomer = false;
+	sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png"
 
 	customerFilterCriteria = {
 		criteria: [
