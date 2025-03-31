@@ -2,9 +2,9 @@
  * @description       : Data Model for VDoc Search Request
  * @author            : ArijeetC
  * @group             : 
- * @last modified on  : 07-26-2024
+ * @last modified on  : 03-27-2025
 **/
-@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocSearchRequest {
     public String AttachClientId { get; set; }
     public String CabinetId { get; set; }
@@ -13,6 +13,7 @@ public without sharing class RI_VDocSearchRequest {
     public String Data3 { get; set; } //Claim
     public String Data4 { get; set; } //Task
     public String Data5 { get; set; } //Contact
+    public String Data7 { get; set; } //Agency
     public String Data11 { get; set; } //DocumentOutreach
 	public String Data12 { get; set; } //ProposedCarrier
     public String GenCode { get; set; }
@@ -27,8 +28,9 @@ public without sharing class RI_VDocSearchRequest {
         String data3,
         String data4,
         String data5,
+        String data7,
         String data11,
-		String data12,
+        String data12,
         String genCode, 
         String keywords
     ) {
@@ -39,9 +41,10 @@ public without sharing class RI_VDocSearchRequest {
         this.Data3 = data3;
         this.Data4 = data4;
         this.Data5 = data5;
+        this.Data7 = data7;
         this.Data11 = data11;
+        this.Data12 = data12;
         this.GenCode = genCode;
         this.Keywords = keywords;
-		this.Data12 = data12;
     }
 }
