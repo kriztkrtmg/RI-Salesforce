@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 03-28-2025
+ * @last modified on  : 03-31-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -64,30 +64,22 @@ public with sharing class RI_OutreachFormService {
     @AuraEnabled
     public static void createOutreach(String productType, String insuranceType, Id policyId) {
         VRNA__Policy__c policy;
-        Account account;
         Contact matchingContact;
 
         // Fetches Policy + Account data in one SOQL
-    policy = [
+     policy = [
         SELECT Id, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c 
         FROM VRNA__Policy__c 
         WHERE Id = :policyId 
         LIMIT 1
-    ];
-    
-    // Assign Account data from the Policy query
-    account = new Account(
-        Id = policy.VRNA__Account__c,
-        Name = policy.VRNA__Account__r.Name,
-        VRNA__Email__c = policy.VRNA__Account__r.VRNA__Email__c
-    );
-        matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :account.Id AND Email = :account.VRNA__Email__c LIMIT 1];
+       ];
+        matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :policy.VRNA__Account__c AND Email = :policy.VRNA__Account__r.VRNA__Email__c LIMIT 1];
 
-        if (account != null && matchingContact != null) {
+        if (matchingContact != null) {
             // Create the Outreach record
             Outreach__c newOutreach = new Outreach__c();
-            newOutreach.Name = account.Name + ' - ' + productType + ' - ' + System.today().format();
-            newOutreach.Account__c = account.Id;
+            newOutreach.Name = policy.VRNA__Account__r.Name + ' - ' + productType + ' - ' + System.today().format();
+            newOutreach.Account__c = policy.VRNA__Account__c;
             newOutreach.Product_Type__c = productType;
             newOutreach.Insurance_Type__c = insuranceType;
             newOutreach.Contact__c = matchingContact.Id;
@@ -100,7 +92,7 @@ public with sharing class RI_OutreachFormService {
                 Logger.saveLog();
             }
         } else {
-            Logger.error('No matching contact found for Account: ' + account.Id);
+            Logger.error('No matching contact found for Account: ' + policy.VRNA__Account__c);
             Logger.saveLog();
         }
     }
