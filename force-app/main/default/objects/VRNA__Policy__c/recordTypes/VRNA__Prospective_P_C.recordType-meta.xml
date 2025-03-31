@@ -644,6 +644,10 @@
             <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Insurance Franchising LLC</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -737,6 +741,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bellwether Risk Management, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
@@ -758,6 +766,10 @@
         </values>
         <values>
             <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Harun Ciplak</fullName>
             <default>false</default>
         </values>
         <values>

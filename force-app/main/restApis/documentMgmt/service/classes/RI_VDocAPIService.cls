@@ -319,6 +319,8 @@ public with sharing class RI_VDocAPIService {
 							doc.data4 == searchRequest.Data4) ||
 							(searchRequest.Data5 != null &&
 							doc.data5 == searchRequest.Data5) ||
+							(searchRequest.Data7 != null &&
+							doc.data7 == searchRequest.Data7) ||
 							(searchRequest.Data11 != null &&
 							doc.data11 == searchRequest.Data11) ||
 							(searchRequest.Data12 != null &&
@@ -565,7 +567,34 @@ public with sharing class RI_VDocAPIService {
 		if (createFileResponse.getStatusCode() != 200 || createFileResponse.docId == null) {
 			return new RI_VDocFileResponse('File not created', 500);
 		}
-
+		/*
+			RI_VDocLinkFileRequest(
+				String attachKey,
+				String attachClientId,
+				String genCode,
+				String custCode,
+				String description,
+				String descripId,
+				String notes,
+				String data1, // Account
+				String data2, //Policy
+				String data3, //Claim
+				String data4, //Task
+				String data5, //Contact
+				String data7, //Agency
+				String data11, // Outreach
+				String docId,
+				String docSignature,
+				String folderId,
+				String addWho,
+				String path,
+				String fileName,
+				String fileRoomId,
+				String cabinetId,
+				String custDesUserName,
+				String keywords
+			) 
+		*/
 		RI_VDocLinkFileRequest linkRequest = new RI_VDocLinkFileRequest(
 			DEFAULT_ATTACH_KEY,
 			uploadRequest.accountId,
@@ -577,8 +606,9 @@ public with sharing class RI_VDocAPIService {
 			uploadRequest.accountId,
 			uploadRequest.policyId,
 			uploadRequest.claimId,
-			uploadRequest.contactId,
 			uploadRequest.taskId,
+			uploadRequest.contactId,
+			uploadRequest.agencyId,
 			uploadRequest.docOutreachId,
 			createFileResponse.docId,
 			createFileResponse.docSignature,

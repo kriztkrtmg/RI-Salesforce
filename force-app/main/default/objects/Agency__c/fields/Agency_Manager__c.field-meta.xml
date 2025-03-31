@@ -3,7 +3,7 @@
     <fullName>Agency_Manager__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <label>Agency Manager</label>
+    <label>Agency Principal/Manager</label>
     <lookupFilter>
         <active>true</active>
         <filterItems>
