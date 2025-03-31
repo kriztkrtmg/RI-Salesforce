@@ -82,26 +82,27 @@ public class RI_InboundDocumentUploadService_TEST {
 	@isTest
 	static void testProcessUploadRequest() {
 		RI_VDocUploadFileRequest uploadRequest = new RI_VDocUploadFileRequest(
-			'001XXXXXXXXXXXX',
-			'Test Account',
-			'005XXXXXXXXXXXX',
-			'DummyUserName',
-			'PDF',
-			'Other File Type Desc',
-			'File Desc - LOB-Type-Exp',
-			'DOC',
-			'Test Document',
-			'testBlob',
-			null,
-			null,
-			null,
-			null,
-			null,
-			null,
-			null,
-			'Document Name: Test Document for account: Test Account',
-			null, 
-			null
+			'001XXXXXXXXXXXX',   // accountId
+			'Test Account',      // accountName
+			'005XXXXXXXXXXXX',   // userId
+			'DummyUserName',     // addWho
+			'PDF',               // fileType
+			'Other File Type Desc', // fileTypeDesc
+			'File Desc - LOB-Type-Exp', // fileDesc
+			'DOC',               // fileCode
+			'Test Document',     // fileName
+			'testBlob',          // file
+			null,                // policyId
+			null,                // policyName
+			null,                // claimId
+			null,                // contactId
+			null,                // agencyId
+			null,                // taskId
+			null,                // docOutreachId
+			null,                // proposedCarrierId
+			'Document Name: Test Document for account: Test Account', // notes
+			null,                // cabinetId
+			null                 // keywords
 		);
 
 		RI_SuccessResponse response;
