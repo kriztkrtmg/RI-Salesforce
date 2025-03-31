@@ -312,26 +312,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		}
 	}
 
-	resetAccountFields() {
-		this.formData.firstName = "";
-		this.formData.lastName = "";
-		this.formData.homePhone = "";
-		this.formData.mobilePhone = "";
-		this.formData.email = "";
-		this.formData.effectiveDate = "";
-		this.formData.policyCoverageType = "";
-		this.referralSource = "";
-		this.street = "";
-		this.city = "";
-		this.state = "";
-		this.zip = "";
-		this.county = "";
-		this.selectedPartnerId = "";
-		this.selectedCustomerId = "";
-		this.isSelectedCustomer = false;
-		this.isSelectedPartner = false;
-	}
-
 	showErrorMessage(fieldName, message) {
 		const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
 		if (inputField) {

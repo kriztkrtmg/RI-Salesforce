@@ -186,7 +186,6 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
                         this.isSaved = true;
                         this.showToast("Success", "Policy created successfully", "success");
                     }
-                    this.resetAccountFields();
                 })
                 .catch((error) => {
                     this.showToast("Error", error.body?.message || "Error creating policy", "error");
@@ -266,12 +265,6 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
         } else {
             this.existingPolicies = "N/A";
         }
-    }
-
-    resetAccountFields() {
-        this.effectiveDate = "";
-        this.policyCoverageType = "";
-        this.isOutreach = false;
     }
 
     showErrorMessage(fieldName, message) {

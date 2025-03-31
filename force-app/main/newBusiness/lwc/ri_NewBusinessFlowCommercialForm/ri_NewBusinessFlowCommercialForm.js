@@ -255,7 +255,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 				.then((result) => {
 					this.policyId = result;
 					this.isSaved = true;
-					this.resetAccountFields();
 					this.showToast("Success", "Account and Policy created successfully", "success");
 				})
 				.catch((error) => {
@@ -296,29 +295,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			];
 			console.log("this.mapMarkers", this.mapMarkers);
 		}
-	}
-
-	resetAccountFields() {
-		this.formData.firstName = "";
-		this.formData.lastName = "";
-		this.formData.businessPhone = "";
-		this.formData.mobilePhone = "";
-		this.formData.email = "";
-		this.formData.companyName = "";
-		this.formDatafein = "";
-		this.formData.businessStartDate = "";
-		this.formDataeffectiveDate = "";
-		this.formData.policyCoverageType = "";
-		this.referralSource = "";
-		this.street = "";
-		this.city = "";
-		this.state = "";
-		this.zip = "";
-		this.county = "";
-		this.selectedPartnerId = "";
-		this.selectedCustomerId = "";
-		this.isSelectedCustomer = false;
-		this.isSelectedPartner = false;
 	}
 
 	showToast(title, message, variant) {
