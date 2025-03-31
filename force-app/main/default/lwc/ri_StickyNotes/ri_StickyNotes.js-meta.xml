@@ -10,6 +10,8 @@
         <targetConfig targets="lightning__RecordPage">
             <property name="objectApiName" type="String" />
             <property name="fieldApiName" type="String" />
+            <property name="minimizefieldApiName" type="String" />
+            <property name="lastMinimizedfieldApiName" type="String" />
         </targetConfig>
     </targetConfigs>
     
