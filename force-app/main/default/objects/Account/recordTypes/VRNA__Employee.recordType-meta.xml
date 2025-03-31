@@ -112,7 +112,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Renegade Insurance Holdco%2C Inc</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Renegade Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade Insurance Franchising LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -203,7 +211,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bellwether Risk Management, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Durbin Creek Insurance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -220,6 +236,10 @@
         </values>
         <values>
             <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Harun Ciplak</fullName>
             <default>false</default>
         </values>
         <values>
