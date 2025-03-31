@@ -1485,17 +1485,19 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			recordPicker.clearSelection();
 		}
 	}
+
 	handleProposalPage() {
-		if (this.carrierName && this.quotePremiumAmount) {
+		if (this.validateQuote()) {
 			this.handleAddMore();
+			this.proposalPage = true;
+			this.isDisabledPreview = true;
+			this.isCreatingNewAccount = false;
+			this.isAddQuote = false;
+			this.quoteDetails = [];
+			this.clearAccountForm();
 		}
-		this.proposalPage = true;
-		this.isDisabledPreview = true;
-		this.isCreatingNewAccount = false;
-		this.isAddQuote = false;
-		this.quoteDetails = [];
-		this.clearAccountForm();
 	}
+	
 	handleFileChange(event) {
 		const file = event.target.files[0];
 		console.log("file:", file);
