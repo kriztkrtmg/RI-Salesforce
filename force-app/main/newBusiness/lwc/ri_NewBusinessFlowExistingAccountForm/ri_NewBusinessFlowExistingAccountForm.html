@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 03-28-2025
+  @last modified on  : 03-31-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -30,7 +30,7 @@
 										label="Your Customer:"
 										placeholder="Account to search"
 										object-api-name="Account"
-										data-id = "selectedAccountId"
+										data-id="selectedAccountId"
 										name="selectedAccountId"
 										onchange={handleFieldChange}
 										value={selectedAccountId}
@@ -52,7 +52,7 @@
 									<lightning-combobox
 										label="Policy / Coverage Type:"
 										name="policyCoverageType"
-										data-id = "policyCoverageType"
+										data-id="policyCoverageType"
 										value={policyCoverageType}
 										options={policyCoverageOptions}
 										onchange={handleFieldChange}

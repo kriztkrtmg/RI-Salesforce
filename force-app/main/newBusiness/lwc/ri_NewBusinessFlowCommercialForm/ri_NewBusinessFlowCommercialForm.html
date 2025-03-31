@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 03-28-2025
+  @last modified on  : 03-31-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -32,7 +32,7 @@
 								<lightning-input
 									label="Company Name:"
 									name="companyName"
-									data-id = "companyName"
+									data-id="companyName"
 									value={companyName}
 									onchange={handleFieldChange}
 									required
@@ -53,7 +53,7 @@
 								<lightning-input
 									label="First Name:"
 									name="firstName"
-									data-id = "firstName"
+									data-id="firstName"
 									value={firstName}
 									onchange={handleFieldChange}
 									required
@@ -61,7 +61,7 @@
 								<lightning-input
 									label="Last Name:"
 									name="lastName"
-									data-id = "lastName"
+									data-id="lastName"
 									value={lastName}
 									onchange={handleFieldChange}
 									required
@@ -69,7 +69,7 @@
 								<lightning-input
 									label="Business Phone:"
 									name="businessPhone"
-									data-id = "businessPhone"
+									data-id="businessPhone"
 									value={businessPhone}
 									onchange={handleFieldChange}
 									type="phone"
@@ -85,7 +85,7 @@
 								<lightning-input
 									label="Email:"
 									name="email"
-									data-id = "email"
+									data-id="email"
 									value={email}
 									onchange={handleFieldChange}
 									type="email"
@@ -96,7 +96,7 @@
 								<lightning-combobox
 									label="Policy / Coverage Type:"
 									name="policyCoverageType"
-									data-id = "policyCoverageType"
+									data-id="policyCoverageType"
 									value={policyCoverageType}
 									options={policyCoverageOptions}
 									onchange={handleFieldChange}
@@ -113,7 +113,7 @@
 								<lightning-combobox
 									label="How did the customer find you?"
 									name="howDidCustomerFindUs"
-									data-id = "howDidCustomerFindUs"
+									data-id="howDidCustomerFindUs"
 									value={howDidCustomerFindUs}
 									options={referralSourceOptions}
 									onchange={handleFieldChange}
@@ -125,7 +125,7 @@
 										placeholder="Search Customer Name.."
 										object-api-name="Account"
 										onchange={handleCustomerSelectChange}
-										data-id = "selectedCustomerId"
+										data-id="selectedCustomerId"
 										value={selectedCustomerId}
 										filter={customerFilterCriteria}
 										required
@@ -137,7 +137,7 @@
 										placeholder="Search Referral Partner.."
 										object-api-name="Partner__c"
 										onchange={handleReferralSelectChange}
-										data-id = "selectedPartnerId"
+										data-id="selectedPartnerId"
 										value={selectedPartnerId}
 										required
 									></lightning-record-picker>
