@@ -493,6 +493,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PolicyProposalMappingHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyProposalMappingHelper_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicyRiskFlagging</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5497,6 +5505,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Why_do_you_need_this_carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Superseding_Policy_Proposal_Mapping__c.Proposal_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Superseding_Policy_Proposal_Mapping__c.Proposed_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

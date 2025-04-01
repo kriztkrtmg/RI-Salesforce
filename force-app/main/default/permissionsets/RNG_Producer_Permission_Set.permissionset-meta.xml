@@ -441,6 +441,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PolicyProposalMappingHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyProposalMappingHelper_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_LOBCarrierService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5901,6 +5909,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Superseding_Policy_Proposal_Mapping__c.Proposal_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Superseding_Policy_Proposal_Mapping__c.Proposed_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
         <fieldPermissions>
