@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionOverrides>
         <actionName>View</actionName>
@@ -977,6 +977,7 @@
         <profile>RNG Producer</profile>
     </profileActionOverrides>
     <tabs>standard-home</tabs>
+    <tabs>New_Business_Flow</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>

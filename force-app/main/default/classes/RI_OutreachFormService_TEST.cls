@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Binod
+ * @group             : 
+ * @last modified on  : 03-27-2025
+ * @last modified by  : Sumee
+**/
 @IsTest
 public class RI_OutreachFormService_TEST {
 	static final String OUTREACH_POST_RESPONSE = '{"status":200,"httpStatus":"OK","data":{"type":"PERSONAL","source":"Hello","link":"https://q.rngd.io/euW1e","agent":{"email":"binod.mishra@renegadeinsurance.com","phoneNumber":"3417233933","firstName":"Binod","lastName":"Mishra","avatar":"https://scontent.fktm9-2.fna.fbcdn.net/v/t39.30808-6/318560053_5993621343989561_325792878018004703_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=8Tc-TZPeo90AX_r7kJn&_nc_ht=scontent.fktm9-2.fna&oh=00_AfAtR2ekRdyrPD1brLKgNFQj-PVRb5Z2oFHLJ-0vssqavw&oe=64147424"},"contact":{"firstName":"Binod","lastName":"Hamal","gender":"MALE","phoneNumber":"9747076461","email":"binod.mishra.np@gmail.com","maritalStatus":"MARRIED","address":{"line1":"W Century Blvd","line2":"5855","city":"Los Angeles","stateCode":"CA","zipCode":"90045"}},"parentId":"00Q3C000006P9CbUAK","parentType":"LEAD","outreachRequestId":"089987698998909","templates":["AUTO","HOME"]}}';
@@ -141,4 +148,34 @@ public class RI_OutreachFormService_TEST {
 		System.assertEquals('COMPLETED', outreachToTest.Status__c, 'Outreach not completed');
 		Test.stopTest();
 	}
+	
+	@isTest
+    static void testCreateOutreach() {
+        // Step 1: Create test data
+        // Create a Policy
+		Account testAccount;
+		testAccount = RI_TestUtility.createAccount('Test Account');
+		insert testAccount;
+
+		VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+        insert testPolicy;
+
+        // Step 2: Call the method being tested
+        Test.startTest();
+        
+        // Invoke the method with updated values
+        RI_OutreachFormService.createOutreach('HOME', 'Personal', testPolicy.Id);
+        
+        Test.stopTest();
+        
+        // Step 3: Verify the results
+        // Check that the Outreach record was created
+        Outreach__c outreachRecord = [SELECT Id, Name, Account__c, Product_Type__c, Insurance_Type__c FROM Outreach__c WHERE Account__c = :testPolicy.VRNA__Account__c LIMIT 1];
+        
+        // Assert the Outreach was created with the expected values
+        System.assertNotEquals(null, outreachRecord, 'Outreach record should be created.');
+        System.assertEquals('HOME', outreachRecord.Product_Type__c, 'Product Type should be HOME.');
+        System.assertEquals('Personal', outreachRecord.Insurance_Type__c, 'Insurance Type should be Personal.');
+        System.assertEquals(testPolicy.VRNA__Account__c, outreachRecord.Account__c, 'Account ID should match.');
+    }
 }
