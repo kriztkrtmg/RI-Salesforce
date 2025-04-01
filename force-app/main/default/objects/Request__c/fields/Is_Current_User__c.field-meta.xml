@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Current_User__c</fullName>
+    <description>Indicates if the current user is the owner of the record or associated with the agent.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+OR(
+OwnerId = $User.Id,
+Agent__r.VRNA__Producers_User_Record__c = $User.Id
+),
+TRUE,
+FALSE
+)</formula>
+    <label>Is Current User?</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
