@@ -2426,6 +2426,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Carrier_Attribute__c.Quoting_Carrier_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Carrier_Attribute__c.Quoting_Portal_URL__c</field>
         <readable>true</readable>
@@ -4183,6 +4188,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Carrier__c.Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Proposed_Carrier__c.Quoting_Carrier_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Proposed_Carrier__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
