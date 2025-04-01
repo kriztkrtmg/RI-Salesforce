@@ -25,6 +25,8 @@
       /* Email Body Content */
       .email-content {
         padding: 10px 25px;
+        font-size: 14px;
+        line-height: 1.6;
         word-break: break-word;
       }
 
@@ -42,12 +44,14 @@
       /* Bullet point style */
       .bullet-point {
         margin-left: 20px;
+        font-size: 14px;
+        line-height: 1.6;
         list-style-type: disc;
       }
     </style>
   </head>
 
-  <body style="word-spacing: normal; background-color: #d7dde5;">
+  <body style="font-family: NoirNo1, sans-serif; word-spacing: normal; background-color: #d7dde5;">
     <!-- Renegade Logo -->
     <div style="background-color: #ffffff; max-width: 600px; margin: 0 auto; padding: 20px 0px;">
       <table style="width: 100%; border: 0; background-color: #ffffff;" role="presentation">
@@ -104,7 +108,7 @@
                   <li>Perform due diligence to address the audit requirements.</li>
                   <li>Update the comments section with relevant details.</li>
                   <li>Mark the task as completed only after all necessary actions have been thoroughly completed.</li>
-                </ul><br />
+                </ul>
                 Should you have any questions or require clarification, feel free to reach out to us at
                 <a href="mailto:audits@renegadeinsurance.com">audits@renegadeinsurance.com</a>. We are here to support you.
               </p>
