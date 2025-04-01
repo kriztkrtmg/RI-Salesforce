@@ -721,12 +721,12 @@ public class RI_TestUtility {
     }
     
     @TestVisible
-    public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String QuotingCarrierCode, String policyType, String QuotingState){
+    public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String quotingCarrierCode, String policyType, String quotingState){
         Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
         carrierAttribute.Carrier__c = accountId;
-		carrierAttribute.Quoting_Carrier_Code__c = QuotingCarrierCode;
+		carrierAttribute.Quoting_Carrier_Code__c = quotingCarrierCode;
 		carrierAttribute.Appointed_LOBs__c = policyType;
-		carrierAttribute.State__c = QuotingState;
+		carrierAttribute.State__c = quotingState;
 		carrierAttribute.Rater_Available__c = true;
 		carrierAttribute.Additional_Qualifier_c__c = 'Personal';
         return carrierAttribute;
