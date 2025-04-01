@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prior_Policy__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Record of previous policy</description>
+    <label>Prior Policy</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Prior policy and Current policy should reference each other</errorMessage>
+        <filterItems>
+            <field>VRNA__Policy__c.VRNA__Superseded_By__c</field>
+            <operation>equals</operation>
+            <valueField>$Source.Current_Policy__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>VRNA__Policy__c</referenceTo>
+    <relationshipLabel>Superseding Policy - Proposal Mapping (Prior Policy)</relationshipLabel>
+    <relationshipName>Policy_Proposal_Mappings1</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

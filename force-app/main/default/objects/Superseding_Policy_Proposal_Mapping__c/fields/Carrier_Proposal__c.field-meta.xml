@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carrier_Proposal__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Proposed Carrier record associated with Prior policy</description>
+    <label>Carrier Proposal</label>
+    <referenceTo>Proposed_Carrier__c</referenceTo>
+    <relationshipLabel>Superseding Policy - Proposal Mapping</relationshipLabel>
+    <relationshipName>Policy_Proposal_Mappings</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
