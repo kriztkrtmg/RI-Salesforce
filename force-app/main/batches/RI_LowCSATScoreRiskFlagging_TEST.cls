@@ -1,6 +1,5 @@
 @isTest
 private class RI_LowCSATScoreRiskFlagging_TEST {
-	@TestVisible
 	static final Id POLICY_PROSPECTIVE_PL = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Prospective_PL')
 		.getRecordTypeId();
