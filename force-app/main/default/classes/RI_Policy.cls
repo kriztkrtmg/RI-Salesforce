@@ -37,7 +37,7 @@ public with sharing class RI_Policy {
 				RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
 			}
 			RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
-
+			RI_PolicyProposalMappingHelper.createPolicyToProposalMappings(current);
 			/* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
 				createOfferings(current);
