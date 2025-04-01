@@ -16,6 +16,11 @@
         <label>Manual</label>
     </customValue>
     <customValue>
+        <fullName>New Business Flow</fullName>
+        <default>false</default>
+        <label>New Business Flow</label>
+    </customValue>
+    <customValue>
         <fullName>Lead Conversion</fullName>
         <default>false</default>
         <label>Lead Conversion</label>
