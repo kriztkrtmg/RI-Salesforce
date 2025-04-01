@@ -3,13 +3,11 @@ public with sharing class RI_PolicyProposalMappingHelper {
   @SuppressWarnings('PMD.ApexCRUDViolation')
   public static void createPolicyToProposalMappings(VRNA__Policy__c[] supersedingPolicies) {
     List<Superseding_Policy_Proposal_Mapping__c> policyProposalMappings = new List<Superseding_Policy_Proposal_Mapping__c>();
-        List<VRNA__Policy__c> eligiblePolicies = new List<VRNA__Policy__c>();
 
         Map<Id, Id>currentToSupersededPolicyId = new Map<Id, Id>();
 
         for (VRNA__Policy__c policy : supersedingPolicies) {
           if(policy.VRNA__Prior_Expired_Policy__c != null) {
-            eligiblePolicies.add(policy);
             currentToSupersededPolicyId.put(policy.VRNA__Prior_Expired_Policy__c, policy.Id);
           }
         }
