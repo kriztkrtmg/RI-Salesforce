@@ -6,10 +6,7 @@ public class RI_LowCSATScoreRiskFlagging implements Database.Batchable<sObject>,
 	}
 
 	public void execute(Database.BatchableContext batchableContext, List<Call_Log__c> callLogs) {
-		List<Id> callLogIds = new List<Id>();
-		for (Call_Log__c callLog : callLogs) {
-			callLogIds.add(callLog.Id);
-		}
+		Set<Id> callLogIds = (new Map<Id, Call_Log__c>(callLogs)).keySet();
 
 		Set<Id> accountIds = new Set<Id>();
 		for (Call_Log_Junction__c callLogJunction : [
@@ -26,11 +23,9 @@ public class RI_LowCSATScoreRiskFlagging implements Database.Batchable<sObject>,
 			FROM VRNA__Policy__c
 			WHERE VRNA__Account__c IN :accountIds
 		]) {
-			Set<String> riskSet = new Set<String>();
-
-			if (policy.Engagement_Related_Risk__c != null && policy.Engagement_Related_Risk__c != '') {
-				riskSet = new Set<String>(policy.Engagement_Related_Risk__c.split(';'));
-			}
+			Set<String> riskSet = (!String.isBlank(policy.Engagement_Related_Risk__c))
+				? new Set<String>(policy.Engagement_Related_Risk__c.split(';'))
+				: new Set<String>();
 
 			if (!riskSet.contains('Low_CSAT')) {
 				riskSet.add('Low_CSAT');
@@ -41,6 +36,7 @@ public class RI_LowCSATScoreRiskFlagging implements Database.Batchable<sObject>,
 
 		if (!policyList.isEmpty()) {
 			List<Database.SaveResult> results = Database.update(policyList, false);
+			logSaveResults(results);
 		}
 	}
 
@@ -51,5 +47,19 @@ public class RI_LowCSATScoreRiskFlagging implements Database.Batchable<sObject>,
 
 	public void execute(SchedulableContext schedulableContext) {
 		Database.executeBatch(this);
+	}
+
+	// Log save results, handling errors in bulk
+	private void logSaveResults(List<Database.SaveResult> results) {
+		List<String> errorMessages = new List<String>();
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				errorMessages.add('Failed to save record. Errors: ' + result.getErrors());
+			}
+		}
+		if (!errorMessages.isEmpty()) {
+			Logger.error(String.join(errorMessages, '\n'));
+			Logger.saveLog();
+		}
 	}
 }
