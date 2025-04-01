@@ -117,6 +117,41 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Creation_Source__c</picklist>
+        <values>
+            <fullName>ILF</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead Conversion</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Business Flow</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_global</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_home</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_utility</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Defensive_Driving_Discount_applied__c</picklist>
         <values>
             <fullName>No</fullName>
@@ -644,6 +679,10 @@
             <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Insurance Franchising LLC</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -737,6 +776,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bellwether Risk Management, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
@@ -758,6 +801,10 @@
         </values>
         <values>
             <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Harun Ciplak</fullName>
             <default>false</default>
         </values>
         <values>

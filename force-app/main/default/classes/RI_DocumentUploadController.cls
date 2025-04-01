@@ -120,12 +120,28 @@ public without sharing class RI_DocumentUploadController {
 	public static List<RI_VDocFileResponse> getUploadedDocuments(Id recordId, String genCode, String keyword) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
 		RI_VDocSearchRequest request;
+		/*
+		RI_VDocSearchRequest(
+			String attachClientId, //Account
+			String cabinetId, 
+			String data1, //Account
+			String data2, //Policy
+			String data3, //Claim
+			String data4, //Task
+			String data5, //Contact
+			String data7, //Agency
+			String data11, //DocumentOutreach
+			String data12, //ProposedCarrier
+			String genCode, 
+			String keywords)
+		*/
 		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(
 				null,
 				null,
 				null,
 				recordId,
+				null,
 				null,
 				null,
 				null,
@@ -145,11 +161,13 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
+				null,
 				genCode,
 				keyword
 			);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
 			request = new RI_VDocSearchRequest(
+				null,
 				null,
 				null,
 				null,
@@ -173,6 +191,7 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
+				null,
 				genCode,
 				keyword
 			);
@@ -184,6 +203,7 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				recordId,
+				null,
 				null,
 				null,
 				null,
@@ -200,7 +220,23 @@ public without sharing class RI_DocumentUploadController {
 				null,
 				null,
 				null,
+				null,
 				recordId,
+				genCode,
+				keyword
+			);
+		} else if (sObjectType.equals(Agency__c.SObjectType)) {
+			request = new RI_VDocSearchRequest(
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				recordId,
+				null,
+				null,
 				genCode,
 				keyword
 			);
@@ -220,16 +256,33 @@ public without sharing class RI_DocumentUploadController {
 	) {
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
 		RI_VDocSearchRequestDto request;
+		/*
+		RI_VDocSearchRequestDto(
+			String attachClientId, //Account
+			String cabinetId, 
+			String data1, //Account
+			String data2, //Policy
+			String data3, //Claim
+			String data4, //Task
+			String data5, //Contact
+			String data7, //Agency
+			String data11, //DocumentOutreach
+			String data12, //ProposedCarrier
+			String genCode, 
+			String keywords)
+		*/
 		if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(null, null, null, recordId, null, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, recordId, null, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Account.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(recordId, null, null, null, null, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(recordId, null, null, null, null, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Document_Request__c.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, null, recordId, null, genCode, keyword);
 		} else if (sObjectType.equals(VRNA__Claims__c.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(null, null, null, null, recordId, null, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, null, recordId, null, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Task.SObjectType)) {
-			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, genCode, keyword);
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Agency__c.SObjectType)){
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, null, null, genCode, keyword);
 		}
 		if (request != null) {
 			return RI_VDocAPIService.searchDocuments(request);

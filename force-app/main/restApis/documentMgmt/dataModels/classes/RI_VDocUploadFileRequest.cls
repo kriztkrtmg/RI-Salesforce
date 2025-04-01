@@ -21,6 +21,7 @@ public without sharing class RI_VDocUploadFileRequest {
     public String claimId { get; set; }
     public String contactId { get; set; }
     public String taskId { get; set; }
+    public String agencyId { get; set; }
     public String docOutreachId { get; set; }
     public String notes { get; set; }
     public String cabinetId { get; set; }
@@ -42,6 +43,7 @@ public without sharing class RI_VDocUploadFileRequest {
         String policyName,
         String claimId,
         String contactId,
+        String agencyId,
         String taskId,
         String docOutreachId,
         String proposedCarrierId,
@@ -63,6 +65,7 @@ public without sharing class RI_VDocUploadFileRequest {
             this.policyName = policyName;
             this.claimId = claimId;
             this.contactId = contactId;
+            this.agencyId = agencyId;
             this.taskId = taskId;
             this.docOutreachId = docOutreachId;
             this.notes = notes;
