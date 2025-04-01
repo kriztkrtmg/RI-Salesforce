@@ -36,6 +36,26 @@ public without sharing class RI_QuotingHelper {
         return carrierQuote;
     }
 
+	public static Proposed_Carrier__c createProposedCarrier(
+		Quote_Request__c quoteRequest,
+		RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse,
+        Map<String, Id> quotingCarrierCodeToCarrierAccountMap
+	) {
+		Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
+		proposedCarrier.Quote_Request__c = quoteRequest.Id;
+		proposedCarrier.Policy__c = quoteRequest.Policy__c;
+		proposedCarrier.Policy_Term__c = quoteResultResponse.policyTerm;
+		proposedCarrier.Premium__c = quoteResultResponse.amountPremiumTotal;
+		proposedCarrier.Source__c = 'Quoting Tool';
+		proposedCarrier.Status__c = 'Received from Carrier';
+		proposedCarrier.Quoting_Carrier_Code__c = quoteResultResponse.carrierCode;
+        if(quotingCarrierCodeToCarrierAccountMap.containsKey(quoteResultResponse.carrierCode)) {
+            proposedCarrier.Carrier_Name__c = quotingCarrierCodeToCarrierAccountMap.get(quoteResultResponse.carrierCode);
+            return proposedCarrier;
+        }
+		return new Proposed_Carrier__c();
+	}
+
     /**
      * Called when we want to pre-populate data into the question wrappers
      * Left as seperate function incase we want to show the end user what is going on during loading
