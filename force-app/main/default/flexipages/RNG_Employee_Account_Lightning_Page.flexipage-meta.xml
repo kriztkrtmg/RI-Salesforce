@@ -2508,6 +2508,14 @@
                     <value>Sticky_Notes__c</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>lastMinimizedfieldApiName</name>
+                    <value>StickyNoteLastMinimizedDate__c</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>minimizefieldApiName</name>
+                    <value>Minimized_Stick_Notes__c</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>objectApiName</name>
                     <value>Account</value>
                 </componentInstanceProperties>
