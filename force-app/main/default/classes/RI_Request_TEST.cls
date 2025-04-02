@@ -56,6 +56,7 @@ public class RI_Request_TEST {
 		// Update Request record
 		req1.OwnerId = adminUserId;
 		req1.State_Applied_For__c = 'NJ';
+		req1.Status__c = 'In Progress';
 		req1.Carrier_Appointment_Status__c = 'Initiated';
 		req1.Carrier_Appointment_Status_Date__c = Date.today();
 		update req1;
@@ -119,6 +120,7 @@ public class RI_Request_TEST {
 
 		// Step 1: Insert a Request__c record and create the associated Appointment__c record
 		Request__c req = RI_TestUtility.createRequest('008', 'Independent Code', 'CA');
+		req.Status__c = 'In Progress';
 		req.Carrier_Appointment_Status__c = 'Initiated';
 		req.Carrier_Appointment_Status_Date__c = Date.today();
 		insert req;
@@ -178,6 +180,7 @@ public class RI_Request_TEST {
 
 		// Create Request records
 		Request__c newRequest = RI_TestUtility.createRequest('001', 'Independent Code', 'CA');
+		newRequest.Status__c = 'Open';
 		newRequest.Carrier_Appointment_Status__c = 'Not Started';
 		insert newRequest;
 
@@ -188,6 +191,7 @@ public class RI_Request_TEST {
 			WHERE Id = :newRequest.Id
 			LIMIT 1
 		];
+		request.Status__c = 'In Progress';
 		request.Carrier_Appointment_Status__c = 'Initiated';
 		update request;
 
@@ -215,6 +219,7 @@ public class RI_Request_TEST {
 
 		// Create Request records
 		Request__c newRequest = RI_TestUtility.createRequest('002', 'Independent Code', 'FL');
+		newRequest.Status__c = 'In Progress';
 		newRequest.Carrier_Appointment_Status__c = 'Initiated';
 		insert newRequest;
 		// Fetch the Request__c record and update the Request
