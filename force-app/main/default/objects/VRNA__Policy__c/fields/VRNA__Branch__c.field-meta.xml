@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Branch__c</fullName>
     <deprecated>false</deprecated>
@@ -107,6 +107,11 @@
                 <default>false</default>
                 <label>Bellwether Risk Management, LLC</label>
             </value>
+            <value>
+                <fullName>Harun Ciplak</fullName>
+                <default>false</default>
+                <label>Harun Ciplak</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -183,6 +188,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Harun Ciplak</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>

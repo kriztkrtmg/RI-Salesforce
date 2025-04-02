@@ -1,0 +1,312 @@
+import { LightningElement, track, wire } from "lwc";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { getPicklistValues } from "lightning/uiObjectInfoApi";
+import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
+import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
+import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
+import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+
+export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement {
+	esignImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png";
+	@track policyCoverageOptions = [];
+	@track referralSourceOptions = [];
+	@track policyRecordTypeId;
+	@track accountRecordTypeId; // Add accountRecordTypeId to wire the referral source picklist
+	isLoading = false;
+	isSaved = false;
+	policyId = "";
+	@track showNewBusinessFlow = false;
+	@track mapMarkers = [];
+	@track formData = {
+        companyName: '',
+        fein: '',
+        businessStartDate: '',
+        firstName: '',
+        lastName: '',
+        businessPhone: '',
+        mobilePhone: '',
+        email: '',
+        policyCoverageType: '',
+        effectiveDate: '',
+        howDidCustomerFindUs: '',
+		street: '',
+        city: '',
+        state: '',
+        zip: '',
+		selectedCustomerId : '',
+		selectedPartnerId : ''
+    };
+    @track isSelectedPartner = false;
+    @track isSelectedCustomer = false;
+
+	customerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Customer"
+			},
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Former Customer"
+			}
+		],
+		filterLogic: "1 OR 2"
+	};
+
+	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
+	wiredPolicyRecordTypeId(wireResult) {
+		const { data, error } = wireResult;
+		if (data) {
+			this.policyRecordTypeId = data;
+		} else if (error) {
+			this.error = error.body.message;
+		}
+	}
+
+	@wire(getAccountRecordTypeId, { lob: "Commercial" }) // Wire for Account record type ID
+	wiredAccountRecordTypeId(wireResult) {
+		const { data, error } = wireResult;
+		if (data) {
+			this.accountRecordTypeId = data;
+		} else if (error) {
+			this.error = error.body.message;
+		}
+	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$policyRecordTypeId",
+		fieldApiName: POLICY_TYPE_FIELD
+	})
+	wiredPicklistValues({ data, error }) {
+		if (error) {
+			console.error("Error fetching picklist values for policyCoverageOptions:", error);
+			return;
+		}
+		if (data) {
+			this.policyCoverageOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+		}
+	}
+
+	@wire(getPicklistValues, {
+		recordTypeId: "$accountRecordTypeId",
+		fieldApiName: REFFERAL_TYPE_FIELD
+	})
+	wiredReferralSourcePicklistValues({ data, error }) {
+		if (error) {
+			console.error("Error fetching picklist values for referralSourceField:", error);
+			return;
+		}
+		if (data) {
+			this.referralSourceOptions = data.values.map((item) => ({
+				label: item.label,
+				value: item.value
+			}));
+		}
+	}
+
+	handleFieldChange(event) {
+        const { name, value } = event.target;
+        this.formData[name] = value;
+        if (name === 'howDidCustomerFindUs') {
+            this.isSelectedPartner = value === 'Referral Partner';
+            this.isSelectedCustomer = value === 'Customer Referral';
+        }
+    }
+
+	// Handles the customer record selection change
+	handleCustomerSelectChange(event) {
+		this.selectedCustomerId = event.detail.recordId;
+	}
+
+	// Handles the referral record selection change
+	handleReferralSelectChange(event) {
+		this.selectedPartnerId = event.detail.recordId;
+	}
+
+	// Method to reset the error messages for all fields
+	resetFieldErrors() {
+		const fields = this.template.querySelectorAll("lightning-input");
+		fields.forEach((field) => {
+			field.setCustomValidity("");
+			field.reportValidity(); // Reset field validity
+		});
+	}
+
+	// Method to show error message next to the field
+	showErrorMessage(fieldName, message) {
+		const inputField = this.template.querySelector(`[data-id ="${fieldName}"]`);
+		if (inputField) {
+			inputField.setCustomValidity(message);
+			inputField.reportValidity(); // Trigger display of error message
+		}
+	}
+
+	validateFields() {
+		let isValid = true;
+		let missingFields = [];
+		// Reset the error messages for all fields before validation
+		this.resetFieldErrors();
+		// Personal validation
+		if (!this.formData.firstName) {
+			isValid = false;
+			missingFields.push("First Name");
+			this.showErrorMessage("firstName", "First Name is required");
+		}
+		if (!this.formData.lastName) {
+			isValid = false;
+			missingFields.push("Last Name");
+			this.showErrorMessage("lastName", "Last Name is required");
+		}
+		if (!this.formData.email) {
+			isValid = false;
+			missingFields.push("Email");
+			this.showErrorMessage("email", "Email is required");
+		}
+		if (!this.formData.businessPhone) {
+			isValid = false;
+			missingFields.push("Phone");
+			this.showErrorMessage("businessPhone", "Phone is required");
+		}
+		if (!this.formData.howDidCustomerFindUs) {
+			isValid = false;
+			missingFields.push("Referral Source");
+			this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
+		} else {
+			if (this.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
+				isValid = false;
+				missingFields.push("Referral Partner");
+				this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
+			} else if (this.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
+				isValid = false;
+				missingFields.push("Customer Name");
+				this.showErrorMessage("selectedCustomerId", "Customer Name is required");
+			}
+		}
+		if (!this.street) {
+			isValid = false;
+			missingFields.push("Street");
+		}
+		if (!this.city) {
+			isValid = false;
+			missingFields.push("City");
+		}
+		if (!this.state) {
+			isValid = false;
+			missingFields.push("State");
+		}
+		if (!this.zip) {
+			isValid = false;
+			missingFields.push("Zip Code");
+		}
+		if (!this.formData.companyName) {
+			isValid = false;
+			missingFields.push("Company Name");
+			this.showErrorMessage("companyName", "Company Name is required");
+		}
+		// Common validation
+		if (!this.formData.policyCoverageType) {
+			isValid = false;
+			missingFields.push("Policy Coverage Type");
+			this.showErrorMessage("policyCoverageType", "Policy Coverage Type is required");
+		}
+
+		// If validation fails, show a toast and return false
+		if (!isValid) {
+			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+			return false;
+		}
+		return true;
+	}
+
+	// Handles the save button click (e.g., to create an account or policy)
+	handleCreateAccountOrPolicy() {
+		if (this.validateFields()) {
+			const accountData = {};
+			this.isLoading = true;
+			accountData.VRNA__First_Name__c = this.formData.firstName;
+			accountData.VRNA__Last_Name__c = this.formData.lastName;
+			accountData.Phone = this.formData.businessPhone;
+			accountData.VRNA__Cell_Phone__c = this.formData.mobilePhone;
+			accountData.VRNA__Email__c = this.formData.email;
+			accountData.Name = this.formData.companyName;
+			accountData.VRNA__Federal_TaxID__c = this.formData.fein;
+			accountData.VRNA__Date_Business_Started__c = this.formData.businessStartDate;
+			accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
+			accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
+			accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
+			accountData.Partner__c = this.selectedPartnerId;
+			accountData.Customer_Name__c = this.selectedCustomerId;
+			accountData.ShippingStreet = this.street;
+			accountData.ShippingCity = this.city;
+			accountData.ShippingStateCode = this.province;
+			accountData.ShippingPostalCode = this.postalCode;
+			accountData.Mailing_County__c = this.county;
+			accountData.AccountId = this.selectedAccountId;
+			accountData.Lob = "Commercial";
+			accountData.Creation_Source__c = "New Business Flow";
+
+			createAccountOrPolicy({ accountData })
+				.then((result) => {
+					this.policyId = result;
+					this.isSaved = true;
+					this.showToast("Success", "Account and Policy created successfully", "success");
+				})
+				.catch((error) => {
+					this.showToast("Error", error.body.message, "error");
+				})
+				.finally(() => {
+					this.isLoading = false;
+				});
+		}
+	}
+
+	// Handles changes in the address component (optional)
+	addressInputChange(event) {
+		this.street = event.target.street;
+		this.city = event.target.city;
+		this.state = event.target.province;
+		this.county = event.target.county;
+		this.zip = event.target.postalCode;
+		this.country = event.target.country;
+
+		if (this.street && this.city && this.country && this.state && this.zip) {
+			// Format address for the map
+			const fullAddress = `${this.street}, ${this.city}, ${this.state}, ${this.zip}, ${this.country}`;
+
+			// Assign the marker
+			this.mapMarkers = [
+				{
+					location: {
+						Street: this.street,
+						City: this.city,
+						State: this.state,
+						PostalCode: this.zip,
+						Country: this.country
+					},
+					title: "Selected Location",
+					description: fullAddress
+				}
+			];
+			console.log("this.mapMarkers", this.mapMarkers);
+		}
+	}
+
+	showToast(title, message, variant) {
+		const event = new ShowToastEvent({
+			title: title,
+			message: message,
+			variant: variant
+		});
+		this.dispatchEvent(event);
+	}
+
+	handleBackClick() {
+		this.showNewBusinessFlow = true;
+	}
+}

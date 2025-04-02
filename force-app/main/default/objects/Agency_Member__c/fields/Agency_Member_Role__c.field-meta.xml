@@ -21,7 +21,7 @@
             <value>
                 <fullName>Agency Manager</fullName>
                 <default>false</default>
-                <label>Agency Manager</label>
+                <label>Agency Principal/Manager</label>
             </value>
             <value>
                 <fullName>Account Manager</fullName>

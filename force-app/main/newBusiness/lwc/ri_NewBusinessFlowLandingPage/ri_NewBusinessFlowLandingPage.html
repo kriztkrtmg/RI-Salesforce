@@ -1,0 +1,159 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 03-28-2025
+  @last modified by  : Sumee
+-->
+<template>
+	<template if:false={addMore}>
+	  <div class="container-box">
+		<div class="box-left-container">
+		  <template if:false={isAddQuotes}>
+			<template if:false={isLaunchRater}>
+			  <div class="header">Success</div>
+			  <p>A Policy has been created.</p>
+			</template>
+		  </template>
+		  <template if:true={isAddQuotes}>
+			<div class="header">Add Quotes</div>
+			<p>Start adding quotes that you've generated!</p>
+		  </template>
+		  <template if:true={isLaunchRater}>
+			<div class="header">Rater</div>
+			<p>Start by adding all information about the client to start quoting!</p>
+		  </template>
+		  <div class="box-left">
+			<template if:false={isAddQuotes}>
+			  <template if:false={isLaunchRater}>
+				<div class="slds-grid slds-grid_align-spread slds-gutters">
+				  <img
+					src={imageUrl}
+					alt="Sales Pipeline"
+					class="slds-m-right_medium"
+					style="max-width: 100px; height: auto; margin-right: 10px"
+				  />
+				  <div style="text-align: left; margin-top: 20px">
+					<h2 style="font-weight: bold; font-size: 18px; display: inline-block">
+					  Added to Sales Pipeline!
+					</h2>
+					<br />
+					<p>
+					  A policy on the system has been created – start adding your quotes or launch
+					  rater to generate a quote!
+					</p>
+				  </div>
+				</div>
+				<br />
+				<div class="submit-button-container">
+				  <lightning-button
+					label="Go to Home"
+					onclick={handleAddMore}
+					variant="neutral"
+					class="slds-m-right_medium"
+				  ></lightning-button>
+				  <lightning-button
+					label="Go to Policy Page"
+					onclick={handleGoToPolicyPage}
+					variant="neutral"
+					class="slds-m-right_medium"
+				  ></lightning-button>
+				  <lightning-button
+					label="Launch Rater"
+					onclick={handleLaunchRater}
+					variant="brand"
+					class="slds-m-right_medium"
+				  ></lightning-button>
+				  <lightning-button
+					label="Add Quotes"
+					onclick={handleAddQuotes}
+					variant="brand"
+					class="slds-m-right_medium"
+				  ></lightning-button>
+				</div>
+			  </template>
+			</template>
+			<template if:true={isAddQuotes}>
+			  <div
+				class="slds-grid slds-align-items-end slds-gutters"
+				style="height: 100%; display: flex; flex-direction: row; justify-content: space-between"
+			  >
+				<div class="slds-col slds-size_2-of-3">
+				  <lightning-record-picker
+					label="Added Policy"
+					object-api-name="VRNA__Policy__c"
+					value={policyId}
+					disabled="true"
+				  ></lightning-record-picker>
+				</div>
+				<div
+				  class="slds-col slds-size_1-of-3 slds-text-align_right"
+				  style="display: flex; flex-direction: column; justify-content: flex-end"
+				>
+				  <lightning-button
+					label="Go to Policy Page"
+					onclick={handleGoToPolicyPage}
+					variant="brand"
+					style="margin-top: auto"
+				  ></lightning-button>
+				</div>
+			  </div>
+			  <br />
+			  <c-ri-_quick-proposal record-id={policyId}></c-ri-_quick-proposal>
+			</template>
+			<template if:true={isLaunchRater}>
+			  <div
+				class="slds-grid slds-align-items-end slds-gutters"
+				style="height: 100%; display: flex; flex-direction: row; justify-content: space-between"
+			  >
+				<div class="slds-col slds-size_2-of-3">
+				  <lightning-record-picker
+					label="Added Policy"
+					object-api-name="VRNA__Policy__c"
+					value={policyId}
+					disabled="true"
+				  ></lightning-record-picker>
+				</div>
+				<div
+				  class="slds-col slds-size_1-of-3 slds-text-align_right"
+				  style="display: flex; flex-direction: column; justify-content: flex-end"
+				>
+				  <lightning-button
+					label="Go to Policy Page"
+					onclick={handleGoToPolicyPage}
+					variant="brand"
+					style="margin-top: auto"
+				  ></lightning-button>
+				</div>
+			  </div>
+  
+			  <br />
+			  <p>Quoting Tool</p>
+			  <c-quote-tool-wrapper record-id={policyId}></c-quote-tool-wrapper>
+			</template>
+		  </div>
+		</div>
+  
+		<div class="box-right">
+		  <h3>Add Quotes — Create Professional Proposals </h3>
+		  <br />
+		  <p> - look impressive!</p>
+		  <br />
+		  <div class="image-container">
+			<img
+			  src={quoteImageUrl}
+			  alt="Add Quote Image"
+			  class="full-size-image"
+			/>
+		  </div>
+		  <br />
+		  Add your quotes and send a professional proposal along with a custom email - Start by clicking <strong> Add Quotes! </strong>
+		</div>
+	  </div>
+	</template>
+  
+	<template if:true={addMore}>
+	  <c-ri-_-new-business-flow></c-ri-_-new-business-flow>
+	</template>
+  </template>
+  

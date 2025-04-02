@@ -155,59 +155,34 @@ public class RI_QuotingController_TEST {
 		System.assertEquals(2, carrierWrappers.size(), 'The size of map should be 2.');
 	}
 
-	@IsTest(SeeAllData=true)
+	@IsTest
 	static void testSaveQuotesSuccess() {
 		Account account = RI_TestUtility.createAccount('Account A');
-		account.Id = null;
-		insert account;
+        account.ShippingStateCode = 'GA';
 
-		Contact contact = RI_TestUtility.createContact();
-		insert contact;
+		Account carrierAccount = RI_TestUtility.createCarrierAccount('Account CLEARCOVER');
+        List<Account> accountsToInsert = new List<Account>{account, carrierAccount};
+		insert accountsToInsert;
 
-		VRNA__Policy__c policy = new VRNA__Policy__c();
-		policy.Primary_Contact__c = contact.Id;
-		policy.VRNA__Account__c = account.Id;
-		policy.VRNA__Policy_Type__c = 'Accident';
-		policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
-		insert policy;
+		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+        policy.VRNA__Policy_Type__c = 'Personal Auto';
+        policy.VRNA__House__c = true;
+        policy.VRNA__Agency__c = null;
+        policy.VRNA__Branch__c = null;
+        policy.VRNA__Department__c = 'Personal';
+        insert policy;
 
-		Pricebook2 pricebookStandard = [SELECT Id, IsActive FROM Pricebook2 WHERE IsStandard = TRUE LIMIT 1];
-		if (!pricebookStandard.IsActive) {
-			pricebookStandard.IsActive = true;
-			update pricebookStandard;
-		}
+		Carrier_Attribute__c carrierAttribute = RI_TestUtility.createCarrierAttribute(carrierAccount.Id, 'CLEARCOVER', 'Personal Auto', 'GA');
+		insert carrierAttribute;
 
-		Pricebook2 pricebook2 = new Pricebook2();
-		pricebook2.Name = 'Renegade';
-		pricebook2.IsActive = true;
-		insert pricebook2;
-
-		Id pricebookId = Test.getStandardPricebookId();
-
-		Product2 product = RI_TestUtility.createProduct('HOME', 'Homeowners');
+		Product2 product = RI_TestUtility.createProduct('AUTO', 'Personal Auto');
 		product.Id = null;
 		insert product;
 
-		PricebookEntry standardPricebookEntry = new PricebookEntry();
-		standardPricebookEntry.IsActive = true;
-		standardPricebookEntry.Pricebook2Id = pricebookId;
-		standardPricebookEntry.Product2Id = product.Id;
-		standardPricebookEntry.Product2 = product;
-		standardPricebookEntry.UnitPrice = 1.0;
-		insert standardPricebookEntry;
-
-		PricebookEntry pricebookEntry = new PricebookEntry();
-		pricebookEntry.IsActive = true;
-		pricebookEntry.Pricebook2Id = pricebook2.Id;
-		pricebookEntry.Product2Id = product.Id;
-		pricebookEntry.UnitPrice = 1.0;
-		insert pricebookEntry;
-
-		Quote_Request__c quoteRequest = new Quote_Request__c();
-		quoteRequest.Carrier_Codes__c = 'ENCOMPASS,PROGRESSIVE';
-		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.HOME.name();
+		Quote_Request__c quoteRequest = RI_TestUtility.createQuoteRequest();
+		quoteRequest.Carrier_Codes__c = 'CLEARCOVER';
 		quoteRequest.Policy__c = policy.Id;
-		quoteRequest.Transaction_Id__c = 'Trans12345';
 		insert quoteRequest;
 
 		List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultResponses = new List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>();
@@ -216,76 +191,50 @@ public class RI_QuotingController_TEST {
 		quoteResultResponse.amountPremium = 1500;
 		quoteResultResponse.amountPremiumTotal = 2000;
 		quoteResultResponse.transactionId = 'Trans123456';
-		quoteResultResponse.bridgeURL = 'https://encompass.com/bridge';
-		quoteResultResponse.quoteResultStatus = 'PENDING';
-		quoteResultResponse.statusText = 'Pending';
+		quoteResultResponse.bridgeURL = 'https://clearcover.com/bridge';
+		quoteResultResponse.quoteResultStatus = 'QUOTE_RECEIVED';
+		quoteResultResponse.statusText = 'Payment Plans received';
 		quoteResultResponse.bindable = true;
 		RI_QuoteSubmissionCalloutService.CarrierData carrierData = new RI_QuoteSubmissionCalloutService.CarrierData();
 		carrierData.carrierId = 'CAR1233';
-		carrierData.carrierName = 'Encompass';
-		carrierData.carrierCode = 'ENCOMPASS';
+		carrierData.carrierName = 'Clearcover';
+		carrierData.carrierCode = 'CLEARCOVER';
 		quoteResultResponse.carrierData = carrierData;
 		RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse = new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(
 			quoteResultResponse
 		);
 		quoteResultResponses.add(flattenedResponse);
-		RI_QuoteSubmissionCalloutService.QuoteResultResponse quoteResultResponse2 = new RI_QuoteSubmissionCalloutService.QuoteResultResponse();
-		quoteResultResponse2.policyTerm = 'TWELVE MONTHS';
-		quoteResultResponse2.amountPremium = 1500;
-		quoteResultResponse2.amountPremiumTotal = 2500;
-		quoteResultResponse2.transactionId = 'Trans123456';
-		quoteResultResponse2.bridgeURL = 'https://geico.com/bridge';
-		quoteResultResponse2.quoteResultStatus = 'PENDING';
-		quoteResultResponse2.statusText = 'Pending';
-		quoteResultResponse2.bindable = true;
-		RI_QuoteSubmissionCalloutService.CarrierData carrierData2 = new RI_QuoteSubmissionCalloutService.CarrierData();
-		carrierData2.carrierId = 'CAR5555';
-		carrierData2.carrierName = 'Geico';
-		carrierData2.carrierCode = 'GEICO';
-		quoteResultResponse2.carrierData = carrierData2;
-		RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse2 = new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(
-			quoteResultResponse2
-		);
-		quoteResultResponses.add(flattenedResponse2);
 
 		quoteRequest.Rating_Response__c = JSON.serialize(quoteResultResponses);
 		update quoteRequest;
 
-		List<String> carrierCodes = new List<String>{ 'ENCOMPASS', 'PROGRESSIVE' };
+		List<String> carrierCodes = new List<String>{ 'CLEARCOVER' };
 		Test.startTest();
 		RI_QuotingController.saveQuotes(quoteRequest.Id, carrierCodes);
 		Test.stopTest();
 
-		List<Quote__c> quotes = [
+		List<Proposed_Carrier__c> proposedCarriers = [
 			SELECT
 				Id,
-				Bridge_Url__c,
-				Carrier_Code__c,
-				Carrier_Response__c,
-				Expected_Premium__c,
-				Name,
+				Carrier_Name__c,
 				Policy__c,
-				Quote_Request__c,
-				Quoting_with__c,
 				Policy_Term__c,
-				Transaction_Id__c
-			FROM Quote__c
-			WHERE Quote_Request__c = :quoteRequest.Id
+				Premium__c,
+				Quoting_Carrier_Code__c,
+				Source__c,
+				Status__c
+			FROM Proposed_Carrier__c
+			WHERE Policy__c = :quoteRequest.Policy__c
 		];
 
-		Set<Id> quoteIds = new Set<Id>();
-		for (Quote__c quote : quotes) {
-			quoteIds.add(quote.Id);
+		Set<Id> proposedCarrierIds = new Set<Id>();
+		for (Proposed_Carrier__c proposedCarrier : proposedCarriers) {
+			proposedCarrierIds.add(proposedCarrier.Id);
 		}
 
-		List<Quote_Line_Item__c> quoteLineItems = [
-			SELECT Id, Product__c, Quoting_with__c, Quote__c
-			FROM Quote_Line_Item__c
-			WHERE Quote__c IN :quoteIds
-		];
-
-		System.assertEquals(1, quotes.size(), '1 Quote was expected, but not returned.');
-		System.assertEquals(1, quoteLineItems.size(), '1 Quote Line Item is expected, but not returned.');
+		System.assertEquals(1, proposedCarriers.size(), '1 Proposed Carrier was expected.');
+		System.assertEquals('CLEARCOVER', proposedCarriers[0].Quoting_Carrier_Code__c, 'Expecting CLEARCOVER as Quoting Carrier Code.');
+		System.assertEquals('Quoting Tool', proposedCarriers[0].Source__c, 'Expecting Source as Quoting Tool');
 	}
 
 	@IsTest
@@ -844,5 +793,5 @@ public class RI_QuotingController_TEST {
             'lobType should be null for unsupported policy types like Golf Cart.'
         );
     }
-    
+   
 }
