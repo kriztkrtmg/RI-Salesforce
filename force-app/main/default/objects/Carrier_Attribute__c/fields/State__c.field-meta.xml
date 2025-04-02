@@ -13,257 +13,257 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>AK - Alaska</fullName>
+                <fullName>AK</fullName>
                 <default>false</default>
                 <label>AK - Alaska</label>
             </value>
             <value>
-                <fullName>AL - Alabama</fullName>
+                <fullName>AL</fullName>
                 <default>false</default>
                 <label>AL - Alabama</label>
             </value>
             <value>
-                <fullName>AR - Arkansas</fullName>
+                <fullName>AR</fullName>
                 <default>false</default>
                 <label>AR - Arkansas</label>
             </value>
             <value>
-                <fullName>AZ - Arizona</fullName>
+                <fullName>AZ</fullName>
                 <default>false</default>
                 <label>AZ - Arizona</label>
             </value>
             <value>
-                <fullName>CA - California</fullName>
+                <fullName>CA</fullName>
                 <default>false</default>
                 <label>CA - California</label>
             </value>
             <value>
-                <fullName>CO - Colorado</fullName>
+                <fullName>CO</fullName>
                 <default>false</default>
                 <label>CO - Colorado</label>
             </value>
             <value>
-                <fullName>CT - Connecticut</fullName>
+                <fullName>CT</fullName>
                 <default>false</default>
                 <label>CT - Connecticut</label>
             </value>
             <value>
-                <fullName>DC - District of Columbia</fullName>
+                <fullName>DC</fullName>
                 <default>false</default>
                 <label>DC - District of Columbia</label>
             </value>
             <value>
-                <fullName>DE - Delaware</fullName>
+                <fullName>DE</fullName>
                 <default>false</default>
                 <label>DE - Delaware</label>
             </value>
             <value>
-                <fullName>FL - Florida</fullName>
+                <fullName>FL</fullName>
                 <default>false</default>
                 <label>FL - Florida</label>
             </value>
             <value>
-                <fullName>GA - Georgia</fullName>
+                <fullName>GA</fullName>
                 <default>false</default>
                 <label>GA - Georgia</label>
             </value>
             <value>
-                <fullName>HI - Hawaii</fullName>
+                <fullName>HI</fullName>
                 <default>false</default>
                 <label>HI - Hawaii</label>
             </value>
             <value>
-                <fullName>IA - Iowa</fullName>
+                <fullName>IA</fullName>
                 <default>false</default>
                 <label>IA - Iowa</label>
             </value>
             <value>
-                <fullName>ID - Idaho</fullName>
+                <fullName>ID</fullName>
                 <default>false</default>
                 <label>ID - Idaho</label>
             </value>
             <value>
-                <fullName>IL - Illinois</fullName>
+                <fullName>IL</fullName>
                 <default>false</default>
                 <label>IL - Illinois</label>
             </value>
             <value>
-                <fullName>IN - Indiana</fullName>
+                <fullName>IN</fullName>
                 <default>false</default>
                 <label>IN - Indiana</label>
             </value>
             <value>
-                <fullName>KS - Kansas</fullName>
+                <fullName>KS</fullName>
                 <default>false</default>
                 <label>KS - Kansas</label>
             </value>
             <value>
-                <fullName>KY - Kentucky</fullName>
+                <fullName>KY</fullName>
                 <default>false</default>
                 <label>KY - Kentucky</label>
             </value>
             <value>
-                <fullName>LA - Louisiana</fullName>
+                <fullName>LA</fullName>
                 <default>false</default>
                 <label>LA - Louisiana</label>
             </value>
             <value>
-                <fullName>MA - Massachusetts</fullName>
+                <fullName>MA</fullName>
                 <default>false</default>
                 <label>MA - Massachusetts</label>
             </value>
             <value>
-                <fullName>MD - Maryland</fullName>
+                <fullName>MD</fullName>
                 <default>false</default>
                 <label>MD - Maryland</label>
             </value>
             <value>
-                <fullName>ME - Maine</fullName>
+                <fullName>ME</fullName>
                 <default>false</default>
                 <label>ME - Maine</label>
             </value>
             <value>
-                <fullName>MI - Michigan</fullName>
+                <fullName>MI</fullName>
                 <default>false</default>
                 <label>MI - Michigan</label>
             </value>
             <value>
-                <fullName>MN - Minnesota</fullName>
+                <fullName>MN</fullName>
                 <default>false</default>
                 <label>MN - Minnesota</label>
             </value>
             <value>
-                <fullName>MO - Missouri</fullName>
+                <fullName>MO</fullName>
                 <default>false</default>
                 <label>MO - Missouri</label>
             </value>
             <value>
-                <fullName>MS - Mississippi</fullName>
+                <fullName>MS</fullName>
                 <default>false</default>
                 <label>MS - Mississippi</label>
             </value>
             <value>
-                <fullName>MT - Montana</fullName>
+                <fullName>MT</fullName>
                 <default>false</default>
                 <label>MT - Montana</label>
             </value>
             <value>
-                <fullName>NC - North Carolina</fullName>
+                <fullName>NC</fullName>
                 <default>false</default>
                 <label>NC - North Carolina</label>
             </value>
             <value>
-                <fullName>ND - North Dakota</fullName>
+                <fullName>ND</fullName>
                 <default>false</default>
                 <label>ND - North Dakota</label>
             </value>
             <value>
-                <fullName>NE - Nebraska</fullName>
+                <fullName>NE</fullName>
                 <default>false</default>
                 <label>NE - Nebraska</label>
             </value>
             <value>
-                <fullName>NH - New Hampshire</fullName>
+                <fullName>NH</fullName>
                 <default>false</default>
                 <label>NH - New Hampshire</label>
             </value>
             <value>
-                <fullName>NJ - New Jersey</fullName>
+                <fullName>NJ</fullName>
                 <default>false</default>
                 <label>NJ - New Jersey</label>
             </value>
             <value>
-                <fullName>NM - New Mexico</fullName>
+                <fullName>NM</fullName>
                 <default>false</default>
                 <label>NM - New Mexico</label>
             </value>
             <value>
-                <fullName>NV - Nevada</fullName>
+                <fullName>NV</fullName>
                 <default>false</default>
                 <label>NV - Nevada</label>
             </value>
             <value>
-                <fullName>NY - New York</fullName>
+                <fullName>NY</fullName>
                 <default>false</default>
                 <label>NY - New York</label>
             </value>
             <value>
-                <fullName>OH - Ohio</fullName>
+                <fullName>OH</fullName>
                 <default>false</default>
                 <label>OH - Ohio</label>
             </value>
             <value>
-                <fullName>OK - Oklahoma</fullName>
+                <fullName>OK</fullName>
                 <default>false</default>
                 <label>OK - Oklahoma</label>
             </value>
             <value>
-                <fullName>OR - Oregon</fullName>
+                <fullName>OR</fullName>
                 <default>false</default>
                 <label>OR - Oregon</label>
             </value>
             <value>
-                <fullName>PA - Pennsylvania</fullName>
+                <fullName>PA</fullName>
                 <default>false</default>
                 <label>PA - Pennsylvania</label>
             </value>
             <value>
-                <fullName>RI - Rhode Island</fullName>
+                <fullName>RI</fullName>
                 <default>false</default>
                 <label>RI - Rhode Island</label>
             </value>
             <value>
-                <fullName>SC - South Carolina</fullName>
+                <fullName>SC</fullName>
                 <default>false</default>
                 <label>SC - South Carolina</label>
             </value>
             <value>
-                <fullName>SD - South Dakota</fullName>
+                <fullName>SD</fullName>
                 <default>false</default>
                 <label>SD - South Dakota</label>
             </value>
             <value>
-                <fullName>TN - Tennessee</fullName>
+                <fullName>TN</fullName>
                 <default>false</default>
                 <label>TN - Tennessee</label>
             </value>
             <value>
-                <fullName>TX - Texas</fullName>
+                <fullName>TX</fullName>
                 <default>false</default>
                 <label>TX - Texas</label>
             </value>
             <value>
-                <fullName>UT - Utah</fullName>
+                <fullName>UT</fullName>
                 <default>false</default>
                 <label>UT - Utah</label>
             </value>
             <value>
-                <fullName>VA - Virginia</fullName>
+                <fullName>VA</fullName>
                 <default>false</default>
                 <label>VA - Virginia</label>
             </value>
             <value>
-                <fullName>VT - Vermont</fullName>
+                <fullName>VT</fullName>
                 <default>false</default>
                 <label>VT - Vermont</label>
             </value>
             <value>
-                <fullName>WA - Washington</fullName>
+                <fullName>WA</fullName>
                 <default>false</default>
                 <label>WA - Washington</label>
             </value>
             <value>
-                <fullName>WI - Wisconsin</fullName>
+                <fullName>WI</fullName>
                 <default>false</default>
                 <label>WI - Wisconsin</label>
             </value>
             <value>
-                <fullName>WV - West Virginia</fullName>
+                <fullName>WV</fullName>
                 <default>false</default>
                 <label>WV - West Virginia</label>
             </value>
             <value>
-                <fullName>WY - Wyoming</fullName>
+                <fullName>WY</fullName>
                 <default>false</default>
                 <label>WY - Wyoming</label>
             </value>

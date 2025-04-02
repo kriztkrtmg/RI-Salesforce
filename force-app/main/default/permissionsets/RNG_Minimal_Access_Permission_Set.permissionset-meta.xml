@@ -1125,6 +1125,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.StickyNoteLastMinimizedDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Minimized_Stick_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Account_Type__c</field>
         <readable>true</readable>
@@ -5087,6 +5097,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Carrier__c.Premium__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Proposed_Carrier__c.Quote_Request__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
