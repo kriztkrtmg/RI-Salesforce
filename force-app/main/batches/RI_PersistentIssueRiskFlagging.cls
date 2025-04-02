@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.CognitiveComplexity')
 public class RI_PersistentIssueRiskFlagging implements Database.Batchable<sObject>, Schedulable {
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
 		// Fetch all inbound call logs from the last 30 days
@@ -24,6 +24,10 @@ public class RI_PersistentIssueRiskFlagging implements Database.Batchable<sObjec
 			if (callCountMap.get(phone) >= 3) {
 				flaggedPhoneNumbers.add(phone);
 			}
+		}
+
+		if (flaggedPhoneNumbers.isEmpty()) {
+			return; // No flagged phone numbers, exit early
 		}
 
 		// Fetch related Accounts
