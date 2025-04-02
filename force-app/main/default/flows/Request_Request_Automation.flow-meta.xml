@@ -975,7 +975,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>AS_Request_Queue</stringValue>
+                <stringValue>Carrier_Operation_Queue</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
