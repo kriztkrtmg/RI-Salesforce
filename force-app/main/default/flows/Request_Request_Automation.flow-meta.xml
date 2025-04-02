@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Send_AS_Queue_Email</name>
         <label>Send AS Queue Email</label>
-        <locationX>644</locationX>
-        <locationY>3545</locationY>
+        <locationX>710</locationX>
+        <locationY>3845</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -42,13 +42,12 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_Carrier_Appointment_Request_Email</name>
         <label>Send Carrier Appointment Request Email</label>
-        <locationX>380</locationX>
-        <locationY>3545</locationY>
+        <locationX>446</locationX>
+        <locationY>3845</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -86,13 +85,12 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_Commission_Request_email</name>
         <label>Send Commission Request email</label>
-        <locationX>116</locationX>
-        <locationY>3545</locationY>
+        <locationX>182</locationX>
+        <locationY>3845</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -130,13 +128,44 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
+        <name>Assign_Agent_Sucess_Queue</name>
+        <label>Assign Agent Sucess Queue</label>
+        <locationX>842</locationX>
+        <locationY>3053</locationY>
+        <assignmentItems>
+            <assignToReference>RequestQueue</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Agent_Success_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agent_Success_Assignment</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Carrier_Operation_Queue</name>
+        <label>Assign Carrier Operation Queue</label>
+        <locationX>578</locationX>
+        <locationY>3053</locationY>
+        <assignmentItems>
+            <assignToReference>RequestQueue</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Carrier_Operation_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Agent_Success_Assignment</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Assign_residentState</name>
         <label>Assign residentState</label>
-        <locationX>50</locationX>
+        <locationX>116</locationX>
         <locationY>1163</locationY>
         <assignmentItems>
             <assignToReference>residentState</assignToReference>
@@ -152,7 +181,7 @@
     <assignments>
         <name>Assign_residentState_V2</name>
         <label>Assign residentState</label>
-        <locationX>578</locationX>
+        <locationX>644</locationX>
         <locationY>1055</locationY>
         <assignmentItems>
             <assignToReference>residentState</assignToReference>
@@ -168,7 +197,7 @@
     <assignments>
         <name>Clear_Resident_State</name>
         <label>Clear Resident State</label>
-        <locationX>314</locationX>
+        <locationX>380</locationX>
         <locationY>1163</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
@@ -181,7 +210,7 @@
     <assignments>
         <name>Clear_Resident_State_V2</name>
         <label>Clear Resident State</label>
-        <locationX>842</locationX>
+        <locationX>908</locationX>
         <locationY>1055</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
@@ -195,7 +224,7 @@
     <assignments>
         <name>Get_Related_Employee_Record_Queried</name>
         <label>Get Related Employee Record Queried</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>947</locationY>
         <assignmentItems>
             <assignToReference>isEmployeeRecordFetched</assignToReference>
@@ -211,7 +240,7 @@
     <assignments>
         <name>Set_Agent_and_Resident_State</name>
         <label>Set Agent and Resident State</label>
-        <locationX>50</locationX>
+        <locationX>116</locationX>
         <locationY>1271</locationY>
         <assignmentItems>
             <assignToReference>$Record.Agent__c</assignToReference>
@@ -234,7 +263,7 @@
     <assignments>
         <name>Set_Corresponding_Resident_State_of_Selected_Agent</name>
         <label>Set Corresponding Resident State of Selected Agent</label>
-        <locationX>578</locationX>
+        <locationX>644</locationX>
         <locationY>1163</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
@@ -252,7 +281,7 @@
         <description>Sets the Employee on the Request record as part of the same update.</description>
         <name>Set_Employee_on_Request_Record</name>
         <label>Set Employee on Request Record</label>
-        <locationX>292</locationX>
+        <locationX>358</locationX>
         <locationY>2129</locationY>
         <assignmentItems>
             <assignToReference>$Record.Employee_Record__c</assignToReference>
@@ -269,7 +298,7 @@
         <description>Sets the Employee on the Request record as part of the same update.</description>
         <name>Set_Employee_on_Request_Record_V2</name>
         <label>Set Employee on Request Record</label>
-        <locationX>732</locationX>
+        <locationX>798</locationX>
         <locationY>2237</locationY>
         <assignmentItems>
             <assignToReference>$Record.Employee_Record__c</assignToReference>
@@ -286,7 +315,7 @@
         <description>This will set initial Request values depending on what we need to add</description>
         <name>Set_Initial_Request_Values</name>
         <label>Set Initial Request Values</label>
-        <locationX>512</locationX>
+        <locationX>578</locationX>
         <locationY>431</locationY>
         <assignmentItems>
             <assignToReference>$Record.Subject__c</assignToReference>
@@ -317,7 +346,7 @@
         <description>We want to see who we should assign this request to.</description>
         <name>Assignment_Check</name>
         <label>Assignment Check</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>2621</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -413,11 +442,36 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Check_status</name>
+        <label>Check status</label>
+        <locationX>710</locationX>
+        <locationY>2837</locationY>
+        <defaultConnector>
+            <targetReference>Get_Agent_Success_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Carrier_Appointment_Status</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Carrier Appointment</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Carrier_Operation_Queue</targetReference>
+            </connector>
+            <label>Carrier Appointment</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Check to see if we found any emails with the subflow before we try and send an email.</description>
         <name>Did_We_Find_Queue_Emails</name>
         <label>Did We Find Queue Emails?</label>
-        <locationX>644</locationX>
-        <locationY>3329</locationY>
+        <locationX>710</locationX>
+        <locationY>3629</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -441,7 +495,7 @@
     <decisions>
         <name>Do_we_need_to_Populate_the_Employee_Record</name>
         <label>Do we need to Populate the Employee Record?</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>1655</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
@@ -490,7 +544,7 @@
         <description>Pre-filling Agent with corresponding Resident State.</description>
         <name>Do_we_need_to_process_Agent_and_Resident_State</name>
         <label>Do we need to process Agent and Resident State?</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>731</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
@@ -572,7 +626,7 @@
     <decisions>
         <name>Is_Get_Related_Employee_Record_Queried</name>
         <label>Is Get Related Employee Record Queried?</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>1913</locationY>
         <defaultConnector>
             <targetReference>Get_Related_Employee_Record_V2</targetReference>
@@ -600,7 +654,7 @@
         <locationX>512</locationX>
         <locationY>2729</locationY>
         <defaultConnector>
-            <targetReference>Get_Agent_Success_Queue</targetReference>
+            <targetReference>Check_status</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Not Commissions Request</defaultConnectorLabel>
         <rules>
@@ -624,7 +678,7 @@
 		>This will check if we already found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Already_Found</name>
         <label>Related Employee Record Already Found?</label>
-        <locationX>424</locationX>
+        <locationX>490</locationX>
         <locationY>2021</locationY>
         <defaultConnector>
             <targetReference>Update_Related_Request</targetReference>
@@ -651,7 +705,7 @@
 		>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>1055</locationY>
         <defaultConnector>
             <targetReference>Clear_Resident_State</targetReference>
@@ -678,7 +732,7 @@
 		>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found_V2</name>
         <label>Related Employee Record Found?</label>
-        <locationX>864</locationX>
+        <locationX>930</locationX>
         <locationY>2129</locationY>
         <defaultConnector>
             <targetReference>Update_Related_Request</targetReference>
@@ -704,8 +758,8 @@
         <description>This is used to see if the Request was just closed.</description>
         <name>Request_Closed</name>
         <label>Request Closed?</label>
-        <locationX>644</locationX>
-        <locationY>3821</locationY>
+        <locationX>710</locationX>
+        <locationY>4121</locationY>
         <defaultConnectorLabel>No Action</defaultConnectorLabel>
         <rules>
             <name>Closing_Request</name>
@@ -733,7 +787,7 @@
     <decisions>
         <name>Selected_Employee_Record_Found</name>
         <label>Selected Employee Record Found?</label>
-        <locationX>710</locationX>
+        <locationX>776</locationX>
         <locationY>947</locationY>
         <defaultConnector>
             <targetReference>Clear_Resident_State_V2</targetReference>
@@ -759,7 +813,7 @@
         <description>Checks to see what type of operation we need to perform</description>
         <name>Type_of_Operation</name>
         <label>Type of Operation</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_process_Agent_and_Resident_State</targetReference>
@@ -784,8 +838,8 @@
     <decisions>
         <name>Which_Request_Type_is_selected</name>
         <label>Which Request Type is selected?</label>
-        <locationX>380</locationX>
-        <locationY>3437</locationY>
+        <locationX>446</locationX>
+        <locationY>3737</locationY>
         <defaultConnector>
             <targetReference>Send_AS_Queue_Email</targetReference>
         </defaultConnector>
@@ -927,7 +981,7 @@
     <recordLookups>
         <name>Get_Account_Manager_Queue</name>
         <label>Get Account Manager Queue</label>
-        <locationX>908</locationX>
+        <locationX>1106</locationX>
         <locationY>2729</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -957,11 +1011,11 @@
     <recordLookups>
         <name>Get_Agent_Success_Queue</name>
         <label>Get Agent Success Queue</label>
-        <locationX>644</locationX>
-        <locationY>2837</locationY>
+        <locationX>842</locationX>
+        <locationY>2945</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Agent_Success_Assignment</targetReference>
+            <targetReference>Assign_Agent_Sucess_Queue</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -985,9 +1039,39 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Carrier_Operation_Queue</name>
+        <label>Get Carrier Operation Queue</label>
+        <locationX>578</locationX>
+        <locationY>2945</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Carrier_Operation_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Carrier_Operation_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <sortField>Id</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Commissions_Request_Queue</name>
         <label>Get Commissions Request Queue</label>
-        <locationX>380</locationX>
+        <locationX>314</locationX>
         <locationY>2837</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1015,7 +1099,7 @@
     <recordLookups>
         <name>Get_Product_Queue</name>
         <label>Get Product Queue</label>
-        <locationX>116</locationX>
+        <locationX>50</locationX>
         <locationY>2729</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1045,7 +1129,7 @@
     <recordLookups>
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>839</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1067,7 +1151,7 @@
         <description>We want to see if there is a related employee record so that we can set it.</description>
         <name>Get_Related_Employee_Record_V2</name>
         <label>Get Related Employee Record</label>
-        <locationX>864</locationX>
+        <locationX>930</locationX>
         <locationY>2021</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1088,7 +1172,7 @@
     <recordLookups>
         <name>Get_Selected_Employee_Record</name>
         <label>Get Selected Employee Record</label>
-        <locationX>710</locationX>
+        <locationX>776</locationX>
         <locationY>839</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -1109,7 +1193,7 @@
     <recordUpdates>
         <name>Update_Account_Manager_Assignment</name>
         <label>Update Account Manager Assignment</label>
-        <locationX>908</locationX>
+        <locationX>1106</locationX>
         <locationY>2837</locationY>
         <connector>
             <targetReference>Gather_Account_Manager_Emails</targetReference>
@@ -1131,8 +1215,8 @@
     <recordUpdates>
         <name>Update_Agent_Success_Assignment</name>
         <label>Update Agent Success Assignment</label>
-        <locationX>644</locationX>
-        <locationY>2945</locationY>
+        <locationX>710</locationX>
+        <locationY>3245</locationY>
         <connector>
             <targetReference>Gather_Agent_Success_Queue_Members</targetReference>
         </connector>
@@ -1145,7 +1229,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>Get_Agent_Success_Queue.Id</elementReference>
+                <elementReference>RequestQueue</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -1153,7 +1237,7 @@
     <recordUpdates>
         <name>Update_Commissions_Queue_Assignment</name>
         <label>Update Commissions Queue Assignment</label>
-        <locationX>380</locationX>
+        <locationX>314</locationX>
         <locationY>2945</locationY>
         <connector>
             <targetReference>Gather_Commissions_Request_Queue_Members</targetReference>
@@ -1176,8 +1260,8 @@
         <description>Updates the Request when we are trying to close it.</description>
         <name>Update_for_Closing_Request</name>
         <label>Update for Closing Request</label>
-        <locationX>512</locationX>
-        <locationY>3929</locationY>
+        <locationX>578</locationX>
+        <locationY>4229</locationY>
         <inputAssignments>
             <field>Date_Time_Closed__c</field>
             <value>
@@ -1196,7 +1280,7 @@
         <description>This will update the intial details for the request.</description>
         <name>Update_Initial_Request_Details</name>
         <label>Update Initial Request Details</label>
-        <locationX>512</locationX>
+        <locationX>578</locationX>
         <locationY>539</locationY>
         <connector>
             <targetReference>Do_we_need_to_process_Agent_and_Resident_State</targetReference>
@@ -1206,7 +1290,7 @@
     <recordUpdates>
         <name>Update_Product_Assignment</name>
         <label>Update Product Assignment</label>
-        <locationX>116</locationX>
+        <locationX>50</locationX>
         <locationY>2837</locationY>
         <connector>
             <targetReference>Gather_Product_Queue_Members</targetReference>
@@ -1230,7 +1314,7 @@
 		>We will want to make an update to the related Request once we&apos;ve made our assignments.</description>
         <name>Update_Related_Request</name>
         <label>Update Related Request</label>
-        <locationX>644</locationX>
+        <locationX>710</locationX>
         <locationY>2513</locationY>
         <connector>
             <targetReference>Assignment_Check</targetReference>
@@ -1240,7 +1324,7 @@
     <recordUpdates>
         <name>Update_Related_Request_Agent</name>
         <label>Update Related Request</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>1463</locationY>
         <connector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
@@ -1248,7 +1332,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>518</locationX>
+        <locationX>584</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Type_of_Operation</targetReference>
@@ -1262,7 +1346,7 @@
         <description>Get emails of the Account Manager Queue</description>
         <name>Gather_Account_Manager_Emails</name>
         <label>Gather Account Manager Emails</label>
-        <locationX>908</locationX>
+        <locationX>1106</locationX>
         <locationY>2945</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1283,8 +1367,8 @@
         <description>Get emails so that we can send a notification</description>
         <name>Gather_Agent_Success_Queue_Members</name>
         <label>Gather Agent Success Queue Members</label>
-        <locationX>644</locationX>
-        <locationY>3053</locationY>
+        <locationX>710</locationX>
+        <locationY>3353</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
         </connector>
@@ -1304,7 +1388,7 @@
         <description>Get emails so that we can send a notification</description>
         <name>Gather_Commissions_Request_Queue_Members</name>
         <label>Gather Commissions Request Queue Members</label>
-        <locationX>380</locationX>
+        <locationX>314</locationX>
         <locationY>3053</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1324,7 +1408,7 @@
     <subflows>
         <name>Gather_Product_Queue_Members</name>
         <label>Gather Product Queue Members</label>
-        <locationX>116</locationX>
+        <locationX>50</locationX>
         <locationY>2945</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1379,6 +1463,13 @@
         <dataType>String</dataType>
         <isCollection>true</isCollection>
         <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>RequestQueue</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>
