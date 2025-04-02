@@ -224,7 +224,7 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
-    private static String extractRatingState(Quote_Request__c quoteRequest){
+    public static String extractRatingState(Quote_Request__c quoteRequest){
         try{
             if(quoteRequest.Line_of_Business_Type__c.equalsIgnoreCase('HOME') && quoteRequest.Property__c != null){
                 return quoteRequest.Property__r.Property_State__c;
