@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 03-20-2025
+ * @last modified on  : 04-02-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -137,6 +137,14 @@ public with sharing class RI_QuickProposal {
 	private static VRNA__Policy__c createPolicy(Map<String, String> accountData, Id accountId) {
 		VRNA__Policy__c policy = new VRNA__Policy__c();
 		if (accountId != null) {
+			List<Account> accounts = RI_AccountSelector.getAccountsByAccountIds(new List<Id> {accountId});
+
+			if(accounts.isEmpty()){
+				return policy;
+			}
+
+			Account account = accounts[0];
+
 			policy.VRNA__Account__c = accountId;
 			if (
 				(accountData.containsKey('Lob') && isNotNullOrEmpty((String) accountData.get('Lob'))) ||
@@ -173,7 +181,6 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.VRNA__Account_Manager__c = (Id) accountData.get('VRNA__Account_Manager__c').trim();
 			} else {
-				Account account = [SELECT VRNA__Account_Manager__c FROM Account WHERE Id = :accountId LIMIT 1];
 				policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
 			}
 			if (
@@ -189,6 +196,11 @@ public with sharing class RI_QuickProposal {
 				policy.Creation_Source__c = (String) accountData.get('Creation_Source__c').trim();
 			}
 			policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
+			if (account.Customer_Service_Rep__c != null) {
+				policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+			}
+
 			insert policy;
 		}
 		return policy;
