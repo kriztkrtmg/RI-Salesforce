@@ -1,9 +1,9 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 12-12-2024
+ * @last modified on  : 04-02-2025
  **/
-@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
 	@AuraEnabled
 	public static Id createAccountOrPolicy(Map<String, String> accountData) {
@@ -124,12 +124,27 @@ public with sharing class RI_QuickProposal {
 		) {
 			account.Customer_Name__c = (Id) accountData.get('Customer_Name__c').trim();
 		}
+		if (
+            accountData.containsKey('Creation_Source__c') &&
+            isNotNullOrEmpty((String) accountData.get('Creation_Source__c'))
+        ) {
+            account.Creation_Source__c = (String) accountData.get('Creation_Source__c').trim();
+        }
+
 		insert account;
 		return account;
 	}
 	private static VRNA__Policy__c createPolicy(Map<String, String> accountData, Id accountId) {
 		VRNA__Policy__c policy = new VRNA__Policy__c();
 		if (accountId != null) {
+			List<Account> accounts = RI_AccountSelector.getAccountsByAccountIds(new List<Id> {accountId});
+
+			if(accounts.isEmpty()){
+				return policy;
+			}
+
+			Account account = accounts[0];
+
 			policy.VRNA__Account__c = accountId;
 			if (
 				(accountData.containsKey('Lob') && isNotNullOrEmpty((String) accountData.get('Lob'))) ||
@@ -137,7 +152,9 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.RecordTypeId = (Id) getPolicyRecordTypeId((String) accountData.get('Lob'), accountId);
 				policy.VRNA__Department__c = getDepartmentForLobOrAccount(
-					(String) accountData.get('Lob').trim(),
+					accountData.containsKey('Lob') && accountData.get('Lob') != null
+						? (String) accountData.get('Lob').trim()
+						: '',
 					accountId
 				);
 			}
@@ -164,7 +181,6 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.VRNA__Account_Manager__c = (Id) accountData.get('VRNA__Account_Manager__c').trim();
 			} else {
-				Account account = [SELECT VRNA__Account_Manager__c FROM Account WHERE Id = :accountId LIMIT 1];
 				policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
 			}
 			if (
@@ -173,7 +189,18 @@ public with sharing class RI_QuickProposal {
 			) {
 				policy.VRNA__Policy_Type__c = (String) accountData.get('VRNA__Policy_Type__c').trim();
 			}
+			if (
+				accountData.containsKey('Creation_Source__c') &&
+				isNotNullOrEmpty((String) accountData.get('Creation_Source__c'))
+			) {
+				policy.Creation_Source__c = (String) accountData.get('Creation_Source__c').trim();
+			}
 			policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
+			if (account.Customer_Service_Rep__c != null) {
+				policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+			}
+
 			insert policy;
 		}
 		return policy;
@@ -276,7 +303,9 @@ public with sharing class RI_QuickProposal {
 		];
 		return rt != null ? rt.Id : null;
 	}
-	private static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
+
+	@AuraEnabled(cacheable=true)
+	public static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
 		if (selectedAccountId != null) {
 			Account account = [SELECT Id, Record_Type_Initial__c FROM Account WHERE Id = :selectedAccountId LIMIT 1];
 			if (account != null) {

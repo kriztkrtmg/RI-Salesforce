@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Minimized_Stick_Notes__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Stores if the sticky notes is in a minimized for when the user lands to the record page.</description>
+    <externalId>false</externalId>
+    <label>Minimized Stick Notes?</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
