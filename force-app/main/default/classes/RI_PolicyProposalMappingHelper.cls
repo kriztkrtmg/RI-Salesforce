@@ -1,31 +1,45 @@
 public with sharing class RI_PolicyProposalMappingHelper {
 
   @SuppressWarnings('PMD.ApexCRUDViolation')
-  public static void createPolicyToProposalMappings(VRNA__Policy__c[] supersedingPolicies) {
+  public static void createPolicyToProposalMappings(Proposed_Carrier__c[] proposedCarriers) {
     List<Superseding_Policy_Proposal_Mapping__c> policyProposalMappings = new List<Superseding_Policy_Proposal_Mapping__c>();
+        Set<Id> policyIds = new Set<Id>();
+        for(Proposed_Carrier__c proposal: proposedCarriers) {
+          policyIds.add(proposal.Policy__c);
+        }
 
-        Map<Id, Id>currentToSupersededPolicyId = new Map<Id, Id>();
+        // Fetch superseding policies those have current policies as well
+        List<VRNA__Policy__c> supersedingPolicies = [SELECT Id, VRNA__Prior_Expired_Policy__c, VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c FROM VRNA__Policy__c WHERE Id IN :policyIds AND VRNA__Prior_Expired_Policy__c != null];
 
-        for (VRNA__Policy__c policy : supersedingPolicies) {
-          if(policy.VRNA__Prior_Expired_Policy__c != null) {
-            currentToSupersededPolicyId.put(policy.VRNA__Prior_Expired_Policy__c, policy.Id);
+        Map<Id, VRNA__Policy__c>policyIdRecordMap = new Map<Id, VRNA__Policy__c>();
+        for(VRNA__Policy__c policy : supersedingPolicies) {
+          policyIdRecordMap.put(policy.Id, policy);
+        }
+        
+        List<Superseding_Policy_Proposal_Mapping__c> proposalMappingsToInsert = new List<Superseding_Policy_Proposal_Mapping__c>();
+
+        for(Proposed_Carrier__c proposal: proposedCarriers) {
+          VRNA__Policy__c supersedingPolicy = policyIdRecordMap.get(proposal.Policy__c);
+
+          // Create the mapping record only if current record is present.
+          if (supersedingPolicy != null) {
+            Id currentPolicyId = supersedingPolicy.VRNA__Prior_Expired_Policy__c;
+            Id priorPolicyId = supersedingPolicy.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c;
+  
+            Superseding_Policy_Proposal_Mapping__c proposalMapping = new Superseding_Policy_Proposal_Mapping__c(
+              Carrier_Proposal__c = proposal.Id,
+              Current_Policy__c = currentPolicyId,
+              Prior_Policy__c = priorPolicyId,
+              Superseding_Policy__c = proposal.Policy__c,
+              Issuing_Carrier__c = proposal.Carrier_Name__c
+            );
+  
+            proposalMappingsToInsert.add(proposalMapping);
           }
         }
 
-        List<Proposed_Carrier__c> carrierProposals = [ SELECT Id, Policy__c, Policy__r.VRNA__Prior_Expired_Policy__c, Carrier_Name__c FROM Proposed_Carrier__c WHERE Policy__c IN :currentToSupersededPolicyId.keySet() ];
-        for (Proposed_Carrier__c proposal : carrierProposals) {
-          Superseding_Policy_Proposal_Mapping__c proposalMapping = new Superseding_Policy_Proposal_Mapping__c(
-            Carrier_Proposal__c = proposal.Id,
-            Current_Policy__c = proposal.Policy__c,
-            Prior_Policy__c = proposal.Policy__r.VRNA__Prior_Expired_Policy__c,
-            Superseding_Policy__c = currentToSupersededPolicyId.get(proposal.Policy__c),
-            Issuing_Carrier__c = proposal.Carrier_Name__c
-          );
-          policyProposalMappings.add(proposalMapping);
-        }
-
-        if(policyProposalMappings.size() > 0) {
-          insert policyProposalMappings;
+        if(proposalMappingsToInsert.size() > 0) {
+          insert proposalMappingsToInsert;
         }
     }
 }

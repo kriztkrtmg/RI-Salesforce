@@ -11,6 +11,11 @@ public with sharing class RI_ProposedCarrier {
 				handleBeforeInsertOrUpdate(previous, current);
 			}
 		}
+		if (Trigger.isAfter) {
+			if (Trigger.isInsert) {
+				RI_PolicyProposalMappingHelper.createPolicyToProposalMappings(current);
+			}
+		}
 	}
 
 	private static void handleBeforeInsertOrUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {

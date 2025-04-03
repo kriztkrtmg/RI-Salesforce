@@ -27,11 +27,6 @@ public with sharing class RI_PolicyProposalMappingHelper_TEST {
     VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(userAccount.Id, false);
     insert policy;
 
-    Proposed_Carrier__c proposedCarrier  = RI_TestUtility.createProposedCarrier(carrierAccount.Id, policy.Id);
-    proposedCarrier.Status__c = 'Won';
-    insert proposedCarrier;
-
-    Test.startTest();
     VRNA__Policy__c renewalPolicy = RI_TestUtility.createPolicy(userAccount.Id, 'New', false);
     renewalPolicy.VRNA__Prior_Expired_Policy__c = policy.Id;
     renewalPolicy.VRNA__Effective_Date__c = policy.VRNA__Expiration_Date__c;
@@ -40,6 +35,9 @@ public with sharing class RI_PolicyProposalMappingHelper_TEST {
 		renewalPolicy.VRNA__Branch__c = Policy.VRNA__Branch__c;
     insert renewalPolicy;
 
+    Test.startTest();
+    Proposed_Carrier__c proposedCarrier  = RI_TestUtility.createProposedCarrier(carrierAccount.Id, renewalPolicy.Id);
+    insert proposedCarrier;
     Test.stopTest();
 
     List<Superseding_Policy_Proposal_Mapping__c> proposalMappings = [ SELECT Id, Superseding_Policy__c, Carrier_Proposal__c from Superseding_Policy_Proposal_Mapping__c WHERE Current_Policy__c = :policy.Id ];
