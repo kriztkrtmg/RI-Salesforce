@@ -1685,6 +1685,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Record_Type_Initial__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Reason_for_Unsuccessful_Winback__c</field>
         <readable>true</readable>
@@ -5527,6 +5532,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Task.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Closure_Reason_CrossSell__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
