@@ -1,0 +1,140 @@
+<template>
+	<lightning-card title="Log Filter">
+		<div class="slds-p-around_medium">
+			<div class="slds-grid slds-gutters">
+				<!-- Left Column -->
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-combobox
+						label="Action"
+						value={action}
+						name="action"
+						options={actionOptions}
+						onchange={handleChange}
+					></lightning-combobox>
+
+					<lightning-input
+						label="API Path"
+						value={apiPath}
+						name="apiPath"
+						onchange={handleChange}
+					></lightning-input>
+
+					<lightning-record-picker
+						label="Created By"
+						name="createdById"
+						placeholder="Enter the name of the user to search"
+						object-api-name="User"
+						onchange={handleChange}
+						value={createdById}
+					></lightning-record-picker>
+
+					<lightning-record-picker
+						label="Last Modified By"
+						name="lastModifiedById"
+						placeholder="Enter the name of the user to search"
+						object-api-name="User"
+						onchange={handleChange}
+						value={lastModifiedById}
+					></lightning-record-picker>
+
+					<lightning-record-picker
+						label="Owner"
+						name="ownerId"
+						placeholder="Enter the name of the user to search"
+						object-api-name="User"
+						onchange={handleChange}
+						value={ownerId}
+					></lightning-record-picker>
+				</div>
+
+				<!-- Right Column -->
+				<div class="slds-col slds-size_1-of-2">
+					<lightning-input
+						label="Record ID"
+						value={recordId}
+						name="recordId"
+						onchange={handleChange}
+					></lightning-input>
+
+					<lightning-combobox
+						label="SObject Type"
+						value={sObjectType}
+						name="sObjectType"
+						options={sObjectOptions}
+						onchange={handleChange}
+					></lightning-combobox>
+
+					<lightning-combobox
+						label="Status"
+						value={status}
+						name="status"
+						options={statusOptions}
+						onchange={handleChange}
+					></lightning-combobox>
+
+					<lightning-record-picker
+						label="User"
+						name="user"
+						placeholder="Enter the name of the user to search"
+						object-api-name="User"
+						onchange={handleChange}
+						value={user}
+					></lightning-record-picker>
+
+					<div class="slds-grid slds-grid_align-spread">
+						<lightning-input
+							type="date"
+							label="Start Date"
+							name="startDate"
+							value={startDate}
+							onchange={handleChange}
+						></lightning-input>
+						<lightning-input
+							type="date"
+							label="End Date"
+							name="endDate"
+							value={endDate}
+							onchange={handleChange}
+						></lightning-input>
+					</div>
+				</div>
+			</div>
+
+			<!-- Search Button -->
+			<div class="slds-m-top_medium slds-text-align_center">
+				<lightning-button
+					label="Clear"
+					variant="neutral"
+					onclick={handleClear}
+					class="slds-m-right_medium"
+				></lightning-button>
+				<lightning-button label="Search Logs" variant="brand" onclick={searchLogs}></lightning-button>
+			</div>
+
+			<!-- Number of Records Found -->
+			<template if:true={hasLogs}>
+				<p class="slds-m-top_medium slds-text-title_caps">Records Found: <strong>{recordCount}</strong></p>
+				<br />
+				<lightning-button
+					label="Download Logs as CSV"
+					variant="neutral"
+					onclick={downloadLogsCSV}
+				></lightning-button>
+				<br />
+				<br />
+				<lightning-datatable
+					class="slds-m-top_medium"
+					data={logs}
+					columns={columns}
+					key-field="Id"
+					is-loading={isLoading}
+				>
+				</lightning-datatable>
+				<template if:true={hasMoreData}>
+					<br />
+					<a onclick={loadMoreData}>Show 10 More...</a>
+				</template>
+			</template>
+		</div>
+	</lightning-card>
+</template>
