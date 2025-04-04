@@ -1,7 +1,7 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObject>, Schedulable {
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		return Database.getQueryLocator('SELECT Id, Resolution__c, Customer_Number__c FROM Call_Log__c');
+		return Database.getQueryLocator('SELECT Id, Resolution__c, Customer_Number__c FROM Call_Log__c WHERE Customer_Number__c != null');
 	}
 
 	public void execute(Database.BatchableContext batchableContext, List<Call_Log__c> callLogs) {
@@ -63,9 +63,6 @@ public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObjec
 
 		for (Call_Log__c call : callLogs) {
 			String customerNumber = call.Customer_Number__c;
-			if (String.isBlank(customerNumber)) {
-				continue; // Skip null or empty customer numbers
-			}
 
 			// Initialize map if not present
 			if (!callCounts.containsKey(customerNumber)) {
