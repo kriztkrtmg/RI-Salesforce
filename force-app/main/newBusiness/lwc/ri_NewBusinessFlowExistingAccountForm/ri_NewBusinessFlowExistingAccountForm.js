@@ -197,18 +197,15 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     }
 
     handleSendOutreach() {
-        if (this.departmentForLobOrAccount === 'Personal') {
-            if (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners') {
+        if (this.departmentForLobOrAccount === 'Personal' &&
+            (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners')) {
                 this.isOutreach = true;
                 this.productType = this.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
                 this.handleCreateAccountOrPolicy();
             } else {
-                this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type." + this.policyCoverageType);
+                this.showToast("Oops! No Forms Available", "It looks like there are no intake forms available for the selected policy type at this time.", "warning");
             }
-        } else {
-            this.showToast("Warning", "Outreach cannot be sent for commercial policies.");
         }
-    }
 
     handleOutreach() {
         createOutreach({

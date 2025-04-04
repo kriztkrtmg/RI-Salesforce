@@ -262,7 +262,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			this.productType = this.formData.policyCoverageType === 'Personal Auto' ? 'AUTO' : 'HOME';
 			this.handleCreateAccountOrPolicy(); // Proceed to create the account/policy and send outreach
 		} else {
-			this.showToast("Warning", "Outreach cannot be sent for the selected policy coverage type: " + this.formData.policyCoverageType);
+			this.showToast("Oops! No Forms Available", "It looks like there are no intake forms available for the selected policy type at this time.", "warning");
 		}
 	}
 
