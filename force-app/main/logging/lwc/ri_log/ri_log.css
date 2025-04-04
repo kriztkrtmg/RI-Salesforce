@@ -1,0 +1,12 @@
+:host {
+	display: block;
+}
+
+.slds-grid {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.slds-col {
+	padding: 0.75rem;
+}
