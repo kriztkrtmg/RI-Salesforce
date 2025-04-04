@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <formula>IF(
 OR(
-OwnerId = $User.Id,
+CreatedBy.Id = $User.Id,
 Agent__r.VRNA__Producers_User_Record__c = $User.Id
 ),
 TRUE,

@@ -256,6 +256,12 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	}
 
 	handleSendOutreach() {
+		// First validate the required fields
+		if (!this.validateFields()) {
+			return; // Stop execution if validation fails
+		}
+	
+		// Only proceed with outreach if validation passes
 		// Check if the policy coverage type is valid for outreach
 		if (this.formData.policyCoverageType === 'Personal Auto' || this.formData.policyCoverageType === 'Homeowners') {
 			this.isOutreach = true;
