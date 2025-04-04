@@ -1,7 +1,7 @@
 /**
  * @description       : Helper calss for Accounts
  * @author            : Binod
- * @last modified on  : 02-04-2025
+ * @last modified on  : 04-04-2025
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public without sharing class RI_AccountSelector {
@@ -22,6 +22,7 @@ public without sharing class RI_AccountSelector {
 		'ShippingStreet',
 		'ShippingCity',
 		'ShippingState',
+		'ShippingStateCode',
 		'ShippingPostalCode',
 		'BillingStreet',
 		'BillingCity',
