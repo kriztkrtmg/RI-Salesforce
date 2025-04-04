@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 04-02-2025
+ * @last modified on  : 04-04-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -199,6 +199,10 @@ public with sharing class RI_QuickProposal {
 
 			if (account.Customer_Service_Rep__c != null) {
 				policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+			}
+
+			if (account.ShippingStateCode != null) {
+				policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
 			}
 
 			insert policy;

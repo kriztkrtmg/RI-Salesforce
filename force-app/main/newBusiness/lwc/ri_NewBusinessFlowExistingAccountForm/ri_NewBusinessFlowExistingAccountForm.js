@@ -197,6 +197,12 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     }
 
     handleSendOutreach() {
+        // First validate the required fields
+    if (!this.validateFields()) {
+        return; // Stop execution if validation fails
+    }
+
+    // Only proceed with outreach if validation passes
         if (this.departmentForLobOrAccount === 'Personal' &&
             (this.policyCoverageType === 'Personal Auto' || this.policyCoverageType === 'Homeowners')) {
                 this.isOutreach = true;
