@@ -62,6 +62,11 @@
                 <label>Multi Policy Discount Proof</label>
             </value>
             <value>
+                <fullName>No Loss Letter</fullName>
+                <default>false</default>
+                <label>No Loss Letter</label>
+            </value>
+            <value>
                 <fullName>Other Structure Coverage B Exclusion</fullName>
                 <default>false</default>
                 <label>Other Structure Coverage B Exclusion</label>
@@ -90,6 +95,16 @@
                 <fullName>Signed Commercial Lines Intake Form</fullName>
                 <default>false</default>
                 <label>Signed Commercial Lines Intake Form</label>
+            </value>
+            <value>
+                <fullName>Signed FDD</fullName>
+                <default>false</default>
+                <label>Signed FDD</label>
+            </value>
+            <value>
+                <fullName>Signed NDA</fullName>
+                <default>false</default>
+                <label>Signed NDA</label>
             </value>
             <value>
                 <fullName>Signed Terrorism Form</fullName>
