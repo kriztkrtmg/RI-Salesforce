@@ -48,7 +48,14 @@ public with sharing class RI_Task{
         'Mortgagee Change',
         'Policy Related Query',
         'Policy Payment Inquiry',
-        'Renewal Query'
+        'Renewal Query',
+        'ID Cards / Proof of Insurance',
+        'New Policy Inquiry',
+        'General Inquiry'
+    };
+
+    private static final Set<String> QUICK_SERVICE_TASKS_24 = new Set<String>{
+        'Inspection Related'
     };
     private List<Task> newList;
     private Map<Id, Task> oldMap;
@@ -218,6 +225,10 @@ public with sharing class RI_Task{
             }
             else if(MANUAL_TASKS_5PM.contains(taskType) || QUICK_SERVICE_TASKS_5PM.contains(srType)){
                 slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 0 , true);
+                slaCalculated = true;
+            }
+            else if(QUICK_SERVICE_TASKS_24.contains(srType)){
+                slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 24, false);
                 slaCalculated = true;
             }
             //After Insert for a Task with an SLA
