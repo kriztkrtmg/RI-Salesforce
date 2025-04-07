@@ -19,7 +19,7 @@
         <matchingRule>Agent_Account_Matching_Rule</matchingRule>
         <objectMapping xsi:nil="true"/>
     </duplicateRuleMatchRules>
-    <isActive>false</isActive>
+    <isActive>true</isActive>
     <masterLabel>Agent Account Duplicate Rule</masterLabel>
     <securityOption>BypassSharingRules</securityOption>
     <sortOrder>5</sortOrder>
