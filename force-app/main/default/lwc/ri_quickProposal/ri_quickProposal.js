@@ -124,6 +124,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track coverageOptions = [];
 	coverageTypePicklistData;
 	@track proposalStatusOptions = [];
+	@track proposalStatus = "";
 	@track coverageType = "";
 	@track coverageValue = "";
 	@track coverageDetail = [];
@@ -150,6 +151,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
 		{ label: "Premium", fieldName: "premiumAmount" },
 		{ label: "Term (in months)", fieldName: "policyTerm" },
+		{ label: "Status", fieldName: "proposalStatus" },
 		{ label: "File", fieldName: "fileName" }
 	];
 	proposalColumns = [
@@ -971,9 +973,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					.catch((error) => {
 						console.error("Error sending email:", error);
 						this.showToast("Error", error.body.message, "error");
-					})
-					.finally(() => {
-						this.isLoading = false;
 					});
 			} catch (error) {
 				console.error("Error sending email:", error);
@@ -1069,6 +1068,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		} else if (field === "selectedCoverageOption") {
 			this.selectedCoverageOption = event.detail.value;
 			this.setCoverageTypeOptions(this.selectedCoverageOption);
+		} else if (field === "proposalStatus") {
+			this.proposalStatus = event.detail.value;
 		}
 	}
 
@@ -1212,6 +1213,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			isValid = false;
 			missingFields.push("Term");
 		}
+		if (!this.proposalStatus) {
+			isValid = false;
+			missingFields.push("Proposal Status");
+		}
 		if (!isValid) {
 			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
 		}
@@ -1243,7 +1248,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					premiumAmount: "$" + this.quotePremiumAmount,
 					policyTerm: this.policyTerm,
 					recommendedQuote: this.recommendedQuote,
-					fileName: this.fileName
+					fileName: this.fileName,
+					proposalStatus: this.proposalStatus
 				};
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
@@ -1251,7 +1257,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
 					Competitive_Quote_Flag__c: this.recommendedQuote,
-					Policy__c: this.selectedPolicyId
+					Policy__c: this.selectedPolicyId,
+					Status__c: this.proposalStatus
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
@@ -1439,6 +1446,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.isQuoteAdded = true;
 		this.fileData = null;
 		this.fileExtension = "";
+		this.proposalStatus = "";
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrierPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
@@ -1477,17 +1485,19 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			recordPicker.clearSelection();
 		}
 	}
+
 	handleProposalPage() {
-		if (this.carrierName && this.quotePremiumAmount) {
+		if (this.validateQuote()) {
 			this.handleAddMore();
+			this.proposalPage = true;
+			this.isDisabledPreview = true;
+			this.isCreatingNewAccount = false;
+			this.isAddQuote = false;
+			this.quoteDetails = [];
+			this.clearAccountForm();
 		}
-		this.proposalPage = true;
-		this.isDisabledPreview = true;
-		this.isCreatingNewAccount = false;
-		this.isAddQuote = false;
-		this.quoteDetails = [];
-		this.clearAccountForm();
 	}
+	
 	handleFileChange(event) {
 		const file = event.target.files[0];
 		console.log("file:", file);
@@ -1584,9 +1594,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);
-					})
-					.finally(() => {
-						this.isLoading = false;
 					});
 			}
 		} catch (error) {

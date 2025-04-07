@@ -518,7 +518,7 @@ public without sharing class RI_QuotingController {
      * Called when wanting to get updates on the Transaction from RnQ api
      */
     @AuraEnabled
-    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout){
+    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout, boolean isFinished){
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         if(!makeCallout){
             return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) //This is silly
@@ -529,7 +529,9 @@ public without sharing class RI_QuotingController {
         }
         List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> flattenedResponses = RI_QuoteSubmissionCalloutService.getQuoteResult(quoteRequest);
         // Calling future method for setting the Rating_Response__c field
-        RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        if(isFinished){
+            RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        }
         return flattenedResponses;
     }
 
@@ -541,6 +543,14 @@ public without sharing class RI_QuotingController {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
             Set<String> carriersSet = new Set<String>(selectedCarriers);
+            String quotingStateCode = RI_QuotingPicklistController.extractRatingState(quoteRequest);
+
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Policy_Type__c, VRNA__Department__c
+                FROM VRNA__Policy__c
+                WHERE Id = :quoteRequest.Policy__c
+                LIMIT 1
+            ];
 
             Product2 product = [
                 SELECT Id,
@@ -550,47 +560,43 @@ public without sharing class RI_QuotingController {
                 LIMIT 1
             ];
 
+            Map<String, Id> quotingCarrierCodeToCarrierAccountMap = new Map<String, Id>();
+            List<Carrier_Attribute__c> carrierAttributes = [
+                SELECT Id, Carrier__c, Quoting_Carrier_Code__c
+                FROM Carrier_Attribute__c
+                WHERE Appointed_LOBs__c = :policy.VRNA__Policy_Type__c
+                AND State__c = :quotingStateCode
+                AND Rater_Available__c = true
+                AND Additional_Qualifier_c__c LIKE :('%' + policy.VRNA__Department__c + '%')
+                AND Quoting_Carrier_Code__c IN :carriersSet
+            ];
+
+            if(!carrierAttributes.isEmpty()) {
+                for (Carrier_Attribute__c ca : carrierAttributes) {
+                    quotingCarrierCodeToCarrierAccountMap.put(ca.Quoting_Carrier_Code__c, ca.Carrier__c);
+                }
+            }
+
             List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultResponses =
                 (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
                     quoteRequest.Rating_Response__c,
                     List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
                 );
 
-            List<Quote__c> quotesToInsert = new List<Quote__c>();
-            Map<String, Quote_Line_Item__c> quoteLineItemsByProviderId = new Map<String, Quote_Line_Item__c>();
-            List<Quote_Line_Item__c> quoteLineItemsToInsert = new List<Quote_Line_Item__c>();
+            List<Proposed_Carrier__c> proposedCarrierToInsert = new List<Proposed_Carrier__c>();
             for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
                 if (carriersSet.contains(quoteResultResponse.carrierCode) &&
                     quoteResultResponse.carrierCode != null
                 ) {
-                    Quote__c carrierQuote = RI_QuotingHelper.createQuote(quoteRequest, quoteResultResponse);
-                    carrierQuote.Carrier_Code__c = quoteResultResponse.carrierCode;
-                    quotesToInsert.add(carrierQuote);
-
-                    Quote_Line_Item__c quoteLineItem = new Quote_Line_Item__c();
-                    quoteLineItem.Product__c = product.Id;
-                    quoteLineItem.Quoting_with__c = RI_QuotingHelper.CARRIER;
-                    quoteLineItem.Quote__c = carrierQuote.Id;
-                    quoteLineItemsByProviderId.put(quoteResultResponse.carrierCode,
-                        quoteLineItem
-                    );
+                    Proposed_Carrier__c proposedCarrier = RI_QuotingHelper.createProposedCarrier(quoteRequest, quoteResultResponse, quotingCarrierCodeToCarrierAccountMap);
+                    proposedCarrierToInsert.add(proposedCarrier);
                 }
             }
 
-            if (!quotesToInsert.isEmpty()) {
-                insert quotesToInsert;
-
-                for (Quote__c quote : quotesToInsert) {
-                    if (quoteLineItemsByProviderId.containsKey(quote.Carrier_Code__c)) {
-                        quoteLineItemsByProviderId.get(quote.Carrier_Code__c).Quote__c = quote.Id;
-                        quoteLineItemsToInsert.add(quoteLineItemsByProviderId.get(quote.Carrier_Code__c));
-                    }
-                }
+            if (!proposedCarrierToInsert.isEmpty()) {
+                insert proposedCarrierToInsert;
             }
 
-            if (!quoteLineItemsToInsert.isEmpty()) {
-                insert quoteLineItemsToInsert;
-            }
         } catch (Exception e) {
             Logger.error(e.getMessage(), e);
             Logger.saveLog();

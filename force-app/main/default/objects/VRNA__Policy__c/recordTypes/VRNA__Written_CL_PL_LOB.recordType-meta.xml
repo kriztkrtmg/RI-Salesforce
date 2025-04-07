@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__Written_CL_PL_LOB</fullName>
     <active>true</active>
@@ -355,6 +355,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Low_CSAT</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Low_Engagement_Score</fullName>
             <default>false</default>
         </values>
@@ -368,6 +372,14 @@
         </values>
         <values>
             <fullName>No_Risk_Review_Conducted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Persistent_Issue</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unresolved_Issue</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -456,19 +468,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Change of Agent</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Chargeback or Fraudulent Transaction</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Compliance Issues</fullName>
             <default>false</default>
         </values>
         <values>
@@ -484,15 +488,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Expired Payment Method</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Failed Inspection</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Financial Instability of Business</fullName>
             <default>false</default>
         </values>
         <values>
@@ -512,19 +508,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Insufficient Funds</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insurer%27s Business Strategy Changes</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Licensing Problems</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Mergers %26 Acquisitions</fullName>
+            <fullName>Agents Licensing Issue</fullName>
             <default>false</default>
         </values>
         <values>
@@ -548,10 +532,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Not Taken</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Photo Proofs Not Provided</fullName>
             <default>false</default>
         </values>
@@ -565,10 +545,6 @@
         </values>
         <values>
             <fullName>Policyholder Requested Payment Plan Termination</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Policyholder Requested Termination</fullName>
             <default>false</default>
         </values>
         <values>
@@ -616,7 +592,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Work Completed</fullName>
+            <fullName>Renovation Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reconstruction Completed</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -998,6 +978,10 @@
             <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Renegade Insurance Franchising LLC</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Are_benefits_purchased_through_a_trust__c</picklist>
@@ -1091,6 +1075,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bellwether Risk Management, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
@@ -1112,6 +1100,10 @@
         </values>
         <values>
             <fullName>Golden Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Harun Ciplak</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1222,10 +1214,6 @@
         </values>
         <values>
             <fullName>Insured Cannot Afford</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Insured Request</fullName>
             <default>false</default>
         </values>
         <values>

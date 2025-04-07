@@ -779,7 +779,7 @@ export default class QuoteWizard extends LightningElement {
         this.dispatchEvent(
             new ShowToastEvent({
                 title: SUCCESS_TITLE,
-                message: "Quotes have been successfully saved.",
+                message: "Quotes have been successfully saved to Proposal.",
                 variant: "success",
                 mode: "dismissable",
                 duration: 3000 //3 seconds

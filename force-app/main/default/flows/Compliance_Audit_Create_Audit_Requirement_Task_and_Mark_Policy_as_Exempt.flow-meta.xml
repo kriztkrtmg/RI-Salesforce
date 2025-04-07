@@ -453,6 +453,12 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Internal Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>WhatId</field>
             <value>
                 <elementReference>Get_Policy.Id</elementReference>

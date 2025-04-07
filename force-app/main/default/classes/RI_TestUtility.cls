@@ -719,6 +719,18 @@ public class RI_TestUtility {
     	}
         return record;
     }
+    
+    @TestVisible
+    public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String quotingCarrierCode, String policyType, String quotingState){
+        Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
+        carrierAttribute.Carrier__c = accountId;
+		carrierAttribute.Quoting_Carrier_Code__c = quotingCarrierCode;
+		carrierAttribute.Appointed_LOBs__c = policyType;
+		carrierAttribute.State__c = quotingState;
+		carrierAttribute.Rater_Available__c = true;
+		carrierAttribute.Additional_Qualifier_c__c = 'Personal';
+        return carrierAttribute;
+    }
 
 	@TestVisible
 	public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
@@ -849,6 +861,7 @@ public class RI_TestUtility {
 		Quote_Request__c quoteRequest = new Quote_Request__c();
 		quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
 		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+        quoteRequest.Transaction_Id__c = 'Trans12345';
 		return quoteRequest;
 	}
 
@@ -1112,5 +1125,36 @@ public class RI_TestUtility {
 			Applicable_Policy_Type__c = policyType,
 			Is_Applicable_For_All_Types__c = false
 		);
+	}
+
+	@TestVisible
+	static List<RI_Log__c> createLogs(User testUser) {
+		List<RI_Log__c> logs = new List<RI_Log__c>();
+
+		logs.add(
+			new RI_LoggingBuilder('Created', 'Account')
+				.setApiPath('/api/v1/test')
+				.setStatus('Success')
+				.setDescription('Created a new account record')
+				.setNumberOfRecords(1)
+				.setOwnerId(testUser.Id)
+				.setRecordId('001FakeRecordId1')
+				.setSObjectType('Account')
+				.build()
+		);
+
+		logs.add(
+			new RI_LoggingBuilder('Updated', 'Contact')
+				.setApiPath('/api/v1/update')
+				.setStatus('Failed')
+				.setDescription('Failed to update contact record')
+				.setNumberOfRecords(1)
+				.setOwnerId(testUser.Id)
+				.setRecordId('001FakeRecordId2')
+				.setSObjectType('Contact')
+				.build()
+		);
+
+		return logs;
 	}
 }

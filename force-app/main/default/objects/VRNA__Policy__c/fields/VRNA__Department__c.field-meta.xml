@@ -195,12 +195,19 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Business Automobile</controllingFieldValue>
+            <controllingFieldValue>Commercial Package</controllingFieldValue>
+            <controllingFieldValue>Excess Liability</controllingFieldValue>
+            <controllingFieldValue>Garage And Dealers</controllingFieldValue>
+            <controllingFieldValue>General Liability</controllingFieldValue>
+            <controllingFieldValue>Garage Keepers Legal Liability</controllingFieldValue>
             <controllingFieldValue>Motor Carrier</controllingFieldValue>
             <controllingFieldValue>Motor Truck Cargo</controllingFieldValue>
             <controllingFieldValue>Non-Trucking Liability</controllingFieldValue>
+            <controllingFieldValue>Occupational Accident</controllingFieldValue>
             <controllingFieldValue>Physical Damage</controllingFieldValue>
             <controllingFieldValue>Transportation</controllingFieldValue>
             <controllingFieldValue>Truckers</controllingFieldValue>
+            <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>
             <valueName>Trucking</valueName>
         </valueSettings>
     </valueSet>

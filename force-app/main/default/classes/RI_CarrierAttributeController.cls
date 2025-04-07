@@ -22,7 +22,7 @@
      */
     @AuraEnabled(cacheable = true)
     public static String getSimpleQuery() {
-        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Sub_LOBs__c' +
+        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
                 ' FROM Carrier_Attribute__c ' + 
                 ' WHERE Carrier__c != \'\'';
     }
@@ -95,6 +95,23 @@
                 escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
             }
             return ' AND (Additional_Qualifier__c LIKE \'%' + String.join(escapedQualifiers, '%\' OR Additional_Qualifier__c LIKE \'%') + '%\')';
+        }
+        return '';
+    }
+
+    /**
+     * @description Method to provide query filter for Additional_Qualifier_c__c
+     * @param tags
+     * @return string
+     */
+    public static String getadditionalQualifierTagsFilter(String tags) {
+        if (String.isNotBlank(tags)) {
+            List<String> qualifiers = tags.split(',');
+            List<String> escapedQualifiers = new List<String>();
+            for (String qualifier : qualifiers) {
+                escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
+            }
+            return ' AND (Additional_Qualifier_c__c LIKE \'%' + String.join(escapedQualifiers, '%\' OR Additional_Qualifier_c__c LIKE \'%') + '%\')';
         }
         return '';
     }
@@ -194,6 +211,10 @@
         filterClauses += getStatusFilter(filter.appointmentStatus);
         filterClauses += getAppetiteFilter(filter.appetites);
         filterClauses += getRaterFilter(filter.raterAvailable);
+        //Handling for Department filter in the tags
+        if (filter.department != null && String.isNotBlank(filter.department) && filter.department != 'All') {
+            filterClauses += getadditionalQualifierTagsFilter(filter.department);
+        }
         return filterClauses;
     }
 
