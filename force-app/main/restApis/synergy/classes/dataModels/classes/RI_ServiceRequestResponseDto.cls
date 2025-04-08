@@ -1,5 +1,5 @@
-global class RI_ServiceRequestResponseDto {
-	global String id;
-    global Boolean success;
-    global Object error;
+public class RI_ServiceRequestResponseDto {
+	public String id;
+    public Boolean success;
+    public Object error;
 }
