@@ -4292,6 +4292,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Quote_Request__c.Department__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Quote_Request__c.Policy_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
