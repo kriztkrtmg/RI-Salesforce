@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <available>true</available>
+    <description>If a client misses their Renewal Review call, a follow-up email is sent reiterating the call&apos;s purpose, offering direct AM contact, and promoting cross-sell opportunities.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Review Call - No Answer Initial Call</name>
+    <packageVersions>
+        <majorNumber>1</majorNumber>
+        <minorNumber>774</minorNumber>
+        <namespace>VRNA</namespace>
+    </packageVersions>
+    <style>none</style>
+    <subject>URGENT - Upcoming non-renewal of insurance</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
