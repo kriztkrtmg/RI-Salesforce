@@ -1,9 +1,41 @@
+/**
+ * This class implements a batch job and schedulable job to identify and flag unresolved issues in call logs.
+ *
+ * It works in the following steps:
+ * 1. Retrieves all Call_Log__c records with a customer number.
+ * 2. Calculates resolution rates per customer number.
+ * 3. Flags customer numbers with ≤ 25% resolution rate.
+ * 4. Identifies associated accounts via Call_Log_Junction__c.
+ * 5. Updates related VRNA__Policy__c records by adding the 'Unresolved_Issue' flag under Engagement_Related_Risk__c.
+ *
+ * This job can be run as a batch process or scheduled for periodic execution.
+ **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObject>, Schedulable {
+	/**
+	 * Starts the batch job. Retrieves Call_Log__c records that have a Customer Number.
+	 * This serves as the entry point for the batch process.
+	 *
+	 * @param batchableContext The batchable context passed by the system.
+	 * @return QueryLocator of Call_Log__c records with non-null Customer_Number__c.
+	 **/
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		return Database.getQueryLocator('SELECT Id, Resolution__c, Customer_Number__c FROM Call_Log__c WHERE Customer_Number__c != null');
+		Logger.info('RI_UnresolvedIssueRiskFlagging Batch Started');
+		Logger.saveLog();
+		return Database.getQueryLocator(
+			'SELECT Id, Resolution__c, Customer_Number__c FROM Call_Log__c WHERE Customer_Number__c != null'
+		);
 	}
 
+	/**
+	 * Processes a batch of Call_Log__c records:
+	 * - Computes resolution statistics per customer number.
+	 * - Flags phone numbers with ≤ 25% resolution rate.
+	 * - Identifies and updates related policies with an 'Unresolved_Issue' risk tag.
+	 *
+	 * @param batchableContext The batchable context passed by the system.
+	 * @param callLogs List of Call_Log__c records to process in this batch.
+	 **/
 	public void execute(Database.BatchableContext batchableContext, List<Call_Log__c> callLogs) {
 		// Map to store count of total and resolved calls per customer number
 		Map<String, Map<String, Integer>> callCounts = countCallLogs(callLogs);
@@ -48,16 +80,32 @@ public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObjec
 		}
 	}
 
+	/**
+	 * Called once after all batch chunks are processed.
+	 * Logs the completion of the batch process.
+	 *
+	 * @param batchableContext The batchable context passed by the system.
+	 **/
 	public void finish(Database.BatchableContext batchableContext) {
 		Logger.info('RI_UnresolvedIssueRiskFlagging Batch Completed');
 		Logger.saveLog();
 	}
 
+	/**
+	 * Schedulable entry point. Triggers the batch job when scheduled.
+	 *
+	 * @param schedulableContext The context passed by the system when scheduled.
+	 **/
 	public void execute(SchedulableContext schedulableContext) {
 		Database.executeBatch(this); // Execute batch with defined size
 	}
 
-	// Count total and resolved calls per customer number
+	/**
+	 * Counts total and resolved calls per customer number.
+	 *
+	 * @param callLogs List of Call_Log__c records to analyze.
+	 * @return Map of customer number → Map with 'total' and 'resolved' counts.
+	 **/
 	private static Map<String, Map<String, Integer>> countCallLogs(List<Call_Log__c> callLogs) {
 		Map<String, Map<String, Integer>> callCounts = new Map<String, Map<String, Integer>>();
 
@@ -73,14 +121,19 @@ public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObjec
 			callCounts.get(customerNumber).put('total', callCounts.get(customerNumber).get('total') + 1);
 
 			// Increment resolved calls if applicable
-			if ('Resolved'.equalsIgnoreCase(call.Resolution__c)) {
+			if (call.Resolution__c == 'Resolved') {
 				callCounts.get(customerNumber).put('resolved', callCounts.get(customerNumber).get('resolved') + 1);
 			}
 		}
 		return callCounts;
 	}
 
-	// Identify phone numbers with ≤ 25% resolution rate
+	/**
+	 * Identifies phone numbers with resolution rate ≤ 25%.
+	 *
+	 * @param callCounts Map of customer number → Map with 'total' and 'resolved' call counts.
+	 * @return Set of customer numbers flagged as unresolved.
+	 **/
 	private static Set<String> getFlaggedPhoneNumbers(Map<String, Map<String, Integer>> callCounts) {
 		Set<String> flaggedPhoneNumbers = new Set<String>();
 
@@ -100,7 +153,12 @@ public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObjec
 		return flaggedPhoneNumbers;
 	}
 
-	// Retrieve accounts associated with flagged phone numbers
+	/**
+	 * Retrieves account IDs linked to flagged customer numbers from the junction object.
+	 *
+	 * @param flaggedPhoneNumbers Set of customer numbers with low resolution rate.
+	 * @return Set of related Account IDs.
+	 **/
 	private static Set<Id> getFlaggedAccounts(Set<String> flaggedPhoneNumbers) {
 		Set<Id> accountIds = new Set<Id>();
 
@@ -116,7 +174,11 @@ public class RI_UnresolvedIssueRiskFlagging implements Database.Batchable<sObjec
 		return accountIds;
 	}
 
-	// Log save results, handling errors in bulk
+	/**
+	 * Logs failed DML operations during policy updates.
+	 *
+	 * @param results List of SaveResult from the DML update operation.
+	 **/
 	private void logSaveResults(List<Database.SaveResult> results) {
 		List<String> errorMessages = new List<String>();
 		for (Database.SaveResult result : results) {
