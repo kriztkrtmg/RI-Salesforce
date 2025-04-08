@@ -100,14 +100,12 @@
         <default>false</default>
         <label>FARMERSOFSALEM</label>
     </customValue>
-    </customValue>
-        <customValue>
+    <customValue>
         <fullName>FLFAMILYINSURANCE</fullName>
         <default>false</default>
         <label>FLFAMILYINSURANCE</label>
     </customValue>
-    </customValue>
-        <customValue>
+    <customValue>
         <fullName>FLPENINSULA</fullName>
         <default>false</default>
         <label>FLPENINSULA</label>
@@ -222,7 +220,7 @@
         <default>false</default>
         <label>ORION</label>
     </customValue>
-        <customValue>
+    <customValue>
         <fullName>OVATION</fullName>
         <default>false</default>
         <label>OVATION</label>
