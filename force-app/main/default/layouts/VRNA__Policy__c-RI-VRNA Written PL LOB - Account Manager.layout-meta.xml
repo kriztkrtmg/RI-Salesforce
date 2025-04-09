@@ -41,7 +41,7 @@
                 <field>VRNA__Sub_Producer_2__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>Referred_by__c</field>
             </layoutItems>
             <layoutItems>
