@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_SMS_to_Customer</name>
+        <label>Send SMS to Customer</label>
+        <locationX>138</locationX>
+        <locationY>863</locationY>
+        <actionName>TwilioSF__TwilioSendSMS</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_sentToCustomer</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>For_Each_Account_in_Accounts</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>message</name>
+            <value>
+                <elementReference>CustomerSMSTemplate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>For_Each_Account_in_Accounts.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>toNumber</name>
+            <value>
+                <elementReference>For_Each_Account_in_Accounts.Phone</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_SMS_to_Unknown_Caller</name>
+        <label>Send SMS to Unknown Caller</label>
+        <locationX>314</locationX>
+        <locationY>971</locationY>
+        <actionName>TwilioSF__TwilioSendSMS</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>message</name>
+            <value>
+                <elementReference>UnknownCallerSMSTemplate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>Get_Unkown_Caller_Account.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>toNumber</name>
+            <value>
+                <elementReference>$Record.Customer_Number__c</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_SMS_to_Vendor</name>
+        <label>Send SMS to Vendor</label>
+        <locationX>666</locationX>
+        <locationY>863</locationY>
+        <actionName>TwilioSF__TwilioSendSMS</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_sentToVendor</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>For_Each_Account_in_Accounts</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>message</name>
+            <value>
+                <elementReference>VendorSMSTemplate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recordId</name>
+            <value>
+                <elementReference>For_Each_Account_in_Accounts.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>toNumber</name>
+            <value>
+                <elementReference>For_Each_Account_in_Accounts.Phone</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>TwilioSF__TwilioSendSMS</nameSegment>
+    </actionCalls>
+    <apiVersion>61.0</apiVersion>
+    <assignments>
+        <name>Update_sentToCustomer</name>
+        <label>Update sentToCustomer</label>
+        <locationX>138</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>sentToCustomer</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>For_Each_Account_in_Accounts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Update_sentToVendor</name>
+        <label>Update sentToVendor</label>
+        <locationX>666</locationX>
+        <locationY>971</locationY>
+        <assignmentItems>
+            <assignToReference>sentToVendor</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>For_Each_Account_in_Accounts</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Account_Found_Type</name>
+        <label>Account Found Type?</label>
+        <locationX>666</locationX>
+        <locationY>755</locationY>
+        <defaultConnector>
+            <targetReference>For_Each_Account_in_Accounts</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default</defaultConnectorLabel>
+        <rules>
+            <name>Customer</name>
+            <conditionLogic>(1 OR 2) AND 3</conditionLogic>
+            <conditions>
+                <leftValueReference>For_Each_Account_in_Accounts.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Individual_Account_Customer</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>For_Each_Account_in_Accounts.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Business_Account_Customer</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>sentToCustomer</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_SMS_to_Customer</targetReference>
+            </connector>
+            <label>Customer</label>
+        </rules>
+        <rules>
+            <name>Vendor</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>For_Each_Account_in_Accounts.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Vendor</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>sentToVendor</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_SMS_to_Vendor</targetReference>
+            </connector>
+            <label>Vendor</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Account_s_Found</name>
+        <label>Account(s) Found?</label>
+        <locationX>182</locationX>
+        <locationY>539</locationY>
+        <defaultConnector>
+            <targetReference>Get_Renegade_System_User</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account_Related_to_the_Customer_Number</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Account_Related_to_the_Customer_Number</leftValueReference>
+                <operator>IsEmpty</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>For_Each_Account_in_Accounts</targetReference>
+            </connector>
+            <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Interaction_on_the_Same_Day</name>
+        <label>Interaction on the Same Day?</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>isInteractionCreatedToday</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Account_Related_to_the_Customer_Number</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>agencyName</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+    {!$Record.Channel_Id__c},
+    &quot;12068148453&quot;, &quot;IHC&quot;,
+    &quot;12393002502&quot;, &quot;Renegade Insurance&quot;,
+    &quot;12813542101&quot;, &quot;JSI&quot;,
+    &quot;13055605567&quot;, &quot;Florida United&quot;,
+    &quot;13056210072&quot;, &quot;Florida United&quot;,
+    &quot;13058172885&quot;, &quot;IHC&quot;,
+    &quot;13058834604&quot;, &quot;Florida United&quot;,
+    &quot;13059443030&quot;, &quot;Florida United&quot;,
+    &quot;13213423440&quot;, &quot;Allstar Insurance&quot;,
+    &quot;13214503076&quot;, &quot;Allstar Insurance&quot;,
+    &quot;13215671142&quot;, &quot;Renegade Insurance&quot;,
+    &quot;13869445555&quot;, &quot;HIG&quot;,
+    &quot;14702390814&quot;, &quot;Renegade Insurance&quot;,
+    &quot;14706138808&quot;, &quot;Renegade Insurance&quot;,
+    &quot;15852705625&quot;, &quot;Allstar Insurance&quot;,
+    &quot;16786883690&quot;, &quot;Renegade Insurance&quot;,
+    &quot;16787225445&quot;, &quot;McKenzie&quot;,
+    &quot;16787339969&quot;, &quot;Renegade Insurance&quot;,
+    &quot;16788557715&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17069898117&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17277322159&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17707233933&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17707591687&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17708747481&quot;, &quot;Renegade Insurance&quot;,
+    &quot;17862885731&quot;, &quot;Renegade Insurance&quot;,
+    &quot;18434664133&quot;, &quot;McKenzie&quot;,
+    &quot;18437842311&quot;, &quot;McKenzie&quot;,
+    &quot;18505225005&quot;, &quot;Gary Harrington&quot;,
+    &quot;18507841688&quot;, &quot;Gary Harrington&quot;,
+    &quot;18882255444&quot;, &quot;HIG&quot;,
+    &quot;19123784070&quot;, &quot;Renegade Insurance&quot;,
+    &quot;19126293232&quot;, &quot;McKenzie&quot;,
+    &quot;19126666422&quot;, &quot;McKenzie&quot;,
+    &quot;Renegade Insurance&quot;
+)</expression>
+    </formulas>
+    <formulas>
+        <name>clientName</name>
+        <dataType>String</dataType>
+        <expression>IF(
+NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
+{!For_Each_Account_in_Accounts.VRNA__First_Name__c},
+{!For_Each_Account_in_Accounts.VRNA__Last_Name__c}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>isInteractionCreatedToday</name>
+        <dataType>Boolean</dataType>
+        <expression>DATEVALUE({!$Record.Interaction_Creation_Time__c}) == TODAY()</expression>
+    </formulas>
+    <interviewLabel>Email/SMS Automation - SMS Notification for Unanswered Calls {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Email/SMS Automation - SMS Notification for Unanswered Calls</label>
+    <loops>
+        <name>For_Each_Account_in_Accounts</name>
+        <label>For Each Account in Accounts</label>
+        <locationX>50</locationX>
+        <locationY>647</locationY>
+        <collectionReference>Get_Account_Related_to_the_Customer_Number</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Account_Found_Type</targetReference>
+        </nextValueConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Unknown_Caller_Contact</name>
+        <label>Create Unknown Caller Contact</label>
+        <locationX>314</locationX>
+        <locationY>863</locationY>
+        <connector>
+            <targetReference>Send_SMS_to_Unknown_Caller</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>AccountId</field>
+            <value>
+                <elementReference>Get_Unkown_Caller_Account.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>FirstName</field>
+            <value>
+                <stringValue>Unknown</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>LastName</field>
+            <value>
+                <stringValue>Caller</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Phone</field>
+            <value>
+                <elementReference>$Record.Customer_Number__c</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Account_Related_to_the_Customer_Number</name>
+        <label>Get Account Related to the Customer Number</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Account_s_Found</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Normalized_Phone_Number__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Customer_Number__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Renegade_System_User</name>
+        <label>Get Renegade System User</label>
+        <locationX>314</locationX>
+        <locationY>647</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Unkown_Caller_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>salesforceadmin@renegadeinsurance.com</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renegade System</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Unkown_Caller_Account</name>
+        <label>Get Unkown Caller Account</label>
+        <locationX>314</locationX>
+        <locationY>755</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_Unknown_Caller_Contact</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Unknown Caller</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedById</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Renegade_System_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>254</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Interaction_on_the_Same_Day</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Direction__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>In Bound</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Customer_Number__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Media_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>VoiceMail</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Interaction_Creation_Time__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Call_Log__c</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>CustomerSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, we received your call. If you need to make payments, access documents, or submit requests for your policy, visit https://insured.renegadeinsurance.com/auth/login?utm_source=sms. If you left a voicemail, we'll review it and follow up when we reopen. Thanks for choosing {!agencyName}!</text>
+    </textTemplates>
+    <textTemplates>
+        <name>UnknownCallerSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Thank you for reaching out to {!agencyName}! Access your policy information at https://insured.renegadeinsurance.com/auth/login?utm_source=sms or get a new quote at https://renegadeinsurance.com. If you left a voicemail, we'll review it and follow up when we reopen!</text>
+    </textTemplates>
+    <textTemplates>
+        <name>VendorSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hello, we received your call. For mortgagee clause updates, EOI, or lender-related requests, visit http://www.lenderdock.com/ for instant processing. Thank you!</text>
+    </textTemplates>
+    <variables>
+        <name>sentToCustomer</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <name>sentToVendor</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+</Flow>
