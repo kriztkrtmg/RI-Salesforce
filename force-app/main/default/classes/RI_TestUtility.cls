@@ -719,6 +719,24 @@ public class RI_TestUtility {
     	}
         return record;
     }
+
+	@TestVisible
+    public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob, Boolean quickQuote) {
+        
+		Set<String> validLobs = new Set<String>{'HOME', 'AUTO', 'FLOOD'};
+		if (!validLobs.contains(lob)) {
+			return null;
+		}
+		
+		Question_Display_Screen__mdt record = new Question_Display_Screen__mdt();
+        record.DeveloperName = 'TEST_HEADER';
+        record.MasterLabel = 'Test Header';
+        record.API_Name__c = 'FIRST_HEADER';
+		record.Priority__c = 1;
+		record.LOB__c = lob;
+		record.Quick_Quote__c = quickQuote;
+        return record;
+    }
     
     @TestVisible
     public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String quotingCarrierCode, String policyType, String quotingState){

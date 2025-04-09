@@ -82,9 +82,11 @@
                 </template>
             </lightning-layout-item>
         </template>
-        <lightning-layout-item padding="around-medium">
-            <lightning-button label="Previous" variant="neutral" onclick={saveForm} class="slds-align_absolute-center"></lightning-button>
-        </lightning-layout-item>
+        <template if:true={showPreviousButton}>
+            <lightning-layout-item padding="around-medium">
+                <lightning-button label="Previous" variant="neutral" onclick={saveForm} class="slds-align_absolute-center"></lightning-button>
+            </lightning-layout-item>
+        </template>
         <lightning-layout-item padding="around-medium" alignment-bump="left">
             <lightning-button label="Continue" variant="brand" onclick={saveForm} class="slds-align_absolute-center"></lightning-button>
         </lightning-layout-item>
