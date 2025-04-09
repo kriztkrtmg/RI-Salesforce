@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <available>true</available>
+    <description>A follow-up template is sent after the Renewal Review call to thank the client, share AM contact info, and invite cross-sale opportunities.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Review - Remarket Request - Price</name>
+    <style>none</style>
+    <subject>Thank you, your requote request is in process.</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
