@@ -1,10 +1,10 @@
-public with sharing class RI_RatingAndQuoting_Token {
+public with sharing class RI_RNQ_Token {
     
     public static String getAuthToken() {
         
         Cache.OrgPartition orgPart = getCachePartition();
-        String cachedToken = (String) orgPart.get(RI_RatingAndQuoting_Config.TOKEN_CACHE_KEY);
-        DateTime cachedExpiry = (DateTime) orgPart.get(RI_RatingAndQuoting_Config.TOKEN_EXPIRY_CACHE_KEY);
+        String cachedToken = (String) orgPart.get(RI_RNQ_Config.TOKEN_CACHE_KEY);
+        DateTime cachedExpiry = (DateTime) orgPart.get(RI_RNQ_Config.TOKEN_EXPIRY_CACHE_KEY);
         
         // Return cached token if valid
         if (cachedToken != null && cachedExpiry != null && cachedExpiry > DateTime.now()) {
@@ -27,7 +27,7 @@ public with sharing class RI_RatingAndQuoting_Token {
         Renegade_Creds__c creds = Renegade_Creds__c.getOrgDefaults();
         Renegade_Org_Settings__c setting = Renegade_Org_Settings__c.getOrgDefaults();
         
-        String tokenUrl = setting.Auth_Base_URL__c + '/' + RI_RatingAndQuoting_Config.AUTH_ENDPOINT;
+        String tokenUrl = setting.Auth_Base_URL__c + '/' + RI_RNQ_Config.AUTH_ENDPOINT;
         String credentials = creds.Auth_Username__c + ':' + creds.Auth_Password__c;
         String authHeader = 'Basic ' + EncodingUtil.base64Encode(Blob.valueOf(credentials));
         String requestBody = 'grant_type=password' +
@@ -69,9 +69,9 @@ public with sharing class RI_RatingAndQuoting_Token {
      * @return Cache.OrgPartition object.
      */
     private static Cache.OrgPartition getCachePartition() {
-        Cache.OrgPartition orgPart = Cache.Org.getPartition(RI_RatingAndQuoting_Config.CACHE_PARTITION);
+        Cache.OrgPartition orgPart = Cache.Org.getPartition(RI_RNQ_Config.CACHE_PARTITION);
         if (orgPart == null) {
-            throw new Cache.CacheException('Cache partition not found: ' + RI_RatingAndQuoting_Config.CACHE_PARTITION);
+            throw new Cache.CacheException('Cache partition not found: ' + RI_RNQ_Config.CACHE_PARTITION);
         }
         return orgPart;
     }
@@ -83,8 +83,8 @@ public with sharing class RI_RatingAndQuoting_Token {
      * @param expiryTime The expiry time of the token.
      */
     private static void storeTokenInCache(Cache.OrgPartition orgPart, String token, DateTime expiryTime) {
-        orgPart.put(RI_RatingAndQuoting_Config.TOKEN_CACHE_KEY, token);
-        orgPart.put(RI_RatingAndQuoting_Config.TOKEN_EXPIRY_CACHE_KEY, expiryTime);
+        orgPart.put(RI_RNQ_Config.TOKEN_CACHE_KEY, token);
+        orgPart.put(RI_RNQ_Config.TOKEN_EXPIRY_CACHE_KEY, expiryTime);
     }
     
     /**
@@ -94,7 +94,7 @@ public with sharing class RI_RatingAndQuoting_Token {
      */
     private static void validateTokenResponse(TokenDto response) {
         if (response.access_token == null || response.expires_in == null) {
-            throw new CalloutException(RI_RatingAndQuoting_Config.TOKEN_VALIDATE_EXCEPTION);
+            throw new CalloutException(RI_RNQ_Config.TOKEN_VALIDATE_EXCEPTION);
         }
     }
     
