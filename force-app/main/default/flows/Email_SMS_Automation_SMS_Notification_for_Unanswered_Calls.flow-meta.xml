@@ -493,12 +493,12 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
     <textTemplates>
         <name>CustomerSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, we received your call. If you need to make payments, access documents, or submit requests for your policy, visit https://insured.renegadeinsurance.com/auth/login?utm_source=sms. If you left a voicemail, we'll review it and follow up when we reopen. Thanks for choosing {!agencyName}!</text>
+        <text>Hi {!clientName}, we received your call. If you need to make payments, access documents, or submit requests for your policy, visit https://rngds.info/yfh5ub3h. If you left a voicemail, we'll review it and follow up when we reopen. Thanks for choosing {!agencyName}!</text>
     </textTemplates>
     <textTemplates>
         <name>UnknownCallerSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Thank you for reaching out to {!agencyName}! Access your policy information at https://insured.renegadeinsurance.com/auth/login?utm_source=sms or get a new quote at https://renegadeinsurance.com. If you left a voicemail, we'll review it and follow up when we reopen!</text>
+        <text>Thank you for reaching out to {!agencyName}! Access your policy information at https://rngds.info/yfh5ub3h or get a new quote at https://renegadeinsurance.com. If you left a voicemail, we'll review it and follow up when we reopen!</text>
     </textTemplates>
     <textTemplates>
         <name>VendorSMSTemplate</name>
