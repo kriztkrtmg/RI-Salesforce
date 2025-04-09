@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 04-04-2025
+ * @last modified on  : 04-09-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -85,9 +85,15 @@ public with sharing class RI_QuickProposal {
 			account.ShippingStreet = (String) accountData.get('ShippingStreet').trim();
 			account.BillingStreet = (String) accountData.get('ShippingStreet').trim();
 		}
+		if (accountData.containsKey('BillingStreet') && isNotNullOrEmpty((String) accountData.get('BillingStreet'))) {
+			account.BillingStreet = (String) accountData.get('BillingStreet').trim();
+		}
 		if (accountData.containsKey('ShippingCity') && isNotNullOrEmpty((String) accountData.get('ShippingCity'))) {
 			account.ShippingCity = (String) accountData.get('ShippingCity').trim();
 			account.BillingCity = (String) accountData.get('ShippingCity').trim();
+		}
+		if (accountData.containsKey('BillingCity') && isNotNullOrEmpty((String) accountData.get('BillingCity'))) {
+			account.BillingCity = (String) accountData.get('BillingCity').trim();
 		}
 		if (
 			accountData.containsKey('ShippingStateCode') &&
@@ -97,11 +103,23 @@ public with sharing class RI_QuickProposal {
 			account.BillingStateCode = (String) accountData.get('ShippingStateCode').trim();
 		}
 		if (
+			accountData.containsKey('BillingStateCode') &&
+			isNotNullOrEmpty((String) accountData.get('BillingStateCode'))
+		) {
+			account.BillingStateCode = (String) accountData.get('BillingStateCode').trim();
+		}
+		if (
 			accountData.containsKey('ShippingPostalCode') &&
 			isNotNullOrEmpty((String) accountData.get('ShippingPostalCode'))
 		) {
 			account.ShippingPostalCode = (String) accountData.get('ShippingPostalCode').trim();
 			account.BillingPostalCode = (String) accountData.get('ShippingPostalCode').trim();
+		}
+		if (
+			accountData.containsKey('BillingPostalCode') &&
+			isNotNullOrEmpty((String) accountData.get('BillingPostalCode'))
+		) {
+			account.BillingPostalCode = (String) accountData.get('BillingPostalCode').trim();
 		}
 		if (
 			accountData.containsKey('Mailing_County__c') &&
@@ -259,7 +277,7 @@ public with sharing class RI_QuickProposal {
 		}
 	}
 	@AuraEnabled
-	public static void createCoverages(List<Map<String, String>> coverages, Id quoteId) {
+	public static void createOrUpdateCoverages(List<Map<String, String>> coverages, Id quoteId, String action) {
 		List<Proposed_Coverage__c> proposedCoverages = new List<Proposed_Coverage__c>();
 		for (Map<String, String> coverage : coverages) {
 			Proposed_Coverage__c proposedCoverage = new Proposed_Coverage__c();
@@ -280,12 +298,22 @@ public with sharing class RI_QuickProposal {
 			if (coverage.containsKey('Option__c') && isNotNullOrEmpty((String) coverage.get('Option__c'))) {
 				proposedCoverage.Option__c = (String) coverage.get('Option__c');
 			}
-
-			proposedCoverage.Proposed_Carrier__c = quoteId;
+			if (coverage.containsKey('Id') && isNotNullOrEmpty((String) coverage.get('Id'))) {
+				proposedCoverage.Id = (String) coverage.get('Id');
+			}
+			if (action != null && action == 'insert') {
+				proposedCoverage.Proposed_Carrier__c = quoteId;
+			}
 			proposedCoverages.add(proposedCoverage);
 		}
 		if (!proposedCoverages.isEmpty()) {
-			insert proposedCoverages;
+			if (action != null && action == 'insert') {
+				insert proposedCoverages;
+			} else if (action != null && action == 'update') {
+				update proposedCoverages;
+			} else {
+				return;
+			}
 		}
 	}
 	@AuraEnabled(cacheable=true)
@@ -443,6 +471,58 @@ public with sharing class RI_QuickProposal {
 			return proposedCarrier.Id;
 		} catch (Exception e) {
 			throw new AuraHandledException(e.getMessage());
+		}
+	}
+
+	/*
+	 * @name: getCoverages
+	 * @description: Method to retrieve proposed coverages for a given quote Id
+	 * @param: String quoteId
+	 * @return: List<Proposed_Coverage__c>
+	 */
+	@AuraEnabled(cacheable=true)
+	public static List<Proposed_Coverage__c> getCoverages(String quoteId) {
+		// Check if quoteId is not null or empty
+		System.debug('Get coverage requested for quote: ' + quoteId);
+		if (String.isEmpty(quoteId)) {
+			return new List<Proposed_Coverage__c>(); // Return an empty list if quoteId is empty
+		}
+		// Query for Proposed Coverages related to a quote
+		List<Proposed_Coverage__c> coverages = [
+			SELECT Id, Coverage_Type__c, Coverage_Value__c, Option__c, CreatedDate
+			FROM Proposed_Coverage__c
+			WHERE Proposed_Carrier__c = :quoteId
+			ORDER BY CreatedDate DESC
+		]; // Adjust relationship and filters as needed
+		System.debug('Proposed coverages retrieved for quote: ' + quoteId);
+		return coverages;
+	}
+
+	/*
+	 * @name: deleteCoverage
+	 * @description: Method to delete a coverage record
+	 * @param: String coverageId
+	 * @return: void
+	 */
+	@AuraEnabled
+	public static void deleteCoverage(String coverageId) {
+		System.debug('Deleting coverage requested with coverageId: ' + coverageId);
+		try {
+			// Check if the coverage exists before deleting
+			Proposed_Coverage__c coverageToDelete = [
+				SELECT Id
+				FROM Proposed_Coverage__c
+				WHERE Id = :coverageId
+				LIMIT 1
+			];
+
+			// Perform the deletion
+			delete coverageToDelete;
+			System.debug('Coverage deleted with coverageId: '+ coverageId);
+		} catch (Exception e) {
+			System.debug('Error deleting coverage: ' + coverageId + e.getMessage());
+			// Throw a custom exception that can be handled in the LWC
+			throw new AuraHandledException('Error deleting coverage: ' + e.getMessage());
 		}
 	}
 }
