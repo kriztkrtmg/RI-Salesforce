@@ -2217,4 +2217,5 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			window.location.reload();
 		}
 	}
+	
 }
