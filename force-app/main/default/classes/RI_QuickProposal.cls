@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 04-08-2025
+ * @last modified on  : 04-09-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -87,14 +87,12 @@ public with sharing class RI_QuickProposal {
 		}
 		if (accountData.containsKey('BillingStreet') && isNotNullOrEmpty((String) accountData.get('BillingStreet'))) {
 			account.BillingStreet = (String) accountData.get('BillingStreet').trim();
-			account.BillingStreet = (String) accountData.get('BillingStreet').trim();
 		}
 		if (accountData.containsKey('ShippingCity') && isNotNullOrEmpty((String) accountData.get('ShippingCity'))) {
 			account.ShippingCity = (String) accountData.get('ShippingCity').trim();
 			account.BillingCity = (String) accountData.get('ShippingCity').trim();
 		}
 		if (accountData.containsKey('BillingCity') && isNotNullOrEmpty((String) accountData.get('BillingCity'))) {
-			account.BillingCity = (String) accountData.get('BillingCity').trim();
 			account.BillingCity = (String) accountData.get('BillingCity').trim();
 		}
 		if (
@@ -109,7 +107,6 @@ public with sharing class RI_QuickProposal {
 			isNotNullOrEmpty((String) accountData.get('BillingStateCode'))
 		) {
 			account.BillingStateCode = (String) accountData.get('BillingStateCode').trim();
-			account.BillingStateCode = (String) accountData.get('BillingStateCode').trim();
 		}
 		if (
 			accountData.containsKey('ShippingPostalCode') &&
@@ -122,7 +119,6 @@ public with sharing class RI_QuickProposal {
 			accountData.containsKey('BillingPostalCode') &&
 			isNotNullOrEmpty((String) accountData.get('BillingPostalCode'))
 		) {
-			account.BillingPostalCode = (String) accountData.get('BillingPostalCode').trim();
 			account.BillingPostalCode = (String) accountData.get('BillingPostalCode').trim();
 		}
 		if (
