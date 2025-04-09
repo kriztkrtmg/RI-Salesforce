@@ -4,7 +4,7 @@
     <available>true</available>
     <description>A follow-up template sent post-Renewal Review call to thank the client, confirm their requote request is in progress, provide AM contact, and promote cross-sale opportunities via a request link.</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Renewal Review- Remarket Request -NR</name>
+    <name>Renewal Review- Remarket Request - NR</name>
     <style>none</style>
     <subject>Thank you, your requote request is in process.</subject>
     <type>visualforce</type>
