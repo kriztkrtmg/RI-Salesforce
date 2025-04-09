@@ -181,26 +181,6 @@
                 <identifier>RecordAutomated_Insured_Communication__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Split_Commission_With__c</fieldItem>
-                <identifier>RecordSplit_Commission_With__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Referred_by__c</fieldItem>
-                <identifier>RecordReferred_by__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-a36d6c0a-13d5-48d1-9f0d-62b6ad3e4faa</name>
         <type>Facet</type>
     </flexiPageRegions>

@@ -121,7 +121,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Split_Commission_With__c</fieldItem>
                 <identifier>RecordSplit_Commission_With_cField</identifier>
@@ -131,7 +131,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Referred_by__c</fieldItem>
                 <identifier>RecordReferred_by__cField</identifier>

@@ -55,11 +55,11 @@
                 <field>Branch__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>Split_Commission_With__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>Referred_by__c</field>
             </layoutItems>
             <layoutItems>
