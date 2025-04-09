@@ -1,45 +1,54 @@
 import { LightningElement, track, wire, api } from "lwc";
-import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
-import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
-import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
-import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocIds";
+import { NavigationMixin } from "lightning/navigation";
 import { getRecord } from "lightning/uiRecordApi";
+import { getObjectInfo, getPicklistValues } from "lightning/uiObjectInfoApi";
+import { refreshApex } from "@salesforce/apex";
+import LightningConfirm from "lightning/confirm";
+
+// Apex Controllers
+import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
+import deleteCoverage from "@salesforce/apex/RI_QuickProposal.deleteCoverage";
+import deleteDocument from "@salesforce/apex/RI_VDocAPIService.deleteDocument";
+import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
+import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+import generateEmailPreview from "@salesforce/apex/RI_ProposalEmailHelper.generateEmailPreview";
+import generateHtmlContentForProposalPages from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages";
+import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
+import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
+import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
+import getCoverages from "@salesforce/apex/RI_QuickProposal.getCoverages";
+import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getProposals from "@salesforce/apex/RI_QuickProposal.getProposals";
+import getSelectedDocIds from "@salesforce/apex/RI_QuickProposal.getSelectedDocIds";
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl";
+import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
+import getUploadedDocuments from "@salesforce/apex/RI_DocumentUploadController.searchDocuments";
+import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
+import sendEmailWithFiles from "@salesforce/apex/RI_EmailController.sendEmailWithFiles";
+import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
+import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createOrUpdateCoverages from "@salesforce/apex/RI_QuickProposal.createOrUpdateCoverages";
+import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
+
+// Schema Fields
 import NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
 import PRIMARY_PRODUCER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Email";
 import ACCOUNT_MANAGER_EMAIL_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Email";
 import ACCOUNT_NAME_FIELD from "@salesforce/schema/Account.Name";
-import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
-import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
-import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
-import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
-import { refreshApex } from "@salesforce/apex";
-import generateEmailPreview from "@salesforce/apex/RI_ProposalEmailHelper.generateEmailPreview";
-import generatePagePreview from "@salesforce/apex/RI_ProposalVisualForcePageHelper.generatePagePreview";
-import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
-import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
-import getContactsForRecord from "@salesforce/apex/RI_EmailController.getContactsForRecord";
-import sendEmailWithFiles from "@salesforce/apex/RI_EmailController.sendEmailWithFiles";
-import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_SynergyHttpService.getSynergyVDocsBaseUrl";
-import { getObjectInfo } from "lightning/uiObjectInfoApi";
-import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
-import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
-import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
-import COVERAGE_OPTION_FIELD from "@salesforce/schema/Proposed_Coverage__c.Option__c";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
-import { NavigationMixin } from "lightning/navigation";
-
+import COVERAGE_OPTION_FIELD from "@salesforce/schema/Proposed_Coverage__c.Option__c";
+import COVERAGE_TYPE_FIELD from "@salesforce/schema/Proposed_Coverage__c.Coverage_Type__c";
 import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
-import deleteProposal from "@salesforce/apex/RI_QuickProposal.deleteProposal";
-import updateProposal from "@salesforce/apex/RI_QuickProposal.updateProposal";
-import fetchPDF from "@salesforce/apex/RI_DocuSealSubmissionController.fetchPDF";
+
+// Schema Objects
+import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
+import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
+
+// Custom Permissions
 import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
-
-import generateHtmlContentForProposalPages from '@salesforce/apex/RI_ProposalVisualForcePageHelper.generateHtmlContentForProposalPages';
-
 
 export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
@@ -141,11 +150,18 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	toEmailAddress = "";
 	replyToEmailAddress = "";
 	// Tracked slides array
-    @track slides = [];
+	@track slides = [];
 	selectedSlidesArray = [];
+	selectedCoverageRowId = null;
+	documentType = "QUOTE";
+	docId = "";
+	isEditCoveragePreviewModalOpen = false;
+	wiredCoverage;
+	wiredDocumentsResult;
+
 	get hasPermission() {
-        return true;
-    }
+		return true;
+	}
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -189,6 +205,34 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			}
 		}
 	];
+
+	coverageColumnsEdit = [
+		{
+			label: "Option",
+			fieldName: "Option__c",
+			type: "text"
+		},
+		{
+			label: "Coverage Type",
+			fieldName: "Coverage_Type__c",
+			type: "text"
+		},
+		{
+			label: "Coverage Value",
+			fieldName: "Coverage_Value__c",
+			type: "text"
+		},
+		{
+			type: "action",
+			typeAttributes: {
+				rowActions: [
+					{ label: "Edit", name: "edit" },
+					{ label: "Delete", name: "delete" }
+				]
+			}
+		}
+	];
+
 	carrierAccountFilterCriteria = {
 		criteria: [
 			{
@@ -483,6 +527,98 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.isLoading = false;
 		}
 	}
+
+	/**
+	 * This wire method is used to fetch the coverages based on the proposal ID.
+	 * It retrieves the coverage details by calling the getCoverages Apex method.
+	 * The wire result is processed to handle loading, success, and error scenarios.
+	 * - If an error occurs, it logs the error and updates the error property.
+	 * - If data is successfully fetched, it maps and processes the coverage details.
+	 * - If no data is returned, it sets an appropriate error message.
+	 */
+	@wire(getCoverages, { quoteId: "$proposalId" })
+	wiredGetCoverages(wireResult) {
+		this.isLoading = true;
+		console.log("proposalId coverage: " + this.proposalId);
+		this.wiredCoverage = wireResult;
+
+		// Handling the wire result
+		const { data, error } = wireResult;
+
+		if (error) {
+			// Log the error and set it in the error property
+			this.coverageDetail = [];
+			console.error("Error fetching coverages:", error);
+			this.error = error;
+		} else if (data && data.length > 0) {
+			// Successfully fetched data, process it
+			this.coverageDetail = data.map((record) => {
+				return {
+					Coverage_Type__c: record.Coverage_Type__c,
+					Coverage_Value__c: record.Coverage_Value__c,
+					Option__c: record.Option__c,
+					Id: record.Id
+				};
+			});
+		} else {
+			this.coverageDetail = [];
+			// No coverage data found
+			this.error = "No coverages found for the provided proposal ID.";
+		}
+
+		// Set loading to false at the end
+		this.isLoading = false;
+	}
+
+	/**
+	 * This wire method is used to fetch the uploaded documents based on the proposal ID and document type.
+	 * It calls the getUploadedDocuments Apex method with the provided proposalId, documentType, and a null keyword.
+	 * The result is processed to handle success and error scenarios.
+	 * - If data is successfully retrieved and contains documents, it logs the data and extracts the first document's file name and docId.
+	 * - If no documents are found, it logs a message and sets the fileName and docId to null.
+	 * - If an error occurs during the retrieval, it logs the error and updates the error, fileName, and docId properties.
+	 * - If any unexpected error occurs, it is caught in the catch block and logged.
+	 * Finally, the loading state is set to false when the process finishes.
+	 */
+	@wire(getUploadedDocuments, {
+		recordId: "$proposalId",
+		genCode: "$documentType",
+		keyword: null
+	})
+	wiredDocuments(result) {
+		this.wiredDocumentsResult = result;
+		this.isLoading = true;
+
+		try {
+			const { data, error } = result;
+
+			if (data) {
+				if (data.length > 0) {
+					const firstDoc = data[0];
+					this.fileName = firstDoc.fileName;
+					this.docId = firstDoc.docId;
+					this.error = undefined;
+				} else {
+					console.log("No documents found");
+					this.fileName = null;
+					this.docId = null;
+				}
+			} else if (error) {
+				console.error("No document found");
+				this.error = error;
+				this.fileName = null;
+				this.docId = null;
+			}
+		} catch (e) {
+			console.error("Unexpected error in wiredDocuments:", e);
+			this.error = e;
+			this.fileName = null;
+			this.docId = null;
+		} finally {
+			this.isLoading = false;
+		}
+	}
+
 	@wire(getContactsForRecord, { recordId: "$selectedPolicyId" })
 	wiredGetContactsForRecord(wireResult) {
 		this.isLoading = true;
@@ -527,8 +663,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const row = event.detail.row;
 		switch (actionName) {
 			case "edit":
-				this.openEditModal(row);
 				this.proposalId = row.Id;
+				if (this.proposalId) {
+					refreshApex(this.wiredCoverage);
+					refreshApex(this.wiredDocumentsResult);
+				}
+				this.openEditModal(row);
 				break;
 			case "delete":
 				this.handleDeleteProposal({ detail: { row } });
@@ -545,12 +685,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
 		this.proposalEditCarrier = this.currentProposal.CarrierName;
-
 	}
 	// Close edit modal
 	closeEditModal() {
 		this.isEditModalOpen = false;
 		this.currentProposal = {};
+		this.proposalId = null;
 	}
 
 	@wire(getPicklistValues, {
@@ -771,7 +911,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	handleAllSlideEvents(event) {
-		if(event.detail.selectedSlides !== null){
+		if (event.detail.selectedSlides !== null) {
 			this.selectedSlidesArray = event.detail.selectedSlides;
 			console.log(JSON.stringify(this.selectedSlidesArray));
 		}
@@ -783,45 +923,45 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	async handlePreviewProposalPages() {
-			this.isLoading = true;
+		this.isLoading = true;
 
-			if(this.slides.length > 0){
+		if (this.slides.length > 0) {
+			this.isLoading = false;
+			this.previewProposalPages = true;
+			return;
+		}
+
+		if (this.selectedProposal.length > 0) {
+			let proposalPreviewDetails = new Map();
+			let pagesMaps = new Map();
+
+			try {
+				// Generate preview
+				const result = await generateHtmlContentForProposalPages({
+					selectedProposals: this.selectedProposal,
+					policyId: this.selectedPolicyId,
+					contactId: this.selectedContactId
+				});
+				if (!result) {
+					throw new Error("Failed to generate preview content.");
+				}
+				pagesMaps = new Map(Object.entries(result));
+			} catch (error) {
 				this.isLoading = false;
-				this.previewProposalPages = true;
+				console.error("Error in createTemplate:", error);
+				this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
 				return;
 			}
 
-			if (this.selectedProposal.length > 0) {
-				let proposalPreviewDetails = new Map();
-				let pagesMaps = new Map(); 
+			const templatePromises = [];
 
-				try {
-					// Generate preview
-					const result = await generateHtmlContentForProposalPages({
-						selectedProposals: this.selectedProposal,
-						policyId: this.selectedPolicyId,
-						contactId: this.selectedContactId
-					});
-					if (!result) {
-						throw new Error("Failed to generate preview content.");
-					}
-					pagesMaps = new Map(Object.entries(result));;
-				} catch (error) {
-					this.isLoading = false;
-					console.error("Error in createTemplate:", error);
-					this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
-					return;
-				}
-
-				const templatePromises = [];
-
-				pagesMaps.forEach((value, key) => {
-					const templatePromise = createTemplate({
-						templateName: key,
-						htmlContent: value,
-						folderName: "Renegade Proposals Preview Page",
-						additionalConfig: null
-					})
+			pagesMaps.forEach((value, key) => {
+				const templatePromise = createTemplate({
+					templateName: key,
+					htmlContent: value,
+					folderName: "Renegade Proposals Preview Page",
+					additionalConfig: null
+				})
 					.then((templateResult) => {
 						const parsedResult = JSON.parse(templateResult);
 
@@ -838,37 +978,35 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						return null;
 					});
 
-					templatePromises.push(templatePromise);
-				});
+				templatePromises.push(templatePromise);
+			});
 
-				// Wait for all `createTemplate` calls to finish
-				Promise.all(templatePromises)
-					.catch((error) => {
-						this.isLoading = false;
-						console.error("Error in processing templates:", error);
-						this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
-					})
-					.finally(() => {
-
-						if (proposalPreviewDetails.size > 0) {
-							this.slides = [];
-							proposalPreviewDetails.forEach((value, key) => {
-								this.slides.push({
-									image: value,
-									imageId: key
-								});
+			// Wait for all `createTemplate` calls to finish
+			Promise.all(templatePromises)
+				.catch((error) => {
+					this.isLoading = false;
+					console.error("Error in processing templates:", error);
+					this.showToast("Error", error.body?.message || error.message || "An error occurred.", "error");
+				})
+				.finally(() => {
+					if (proposalPreviewDetails.size > 0) {
+						this.slides = [];
+						proposalPreviewDetails.forEach((value, key) => {
+							this.slides.push({
+								image: value,
+								imageId: key
 							});
-							this.isLoading = false;
-							this.previewProposalPages = true;
-						} else {
-							// go to the Email preview directly if proposalPreviewDetails is empty
-							this.isLoading = false;
-							this.handlePreviewProposalWrapper();
-							console.warn("proposalPreviewDetails is empty, no slides added.");
-						}
-					});
-					
-			}
+						});
+						this.isLoading = false;
+						this.previewProposalPages = true;
+					} else {
+						// go to the Email preview directly if proposalPreviewDetails is empty
+						this.isLoading = false;
+						this.handlePreviewProposalWrapper();
+						console.warn("proposalPreviewDetails is empty, no slides added.");
+					}
+				});
+		}
 	}
 
 	handlePreviewProposal() {
@@ -1129,7 +1267,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					isValid = false;
 					missingFields.push("Referral Partner");
 					this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
-				} else if(this.referralSource === "Customer Referral" && !this.selectedCustomerId) {
+				} else if (this.referralSource === "Customer Referral" && !this.selectedCustomerId) {
 					isValid = false;
 					missingFields.push("Customer Name");
 					this.showErrorMessage("selectedCustomerId", "Customer Name is required");
@@ -1201,7 +1339,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	validateQuote() {
 		let isValid = true;
 		let missingFields = [];
-		if (!this.quotePremiumAmount) {
+		if (!this.quotePremiumAmount || isNaN(this.quotePremiumAmount)) {
 			isValid = false;
 			missingFields.push("Premium");
 		}
@@ -1263,39 +1401,25 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
 						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
-						if (this.fileData) {
-							const file = this.fileData;
-							prepareUploadRequest({
-								fileName: this.fileName,
-								fileExtension: this.fileExtension,
-								recordId: result,
-								documentType: "QUOTE",
-								comments: this.comments,
-								customDocumentTypeName: "Custom"
-							})
-								.then((uploadFileRequestMeta) => {
-									console.debug("uploadRequest:", uploadFileRequestMeta);
-									this.handleFileUpload(file, uploadFileRequestMeta);
-								})
-								.catch((error) => {
-									this.showToast("Error", error.body.message, "error");
-								});
-						}
+						this.handleFileUpload(result);
 						if (this.coverageDetail) {
-							createCoverages({ coverages: this.coverageDetail, quoteId: result }).then(
-								(coverageResult) => {
-									console.debug("coverageResult:", coverageResult);
-								}
-							);
+							createOrUpdateCoverages({
+								coverages: this.coverageDetail,
+								quoteId: result,
+								action: "insert"
+							}).then((coverageResult) => {
+								console.debug("coverageResult:", coverageResult);
+							});
 						}
 						refreshApex(this.wiredProposal);
 						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
+						this.resetQuoteDetailsForm(); // Resets the form after processing
 					})
 					.catch((error) => {
 						this.showToast("Error", error.body.message, "error");
 					})
 					.finally(() => {
-						this.resetQuoteDetailsForm(); // Resets the form after processing
+						this.isLoading = false;
 					});
 			}
 		} catch (error) {
@@ -1303,6 +1427,32 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.showToast("Error", "An unexpected error occurred.", "error");
 		}
 	}
+
+	handleFileUpload(id) {
+		if (this.fileData) {
+			const file = this.fileData;
+			this.isLoading = true;
+			prepareUploadRequest({
+				fileName: this.fileName,
+				fileExtension: this.fileExtension,
+				recordId: id,
+				documentType: this.documentType,
+				comments: this.comments,
+				customDocumentTypeName: "Custom"
+			})
+				.then((uploadFileRequestMeta) => {
+					console.debug("uploadRequest:", uploadFileRequestMeta);
+					this.fileUpload(file, uploadFileRequestMeta);
+				})
+				.catch((error) => {
+					this.showToast("Error", error.body.message, "error");
+				})
+				.finally(() => {
+					this.isLoading = false;
+				});
+		}
+	}
+
 	handleCoverageAddMore() {
 		if (this.validateCoverage()) {
 			const coverageDetail = {
@@ -1335,7 +1485,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.coverageType = "";
 		this.coverageValue = "";
 		this.selectedCoverageOption = "";
+		refreshApex(this.wiredCoverage);
 	}
+
 	handleCreateAccountOrPolicy() {
 		if (this.validateFields()) {
 			const accountData = {};
@@ -1390,6 +1542,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		}
 	}
 	cancelQuote() {
+		this.proposalId = "";
 		this.isAddQuote = false;
 		this.isCreatingNewAccount = false;
 		this.proposalPage = false;
@@ -1434,6 +1587,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 	resetQuoteDetailsForm() {
 		this.quotePremiumAmount = "";
+		this.proposalId = "";
+		this.isEditModalOpen = false;
 		this.policyTerm = "";
 		this.comments = "";
 		this.recommendedQuote = false;
@@ -1497,7 +1652,92 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.clearAccountForm();
 		}
 	}
-	
+
+	/**
+	 * Handles row-level actions (edit or delete) from the coverage data table.
+	 * - For "edit": sets the selected row's coverage values (type, option, and value),
+	 *   opens the preview modal, and sets the available options for the selected type.
+	 * - For "delete": invokes the method to handle deletion of the selected coverage.
+	 * Stores the selected row's ID for reference in subsequent operations.
+	 */
+	handleCoveragEditRowAction(event) {
+		const actionName = event.detail.action.name;
+		const row = event.detail.row;
+		this.selectedCoverageRowId = row.Id;
+
+		if (actionName === "edit") {
+			this.selectedCoverageOption = row.Option__c;
+			this.coverageType = row.Coverage_Type__c;
+			this.coverageValue = row.Coverage_Value__c;
+			this.isEditCoveragePreviewModalOpen = true;
+			this.isEditModalOpen = false;
+			this.setCoverageTypeOptions(this.selectedCoverageOption);
+		} else if (actionName === "delete") {
+			this.handleDeleteCoverage();
+		}
+	}
+
+	handleCloseCoverageEditModal() {
+		this.isEditCoveragePreviewModalOpen = false;
+		this.isEditModalOpen = true;
+		this.selectedCoverageOption = null;
+		this.coverageType = null;
+		this.coverageValue = null;
+		this.selectedCoverageRowId = null;
+		refreshApex(this.wiredCoverage);
+	}
+
+	/**
+	 * Handles the update operation for an edited coverage row.
+	 * - Constructs a coverage object from the selected values and sends it to the Apex method `createOrUpdateCoverages` with "update" action.
+	 * - Upon successful update, updates the local `coverageDetail` list without making another server call.
+	 * - Closes the coverage edit modal after the update.
+	 * - Logs and handles any errors during the update process.
+	 * - Manages the loading state throughout the process.
+	 */
+	handleEditCoverage() {
+		this.isLoading = true;
+
+		const coverageList = [
+			{
+				Id: this.selectedCoverageRowId,
+				Option__c: this.selectedCoverageOption,
+				Coverage_Type__c: this.coverageType,
+				Coverage_Value__c: this.coverageValue
+			}
+		];
+
+		console.log("coverageList:", JSON.stringify(coverageList));
+
+		createOrUpdateCoverages({
+			coverages: coverageList,
+			quoteId: this.proposalId,
+			action: "update"
+		})
+			.then(() => {
+				// Update local coverageDetail list without refetching
+				this.coverageDetail = this.coverageDetail.map((item) => {
+					if (item.Id === this.selectedCoverageRowId) {
+						return {
+							...item,
+							Option__c: this.selectedCoverageOption,
+							Coverage_Type__c: this.coverageType,
+							Coverage_Value__c: this.coverageValue
+						};
+					}
+					return item;
+				});
+
+				this.handleCloseCoverageEditModal();
+			})
+			.catch((error) => {
+				console.error("Error updating coverage:", error);
+			})
+			.finally(() => {
+				this.isLoading = false;
+			});
+	}
+
 	handleFileChange(event) {
 		const file = event.target.files[0];
 		console.log("file:", file);
@@ -1507,56 +1747,123 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.fileExtension = file.name.split(".").pop();
 		}
 	}
-	async handleFileUpload(file, uploadFileRequestMeta) {
+
+	/**
+	 * Handles the re-upload of a file when the user selects a new one.
+	 * - Extracts the selected file and sets relevant properties like fileName, fileData, and fileExtension.
+	 * - If a document already exists (`docId` is present), it deletes the existing document before uploading the new one.
+	 * - Calls the `handleFileUpload` method to initiate the upload of the new file using the current proposal ID.
+	 */
+	handleFileReupload(event) {
+		const file = event.target.files[0];
+		console.log("file:", file);
+		if (file) {
+			this.fileName = file.name;
+			this.fileData = file;
+			this.fileExtension = file.name.split(".").pop();
+			if (this.fileData) {
+				if (this.docId) {
+					this.handleDeleteDocument();
+				}
+				this.handleFileUpload(this.proposalId);
+			}
+		}
+	}
+
+	/**
+	 * Deletes the currently uploaded document using the Apex method `deleteDocument`.
+	 * - Sends the current `docId` to the server to perform the deletion.
+	 * - On success, logs a confirmation message.
+	 * - On failure, captures the error and displays an error toast to the user.
+	 */
+	handleDeleteDocument() {
+		deleteDocument({ docId: this.docId })
+			.then(() => {
+				console.log("Document deleted");
+			})
+			.catch((error) => {
+				this.error = error;
+				this.showToast("Error", "Error deleting document", "error");
+			});
+	}
+
+	/**
+	 * Handles the file upload process to an external service using metadata and a secure token.
+	 *
+	 * - Validates input: Ensures both `file` and `uploadFileRequestMeta` are present.
+	 * - Retrieves a Synergy token and the upload URL via asynchronous calls (`getSynergyToken` and `getUploadUrl`).
+	 * - Constructs a POST request using `FormData` and includes authorization headers.
+	 * - Sends the request using `fetch` and handles various response scenarios:
+	 *   - On failure (non-200 HTTP), throws an error.
+	 *   - On unexpected result content, also throws an error.
+	 * - If the upload is successful, does nothing further (can be extended for additional logic).
+	 * - If an error occurs at any stage, sets the error state and shows a toast notification.
+	 * - Refreshes the Apex wire result (`wiredDocumentsResult`) and resets loading state when done.
+	 */
+	fileUpload(file, uploadFileRequestMeta) {
 		if (!file || !uploadFileRequestMeta) {
 			console.error("File or meta data is missing");
 			this.showToast("Error", "File or meta data is missing", "error");
 			this.isError = true;
 			return;
 		}
-		try {
-			const token = await getSynergyToken();
-			console.debug("Got Synergy Token: ", token != null);
-			const myHeaders = new Headers();
-			myHeaders.append("Authorization", "Bearer " + token);
-			const formData = new FormData();
-			formData.append("file", file);
-			formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
-			const requestOptions = {
-				method: "POST",
-				headers: myHeaders,
-				body: formData,
-				redirect: "follow"
-			};
-			const url = await getUploadUrl();
-			console.debug("About to make fetch request to:", url);
-			const response = await fetch(url, requestOptions);
-			console.debug("Fetch request completed");
-			console.debug("Response:", response);
-			//response status and success status checking
-			if (!response.ok) {
-				this.isError = true;
-				throw new Error(`Upload Failed HTTP status : ${response.status}`);
-			} else {
-				const result = await response.json();
-				if (response.ok && !Object.values(result).includes("Successfully linked file")) {
+
+		// Start the file upload process
+		this.isLoading = true;
+
+		const tokenPromise = getSynergyToken();
+		const urlPromise = getUploadUrl();
+
+		// Chain the promises using then, catch, and finally
+		Promise.all([tokenPromise, urlPromise])
+			.then(([token, url]) => {
+				console.debug("Got Synergy Token: ", token != null);
+
+				const myHeaders = new Headers();
+				myHeaders.append("Authorization", "Bearer " + token);
+				const formData = new FormData();
+				formData.append("file", file);
+				formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
+
+				const requestOptions = {
+					method: "POST",
+					headers: myHeaders,
+					body: formData,
+					redirect: "follow"
+				};
+
+				console.debug("About to make fetch request to:", url);
+				return fetch(url, requestOptions); // Return fetch promise
+			})
+			.then((response) => {
+				console.debug("Fetch request completed");
+				console.debug("Response:", response);
+
+				// Response status and success status checking
+				if (!response.ok) {
+					this.isError = true;
+					throw new Error(`Upload Failed HTTP status : ${response.status}`);
+				} else {
+					return response.json(); // Return the result JSON to chain the next `.then`
+				}
+			})
+			.then((result) => {
+				if (result && !Object.values(result).includes("Successfully linked file")) {
 					console.debug("uploadFileRequestMeta :", uploadFileRequestMeta);
 					console.debug("Error uploading the result is: ", result);
 					this.isError = true;
 					throw new Error(`Upload Failed due to error result: ${result}`);
 				}
-			}
-		} catch (error) {
-			console.error("Error during file upload:", error);
-			this.isError = true;
-			this.showToast("Error", "File upload failed: " + error.message, "error");
-		} finally {
-			this.fileName = "";
-			this.fileData = null;
-			this.fileExtension = "";
-			this.isLoading = false;
-			this.resetQuoteDetailsForm();
-		}
+			})
+			.catch((error) => {
+				console.error("Error during file upload:", error);
+				this.isError = true;
+				this.showToast("Error", "File upload failed: " + error.message, "error");
+			})
+			.finally(() => {
+				refreshApex(this.wiredDocumentsResult);
+				this.isLoading = false;
+			});
 	}
 
 	async handleGenerateProposalPDF() {
@@ -1722,8 +2029,28 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			div.innerHTML = this.emailBodyHtml;
 		}
 	}
-	// Delete Method
-	handleDeleteProposal(event) {
+
+	/**
+	 * Handles the deletion of a proposal after user confirmation.
+	 * - Displays a confirmation dialog using `LightningConfirm`.
+	 * - If the user confirms, retrieves the selected row from the event.
+	 * - Calls the `deleteProposal` Apex method with the selected proposal ID.
+	 * - On successful deletion:
+	 *   - Removes the proposal from the local `proposals` list.
+	 *   - Displays a success toast notification.
+	 * - On error:
+	 *   - Logs the error and shows an error toast with the message from the server response.
+	 */
+	async handleDeleteProposal(event) {
+		const result = await LightningConfirm.open({
+			message: "Do you want to delete this quote?",
+			variant: "header",
+			label: "Confirm"
+		});
+
+		if (!result) {
+			return;
+		}
 		const row = event.detail.row;
 		deleteProposal({ proposalId: row.Id })
 			.then(() => {
@@ -1737,9 +2064,61 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.showToast("Error", "Error deleting proposal: " + error.body.message, "error");
 			});
 	}
-	// Edit Method
+
+	/**
+	 * Handles the deletion of a selected coverage entry after user confirmation.
+	 * - Opens a confirmation modal using `LightningConfirm`.
+	 * - If the user cancels, the operation is aborted.
+	 * - If confirmed, it calls the `deleteCoverage` Apex method with the selected coverage ID.
+	 * - On successful deletion:
+	 *   - Removes the coverage from the local `coverageDetail` list.
+	 *   - Displays a success toast to notify the user.
+	 * - On error:
+	 *   - Logs the error and displays an error toast with the server-provided message.
+	 */
+	async handleDeleteCoverage() {
+		console.log("Delete Coverage", this.selectedCoverageRowId);
+
+		const result = await LightningConfirm.open({
+			message: "Do you want to delete this coverage?",
+			variant: "header",
+			label: "Confirm"
+		});
+
+		if (!result) {
+			return;
+		}
+
+		deleteCoverage({ coverageId: this.selectedCoverageRowId })
+			.then(() => {
+				// Remove the deleted proposal from the list
+				this.coverageDetail = this.coverageDetail.filter(
+					(coverage) => coverage.Id !== this.selectedCoverageRowId
+				);
+				// Show success toast
+				this.showToast("Success", "Coverage deleted successfully", "success");
+			})
+			.catch((error) => {
+				console.error("Error during deleting coverage:", error);
+				this.showToast("Error", "Error deleting coverage: " + error.body.message, "error");
+			});
+	}
+	/**
+	 * Handles editing and updating of a proposal record.
+	 * - Prepares an `editRecord` object using values entered in the edit form.
+	 *   - Strips the dollar sign from the premium value before sending to the server.
+	 * - Calls the `updateProposal` Apex method with the updated data.
+	 * - On successful update:
+	 *   - Updates the local `proposals` list by matching the returned ID and merging updated values.
+	 *   - Reapplies the dollar sign formatting to the premium field for display.
+	 *   - Shows a success toast, closes the edit modal, and refreshes policy and wire data.
+	 * - On failure:
+	 *   - Logs the error and displays a toast with a detailed message if available.
+	 *   - Resets the loading state.
+	 */
 	handleEditProposal() {
-		this.isLoading = true
+		this.isLoading = true;
+
 		const editRecord = {
 			Id: this.proposalId,
 			Premium__c: this.proposalEditPremium.replace("$", ""),
@@ -1747,27 +2126,31 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			Comments__c: this.proposalEditComments,
 			Status__c: this.proposalEditStatus
 		};
+
 		updateProposal({ quoteData: editRecord })
 			.then((result) => {
-				// Update the local list with the edited proposal
 				this.proposals = this.proposals.map((proposal) =>
 					proposal.Id === result
 						? { ...proposal, ...editRecord, Premium__c: "$" + editRecord.Premium__c }
 						: proposal
 				);
-				setTimeout(() => {
-					this.showToast("Success", "Proposal updated successfully", "success");
-					this.isLoading = false;
-					this.closeEditModal();
-					this.refreshPolicyDetail();				
-					refreshApex(this.wiredProposal);
-				}, 4000);
-				// Show success toast
+
+				this.showToast("Success", "Proposal updated successfully", "success");
+				this.isLoading = false;
+				this.closeEditModal();
+				this.refreshPolicyDetail();
+				refreshApex(this.wiredProposal);
 			})
 			.catch((error) => {
 				this.isLoading = false;
 				console.error("Error during updating proposal:", error);
-				this.showToast("Error", "Error updating proposal: " + error.body.message, "error");
+
+				// Show a more detailed error message to the user
+				if (error.body && error.body.message) {
+					this.showToast("Error", `Error updating proposal: ${error.body.message}`, "error");
+				} else {
+					this.showToast("Error", "An unknown error occurred while updating the proposal.", "error");
+				}
 			});
 	}
 
@@ -1781,24 +2164,30 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		emailLauncher.launchOutlookEmail();
 	}
 
+	/**
+	 * Refreshes the policy detail view by navigating to the current record page.
+	 * - Checks if `recordId` is available; if not, exits early.
+	 * - Uses `NavigationMixin.Navigate` to navigate to the record view page of the `VRNA__Policy__c` object.
+	 * - This effectively refreshes the record detail tab in Lightning Experience.
+	 * - Any error encountered during navigation is logged and displayed via a toast notification.
+	 */
 	refreshPolicyDetail() {
-        try {
-            if (!this.recordId) {
+		try {
+			if (!this.recordId) {
 				return;
-            }
+			}
 
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: this.recordId,
-                    objectApiName: 'VRNA__Policy__c', // Replace with your object API name
-                    actionName: 'view',
-                },
-            });
-        } catch (error) {
-            console.error('Error refreshing the detail tab:', error.message);
-            this.showToast('Error', error.message, 'error'); // Show an error toast for user feedback
-        }
-    }
-
+			this[NavigationMixin.Navigate]({
+				type: "standard__recordPage",
+				attributes: {
+					recordId: this.recordId,
+					objectApiName: "VRNA__Policy__c", // Replace with your object API name
+					actionName: "view"
+				}
+			});
+		} catch (error) {
+			console.error("Error refreshing the detail tab:", error.message);
+			this.showToast("Error", error.message, "error"); // Show an error toast for user feedback
+		}
+	}
 }

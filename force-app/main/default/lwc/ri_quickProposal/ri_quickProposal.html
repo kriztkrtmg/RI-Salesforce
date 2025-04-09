@@ -65,6 +65,83 @@
 									<strong>No Proposal Available. Please add quotes.</strong>
 								</div>
 							</template>
+							<!-- Edit Coverage Modal -->
+							<template if:true={isEditCoveragePreviewModalOpen}>
+								<section
+									role="dialog"
+									tabindex="-1"
+									aria-modal="true"
+									aria-labelledby="modal-heading-03"
+									class="slds-modal slds-fade-in-open slds-modal_small custom-edit-modal"
+								>
+									<c-loading-status
+										is-loading={isLoading}
+										is-success={isSuccess}
+										is-error={isError}
+									></c-loading-status>
+									<div class="slds-modal__container">
+										<!-- Modal Header -->
+										<div class="slds-modal__header">
+											<h1
+												id="modal-heading-03"
+												class="slds-modal__title slds-hyphenate"
+												tabindex="-1"
+											>
+												Edit Coverage
+											</h1>
+										</div>
+
+										<!-- Modal Body -->
+										<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-4">
+											<lightning-card>
+												<lightning-combobox
+													label="Option:"
+													name="selectedCoverageOption"
+													value={selectedCoverageOption}
+													options={coverageOptions}
+													onchange={handleFieldChange}
+													required
+												></lightning-combobox>
+
+												<lightning-combobox
+													label="Coverage Type:"
+													name="coverageType"
+													value={coverageType}
+													options={coverageTypeOptions}
+													onchange={handleFieldChange}
+													required
+												></lightning-combobox>
+
+												<lightning-input
+													type="text"
+													name="coverageValue"
+													label="Coverage Value:"
+													value={coverageValue}
+													onchange={handleFieldChange}
+													required
+												></lightning-input>
+											</lightning-card>
+										</div>
+
+										<!-- Modal Footer -->
+										<div class="slds-modal__footer">
+											<lightning-button
+												variant="neutral"
+												label="Cancel"
+												onclick={handleCloseCoverageEditModal}
+												class="slds-m-right_medium"
+											></lightning-button>
+
+											<lightning-button
+												variant="brand"
+												label="Save"
+												onclick={handleEditCoverage}
+											></lightning-button>
+										</div>
+									</div>
+								</section>
+								<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+							</template>
 							<template if:true={isEditModalOpen}>
 								<section
 									role="dialog"
@@ -114,7 +191,38 @@
 												options={proposalStatusOptions}
 												onblur={handleFieldChange}
 											></lightning-combobox>
+											<br />
+											<div class="slds-grid slds-align-items-center slds-p-around_xx-small">
+												<lightning-input
+													type="file"
+													accept={fileAccept}
+													onchange={handleFileReupload}
+													class="slds-p_small"
+												></lightning-input>
+												<template if:true={fileName}>
+													<p class="slds-m-left_small slds-align-middle slds-m-top_medium">
+														{fileName}
+													</p>
+												</template>
+											</div>
+
+											<br />
+											<div class="slds-m-bottom_medium slds-text-align_left">
+												<strong>Coverages / Deductibles / Optionals / Exclusions</strong>
+											</div>
+
+											<!-- Main Coverage Table -->
+											<div class="datatable-wrapper">
+												<lightning-datatable
+													key-field="Id"
+													data={coverageDetail}
+													columns={coverageColumnsEdit}
+													hide-checkbox-column="true"
+													onrowaction={handleCoveragEditRowAction}
+												></lightning-datatable>
+											</div>
 										</div>
+
 										<footer class="slds-modal__footer">
 											<button class="slds-button slds-button_neutral" onclick={closeEditModal}>
 												Cancel
@@ -127,6 +235,7 @@
 								</section>
 								<div class="slds-backdrop slds-backdrop_open"></div>
 							</template>
+
 							<br />
 							<div class="slds-col slds-text-align_right">
 								<template if:false={isOpenedInRecord}>
