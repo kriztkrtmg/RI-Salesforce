@@ -254,6 +254,9 @@ public without sharing class RI_DocumentUploadController {
 		String genCode,
 		String keyword
 	) {
+		if (recordId == null || String.isEmpty(recordId)) {
+			return null;
+		}
 		Schema.SObjectType sObjectType = recordId.getSObjectType();
 		RI_VDocSearchRequestDto request;
 		/*
@@ -283,6 +286,8 @@ public without sharing class RI_DocumentUploadController {
 			request = new RI_VDocSearchRequestDto(null, null, null, null, null, recordId, null, null, null, null, genCode, keyword);
 		} else if (sObjectType.equals(Agency__c.SObjectType)){
 			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, recordId, null, null, genCode, keyword);
+		} else if (sObjectType.equals(Proposed_Carrier__c.SObjectType)){
+			request = new RI_VDocSearchRequestDto(null, null, null, null, null, null, null, null, null, recordId, genCode, keyword);
 		}
 		if (request != null) {
 			return RI_VDocAPIService.searchDocuments(request);
