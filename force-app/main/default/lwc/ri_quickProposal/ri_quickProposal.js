@@ -1347,7 +1347,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			isValid = false;
 			missingFields.push("Issuing Carrier");
 		}
-		if (!this.policyTerm) {
+		if (!this.policyTerm || isNaN(this.policyTerm)) {
 			isValid = false;
 			missingFields.push("Term");
 		}
@@ -1643,13 +1643,16 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 	handleProposalPage() {
 		if (this.validateQuote()) {
+			const status = this.proposalStatus;
 			this.handleAddMore();
 			this.proposalPage = true;
 			this.isDisabledPreview = true;
 			this.isCreatingNewAccount = false;
 			this.isAddQuote = false;
 			this.quoteDetails = [];
-			this.clearAccountForm();
+			setTimeout(() => {
+				this.refreshPolicyDetail(status);
+			}, 5000);
 		}
 	}
 
@@ -2138,7 +2141,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.showToast("Success", "Proposal updated successfully", "success");
 				this.isLoading = false;
 				this.closeEditModal();
-				this.refreshPolicyDetail();
+				this.refreshPolicyDetail(this.proposalEditStatus);
 				refreshApex(this.wiredProposal);
 			})
 			.catch((error) => {
@@ -2171,23 +2174,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - This effectively refreshes the record detail tab in Lightning Experience.
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
 	 */
-	refreshPolicyDetail() {
-		try {
-			if (!this.recordId) {
-				return;
-			}
-
-			this[NavigationMixin.Navigate]({
-				type: "standard__recordPage",
-				attributes: {
-					recordId: this.recordId,
-					objectApiName: "VRNA__Policy__c", // Replace with your object API name
-					actionName: "view"
-				}
-			});
-		} catch (error) {
-			console.error("Error refreshing the detail tab:", error.message);
-			this.showToast("Error", error.message, "error"); // Show an error toast for user feedback
+	refreshPolicyDetail(status) {
+		if (this.recordId && status === "Won") {
+			window.location.reload();
 		}
 	}
+	
 }
