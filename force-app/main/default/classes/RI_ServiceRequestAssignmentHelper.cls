@@ -48,5 +48,14 @@ public class RI_ServiceRequestAssignmentHelper {
             addRule('Remarket Request', null, 'High', 'AM', 48);
             addRule('Claim', null, 'Medium', 'CSR', 24);
             addRule('Policy Payment Inquiry', null, 'Low', 'CSR', 6);
+            addRule('Change Request', 'Update Address', 'High', 'CSR', 24);
+            addRule('Change Request', 'Update Coverage / Deductible', 'High', 'CSR', 24);
+            addRule('ID Cards / Proof of Insurance', null, 'High', 'CSR', 24);
+            addRule('New Policy Inquiry', null, 'High', 'Producer', 24);
+            addRule('General Inquiry', null, 'High', 'CSR', 24);
+            addRule('Inspection Related', null, 'High', 'CSR', 24);
+            addRule('Renewals Related', 'Request Renewal Quote', 'High', 'AM', 24);
+            addRule('Renewals Related', 'Current Renewal Status', 'High', 'CSR', 24);
+            addRule('Renewals Related', 'Changes to Renewal Terms', 'High', 'AM', 24);
         }
     }
