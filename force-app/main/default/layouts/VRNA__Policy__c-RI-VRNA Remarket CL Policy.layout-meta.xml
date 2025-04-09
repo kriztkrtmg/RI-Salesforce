@@ -224,7 +224,7 @@
                 <field>Final_Documentation_Check__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>Referred_by__c</field>
             </layoutItems>
         </layoutColumns>
