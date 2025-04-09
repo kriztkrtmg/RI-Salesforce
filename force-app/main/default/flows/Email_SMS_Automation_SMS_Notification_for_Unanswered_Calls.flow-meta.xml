@@ -39,7 +39,7 @@
         <name>Send_SMS_to_Unknown_Caller</name>
         <label>Send SMS to Unknown Caller</label>
         <locationX>314</locationX>
-        <locationY>971</locationY>
+        <locationY>1079</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -52,7 +52,7 @@
         <inputParameters>
             <name>recordId</name>
             <value>
-                <elementReference>Get_Unkown_Caller_Account.Id</elementReference>
+                <elementReference>Get_Unknown_Caller_Account.Id</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -132,6 +132,28 @@
         </connector>
     </assignments>
     <decisions>
+        <name>Account_Exists</name>
+        <label>Account Exists?</label>
+        <locationX>446</locationX>
+        <locationY>863</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Unknown_Caller_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Unknown_Caller_Contact</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Account_Found_Type</name>
         <label>Account Found Type?</label>
         <locationX>666</locationX>
@@ -195,7 +217,7 @@
     <decisions>
         <name>Account_s_Found</name>
         <label>Account(s) Found?</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_Renegade_System_User</targetReference>
@@ -227,7 +249,7 @@
     <decisions>
         <name>Interaction_on_the_Same_Day</name>
         <label>Interaction on the Same Day?</label>
-        <locationX>380</locationX>
+        <locationX>545</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -338,14 +360,14 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
         <name>Create_Unknown_Caller_Contact</name>
         <label>Create Unknown Caller Contact</label>
         <locationX>314</locationX>
-        <locationY>863</locationY>
+        <locationY>971</locationY>
         <connector>
             <targetReference>Send_SMS_to_Unknown_Caller</targetReference>
         </connector>
         <inputAssignments>
             <field>AccountId</field>
             <value>
-                <elementReference>Get_Unkown_Caller_Account.Id</elementReference>
+                <elementReference>Get_Unknown_Caller_Account.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -372,7 +394,7 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
     <recordLookups>
         <name>Get_Account_Related_to_the_Customer_Number</name>
         <label>Get Account Related to the Customer Number</label>
-        <locationX>182</locationX>
+        <locationX>248</locationX>
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -393,11 +415,11 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
     <recordLookups>
         <name>Get_Renegade_System_User</name>
         <label>Get Renegade System User</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Unkown_Caller_Account</targetReference>
+            <targetReference>Get_Unknown_Caller_Account</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -421,13 +443,13 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Unkown_Caller_Account</name>
-        <label>Get Unkown Caller Account</label>
-        <locationX>314</locationX>
+        <name>Get_Unknown_Caller_Account</name>
+        <label>Get Unknown Caller Account</label>
+        <locationX>446</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Create_Unknown_Caller_Contact</targetReference>
+            <targetReference>Account_Exists</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -451,7 +473,7 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>254</locationX>
+        <locationX>419</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Interaction_on_the_Same_Day</targetReference>
@@ -493,12 +515,12 @@ NOT(ISBLANK({!For_Each_Account_in_Accounts.VRNA__First_Name__c})),
     <textTemplates>
         <name>CustomerSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, we received your call. If you need to make payments, access documents, or submit requests for your policy, visit https://rngds.info/yfh5ub3h. If you left a voicemail, we'll review it and follow up when we reopen. Thanks for choosing {!agencyName}!</text>
+        <text>Hi {!clientName}, we received your call. If you need to make payments, access documents, or submit requests for your policy, visit https://rngds.info/yfh5ub3h. If you left a voicemail, we&apos;ll review it and follow up when we reopen. Thanks for choosing {!agencyName}!</text>
     </textTemplates>
     <textTemplates>
         <name>UnknownCallerSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Thank you for reaching out to {!agencyName}! Access your policy information at https://rngds.info/yfh5ub3h or get a new quote at https://renegadeinsurance.com. If you left a voicemail, we'll review it and follow up when we reopen!</text>
+        <text>Thank you for reaching out to {!agencyName}! Access your policy information at https://rngds.info/yfh5ub3h or get a new quote at https://renegadeinsurance.com. If you left a voicemail, we&apos;ll review it and follow up when we reopen!</text>
     </textTemplates>
     <textTemplates>
         <name>VendorSMSTemplate</name>
