@@ -1078,7 +1078,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -1158,7 +1158,7 @@ IF(
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Information Gathering</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
