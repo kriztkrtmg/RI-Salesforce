@@ -26,6 +26,7 @@ global without sharing class RI_ServiceRequestAPI {
             response.success = true;
             response.id = taskId;
             response.error = null;
+            RestContext.response.statusCode = 200;
 
         } catch (Exception ex) {
             // Handle any errors during task creation
@@ -33,10 +34,15 @@ global without sharing class RI_ServiceRequestAPI {
             response.success = false;
             response.id = null;
             response.error = ex.getMessage();
+            // Set proper status code based on error type
+            if (ex instanceof HandledException) {
+                RestContext.response.statusCode = 400; // Bad request or business validation error
+            } else {
+                RestContext.response.statusCode = 500; // Internal server error
+            }
         }
 
         // Set the response body manually using RestContext
-        RestContext.response.statusCode = 200;
         RestContext.response.addHeader('Content-Type', 'application/json');
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(response));
     }
