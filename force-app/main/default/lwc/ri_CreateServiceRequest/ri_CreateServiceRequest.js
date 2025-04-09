@@ -23,6 +23,15 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         'Certificates': [
             { label: 'COI / POI', value: 'COI / POI' },
             { label: 'Auto ID Cards / Dec pages', value: 'Auto ID Cards / Dec pages' }
+        ],
+        'Change Request': [
+            { label: 'Update Address', value: 'Update Address' },
+            { label: 'Update Coverage / Deductible', value: 'Update Coverage / Deductible' }
+        ],
+        'Renewals Related': [
+            { label: 'Request Renewal Quote', value: 'Request Renewal Quote' },
+            { label: 'Current Renewal Status', value: 'Current Renewal Status' },
+            { label: 'Changes to Renewal Terms', value: 'Changes to Renewal Terms' }
         ]
     };
 
@@ -37,7 +46,12 @@ export default class Ri_CreateServiceRequest extends LightningElement {
         { label: 'Renewal Query', value: 'Renewal Query' },
         { label: 'Remarket Request', value: 'Remarket Request' },
         { label: 'Claim', value: 'Claim' },
-        { label: 'Policy Payment Inquiry', value: 'Policy Payment Inquiry' }
+        { label: 'Policy Payment Inquiry', value: 'Policy Payment Inquiry' },
+        { label: 'ID Cards / Proof of Insurance', value: 'ID Cards / Proof of Insurance'},
+        { label: 'New Policy Inquiry', value: 'New Policy Inquiry'},
+        { label: 'General Inquiry', value: 'General Inquiry'},
+        { label: 'Inspection Related', value: 'Inspection Related'},
+        { label: 'Renewals Related', value: 'Renewals Related'}
     ];
 
     handlePolicyChange(event) {
