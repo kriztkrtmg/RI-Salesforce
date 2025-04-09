@@ -261,4 +261,83 @@ public class RI_QuickProposal_TEST {
 		// Assertions
 		System.assertEquals(0, results.size(), 'Expected an empty list when policyId is null');
 	}
+
+	@isTest
+	static void testGetCoveragesWithValidQuoteId() {
+		Id quoteId = createMockQuote();
+
+		Proposed_Coverage__c coverage = RI_TestUtility.createProposedCoverage(quoteId);
+
+		Test.startTest();
+		// Act
+		List<Proposed_Coverage__c> result = RI_QuickProposal.getCoverages((String) quoteId);
+		Test.stopTest();
+
+		// Assert
+		System.assertNotEquals(null, result);
+		System.assertEquals(1, result.size());
+		System.assertEquals('Other', result[0].Coverage_Type__c);
+	}
+
+	@isTest
+	static void testGetCoveragesWithEmptyQuoteId() {
+		Test.startTest();
+		List<Proposed_Coverage__c> result = RI_QuickProposal.getCoverages('');
+		Test.stopTest();
+
+		System.assertNotEquals(null, result);
+		System.assertEquals(0, result.size(), 'Should return an empty list for empty quoteId');
+	}
+
+	@isTest
+	static void testDeleteCoverageSuccess() {
+		// Arrange: Create mock Quote and Coverage
+		Id quoteId = createMockQuote();
+
+		Proposed_Coverage__c coverage = RI_TestUtility.createProposedCoverage(quoteId);
+
+		Test.startTest();
+		// Act
+		RI_QuickProposal.deleteCoverage(coverage.Id);
+		Test.stopTest();
+
+		// Assert
+		Proposed_Coverage__c deletedRecord = [
+			SELECT Id, IsDeleted
+			FROM Proposed_Coverage__c
+			WHERE Id = :coverage.Id
+			ALL ROWS
+		];
+		System.assertEquals(true, deletedRecord.IsDeleted, 'Record should be deleted');
+	}
+
+	@isTest
+	static void testDeleteCoverageWithInvalidId() {
+		Test.startTest();
+		try {
+			RI_QuickProposal.deleteCoverage('a01234567890123');
+			System.assert(false, 'Exception should have been thrown');
+		} catch (AuraHandledException e) {
+			System.assertNotEquals(null, e.getMessage());
+		}
+		Test.stopTest();
+	}
+
+	private static Id createMockQuote() {
+		// Create a Policy record to use for testing
+		Account account = RI_TestUtility.createAccount('Test Account');
+		insert account;
+		Account carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier Account');
+		insert carrierAccount;
+		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
+		insert policy;
+		// Create a Proposed Carrier record associated with the test policy
+		Proposed_Carrier__c testCarrier = new Proposed_Carrier__c(
+			Policy__c = policy.Id,
+			Premium__c = 500.00,
+			Carrier_Name__c = carrierAccount.Id
+		);
+		insert testCarrier;
+		return testCarrier.Id;
+	}
 }

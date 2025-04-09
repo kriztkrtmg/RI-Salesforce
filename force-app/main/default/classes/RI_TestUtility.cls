@@ -1175,4 +1175,16 @@ public class RI_TestUtility {
 
 		return logs;
 	}
+
+	@TestVisible
+	static Proposed_Coverage__c createProposedCoverage(Id quoteId) {
+		Proposed_Coverage__c coverage = new Proposed_Coverage__c(
+			Proposed_Carrier__c = quoteId,
+			Coverage_Type__c = 'Other',
+			Coverage_Value__c = '50000',
+			Option__c = 'Coverage'
+		);
+		insert coverage;
+		return coverage;
+	}
 }
