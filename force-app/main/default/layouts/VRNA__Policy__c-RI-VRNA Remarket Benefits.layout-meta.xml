@@ -221,6 +221,10 @@
                 <behavior>Edit</behavior>
                 <field>Final_Documentation_Check__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Referred_by__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

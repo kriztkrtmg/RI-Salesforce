@@ -218,6 +218,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Referred_by__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Effective_Date__c</field>
             </layoutItems>
             <layoutItems>

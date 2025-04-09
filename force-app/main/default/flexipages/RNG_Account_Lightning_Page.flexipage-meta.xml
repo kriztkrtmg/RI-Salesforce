@@ -123,8 +123,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Field_Marketing_Representative__c</fieldItem>
-                <identifier>RecordField_Marketing_Representative__cField</identifier>
+                <fieldItem>Record.Split_Commission_With__c</fieldItem>
+                <identifier>RecordSplit_Commission_With_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Referred_by__c</fieldItem>
+                <identifier>RecordReferred_by__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2130,8 +2140,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Field_Marketing_Representative__c</fieldItem>
-                <identifier>RecordField_Marketing_Representative_cField</identifier>
+                <fieldItem>Record.Split_Commission_With__c</fieldItem>
+                <identifier>RecordSplit_Commission_With_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Referred_by__c</fieldItem>
+                <identifier>RecordReferred_by_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

@@ -47,7 +47,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Field_Marketing_Representative__c</field>
+                <field>Split_Commission_With__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Referred_by__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

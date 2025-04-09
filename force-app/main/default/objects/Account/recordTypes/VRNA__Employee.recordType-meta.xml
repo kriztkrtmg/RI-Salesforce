@@ -540,6 +540,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Referred_by__c</picklist>
+        <values>
+            <fullName>Lead Owner</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Field Marketing Representative</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Resident_State__c</picklist>
         <values>
             <fullName>Alabama</fullName>

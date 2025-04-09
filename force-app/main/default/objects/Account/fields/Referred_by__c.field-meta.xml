@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Referred_by__c</fullName>
+    <description>Identifies the source of the lead for commission splitting, ensuring accurate distribution between agents or representatives.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This field tracks whether the lead was referred by the Lead Owner or a Field Marketing Representative, enabling precise commission distribution,</inlineHelpText>
+    <label>Referred by</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Lead Owner</fullName>
+                <default>false</default>
+                <label>Lead Owner</label>
+            </value>
+            <value>
+                <fullName>Field Marketing Representative</fullName>
+                <default>false</default>
+                <label>Field Marketing Representative</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
