@@ -250,7 +250,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>General Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ID Cards / Proof of Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inspection Related</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mortgagee Change</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Policy Inquiry</fullName>
             <default>false</default>
         </values>
         <values>
@@ -267,6 +283,10 @@
         </values>
         <values>
             <fullName>Renewal Query</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewals Related</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -300,7 +320,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Changes to Renewal Terms</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>COI %2F POI</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Current Renewal Status</fullName>
             <default>false</default>
         </values>
         <values>
@@ -316,7 +344,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Request Renewal Quote</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Underwriting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Update Address</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Update Coverage %2F Deductible</fullName>
             <default>false</default>
         </values>
     </picklistValues>

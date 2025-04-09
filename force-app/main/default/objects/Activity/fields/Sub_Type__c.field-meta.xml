@@ -46,7 +46,59 @@
                 <default>false</default>
                 <label>N/A</label>
             </value>
+            <value>
+                <fullName>Update Address</fullName>
+                <default>false</default>
+                <label>Update Address</label>
+            </value>
+            <value>
+                <fullName>Update Coverage / Deductible</fullName>
+                <default>false</default>
+                <label>Update Coverage / Deductible</label>
+            </value>
+            <value>
+                <fullName>Request Renewal Quote</fullName>
+                <default>false</default>
+                <label>Request Renewal Quote</label>
+            </value>
+            <value>
+                <fullName>Current Renewal Status</fullName>
+                <default>false</default>
+                <label>Current Renewal Status</label>
+            </value>
+            <value>
+                <fullName>Changes to Renewal Terms</fullName>
+                <default>false</default>
+                <label>Changes to Renewal Terms</label>
+            </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
+            <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
+            <controllingFieldValue>New Policy Inquiry</controllingFieldValue>
+            <controllingFieldValue>General Inquiry</controllingFieldValue>
+            <controllingFieldValue>Inspection Related</controllingFieldValue>
+            <controllingFieldValue>Mortgagee Change</controllingFieldValue>
+            <controllingFieldValue>Billing Inquiry</controllingFieldValue>
+            <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
+            <controllingFieldValue>Policy Related Query</controllingFieldValue>
+            <controllingFieldValue>Renewal Query</controllingFieldValue>
+            <controllingFieldValue>Remarket Request</controllingFieldValue>
+            <controllingFieldValue>Claim</controllingFieldValue>
+            <valueName>N/A</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renewals Related</controllingFieldValue>
+            <valueName>Request Renewal Quote</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renewals Related</controllingFieldValue>
+            <valueName>Current Renewal Status</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renewals Related</controllingFieldValue>
+            <valueName>Changes to Renewal Terms</valueName>
+        </valueSettings>
         <valueSettings>
             <controllingFieldValue>Cancellation</controllingFieldValue>
             <valueName>Insured Request</valueName>
@@ -64,16 +116,12 @@
             <valueName>AOR / BOR</valueName>
         </valueSettings>
         <valueSettings>
-            <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
-            <controllingFieldValue>Mortgagee Change</controllingFieldValue>
-            <controllingFieldValue>Billing Inquiry</controllingFieldValue>
             <controllingFieldValue>Change Request</controllingFieldValue>
-            <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
-            <controllingFieldValue>Policy Related Query</controllingFieldValue>
-            <controllingFieldValue>Renewal Query</controllingFieldValue>
-            <controllingFieldValue>Remarket Request</controllingFieldValue>
-            <controllingFieldValue>Claim</controllingFieldValue>
-            <valueName>N/A</valueName>
+            <valueName>Update Address</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Change Request</controllingFieldValue>
+            <valueName>Update Coverage / Deductible</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Certificates</controllingFieldValue>

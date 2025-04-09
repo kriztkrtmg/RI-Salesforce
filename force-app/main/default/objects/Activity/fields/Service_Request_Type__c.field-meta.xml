@@ -65,6 +65,31 @@
                 <default>false</default>
                 <label>Policy Payment Inquiry</label>
             </value>
+            <value>
+                <fullName>New Policy Inquiry</fullName>
+                <default>false</default>
+                <label>New Policy Inquiry</label>
+            </value>
+            <value>
+                <fullName>Renewals Related</fullName>
+                <default>false</default>
+                <label>Renewals Related</label>
+            </value>
+            <value>
+                <fullName>Inspection Related</fullName>
+                <default>false</default>
+                <label>Inspection Related</label>
+            </value>
+            <value>
+                <fullName>General Inquiry</fullName>
+                <default>false</default>
+                <label>General Inquiry</label>
+            </value>
+            <value>
+                <fullName>ID Cards / Proof of Insurance</fullName>
+                <default>false</default>
+                <label>ID Cards / Proof of Insurance</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
