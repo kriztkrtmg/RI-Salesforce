@@ -17,7 +17,7 @@
             <operation>equals</operation>
             <value>Sub-Producer</value>
         </filterItems>
-        <isOptional>false</isOptional>
+        <isOptional>true</isOptional>
     </lookupFilter>
     <referenceTo>Account</referenceTo>
     <relationshipLabel>Accounts (Field Marketing Representative)</relationshipLabel>

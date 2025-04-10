@@ -1706,6 +1706,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Referred_by__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Renegade_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1732,6 +1737,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Social_Media_Handle__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Split_Commission_With__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7072,6 +7082,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Rater_Checked_Before_Requoting__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Referred_by__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

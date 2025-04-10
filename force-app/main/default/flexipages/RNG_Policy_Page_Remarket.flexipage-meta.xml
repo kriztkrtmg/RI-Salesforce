@@ -983,6 +983,16 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Referred_by__c</fieldItem>
+                <identifier>RecordReferred_by__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Effective_Date__c</fieldItem>
@@ -3873,6 +3883,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Sub_Producer_2__c</fieldItem>
                 <identifier>RecordVRNA_Sub_Producer_2_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Referred_by__c</fieldItem>
+                <identifier>RecordReferred_by_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
