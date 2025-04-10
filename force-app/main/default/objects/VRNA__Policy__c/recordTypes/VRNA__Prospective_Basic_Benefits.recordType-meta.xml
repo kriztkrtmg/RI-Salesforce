@@ -803,6 +803,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Referred_by__c</picklist>
+        <values>
+            <fullName>Lead Owner</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Field Marketing Representative</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Risk_Profile_Related_Risk__c</picklist>
         <values>
             <fullName>Aging_Asset</fullName>
