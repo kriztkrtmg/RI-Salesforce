@@ -10,7 +10,7 @@ import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
 
-export default class Ri_NewBusinessAddAuotes extends LightningElement {
+export default class Ri_NewBusinessAddQuotes extends LightningElement {
 	exploreMarketsImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/explore_markets_sample.png"
 
        // Public properties
@@ -33,6 +33,7 @@ export default class Ri_NewBusinessAddAuotes extends LightningElement {
 	   @track isFinish = false;
 	   @track coverageDetail = [];
 	   @track quoteDetails = [];
+	   isCoveragePreviewModalOpen = false;
 
 	   // Fetch Object Metadata to get Record Type ID
 	@wire(getObjectInfo, { objectApiName: PROPOSAL_OBJECT })
@@ -136,11 +137,10 @@ export default class Ri_NewBusinessAddAuotes extends LightningElement {
 	   }
    
 	   handleCoverageAdd() {
-		   if (this.validateQuote()) {
-			   // Fire event to parent to handle coverage modal
-			   this.dispatchEvent(new CustomEvent('opencoverage'));
-		   }
-	   }
+		if (this.validateQuote()) {
+			this.isCoveragePreviewModalOpen = true;
+		}
+	}
    
 	   handleAddMore() {
 		   if (this.validateQuote()) {
@@ -149,12 +149,12 @@ export default class Ri_NewBusinessAddAuotes extends LightningElement {
 	   }
    
 	   handleProposalPage() {
-		   if (this.validateQuote()) {
+		if (this.validateQuote()) {
 			   this.createQuoteRecord();
-			   this.isFinish = true;
+				this.isFinish = true;
 			   this.dispatchEvent(new CustomEvent('finish'));
-		   }
-	   }
+		}
+	}
    
 	   // Helper methods
 	   validateQuote() {
