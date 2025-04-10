@@ -17,7 +17,7 @@ export default class QuotingCarriers extends LightningElement {
     @api policyId;
     @track isLoading = true;
 
-    @track carriersAvailable = true;
+    @track carriersAvailable = false;
     quickQuoteInfo = QUICK_QUOTE_INFO;
     quickQuote = true;
     
@@ -84,7 +84,6 @@ export default class QuotingCarriers extends LightningElement {
         getCarrierAttribute({filterSet: carrierAttributeDto})
         .then(carrierAttributeData => {
             if(carrierAttributeData.length > 0) {
-                this.carriersAvailable = true;
                 this.selectedCarrierCodes = carrierAttributeData.map(carrier => carrier.Quoting_Carrier_Code__c);
                 let quotingCarrierListMap = new Map();
                 this.quotingCarrierList.forEach(qcl => {
@@ -106,6 +105,7 @@ export default class QuotingCarriers extends LightningElement {
                 });
                 console.log("Final Carriers on Market", this.validCarriers);
                 console.log("Final Carriers Codes", this.selectedCarrierCodes);
+                this.carriersAvailable = true;
             } else {
                 this.carriersAvailable = false;
             }
