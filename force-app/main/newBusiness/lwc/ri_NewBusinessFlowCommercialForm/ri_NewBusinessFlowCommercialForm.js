@@ -255,11 +255,27 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 		}
 
 		if (!this.Is_Quoting_Property__c) {
-            if (!this.coverageStreet) missingFields.push("Coverage Street");
-            if (!this.coverageCity) missingFields.push("Coverage City");
-            if (!this.coverageState) missingFields.push("Coverage State");
-            if (!this.coveragePostalCode) missingFields.push("Coverage Postal Code");
-        }
+			if (!this.coverageStreet) {
+				isValid = false;
+				missingFields.push("Coverage Street");
+				this.showErrorMessage("coverageStreet", "Coverage Street is required");
+			}
+			if (!this.coverageCity) {
+				isValid = false;
+				missingFields.push("Coverage City");
+				this.showErrorMessage("coverageCity", "Coverage City is required");
+			}
+			if (!this.coverageState) {
+				isValid = false;
+				missingFields.push("Coverage State");
+				this.showErrorMessage("coverageState", "Coverage State is required");
+			}
+			if (!this.coveragePostalCode) {
+				isValid = false;
+				missingFields.push("Coverage Postal Code");
+				this.showErrorMessage("coveragePostalCode", "Coverage Postal Code is required");
+			}
+		}
 
 		// Common validation
 		if (!this.formData.policyCoverageType) {
