@@ -86,7 +86,16 @@
                             <td class="email-content">
                                 <p class="email-text">
                                     I was unable to reach you again by phone, so I wanted to send you a quick email in addition to the voicemail I just left you. <br /><br />
-                                    I had called and left you a voicemail and email previously about your upcoming renewal policy. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. Time is running out, so please call me at {!$User.Phone} or reply to this email advising me what time works best for you, and I will do everything I can to accommodate your request.
+                                    I had called and left you a voicemail and email previously about your upcoming renewal policy. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. Time is running out, so please call me at                                             {!IF(
+                                        NOT(ISBLANK(relatedTo.VRNA__Primary_Producer__r.MobilePhone)), 
+                                        relatedTo.VRNA__Primary_Producer__r.MobilePhone, 
+                                        IF(
+                                            NOT(ISBLANK(relatedTo.VRNA__Primary_Producer__r.Phone)), 
+                                            relatedTo.VRNA__Primary_Producer__r.Phone, 
+                                            relatedTo.Agency_Phones__c
+                                        )
+                                        )}
+                                    or reply to this email advising me what time works best for you, and I will do everything I can to accommodate your request.
                                     <br /><br />
                                     We offer an array of insurance products that may benefit you, your loved ones, your friends and neighbors! We value your referrals!
                                     <br /><br />
