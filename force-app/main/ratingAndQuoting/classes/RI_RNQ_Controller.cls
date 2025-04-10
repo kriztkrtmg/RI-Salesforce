@@ -21,4 +21,11 @@ public without sharing class RI_RNQ_Controller {
         return filteredCarriers;
     }
 
+    @AuraEnabled
+    public static List<Carrier_Attribute__c> getCarrierAttribute(RI_RNQ_CarrierAttributeDto filterSet){
+
+        String baseQuery = RI_RNQ_QueryHelper.getCarrierAttributeBaseQuery();
+        return RI_RNQ_QueryHelper.fetchCarrierAttributes(filterSet, baseQuery);
+    }
+
 }

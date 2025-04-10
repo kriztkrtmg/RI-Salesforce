@@ -1,0 +1,33 @@
+.slds-icon-text-success {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background-color: #2e844a;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  
+.slds-icon-text-error {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background-color: #c23934;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+
+.spinner-holder{
+    position: relative;
+}
+
+.quoting-disclaimer{
+    display: flex; 
+    align-items: center; 
+    padding-left: 0.5rem;
+    flex: 1;
+}
+
+.quick-quote-button{
+    display: flex;
+}
