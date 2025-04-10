@@ -437,7 +437,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 	@api
 	get proposalLoadingMessage() {
-		return `Almost there, ${this.selectedPolicyName}'s proposal is being created.`;
+		return `Almost there! Your details are being processed.`;
 	}
 
 	connectedCallback() {
@@ -1330,36 +1330,74 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 	// Method to show error message next to the field
 	showErrorMessage(fieldName, message) {
-		const inputField = this.template.querySelector(`[name=${fieldName}]`);
+		const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
 		if (inputField) {
 			inputField.setCustomValidity(message);
 			inputField.reportValidity(); // Trigger display of error message
 		}
 	}
+
 	validateQuote() {
 		let isValid = true;
-		let missingFields = [];
-		if (!this.quotePremiumAmount || isNaN(this.quotePremiumAmount)) {
+		let requiredFields = [];
+		let invalidFields = [];
+
+		// Check required and NaN for Premium
+		if (!this.quotePremiumAmount && !this.proposalEditPremium) {
 			isValid = false;
-			missingFields.push("Premium");
-		}
-		if (!this.selectedCarrierAccountId) {
+			requiredFields.push("Premium");
+			this.showErrorMessage("quotePremiumAmount", "Premium Amount is required");
+			this.showErrorMessage("proposalEditPremium", "Premium Amount is required");
+		} else if (isNaN(this.quotePremiumAmount) && isNaN(this.proposalEditPremium)) {
 			isValid = false;
-			missingFields.push("Issuing Carrier");
+			invalidFields.push("Premium must be a valid number.");
+			this.showErrorMessage("quotePremiumAmount", "Premium must be a valid number.");
+			this.showErrorMessage("proposalEditPremium", "Premium must be a valid number.");
 		}
-		if (!this.policyTerm || isNaN(this.policyTerm)) {
+
+		// Check required for Issuing Carrier
+		if (!this.selectedCarrierAccountId && !this.proposalEditCarrier) {
 			isValid = false;
-			missingFields.push("Term");
+			requiredFields.push("Issuing Carrier");
+			this.showErrorMessage("carrierPicker", "Carrier is required");
 		}
-		if (!this.proposalStatus) {
+
+		// Check required and NaN for Term
+		if (!this.policyTerm && !this.proposalEditPolicyTerm) {
 			isValid = false;
-			missingFields.push("Proposal Status");
+			requiredFields.push("Term");
+			this.showErrorMessage("policyTerm", "Policy Term is required");
+			this.showErrorMessage("proposalEditPolicyTerm", "Policy Term is required");
+		} else if (isNaN(this.policyTerm) && isNaN(this.proposalEditPolicyTerm)) {
+			isValid = false;
+			invalidFields.push("Term must be a valid number.");
+			this.showErrorMessage("policyTerm", "Term must be a valid number.");
+			this.showErrorMessage("proposalEditPolicyTerm", "Term must be a valid number.");
 		}
+
+		// Check required for Proposal Status
+		if (!this.proposalStatus && !this.proposalEditStatus) {
+			isValid = false;
+			requiredFields.push("Proposal Status");
+			this.showErrorMessage("proposalStatus", "Status is required");
+			this.showErrorMessage("proposalEditStatus", "Status is required");
+		}
+
+		// Build and show toast message
 		if (!isValid) {
-			this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+			let messages = [];
+			if (requiredFields.length) {
+				messages.push(`Please fill in the following required fields: ${requiredFields.join(", ")}.\n`);
+			}
+			if (invalidFields.length) {
+				messages.push(...invalidFields);
+			}
+			this.showToast("Error", messages.join(" "), "error");
 		}
+
 		return isValid;
 	}
+
 	validateCoverage() {
 		let isValid = true;
 		let missingFields = [];
@@ -2179,5 +2217,4 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			window.location.reload();
 		}
 	}
-	
 }

@@ -161,18 +161,21 @@
 										</header>
 										<div class="slds-modal__content slds-p-around_medium">
 											<lightning-input
+												data-id="proposalEditCarrier"
 												name="proposalEditCarrier"
 												label="Issuing Carrier"
 												value={currentProposal.CarrierName}
 												disabled="true"
 											></lightning-input>
 											<lightning-input
+												data-id="proposalEditPremium"
 												name="proposalEditPremium"
 												label="Premium"
 												value={currentProposal.Premium__c}
 												onblur={handleFieldChange}
 											></lightning-input>
 											<lightning-input
+												data-id="proposalEditPolicyTerm"
 												name="proposalEditTerm"
 												label="Term (in months)"
 												value={currentProposal.Policy_Term__c}
@@ -185,6 +188,7 @@
 												onblur={handleFieldChange}
 											></lightning-textarea>
 											<lightning-combobox
+												data-id="proposalEditStatus"
 												name="proposalEditStatus"
 												label="Status"
 												value={currentProposal.Status__c}
@@ -360,6 +364,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="firstName"
 											label="First Name:"
 											name="firstName"
 											value={firstName}
@@ -367,6 +372,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="lastName"
 											label="Last Name:"
 											name="lastName"
 											value={lastName}
@@ -374,6 +380,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="homePhone"
 											label="Home Phone:"
 											name="homePhone"
 											value={homePhone}
@@ -389,6 +396,7 @@
 											type="phone"
 										></lightning-input>
 										<lightning-input
+											data-id="email"
 											label="Email:"
 											name="email"
 											value={email}
@@ -406,6 +414,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="companyName"
 											label="Company Name:"
 											name="companyName"
 											value={companyName}
@@ -433,6 +442,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="firstName"
 											label="First Name:"
 											name="firstName"
 											value={firstName}
@@ -440,6 +450,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="lastName"
 											label="Last Name:"
 											name="lastName"
 											value={lastName}
@@ -447,6 +458,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="homePhone"
 											label="Business Phone:"
 											name="homePhone"
 											value={homePhone}
@@ -462,6 +474,7 @@
 											type="phone"
 										></lightning-input>
 										<lightning-input
+											data-id="email"
 											label="Email:"
 											name="email"
 											value={email}
@@ -471,6 +484,7 @@
 										></lightning-input>
 									</template>
 									<lightning-combobox
+										data-id="referralSource"
 										label="Referral Source:"
 										name="referralSource"
 										value={referralSource}
@@ -516,6 +530,7 @@
 										</strong>
 									</div>
 									<lightning-combobox
+										data-id="policyCoverageType"
 										label="Policy Coverage Type:"
 										name="policyCoverageType"
 										value={policyCoverageType}
@@ -591,6 +606,7 @@
 							data-id="carrierPicker"
 						></lightning-record-picker>
 						<lightning-input
+							data-id="quotePremiumAmount"
 							type="currency"
 							name="quotePremiumAmount"
 							label="Premium (in $):"
@@ -599,6 +615,7 @@
 							required
 						></lightning-input>
 						<lightning-input
+							data-id="policyTerm"
 							type="text"
 							name="policyTerm"
 							label="Term (in months):"
@@ -607,6 +624,7 @@
 							required
 						></lightning-input>
 						<lightning-combobox
+							data-id="proposalStatus"
 							label="Status:"
 							name="proposalStatus"
 							value={proposalStatus}
