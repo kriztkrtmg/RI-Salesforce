@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.EmptyStatementBlock')
 public without sharing class RI_LoggingBuilder {
 	private String action;
 	private String apiPath;
