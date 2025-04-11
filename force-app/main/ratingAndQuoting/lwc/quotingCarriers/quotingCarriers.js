@@ -9,7 +9,8 @@ const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) ar
 const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c',
     'VRNA__Policy__c.VRNA__Policy_Type__c',
-    'VRNA__Policy__c.VRNA__Department__c'
+    'VRNA__Policy__c.VRNA__Department__c',
+    'VRNA__Policy__c.Creation_Source__c'
 ]
 
 export default class QuotingCarriers extends LightningElement {
@@ -24,11 +25,13 @@ export default class QuotingCarriers extends LightningElement {
     @track quotingCarrierList = []; // This will have response carriers from md_line_of_business.
     @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records.
     @track selectedCarrierCodes = []; // This is quotingCarrierList filtered with carrier Attributes records.
+    @track carrierCountTest;
 
     quotingState;
     policyType;
     policyDepartment;
     lineOfBusiness;
+    policyCreationSource;
 
     @wire(getRecord, {recordId : "$policyId", fields : POLICY_FIELDS})
     wiredPolicyRecord({error, data}){
@@ -36,6 +39,7 @@ export default class QuotingCarriers extends LightningElement {
             this.quotingState = data.fields.VRNA__Policy_Issuing_State_picklist__c.value;
             this.policyType = data.fields.VRNA__Policy_Type__c.value;
             this.policyDepartment = data.fields.VRNA__Department__c.value;
+            this.policyCreationSource = data.fields.Creation_Source__c.value;
             this.getLineOfBusiness();
 
         } else if (error) {
@@ -84,6 +88,8 @@ export default class QuotingCarriers extends LightningElement {
         getCarrierAttribute({filterSet: carrierAttributeDto})
         .then(carrierAttributeData => {
             if(carrierAttributeData.length > 0) {
+                this.carrierCountTest = carrierAttributeData.length;
+                console.log("carrierAttributeData : ", carrierAttributeData);
                 this.selectedCarrierCodes = carrierAttributeData.map(carrier => carrier.Quoting_Carrier_Code__c);
                 let quotingCarrierListMap = new Map();
                 this.quotingCarrierList.forEach(qcl => {
@@ -100,6 +106,7 @@ export default class QuotingCarriers extends LightningElement {
                         integrationType: qc.integrationType,
                         newBusiness: carrier.Rating__c,
                         selected: true,
+                        carrierAccountId: carrier.Carrier__c,
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c
                     };
                 });

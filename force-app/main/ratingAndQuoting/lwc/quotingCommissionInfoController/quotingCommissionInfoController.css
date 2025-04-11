@@ -1,0 +1,9 @@
+.clickable-text{
+    cursor: pointer;
+    color: #0070d2; /* Salesforce blue */
+    text-decoration: underline;
+}
+
+.clickable-text:hover {
+    text-decoration: none;
+}

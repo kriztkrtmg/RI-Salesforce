@@ -1,23 +1,26 @@
 <template>
   <template if:true={carriersAvailable}>
-    <div>
-      <div class="slds-form-element slds-p-left_medium">
-          <label class="slds-checkbox_toggle slds-grid">
-            <span class="slds-form-element__label slds-m-bottom_none">Quick Quote</span>
-              <input type="checkbox" name="checkbox-toggle-16" onclick={toggleQuickQuote}  value="checkbox-toggle-16" aria-describedby="checkbox-toggle-16" checked={quickQuote} />
-              <span id="checkbox-toggle-16" 
-                  class="slds-checkbox_faux_container quick-quote-button"  
-                  aria-live="assertive">
-                  <span class="slds-checkbox_faux"></span>
-                  <span class="quoting-disclaimer">
-                      <template if:true={quickQuote}>
-                          {quickQuoteInfo}
-                      </template>
-                      <template if:false={quickQuote}>Inactive</template>
-                  </span>
+    <div class="carrier-available-info">
+      <strong>{carrierCountTest} carriers Available on the Rater</strong> - Start Quoting!
+    </div>
+    <div class="slds-form-element slds-p-left_medium quick-quote">
+      <label class="slds-checkbox_toggle slds-grid">
+        <span class="slds-form-element__label slds-m-bottom_none">Quick Quote</span>
+          <input type="checkbox" name="checkbox-toggle-16" onclick={toggleQuickQuote}  value="checkbox-toggle-16" aria-describedby="checkbox-toggle-16" checked={quickQuote} />
+          <span id="checkbox-toggle-16" 
+              class="slds-checkbox_faux_container quick-quote-button"  
+              aria-live="assertive">
+              <span class="slds-checkbox_faux"></span>
+              <span class="quoting-disclaimer">
+                  <template if:true={quickQuote}>
+                      {quickQuoteInfo}
+                  </template>
+                  <template if:false={quickQuote}>Inactive</template>
               </span>
-          </label>
-      </div>
+          </span>
+      </label>
+    </div>
+    <div>
       <c-quoting-carrier-selection-controller
         class="carrierSelector"
         provider-options={validCarriers}

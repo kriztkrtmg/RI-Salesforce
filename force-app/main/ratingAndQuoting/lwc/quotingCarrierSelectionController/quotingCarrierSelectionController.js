@@ -3,18 +3,44 @@ import getCarriersListForCredentials from "@salesforce/apex/RI_QuotingCredsContr
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const COLUMNS = [
-    { label: 'Carrier', fieldName: 'carrierInfo', type: 'carrierInfoType', typeAttributes: {
-        imageurlvalue: { fieldName: 'carrierLogo'},
-        carriernamevalue: { fieldName: 'carrierName'}
-    }},
+    {
+        label: 'Carrier',
+        fieldName: 'carrierInfo',
+        type: 'carrierInfoType',
+        typeAttributes: {
+            imageurlvalue: { fieldName: 'carrierLogo'},
+            carriernamevalue: {fieldName: 'carrierName'}
+        },
+        hideDefaultActions: true,
+        fixedWidth: 200
+    },
+    {
+        label: 'Credentials',
+        fieldName: 'credentialActions',
+        type: 'credentialActionButton',
+        typeAttributes: {
+            action: { fieldName: 'setlogin'},
+            recordid : { fieldName : 'id'},
+            recordname : { fieldName : 'carrierName'},
+            recordlabel : {fieldName: 'subCodeLabel'}
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Accepting NB?',
+        fieldName: 'newBusiness',
+        hideDefaultActions: true
+    },
+    {
+        label: 'Commission Structure',
+        fieldName: 'commissionInfo',
+        type: 'commissionInfoType',
+        typeAttributes: {
+            richTextContent: { fieldName: 'commissionStatement'}
+        },
+        hideDefaultActions: true
+    }
     
-    { label: 'Credentials', fieldName: 'actions', type: 'actionButton', typeAttributes: {
-        action: { fieldName: 'setlogin'},
-        recordid : { fieldName : 'id'},
-        recordname : { fieldName : 'carrierName'},
-        recordlabel : {fieldName: 'subCodeLabel'}
-    }},
-    { label: 'Accepting NB?', fieldName: 'newBusiness'}
 ];
 
 export default class QuotingCarrierSelectionController extends LightningElement {
@@ -47,8 +73,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         console.log("Provider Option  : ", this.providerOptions);
         console.log("Provider Data  : ", this.providerData);
         this.loadCarrierData();
-
-        console.log("We are now here.");
     }
 
     loadCarrierData(){
@@ -97,8 +121,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         let index = this.providerData.findIndex(p=>p.id==recordid);
         return this.providerData.at(index).subCodeLabel;
     }
-
-    
 
     handleCloseModal(){
         this.openSetLogin = false;
