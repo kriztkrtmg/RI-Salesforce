@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-10-2025
+  @last modified on  : 04-11-2025
   @last modified by  : Sumee
 -->
 
@@ -105,7 +105,7 @@
 
           <lightning-datatable
             hide-checkbox-column="true"
-            key-field="id"
+            key-field="Id"
             data={quoteDetails}
             columns={quoteColumns}>
           </lightning-datatable>
@@ -153,9 +153,11 @@
   </template>
 
   <template if:true={isFinish}>
-    <!-- New UI After Finish is Clicked -->
     <c-ri-_-new-business-create-proposal
-    policy-id={policyId}>
+    policy-id={policyId}
+    data={quoteDetails}
+    columns={quoteColumns}
+    onfinish={handleFinish}>
     </c-ri-_-new-business-create-proposal>
   </template>
 </template>

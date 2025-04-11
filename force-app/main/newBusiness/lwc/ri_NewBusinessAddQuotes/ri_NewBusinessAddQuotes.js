@@ -6,7 +6,6 @@ import { getRecord } from 'lightning/uiRecordApi';
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/Account.Name';
 import PROPOSAL_STATUS_TYPE_FIELD from "@salesforce/schema/Proposed_Carrier__c.Status__c";
 import createQuote from "@salesforce/apex/RI_QuickProposal.createQuote";
-import createCoverages from "@salesforce/apex/RI_QuickProposal.createCoverages";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
 
@@ -19,6 +18,7 @@ export default class Ri_NewBusinessAddQuotes extends LightningElement {
 	   
 	   // Tracked properties
 	   @track quotePremiumAmount = "";
+	   @track policyId;
 	   @track carrierName = '';
 	   @track policyTerm = "";
 	   @track comments = "";
