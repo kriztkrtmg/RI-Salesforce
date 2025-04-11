@@ -241,22 +241,18 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			if (!this.coverageStreet) {
 				isValid = false;
 				missingFields.push("Coverage Street");
-				this.showErrorMessage("coverageStreet", "Coverage Street is required");
 			}
 			if (!this.coverageCity) {
 				isValid = false;
 				missingFields.push("Coverage City");
-				this.showErrorMessage("coverageCity", "Coverage City is required");
 			}
 			if (!this.coverageState) {
 				isValid = false;
 				missingFields.push("Coverage State");
-				this.showErrorMessage("coverageState", "Coverage State is required");
 			}
 			if (!this.coveragePostalCode) {
 				isValid = false;
 				missingFields.push("Coverage Postal Code");
-				this.showErrorMessage("coveragePostalCode", "Coverage Postal Code is required");
 			}
 		}
 
