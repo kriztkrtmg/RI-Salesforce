@@ -30,6 +30,22 @@
                 <default>false</default>
                 <label>Requested</label>
             </value>
+            <value>
+                <fullName>Proposal Previewed</fullName>
+                <default>false</default>
+                <label>Proposal Previewed</label>
+            </value>
+            <value>
+                <fullName>Proposal Sent</fullName>
+                <default>false</default>
+                <label>Proposal Sent</label>
+            </value>
+            <value>
+                <fullName>None</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>None</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
