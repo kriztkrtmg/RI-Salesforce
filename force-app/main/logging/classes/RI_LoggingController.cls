@@ -134,4 +134,9 @@ public without sharing class RI_LoggingController {
 
 		return conditions;
 	}
+
+	@AuraEnabled
+    public static void createLogs(List<RI_Log__c> logs) {
+        insert logs;
+    }
 }

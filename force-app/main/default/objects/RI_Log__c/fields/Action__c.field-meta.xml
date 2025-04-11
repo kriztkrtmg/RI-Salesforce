@@ -41,6 +41,11 @@
                 <label>Proposal Sent</label>
             </value>
             <value>
+                <fullName>Insured App Logged In</fullName>
+                <default>false</default>
+                <label>Insured App Logged In</label>
+            </value>
+            <value>
                 <fullName>None</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

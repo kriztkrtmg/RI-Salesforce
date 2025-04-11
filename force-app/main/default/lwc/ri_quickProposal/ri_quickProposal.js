@@ -1041,21 +1041,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 							this.emailBodyPlain = result.plainBody;
 							this.subject = result.subject;
 							this.renderEmailBodyPreview();
-							//Log the success to the RI_Log__c
-							this.refs.logger.log({
-								action: 'Proposal Previewed',
-								description: 'Proposal document previewed.' + JSON.stringify(this.selectedProposal),
-								sObjectType: 'VRNA__Policy__c',
-								status: 'Success',
-								recordId: this.selectedPolicyId,
-								numberOfRecords: this.selectedProposal.length,
-								ownerId: USER_ID,
-								user: USER_ID,
-								account: this.selectedAccountId,
-								contact: this.selectedContactId,
-								policy: this.selectedPolicyId
-
-							});
 						})
 						.catch((error) => {
 							this.isDisabledSend = true;
@@ -1124,19 +1109,23 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
 						//Log the success to the RI_Log__c
-						this.refs.logger.log({
+						const logs = this.selectedProposal.map((proposal) => ({
 							action: 'Proposal Sent',
-							description: 'Proposal sent to the customer.' + JSON.stringify(this.selectedProposal),
+							description: 'Proposal sent to the customer: ' + JSON.stringify(proposal),
 							sObjectType: 'VRNA__Policy__c',
 							status: 'Success',
 							recordId: this.selectedPolicyId,
-							numberOfRecords: this.selectedProposal.length,
+							numberOfRecords: 1,
 							ownerId: USER_ID,
 							user: USER_ID,
 							account: this.selectedAccountId,
 							contact: this.selectedContactId,
-							policy: this.selectedPolicyId
-						});
+							policy: this.selectedPolicyId,
+							proposedCarrier: proposal.Id
+						}));
+						
+						this.refs.logger.log({ tasks: logs });
+
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);
@@ -2018,6 +2007,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					await this.handleGenerateProposalPDF();
 				}
 				if (this.templateResponse) {
+					//Log the success to the RI_Log__c
+					const logs = this.selectedProposal.map((proposal) => ({
+						action: 'Proposal Previewed',
+						description: 'Proposal document previewed: ' + JSON.stringify(proposal),
+						sObjectType: 'VRNA__Policy__c',
+						status: 'Success',
+						recordId: this.selectedPolicyId,
+						numberOfRecords: 1,
+						ownerId: USER_ID,
+						user: USER_ID,
+						account: this.selectedAccountId,
+						contact: this.selectedContactId,
+						policy: this.selectedPolicyId,
+						proposedCarrier: proposal.Id
+					}));
+					
+					this.refs.logger.log({ tasks: logs });
+					
 					window.open(this.templateResponse, "_blank");
 				} else {
 					this.showToast("Error", "Failed generating PDF preview.", "error");

@@ -1,54 +1,38 @@
 import { LightningElement, api } from 'lwc';
-import { createRecord } from 'lightning/uiRecordApi';
+import createLogs from '@salesforce/apex/RI_LoggingController.createLogs';
 
 export default class Ri_CreateLog extends LightningElement {
     @api
     log(params = {}) {
-        const {
-            action,
-            objectType,
-            apiPath,
-            status,
-            description,
-            numberOfRecords,
-            ownerId,
-            recordId,
-            sObjectType,
-            user,
-            account,
-            contact,
-            policy
-        } = params;
+        const { tasks = [] } = params;
 
-        console.log('Input Parameters:', params);
+        const logsToCreate = (Array.isArray(tasks) && tasks.length > 0) ? tasks : [params];
 
-        const logEntry = {};
+        const records = logsToCreate.map(task => {
+            return {
+                Action__c: task.action,
+                objectType: task.objectType,
+                API_Path__c: task.apiPath,
+                Status__c: task.status,
+                Description__c: task.description,
+                Number_of_Records__c: task.numberOfRecords,
+                OwnerId: task.ownerId,
+                Record_ID__c: task.recordId,
+                SObject_Type__c: task.sObjectType,
+                User__c: task.user,
+                Account__c: task.account,
+                Contact__c: task.contact,
+                Policy__c: task.policy,
+                Proposed_Carrier__c: task.proposedCarrier
+            };
+        });
 
-        if (action) logEntry.Action__c = action;
-        if (objectType) logEntry.objectType = objectType;
-        if (apiPath) logEntry.API_Path__c = apiPath;
-        if (status) logEntry.Status__c = status;
-        if (description) logEntry.Description__c = description;
-        if (numberOfRecords !== undefined) logEntry.Number_of_Records__c = numberOfRecords;
-        if (ownerId) logEntry.OwnerId = ownerId;
-        if (recordId) logEntry.Record_ID__c = recordId;
-        if (sObjectType) logEntry.SObject_Type__c = sObjectType;
-        if (user) logEntry.User__c = user;
-        if (account) logEntry.Account__c = account;
-        if (contact) logEntry.Contact__c = contact;
-        if (policy) logEntry.Policy__c = policy;
-
-        const recordInput = {
-            apiName: 'RI_Log__c',
-            fields: logEntry
-        };
-
-        createRecord(recordInput)
-            .then(result => {
-                console.log('Log record created with Id:', result.id);
+        createLogs({ logs: records })
+            .then(() => {
+                console.log('Bulk logs created');
             })
             .catch(error => {
-                console.error('Error creating log record:', error);
+                console.error('Error in bulk log creation:', error);
             });
     }
 }
