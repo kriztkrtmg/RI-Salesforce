@@ -64,17 +64,37 @@ global without sharing class RI_ServiceRequestAPI {
 				serviceRequest.serviceSubType
 			);
 
-			// Determine Owner ID based on assignment rules
-			ID ownerID;
+			// Fetch CSR Queue
+			ID csrQueueId = [SELECT Id FROM Group WHERE DeveloperName = 'CSR_Queue' AND Type = 'Queue' LIMIT 1].Id;
 
-			if (assignmentMap.assignment.equals('AM')) {
-				ownerID = policy.VRNA__Account_Manager__c;
-			} else if (assignmentMap.assignment.equals('CSR')) {
-				Boolean isCsrAvailable = (policy.Customer_Service_Representative__c != null &&
-				policy.Customer_Service_Representative__r.IsActive);
-				ownerID = isCsrAvailable ? policy.Customer_Service_Representative__c : policy.VRNA__Account_Manager__c;
-			} else if (assignmentMap.assignment.equals('Producer')) {
-				ownerID = policy.VRNA__Primary_Producer__c;
+			// Pre-check owner availability
+			Boolean isCsrAvailable = policy.Customer_Service_Representative__c != null && 
+									policy.Customer_Service_Representative__r.IsActive;
+			Boolean isAmAvailable = policy.VRNA__Account_Manager__c != null && 
+									policy.VRNA__Account_Manager__r.IsActive;
+			Boolean isProducerAvailable = policy.VRNA__Primary_Producer__c != null && 
+										policy.VRNA__Primary_Producer__r.IsActive;
+
+			// Initialize owner
+			ID ownerId;
+
+			switch on assignmentMap.assignment {
+				when 'CSR' {
+					ownerId = isCsrAvailable ? policy.Customer_Service_Representative__c :
+							isAmAvailable ? policy.VRNA__Account_Manager__c :
+												csrQueueId;
+				}
+				when 'AM' {
+					ownerId = isAmAvailable ? policy.VRNA__Account_Manager__c :
+							isCsrAvailable ? policy.Customer_Service_Representative__c :
+												csrQueueId;
+				}
+				when 'Producer' {
+					ownerId = isProducerAvailable ? policy.VRNA__Primary_Producer__c : csrQueueId;
+				}
+				when else {
+					ownerId = csrQueueId; // fallback if assignment type is unknown
+				}
 			}
 
 			// Create Task record
@@ -118,7 +138,9 @@ global without sharing class RI_ServiceRequestAPI {
 				Id,
 				Name,
 				VRNA__Primary_Producer__c,
+				VRNA__Primary_Producer__r.IsActive,
 				VRNA__Account_Manager__c,
+				VRNA__Account_Manager__r.IsActive,
 				Customer_Service_Representative__c,
 				Customer_Service_Representative__r.IsActive
 			FROM VRNA__Policy__c
