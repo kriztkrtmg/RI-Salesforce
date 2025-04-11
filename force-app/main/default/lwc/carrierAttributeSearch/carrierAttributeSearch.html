@@ -2,88 +2,61 @@
   @description       : 
   @author            : ArijeetC
   @group             : 
-  @last modified on  : 02-18-2025
+  @last modified on  : 04-10-2025
 -->
 <template>
-	<lightning-card>
-		<div class="slds-grid slds-wrap slds-var-m-around_medium">
-			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
-				<lightning-combobox
-					label="State"
-					placeholder="Select State"
-					options={stateOptions}
-					onchange={handleInputChange}
-					data-id="state"
-					value={selectedState}
-				>
-				</lightning-combobox>
-			</div>
-			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
-				<lightning-combobox
-					label="Department"
-					placeholder="Select Department"
-					options={departmentOptions}
-					onchange={handleInputChange}
-					data-id="department"
-					value={department}
-				>
-				</lightning-combobox>
-			</div>
-			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
-				<lightning-combobox
-					label="Line of Business"
-					placeholder="Select LOB"
-					options={lobOptions}
-					onchange={handleInputChange}
-					data-id="lob"
-					value={selectedLob}
-				>
-				</lightning-combobox>
-			</div>
-			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
-				<lightning-combobox
-					label="Sub LOB"
-					placeholder="Select Sub-LOB"
-					options={subLobOptions}
-					onchange={handleInputChange}
-					data-id="subLob"
-					value={selectedSubLob}
-				>
-				</lightning-combobox>
-			</div>
-			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
-				<lightning-input
-					label="Additional Tags"
-					placeholder="Enter keywords separated by comma"
-					value={additionalQualifier}
-					onblur={handleInputChange}
-					data-id="additionalQualifier"
-				></lightning-input>
-			</div>
-		</div>
-		<div class="slds-grid slds-var-p-around_medium">
-			<div class="slds-col slds-size_1-of-1 slds-var-p-around_medium slds-box">
-				<template if:true={isLoading}>
-					<div class="slds-text-align_center">
-						<lightning-spinner size="large"></lightning-spinner>
-						<p>Loading data...</p>
-					</div>
-				</template>
-				<template if:false={isLoading}>
-					<lightning-datatable
-						data={data}
-						columns={columns}
-						key-field="id"
-						onsort={handleSort}
-						sorted-by={sortBy}
-						sorted-direction={sortDirection}
-						hide-checkbox-column="true"
-					>
-					</lightning-datatable>
-				</template>
-			</div>
-			<!-- <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box"> Removed while removing the Discout section -->
-			<!-- <div class="slds-col slds-size_3-of-12 slds-var-p-around_medium">
+    <lightning-card>
+        <div class="slds-grid slds-wrap slds-var-m-around_medium">
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+                <lightning-combobox label="State" placeholder="Select State"
+                    options={stateOptions} onchange={handleInputChange} data-id="state"
+                    value={selectedState}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+                <lightning-combobox label="Department" placeholder="Select Department" options={departmentOptions} onchange={handleInputChange}
+                    data-id="department" value={department}>
+                </lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+                <lightning-combobox label="Line of Business" placeholder="Select LOB" options={lobOptions} onchange={handleInputChange}
+                    data-id="lob" value={selectedLob}>
+                </lightning-combobox>
+            </div>
+            <!-- <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+                <lightning-combobox label="Sub LOB" placeholder="Select Sub-LOB" options={subLobOptions}
+                    onchange={handleInputChange} data-id="subLob" value={selectedSubLob}>
+                </lightning-combobox>
+            </div> -->
+            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+                <lightning-input label="Additional Tags" placeholder="Enter keywords separated by comma" value={additionalQualifier}
+                    onblur={handleInputChange} data-id="additionalQualifier"></lightning-input>
+            </div>
+        </div>
+        <div class="slds-grid slds-var-p-around_medium">
+            <div class="slds-col slds-size_1-of-1 slds-var-p-around_medium slds-box">
+                <template if:true={isLoading}>
+                    <div class="slds-text-align_center">
+                      <lightning-spinner size="large"></lightning-spinner>
+                      <p>Loading data...</p>
+                    </div>
+                  </template>
+                  <template if:false={isLoading}>
+                    <div style="height: 600px;"> 
+                        <lightning-datatable 
+                            data={data} 
+                            columns={columns} 
+                            key-field="id" 
+                            onsort={handleSort} 
+                            sorted-by={sortBy}
+                            sorted-direction={sortDirection}  
+                            hide-checkbox-column="true">
+                        </lightning-datatable>
+                    </div>
+                  </template>
+            </div>
+            <!-- <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box"> Removed while removing the Discout section --> 
+            <!-- <div class="slds-col slds-size_3-of-12 slds-var-p-around_medium">
                 <div class="slds-grid slds-grid_vertical ">
                     <div class="slds-col slds-var-p-around_medium"> 
                         <lightning-dual-listbox label="Discounts Applicable" source-label="Allowed Options" selected-label="Selected Options"
