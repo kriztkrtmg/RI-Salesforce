@@ -1150,7 +1150,9 @@ public class RI_TestUtility {
 		List<RI_Log__c> logs = new List<RI_Log__c>();
 
 		logs.add(
-			new RI_LoggingBuilder('Created', 'Account')
+			new RI_LoggingBuilder()
+				.setAction('Created')
+				.setSObjectType('Account')
 				.setApiPath('/api/v1/test')
 				.setStatus('Success')
 				.setDescription('Created a new account record')
@@ -1162,7 +1164,9 @@ public class RI_TestUtility {
 		);
 
 		logs.add(
-			new RI_LoggingBuilder('Updated', 'Contact')
+			new RI_LoggingBuilder()
+				.setAction('Created')
+				.setSObjectType('Account')
 				.setApiPath('/api/v1/update')
 				.setStatus('Failed')
 				.setDescription('Failed to update contact record')
