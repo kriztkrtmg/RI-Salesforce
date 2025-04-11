@@ -71,6 +71,11 @@ public without sharing class RI_LoggingBuilder {
 		return this;
 	}
 
+	public RI_LoggingBuilder setUser(Id user) {
+		this.userId = user;
+		return this;
+	}
+
 	// Method to build the RI_Log__c record
 	public RI_Log__c build() {
 		RI_Log__c logEntry = new RI_Log__c();

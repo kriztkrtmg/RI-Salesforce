@@ -15,6 +15,7 @@ private class RI_LoggingBuilder_TEST {
 				.setDescription('Test log entry for Apex test class')
 				.setNumberOfRecords(5)
 				.setOwnerId(testUser.Id)
+				.setUser(testUser.Id)
 				.setRecordId('001FakeRecordId')
 				.setSObjectType('Account')
 				.build();
@@ -40,7 +41,7 @@ private class RI_LoggingBuilder_TEST {
 	@isTest
 	static void testMinimalLoggingBuilder() {
 		// Act: Create log with only required fields
-		RI_Log__c logEntry = new RI_LoggingBuilder().build();
+		RI_Log__c logEntry = new RI_LoggingBuilder().setAction('Updated').setSObjectType('Contact').build();
 
 		// Assert: Verify minimal log fields
 		System.assertNotEquals(null, logEntry, 'Log entry should not be null');
