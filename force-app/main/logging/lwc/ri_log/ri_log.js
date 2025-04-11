@@ -42,7 +42,10 @@ export default class LogFilterComponent extends LightningElement {
         { label: "Record ID", fieldName: "Record_ID__c" },
         { label: "SObject Type", fieldName: "SObject_Type__c" },
         { label: "Status", fieldName: "Status__c" },
-        { label: "User", fieldName: "User_Name" }
+        { label: "User", fieldName: "User_Name" },
+        { label: "Policy", fieldName: "Policy__c" },
+        { label: "Account", fieldName: "Account__c" },
+        { label: "Contact", fieldName: "Contact__c" }
     ];
 
     @wire(getObjectInfo, { objectApiName: RI_Log__c })

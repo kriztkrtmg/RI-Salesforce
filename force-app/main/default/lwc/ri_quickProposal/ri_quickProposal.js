@@ -5,6 +5,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import { getObjectInfo, getPicklistValues } from "lightning/uiObjectInfoApi";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from "lightning/confirm";
+import USER_ID from '@salesforce/user/Id';  // Get current user's ID
 
 // Apex Controllers
 import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
@@ -1040,6 +1041,21 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 							this.emailBodyPlain = result.plainBody;
 							this.subject = result.subject;
 							this.renderEmailBodyPreview();
+							//Log the success to the RI_Log__c
+							this.refs.logger.log({
+								action: 'Proposal Previewed',
+								description: 'Proposal document previewed.' + JSON.stringify(this.selectedProposal),
+								sObjectType: 'VRNA__Policy__c',
+								status: 'Success',
+								recordId: this.selectedPolicyId,
+								numberOfRecords: this.selectedProposal.length,
+								ownerId: USER_ID,
+								user: USER_ID,
+								account: this.selectedAccountId,
+								contact: this.selectedContactId,
+								policy: this.selectedPolicyId
+
+							});
 						})
 						.catch((error) => {
 							this.isDisabledSend = true;
@@ -1107,6 +1123,20 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
+						//Log the success to the RI_Log__c
+						this.refs.logger.log({
+							action: 'Proposal Sent',
+							description: 'Proposal sent to the customer.' + JSON.stringify(this.selectedProposal),
+							sObjectType: 'VRNA__Policy__c',
+							status: 'Success',
+							recordId: this.selectedPolicyId,
+							numberOfRecords: this.selectedProposal.length,
+							ownerId: USER_ID,
+							user: USER_ID,
+							account: this.selectedAccountId,
+							contact: this.selectedContactId,
+							policy: this.selectedPolicyId
+						});
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);

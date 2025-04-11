@@ -396,9 +396,14 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
-	static VRNA__PL_Coverage_Options__c createAutoCoverage(Id policyId, Decimal biEachPerson, Decimal biEachAccident, Decimal propertyDamage) {
+	static VRNA__PL_Coverage_Options__c createAutoCoverage(
+		Id policyId,
+		Decimal biEachPerson,
+		Decimal biEachAccident,
+		Decimal propertyDamage
+	) {
 		VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
-        coverage.VRNA__Policy__c = policyId;
+		coverage.VRNA__Policy__c = policyId;
 		coverage.VRNA__Bodily_Injury_Liability_Each_Person__c = biEachPerson;
 		coverage.VRNA__Bodily_Injury_Liability_Each_Accident__c = biEachAccident;
 		coverage.VRNA__Property_Damage_Liability__c = propertyDamage;
@@ -408,11 +413,10 @@ public class RI_TestUtility {
 	@TestVisible
 	static VRNA__PL_Coverage_Options__c createHomeCoverage(Id policyId, Decimal dwellingLimit) {
 		VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
-        coverage.VRNA__Policy__c = policyId;
+		coverage.VRNA__Policy__c = policyId;
 		coverage.VRNA__Dwelling_LimitAmount__c = dwellingLimit;
 		return coverage;
 	}
-
 
 	@TestVisible
 	static VRNA__Policy__c createPolicyWithRecordType(
@@ -443,13 +447,13 @@ public class RI_TestUtility {
 		task.Subject = 'Test';
 		return task;
 	}
-    @TestVisible
+	@TestVisible
 	static Task createTaskWithoutWhatId() {
 		Task task = new Task();
 		task.Status = 'Not Started';
 		task.Subject = 'Test Task';
-        task.ActivityDate = System.today();
-        task.Priority = 'High';
+		task.ActivityDate = System.today();
+		task.Priority = 'High';
 		return task;
 	}
 
@@ -464,30 +468,36 @@ public class RI_TestUtility {
 		event.Location = 'Manila';
 		return event;
 	}
-    
-    @TestVisible
+
+	@TestVisible
 	static Call_Log__c createCallLog(String interactionId) {
-        Call_Log__c callLog = new Call_Log__c();
-        callLog.Interaction_Creation_Time__c = DateTime.now();
-        callLog.Interaction_Finished_Time__c = DateTime.now().addMinutes(5);
-        callLog.Interaction_Id__c = interactionId;
+		Call_Log__c callLog = new Call_Log__c();
+		callLog.Interaction_Creation_Time__c = DateTime.now();
+		callLog.Interaction_Finished_Time__c = DateTime.now().addMinutes(5);
+		callLog.Interaction_Id__c = interactionId;
 		return callLog;
 	}
-    @TestVisible
-    static Product_Offering__c createProductOffering(Id accountId, Id policyId, String isInsured, Boolean needsInstantQuote, Date followUpDate) {
-        return new Product_Offering__c(
-            Master_Account__c = accountId,
-            Cross_Sell_Policy__c = policyId,
-            Is_it_currently_Insured__c = isInsured,
-            Info_unavailable_needs_instant_quote__c = needsInstantQuote,
-            Policy_Type__c = 'Motorcycle',
-            Current_Premium__c = 1000,
-            Current_Expiration__c = Date.today().addDays(30),
-            Remarks__c = 'Test Remarks',
-            Interested__c = 'Yes',
-            Follow_Up_Date__c = followUpDate
-        );
-    }
+	@TestVisible
+	static Product_Offering__c createProductOffering(
+		Id accountId,
+		Id policyId,
+		String isInsured,
+		Boolean needsInstantQuote,
+		Date followUpDate
+	) {
+		return new Product_Offering__c(
+			Master_Account__c = accountId,
+			Cross_Sell_Policy__c = policyId,
+			Is_it_currently_Insured__c = isInsured,
+			Info_unavailable_needs_instant_quote__c = needsInstantQuote,
+			Policy_Type__c = 'Motorcycle',
+			Current_Premium__c = 1000,
+			Current_Expiration__c = Date.today().addDays(30),
+			Remarks__c = 'Test Remarks',
+			Interested__c = 'Yes',
+			Follow_Up_Date__c = followUpDate
+		);
+	}
 
 	@TestVisible
 	public static ContentDocumentLink createFile(Id linkedEntityId) {
@@ -747,8 +757,8 @@ public class RI_TestUtility {
 		carrierAttribute.State__c = quotingState;
 		carrierAttribute.Rater_Available__c = true;
 		carrierAttribute.Additional_Qualifier_c__c = 'Personal';
-        return carrierAttribute;
-    }
+		return carrierAttribute;
+	}
 
 	@TestVisible
 	public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
@@ -879,7 +889,7 @@ public class RI_TestUtility {
 		Quote_Request__c quoteRequest = new Quote_Request__c();
 		quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
 		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Transaction_Id__c = 'Trans12345';
+		quoteRequest.Transaction_Id__c = 'Trans12345';
 		return quoteRequest;
 	}
 
@@ -1150,7 +1160,9 @@ public class RI_TestUtility {
 		List<RI_Log__c> logs = new List<RI_Log__c>();
 
 		logs.add(
-			new RI_LoggingBuilder('Created', 'Account')
+			new RI_LoggingBuilder()
+				.setAction('Created')
+				.setSObjectType('Account')
 				.setApiPath('/api/v1/test')
 				.setStatus('Success')
 				.setDescription('Created a new account record')
@@ -1162,7 +1174,9 @@ public class RI_TestUtility {
 		);
 
 		logs.add(
-			new RI_LoggingBuilder('Updated', 'Contact')
+			new RI_LoggingBuilder()
+				.setAction('Created')
+				.setSObjectType('Account')
 				.setApiPath('/api/v1/update')
 				.setStatus('Failed')
 				.setDescription('Failed to update contact record')
