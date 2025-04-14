@@ -158,6 +158,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	isEditCoveragePreviewModalOpen = false;
 	wiredCoverage;
 	wiredDocumentsResult;
+	@api isNewBusinessFlow = false;
 
 	get hasPermission() {
 		return true;
@@ -519,6 +520,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposalExists = false;
 				this.proposals = [];
 			} else {
+				if (this.recordId) {
+                    this.isAddQuote = true;
+                }
 				this.proposalExists = false;
 				this.proposals = [];
 			}

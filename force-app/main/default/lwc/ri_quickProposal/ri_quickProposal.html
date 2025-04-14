@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 12-27-2024
+  @last modified on  : 04-14-2025
 -->
 <template>
 	<div>
@@ -18,11 +18,13 @@
 				</div>
 			</template>
 			<lightning-card>
-				<div class="slds-m-around_medium">
-					<template if:true={isOpenedInRecord}>
+				<template if:false={isNewBusinessFlow}>
+				<template if:true={isOpenedInRecord}>
+					<div class="slds-m-around_medium">
 						<strong style="font-size: 1rem">Proposals</strong><br />
-					</template>
-				</div>
+					</div>
+				</template>
+				</template>
 				<div class="slds-m-around_medium">
 					<template if:false={isOpenedInRecord}>
 						<template if:false={isSelectedAccount}>
