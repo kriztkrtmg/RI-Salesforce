@@ -63,7 +63,7 @@ public with sharing class RI_Account_SetInsuredUrl {
 
 		// List to hold accounts that need to be updated
 		List<Account> accountsToUpdate = new List<Account>();
-
+		List<RI_Log__c> logs = new List<RI_Log__c>();
 		for (Account acc : accounts) {
 			// Get the producer details from Account record
 			ProducerDetails producerDetails = getProducerDetails(acc);
@@ -97,8 +97,10 @@ public with sharing class RI_Account_SetInsuredUrl {
 			if (fullUrl != null) {
 				acc.Insured_App_Link__c = fullUrl;
 				accountsToUpdate.add(acc);
+				logs.add(setRILog(acc.Id, fullUrl, 'Success', acc.VRNA__Email__c));
 			} else {
 				System.debug('Base URL or encrypted string is null, skipping update.');
+				logs.add(setRILog(acc.Id, fullUrl, 'Failed', acc.VRNA__Email__c));
 			}
 		}
 		// Perform DML update outside the loop
@@ -108,6 +110,9 @@ public with sharing class RI_Account_SetInsuredUrl {
 				System.debug('Accounts updated with Insured URLs.');
 			} catch (DmlException e) {
 				System.debug('Error updating Accounts: ' + e.getMessage());
+			}
+			if (!logs.isEmpty()) {
+				insert logs;
 			}
 		}
 	}
@@ -142,5 +147,19 @@ public with sharing class RI_Account_SetInsuredUrl {
 	// Utility method to return value or null
 	private static String getValue(String val) {
 		return val != null ? val : null;
+	}
+
+	private static RI_Log__c setRILog(Id accountId, String url, String status, String email) {
+		return new RI_LoggingBuilder()
+			.setAction('Insured App/Service Request URL Generated')
+			.setStatus(status)
+			.setDescription('Insured URL: ' + url + ' to email: ' + email)
+			.setNumberOfRecords(1)
+			.setOwnerId(UserInfo.getUserId())
+			.setUser(UserInfo.getUserId())
+			.setRecordId(accountId)
+			.setAccount(accountId)
+			.setSObjectType('Account')
+			.build();
 	}
 }
