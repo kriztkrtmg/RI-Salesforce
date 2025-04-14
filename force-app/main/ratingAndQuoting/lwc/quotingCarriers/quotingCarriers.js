@@ -21,7 +21,7 @@ export default class QuotingCarriers extends LightningElement {
     @api policyId;
     @track isLoading = true;
 
-    @track carriersAvailable = false;
+    @track showMarkets = false;
     quickQuoteInfo = QUICK_QUOTE_INFO;
     quickQuote = true;
     
@@ -37,6 +37,7 @@ export default class QuotingCarriers extends LightningElement {
     lineOfBusiness;
     policyCreationSource;
     policyEffectiveDate;
+    quoteRequestId;
 
     @wire(getRecord, {recordId : "$policyId", fields : POLICY_FIELDS})
     wiredPolicyRecord({error, data}){
@@ -116,9 +117,9 @@ export default class QuotingCarriers extends LightningElement {
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c
                     };
                 });
-                this.carriersAvailable = true;
+                this.showMarkets = true;
             } else {
-                this.carriersAvailable = false;
+                this.showMarkets = false;
             }
         })
         .catch(error => {
@@ -173,7 +174,8 @@ export default class QuotingCarriers extends LightningElement {
         }
         createQuoteRequestRecord({requestData: quoteRequestDto})
         .then(qrId => {
-            console.log("Test qrId : ", qrId);
+            this.showMarkets = false;
+            this.quoteRequestId = qrId;
         })
         .catch(error => {
             console.error('Error creating quote request record.', error);

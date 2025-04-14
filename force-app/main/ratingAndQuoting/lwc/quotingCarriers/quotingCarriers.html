@@ -1,5 +1,5 @@
 <template>
-  <template if:true={carriersAvailable}>
+  <template if:true={showMarkets}>
     <div class="carrier-available-info">
       <strong>{carrierCountTest} carriers Available on the Rater</strong> - Start Quoting!
     </div>
@@ -40,6 +40,14 @@
         onclosemodal={handleEffectiveDateModalClose}>
       </c-quoting-effective-date>
     </template>
+  </template>
+  <template if:true={quoteRequestId}>
+    <c-quote-wizard 
+      class="quoteWizard" 
+      record-id={policyId}
+      quote-request-id={quoteRequestId}
+      line-of-business={lineOfBusiness}>
+    </c-quote-wizard>
   </template>
 </template>
   
