@@ -1,8 +1,10 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
+import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -10,7 +12,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c',
     'VRNA__Policy__c.VRNA__Policy_Type__c',
     'VRNA__Policy__c.VRNA__Department__c',
-    'VRNA__Policy__c.Creation_Source__c'
+    'VRNA__Policy__c.Creation_Source__c',
+    'VRNA__Policy__c.VRNA__Effective_Date__c'
 ]
 
 export default class QuotingCarriers extends LightningElement {
@@ -26,12 +29,14 @@ export default class QuotingCarriers extends LightningElement {
     @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records.
     @track selectedCarrierCodes = []; // This is quotingCarrierList filtered with carrier Attributes records.
     @track carrierCountTest;
+    @track confirmEffectiveDate = false;
 
     quotingState;
     policyType;
     policyDepartment;
     lineOfBusiness;
     policyCreationSource;
+    policyEffectiveDate;
 
     @wire(getRecord, {recordId : "$policyId", fields : POLICY_FIELDS})
     wiredPolicyRecord({error, data}){
@@ -40,6 +45,7 @@ export default class QuotingCarriers extends LightningElement {
             this.policyType = data.fields.VRNA__Policy_Type__c.value;
             this.policyDepartment = data.fields.VRNA__Department__c.value;
             this.policyCreationSource = data.fields.Creation_Source__c.value;
+            this.policyEffectiveDate = data.fields.VRNA__Effective_Date__c.value;
             this.getLineOfBusiness();
 
         } else if (error) {
@@ -110,8 +116,6 @@ export default class QuotingCarriers extends LightningElement {
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c
                     };
                 });
-                console.log("Final Carriers on Market", this.validCarriers);
-                console.log("Final Carriers Codes", this.selectedCarrierCodes);
                 this.carriersAvailable = true;
             } else {
                 this.carriersAvailable = false;
@@ -140,5 +144,73 @@ export default class QuotingCarriers extends LightningElement {
                 option.selected = false;
             }
         });
+    }
+
+    selectCarriers(){
+        if(!this.validateSelectedCarriers()){
+            return;
+        }
+        this.confirmEffectiveDate = true;
+    }
+
+    handleEffectiveDateModalClose(){
+        this.confirmEffectiveDate = false;
+    }
+
+    proceedToQuoteRequestCreation(){
+        // 
+        this.confirmEffectiveDate = false;
+        const quoteRequestDto = {
+            carrierCodes: this.selectedCarrierCodes,
+            department: this.policyDepartment,
+            lobType: this.lineOfBusiness,
+            policyId: this.policyId,
+            policyType: this.policyType,
+            quickQuote: this.quickQuote,
+            quotingState: this.quotingState,
+            source: this.policyCreationSource,
+            status: 'Beginning Quoting' 
+        }
+        createQuoteRequestRecord({requestData: quoteRequestDto})
+        .then(qrId => {
+            console.log("Test qrId : ", qrId);
+        })
+        .catch(error => {
+            console.error('Error creating quote request record.', error);
+        });
+
+    }
+
+    validateSelectedCarriers(){
+        if(this.selectedCarrierCodes.length == 0) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: "Carrier(s) Selection Required",
+                    message: "Please select one or more Carriers to continue",
+                    variant: "warning",
+                    mode: "dismissable"
+                })
+            );
+            return false;
+        }
+        const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
+        let credentialsSet = true;
+        providerOptions.forEach(provider => {
+            if(this.selectedCarrierCodes.includes(provider.carrierCode) && provider.setlogin){
+                credentialsSet = false;
+            }
+        });
+        if(!credentialsSet){
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: "Set Credentials",
+                    message: "Please set login credentials for all the Selected Carriers",
+                    variant: "warning",
+                    mode: "dismissable"
+                })
+            );
+            return false;
+        }
+        return true;
     }
 }

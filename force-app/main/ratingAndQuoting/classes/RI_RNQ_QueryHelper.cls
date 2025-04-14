@@ -50,4 +50,14 @@ public with sharing class RI_RNQ_QueryHelper {
         return String.join(clauses, ' AND ');
     }
 
+    public static String getFirstHeaderLabel(String lineOfBusiness) {
+        Question_Display_Screen__mdt qds = [
+            SELECT Label, Lob__c, Priority__c
+            FROM Question_Display_Screen__mdt
+            WHERE Lob__c = :lineOfBusiness
+            ORDER BY Priority__c
+            LIMIT 1];
+        return qds.Label;
+    }
+
 }

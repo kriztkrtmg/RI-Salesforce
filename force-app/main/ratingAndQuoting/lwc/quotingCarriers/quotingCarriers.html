@@ -28,10 +28,18 @@
         onselected={handleCarrierSelection}>
       </c-quoting-carrier-selection-controller>
     </div>
-    <!-- <div slot="actions">
+    <div>
       <lightning-button label="Launch Rater" onclick={selectCarriers}></lightning-button>
-    </div> -->
+    </div>
+    <template if:true={confirmEffectiveDate}>
+      <c-quoting-effective-date
+        policy-id={policyId}
+        lob-type={lineOfBusiness}
+        effective-date={policyEffectiveDate}
+        ondateconfirmed={proceedToQuoteRequestCreation}
+        onclosemodal={handleEffectiveDateModalClose}>
+      </c-quoting-effective-date>
+    </template>
   </template>
-  
 </template>
   
