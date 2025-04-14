@@ -300,6 +300,49 @@
 )</expression>
     </formulas>
     <formulas>
+        <name>SMS_Failed</name>
+        <dataType>String</dataType>
+        <expression>{!SMS_Title}  &amp; &apos; (Failed)&apos;</expression>
+    </formulas>
+    <formulas>
+        <name>SMS_Success</name>
+        <dataType>String</dataType>
+        <expression>{!SMS_Title}  &amp; &apos; (Success)&apos;</expression>
+    </formulas>
+    <formulas>
+        <description>This resource gives a title for the SMS sent based on the type of SMS.</description>
+        <name>SMS_Title</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+    {!PolicyRecord.SMS_To_Be_Sent__c}, 
+    &apos;NonRenewalSMS&apos;, &apos;Non Renewal SMS&apos;, 
+    &apos;SuccessfulRenewalSMS&apos;, &apos;Successful Renewal SMS&apos;,
+    &apos;PolicyLapseSMS&apos;, &apos;Policy Lapse SMS&apos;,
+    &apos;PolicyReinstatementSMS&apos;, &apos;Policy Reinstatement SMS&apos;,
+    &apos;Cancellation_NonPaymentSMS&apos;, &apos;Cancellation Non-Payment SMS&apos;,
+    &apos;Cancellation_UW_Reasons_SMS&apos;, &apos;Cancellation UW Reasons SMS&apos;,
+    &apos;Cancellation_IR_SMS&apos;, &apos;Cancellation IR SMS&apos;,
+    &apos;PreRenewalAutoSMS_15&apos;, &apos;Pre-Renewal Auto SMS - 15 Days&apos;,
+    &apos;PreRenewalAutoSMS_7&apos;, &apos;Pre-Renewal Auto SMS - 7 Days&apos;,
+    &apos;PreRenewalAutoSMS_1&apos;, &apos;Pre-Renewal Auto SMS - 1 Day&apos;,
+    &apos;PreRenewalHomeSMS_15&apos;, &apos;Pre-Renewal Home SMS - 15 Days&apos;,
+    &apos;PreRenewalHomeSMS_7&apos;, &apos;Pre-Renewal Home SMS - 7 Days&apos;,
+    &apos;PreRenewalHomeSMS_1&apos;, &apos;Pre-Renewal Home SMS - 1 Day&apos;,
+    &apos;PreRenewalPersonalSMS_15&apos;, &apos;Pre-Renewal Personal SMS - 15 Days&apos;,
+    &apos;PreRenewalPersonalSMS_7&apos;, &apos;Pre-Renewal Personal SMS - 7 Days&apos;,
+    &apos;PreRenewalPersonalSMS_1&apos;, &apos;Pre-Renewal Personal SMS - 1 Day&apos;,
+    &apos;PreRenewalCommercialSMS_30&apos;, &apos;Pre-Renewal Commercial SMS - 30 Days&apos;,
+    &apos;PreRenewalCommercialSMS_7&apos;, &apos;Pre-Renewal Commercial SMS - 7 Days&apos;,
+    &apos;PreRenewalCommercialSMS_1&apos;, &apos;Pre-Renewal Commercial SMS - 1 Day&apos;,
+    &apos;PreRenewalTruckingSMS_30&apos;, &apos;Pre-Renewal Trucking SMS - 30 Days&apos;,
+    &apos;PreRenewalTruckingSMS_7&apos;, &apos;Pre-Renewal Trucking SMS - 7 Days&apos;,
+    &apos;PreRenewalTruckingSMS_1&apos;, &apos;Pre-Renewal Trucking SMS - 1 Day&apos;,
+    &apos;PreRenewalMortgageePaySMS&apos;, &apos;Pre-Renewal Mortgagee Pay SMS&apos;,
+    &apos;PreRenewalAutoPaySMS&apos;, &apos;Pre-Renewal Auto Pay SMS&apos;,
+    {!PolicyRecord.SMS_To_Be_Sent__c}
+)</expression>
+    </formulas>
+    <formulas>
         <name>smsTemplate</name>
         <dataType>String</dataType>
         <expression>CASE(
