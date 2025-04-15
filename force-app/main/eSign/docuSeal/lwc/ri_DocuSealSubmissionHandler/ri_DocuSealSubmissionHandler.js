@@ -2,6 +2,8 @@ import { LightningElement, track , wire, api} from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
+import getFieldMappings from '@salesforce/apex/RI_DocuSealTemplateController.getFieldMappings';
+
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
 import Id from '@salesforce/user/Id';
@@ -11,6 +13,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @api recordId;
     @api objectApiName; // This will automatically get the current object's API name
     @api folderName; // This corresponds to the property we added in meta.xml
+    @api widgetTitle; // This corresponds to the property we added in meta.xml
+    @api widgetIcon; // This corresponds to the property we added in meta.xml
 
     @track selectedTemplate = null;
     @track templateOptions = [];
@@ -22,6 +26,11 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track recipientName = '';
     @track recipientEmail = '';
     @track recipientPhone = '';
+    @track fieldMappingsFromMetadata = {};
+    @track policyNumber = '';
+    @track agencyName ='';
+    @track garagingAddress = '';
+    @track recordFields = [];
 
     currentUserEmail = '';
     msgBody = '';
@@ -29,18 +38,54 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     msgReplyTo = '';
     msgBccTo = '';
 
+    connectedCallback() {
+        this.updateRecordFields();
+    }
+
+    @api
+    updateRecordFields() {
+        // Update the fields when object type changes
+        if (this.objectApiName === 'Account') {
+            this.recordFields = ['Account.Name', 'Account.Phone', 'Account.VRNA__Email__c'];
+        } else if (this.objectApiName === 'VRNA__Policy__c') {
+            this.recordFields = [
+                'VRNA__Policy__c.VRNA__Account__r.Name',
+                'VRNA__Policy__c.VRNA__Account__r.Phone',
+                'VRNA__Policy__c.VRNA__Account__r.VRNA__Email__c',
+                'VRNA__Policy__c.VRNA__Agency__c',
+                'VRNA__Policy__c.VRNA__Policy_Number__c'
+            ];
+        } else {
+            this.recordFields = [];
+        }
+    }
+
     @wire(getRecord, { 
         recordId: '$recordId', 
-        fields: ['Account.Name', 'Account.Phone', 'Account.VRNA__Email__c'] 
+        fields: '$recordFields'
     })
-    accountRecord({error, data}) {
-        if(data){
-            this.recipientEmail = data.fields.VRNA__Email__c.value;
-            this.recipientName = data.fields.Name.value;
-            this.recipientPhone = this.getFormattedPhoneNumber(data.fields.Phone.value);
+    objectRecord({error, data}) {
+        if(data?.fields) {
+            if(this.objectApiName === 'Account') {
+                this.recipientEmail = data.fields.VRNA__Email__c?.value;
+                this.recipientName = data.fields.Name?.value;
+                this.recipientPhone = this.getFormattedPhoneNumber(data.fields.Phone?.value);
+            } else if(this.objectApiName === 'VRNA__Policy__c') {
+                // Get fields from related Account
+                const accountFields = data.fields.VRNA__Account__r.value.fields;
+
+                this.recipientEmail = accountFields?.VRNA__Email__c?.value;
+                this.recipientName = accountFields?.Name?.value;
+                this.recipientPhone = this.getFormattedPhoneNumber(accountFields?.Phone?.value);
+
+                // Get Policy specific fields
+                this.policyNumber = data.fields.VRNA__Policy_Number__c?.value;
+                this.agencyName = data.fields.VRNA__Agency__c?.value;
+            }
         }
-        else{
-            this.error = error ;
+        else if(error){
+            console.error('Error fetching record:', error);
+            this.error = error;
         }
     }
 
@@ -94,8 +139,33 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
 
+    //TODO make use of this for mapping data
+    @wire(getFieldMappings, { objectApiName: '$objectApiName' })
+    wiredFieldMappings({ error, data }) {
+        if (data) {
+            // Transform the list to a map for easier lookup
+            this.fieldMappingsFromMetadata = {};
+            data.forEach(mapping => {
+                // Use the template field name as the key (cleaned of spaces)
+                const cleanFieldName = mapping.Template_Field_Name__c.replace(/\s+/g, '');
+                this.fieldMappingsFromMetadata[cleanFieldName] = mapping.Salesforce_Field_API_Name__c;
+            });
+        } else if (error) {
+            console.error('Error loading field mappings:', error);
+        }
+    }
+
     get templateOptionsEmpty() {
         return !this.templateOptions || this.templateOptions.length === 0;
+    }
+
+    // To filter out Roles which don't have any visible fields to show on the UI
+    get filteredSubmitters() {
+        return this.submitters.filter(submitter => 
+            submitter.fields && 
+            submitter.fields.length > 0 && 
+            submitter.fields.some(field => field.visible)
+        );
     }
 
     getFormattedPhoneNumber(phoneNumber) {
@@ -143,8 +213,36 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 , `No template found for selected value ${this.selectedTemplate}`
                 , 'error');
         }
+        this.handlePolicyTemplateFields();
         this.updateSubmissionButtonState();
     }
+
+    handlePolicyTemplateFields() {
+        this.submitters = this.submitters.map(submitter => ({
+            ...submitter,
+            fields: submitter.fields.map(field => {
+                let fieldValue = field.fieldValue;
+                if (field.label === 'Insured Name') {
+                    fieldValue = this.recipientName;
+                } else if (field.label === 'Policy Number') {
+                    fieldValue = this.policyNumber;
+                } else if (field.label === 'Agency Name') {
+                    fieldValue = this.agencyName;
+                } else if (field.label === 'Garaging Address') {
+                    fieldValue = this.garagingAddress;
+                } else if (field.label === 'DBA Name') {
+                    fieldValue = this.recipientName;
+                } else if (field.label === 'Agent Email') {
+                    fieldValue = this.currentUserEmail;
+                }
+                return {
+                    ...field,
+                    fieldValue
+                };
+            })
+        }));
+    }
+
     handleSubmitterChange(event) {
         const newValue = event.target.value;
         const index = parseInt(event.target.dataset.index, 10);
@@ -175,12 +273,12 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             return submitter;
         });
         this.updateSubmissionButtonState();
-        this.overrideDetailsForAgency();
+        this.overrideDetails();
     }
 
     async createSubmission() {
         if (!this.validateInputs(true)) return;
-        this.overrideDetailsForAgency();
+        this.overrideDetails();
         const submitterDetails = this.submitters.map(submitter => ({
             email: submitter.email,
             name: submitter.name,
@@ -203,6 +301,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 additionalConfig: { 
                     bcc_completed: this.msgBccTo,
                     reply_to: this.msgReplyTo,
+                    order: 'preserved',
                     message: {
                         subject: this.msgSubject,
                         body: this.msgBody
@@ -272,33 +371,72 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         return isValid;
     }
 
-    overrideDetailsForAgency(){
+    overrideDetails(){
         if(this.folderName == 'Agency') {
-            this.msgReplyTo = 'franchises@renegadeinsurance.com';
-            this.msgBccTo = 'franchises@renegadeinsurance.com';
-            this.msgSubject = 'Renegade {template.name} Signing Request';
-            this.msgBody = 'Hey {{submitter.first_name}}, ' +
-                            '\n\nYou have been invited to sign the {template.name}.' +  
-                            '\nPlease check it [here]({{submitter.link}}).' + 
-                            '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
-                            '\n\nThanks,\n{{account.name}}';        
-
-            this.submitters.forEach(submitter => {
-                submitter.fields.forEach(field => {
-                    if (field.label.includes('Date')){
-                        if (field.label.startsWith('Doug')){
-                            const today = new Date();
-                            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-                            field.fieldValue = today.toLocaleDateString('en-US', options);
-                        }
-                        else{
-                            field.fieldValue = '{{date}}';
-                        }
-                        field.readonly = true;
-                    }
-                });
-            });
+            this.overrideDetailsForAgency();
         }
+        else if(this.folderName == 'Waivers') {
+            this.overrideDetailsForWaivers();
+        }
+    }
+
+    overrideDetailsForAgency(){
+        this.msgReplyTo = 'franchises@renegadeinsurance.com';
+        this.msgBccTo = 'franchises@renegadeinsurance.com';
+        this.msgSubject = 'Renegade {template.name} Signing Request';
+        this.msgBody = 'Hey {{submitter.first_name}}, ' +
+                        '\n\nYou have been invited to sign the {template.name}.' +  
+                        '\nPlease check it [here]({{submitter.link}}).' + 
+                        '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
+                        '\n\nThanks,\n{{account.name}}';        
+
+        this.submitters.forEach(submitter => {
+            submitter.fields.forEach(field => {
+                if (field.label.includes('Date')){
+                    if (field.label.startsWith('Doug')){
+                        const today = new Date();
+                        const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                        field.fieldValue = today.toLocaleDateString('en-US', options);
+                    }
+                    else{
+                        field.fieldValue = '{{date}}';
+                    }
+                    field.readonly = true;
+                }
+            });
+        });
+    }
+
+    overrideDetailsForWaivers(){
+        this.msgReplyTo = this.currentUserEmail;
+        this.msgSubject = 'Renegade {template.name} Signing Request';
+        this.msgBody = 'Hey {{submitter.first_name}}, ' +
+                        '\n\nYou have been invited to sign the {template.name}.' +  
+                        '\nPlease check it [here]({{submitter.link}}).' + 
+                        '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
+                        '\n\nThanks,\n{{account.name}}';        
+
+        // Set email based on role
+        if (submitter.role === 'Agent') {
+            submitter.email = this.currentUserEmail;
+        } else if (submitter.role === 'Recipient') {
+            submitter.email = this.recipientEmail;
+        }
+        this.submitters.forEach(submitter => {
+            submitter.fields.forEach(field => {
+                if (field.label.includes('Date')){
+                    if (field.label.startsWith('Agent')){
+                        const today = new Date();
+                        const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                        field.fieldValue = today.toLocaleDateString('en-US', options);
+                    }
+                    else{
+                        field.fieldValue = '{{date}}';
+                    }
+                    field.readonly = true;
+                }
+            });
+        });
     }
 
     showToast(title, message, variant) {

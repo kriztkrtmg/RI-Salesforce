@@ -1,15 +1,15 @@
 <!--
   @description       : HTML Component to submit e-SignTemplates
   @author            : Arijeet
-  @last modified on  : 02-07-2025
+  @last modified on  : 04-16-2025
 -->
 <!--
   @description       : HTML Component to submit e-SignTemplates
   @author            : Arijeet
-  @last modified on  : 02-07-2025
+  @last modified on  : 04-16-2025
 -->
 <template>
-    <lightning-card title="Create an E-Sign Submission" icon-name="custom:custom55">
+    <lightning-card title={widgetTitle} icon-name={widgetIcon}>
         <div class="slds-p-around_medium slds-box">
             <lightning-combobox
                 name="templateSelect"
@@ -30,37 +30,42 @@
                             onclick={handlePreview}
                             class="slds-m-bottom_medium slds-m-right_medium">
                         </lightning-button> -->
-                        <template for:each={submitters} for:item="submitter" for:index="index">
+                        <div class="slds-box slds-m-bottom_small">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                                Submission Details
+                            </h3>
+                            <lightning-input 
+                                label="Signer Name" 
+                                value={recipientName}
+                                data-index={index}
+                                data-field="name"
+                                onblur={handleSubmitterChange}
+                                required>
+                            </lightning-input>
+                            <lightning-input 
+                                label="Signer Email" 
+                                value={recipientEmail}
+                                data-index={index}
+                                data-field="email"
+                                onblur={handleSubmitterChange}
+                                type="email"
+                                required>
+                            </lightning-input>
+                            <lightning-input 
+                                label="Signer Phone" 
+                                value={recipientPhone}
+                                data-index={index}
+                                data-field="phone"
+                                onblur={handleSubmitterChange}
+                                type="tel"
+                                required>
+                            </lightning-input>
+                        </div>
+                        <template for:each={filteredSubmitters} for:item="submitter" for:index="index">
                             <div key={submitter.id} class="slds-box slds-m-bottom_small">
                                 <h3 class="slds-text-heading_small slds-m-bottom_medium">
                                     {submitter.role} Details
                                 </h3>
-                                <lightning-input 
-                                    label="Signer Name" 
-                                    value={submitter.name}
-                                    data-index={index}
-                                    data-field="name"
-                                    onblur={handleSubmitterChange}
-                                    required>
-                                </lightning-input>
-                                <lightning-input 
-                                    label="Signer Email" 
-                                    value={submitter.email}
-                                    data-index={index}
-                                    data-field="email"
-                                    onblur={handleSubmitterChange}
-                                    type="email"
-                                    required>
-                                </lightning-input>
-                                <lightning-input 
-                                    label="Signer Phone" 
-                                    value={submitter.phone}
-                                    data-index={index}
-                                    data-field="phone"
-                                    onblur={handleSubmitterChange}
-                                    type="tel"
-                                    required>
-                                </lightning-input>
                                 <template for:each={submitter.fields} for:item="field" for:index="fieldIndex">
                                     <template if:true={field.visible}>
                                         <lightning-input 
@@ -70,6 +75,7 @@
                                             data-index={index}
                                             data-field-index={fieldIndex}
                                             data-field="fieldValue"   
+                                            value={field.fieldValue}
                                             required={field.required}
                                             onblur={handleSubmitterChange}>
                                         </lightning-input>

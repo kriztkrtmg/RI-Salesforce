@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocuSealTemplateController
  * @author            : Arijeet
- * @last modified on  : 01-24-2025
+ * @last modified on  : 04-15-2025
 **/
 @isTest
 private class RI_DocuSealTemplateController_TEST {
@@ -92,5 +92,25 @@ private class RI_DocuSealTemplateController_TEST {
             System.assertEquals('Script-thrown exception', e.getMessage(), 'Expected an exception to be thrown');
         }
         Test.stopTest();
+    }
+
+    @isTest
+    static void testGetFieldMappingsSuccess() {
+        // Create test data
+        RI_Docuseal_Template_Field_Map__c testMapping = new RI_Docuseal_Template_Field_Map__c(
+            Template_Field__c = 'testTemplateField',
+            SF_Field_Name__c = 'testSFField',
+            SF_Object_Name__c = 'Account',
+            Active__c = true
+        );
+        insert testMapping;
+
+        Test.startTest();
+        List<RI_Docuseal_Template_Field_Map__c> mappings = RI_DocuSealTemplateController.getFieldMappings('Account');
+        Test.stopTest();
+
+        System.assertNotEquals(null, mappings, 'Mappings should not be null');
+        System.assertEquals(1, mappings.size(), 'Should return one mapping');
+        System.assertEquals('testTemplateField', mappings[0].Template_Field__c, 'Template field should match');
     }
 }

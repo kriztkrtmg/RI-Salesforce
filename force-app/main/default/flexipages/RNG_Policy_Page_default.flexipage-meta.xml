@@ -1122,14 +1122,88 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_DocuSealTemplateBuilder</componentName>
+                <identifier>c_ri_DocuSealTemplateBuilder</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-02f525d4-1b71-4046-9400-c190189deb9d</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>Waivers</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetIcon</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetTitle</name>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealSubmissionHandler</componentName>
+                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-fe9e63ab-d38d-4373-a0a1-2608247a2139</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-02f525d4-1b71-4046-9400-c190189deb9d</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>eSign Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-fe9e63ab-d38d-4373-a0a1-2608247a2139</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Waiver Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-2b61d9a3-05f1-4a67-be06-991d4f6b178a</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_DocuSealTemplateBuilder</componentName>
-                <identifier>c_ri_DocuSealTemplateBuilder</identifier>
+                <componentInstanceProperties>
+                    <name>accordionSections</name>
+                    <value>Facet-2b61d9a3-05f1-4a67-be06-991d4f6b178a</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordion</componentName>
+                <identifier>flexipage_accordion</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -3136,6 +3210,12 @@
                 </componentInstanceProperties>
                 <componentName>runtime_sales_activities:activityPanel</componentName>
                 <identifier>runtime_sales_activities_activityPanel</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SMSActivities</componentName>
+                <identifier>c_ri_SMSActivities</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

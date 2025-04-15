@@ -18,6 +18,9 @@ public with sharing class RI_DocuSealHelper {
     * @return API Key
     */
     public static String getApiKey() {
+        if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient access to DocuSeal credentials');
+        }
         RI_DocuSeal_Creds__c apiKeySetting = [SELECT key__c FROM RI_DocuSeal_Creds__c LIMIT 1];
         if (apiKeySetting != null) {
             return apiKeySetting.key__c;
@@ -31,6 +34,9 @@ public with sharing class RI_DocuSealHelper {
     * @return API Key
     */
     public static String getWebhookKey() {
+        if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient access to DocuSeal credentials');
+        }
         RI_DocuSeal_Creds__c apiKeySetting = [SELECT webhook_key__c FROM RI_DocuSeal_Creds__c LIMIT 1];
         if (apiKeySetting != null) {
             return apiKeySetting.webhook_key__c;
@@ -44,11 +50,38 @@ public with sharing class RI_DocuSealHelper {
     * @return Admin Email
     */
     public static String getAdminEmail() {
+        if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient access to DocuSeal credentials');
+        }
         RI_DocuSeal_Creds__c adminEmailSetting = [SELECT adminEmail__c FROM RI_DocuSeal_Creds__c LIMIT 1];
         if (adminEmailSetting != null) {
             return adminEmailSetting.adminEmail__c;
         } else {
             throw new AuraHandledException('DocuSeal Admin Email not found in Custom Setting');
+        }
+    }
+
+    /**
+     * @description Retrieves field mappings for a specified Salesforce object
+     * @param objectApiName The API name of the Salesforce object to get mappings for
+     * @return List<RI_Docuseal_Template_Field_Map__c> List of active field mappings containing template field and Salesforce field names
+     * @throws AuraHandledException if user doesn't have access to the template field mappings object
+     */
+    public static List<RI_Docuseal_Template_Field_Map__c> getFieldMappings(String objectApiName) {
+        if (!Schema.sObjectType.RI_Docuseal_Template_Field_Map__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient access to Docuseal template field mappings');
+        }
+        List<RI_Docuseal_Template_Field_Map__c> fieldMappings = [
+            SELECT Template_Field__c, SF_Field_Name__c 
+            FROM RI_Docuseal_Template_Field_Map__c 
+            WHERE SF_Object_Name__c = :objectApiName 
+            AND Active__c = true
+        ];
+
+        if (fieldMappings != null && !fieldMappings.isEmpty()) {
+            return fieldMappings;
+        } else {
+            throw new AuraHandledException('DocuSeal template mapping not found in Custom Setting');
         }
     }
 
@@ -120,6 +153,11 @@ public with sharing class RI_DocuSealHelper {
         }
     }
     
+    /**
+     * @description Encodes a Blob to Base64URL format (URL-safe Base64)
+     * @param input The Blob to be encoded
+     * @return String Base64URL encoded string with special characters replaced
+     */
     private static String base64URLEncode(Blob input) {
         String encoded = EncodingUtil.base64Encode(input);
         return encoded.replace('+', '-')
