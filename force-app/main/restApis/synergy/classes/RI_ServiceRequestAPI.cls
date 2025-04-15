@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.CognitiveComplexity')
 @RestResource(urlMapping='/v1/service-request/*')
 global without sharing class RI_ServiceRequestAPI {
 	private static final String SERVICE_REQUEST_RECORD_TYPE = 'Service_Request_Task';
