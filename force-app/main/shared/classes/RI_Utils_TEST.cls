@@ -317,5 +317,16 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
     }
+	
+    @isTest
+    static void testConvertStringMMYYYYToDate_Valid() {
+        Date result = RI_Utils.convertStringMMYYYYToDate('04/2025');
+        System.assertEquals(Date.newInstance(2025, 4, 1), result, 'Expected April 1st, 2025');
+    }
 
+    @isTest
+    static void testConvertStringMMYYYYToDate_Invalid() {
+        Date result = RI_Utils.convertStringMMYYYYToDate('invalid');
+        System.assertEquals(null, result, 'Expected null for invalid format');
+    }
 }

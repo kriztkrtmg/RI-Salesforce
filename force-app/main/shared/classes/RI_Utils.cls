@@ -127,6 +127,25 @@ public with sharing class RI_Utils {
 			? DateTime.newInstance(inputDate.year(), inputDate.month(), 1, 0, 0, 0).format('MM/yyyy')
 			: null;
 	}
+    
+    public static Date convertStringMMYYYYToDate(String input) {
+        if (String.isBlank(input)) {
+            return null;
+        }
+        List<String> parts = input.split('/');
+        if (parts.size() != 2) {
+            return null;
+        }
+        try {
+            Integer month = Integer.valueOf(parts[0]);
+            Integer year = Integer.valueOf(parts[1]);
+            return Date.newInstance(year, month, 1);
+        } catch (Exception ex) {
+            Logger.error('Invalid MM/yyyy format: ' + input, ex);
+            return null;
+        }
+	}
+
 
 	public static String convertDateToStringDDMMYYYY(Date inputDate) {
 		if (inputDate != null) {
