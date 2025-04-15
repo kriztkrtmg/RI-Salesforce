@@ -1,5 +1,5 @@
 .carrier-available-info{
-  background-color: #EEF2FF;
+  background-color: #ecf0fe;
   font-size: 1.4rem;
   padding: 0.5rem;
 }
@@ -10,7 +10,7 @@
 
 .quoting-disclaimer{
     display: flex; 
-    align-items: center; 
+    align-items: center;
     padding-left: 0.75rem;
     font-size: 0.75rem;
     flex: 1;

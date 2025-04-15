@@ -11,17 +11,16 @@ public class RI_RNQ_LOBCarrierService {
 		}
 
 		String response = performGetRequest(carriersEndpoint);
-		
+
 		List<RI_LOBCarrier> responseCarriers = (List<RI_LOBCarrier>) JSON.deserialize(
 			response,
 			List<RI_LOBCarrier>.class
 		);
-		
+
 		return responseCarriers;
 	}
 
 	private static String performGetRequest(String carriersEndpoint) {
-
 		RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
 		params.setUrlOrNamedCredential(carriersEndpoint);
 		params.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json', 'Accept' => '*/*' });
@@ -30,5 +29,4 @@ public class RI_RNQ_LOBCarrierService {
 		String response = (String) RI_HttpCalloutUtility.doGet(params);
 		return response;
 	}
-
 }

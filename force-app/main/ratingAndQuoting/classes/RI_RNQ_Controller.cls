@@ -1,5 +1,5 @@
 public without sharing class RI_RNQ_Controller {
-    public static final String ERROR_MESSAGE = 'An error has occured. Please contact the Renegade SalesforceTeam. Please include this Log#: ';
+	public static final String ERROR_MESSAGE = 'An error has occured. Please contact the Renegade SalesforceTeam. Please include this Log#: ';
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
 		return RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policyType);
@@ -40,24 +40,25 @@ public without sharing class RI_RNQ_Controller {
 
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData) {
-        Quote_Request__c quoteRequest = new Quote_Request__c();
-        quoteRequest.Policy__c = requestData.policyId;
-        quoteRequest.Policy_Type__c = requestData.policyType;
-        quoteRequest.Line_of_Business_Type__c = requestData.lobType;
-        quoteRequest.Department__c = requestData.department;
-        quoteRequest.Quoting_State__c = requestData.quotingState;
-        quoteRequest.Quick_Quote__c = requestData.quickQuote;
-        quoteRequest.Source__c = requestData.source;
-        quoteRequest.Status__c = requestData.status;
-        quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
-        quoteRequest.Last_Stage__c = 'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
-        try {
-            insert quoteRequest;
-        } catch (DMLException dmle) {
-            Logger.error(dmle.getMessage(), dmle);
-            Logger.saveLog();
-            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
-        }
+		Quote_Request__c quoteRequest = new Quote_Request__c();
+		quoteRequest.Policy__c = requestData.policyId;
+		quoteRequest.Policy_Type__c = requestData.policyType;
+		quoteRequest.Line_of_Business_Type__c = requestData.lobType;
+		quoteRequest.Department__c = requestData.department;
+		quoteRequest.Quoting_State__c = requestData.quotingState;
+		quoteRequest.Quick_Quote__c = requestData.quickQuote;
+		quoteRequest.Source__c = requestData.source;
+		quoteRequest.Status__c = requestData.status;
+		quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
+		quoteRequest.Last_Stage__c =
+			'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
+		try {
+			insert quoteRequest;
+		} catch (DMLException dmle) {
+			Logger.error(dmle.getMessage(), dmle);
+			Logger.saveLog();
+			throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+		}
 		return quoteRequest.Id;
 	}
 }

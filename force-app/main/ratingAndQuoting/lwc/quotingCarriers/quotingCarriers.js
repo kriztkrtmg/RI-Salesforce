@@ -5,6 +5,7 @@ import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromP
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
+import { NavigationMixin } from 'lightning/navigation';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -16,7 +17,7 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Effective_Date__c'
 ]
 
-export default class QuotingCarriers extends LightningElement {
+export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
     @api policyId;
     @track isLoading = true;
@@ -156,6 +157,17 @@ export default class QuotingCarriers extends LightningElement {
 
     handleEffectiveDateModalClose(){
         this.confirmEffectiveDate = false;
+    }
+
+    handleFinishTool(){
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.policyId,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        });
     }
 
     proceedToQuoteRequestCreation(){
