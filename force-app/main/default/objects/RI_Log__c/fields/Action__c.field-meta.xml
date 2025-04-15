@@ -46,6 +46,11 @@
                 <label>Insured App Logged In</label>
             </value>
             <value>
+                <fullName>Insured App/Service Request URL Generated</fullName>
+                <default>false</default>
+                <label>Insured App/Service Request URL Generated</label>
+            </value>
+            <value>
                 <fullName>None</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
