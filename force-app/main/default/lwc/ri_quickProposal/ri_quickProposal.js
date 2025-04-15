@@ -1443,6 +1443,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
 						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
+
+						this.dispatchStatusChangeEvent(this.proposalStatus);
+
 						this.handleFileUpload(result);
 						if (this.coverageDetail) {
 							createOrUpdateCoverages({
@@ -2180,6 +2183,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						: proposal
 				);
 
+				this.dispatchStatusChangeEvent(this.proposalEditStatus);
+
 				this.showToast("Success", "Proposal updated successfully", "success");
 				this.isLoading = false;
 				this.closeEditModal();
@@ -2220,5 +2225,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (this.recordId && status === "Won") {
 			window.location.reload();
 		}
+	}
+
+	dispatchStatusChangeEvent(status) {
+		this.dispatchEvent(new CustomEvent('statuschange', {
+			detail: { value: status },
+			bubbles: true,
+			composed: true
+		}));
 	}
 }
