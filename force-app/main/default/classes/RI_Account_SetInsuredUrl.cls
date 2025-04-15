@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
 public with sharing class RI_Account_SetInsuredUrl {
 	// Define the fields to be queried for Account
 	private static Set<String> fieldListForAccount = new Set<String>{
