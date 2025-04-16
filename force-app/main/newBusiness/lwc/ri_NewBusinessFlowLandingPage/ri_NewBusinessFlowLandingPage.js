@@ -21,15 +21,25 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     effectiveDate;
     expirationDate;
 	hasValidStatus;
+    hasQuoteSelected = false;
 
     handleGoToPolicyPage() {
         window.open(`/${this.policyId}`, "_blank");
     }
 
 	handleGoToPopUpModal() {
-		if (this.hasValidStatus) {
+		if (this.hasValidStatus && this.hasQuoteSelected)  {
 			this.isPopUpModal = true;
-		} else {
+		} 
+        else if (!this.hasQuoteSelected) {
+			this.showToast(
+				'Warning', 
+				'Please select at least one quote to be quoted ',
+				'warning',
+				'sticky'
+			);
+        }
+        else {
 			this.showToast(
 				'Invalid Status', 
 				'Only quotes with "Received from Carrier" or "Denied by Carrier" status can be quoted.',
@@ -70,9 +80,16 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             // Safely extract detail with defaults
             const listOfObjects = Array.isArray(event.detail) ? event.detail : 
                                 (event.detail ? [event.detail] : []);
-            
-            const triggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
 
+            const triggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
+        
+            if(listOfObjects.length > 0) {
+                this.hasQuoteSelected = true;
+            } 
+            else {
+                this.hasQuoteSelected = false;
+                this.hasValidStatus = false;
+            }
             for (const item of listOfObjects) {
                 if (!item) continue;
                 
@@ -83,9 +100,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             }
             
         } catch (error) {
-            console.error('Detailed error in handleNotify:', error);
-            console.error('Error stack:', error.stack);
-            this.showToast('Error', 'Failed to process status change', 'error');
+            console.error('An error occurred while handling the notification process::', error);
+            console.error('Stack trace for debugging:', error.stack);
+            this.showToast('Status Change Error', 'We encountered an issue while updating the status. Please try again later.', 'error');
         }
     }
 
@@ -95,7 +112,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 		await Promise.resolve();
         
         if (!this.effectiveDate || !this.expirationDate) {
-            this.showToast('Error', 'Both dates are required', 'error');
+            this.showToast('Error', 'Both Effective and Expiration Dates are required', 'error');
             return;
         }
     

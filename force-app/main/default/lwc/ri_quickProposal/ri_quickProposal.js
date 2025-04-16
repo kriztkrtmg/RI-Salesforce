@@ -655,7 +655,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.slides = [];
 			this.pdfFileName = "";
 			this.proposalHtmlContent = "";
-			this.dispatchStatusChangeEvent();
 		} else {
 			this.isDisabledPreview = true;
 			this.selectedProposal = null; // Reset if no rows are selected
@@ -663,6 +662,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.pdfFileName = "";
 			this.slides = [];
 		}
+		this.dispatchStatusChangeEvent();
+
 	}
 	handleProposalRowAction(event) {
 		const actionName = event.detail.action.name;
