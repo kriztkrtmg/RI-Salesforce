@@ -159,6 +159,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	isEditCoveragePreviewModalOpen = false;
 	wiredCoverage;
 	wiredDocumentsResult;
+	@api isNewBusinessFlow = false;
 
 	get hasPermission() {
 		return true;
@@ -520,6 +521,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposalExists = false;
 				this.proposals = [];
 			} else {
+				if (this.recordId) {
+                    this.isAddQuote = true;
+                }
 				this.proposalExists = false;
 				this.proposals = [];
 			}
@@ -658,6 +662,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.pdfFileName = "";
 			this.slides = [];
 		}
+		this.dispatchStatusChangeEvent();
+
 	}
 	handleProposalRowAction(event) {
 		const actionName = event.detail.action.name;
@@ -1434,7 +1440,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		return isValid;
 	}
 	handleAddMore() {
-		try {
+			try {
 			if (this.validateQuote()) {
 				this.isLoading = true;
 				// Create the new quote detail object
@@ -1457,13 +1463,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
-						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
+
 						this.handleFileUpload(result);
 						if (this.coverageDetail) {
-							createOrUpdateCoverages({
-								coverages: this.coverageDetail,
-								quoteId: result,
-								action: "insert"
+								createOrUpdateCoverages({
+									coverages: this.coverageDetail,
+									quoteId: result,
+									action: "insert"
 							}).then((coverageResult) => {
 								console.debug("coverageResult:", coverageResult);
 							});
@@ -1479,10 +1485,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						this.isLoading = false;
 					});
 			}
-		} catch (error) {
-			console.error("Error in handleAddMore:", error);
-			this.showToast("Error", "An unexpected error occurred.", "error");
-		}
+			} catch (error) {
+				console.error("Error in handleAddMore:", error);
+				this.showToast("Error", "An unexpected error occurred.", "error");
+			}
 	}
 
 	handleFileUpload(id) {
@@ -2250,8 +2256,14 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
 	 */
 	refreshPolicyDetail(status) {
-		if (this.recordId && status === "Won") {
+		if (this.recordId && status === "Won" && !this.isNewBusinessFlow) {
 			window.location.reload();
 		}
+	}
+
+	dispatchStatusChangeEvent() {
+		this.dispatchEvent(new CustomEvent('notify', {
+            detail: this.selectedProposal
+        }));
 	}
 }
