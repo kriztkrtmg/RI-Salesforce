@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public class RI_ServiceRequestDto {
     public String associatedId { get; set; }
     public String serviceType { get; set; }
