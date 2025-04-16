@@ -46,3 +46,9 @@ $RECYCLE.BIN/
 
 # Plugins
 package-lock.json
+
+#idea
+.idea
+
+#husky
+.husky

@@ -58,18 +58,18 @@ export default class CarrierAttributeSearch extends LightningElement {
             sortFieldName: 'Carrier_Name__c'},
         { label: 'State', fieldName: 'State__c', sortable: true },
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
-        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
+        // { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
         { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },
-        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
+        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
         { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
         { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true},
-        { label: 'Rater Available?', fieldName: 'RaterCheck', sortable: true, 
+        { label: 'SF Rater Available?', fieldName: 'RaterCheck', sortable: true, 
             cellAttributes: { 
                 class: { fieldName: 'raterColorClass' }
             }
-        }
+        },
+        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
 

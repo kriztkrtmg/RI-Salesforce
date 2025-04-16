@@ -2,7 +2,7 @@
   @description       : 
   @author            : ArijeetC
   @group             : 
-  @last modified on  : 02-18-2025
+  @last modified on  : 04-10-2025
 -->
 <template>
     <lightning-card>
@@ -23,11 +23,11 @@
                     data-id="lob" value={selectedLob}>
                 </lightning-combobox>
             </div>
-            <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+            <!-- <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-combobox label="Sub LOB" placeholder="Select Sub-LOB" options={subLobOptions}
                     onchange={handleInputChange} data-id="subLob" value={selectedSubLob}>
                 </lightning-combobox>
-            </div>
+            </div> -->
             <div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
                 <lightning-input label="Additional Tags" placeholder="Enter keywords separated by comma" value={additionalQualifier}
                     onblur={handleInputChange} data-id="additionalQualifier"></lightning-input>
@@ -42,15 +42,17 @@
                     </div>
                   </template>
                   <template if:false={isLoading}>
-                    <lightning-datatable 
-                        data={data} 
-                        columns={columns} 
-                        key-field="id" 
-                        onsort={handleSort} 
-                        sorted-by={sortBy}
-                        sorted-direction={sortDirection}  
-                        hide-checkbox-column="true">
-                    </lightning-datatable>
+                    <div style="height: 600px;"> 
+                        <lightning-datatable 
+                            data={data} 
+                            columns={columns} 
+                            key-field="id" 
+                            onsort={handleSort} 
+                            sorted-by={sortBy}
+                            sorted-direction={sortDirection}  
+                            hide-checkbox-column="true">
+                        </lightning-datatable>
+                    </div>
                   </template>
             </div>
             <!-- <div class="slds-col slds-size_9-of-12 slds-var-p-around_medium slds-box"> Removed while removing the Discout section --> 
@@ -63,6 +65,6 @@
                     </div>
                 </div>
             </div> -->
-        </div>
-    </lightning-card>
+		</div>
+	</lightning-card>
 </template>

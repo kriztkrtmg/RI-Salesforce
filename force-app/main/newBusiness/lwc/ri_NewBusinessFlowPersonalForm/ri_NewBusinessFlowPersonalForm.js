@@ -210,11 +210,11 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             missingFields.push("Referral Source");
             this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
         } else {
-            if (this.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
+            if (this.formData.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
                 isValid = false;
                 missingFields.push("Referral Partner");
                 this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
-            } else if (this.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
+            } else if (this.formData.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
                 isValid = false;
                 missingFields.push("Customer Name");
                 this.showErrorMessage("selectedCustomerId", "Customer Name is required");
@@ -238,11 +238,23 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
         }
 
         if (!this.Is_Quoting_Property__c) {
-            if (!this.coverageStreet) missingFields.push("Coverage Street");
-            if (!this.coverageCity) missingFields.push("Coverage City");
-            if (!this.coverageState) missingFields.push("Coverage State");
-            if (!this.coveragePostalCode) missingFields.push("Coverage Postal Code");
-        }
+			if (!this.coverageStreet) {
+				isValid = false;
+				missingFields.push("Coverage Street");
+			}
+			if (!this.coverageCity) {
+				isValid = false;
+				missingFields.push("Coverage City");
+			}
+			if (!this.coverageState) {
+				isValid = false;
+				missingFields.push("Coverage State");
+			}
+			if (!this.coveragePostalCode) {
+				isValid = false;
+				missingFields.push("Coverage Postal Code");
+			}
+		}
 
         if (!this.formData.policyCoverageType) {
             isValid = false;
@@ -273,8 +285,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
             accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
             accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
-            accountData.Partner__c = this.selectedPartnerId;
-            accountData.Customer_Name__c = this.selectedCustomerId;
+            accountData.Partner__c = this.formData.selectedPartnerId;
+			accountData.Customer_Name__c = this.formData.selectedCustomerId;
 			accountData.BillingStreet = this.street;
             accountData.BillingCity = this.city;
             accountData.BillingStateCode = this.state;

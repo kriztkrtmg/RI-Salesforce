@@ -5,6 +5,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import { getObjectInfo, getPicklistValues } from "lightning/uiObjectInfoApi";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from "lightning/confirm";
+import USER_ID from '@salesforce/user/Id';  // Get current user's ID
 
 // Apex Controllers
 import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
@@ -1112,6 +1113,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
+						//Log the success to the RI_Log__c
+						const logs = this.selectedProposal.map((proposal) => ({
+							action: 'Proposal Sent',
+							description: 'Proposal sent to the customer: ' + JSON.stringify(proposal),
+							sObjectType: 'VRNA__Policy__c',
+							status: 'Success',
+							recordId: this.selectedPolicyId,
+							numberOfRecords: 1,
+							ownerId: USER_ID,
+							user: USER_ID,
+							account: this.selectedAccountId,
+							contact: this.selectedContactId,
+							policy: this.selectedPolicyId,
+							proposedCarrier: proposal.Id
+						}));
+						
+						this.refs.logger.log({ tasks: logs });
+
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);
@@ -1993,6 +2012,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					await this.handleGenerateProposalPDF();
 				}
 				if (this.templateResponse) {
+					//Log the success to the RI_Log__c
+					const logs = this.selectedProposal.map((proposal) => ({
+						action: 'Proposal Previewed',
+						description: 'Proposal document previewed: ' + JSON.stringify(proposal),
+						sObjectType: 'VRNA__Policy__c',
+						status: 'Success',
+						recordId: this.selectedPolicyId,
+						numberOfRecords: 1,
+						ownerId: USER_ID,
+						user: USER_ID,
+						account: this.selectedAccountId,
+						contact: this.selectedContactId,
+						policy: this.selectedPolicyId,
+						proposedCarrier: proposal.Id
+					}));
+					
+					this.refs.logger.log({ tasks: logs });
+					
 					window.open(this.templateResponse, "_blank");
 				} else {
 					this.showToast("Error", "Failed generating PDF preview.", "error");
