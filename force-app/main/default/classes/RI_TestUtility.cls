@@ -731,7 +731,7 @@ public class RI_TestUtility {
     }
 
 	@TestVisible
-    public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob, Boolean quickQuote) {
+    public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
         
 		Set<String> validLobs = new Set<String>{'HOME', 'AUTO', 'FLOOD'};
 		if (!validLobs.contains(lob)) {
@@ -744,7 +744,7 @@ public class RI_TestUtility {
         record.API_Name__c = 'FIRST_HEADER';
 		record.Priority__c = 1;
 		record.LOB__c = lob;
-		record.Quick_Quote__c = quickQuote;
+		record.Quick_Quote__c = true;
         return record;
     }
     
