@@ -89,11 +89,11 @@ public with sharing class RI_OutreachFormService {
         }
 
         try {
-        insert newOutreach;
+            insert newOutreach;
         } catch (DmlException e) {
-        Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
-        Logger.saveLog();
-        throw new AuraHandledException('Error creating Outreach record: ' + e.getMessage());
+            Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException('Error creating Outreach record: ' + e.getMessage());
         }
     }
 }
