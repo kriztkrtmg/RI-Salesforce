@@ -12,9 +12,9 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>New Business</fullName>
+                <fullName>New Business Flow</fullName>
                 <default>false</default>
-                <label>New Business</label>
+                <label>New Business Flow</label>
             </value>
         </valueSetDefinition>
     </valueSet>
