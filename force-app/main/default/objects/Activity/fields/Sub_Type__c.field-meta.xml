@@ -71,6 +71,21 @@
                 <default>false</default>
                 <label>Changes to Renewal Terms</label>
             </value>
+            <value>
+                <fullName>Add Driver</fullName>
+                <default>false</default>
+                <label>Add Driver</label>
+            </value>
+            <value>
+                <fullName>Add Vehicle</fullName>
+                <default>false</default>
+                <label>Add Vehicle</label>
+            </value>
+            <value>
+                <fullName>Request to Reinstate</fullName>
+                <default>false</default>
+                <label>Request to Reinstate</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
@@ -116,12 +131,24 @@
             <valueName>AOR / BOR</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>Request to Reinstate</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>Change Request</controllingFieldValue>
             <valueName>Update Address</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Change Request</controllingFieldValue>
             <valueName>Update Coverage / Deductible</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Change Request</controllingFieldValue>
+            <valueName>Add Driver</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Change Request</controllingFieldValue>
+            <valueName>Add Vehicle</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Certificates</controllingFieldValue>
