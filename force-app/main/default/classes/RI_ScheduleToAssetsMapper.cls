@@ -1,13 +1,14 @@
 public class RI_ScheduleToAssetsMapper {
-	public static final String PL_VEHICLE_TYPE = 'PL_Vehicle';
-	public static final String PL_SCHEDULE_TYPE = 'PL_Schedule';
-
 	/**
 	 * Maps the VRNA vehicle to a Vehicle object.
 	 * @param vrnaVehicle The VRNA vehicle record to be mapped.
 	 * @return A mapped Vehicle__c object.
 	 */
-	public static Vehicle__c mapToVehicle(VRNA__PL_Vehicle__c vrnaVehicle, Id accountId) {
+	public static Vehicle__c mapToVehicle(
+		VRNA__PL_Vehicle__c vrnaVehicle,
+		Id accountId,
+		List<Field_Pairing__mdt> pairings
+	) {
 		System.debug('Mapping VRNA vehicle to Vehicle object...');
 
 		// Create a new Vehicle object
@@ -20,11 +21,6 @@ public class RI_ScheduleToAssetsMapper {
 			return null;
 		}
 
-		// Get the field pairings for the vehicle
-		List<Field_Pairing__mdt> pairings = RI_ScheduleHelper.filterPairings(
-			RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'),
-			PL_VEHICLE_TYPE
-		);
 		System.debug('Vehicle field pairings: ' + pairings);
 
 		// Loop through the field pairings and populate the vehicle object
@@ -55,7 +51,11 @@ public class RI_ScheduleToAssetsMapper {
 	 * @param schedule The VRNA schedule record to be mapped.
 	 * @return A mapped Driver__c object.
 	 */
-	public static Driver__c mapToDriver(VRNA__PL_Schedule__c schedule, Id accountId) {
+	public static Driver__c mapToDriver(
+		VRNA__PL_Schedule__c schedule,
+		Id accountId,
+		List<Field_Pairing__mdt> pairings
+	) {
 		System.debug('Mapping VRNA schedule to Driver object...');
 
 		// Create a new Driver object
@@ -68,11 +68,6 @@ public class RI_ScheduleToAssetsMapper {
 			return null;
 		}
 
-		// Get the field pairings for the driver
-		List<Field_Pairing__mdt> pairings = RI_ScheduleHelper.filterPairings(
-			RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver'),
-			PL_SCHEDULE_TYPE
-		);
 		System.debug('Driver field pairings: ' + pairings);
 
 		// Loop through the field pairings and populate the driver object
@@ -113,7 +108,11 @@ public class RI_ScheduleToAssetsMapper {
 	 * @param schedule The VRNA schedule record to be mapped.
 	 * @return A mapped Property__c object.
 	 */
-	public static Property__c mapToProperty(VRNA__PL_Schedule__c schedule, Id accountId) {
+	public static Property__c mapToProperty(
+		VRNA__PL_Schedule__c schedule,
+		Id accountId,
+		List<Field_Pairing__mdt> pairings
+	) {
 		System.debug('Mapping VRNA schedule to Property object...');
 
 		// Create a new Property object
@@ -126,11 +125,6 @@ public class RI_ScheduleToAssetsMapper {
 			return null;
 		}
 
-		// Get the field pairings for the property
-		List<Field_Pairing__mdt> pairings = RI_ScheduleHelper.filterPairings(
-			RI_FieldPairingSelector.getFieldPairingsForAssetType('Property'),
-			PL_SCHEDULE_TYPE
-		);
 		System.debug('Property field pairings: ' + pairings);
 
 		// Loop through the field pairings and populate the property object

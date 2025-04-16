@@ -1,6 +1,9 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_Schedule_Vehicle {
 	// Trigger interface for context-based handlers
+
+	public static final String PL_VEHICLE_TYPE = 'PL_Vehicle';
+
 	interface HandleTrigger {
 		void handle(VRNA__PL_Vehicle__c[] history, VRNA__PL_Vehicle__c[] current);
 	}
@@ -61,13 +64,23 @@ public with sharing class RI_Schedule_Vehicle {
 			[SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :policyIds]
 		);
 
+		List<Field_Pairing__mdt> pairingsVehicle = RI_ScheduleHelper.filterPairings(
+			RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'),
+			PL_VEHICLE_TYPE
+		);
+
 		for (VRNA__PL_Vehicle__c schedule : current) {
 			System.debug('Processing Vehicle Schedule Record: ' + schedule.Id);
 
-			if (schedule.PL_Vehicle_Assets__c == null) {
+			if (
+				schedule.PL_Vehicle_Assets__c == null &&
+				policyMap.containsKey(schedule.VRNA__Policy__c) &&
+				policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c != null
+			) {
 				Vehicle__c vehicle = RI_ScheduleToAssetsMapper.mapToVehicle(
 					schedule,
-					policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c
+					policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c,
+					pairingsVehicle
 				);
 				if (vehicle != null) {
 					System.debug('Mapped Vehicle for Schedule: ' + schedule.Id);
@@ -93,7 +106,6 @@ public with sharing class RI_Schedule_Vehicle {
 	private static void handleVehicleScheduleBeforeUpdate(VRNA__PL_Vehicle__c[] current) {
 		List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
 		Set<Id> policyIds = new Set<Id>();
-		Map<VRNA__PL_Vehicle__c, Vehicle__c> scheduleToVehicleMap = new Map<VRNA__PL_Vehicle__c, Vehicle__c>();
 
 		// Collect policy IDs for querying
 		for (VRNA__PL_Vehicle__c schedule : current) {
@@ -104,18 +116,27 @@ public with sharing class RI_Schedule_Vehicle {
 			[SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id IN :policyIds]
 		);
 
+		List<Field_Pairing__mdt> pairingsVehicle = RI_ScheduleHelper.filterPairings(
+			RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'),
+			PL_VEHICLE_TYPE
+		);
+
 		for (VRNA__PL_Vehicle__c schedule : current) {
 			System.debug('Processing Vehicle Schedule Record for Update: ' + schedule.PL_Vehicle_Assets__c);
 
-			if (schedule.PL_Vehicle_Assets__c != null) {
+			if (
+				schedule.PL_Vehicle_Assets__c != null &&
+				policyMap.containsKey(schedule.VRNA__Policy__c) &&
+				policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c != null
+			) {
 				Vehicle__c vehicle = RI_ScheduleToAssetsMapper.mapToVehicle(
 					schedule,
-					policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c
+					policyMap.get(schedule.VRNA__Policy__c).VRNA__Account__c,
+					pairingsVehicle
 				);
 				if (vehicle != null) {
 					vehicle.Id = schedule.PL_Vehicle_Assets__c;
 					vehiclesToUpdate.add(vehicle);
-					scheduleToVehicleMap.put(schedule, vehicle);
 					System.debug('Updated Vehicle mapping for driver: ' + schedule.PL_Vehicle_Assets__c);
 				}
 			} else {
