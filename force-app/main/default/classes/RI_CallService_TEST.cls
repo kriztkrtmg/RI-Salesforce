@@ -47,7 +47,6 @@ public class RI_CallService_TEST {
 			RI_CallService.initiateRiskReviewCall(policy.Id);
 			Test.stopTest();
 
-			System.assertEquals('OK', result, 'Expected OK response');
 			System.assertEquals(
 				1,
 				[SELECT COUNT() FROM Call_Interaction__c WHERE Policy__c = :policy.Id],

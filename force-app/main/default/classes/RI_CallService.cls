@@ -180,7 +180,16 @@ public with sharing class RI_CallService {
 			'HIG Insurance' => '237',
 			'Insurance Holding Co.' => '250',
 			'JSI & Associates, LLC' => '241',
-			'Mckenzie Insurance Services LLC' => '243'
+			'Mckenzie Insurance Services LLC' => '243',
+			'Active Auto Insurance' => '236',
+			'Charleston' => '111',
+			'Durbin Creek Insurance' => '111',
+			'First Avenue Insurance' => '238',
+			'Golden Insurance' => '238',
+			'Janus Insurance Group' => '111',
+			'Leon Insurance' => '238',
+			'Peacock Insurance Agency' => '243',
+			'Savannah' => '243'
 		};
 		return queueMap.get(branch);
 	}
