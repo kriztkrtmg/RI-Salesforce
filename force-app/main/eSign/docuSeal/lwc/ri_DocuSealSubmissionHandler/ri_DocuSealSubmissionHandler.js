@@ -11,6 +11,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @api recordId;
     @api objectApiName; // This will automatically get the current object's API name
     @api folderName; // This corresponds to the property we added in meta.xml
+    @api widgetTitle; // This corresponds to the property we added in meta.xml
+    @api widgetIcon; // This corresponds to the property we added in meta.xml
 
     @track selectedTemplate = null;
     @track templateOptions = [];
