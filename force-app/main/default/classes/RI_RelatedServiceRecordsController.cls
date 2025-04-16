@@ -1,5 +1,22 @@
+/**
+ * @class RI_RelatedServiceRecordsController
+ * @description 
+ * This Apex class provides an Aura-enabled method to fetch related driver and vehicle records 
+ * linked to a specific Task record via the custom lookup field `Related_Task__c`.
+ * It is designed to be used in Lightning components or LWC via Apex callouts.
+ */
 public with sharing class RI_RelatedServiceRecordsController {
-    
+
+    /**
+     * @method getRelatedDriversAndVehicles
+     * @description 
+     * Retrieves driver and vehicle records associated with the given Task record ID.
+     * @param taskRef The ID of the Task record to fetch related drivers and vehicles for.
+     * @return A map containing two keys:
+     *         - 'drivers': List of SR_Driver__c records
+     *         - 'vehicles': List of SR_Vehicle__c records
+     * @throws AuraHandledException if the provided taskRef is blank or null.
+     */
     @AuraEnabled(cacheable=true)
     public static Map<String, List<sObject>> getRelatedDriversAndVehicles(Id taskRef) {
         if (String.isBlank(taskRef)) {
