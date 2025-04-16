@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.CognitiveComplexity')
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.NcssMethodCount')
 @RestResource(urlMapping='/v1/service-request/*')
 global without sharing class RI_ServiceRequestAPI {
 	private static final String SERVICE_REQUEST_RECORD_TYPE = 'Service_Request_Task';
@@ -99,27 +99,66 @@ global without sharing class RI_ServiceRequestAPI {
 			}
 
 			// Create Task record
-			Task newTask = new Task(
-				RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
-					.get(SERVICE_REQUEST_RECORD_TYPE)
-					.getRecordTypeId(),
-				Type = 'Service Request - ' + serviceRequest.serviceType,
-				Subject = 'SR - ' +
-					serviceRequest.serviceType +
-					(serviceRequest.serviceSubType != 'N/A' ? '/' + serviceRequest.serviceSubType : '') +
-					' : ' +
-					policy.Name,
-				Service_Request_Type__c = serviceRequest.serviceType,
-				Sub_Type__c = serviceRequest.serviceSubType,
-				Additional_Details__c = serviceRequest.additionalDetails,
-				WhatId = serviceRequest.associatedId,
-				Priority = assignmentMap.priority,
-				ActivityDate = Date.today().addDays(assignmentMap.slaHours / 24),
-				OwnerId = ownerID,
-				Policy__c = serviceRequest.associatedId
-			);
+			Task newTask = new Task();
+            newTask.RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName().get(SERVICE_REQUEST_RECORD_TYPE).getRecordTypeId();
+            newTask.Type = 'Service Request - ' + serviceRequest.serviceType;
+            newTask.Subject = 'SR - ' + serviceRequest.serviceType + 
+                            (serviceRequest.serviceSubType != 'N/A' ? '/' + serviceRequest.serviceSubType : '') + ' : ' + policy.Name;
+            newTask.Service_Request_Type__c = serviceRequest.serviceType;
+            newTask.Sub_Type__c = serviceRequest.serviceSubType;
+            newTask.Additional_Details__c = serviceRequest.additionalDetails;
+            newTask.WhatId = serviceRequest.associatedId;
+            newTask.Priority = assignmentMap.priority;
+            newTask.ActivityDate = Date.today().addDays(assignmentMap.slaHours / 24);
+            newTask.OwnerId = ownerID;
+            newTask.Policy__c = serviceRequest.associatedId;
 
-			insert newTask;
+            // Conditionally set the fields
+            if (String.isNotBlank(serviceRequest.cancellationReason)) {
+                newTask.Cancellation_Reason__c = serviceRequest.cancellationReason;
+            }
+            if (serviceRequest.cancellationDate != null) {
+                newTask.Cancellation_Date__c = serviceRequest.cancellationDate;
+            }
+
+            insert newTask;
+
+			// Insert related Drivers
+			List<SR_Driver__c> driverRecords = new List<SR_Driver__c>();
+			if (serviceRequest.drivers != null) {
+				for (RI_ServiceRequestDto.DriverWrapper d : serviceRequest.drivers) {
+					if (d != null) {
+                        SR_Driver__c driver = new SR_Driver__c(Related_Task__c = newTask.Id);
+                        if (d.firstName != null) {driver.First_Name__c = d.firstName;}
+                        if (d.lastName != null) {driver.Last_Name__c = d.lastName;}
+                        if (d.dateOfBirth != null) {driver.Date_of_Birth__c = d.dateOfBirth;}
+                        if (d.licenceNumber != null) {driver.License_Number__c = d.licenceNumber;}
+                        if (d.licencedDate != null) {driver.Licensed_Date__c = d.licencedDate;}
+                        driverRecords.add(driver);
+                    }
+				}
+			}
+			if (!driverRecords.isEmpty()) {
+				insert driverRecords;
+			}
+	
+			// Insert related Vehicles
+			List<SR_Vehicle__c> vehicleRecords = new List<SR_Vehicle__c>();
+			if (serviceRequest.vehicles != null) {
+				for (RI_ServiceRequestDto.VehicleWrapper v : serviceRequest.vehicles) {
+					if (v != null) {
+                        SR_Vehicle__c vehicle = new SR_Vehicle__c(Related_Task__c = newTask.Id);
+                        if (v.vin != null) {vehicle.VIN__c = v.vin;}
+                        if (v.year != null) {vehicle.Year__c = v.year;}
+                        if (v.make != null) {vehicle.Make__c = v.make;}
+                        if (v.model != null) {vehicle.Model__c = v.model;}
+                        vehicleRecords.add(vehicle);
+        }
+				}
+			}
+			if (!vehicleRecords.isEmpty()) {
+				insert vehicleRecords;
+			}
 
 			// Return the Task ID after task creation
 			return newTask.Id;
