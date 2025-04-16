@@ -20,7 +20,7 @@ const POLICY_FIELDS = [
 export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
     @api policyId;
-    @track isLoading = true;
+    @track isLoading = false;
 
     @track showMarkets = false;
     quickQuoteInfo = QUICK_QUOTE_INFO;
@@ -159,6 +159,11 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         this.confirmEffectiveDate = false;
     }
 
+    handleSetLoading() {
+        this.confirmEffectiveDate = false;
+        this.isLoading = true;
+    }
+
     handleFinishTool(){
         this[NavigationMixin.Navigate]({
             type: 'standard__recordPage',
@@ -171,8 +176,6 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     }
 
     proceedToQuoteRequestCreation(){
-        // 
-        this.confirmEffectiveDate = false;
         const quoteRequestDto = {
             carrierCodes: this.selectedCarrierCodes,
             department: this.policyDepartment,
@@ -188,6 +191,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         .then(qrId => {
             this.showMarkets = false;
             this.quoteRequestId = qrId;
+            this.isLoading = false;
         })
         .catch(error => {
             console.error('Error creating quote request record.', error);

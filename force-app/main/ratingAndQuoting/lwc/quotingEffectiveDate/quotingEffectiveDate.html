@@ -15,9 +15,6 @@
             </header>
             <!-- Modal/Popup Box LWC body starts here -->
             <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-                <div class="slds-page-header slds-p-top_medium">
-                    {message}
-                </div>
                 <lightning-input
                     data-id="dateInput"
                     min={todaysDate}
@@ -28,15 +25,13 @@
                     required>
                 </lightning-input>
                 <div class="slds-page-header slds-m-top_small slds-m-bottom-small">
-                    {lobWarning}
+                    <div>{message}</div>
+                    <div>{lobWarning}</div>
                 </div>
-                <lightning-button
-                    class="slds-align_absolute-center slds-p-top_medium"
-                    variant="brand"
-                    label="Confirm"
-                    onclick={confirmDate}>
-                </lightning-button>
             </div>
+            <footer class="slds-modal__footer">
+                <button class="slds-button slds-button_brand" onclick={confirmDate} title="Confirm">Confirm</button>
+            </footer>
         </div>
     </section>
     <div class="slds-backdrop slds-backdrop_open"></div>

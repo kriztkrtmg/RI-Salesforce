@@ -37,9 +37,18 @@
         lob-type={lineOfBusiness}
         effective-date={policyEffectiveDate}
         ondateconfirmed={proceedToQuoteRequestCreation}
-        onclosemodal={handleEffectiveDateModalClose}>
+        onclosemodal={handleEffectiveDateModalClose}
+        onsetloading={handleSetLoading}>
       </c-quoting-effective-date>
     </template>
+  </template>
+  <template if:true={isLoading}>
+    <div class="loading-overlay">
+      <c-loading-status
+        is-loading={isLoading}
+        message="Launching Rater..."
+      ></c-loading-status>
+    </div>
   </template>
   <template if:true={quoteRequestId}>
     <c-quote-wizard 

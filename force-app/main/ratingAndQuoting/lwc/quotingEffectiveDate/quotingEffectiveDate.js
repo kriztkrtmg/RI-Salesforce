@@ -40,6 +40,7 @@ export default class QuotingEffectiveDate extends LightningElement {
     }
 
     confirmDate(event){
+        this.dispatchEvent(new CustomEvent('setloading'));
         let dateInput = this.template.querySelector('[data-id="dateInput"]');
         let valid = false;
         valid = dateInput.checkValidity();
