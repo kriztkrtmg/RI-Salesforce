@@ -155,9 +155,7 @@ public with sharing class RI_CallService {
 		// Get queue ID based on branch
 		String queueId = getQueueId(policy.VRNA__Branch__c);
 		if (String.isBlank(queueId)) {
-			throw new AuraHandledException(
-				'Queue ID not found for the branch. Please make sure 8x8 is configured for your branch.'
-			);
+			throw new AuraHandledException('This functionality is only available for users on the 8x8 platform.');
 		}
 		request.queueId = queueId;
 

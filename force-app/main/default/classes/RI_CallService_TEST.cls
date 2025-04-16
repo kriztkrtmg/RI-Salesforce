@@ -133,7 +133,10 @@ public class RI_CallService_TEST {
 				RI_CallService.initiateRiskReviewCall(policy.Id);
 				System.assert(false, 'Expected AuraHandledException for missing queue ID');
 			} catch (AuraHandledException ex) {
-				System.assert(true, ex.getMessage().contains('Queue ID not found'));
+				System.assert(
+					true,
+					ex.getMessage().contains('This functionality is only available for users on the 8x8 platform.')
+				);
 			}
 		}
 	}
