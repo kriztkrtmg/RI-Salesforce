@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-14-2025
+  @last modified on  : 04-16-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -99,7 +99,7 @@
 				</div>
 			  </div>
 			  <br />
-			  <c-ri-_quick-proposal record-id={policyId} is-new-business-flow = true ></c-ri-_quick-proposal>
+			  <c-ri-_quick-proposal record-id={policyId} is-new-business-flow = true onnotify={handleNotify} ></c-ri-_quick-proposal>
 			</template>
 			<template if:true={isLaunchRater}>
 			  <div
@@ -186,10 +186,10 @@
                 </div>
 
                 <footer class="slds-modal__footer">
-                    <button class="slds-button slds-button_neutral" onclick={closePopUpModal}>
+                    <button type="button" class="slds-button slds-button_neutral" onclick={closePopUpModal}>
                         Cancel
                     </button>
-                    <button class="slds-button slds-button_brand" onclick={handleSave}>
+                    <button type="button" class="slds-button slds-button_brand" onclick={handleSave}>
                         Save
                     </button>
                 </footer>
