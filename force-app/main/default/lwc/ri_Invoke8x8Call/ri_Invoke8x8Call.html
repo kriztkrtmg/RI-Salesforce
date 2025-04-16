@@ -8,11 +8,22 @@
 
             <template if:false={showConfirmation}>
                 <template if:true={phoneAvailable}>
-                    <p class="slds-m-bottom_medium">
-                        This will initiate a risk review call to the account <strong>{accountName}</strong>.
-                    </p>
+                    <template if:false={riskReviewCallAttempted}>
+                        <p class="slds-m-bottom_medium">
+                            Risk review is pending, click here to initiate a risk review call to
+                            <strong> {accountName}</strong>.
+                        </p>
+                    </template>
+                    <template if:true={riskReviewCallAttempted}>
+                        <p class="slds-m-bottom_medium">
+                            Risk review was attempted, to have a follow-up, click here to initiate a risk review call to
+                            <strong> {accountName}</strong>.
+                        </p>
+                    </template>
+
                     <lightning-button variant="brand" label="Initiate Risk Review Call"
-                        title="Initiate Risk Review Call" onclick={handleCallClick} class="slds-m-top_small">
+                        icon-name="utility:outbound_call" title="Initiate Risk Review Call" onclick={handleCallClick}
+                        class="slds-m-top_small">
                     </lightning-button>
                 </template>
                 <template if:false={phoneAvailable}>

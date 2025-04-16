@@ -93,7 +93,9 @@ public with sharing class RI_CallService {
 				Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
 				if (responseMap.containsKey('interactionGuid') && responseMap.get('interactionGuid') != null) {
 					createCallInteraction(responseMap, callRequest);
+					updateCallStatusOnPolicy(callRequest.policyId, true);
 				} else {
+					updateCallStatusOnPolicy(callRequest.policyId, false);
 					Logger.error('Failed to initiate call. Response: ' + res.getBody());
 					Logger.saveLog();
 					throw new AuraHandledException(
@@ -217,6 +219,31 @@ public with sharing class RI_CallService {
 		insert callInteraction;
 		Logger.info('Call Initiated Successfully for Policy ID: ' + callRequest.policyId);
 		Logger.info('Call Interaction created with ID: ' + callInteraction.Id);
+		Logger.saveLog();
+	}
+
+	/**
+	 * @description
+	 * Updates the call status on the policy record based on the interaction made.
+	 *
+	 * @param policyId - ID of the Policy record
+	 * @param interactionMade - Boolean indicating if the interaction was made
+	 */
+	private static void updateCallStatusOnPolicy(Id policyId, Boolean interactionMade) {
+		VRNA__Policy__c policyToUpdate = [
+			SELECT Id, Risk_Review_Contact_Attempted__c, Risk_Review_Call_Outcome_Logged__c
+			FROM VRNA__Policy__c
+			WHERE Id = :policyId
+		];
+		if (interactionMade) {
+			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+			policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Connected';
+		} else {
+			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+		}
+		update policyToUpdate;
+
+		Logger.info('Call Status updated for Policy ID: ' + policyId);
 		Logger.saveLog();
 	}
 }

@@ -11,16 +11,18 @@ export default class RiskReviewCall extends LightningElement {
 	@track errorMessage;
 	@track contactNumber;
 	@track accountName;
+	@track riskReviewCallAttempted;
 
 	// Wire the policy record to get additional information
 	@wire(getRecord, {
 		recordId: "$recordId",
-		fields: ["VRNA__Policy__c.VRNA__Account__r.Name", "VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c"]
+		fields: ["VRNA__Policy__c.VRNA__Account__r.Name", "VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c", "VRNA__Policy__c.Risk_Review_Contact_Attempted__c"]
 	})
 	policyRecord({ error, data }) {
 		if (data) {
 			this.contactNumber = data.fields.VRNA__Account__r.value.fields.Normalized_Phone_Number__c.value;
 			this.accountName = data.fields.VRNA__Account__r.value.fields.Name.value;
+			this.riskReviewCallAttempted = data.fields.Risk_Review_Contact_Attempted__c.value;
 			this.errorMessage = undefined;
 		} else if (error) {
 			this.errorMessage = this.extractErrorMessage(error);
@@ -47,7 +49,6 @@ export default class RiskReviewCall extends LightningElement {
 	// Confirm and initiate the call
 	handleConfirm() {
 		this.isLoading = true;
-		this.showConfirmation = false;
 
 		initiateRiskReviewCall({ policyId: this.recordId })
 			.then(() => {
@@ -55,7 +56,7 @@ export default class RiskReviewCall extends LightningElement {
 					new ShowToastEvent({
 						title: "Call Initiated",
 						message:
-							"Risk review call has been initiated successfully. Please navigate to your 8x8 application to handle the call.",
+							"Risk review call has been initiated successfully. Please switch to your 8x8 application to handle the call.",
 						variant: "success"
 					})
 				);
@@ -71,6 +72,9 @@ export default class RiskReviewCall extends LightningElement {
 					})
 				);
 				this.isLoading = false;
+			})
+			.finally(() => {
+				this.showConfirmation = false;
 			});
 	}
 
