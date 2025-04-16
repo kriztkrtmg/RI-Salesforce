@@ -1,0 +1,31 @@
+<template>
+    <template if:true={hasRecords}>
+        <lightning-card title="Related Drivers and Vehicles" icon-name="standard:task">
+            <div class="slds-p-horizontal_medium">
+
+                <!-- Drivers Section -->
+                <template if:true={drivers.length}>
+                    <h2 class="slds-text-heading_small slds-m-top_medium">Drivers</h2>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={drivers}
+                        columns={driverColumns}
+                        hide-checkbox-column="true">
+                    </lightning-datatable>
+                </template>
+
+                <!-- Vehicles Section -->
+                <template if:true={vehicles.length}>
+                    <h2 class="slds-text-heading_small slds-m-top_medium">Vehicles</h2>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={vehicles}
+                        columns={vehicleColumns}
+                        hide-checkbox-column="true">
+                    </lightning-datatable>
+                </template>
+
+            </div>
+        </lightning-card>
+    </template>
+</template>
