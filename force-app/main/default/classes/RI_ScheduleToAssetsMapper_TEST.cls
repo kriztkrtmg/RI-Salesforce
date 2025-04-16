@@ -15,8 +15,13 @@ private class RI_ScheduleToAssetsMapper_TEST {
 		vrna.VRNA__Vehicle_UseCode__c = 'A - Artisan Contractor';
 		vrna.VRNA__Vehicle_PurchaseDate__c = '04/2020';
 
+		List<Field_Pairing__mdt> pairingsVehicle = RI_ScheduleHelper.filterPairings(
+			RI_FieldPairingSelector.getFieldPairingsForAssetType('Vehicle'),
+			'PL_Vehicle'
+		);
+
 		Test.startTest();
-		Vehicle__c result = RI_ScheduleToAssetsMapper.mapToVehicle(vrna, account.Id);
+		Vehicle__c result = RI_ScheduleToAssetsMapper.mapToVehicle(vrna, account.Id, pairingsVehicle);
 		Test.stopTest();
 
 		System.assertEquals('Toyota', result.Make__c, 'Make should be Toyota');
@@ -39,8 +44,13 @@ private class RI_ScheduleToAssetsMapper_TEST {
 		schedule.VRNA__Marital_Status__c = 'M - Married';
 		schedule.VRNA__Driver_GivenName__c = 'Test';
 
+		List<Field_Pairing__mdt> pairingsDriver = RI_ScheduleHelper.filterPairings(
+			RI_FieldPairingSelector.getFieldPairingsForAssetType('Driver'),
+			'PL_Schedule'
+		);
+
 		Test.startTest();
-		Driver__c result = RI_ScheduleToAssetsMapper.mapToDriver(schedule, account.Id);
+		Driver__c result = RI_ScheduleToAssetsMapper.mapToDriver(schedule, account.Id, pairingsDriver);
 		Test.stopTest();
 
 		System.assertEquals('FEMALE', result.Gender__c, 'Gender should be Female');
@@ -61,8 +71,13 @@ private class RI_ScheduleToAssetsMapper_TEST {
 		VRNA__PL_Schedule__c schedule = RI_TestUtility.createPLLocationSchedule(policy.Id, null);
 		schedule.VRNA__Location_PhysicalAddress_StateOrProvince__c = 'New York';
 
+		List<Field_Pairing__mdt> pairingsProperty = RI_ScheduleHelper.filterPairings(
+			RI_FieldPairingSelector.getFieldPairingsForAssetType('Property'),
+			'PL_Schedule'
+		);
+
 		Test.startTest();
-		Property__c result = RI_ScheduleToAssetsMapper.mapToProperty(schedule, account.Id);
+		Property__c result = RI_ScheduleToAssetsMapper.mapToProperty(schedule, account.Id, pairingsProperty);
 		Test.stopTest();
 
 		System.assertEquals('New York', result.Property_State__c, 'State should be New York');
