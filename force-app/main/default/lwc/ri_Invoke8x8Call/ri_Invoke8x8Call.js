@@ -50,11 +50,12 @@ export default class RiskReviewCall extends LightningElement {
 		this.showConfirmation = false;
 
 		initiateRiskReviewCall({ policyId: this.recordId })
-			.then((result) => {
+			.then(() => {
 				this.dispatchEvent(
 					new ShowToastEvent({
 						title: "Call Initiated",
-						message: "Risk review call has been initiated successfully. Please navigate to your 8x8 application to handle the call.",
+						message:
+							"Risk review call has been initiated successfully. Please navigate to your 8x8 application to handle the call.",
 						variant: "success"
 					})
 				);

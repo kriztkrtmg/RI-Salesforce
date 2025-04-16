@@ -28,7 +28,6 @@ public class RI_CallService_TEST {
 
 	@IsTest
 	static void testSuccessfulCall() {
-        System.debug('testSuccessfulCall');
 		Test.setMock(HttpCalloutMock.class, new EightX8SuccessMock());
 
 		User user = createUserWithAgentId();
@@ -64,7 +63,6 @@ public class RI_CallService_TEST {
 
 	@IsTest
 	static void testMissingAgentId() {
-        System.debug('testMissingAgentId');
 		User user = RI_TestUtility.createAdminUser();
 
 		System.runAs(user) {
@@ -90,7 +88,6 @@ public class RI_CallService_TEST {
 
 	@IsTest
 	static void testMissingAccountPhone() {
-        System.debug('testMissingAccountPhone');
 		Test.setMock(HttpCalloutMock.class, new EightX8SuccessMock());
 
 		User user = createUserWithAgentId();
@@ -117,7 +114,6 @@ public class RI_CallService_TEST {
 
 	@IsTest
 	static void testMissingQueueId() {
-        System.debug('testMissingQueueId');
 		Test.setMock(HttpCalloutMock.class, new EightX8SuccessMock());
 
 		User user = createUserWithAgentId();
