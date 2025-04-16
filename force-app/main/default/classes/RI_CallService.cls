@@ -17,7 +17,7 @@ public with sharing class RI_CallService {
 	private static final String EIGHT_X8_ENDPOINT = 'callout:Eightx8_API/api/v1/tenants/renegadeinsurance01/calls';
 
 	// Default country code prefix (e.g., '1' for US)
-	private static final String DEFAULT_PREFIX = '1';
+	private static final String DEFAULT_PREFIX = '+977';
 
 	// Dial plan ID required by 8x8
 	private static final String DIALPLAN_ID = '11';
@@ -152,7 +152,7 @@ public with sharing class RI_CallService {
 		// Get agent ID for current user
 		String agentId = [SELECT Eightx8_Agent_ID__c FROM User WHERE Id = :UserInfo.getUserId()].Eightx8_Agent_ID__c;
 		if (String.isBlank(agentId)) {
-			throw new AuraHandledException('Agent ID not found for the current user.');
+			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team');
 		}
 		request.agentId = agentId;
 
