@@ -296,10 +296,9 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
     static void testGetFirstQuestionHeaderApi() {
 
         String lob = 'AUTO';
-        Boolean quickQuote = true;
 
         Test.startTest();
-        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob, quickQuote);
+        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob);
         Test.stopTest();
 
         System.assertEquals('FIRST_HEADER', apiName, 'API Name should be returned for valid metadata match');
@@ -309,10 +308,9 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
     static void failTestGetFirstQuestionHeaderApi() {
 
         String lob = 'NonexistentLOB';
-        Boolean quickQuote = true;
 
         Test.startTest();
-        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob, quickQuote);
+        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob);
         Test.stopTest();
 
         System.assertEquals(null, apiName, 'Should return null if no matching record');
