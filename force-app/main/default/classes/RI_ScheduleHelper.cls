@@ -32,7 +32,7 @@ public without sharing class RI_ScheduleHelper {
         return pairings;
     }
 
-    static Object convertValue(Object val, Field_Pairing__mdt pairing){
+    public static Object convertValue(Object val, Field_Pairing__mdt pairing){
         try{
             if(val != null){
             	if(pairing.Format__c == 'Number'){
@@ -50,5 +50,24 @@ public without sharing class RI_ScheduleHelper {
             Logger.saveLog();
         }
         return val;
+    }
+    
+     /**
+     * Filters field pairings for the Schedule object type.
+     * @param pairings The list of field pairings to be filtered.
+     * @return A filtered list of field pairings for the schedule type.
+     */
+    public static List<Field_Pairing__mdt> filterPairings(List<Field_Pairing__mdt> pairings, String type) {
+        System.debug('Filtering schedule field pairings...');
+        List<Field_Pairing__mdt> result = new List<Field_Pairing__mdt>();
+        if (pairings != null) {
+            for (Field_Pairing__mdt p : pairings) {
+                if (p.Object_2__c == type) {
+                    result.add(p);
+                }
+            }
+        }
+        System.debug('Filtered schedule pairings: ' + result);
+        return result;
     }
 }

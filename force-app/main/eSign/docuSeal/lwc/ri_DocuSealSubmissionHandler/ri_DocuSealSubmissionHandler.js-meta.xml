@@ -18,6 +18,20 @@
                 label="Template Folder Name"
                 description="Specify which template folder to use"
             />
+            <property 
+                name="widgetTitle" 
+                type="String" 
+                default="Create an E-Sign Submission" 
+                label="Label for widget"
+                description="Specify which label to use"
+            />
+            <property 
+                name="widgetIcon" 
+                type="String" 
+                default="custom:custom55" 
+                label="Icon for widget"
+                description="Specify which icon to use"
+            />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>
