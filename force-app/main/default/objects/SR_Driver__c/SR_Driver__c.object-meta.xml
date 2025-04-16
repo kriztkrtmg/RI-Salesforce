@@ -155,8 +155,9 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>SR Driver</label>
     <nameField>
+        <displayFormat>SRD-{0}</displayFormat>
         <label>SR Driver Name</label>
-        <type>Text</type>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>SR Drivers</pluralLabel>
     <searchLayouts></searchLayouts>

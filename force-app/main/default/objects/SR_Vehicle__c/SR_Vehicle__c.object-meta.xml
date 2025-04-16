@@ -155,8 +155,9 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>SR Vehicle</label>
     <nameField>
+        <displayFormat>SRV-{0}</displayFormat>
         <label>SR Vehicle Name</label>
-        <type>Text</type>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>SR Vehicles</pluralLabel>
     <searchLayouts></searchLayouts>
