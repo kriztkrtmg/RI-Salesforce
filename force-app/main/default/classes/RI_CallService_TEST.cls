@@ -44,7 +44,7 @@ public class RI_CallService_TEST {
 			insert policy;
 
 			Test.startTest();
-			String result = RI_CallService.initiateRiskReviewCall(policy.Id);
+			RI_CallService.initiateRiskReviewCall(policy.Id);
 			Test.stopTest();
 
 			System.assertEquals('OK', result, 'Expected OK response');
