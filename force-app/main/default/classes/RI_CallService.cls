@@ -25,6 +25,27 @@ public with sharing class RI_CallService {
 	// Call source identifier for tracking in 8x8 system
 	private static final String CALL_SOURCE = 'Risk Review Call';
 
+	// 8x8 queue ID for branches associated with the policy
+	private static final Map<String, String> BRANCH_TO_QUEUE_MAP = new Map<String, String>{
+		'Platform' => '111',
+		'All-Star Insurance' => '236',
+		'Florida United Insurance' => '238',
+		'Gary L Harrington Insurance' => '239',
+		'HIG Insurance' => '237',
+		'Insurance Holding Co.' => '250',
+		'JSI & Associates, LLC' => '241',
+		'Mckenzie Insurance Services LLC' => '243',
+		'Active Auto Insurance' => '236',
+		'Charleston' => '111',
+		'Durbin Creek Insurance' => '111',
+		'First Avenue Insurance' => '238',
+		'Golden Insurance' => '238',
+		'Janus Insurance Group' => '111',
+		'Leon Insurance' => '238',
+		'Peacock Insurance Agency' => '243',
+		'Savannah' => '243'
+	};
+
 	/**
 	 * @description
 	 * Inner class to structure the call request payload.
@@ -155,45 +176,13 @@ public with sharing class RI_CallService {
 		request.accountName = account.Name;
 
 		// Get queue ID based on branch
-		String queueId = getQueueId(policy.VRNA__Branch__c);
+		String queueId = BRANCH_TO_QUEUE_MAP.get(policy.VRNA__Branch__c);
 		if (String.isBlank(queueId)) {
 			throw new AuraHandledException('This functionality is only available for users on the 8x8 platform.');
 		}
 		request.queueId = queueId;
 
 		return request;
-	}
-
-	/**
-	 * @description
-	 * Maps branch names to the corresponding 8x8 queue IDs.
-	 *
-	 * @param branch - Name of the insurance branch
-	 * @return queueId - Mapped 8x8 queue ID or null if branch not configured
-	 */
-	private static String getQueueId(String branch) {
-		// TODO: This will go to the Branch level configuration once Branch object is created in the future
-		// For now, we are using a static map for the branches and their corresponding queue IDs
-		Map<String, String> queueMap = new Map<String, String>{
-			'Platform' => '111',
-			'All-Star Insurance' => '236',
-			'Florida United Insurance' => '238',
-			'Gary L Harrington Insurance' => '239',
-			'HIG Insurance' => '237',
-			'Insurance Holding Co.' => '250',
-			'JSI & Associates, LLC' => '241',
-			'Mckenzie Insurance Services LLC' => '243',
-			'Active Auto Insurance' => '236',
-			'Charleston' => '111',
-			'Durbin Creek Insurance' => '111',
-			'First Avenue Insurance' => '238',
-			'Golden Insurance' => '238',
-			'Janus Insurance Group' => '111',
-			'Leon Insurance' => '238',
-			'Peacock Insurance Agency' => '243',
-			'Savannah' => '243'
-		};
-		return queueMap.get(branch);
 	}
 
 	/**
