@@ -14,7 +14,7 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_CallService {
 	// Endpoint for 8x8 callout integration
-	private static final String EIGHT_X8_ENDPOINT = 'callout:Eightx8_API_Credentials/api/v1/tenants/renegadeinsurance01/calls';
+	private static final String EIGHT_X8_ENDPOINT = 'callout:Eightx8_API/api/v1/tenants/renegadeinsurance01/calls';
 
 	// Default country code prefix (e.g., '1' for US)
 	private static final String DEFAULT_PREFIX = '1';
@@ -45,12 +45,15 @@ public with sharing class RI_CallService {
 	 * Initiates a Risk Review Call through 8x8 by making a callout with account, policy, and agent info.
 	 *
 	 * @param policyId - ID of the Policy record triggering the call
-	 * @return Success message or throws AuraHandledException on failure
 	 *
-	 * @throws AuraHandledException - if required data (e.g., phone number, agent ID, or queue ID) is missing
+	 * @throws AuraHandledException - if required data (e.g., phone number, agent ID, or queue ID) is missing or else something fails
+	 * @throws CalloutException - if the HTTP callout fails
 	 */
 	@AuraEnabled
-	public static String initiateRiskReviewCall(Id policyId) {
+	public static void initiateRiskReviewCall(Id policyId) {
+		Logger.info('Initiating Risk Review Call for Policy ID: ' + policyId);
+		Logger.saveLog();
+
 		CallInitiationRequest callRequest = getCallInitiationRequest(policyId);
 
 		// Prepare HTTP request
@@ -79,21 +82,35 @@ public with sharing class RI_CallService {
 		String jsonBody = JSON.serialize(body);
 		req.setBody(jsonBody);
 		Http http = new Http();
-		HttpResponse res = http.send(req);
+		try {
+			HttpResponse res = http.send(req);
+			Logger.info('8x8 API Request: ' + jsonBody);
+			Logger.info('8x8 API Response: ' + res.getBody());
+			Logger.saveLog();
 
-		// Handle response
-		if (res.getStatusCode() == 200 || res.getStatusCode() == 201) {
-			Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
-			if (responseMap.containsKey('interactionGuid') && responseMap.get('interactionGuid') != null) {
-				createCallInteraction(responseMap, callRequest);
-				return (String) responseMap.get('message');
+			// Handle response
+			if (res.getStatusCode() == 200 || res.getStatusCode() == 201) {
+				Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+				if (responseMap.containsKey('interactionGuid') && responseMap.get('interactionGuid') != null) {
+					createCallInteraction(responseMap, callRequest);
+				} else {
+					Logger.error('Failed to initiate call. Response: ' + res.getBody());
+					Logger.saveLog();
+					throw new AuraHandledException(
+						'Please mark yourself available on 8x8 Contact Center and try again.'
+					);
+				}
 			} else {
-				throw new AuraHandledException('Failed to initiate call. Response: ' + res.getBody());
+				Logger.error(
+					'Callout failed with status code: ' + res.getStatusCode() + ' - Response: ' + res.getBody()
+				);
+				Logger.saveLog();
+				throw new AuraHandledException('Please mark yourself available on 8x8 Contact Center and try again.');
 			}
-		} else {
-			throw new AuraHandledException(
-				'Callout failed with status code: ' + res.getStatusCode() + ' - Response: ' + res.getBody()
-			);
+		} catch (System.CalloutException e) {
+			Logger.error('Callout failed: ' + e.getMessage());
+			Logger.saveLog();
+			throw new AuraHandledException('Something went wrong while initiating the call. Please try again later.');
 		}
 	}
 
@@ -124,7 +141,7 @@ public with sharing class RI_CallService {
 		];
 		request.policyId = policy.Id;
 		request.accountId = policy.VRNA__Account__c;
-		request.callerId = DEFAULT_PREFIX + policy.Agency_Phones__c;
+		request.callerId = '1' + policy.Agency_Phones__c;
 		request.callSource = CALL_SOURCE;
 
 		// Get account contact number
@@ -132,7 +149,7 @@ public with sharing class RI_CallService {
 		if (String.isBlank(account.Normalized_Phone_Number__c)) {
 			throw new AuraHandledException('Phone number not found for the account. Call cannot be initiated.');
 		}
-		request.contactNumber = DEFAULT_PREFIX + account.Normalized_Phone_Number__c;
+		request.contactNumber = account.Normalized_Phone_Number__c;
 		request.accountName = account.Name;
 
 		// Get queue ID based on branch
@@ -191,5 +208,8 @@ public with sharing class RI_CallService {
 		callInteraction.Queue_ID__c = callRequest.queueId;
 
 		insert callInteraction;
+		Logger.info('Call Initiated Successfully for Policy ID: ' + callRequest.policyId);
+		Logger.info('Call Interaction created with ID: ' + callInteraction.Id);
+		Logger.saveLog();
 	}
 }
