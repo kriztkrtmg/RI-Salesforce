@@ -219,20 +219,26 @@ public with sharing class RI_CallService {
 	 * @param interactionMade - Boolean indicating if the interaction was made
 	 */
 	private static void updateCallStatusOnPolicy(Id policyId, Boolean interactionMade) {
-		VRNA__Policy__c policyToUpdate = [
-			SELECT Id, Risk_Review_Contact_Attempted__c, Risk_Review_Call_Outcome_Logged__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policyId
-		];
-		if (interactionMade) {
-			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
-			policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Dialed';
-		} else {
-			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
-		}
-		update policyToUpdate;
+		try {
+			VRNA__Policy__c policyToUpdate = [
+				SELECT Id, Risk_Review_Contact_Attempted__c, Risk_Review_Call_Outcome_Logged__c
+				FROM VRNA__Policy__c
+				WHERE Id = :policyId
+			];
+			if (interactionMade) {
+				policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+				policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Dialed';
+			} else {
+				policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+			}
+			update policyToUpdate;
 
-		Logger.info('Call Status updated for Policy ID: ' + policyId);
-		Logger.saveLog();
+			Logger.info('Call Status updated for Policy ID: ' + policyId);
+			Logger.saveLog();
+		} catch (Exception e) {
+			Logger.info('Failed to update risk review call status on policy: ' + e.getMessage());
+			Logger.saveLog();
+			throw new AuraHandledException('Failed to update risk review call status on policy: ' + e.getMessage());
+		}
 	}
 }
