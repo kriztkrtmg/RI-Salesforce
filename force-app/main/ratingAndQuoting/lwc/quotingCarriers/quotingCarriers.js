@@ -1,11 +1,11 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
-import {ShowToastEvent} from "lightning/platformShowToastEvent";
-import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
-import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
-import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
-import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
 import { NavigationMixin } from 'lightning/navigation';
+import {ShowToastEvent} from "lightning/platformShowToastEvent";
+import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
+import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
+import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
+import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -19,27 +19,27 @@ const POLICY_FIELDS = [
 
 export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
-    @api policyId;
-    @track isLoading = false;
-
-    @track showMarkets = false;
+    @api policyId; // This lwc only requires VRNA__Policy__c record Id
+    @track isLoading = false; // For loading animation
+    @track showHeaderInfo = false; // Controller to show header container - check html for details
+    @track showCarriers = false; // Controller to show or hide carrier list table
     quickQuoteInfo = QUICK_QUOTE_INFO;
-    quickQuote = true;
+    quickQuote = true; // Setting quickquote toggle button checked by default
     
-    @track quotingCarrierList = []; // This will have response carriers from md_line_of_business.
-    @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records.
-    @track selectedCarrierCodes = []; // This is quotingCarrierList filtered with carrier Attributes records.
-    @track carrierCountTest;
+    @track quotingCarrierList = []; // This will have response carriers from md_line_of_business
+    @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records
+    @track selectedCarrierCodes = []; // Stores list of carrierCodes
     @track confirmEffectiveDate = false;
 
-    quotingState;
-    policyType;
-    policyDepartment;
-    lineOfBusiness;
-    policyCreationSource;
-    policyEffectiveDate;
-    quoteRequestId;
+    quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
+    policyType; // VRNA__Policy_Type__c
+    policyDepartment; // VRNA__Department__c
+    lineOfBusiness; // Mapped value of policyType - HOME/AUTO/FLOOD
+    policyCreationSource; // Creation_Source__c
+    policyEffectiveDate; // VRNA__Effective_Date__c
+    quoteRequestId; // Stores created Quote_Request__c object recordId
 
+    // First get the POLICY_FIELDS information from policyId
     @wire(getRecord, {recordId : "$policyId", fields : POLICY_FIELDS})
     wiredPolicyRecord({error, data}){
         if (data) {
@@ -55,6 +55,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         }
     }
 
+    // Get policyType mapped lineOfBusiness value
     getLineOfBusiness(){
         getLobFromPolicyType({policyType: this.policyType})
         .then(result => {
@@ -68,7 +69,9 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    // Calls this function only after we have lineOfBusiness and quotingState
     populateCarriers(){
+        // Get list of carriers available based on lob & state from md_line_of_business collection
         getCarriersForStateAndLOB({ lobType:this.lineOfBusiness, stateCode: this.quotingState })
         .then(carrierWrappersMap => {
             if(carrierWrappersMap.length > 0) {
@@ -81,6 +84,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    // Calls this function only after we have carriers from md_line_of_business
     proceedCarrierAttributes(){
         if(!this.quotingCarrierList){
             return;
@@ -93,16 +97,28 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             policyDepartment: this.policyDepartment,
             raterAvailable: true
         };
+
+        /**
+         * We need to query Carrier_Attribute__c object to get the list of carrier.
+         * Carriers available in both Carrier_Attribute__c object and md_line_of_business
+         * are eligible for quoting & rating.
+         */
         getCarrierAttribute({filterSet: carrierAttributeDto})
         .then(carrierAttributeData => {
             if(carrierAttributeData.length > 0) {
-                this.carrierCountTest = carrierAttributeData.length;
-                console.log("carrierAttributeData : ", carrierAttributeData);
+                /**
+                 * List of carrierCodes from Carrier_Attribute__c
+                 * This is done to select all the carriers in table initially
+                 */
                 this.selectedCarrierCodes = carrierAttributeData.map(carrier => carrier.Quoting_Carrier_Code__c);
                 let quotingCarrierListMap = new Map();
                 this.quotingCarrierList.forEach(qcl => {
                     quotingCarrierListMap.set(qcl.carrierCode, qcl);
                 });
+                /**
+                 * Getting only carriers that falls in both criteria.
+                 * md_line_of_business and Carrier_Attribute__c
+                 */
                 this.validCarriers = carrierAttributeData.map(carrier => {
                     const qc = quotingCarrierListMap.get(carrier.Quoting_Carrier_Code__c);
                     return {
@@ -118,9 +134,10 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c
                     };
                 });
-                this.showMarkets = true;
+                // Finally we are okay to show the headerInfo - html.
+                this.showHeaderInfo = true;
             } else {
-                this.showMarkets = false;
+                this.showHeaderInfo = false;
             }
         })
         .catch(error => {
@@ -128,17 +145,21 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    // Quick quote toggle button handle function to change boolean value
     toggleQuickQuote(event){
         this.quickQuote = event.target.checked;
     }
 
+    // This function is dispatched by quotingCarrierSelectionController lwc
     handleCarrierSelection(event){
+        // Cleanup selectedCarrierCodes because we'll have updated selected carriers in event
         this.selectedCarrierCodes = [];
         const selectedCarriers = event.detail;
         selectedCarriers.forEach(selectedCarrier => {
             this.selectedCarrierCodes.push(selectedCarrier.carrierCode);
         });
         this.validCarriers.forEach(option => {
+            // Marking selected carriers as selected
             if(this.selectedCarrierCodes.includes(option.carrierCode)){
                 option.selected = true;
             }
@@ -148,22 +169,35 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    // Calls this function after we clicked Launch Rater button
     selectCarriers(){
         if(!this.validateSelectedCarriers()){
             return;
         }
+        // Opens quotingEffectiveDate lwc
         this.confirmEffectiveDate = true;
     }
 
+    // Close quotingEffectiveDate lwc
     handleEffectiveDateModalClose(){
         this.confirmEffectiveDate = false;
     }
 
+    /**
+     * This function is dispatched by quotingEffectiveDate lwc
+     * Closes everything & proceed to quoting tool after effective date confirmation
+     */
     handleSetLoading() {
-        this.confirmEffectiveDate = false;
         this.isLoading = true;
+        this.showCarriers = false;
+        this.showHeaderInfo = false;
+        this.confirmEffectiveDate = false;
     }
 
+    /**
+     * This function is dispatched by quoteWizard lwc after we've saved the successful quote result
+     * And then this will navigate to relative policy record page
+     */
     handleFinishTool(){
         this[NavigationMixin.Navigate]({
             type: 'standard__recordPage',
@@ -175,6 +209,10 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    /**
+     * This function is called after effective date is confirmed
+     * It is responsible for creating Quote_Request__c record
+     */
     proceedToQuoteRequestCreation(){
         const quoteRequestDto = {
             carrierCodes: this.selectedCarrierCodes,
@@ -187,19 +225,40 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             source: this.policyCreationSource,
             status: 'Beginning Quoting' 
         }
+        // Sends quoteRequestDto to apex to create Quote_Request__c object
         createQuoteRequestRecord({requestData: quoteRequestDto})
         .then(qrId => {
-            this.showMarkets = false;
+            // qrId is Quote_Request__c recordId
             this.quoteRequestId = qrId;
-            this.isLoading = false;
         })
         .catch(error => {
             console.error('Error creating quote request record.', error);
+        })
+        .finally(() => {
+            this.showHeaderInfo = false;
+            this.isLoading = false;
         });
 
     }
 
+    // This function is called from lightning-button-icon clicks
+    handleToggleIcon(){
+        this.showCarriers = !this.showCarriers;
+    }
+
+    // We have showCarriersClass in html. This is visible and hiding mechanism
+    get showCarriersClass(){
+        return this.showCarriers ? '' : 'slds-hide';
+    }
+
+    // We have toggleIconClass in html. This is for changing icon
+    get toggleIconClass() {
+        return this.showCarriers ? 'utility:up' : 'utility:down';
+    }
+
+    // Confirming selected carriers have credentials set or not
     validateSelectedCarriers(){
+        // At least one carrier should be selected
         if(this.selectedCarrierCodes.length == 0) {
             this.dispatchEvent(
                 new ShowToastEvent({
@@ -211,13 +270,16 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             );
             return false;
         }
+        // Check carrierSelector class in html to get providerOptions (carriers)
         const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
         let credentialsSet = true;
         providerOptions.forEach(provider => {
             if(this.selectedCarrierCodes.includes(provider.carrierCode) && provider.setlogin){
+                // setLogin = true means there is no login information yet
                 credentialsSet = false;
             }
         });
+        // If any one of selected carriers doesn't have credentials set
         if(!credentialsSet){
             this.dispatchEvent(
                 new ShowToastEvent({

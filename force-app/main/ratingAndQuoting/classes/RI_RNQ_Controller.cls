@@ -52,6 +52,9 @@ public without sharing class RI_RNQ_Controller {
 		quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
 		quoteRequest.Last_Stage__c =
 			'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
+		if(requestData.lobType == 'HOME'){
+			quoteRequest.Property__c = RI_RNQ_QueryHelper.getPropertyAssetFromPolicy(requestData.policyId);
+		}
 		try {
 			insert quoteRequest;
 		} catch (DMLException dmle) {

@@ -1,12 +1,15 @@
 <template>
     <div class="slds-p-around_medium">
+        <!-- If we have richTextContent value, we show clickable Quick Lookup text -->
         <template if:true={richTextContent}>
             <span class="clickable-text" onclick={handleClick}>Quick Lookup</span>
         </template>
+        <!-- Else just normal text -->
         <template if:false={richTextContent}>
             Not Available
         </template>
     </div>
+    <!-- isModalOpen will be true if Quick Lookup text is clicked -->
     <template if:true={isModalOpen}>
         <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
             <div class="slds-modal__container">
@@ -23,6 +26,7 @@
                 </header>
                 <!-- Modal/Popup Box LWC body starts here -->
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <!-- This is the method to show Rich Text Area value -->
                     <lightning-formatted-rich-text value={richTextContent}></lightning-formatted-rich-text>
                 </div>
                 <!-- Modal/Popup Box LWC footer starts here -->

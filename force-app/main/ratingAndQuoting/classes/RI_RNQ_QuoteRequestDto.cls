@@ -1,5 +1,3 @@
-@SuppressWarnings('PMD.EmptyStatementBlock')
-@isTest
 public class RI_RNQ_QuoteRequestDto {
 	@AuraEnabled
 	public List<String> carrierCodes { get; set; }

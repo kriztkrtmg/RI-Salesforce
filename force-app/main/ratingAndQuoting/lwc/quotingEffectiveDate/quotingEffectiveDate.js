@@ -3,7 +3,6 @@ import savePolicyEffectiveDate from '@salesforce/apex/RI_RNQ_Controller.savePoli
 
 const AUTO_WARNING = "Carriers do not quote for effective dates far in the future. For AUTO it is usually 1 month(s).";
 const HOME_WARNING = "Carriers do not quote for effective dates far in the future. For HOME it is usually 6 month(s).";
-const CONFIRMATION_LABEL = "Please confirm your policy Effective Date before we proceed.";
 var DT = new Date();
 const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, "0")}-${String(DT.getDate()).padStart(2, "0")}`;
 
@@ -27,18 +26,19 @@ export default class QuotingEffectiveDate extends LightningElement {
     _lobType;
 
     lobWarning;
-    message = CONFIRMATION_LABEL;
     todaysDate = TODAY_DATE;
-    isModelOpen = true;
 
+    // Dynamically setting the warning message based on lobType
     _setLobMessage(){
         this.lobWarning = LABEL_MAP[this._lobType + '_WARNING'];
     }
 
+    // Function to close the effective date confirmation lwc modal
     handleCloseModal(){
-        this.dispatchEvent( new CustomEvent('closemodal', {bubbles:true}));
+        this.dispatchEvent( new CustomEvent('closemodal'));
     }
 
+    // Calls this function after Confirm button is clicked 
     confirmDate(event){
         this.dispatchEvent(new CustomEvent('setloading'));
         let dateInput = this.template.querySelector('[data-id="dateInput"]');
@@ -46,6 +46,7 @@ export default class QuotingEffectiveDate extends LightningElement {
         valid = dateInput.checkValidity();
         dateInput.reportValidity();
         if(valid){
+            // Update effective date of policy.
             savePolicyEffectiveDate({policyId: this.policyId, effectiveDate: this.effectiveDate})
             .then(() => {
                 this.dispatchEvent(new CustomEvent('dateconfirmed'));
@@ -56,6 +57,7 @@ export default class QuotingEffectiveDate extends LightningElement {
         }
     }
 
+    // Effective date change handler
     handleDateChange(event){
         event.stopPropagation();
         let dateInput = event.target;

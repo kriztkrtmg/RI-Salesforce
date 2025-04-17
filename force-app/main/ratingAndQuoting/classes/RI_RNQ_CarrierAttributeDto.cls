@@ -1,5 +1,3 @@
-@SuppressWarnings('PMD.EmptyStatementBlock')
-@isTest
 public class RI_RNQ_CarrierAttributeDto {
 	@AuraEnabled
 	public String stateCode { get; set; }

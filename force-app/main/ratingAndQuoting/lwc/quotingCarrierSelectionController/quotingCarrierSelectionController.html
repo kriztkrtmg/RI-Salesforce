@@ -1,22 +1,23 @@
 <template>
+    <!-- Loading until we get carrier credential info from enigma service -->
     <template if:true={isCarrierListLoading}>
-        <lightning-spinner
-            alternative-text="Loading"
-            size="large">
-        </lightning-spinner>
+        <c-loading-status
+            is-loading={isCarrierListLoading}
+            message="Launching Rater...">
+        </c-loading-status>
     </template>
-    <div>
-        <template if:true={loginDataSet}>
-            <c-quoting-carrier-selection-table
-                key-field="carrierCode"
-                data={providerData}
-                selected-rows={selectedProviders}
-                columns={columns}
-                onrowselection={getSelectedRow}
-                onsetlogin={handleSetLoginControl}>
-            </c-quoting-carrier-selection-table>
-        </template>
-    </div>
+    <!-- loginDataSet will be true after we populated login info in providerData -->
+    <template if:true={loginDataSet}>
+        <c-quoting-carrier-selection-table
+            key-field="carrierCode"
+            data={providerData}
+            selected-rows={selectedProviders}
+            columns={columns}
+            onrowselection={getSelectedRow}
+            onsetlogin={handleSetLoginControl}>
+        </c-quoting-carrier-selection-table>
+    </template>
+    <!-- openSetLogin will be true when any Set Login button is clicked in carrier table's Credentials column-->
     <template if:true={openSetLogin}>
         <c-quoting-credential
             onclosemodal={handleCloseModal}
