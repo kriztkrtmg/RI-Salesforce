@@ -152,7 +152,7 @@ public with sharing class RI_CallService {
 		// Get agent ID for current user
 		String agentId = [SELECT Eightx8_Agent_ID__c FROM User WHERE Id = :UserInfo.getUserId()].Eightx8_Agent_ID__c;
 		if (String.isBlank(agentId)) {
-			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team');
+			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team.');
 		}
 		request.agentId = agentId;
 
@@ -226,7 +226,7 @@ public with sharing class RI_CallService {
 		];
 		if (interactionMade) {
 			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
-			policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Connected';
+			policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Dialed';
 		} else {
 			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
 		}
