@@ -1,14 +1,28 @@
-import { api, LightningElement } from 'lwc';
+import { api, LightningElement, track, wire } from 'lwc';
 import {reduceErrors}            from "c/baseUtils";
 import {ShowToastEvent}          from "lightning/platformShowToastEvent";
 import getChoicesForDependentQuestion from "@salesforce/apex/RI_QuotingQuestionHelper.getChoicesForQuestionWithAnswers";
+import { getRecord } from 'lightning/uiRecordApi';
+import getFirstQuestionHeaderApi from '@salesforce/apex/RI_QuotingQuestionHelper.getFirstQuestionHeaderApi';
 const ERROR_TITLE = "An error has occurred.";
 const INVALID_VIN = "Invalid VIN entered.";
 const NOTICE_TITLE = "Notice";
+const QUOTE_REQUEST_FIELDS = [
+    'Quote_Request__c.Line_of_Business_Type__c',
+    'Quote_Request__c.Source__c',
+]
 export default class QuoteQuestionsDisplay extends LightningElement {
 
     @api
-    questionCategory;
+    set questionCategory(value){
+        this._questionCategory = value;
+        this.evaluateQuestionHeader();
+    }
+    get questionCategory() {
+        return this._questionCategory;
+    }
+    _questionCategory;
+
     @api
     quoteRequestId;
 
@@ -28,6 +42,46 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     firstColumnQuestions;
     secondColumnQuestions;
     prefillFollowUps = true;
+
+    isQuickQuote;
+    lineOfBusiness;
+    quoteRequestSource;
+    
+    @track showPreviousButton;
+
+    @wire(getRecord, {recordId : "$quoteRequestId", fields : QUOTE_REQUEST_FIELDS})
+    wiredQuoteRequest({error, data}){
+        if (data) {
+            this.quoteRequestSource = data.fields.Source__c.value;
+            this.lineOfBusiness = data.fields.Line_of_Business_Type__c.value;
+            this.evaluateQuestionHeader();
+        } else if (error) {
+            console.error('Error loading quote request record.', error);
+        }
+    }
+    
+    evaluateQuestionHeader(){
+        if (!this._questionCategory || !this.quoteRequestSource) {
+            // Wait until all values are available
+            this.showPreviousButton = true;
+            return;
+        }
+        if (this.quoteRequestSource == "New Business Flow") {
+            getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
+            .then(headerApiName => {
+                if (headerApiName === this._questionCategory.apiName) {
+                    this.showPreviousButton = false;
+                } else {
+                    this.showPreviousButton = true;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading question header info.', error);
+            });
+        } else {
+            this.showPreviousButton = true;
+        }
+    }
 
     getChoicesForNextQuestion(event){
         //assign is used to create a copy of the question passed by the event

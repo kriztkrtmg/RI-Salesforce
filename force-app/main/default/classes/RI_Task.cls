@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 12-12-2024
+ * @last modified on  : 04-16-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -48,7 +48,14 @@ public with sharing class RI_Task{
         'Mortgagee Change',
         'Policy Related Query',
         'Policy Payment Inquiry',
-        'Renewal Query'
+        'Renewal Query',
+        'ID Cards / Proof of Insurance',
+        'New Policy Inquiry',
+        'General Inquiry'
+    };
+
+    private static final Set<String> QUICK_SERVICE_TASKS_24 = new Set<String>{
+        'Inspection Related'
     };
     private List<Task> newList;
     private Map<Id, Task> oldMap;
@@ -61,7 +68,6 @@ public with sharing class RI_Task{
         if (Trigger.isAfter){
             if (Trigger.isInsert){
                 updatePartnerOnTaskInsertOrDelete(this.newList);
-                updateSLA1ForTask(this.newList, null);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
                 
@@ -74,6 +80,7 @@ public with sharing class RI_Task{
             if (Trigger.isInsert){
                 validateComplianceActionItems(this.newList);
                 assigneeChangeDateBeforeInsert(this.newList);
+                updateSLA1ForTask(this.newList, null);
             } else if (Trigger.isUpdate){
                 updateSLA1ForTask(this.newList, this.oldMap);
                 validateComplianceActionItems(this.newList);
@@ -204,30 +211,38 @@ public with sharing class RI_Task{
                     continue;
             }
 
+            // Use CreatedDate if available (for existing tasks), otherwise use System.now()
+            DateTime slaStartDateTime;
+            if (task.CreatedDate != null) {
+                slaStartDateTime = task.CreatedDate;
+            } else if (oldTasks != null && oldTasks.get(task.Id) != null) {
+                slaStartDateTime = oldTasks.get(task.Id).CreatedDate;
+            } else {
+                slaStartDateTime = System.now();
+            }
+
             if(MANUAL_TASKS_16.contains(taskType)){
-                slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 16, false);
+                slaDueDate = calculateTaskSL1(slaStartDateTime, 16, false);
                 slaCalculated = true;
             }
             else if(MANUAL_TASKS_8.contains(taskType) || QUICK_SERVICE_TASKS_8.contains(srType)){
-                slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 8, false);
+                slaDueDate = calculateTaskSL1(slaStartDateTime, 8, false);
                 slaCalculated = true;
             }
             else if(MANUAL_TASKS_2.contains(taskType) || QUICK_SERVICE_TASKS_2.contains(srType)){
-                slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 2, false);
+                slaDueDate = calculateTaskSL1(slaStartDateTime, 2, false);
                 slaCalculated = true;
             }
             else if(MANUAL_TASKS_5PM.contains(taskType) || QUICK_SERVICE_TASKS_5PM.contains(srType)){
-                slaDueDate = calculateTaskSL1(task.Created_Date_Time__c, 0 , true);
+                slaDueDate = calculateTaskSL1(slaStartDateTime, 0, true);
+                slaCalculated = true;
+            }
+            else if(QUICK_SERVICE_TASKS_24.contains(srType)){
+                slaDueDate = calculateTaskSL1(slaStartDateTime, 24, false);
                 slaCalculated = true;
             }
             //After Insert for a Task with an SLA
-            if(slaCalculated && oldTasks == null){
-                Task taskToUpdate = new Task(Id = task.Id);
-                    taskToUpdate.SLA_1__c = slaDueDate;
-                tasksToSave.add(taskToUpdate);
-               }
-            //Before Update for a Task with an SLA
-            else if(slaCalculated && oldTasks != null){
+            if(slaCalculated){
                 task.SLA_1__c = slaDueDate;
             } 
             //Before Update for a Task without an SLA
@@ -235,9 +250,6 @@ public with sharing class RI_Task{
                 task.SLA_1__c = null;
             }
             //Nothing to do in After Insert for a task without an SLA
-        }
-        if(!tasksToSave.isEmpty() && oldTasks == null){
-            Database.update(tasksToSave,false);
         }
     }
 

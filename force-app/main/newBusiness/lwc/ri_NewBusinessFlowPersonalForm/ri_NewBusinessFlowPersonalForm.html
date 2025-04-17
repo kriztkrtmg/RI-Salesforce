@@ -1,8 +1,8 @@
 <!--
-   @description       : 
+   @description       : Updated version for hiding/showing coverage address based on checkbox selection
    @author            : Sumee
    @group             : 
-   @last modified on  : 03-31-2025
+   @last modified on  : 04-08-2025
    @last modified by  : Sumee
    -->
    <template>
@@ -146,7 +146,47 @@
 									 ></lightning-map>
 							   </template>
 							</div>
-						 </div>
+							
+							<!-- Single checkbox to toggle coverage address -->
+							<lightning-input 
+								type="checkbox" 
+								label="Use address for quoting" 
+								name="Is_Quoting_Property__c"
+								checked={Is_Quoting_Property__c}
+								onchange={handleCoverageAddressToggle}
+								class="slds-m-top_medium"
+							></lightning-input>
+						
+							<!-- Coverage Address fields, shown when checkbox is unchecked -->
+							<template if:false={Is_Quoting_Property__c}>
+							   <lightning-input-address
+								  address-label=" Coverage Address:"
+								  street-label="Street"
+								  city-label="City"
+								  country-label="Country"
+								  province-label="State/Province"
+								  postal-code-label="Zip/Postal Code"
+								  street={coverageStreet}
+								  city={coverageCity}
+								  country={coverageCountry}
+								  province={coverageState}
+								  postal-code={coveragePostalCode}
+								  onchange={handleCoverageAddressChange}
+								  show-address-lookup
+								  required
+								  class="slds-m-top_small"
+							   ></lightning-input-address>
+							   <div class="slds-m-top_medium">
+								  <template if:true={coverageMapMarkers.length}>
+									 <lightning-map
+										map-markers={coverageMapMarkers}
+										zoom-level="14"
+										markers-title="Coverage Location"
+									 ></lightning-map>
+								  </template>
+							   </div>
+							</template>
+					  </div>
 					  </div>
 					  <div class="submit-button-container">
 						 <lightning-button

@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 03-28-2025
+  @last modified on  : 04-16-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -92,14 +92,14 @@
 				>
 				  <lightning-button
 					label="Go to Policy Page"
-					onclick={handleGoToPolicyPage}
+					onclick={handleGoToPopUpModal}
 					variant="brand"
 					style="margin-top: auto"
 				  ></lightning-button>
 				</div>
 			  </div>
 			  <br />
-			  <c-ri-_quick-proposal record-id={policyId}></c-ri-_quick-proposal>
+			  <c-ri-_quick-proposal record-id={policyId} is-new-business-flow = true onnotify={handleNotify} ></c-ri-_quick-proposal>
 			</template>
 			<template if:true={isLaunchRater}>
 			  <div
@@ -135,19 +135,19 @@
 		</div>
   
 		<div class="box-right">
-		  <h3>Add Quotes — Create Professional Proposals </h3>
-		  <br />
-		  <p> - look impressive!</p>
+		  <h3>Find the market you're looking for </h3>
+		  <p> - browse carriers and quoting options! </p>
 		  <br />
 		  <div class="image-container">
 			<img
-			  src={quoteImageUrl}
-			  alt="Add Quote Image"
+			  src={exploreMarketsImageUrl}
+			  alt="Explore Markets Image"
 			  class="full-size-image"
 			/>
 		  </div>
 		  <br />
-		  Add your quotes and send a professional proposal along with a custom email - Start by clicking <strong> Add Quotes! </strong>
+		  <strong> Don't have a quote yet? </strong> </br>
+		  <p> Explore Markets and start rating with salesforce! </p>
 		</div>
 	  </div>
 	</template>
@@ -155,5 +155,46 @@
 	<template if:true={addMore}>
 	  <c-ri-_-new-business-flow></c-ri-_-new-business-flow>
 	</template>
+
+    <template if:true={isPopUpModal}>
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="modal-heading-01"
+            class="slds-modal slds-fade-in-open"
+        >
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">Quoted!</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-input
+                    type="date"
+                    label="Effective Date"
+                    required
+                    value={effectiveDate}
+                    onchange={handleEffectiveDateChange}
+                    ></lightning-input>
+                    <lightning-input
+                    type="date"
+                    label="Expiration Date"
+                    required
+                    value={expirationDate}
+                    onchange={handleExpirationDateChange}>
+                    ></lightning-input>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <button type="button" class="slds-button slds-button_neutral" onclick={closePopUpModal}>
+                        Cancel
+                    </button>
+                    <button type="button" class="slds-button slds-button_brand" onclick={handleSave}>
+                        Save
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
   </template>
-  

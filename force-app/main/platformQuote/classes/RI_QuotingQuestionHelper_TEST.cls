@@ -291,6 +291,30 @@ public with sharing class RI_QuotingQuestionHelper_TEST {
 		}
 		Test.stopTest();
 	}
+    
+    @isTest
+    static void testGetFirstQuestionHeaderApi() {
+
+        String lob = 'AUTO';
+
+        Test.startTest();
+        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob);
+        Test.stopTest();
+
+        System.assertEquals('FIRST_HEADER', apiName, 'API Name should be returned for valid metadata match');
+    }
+    
+    @isTest
+    static void failTestGetFirstQuestionHeaderApi() {
+
+        String lob = 'NonexistentLOB';
+
+        Test.startTest();
+        String apiName = RI_QuotingQuestionHelper.getFirstQuestionHeaderApi(lob);
+        Test.stopTest();
+
+        System.assertEquals(null, apiName, 'Should return null if no matching record');
+    }
 
 	private static List<RI_QuestionWrapper> getMockedQuestions() {
 		List<RI_QuestionWrapper> testAnsweredQuestions = new List<RI_QuestionWrapper>();

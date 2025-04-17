@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <available>true</available>
+    <description>The client attended the Renewal Review call, requested a requote due to pricing, but no better rate was found; a cross-sale opportunity was also offered via a provided hyperlink.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Review – Shopped, No Deal</name>
+    <style>none</style>
+    <subject>Your requote results are in.</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

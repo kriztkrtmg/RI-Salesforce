@@ -8,6 +8,7 @@ import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 
 export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement {
+	@track Is_Quoting_Property__c = true;
 	esignImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png";
 	@track policyCoverageOptions = [];
 	@track referralSourceOptions = [];
@@ -18,6 +19,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	policyId = "";
 	@track showNewBusinessFlow = false;
 	@track mapMarkers = [];
+	@track coverageMapMarkers = [];
 	@track formData = {
         companyName: '',
         fein: '',
@@ -39,6 +41,11 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
     };
     @track isSelectedPartner = false;
     @track isSelectedCustomer = false;
+	@track coverageState;
+    @track coverageCity;
+    @track coverageZip;
+    @track coverageAddress;
+    @track coverageState;
 
 	customerFilterCriteria = {
 		criteria: [
@@ -147,6 +154,43 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 		}
 	}
 
+	handleCoverageAddressToggle(event) {
+        this.Is_Quoting_Property__c = event.target.checked;
+        if (this.Is_Quoting_Property__c) {
+            this.coverageStreet = '';
+            this.coverageCity = '';
+            this.coverageState = '';
+            this.coveragePostalCode = '';
+            this.coverageCountry = '';
+            this.coverageMapMarkers = [];
+        }
+    }
+
+    handleCoverageAddressChange(event) {
+        const address = event.detail;
+        this.coverageStreet = address.street;
+        this.coverageCity = address.city;
+        this.coverageState = address.province;
+        this.coveragePostalCode = address.postalCode;
+        this.coverageCountry = address.country;
+
+        if (address.street && address.city) {
+            this.coverageMapMarkers = [{
+                location: {
+                    Street: address.street,
+                    City: address.city,
+                    State: address.province,
+                    PostalCode: address.postalCode,
+                    Country: address.country
+                },
+                title: 'Coverage Location',
+                description: 'Selected coverage address'
+            }];
+        } else {
+            this.coverageMapMarkers = [];
+        }
+    }
+
 	validateFields() {
 		let isValid = true;
 		let missingFields = [];
@@ -178,11 +222,11 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			missingFields.push("Referral Source");
 			this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
 		} else {
-			if (this.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
+			if (this.formData.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
 				isValid = false;
 				missingFields.push("Referral Partner");
 				this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
-			} else if (this.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
+			} else if (this.formData.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
 				isValid = false;
 				missingFields.push("Customer Name");
 				this.showErrorMessage("selectedCustomerId", "Customer Name is required");
@@ -209,6 +253,26 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			missingFields.push("Company Name");
 			this.showErrorMessage("companyName", "Company Name is required");
 		}
+
+		if (!this.Is_Quoting_Property__c) {
+			if (!this.coverageStreet) {
+				isValid = false;
+				missingFields.push("Coverage Street");
+			}
+			if (!this.coverageCity) {
+				isValid = false;
+				missingFields.push("Coverage City");
+			}
+			if (!this.coverageState) {
+				isValid = false;
+				missingFields.push("Coverage State");
+			}
+			if (!this.coveragePostalCode) {
+				isValid = false;
+				missingFields.push("Coverage Postal Code");
+			}
+		}
+
 		// Common validation
 		if (!this.formData.policyCoverageType) {
 			isValid = false;
@@ -240,16 +304,33 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
 			accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
 			accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
-			accountData.Partner__c = this.selectedPartnerId;
-			accountData.Customer_Name__c = this.selectedCustomerId;
-			accountData.ShippingStreet = this.street;
-			accountData.ShippingCity = this.city;
-			accountData.ShippingStateCode = this.province;
-			accountData.ShippingPostalCode = this.postalCode;
+			accountData.Partner__c = this.formData.selectedPartnerId;
+			accountData.Customer_Name__c = this.formData.selectedCustomerId;
+			accountData.BillingStreet = this.street;
+            accountData.BillingCity = this.city;
+            accountData.BillingStateCode = this.state;
+            accountData.BillingPostalCode = this.zip;
+            accountData.BillingCountry = this.country;
 			accountData.Mailing_County__c = this.county;
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Lob = "Commercial";
 			accountData.Creation_Source__c = "New Business Flow";
+			// Address mapping logic
+			if (this.Is_Quoting_Property__c) {
+				// When checkbox is checked (default) - use main address for both billing and shipping
+				accountData.ShippingStreet = this.street;
+				accountData.ShippingCity = this.city;
+				accountData.ShippingStateCode = this.state;
+				accountData.ShippingPostalCode = this.zip;
+				accountData.ShippingCountry = this.country;
+			} else {
+				// When checkbox is unchecked - main address goes to billing, coverage address to shipping
+				accountData.ShippingStreet = this.coverageStreet;
+				accountData.ShippingCity = this.coverageCity;
+				accountData.ShippingStateCode = this.coverageState;
+				accountData.ShippingPostalCode = this.coveragePostalCode;
+				accountData.ShippingCountry = this.coverageCountry;
+			}
 
 			createAccountOrPolicy({ accountData })
 				.then((result) => {

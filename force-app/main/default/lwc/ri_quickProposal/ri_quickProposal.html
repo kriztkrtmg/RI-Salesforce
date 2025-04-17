@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 12-27-2024
+  @last modified on  : 04-14-2025
 -->
 <template>
 	<div>
@@ -18,11 +18,13 @@
 				</div>
 			</template>
 			<lightning-card>
-				<div class="slds-m-around_medium">
-					<template if:true={isOpenedInRecord}>
+				<template if:false={isNewBusinessFlow}>
+				<template if:true={isOpenedInRecord}>
+					<div class="slds-m-around_medium">
 						<strong style="font-size: 1rem">Proposals</strong><br />
-					</template>
-				</div>
+					</div>
+				</template>
+				</template>
 				<div class="slds-m-around_medium">
 					<template if:false={isOpenedInRecord}>
 						<template if:false={isSelectedAccount}>
@@ -65,6 +67,83 @@
 									<strong>No Proposal Available. Please add quotes.</strong>
 								</div>
 							</template>
+							<!-- Edit Coverage Modal -->
+							<template if:true={isEditCoveragePreviewModalOpen}>
+								<section
+									role="dialog"
+									tabindex="-1"
+									aria-modal="true"
+									aria-labelledby="modal-heading-03"
+									class="slds-modal slds-fade-in-open slds-modal_small custom-edit-modal"
+								>
+									<c-loading-status
+										is-loading={isLoading}
+										is-success={isSuccess}
+										is-error={isError}
+									></c-loading-status>
+									<div class="slds-modal__container">
+										<!-- Modal Header -->
+										<div class="slds-modal__header">
+											<h1
+												id="modal-heading-03"
+												class="slds-modal__title slds-hyphenate"
+												tabindex="-1"
+											>
+												Edit Coverage
+											</h1>
+										</div>
+
+										<!-- Modal Body -->
+										<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-4">
+											<lightning-card>
+												<lightning-combobox
+													label="Option:"
+													name="selectedCoverageOption"
+													value={selectedCoverageOption}
+													options={coverageOptions}
+													onchange={handleFieldChange}
+													required
+												></lightning-combobox>
+
+												<lightning-combobox
+													label="Coverage Type:"
+													name="coverageType"
+													value={coverageType}
+													options={coverageTypeOptions}
+													onchange={handleFieldChange}
+													required
+												></lightning-combobox>
+
+												<lightning-input
+													type="text"
+													name="coverageValue"
+													label="Coverage Value:"
+													value={coverageValue}
+													onchange={handleFieldChange}
+													required
+												></lightning-input>
+											</lightning-card>
+										</div>
+
+										<!-- Modal Footer -->
+										<div class="slds-modal__footer">
+											<lightning-button
+												variant="neutral"
+												label="Cancel"
+												onclick={handleCloseCoverageEditModal}
+												class="slds-m-right_medium"
+											></lightning-button>
+
+											<lightning-button
+												variant="brand"
+												label="Save"
+												onclick={handleEditCoverage}
+											></lightning-button>
+										</div>
+									</div>
+								</section>
+								<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+							</template>
 							<template if:true={isEditModalOpen}>
 								<section
 									role="dialog"
@@ -84,18 +163,21 @@
 										</header>
 										<div class="slds-modal__content slds-p-around_medium">
 											<lightning-input
+												data-id="proposalEditCarrier"
 												name="proposalEditCarrier"
 												label="Issuing Carrier"
 												value={currentProposal.CarrierName}
 												disabled="true"
 											></lightning-input>
 											<lightning-input
+												data-id="proposalEditPremium"
 												name="proposalEditPremium"
 												label="Premium"
 												value={currentProposal.Premium__c}
 												onblur={handleFieldChange}
 											></lightning-input>
 											<lightning-input
+												data-id="proposalEditPolicyTerm"
 												name="proposalEditTerm"
 												label="Term (in months)"
 												value={currentProposal.Policy_Term__c}
@@ -108,13 +190,45 @@
 												onblur={handleFieldChange}
 											></lightning-textarea>
 											<lightning-combobox
+												data-id="proposalEditStatus"
 												name="proposalEditStatus"
 												label="Status"
 												value={currentProposal.Status__c}
 												options={proposalStatusOptions}
 												onblur={handleFieldChange}
 											></lightning-combobox>
+											<br />
+											<div class="slds-grid slds-align-items-center slds-p-around_xx-small">
+												<lightning-input
+													type="file"
+													accept={fileAccept}
+													onchange={handleFileReupload}
+													class="slds-p_small"
+												></lightning-input>
+												<template if:true={fileName}>
+													<p class="slds-m-left_small slds-align-middle slds-m-top_medium">
+														{fileName}
+													</p>
+												</template>
+											</div>
+
+											<br />
+											<div class="slds-m-bottom_medium slds-text-align_left">
+												<strong>Coverages / Deductibles / Optionals / Exclusions</strong>
+											</div>
+
+											<!-- Main Coverage Table -->
+											<div class="datatable-wrapper">
+												<lightning-datatable
+													key-field="Id"
+													data={coverageDetail}
+													columns={coverageColumnsEdit}
+													hide-checkbox-column="true"
+													onrowaction={handleCoveragEditRowAction}
+												></lightning-datatable>
+											</div>
 										</div>
+
 										<footer class="slds-modal__footer">
 											<button class="slds-button slds-button_neutral" onclick={closeEditModal}>
 												Cancel
@@ -127,6 +241,7 @@
 								</section>
 								<div class="slds-backdrop slds-backdrop_open"></div>
 							</template>
+
 							<br />
 							<div class="slds-col slds-text-align_right">
 								<template if:false={isOpenedInRecord}>
@@ -251,6 +366,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="firstName"
 											label="First Name:"
 											name="firstName"
 											value={firstName}
@@ -258,6 +374,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="lastName"
 											label="Last Name:"
 											name="lastName"
 											value={lastName}
@@ -265,6 +382,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="homePhone"
 											label="Home Phone:"
 											name="homePhone"
 											value={homePhone}
@@ -280,6 +398,7 @@
 											type="phone"
 										></lightning-input>
 										<lightning-input
+											data-id="email"
 											label="Email:"
 											name="email"
 											value={email}
@@ -297,6 +416,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="companyName"
 											label="Company Name:"
 											name="companyName"
 											value={companyName}
@@ -324,6 +444,7 @@
 											</strong>
 										</div>
 										<lightning-input
+											data-id="firstName"
 											label="First Name:"
 											name="firstName"
 											value={firstName}
@@ -331,6 +452,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="lastName"
 											label="Last Name:"
 											name="lastName"
 											value={lastName}
@@ -338,6 +460,7 @@
 											required
 										></lightning-input>
 										<lightning-input
+											data-id="homePhone"
 											label="Business Phone:"
 											name="homePhone"
 											value={homePhone}
@@ -353,6 +476,7 @@
 											type="phone"
 										></lightning-input>
 										<lightning-input
+											data-id="email"
 											label="Email:"
 											name="email"
 											value={email}
@@ -362,6 +486,7 @@
 										></lightning-input>
 									</template>
 									<lightning-combobox
+										data-id="referralSource"
 										label="Referral Source:"
 										name="referralSource"
 										value={referralSource}
@@ -407,6 +532,7 @@
 										</strong>
 									</div>
 									<lightning-combobox
+										data-id="policyCoverageType"
 										label="Policy Coverage Type:"
 										name="policyCoverageType"
 										value={policyCoverageType}
@@ -482,6 +608,7 @@
 							data-id="carrierPicker"
 						></lightning-record-picker>
 						<lightning-input
+							data-id="quotePremiumAmount"
 							type="currency"
 							name="quotePremiumAmount"
 							label="Premium (in $):"
@@ -490,6 +617,7 @@
 							required
 						></lightning-input>
 						<lightning-input
+							data-id="policyTerm"
 							type="text"
 							name="policyTerm"
 							label="Term (in months):"
@@ -498,6 +626,7 @@
 							required
 						></lightning-input>
 						<lightning-combobox
+							data-id="proposalStatus"
 							label="Status:"
 							name="proposalStatus"
 							value={proposalStatus}
@@ -893,4 +1022,5 @@
 			</div>
 		</template>
 	</div>
+	<c-ri-_-create-log lwc:ref="logger"></c-ri-_-create-log>
 </template>

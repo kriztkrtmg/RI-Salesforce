@@ -57,7 +57,7 @@ public without sharing class RI_LoggingController {
 			// Log query with dynamic conditions
 			String logQuery =
 				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, CreatedDate, ' +
-				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name ' +
+				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name, Policy__c, Account__c, Contact__c ' +
 				baseQuery +
 				' ORDER BY CreatedDate DESC LIMIT :chunkSize OFFSET :offsetValue';
 			// Execute query to get logs
@@ -74,7 +74,7 @@ public without sharing class RI_LoggingController {
 		if (fetchAll) {
 			String logQuery =
 				'SELECT Action__c, API_Path__c, CreatedBy.Name, LastModifiedBy.Name, CreatedDate, ' +
-				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name ' +
+				'Owner.Name, Record_ID__c, SObject_Type__c, Status__c, User__r.Name, Policy__c, Account__c, Contact__c ' +
 				baseQuery +
 				' ORDER BY CreatedDate DESC';
 			// Execute query to get all logs
@@ -134,4 +134,9 @@ public without sharing class RI_LoggingController {
 
 		return conditions;
 	}
+
+	@AuraEnabled
+    public static void createLogs(List<RI_Log__c> logs) {
+        insert logs;
+    }
 }
