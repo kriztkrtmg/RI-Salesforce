@@ -17,7 +17,7 @@ public with sharing class RI_CallService {
 	private static final String EIGHT_X8_ENDPOINT = 'callout:Eightx8_API/api/v1/tenants/renegadeinsurance01/calls';
 
 	// Default country code prefix (e.g., '1' for US)
-	private static final String DEFAULT_PREFIX = '+977';
+	private static final String DEFAULT_PREFIX = '1';
 
 	// Dial plan ID required by 8x8
 	private static final String DIALPLAN_ID = '11';
