@@ -17,7 +17,7 @@ public with sharing class RI_CallService {
 	private static final String EIGHT_X8_ENDPOINT = 'callout:Eightx8_API/api/v1/tenants/renegadeinsurance01/calls';
 
 	// Default country code prefix (e.g., '1' for US)
-	private static final String DEFAULT_PREFIX = '+977';
+	private static final String DEFAULT_PREFIX = '1';
 
 	// Dial plan ID required by 8x8
 	private static final String DIALPLAN_ID = '11';
@@ -152,7 +152,7 @@ public with sharing class RI_CallService {
 		// Get agent ID for current user
 		String agentId = [SELECT Eightx8_Agent_ID__c FROM User WHERE Id = :UserInfo.getUserId()].Eightx8_Agent_ID__c;
 		if (String.isBlank(agentId)) {
-			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team');
+			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team.');
 		}
 		request.agentId = agentId;
 
@@ -219,20 +219,26 @@ public with sharing class RI_CallService {
 	 * @param interactionMade - Boolean indicating if the interaction was made
 	 */
 	private static void updateCallStatusOnPolicy(Id policyId, Boolean interactionMade) {
-		VRNA__Policy__c policyToUpdate = [
-			SELECT Id, Risk_Review_Contact_Attempted__c, Risk_Review_Call_Outcome_Logged__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policyId
-		];
-		if (interactionMade) {
-			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
-			policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Connected';
-		} else {
-			policyToUpdate.Risk_Review_Contact_Attempted__c = true;
-		}
-		update policyToUpdate;
+		try {
+			VRNA__Policy__c policyToUpdate = [
+				SELECT Id, Risk_Review_Contact_Attempted__c, Risk_Review_Call_Outcome_Logged__c
+				FROM VRNA__Policy__c
+				WHERE Id = :policyId
+			];
+			if (interactionMade) {
+				policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+				policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Dialed';
+			} else {
+				policyToUpdate.Risk_Review_Contact_Attempted__c = true;
+			}
+			update policyToUpdate;
 
-		Logger.info('Call Status updated for Policy ID: ' + policyId);
-		Logger.saveLog();
+			Logger.info('Call Status updated for Policy ID: ' + policyId);
+			Logger.saveLog();
+		} catch (Exception e) {
+			Logger.info('Failed to update risk review call status on policy: ' + e.getMessage());
+			Logger.saveLog();
+			throw new AuraHandledException('Failed to update risk review call status on policy: ' + e.getMessage());
+		}
 	}
 }
