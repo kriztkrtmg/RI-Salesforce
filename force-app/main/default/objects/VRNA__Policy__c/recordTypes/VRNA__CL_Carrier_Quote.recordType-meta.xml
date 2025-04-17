@@ -372,6 +372,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Risk_Review_Call_Outcome_Logged__c</picklist>
+        <values>
+            <fullName>Connected</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dialed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Left Voicemail</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>No Response</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Signed_Application_provided__c</picklist>
         <values>
             <fullName>No</fullName>
