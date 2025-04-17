@@ -18,6 +18,11 @@
                 <label>Connected</label>
             </value>
             <value>
+                <fullName>Dialed</fullName>
+                <default>false</default>
+                <label>Dailed</label>
+            </value>
+            <value>
                 <fullName>Left Voicemail</fullName>
                 <default>false</default>
                 <label>Left Voicemail</label>
