@@ -207,9 +207,12 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 	}
 
 	private static Task createRenewalTask(VRNA__Policy__c policy, Date dueDate) {
+		Id taskOwnerId = policy.VRNA__Branch__c == 'Platform' && policy.VRNA__Department__c == 'Commercial'
+			? policy.VRNA__Account_Manager__c
+			: RENEWAL_QUEUE.Id;
 		return new Task(
 			WhatId = policy.Id,
-			OwnerId = RENEWAL_QUEUE.Id,
+			OwnerId = taskOwnerId,
 			Subject = 'Renewal Follow-up - ' +
 				policy.VRNA__Policy_Type__c +
 				' - ' +
