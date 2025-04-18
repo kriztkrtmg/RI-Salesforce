@@ -1,6 +1,11 @@
 public class RI_RNQ_LOBCarrierService {
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 
+	/**
+	 * Retrieves all the documents from md_line_of_business collection based on lineOfBusinessCode and stateCode
+	 * @param lineOfBusinessCode - HOME/AUTO/FLOOD, stateCode - GA/FL/TX etc
+	 * @return documents from md_line_of_business in RI_LOBCarrier format.
+	 */
 	public static List<RI_LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String stateCode) {
 		String carriersEndpoint =
 			settings.Renegade_Base_URL__c +
@@ -10,6 +15,7 @@ public class RI_RNQ_LOBCarrierService {
 			carriersEndpoint += RI_RNQ_Config.STATE_PARAMS + stateCode;
 		}
 
+		// Reused code from RI_LOBCarrierService.cls > getLOBCarriers > performGetRequest
 		String response = performGetRequest(carriersEndpoint);
 
 		List<RI_LOBCarrier> responseCarriers = (List<RI_LOBCarrier>) JSON.deserialize(

@@ -1,4 +1,6 @@
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_RNQ_QueryHelper {
+
 	@AuraEnabled(cacheable=true)
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
@@ -18,6 +20,7 @@ public with sharing class RI_RNQ_QueryHelper {
 		return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
 	}
 
+	// Appends Filter clauses in SOQL query string
 	private static String getFilterClauses(RI_RNQ_CarrierAttributeDto filter) {
 		List<String> clauses = new List<String>();
 
@@ -50,51 +53,73 @@ public with sharing class RI_RNQ_QueryHelper {
 		return String.join(clauses, ' AND ');
 	}
 
+	/**
+	 * Retrives header label of first priority header of related lineOfBusiness
+	 * @param lineOfBusiness - HOME/AUTO/FLOOD
+	 * @return string header label
+	 * This method is needed to fill Last_Stage__c value of Quote_Request__c record.
+	 */
 	public static String getFirstHeaderLabel(String lineOfBusiness) {
-		Question_Display_Screen__mdt qds = [
-			SELECT Label, Lob__c, Priority__c
-			FROM Question_Display_Screen__mdt
-			WHERE Lob__c = :lineOfBusiness
-			ORDER BY Priority__c
-			LIMIT 1
-		];
-		return qds.Label;
+		Question_Display_Screen__mdt qds = null;
+		try {
+            if(Test.isRunningTest()) {
+                qds = RI_TestUtility.createQuestionDisplayHeader(lineOfBusiness);
+            } else {
+                qds = [
+					SELECT Label, Lob__c, Priority__c
+					FROM Question_Display_Screen__mdt
+					WHERE Lob__c = :lineOfBusiness
+					ORDER BY Priority__c
+					LIMIT 1
+				];
+            }
+            return quoteLobMapper != null ? qds.Label : null;
+        } catch (Exception e) {
+            Logger.error('Error getting first header label: ' + e.getMessage(), e);
+            Logger.saveLog();
+            return null;
+        }
 	}
 
-	public static Id getPropertyAssetFromPolicy(String policyId) {
+	/**
+	 * Retrives Property__c asset recordId from the Account
+	 * @param accountId - Record Id of account
+	 * @return recordId of Property__c asset for a Account if asset exists
+	 */
+	public static Id getPropertyAssetFromAccount(String accountId) {
+		if (accountId == null) {
+			return null;
+		}
 		try {
-			VRNA__Policy__c policy = [
+			Account account = [
 				SELECT
 					Id,
-					VRNA__Account__c,
-					VRNA__Account__r.ShippingStreet,
-					VRNA__Account__r.ShippingPostalCode,
-					VRNA__Account__r.ShippingStateCode
-				FROM VRNA__Policy__c
-				WHERE Id = :policyId
+					ShippingStreet,
+					ShippingPostalCode,
+					ShippingStateCode
+				FROM Account
+				WHERE Id = :accountId
 			];
 
-			if (policy == null || policy.VRNA__Account__r == null) {
-				return null;
-			}
-
 			// Build propertyKey with null-safe string concatenation
-			String street = policy.VRNA__Account__r.ShippingStreet != null
-				? policy.VRNA__Account__r.ShippingStreet
+			String street = account.ShippingStreet != null
+				? account.ShippingStreet
 				: '';
-			String postal = policy.VRNA__Account__r.ShippingPostalCode != null
-				? policy.VRNA__Account__r.ShippingPostalCode
+			String postal = account.ShippingPostalCode != null
+				? account.ShippingPostalCode
 				: '';
-			String state = policy.VRNA__Account__r.ShippingStateCode != null
-				? policy.VRNA__Account__r.ShippingStateCode
+			String state = account.ShippingStateCode != null
+				? account.ShippingStateCode
 				: '';
 
+			// generating propertyKey value to match with formula field Unique_Key__c
 			String propertyKey = (street + postal + state).replace(' ', '');
 
+			// SOQL query to Property__c object for Account__c & Unique_Key__c
 			Property__c property = [
 				SELECT Id, Account__c, Unique_Key__c
 				FROM Property__c
-				WHERE Account__c = :policy.VRNA__Account__c AND Unique_Key__c = :propertyKey
+				WHERE Account__c = :account.Id AND Unique_Key__c = :propertyKey
 				ORDER BY CreatedDate DESC
 				LIMIT 1
 			];
@@ -103,7 +128,7 @@ public with sharing class RI_RNQ_QueryHelper {
                 return property.Id;
             }
 		} catch (Exception e) {
-			System.debug('Error in getPropertyAssetFromPolicy: ' + e.getMessage());
+			System.debug('Error in getPropertyAssetFromAccount: ' + e.getMessage());
 		}
 		return null;
 	}

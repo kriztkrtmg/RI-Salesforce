@@ -14,7 +14,8 @@ const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Type__c',
     'VRNA__Policy__c.VRNA__Department__c',
     'VRNA__Policy__c.Creation_Source__c',
-    'VRNA__Policy__c.VRNA__Effective_Date__c'
+    'VRNA__Policy__c.VRNA__Effective_Date__c',
+    'VRNA__Policy__c.VRNA__Account__c'
 ]
 
 export default class QuotingCarriers extends NavigationMixin(LightningElement) {
@@ -38,6 +39,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     policyCreationSource; // Creation_Source__c
     policyEffectiveDate; // VRNA__Effective_Date__c
     quoteRequestId; // Stores created Quote_Request__c object recordId
+    accountId; // Stores lookup account record id of policyId
 
     // First get the POLICY_FIELDS information from policyId
     @wire(getRecord, {recordId : "$policyId", fields : POLICY_FIELDS})
@@ -48,6 +50,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             this.policyDepartment = data.fields.VRNA__Department__c.value;
             this.policyCreationSource = data.fields.Creation_Source__c.value;
             this.policyEffectiveDate = data.fields.VRNA__Effective_Date__c.value;
+            this.accountId = data.fields.VRNA__Account__c.value;
             this.getLineOfBusiness();
 
         } else if (error) {
@@ -226,7 +229,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             status: 'Beginning Quoting' 
         }
         // Sends quoteRequestDto to apex to create Quote_Request__c object
-        createQuoteRequestRecord({requestData: quoteRequestDto})
+        createQuoteRequestRecord({requestData: quoteRequestDto, accountId : this.accountId})
         .then(qrId => {
             // qrId is Quote_Request__c recordId
             this.quoteRequestId = qrId;
