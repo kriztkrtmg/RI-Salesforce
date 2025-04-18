@@ -4,6 +4,7 @@ import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
+import createPropertyAndScheduleFromAccount from "@salesforce/apex/RI_PropertyScheduleService.createPropertyAndScheduleFromAccount";
 import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
@@ -281,13 +282,13 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.Phone = this.formData.homePhone;
             accountData.VRNA__Cell_Phone__c = this.formData.mobilePhone;
             accountData.VRNA__Email__c = this.formData.email;
-			accountData.Name = this.formData.firstName + " " + this.formData.lastName;
+            accountData.Name = this.formData.firstName + " " + this.formData.lastName;
             accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
             accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
             accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
             accountData.Partner__c = this.formData.selectedPartnerId;
-			accountData.Customer_Name__c = this.formData.selectedCustomerId;
-			accountData.BillingStreet = this.street;
+            accountData.Customer_Name__c = this.formData.selectedCustomerId;
+            accountData.BillingStreet = this.street;
             accountData.BillingCity = this.city;
             accountData.BillingStateCode = this.state;
             accountData.BillingPostalCode = this.zip;
@@ -296,36 +297,41 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.AccountId = this.selectedAccountId;
             accountData.Lob = "Personal";
             accountData.Creation_Source__c = "New Business Flow";
-            // Address mapping logic
-        if (this.Is_Quoting_Property__c) {
-            // When checkbox is checked (default) - use main address for both billing and shipping
-            accountData.ShippingStreet = this.street;
-            accountData.ShippingCity = this.city;
-            accountData.ShippingStateCode = this.state;
-            accountData.ShippingPostalCode = this.zip;
-            accountData.ShippingCountry = this.country;
-        } else {
-            // When checkbox is unchecked - main address goes to billing, coverage address to shipping
-            accountData.ShippingStreet = this.coverageStreet;
-            accountData.ShippingCity = this.coverageCity;
-            accountData.ShippingStateCode = this.coverageState;
-            accountData.ShippingPostalCode = this.coveragePostalCode;
-            accountData.ShippingCountry = this.coverageCountry;
-        }
-
+    
+            if (this.Is_Quoting_Property__c) {
+                accountData.ShippingStreet = this.street;
+                accountData.ShippingCity = this.city;
+                accountData.ShippingStateCode = this.state;
+                accountData.ShippingPostalCode = this.zip;
+                accountData.ShippingCountry = this.country;
+            } else {
+                accountData.ShippingStreet = this.coverageStreet;
+                accountData.ShippingCity = this.coverageCity;
+                accountData.ShippingStateCode = this.coverageState;
+                accountData.ShippingPostalCode = this.coveragePostalCode;
+                accountData.ShippingCountry = this.coverageCountry;
+            }
+    
             createAccountOrPolicy({ accountData })
                 .then((result) => {
                     this.policyId = result;
-
-					// Check if outreach should be sent
-                    if (this.isOutreach) {
-                        this.handleOutreach();
-                        this.policyType = this.formData.policyCoverageType;
-                        this.emailParameter = this.formData.email;
-                    } else {
-                        this.showToast("Success", "Account and Policy created successfully", "success");
-                        this.isSaved = true;
-                    }
+                    // Call Apex method to create Property and Schedule
+                        createPropertyAndScheduleFromAccount({ 
+                        policyId: this.policyId, 
+                        })
+                        .then(() => {
+                            if (this.isOutreach) {
+                                this.handleOutreach();
+                                this.policyType = this.formData.policyCoverageType;
+                                this.emailParameter = this.formData.email;
+                            } else {
+                                this.showToast("Success", "Account, Policy, and Property/Schedule created successfully", "success");
+                                this.isSaved = true;
+                            }
+                        })
+                        .catch((error) => {
+                            this.showToast("Error", `Property & Schedule creation failed: ${error.body.message}`, "error");
+                        });
                 })
                 .catch((error) => {
                     this.showToast("Error", error.body.message, "error");
