@@ -37,6 +37,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 				Name,
 				VRNA__Expiration_Date__c,
 				RecordType.Name,
+				VRNA__Account_Manager__c,
 				VRNA__Account_Manager__r.Name,
 				VRNA__Policy_Number__c,
 				VRNA__Cancellation_Date__c,
