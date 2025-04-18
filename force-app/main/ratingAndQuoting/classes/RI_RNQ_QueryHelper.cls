@@ -73,7 +73,7 @@ public with sharing class RI_RNQ_QueryHelper {
 					LIMIT 1
 				];
             }
-            return quoteLobMapper != null ? qds.Label : null;
+            return qds != null ? qds.Label : null;
         } catch (Exception e) {
             Logger.error('Error getting first header label: ' + e.getMessage(), e);
             Logger.saveLog();
