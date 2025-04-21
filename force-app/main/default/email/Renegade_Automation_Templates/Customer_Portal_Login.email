@@ -1,0 +1,154 @@
+<messaging:emailTemplate subject="Reminder: Your Customer Portal is Just a Click Away" recipientType="Contact" relatedToType="Account">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>Reminder: Your Customer Portal is Just a Click Away</title>
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                    /* Avoid removing if margin reset is critical */
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Just a quick reminder that your Customer Portal is always
+                                    available to help you manage your insurance
+                                    quickly and conveniently—anytime, anywhere.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Whether you need to check policy details, request service, or
+                                    track the progress of your requests,
+                                    your portal has you covered.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text" style="text-align: center;">
+                                    <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=email"
+                                        class="email-button"
+                                        style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                                        Access Your Customer Portal
+                                    </a>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <strong>Features:</strong>
+                                    <br />
+                                <ul>
+                                    <li class="email-text">
+                                        <strong>View your active and expired policies</strong> in one place
+                                    </li>
+                                    <li class="email-text">
+                                        <strong>Submit service requests</strong> (policy updates, general questions,
+                                        etc.)
+                                    </li>
+                                    <li class="email-text">
+                                        <strong>Track request status</strong> in real time for better visibility
+                                    </li>
+                                </ul>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">No need to call or wait—your insurance information is just a click
+                                    away.</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">As always, we're here if you need support or have questions.</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Warm Regards,
+                                    <br /> Renegade Service
+                                    <br /> Renegade Insurance CA License #6002454
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
