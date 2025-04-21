@@ -115,9 +115,13 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 		}
 
 		if (!emails.isEmpty()) {
-			List<Messaging.SendEmailResult> results = Messaging.sendEmail(emails);
-			Logger.info('RI_PolicyRenewalReminderScheduler');
-			Logger.info(JSON.serialize(emails));
+			List<Messaging.SendEmailResult> results = Messaging.sendEmail(emails, false);
+			for (Messaging.SendEmailResult result : results) {
+				if (result.isSuccess()) {
+					continue;
+				}
+				Logger.error('Failed to send email notification: ' + result.getErrors()[0].getMessage());
+			}
 			Logger.saveLog();
 		}
 	}
