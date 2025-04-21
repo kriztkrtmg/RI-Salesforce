@@ -8,8 +8,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     @wire(getPolicyPipelineData)
     wiredPolicies({ data, error }) {
         if (data) {
-            console.log('policies', data[0], '\n \nlength', data.length);
-            this.policies = data.map((policy, index) => ({
+            this.policies = data.map((policy) => ({
                 ...policy,
                 email: policy.VRNA__Account__r?.VRNA__Email__c,
                 phone: policy.VRNA__Account__r?.Phone
