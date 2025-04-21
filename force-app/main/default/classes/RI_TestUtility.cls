@@ -902,7 +902,7 @@ public class RI_TestUtility {
         dto.policyDepartment = 'Personal';
         dto.raterAvailable = true;
         dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
-            return dto;
+		return dto;
     }
     
     @TestVisible
