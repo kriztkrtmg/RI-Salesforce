@@ -7,11 +7,26 @@ public class RI_RNQ_Controller_TEST {
         Account acct = RI_TestUtility.createAccount('Test Account1');
         insert acct;
         
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+		insert billingFormat;
+
+		AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+		insert bankAccount;
+
+		AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        ledger.Name = 'Renegade Insurance LLC';
+		insert ledger;
+        
+        AcctSeed__Accounting_Variable__c av1 = RI_TestUtility.createAccountingVariable('Renegade Insurance LLC', 'GL Account Variable 1');
+        AcctSeed__Accounting_Variable__c av2 = RI_TestUtility.createAccountingVariable('Platform', 'GL Account Variable 2');
+        List<AcctSeed__Accounting_Variable__c> accountingVariablesToInsert = new List<AcctSeed__Accounting_Variable__c>{ av1, av2 };
+        insert accountingVariablesToInsert;
+        
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
         policy.VRNA__House__c = true;
-        policy.VRNA__Agency__c = null;
-        policy.VRNA__Branch__c = null;
+        policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+        policy.VRNA__Branch__c = 'Platform';
         insert policy;
     }
     

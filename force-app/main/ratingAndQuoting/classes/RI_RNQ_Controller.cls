@@ -1,6 +1,4 @@
 public without sharing class RI_RNQ_Controller {
-
-	public static final String ERROR_MESSAGE = 'An error has occured. Please contact the Renegade SalesforceTeam. Please include this Log#: ';
 	
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
@@ -51,13 +49,11 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate) {
-		VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
 		try {
+            VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
 			update updatePolicy;
 		} catch (Exception e) {
-			Logger.error(e.getMessage(), e);
-			Logger.saveLog();
-			throw new AuraHandledException(e.getMessage());
+            throw new AuraHandledException('Failed to update the policy effective date.');
 		}
 	}
 
@@ -68,14 +64,12 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId) {
-		Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 		try {
+            Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 			insert quoteRequest;
+            return quoteRequest.Id;
 		} catch (DMLException dmle) {
-			Logger.error(dmle.getMessage(), dmle);
-			Logger.saveLog();
-			throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+            throw new AuraHandledException('Failed to create quote request. Please try again later.');
 		}
-		return quoteRequest.Id;
 	}
 }

@@ -577,6 +577,15 @@ public class RI_TestUtility {
 		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
 		return ledger;
 	}
+    
+    @TestVisible
+    static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
+        AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
+        av.Name = name;
+        av.AcctSeed__Active__c = true;
+        av.AcctSeed__Type__c = type;
+        return av;
+    }
 
 	@TestVisible
 	static AcctSeed__Billing__c createBilling(
