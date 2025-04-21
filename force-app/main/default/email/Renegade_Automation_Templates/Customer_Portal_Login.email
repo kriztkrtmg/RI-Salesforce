@@ -74,7 +74,7 @@
                         </tr>
                         <tr>
                             <td class="email-content">
-                                <p class="email-text"> Just a quick reminder that your Customer Portal is always
+                                <p class="email-text"> Just a quick reminder that your <strong>Customer Portal</strong> is always
                                     available to help you manage your insurance
                                     quickly and conveniently—anytime, anywhere.
                                 </p>
@@ -106,7 +106,7 @@
                                     <br />
                                 <ul>
                                     <li class="email-text">
-                                        <strong>View your active and expired policies</strong> in one place
+                                        <strong>View your active policies</strong> in one place
                                     </li>
                                     <li class="email-text">
                                         <strong>Submit service requests</strong> (policy updates, general questions,
