@@ -1,0 +1,22 @@
+<template>
+        
+        <!-- Loader -->
+        <template if:true={loading}>
+            <div class="slds-p-around_medium slds-align_absolute-center">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Table -->
+        <template if:true={policies}>
+            <c-policy-pipeline-table policies={policies}></c-policy-pipeline-table>
+        </template>
+
+        <!-- Error -->
+        <template if:true={error}>
+            <div class="slds-text-color_error slds-p-around_medium">
+                Error loading policies: {error.body.message}
+            </div>
+        </template>
+
+</template>

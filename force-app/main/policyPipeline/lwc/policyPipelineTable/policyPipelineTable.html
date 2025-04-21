@@ -1,0 +1,10 @@
+<template>
+    <lightning-datatable
+        key-field="Id"
+        data={policies}
+        columns={columns}
+        show-row-number-column
+        onrowaction={handleRowAction}
+        class="slds-p-around_medium"
+    ></lightning-datatable>
+</template>
