@@ -8,5 +8,5 @@ public class RI_RNQ_CarrierAttributeDto {
 	@AuraEnabled
 	public String policyDepartment { get; set; }
 	@AuraEnabled
-	public String raterAvailable { get; set; }
+	public Boolean raterAvailable { get; set; }
 }

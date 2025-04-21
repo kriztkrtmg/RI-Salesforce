@@ -15,7 +15,7 @@ public without sharing class RI_RNQ_Controller {
 	@AuraEnabled
 	public static List<RI_CarrierWrapper> getCarriersForStateAndLOB(String lobType, String stateCode) {
 
-		List<RI_LOBCarrier> lobCarriers = RI_RNQ_LOBCarrierService.getLOBCarriers(lobType, stateCode);
+		List<RI_LOBCarrier> lobCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode);
 		List<RI_CarrierWrapper> allCarriers = RI_LOBCarrier.convertToCarrierWrapper(lobCarriers);
 
 		List<RI_CarrierWrapper> filteredCarriers = new List<RI_CarrierWrapper>();
@@ -68,24 +68,7 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId) {
-		Quote_Request__c quoteRequest = new Quote_Request__c();
-		quoteRequest.Policy__c = requestData.policyId;
-		quoteRequest.Policy_Type__c = requestData.policyType;
-		quoteRequest.Line_of_Business_Type__c = requestData.lobType;
-		quoteRequest.Department__c = requestData.department;
-		quoteRequest.Quoting_State__c = requestData.quotingState;
-		quoteRequest.Quick_Quote__c = requestData.quickQuote;
-		quoteRequest.Source__c = requestData.source;
-		quoteRequest.Status__c = requestData.status;
-		quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
-		// Setting Last_Stage__c based on first header label of provide lineOfBusiness
-		quoteRequest.Last_Stage__c =
-			'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
-	
-		// Extracting Property__c asset record Id incase of HOME lob
-		if(requestData.lobType == 'HOME'){
-			quoteRequest.Property__c = RI_RNQ_QueryHelper.getPropertyAssetFromAccount(accountId);
-		}
+		Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 		try {
 			insert quoteRequest;
 		} catch (DMLException dmle) {

@@ -741,6 +741,7 @@ public class RI_TestUtility {
 		Question_Display_Screen__mdt record = new Question_Display_Screen__mdt();
         record.DeveloperName = 'TEST_HEADER';
         record.MasterLabel = 'Test Header';
+        record.Label = 'Test Header';
         record.API_Name__c = 'FIRST_HEADER';
 		record.Priority__c = 1;
 		record.LOB__c = lob;
@@ -892,6 +893,30 @@ public class RI_TestUtility {
 		quoteRequest.Transaction_Id__c = 'Trans12345';
 		return quoteRequest;
 	}
+    
+    @TestVisible
+    static RI_RNQ_CarrierAttributeDto createCarrierAttributeDto(){
+        RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
+        dto.stateCode = 'GA';
+        dto.policyType = 'Homeowners';
+        dto.policyDepartment = 'Personal';
+        dto.raterAvailable = true;
+        dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
+            return dto;
+    }
+    
+    @TestVisible
+    static RI_RNQ_QuoteRequestDto createQuoteRequestDto(VRNA__Policy__c policy){
+        RI_RNQ_QuoteRequestDto dto = new RI_RNQ_QuoteRequestDto();
+        dto.department = 'Personal';
+        dto.policyId = policy.Id;
+        dto.policyType = policy.VRNA__Policy_Type__c;
+        dto.quotingState = 'GA';
+        dto.quickQuote = true;
+        dto.lobType = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policy.VRNA__Policy_Type__c);
+        dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
+        return dto;
+    }
 
 	@TestVisible
 	static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {

@@ -1,4 +1,4 @@
-public class RI_RNQ_LOBCarrierService {
+public class RI_RNQ_Service {
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 
 	/**
@@ -35,4 +35,26 @@ public class RI_RNQ_LOBCarrierService {
 		String response = (String) RI_HttpCalloutUtility.doGet(params);
 		return response;
 	}
+    
+    public static Quote_Request__c quoteRequestRecordBuilder(RI_RNQ_QuoteRequestDto requestData, string accountId){
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+		quoteRequest.Policy__c = requestData.policyId;
+		quoteRequest.Policy_Type__c = requestData.policyType;
+		quoteRequest.Line_of_Business_Type__c = requestData.lobType;
+		quoteRequest.Department__c = requestData.department;
+		quoteRequest.Quoting_State__c = requestData.quotingState;
+		quoteRequest.Quick_Quote__c = requestData.quickQuote;
+		quoteRequest.Source__c = requestData.source;
+		quoteRequest.Status__c = requestData.status;
+		quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
+        // Setting Last_Stage__c based on first header label of provide lineOfBusiness
+		quoteRequest.Last_Stage__c =
+			'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
+	
+		// Extracting Property__c asset record Id incase of HOME lob
+		if(requestData.lobType == 'HOME'){
+			quoteRequest.Property__c = RI_RNQ_QueryHelper.getPropertyAssetFromAccount(accountId);
+		}
+        return quoteRequest;
+    }
 }

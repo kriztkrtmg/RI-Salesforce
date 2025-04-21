@@ -63,7 +63,10 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         getLobFromPolicyType({policyType: this.policyType})
         .then(result => {
             this.lineOfBusiness = result;
-            if(this.lineOfBusiness && this.quotingState){
+            if (!this.lineOfBusiness) {
+                return;
+            }
+            if (this.quotingState){
                 this.populateCarriers();
             }
         })
@@ -83,7 +86,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             }
         })
         .catch(error => {
-            console.error('Error getting LOB from Policy Type.', error);
+            console.error('Error getting carriers from md_line_of_business.', error);
         });
     }
 

@@ -137,7 +137,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     }
 
     /**
-     * This function is dispatched quotingCarrierSelectionTable when we clicked Set Login button for carrier
+     * This function dispatched quotingCarrierSelectionTable when we clicked Set Login button for carrier
      */
     handleSetLoginControl(event){
         this.openSetLogin = true; // Controller to open quotingCredential lwc
