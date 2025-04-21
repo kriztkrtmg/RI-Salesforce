@@ -17,7 +17,8 @@ const FIELDS = [
 	"Account.ShippingPostalCode",
     "Account.ShippingCountry",
 	"Account.VRNA__Email__c",
-	"Account.Record_Type_Initial__c"
+	"Account.Record_Type_Initial__c",
+    "Account.Name"
 ];
 
 export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElement {
@@ -41,7 +42,8 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     isOutreach = false;
     isSaved = false;
     @track policyType = "";
-    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png"
+    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png";
+    fullAccountName = "";
 
     connectedCallback() {
         if (!this.selectedAccountId) {
@@ -241,6 +243,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             const state = this.account?.ShippingState?.value;
             const postalCode = this.account?.ShippingPostalCode?.value;
             const country = this.account?.ShippingCountry?.value;
+            this.fullAccountName = this.account?.Name?.value || "";
     
             this.address = street || city || state || postalCode || country
                 ? `${street || ""}, ${city || ""}, ${state || ""}, ${postalCode || ""}, ${country || ""}`.replace(/(, )+/g, ", ").replace(/^, |, $/g, "")

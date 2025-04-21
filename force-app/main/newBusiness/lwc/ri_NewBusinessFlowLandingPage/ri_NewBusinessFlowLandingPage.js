@@ -9,12 +9,14 @@ import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expi
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(LightningElement) {
     @api policyId;
-	@track quoteId;
+    @api fullAccountName;
+    @api policyType;
 
     isAddQuotes = false;
     isLaunchRater = false;
     @track isPopUpModal = false;
     @track isSaving = false;
+    @track quoteId;
     addMore = false;
     imageUrl = imageUrl;
     exploreMarketsImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/explore_markets_sample.png";
@@ -52,15 +54,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     handleAddQuotes() {
         this.isAddQuotes = true;
         this.isLaunchRater = false;
-    }
-
-    handleLaunchRater() {
-        this.isLaunchRater = true;
-        this.isAddQuotes = false;
-    }
-
-    handleAddMore() {
-        this.addMore = true;
     }
 
     closePopUpModal() {

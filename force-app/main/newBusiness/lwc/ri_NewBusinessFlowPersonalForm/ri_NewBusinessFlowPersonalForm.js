@@ -14,6 +14,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     @track referralSourceOptions = [];
     @track policyRecordTypeId;
     @track accountRecordTypeId;
+    fullAccountName = "";
     isLoading = false;
     @track showNewBusinessFlow = false;
     @track isSaved = false;
@@ -296,6 +297,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.AccountId = this.selectedAccountId;
             accountData.Lob = "Personal";
             accountData.Creation_Source__c = "New Business Flow";
+            this.fullAccountName = accountData.Name;
+            this.policyType = accountData.VRNA__Policy_Type__c;
             // Address mapping logic
         if (this.Is_Quoting_Property__c) {
             // When checkbox is checked (default) - use main address for both billing and shipping
@@ -336,7 +339,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
         }
     }
 
-	handleSendOutreach() {
+    	handleSendOutreach() {
 		// First validate the required fields
 		if (!this.validateFields()) {
 			return; // Stop execution if validation fails
