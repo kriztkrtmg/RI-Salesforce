@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Reminder: Your Customer Portal is Just a Click Away" recipientType="Contact">
+<messaging:emailTemplate subject="Reminder: Your Customer Portal is Just a Click Away" recipientType="Contact" relatedToType="Account">
     <messaging:htmlEmailBody>
         <html>
 
