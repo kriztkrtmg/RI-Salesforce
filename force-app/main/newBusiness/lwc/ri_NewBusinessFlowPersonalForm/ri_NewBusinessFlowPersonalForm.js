@@ -4,7 +4,7 @@ import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
-import createPropertyAndScheduleFromAccount from "@salesforce/apex/RI_PropertyScheduleService.createPropertyAndScheduleFromAccount";
+import createPropertyFromAccount from "@salesforce/apex/RI_PropertyScheduleService.createPropertyFromAccount";
 import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
@@ -316,7 +316,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
                 .then((result) => {
                     this.policyId = result;
                     // Call Apex method to create Property and Schedule
-                        createPropertyAndScheduleFromAccount({ 
+                        createPropertyFromAccount({ 
                         policyId: this.policyId, 
                         })
                         .then(() => {
@@ -325,12 +325,12 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
                                 this.policyType = this.formData.policyCoverageType;
                                 this.emailParameter = this.formData.email;
                             } else {
-                                this.showToast("Success", "Account, Policy, and Property/Schedule created successfully", "success");
+                                this.showToast("Success", "Account, Policy and Property created successfully", "success");
                                 this.isSaved = true;
                             }
                         })
                         .catch((error) => {
-                            this.showToast("Error", `Property & Schedule creation failed: ${error.body.message}`, "error");
+                            this.showToast("Error", `Property creation failed: ${error.body.message}`, "error");
                         });
                 })
                 .catch((error) => {

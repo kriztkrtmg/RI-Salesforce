@@ -2,23 +2,23 @@
  * @description       : Service class to handle Property Schedule creation for New Business flows
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 04-18-2025
+ * @last modified on  : 04-21-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public with sharing class RI_PropertyScheduleService {
 
     /**
-     * Creates a VRNA__PL_Schedule__c record based on the shipping address from the related Account of the given Policy.
+     * Creates a Property record based on the shipping address from the related Account of the given Policy.
      *
      * @param policyId The ID of the VRNA__Policy__c record.
      * @return void
      */
 
     @AuraEnabled
-    public static void createPropertyAndScheduleFromAccount( Id policyId) {
+    public static void createPropertyFromAccount( Id policyId) {
         // start of method execution
-        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyAndScheduleFromAccount] - START');
+        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyFromAccount] - START');
 
         if ( policyId == null) {
             return;
@@ -47,18 +47,15 @@ public with sharing class RI_PropertyScheduleService {
             return;
         }
 
-        // Step 3: Prepare VRNA__PL_Schedule__c (location) object using account's shipping address
-        VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c();
-        location.RecordTypeId = Schema.SObjectType.VRNA__PL_Schedule__c.getRecordTypeInfosByName()
-		.get('Locations')
-		.getRecordTypeId();
-        location.VRNA__Policy__c = policyId;
-        location.VRNA__Location_PhysicalAddress_LineOne__c = policy.VRNA__Account__r.ShippingStreet;
-        location.VRNA__Location_PhysicalAddress_CityName__c = policy.VRNA__Account__r.ShippingCity;
-        location.VRNA__Location_PhysicalAddress_StateOrProvince__c = policy.VRNA__Account__r.ShippingStateCode;
-        location.VRNA__Location_PhysicalAddress_PostalCode__c = policy.VRNA__Account__r.ShippingPostalCode;
-        location.VRNA__Country__c = policy.VRNA__Account__r.ShippingCountry;
-        location.VRNA__Location_PhysicalAddress_CountyName__c = policy.VRNA__Account__r.Mailing_County__c;
+        // Step 3: Prepare Property (location) object using account's shipping address
+        Property__c location = new Property__c();
+        location.Account__c= policy.VRNA__Account__r.Id;
+        location.Property_Street__c = policy.VRNA__Account__r.ShippingStreet;
+        location.Property_City__c = policy.VRNA__Account__r.ShippingCity;
+        location.Property_State__c = policy.VRNA__Account__r.ShippingStateCode;
+        location.Property_Postal_Code__c = policy.VRNA__Account__r.ShippingPostalCode;
+        location.Property_Country__c = policy.VRNA__Account__r.ShippingCountry;
+        location.Property_County__c = policy.VRNA__Account__r.Mailing_County__c;
 
         // Step 4: Insert the location record
         try {
@@ -69,6 +66,6 @@ public with sharing class RI_PropertyScheduleService {
         }
 
         // Debug log: end of method execution
-        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyAndScheduleFromAccount] - END');
+        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyFromAccount] - END');
     }
 }
