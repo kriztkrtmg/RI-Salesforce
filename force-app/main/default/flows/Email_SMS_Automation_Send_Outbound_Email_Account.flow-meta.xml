@@ -96,7 +96,7 @@
     <description>This is a temporary flow which is used to send email to the customers on an account level.</description>
     <environments>Default</environments>
     <interviewLabel>Send Outbound Email - Account {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Email/SMS Automation - Send Outbound Email</label>
+    <label>Email/SMS Automation - Send Outbound Email - Account</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
