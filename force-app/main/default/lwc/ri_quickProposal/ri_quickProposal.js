@@ -521,7 +521,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposalExists = false;
 				this.proposals = [];
 			} else {
-				if (this.recordId) {
+				if (this.recordId && this.isNewBusinessFlow) {
                     this.isAddQuote = true;
                 }
 				this.proposalExists = false;
