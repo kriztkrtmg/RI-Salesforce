@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocuSealTemplateController
  * @author            : Arijeet
- * @last modified on  : 04-15-2025
+ * @last modified on  : 04-21-2025
 **/
 @isTest
 private class RI_DocuSealTemplateController_TEST {
@@ -101,7 +101,7 @@ private class RI_DocuSealTemplateController_TEST {
             Template_Field__c = 'testTemplateField',
             SF_Field_Name__c = 'testSFField',
             SF_Object_Name__c = 'Account',
-            Active__c = true
+            is_Active__c = true
         );
         insert testMapping;
 

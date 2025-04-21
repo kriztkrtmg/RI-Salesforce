@@ -75,7 +75,7 @@ public with sharing class RI_DocuSealHelper {
             SELECT Template_Field__c, SF_Field_Name__c 
             FROM RI_Docuseal_Template_Field_Map__c 
             WHERE SF_Object_Name__c = :objectApiName 
-            AND Active__c = true
+            AND is_Active__c = true
         ];
 
         if (fieldMappings != null && !fieldMappings.isEmpty()) {
