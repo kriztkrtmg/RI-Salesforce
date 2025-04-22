@@ -1,51 +1,54 @@
 @isTest
 public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
-	@testSetup
-	static void setupTestData() {
-		// Create an Account Manager
-		User accountManager = new User(
-			FirstName = 'Renegade',
-			LastName = 'Insurance',
-			Email = 'donotreply@renegadeinsurance.com',
-			Username = 'donotreply@renegadeinsurance.com',
-			Alias = 'tam',
-			TimeZoneSidKey = 'America/Los_Angeles',
-			LocaleSidKey = 'en_US',
-			EmailEncodingKey = 'UTF-8',
-			ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
-			.Id,
-			LanguageLocaleKey = 'en_US',
-			VRNA__Account_Manager__c = true,
-			VRNA__Producer__c = true
-		);
-		insert accountManager;
-
+    @testSetup
+    static void setupTestData() {
+        // Create an Account Manager
+        User accountManager = new User(
+            FirstName = 'Renegade',
+            LastName = 'Insurance',
+            Email = 'donotreply@renegadeinsurance.com',
+            Username = 'donotreply@renegadeinsurance.com',
+            Alias = 'tam',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8',
+            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
+            LanguageLocaleKey = 'en_US',
+            VRNA__Account_Manager__c = true,
+            VRNA__Producer__c  = true
+        );
+        insert accountManager;
+        
 		Account accountEmployee = RI_TestUtility.createEmployeeAccount('Renegade Insurance', accountManager.Id);
 		accountEmployee.Automated_Insured_Communication__c = true;
 		accountEmployee.Type = 'Employee';
 		accountEmployee.VRNA__Producers_User_Record__c = accountManager.Id;
 		insert accountEmployee;
 
-		// Create a test Account
-		Account testAccount = new Account(Name = 'John Doe', VRNA__First_Name__c = 'John', Phone = '2345678901');
-		testAccount.Automated_Insured_Communication__c = true;
-		insert testAccount;
+        // Create a test Account
+        Account testAccount = new Account(
+            Name = 'John Doe',
+            VRNA__First_Name__c = 'John',
+            Phone = '2345678901'
+        );
+        testAccount.Automated_Insured_Communication__c = true;
+        insert testAccount;
 
-		// Create a test Contact
-		Contact testContact = new Contact(
-			FirstName = 'John',
-			LastName = 'Doe',
-			AccountId = testAccount.Id,
-			Email = 'john.doe@example.com'
-		);
-		insert testContact;
+        // Create a test Contact
+        Contact testContact = new Contact(
+            FirstName = 'John',
+            LastName = 'Doe',
+            AccountId = testAccount.Id,
+            Email = 'john.doe@example.com'
+        );
+        insert testContact;
 
-		// Create a test Billing Company
-		Account billingCompany = RI_TestUtility.createCarrierAccount('Test Carrier');
-		billingCompany.Carrier_Short_Name__c = 'TestCarrier';
-		billingCompany.Insured_Short_Payment_Link__c = 'http://testlink.com';
-
-		insert billingCompany;
+        // Create a test Billing Company
+        Account billingCompany = RI_TestUtility.createCarrierAccount('Test Carrier');
+        billingCompany.Carrier_Short_Name__c = 'TestCarrier';
+        billingCompany.Insured_Short_Payment_Link__c = 'http://testlink.com';
+        
+        insert billingCompany;
 
 		List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
 
