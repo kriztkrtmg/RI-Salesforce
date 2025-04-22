@@ -19,7 +19,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     @track quoteId;
     addMore = false;
     imageUrl = imageUrl;
-    exploreMarketsImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/explore_markets_sample.png";
     effectiveDate;
     expirationDate;
 	hasValidStatus;
@@ -37,16 +36,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 			this.showToast(
 				'Warning', 
 				'Please select at least one quote to be quoted ',
-				'warning',
-				'sticky'
+				'warning'
 			);
         }
         else {
 			this.showToast(
 				'Invalid Status', 
 				'Only quotes with "Received from Carrier" or "Denied by Carrier" status can be quoted.',
-				'warning',
-				'sticky'
+				'warning'
 			);
 		}
     }

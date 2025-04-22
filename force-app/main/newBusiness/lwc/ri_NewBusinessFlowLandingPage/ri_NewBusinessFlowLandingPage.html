@@ -2,160 +2,124 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-21-2025
+  @last modified on  : 04-22-2025
   @last modified by  : Sumee
 -->
 <template>
 	<div class="container-box">
-	  <div class="box-left-container">
   
-		<!-- Add Quotes Header -->
-		<template if:true={isAddQuotes}>
-		  <div class="header">Add Quotes</div>
-		  <p>Start adding quotes that you've generated!</p>
-		</template>
+	  <!-- Add Quotes Header -->
+	  <template if:true={isAddQuotes}>
+		<div class="header">Add Quotes for {fullAccountName} <br />
+			<p style="font-weight: normal; font-size: 14px; margin-top: 5px;">
+				Start adding quotes that you've generated!
+			</p>
+		</div>
+	  </template>
   
-		<!-- Box Left Content -->
-		<div class="box-left">
-  
-		  <!-- Default Sales Pipeline Info -->
-		  <template if:false={isAddQuotes}>
-			<div class="slds-grid slds-grid_align-spread slds-gutters">
-			  <img
-				src={imageUrl}
-				alt="Sales Pipeline"
-				class="slds-m-right_medium"
-				style="max-width: 100px; height: auto; margin-right: 10px"
-			  />
-			  <div style="text-align: left; margin-top: 20px">
-				<h2 style="font-weight: bold; font-size: 18px; display: inline-block">
-				  {fullAccountName} - Added to Sales Pipeline!
-				</h2>
-				<br />
-				<p>
-				  {policyType} opportunity on Salesforce has been created – launch rater or start adding your quotes!
-				</p>
-			  </div>
-			</div>
-  
+	  <!-- Default Sales Pipeline Info -->
+	  <template if:false={isAddQuotes}>
+		<div class="slds-grid slds-grid_align-spread slds-gutters">
+		  <img
+			src={imageUrl}
+			alt="Sales Pipeline"
+			class="slds-m-right_medium"
+			style="max-width: 100px; height: auto; margin-right: 10px"
+		  />
+		  <div style="text-align: left; margin-top: 20px">
+			<h2 style="font-weight: bold; font-size: 18px; display: inline-block">
+			  {fullAccountName} - Added to Sales Pipeline!
+			</h2>
 			<br />
+			<p>
+			  {policyType} opportunity on Salesforce has been created – launch rater or start adding your quotes!
+			</p>
+		  </div>
+		</div>
   
-			<div class="submit-button-container">
-			  <lightning-button
-				label="Go to Policy Page"
-				onclick={handleGoToPolicyPage}
-				variant="brand"
-				class="slds-m-right_medium"
-			  ></lightning-button>
-			  <lightning-button
-				label="Add Quotes"
-				onclick={handleAddQuotes}
-				variant="brand"
-				class="slds-m-right_medium"
-			  ></lightning-button>
-			</div>
-		  </template>
+		<br />
   
-		  <!-- Add Quotes UI -->
-		  <template if:true={isAddQuotes}>
-			<div
-			  class="slds-grid slds-align-items-end slds-gutters"
-			  style="height: 100%; display: flex; flex-direction: row; justify-content: space-between"
-			>
-			  <div class="slds-col slds-size_2-of-3">
-				<lightning-record-picker
-				  label="Added Policy"
-				  object-api-name="VRNA__Policy__c"
-				  value={policyId}
-				  disabled="true"
-				></lightning-record-picker>
-			  </div>
+		<div class="submit-button-container">
+		  <lightning-button
+			label="Go to Policy Page"
+			onclick={handleGoToPolicyPage}
+			variant="brand"
+			class="slds-m-right_medium"
+		  ></lightning-button>
+		  <lightning-button
+			label="Add Quotes"
+			onclick={handleAddQuotes}
+			variant="brand"
+			class="slds-m-right_medium"
+		  ></lightning-button>
+		</div>
+	  </template>
   
-			  <div
-				class="slds-col slds-size_1-of-3 slds-text-align_right"
-				style="display: flex; flex-direction: column; justify-content: flex-end"
-			  >
+	  <!-- Add Quotes UI -->
+	  <template if:true={isAddQuotes}>
+		<div class="slds-grid slds-gutters slds-align-right">
+			<div class="slds-col slds-size_1-of-4 slds-text-align_right">
+			  <div style="display: inline-block; white-space: nowrap;" class="slds-m-bottom_x-small">
 				<lightning-button
-				  label="Go to Policy Page"
+				  label="View Policy"
 				  onclick={handleGoToPopUpModal}
 				  variant="brand"
-				  style="margin-top: auto"
 				></lightning-button>
 			  </div>
 			</div>
-  
-			<br />
-  
-			<c-ri-_quick-proposal
-			  record-id={policyId}
-			  is-new-business-flow="true"
-			  onnotify={handleNotify}
-			></c-ri-_quick-proposal>
-		  </template>
-  
-		</div>
-	  </div>
-  
-	  <!-- Right Box Section -->
-	  <div class="box-right">
-		<h3>Find the market you're looking for</h3>
-		<p>- browse carriers and quoting options!</p>
+		</div> 
 		<br />
-		<div class="image-container">
-		  <img
-			src={exploreMarketsImageUrl}
-			alt="Explore Markets Image"
-			class="full-size-image"
-		  />
-		</div>
-		<br />
-		<strong>Don't have a quote yet?</strong><br />
-		<p>Explore Markets and start rating with Salesforce!</p>
-	  </div>
-	</div>
   
-	<!-- Modal for Quoted Info -->
-	<template if:true={isPopUpModal}>
-	  <section
-		role="dialog"
-		tabindex="-1"
-		aria-modal="true"
-		aria-labelledby="modal-heading-01"
-		class="slds-modal slds-fade-in-open"
-	  >
-		<div class="slds-modal__container">
-		  <header class="slds-modal__header">
-			<h2 class="slds-modal__title slds-hyphenate">Quoted!</h2>
-		  </header>
+		<c-ri-_quick-proposal
+		  record-id={policyId}
+		  is-new-business-flow="true"
+		  onnotify={handleNotify}
+		></c-ri-_quick-proposal>
+	  </template>
   
-		  <div class="slds-modal__content slds-p-around_medium">
-			<lightning-input
-			  type="date"
-			  label="Effective Date"
-			  required
-			  value={effectiveDate}
-			  onchange={handleEffectiveDateChange}
-			></lightning-input>
+	  <!-- Modal for Quoted Info -->
+	  <template if:true={isPopUpModal}>
+		<section
+		  role="dialog"
+		  tabindex="-1"
+		  aria-modal="true"
+		  aria-labelledby="modal-heading-01"
+		  class="slds-modal slds-fade-in-open"
+		>
+		  <div class="slds-modal__container">
+			<header class="slds-modal__header">
+			  <h2 class="slds-modal__title slds-hyphenate">Quoted!</h2>
+			</header>
   
-			<lightning-input
-			  type="date"
-			  label="Expiration Date"
-			  required
-			  value={expirationDate}
-			  onchange={handleExpirationDateChange}
-			></lightning-input>
+			<div class="slds-modal__content slds-p-around_medium">
+			  <lightning-input
+				type="date"
+				label="Effective Date"
+				required
+				value={effectiveDate}
+				onchange={handleEffectiveDateChange}
+			  ></lightning-input>
+  
+			  <lightning-input
+				type="date"
+				label="Expiration Date"
+				required
+				value={expirationDate}
+				onchange={handleExpirationDateChange}
+			  ></lightning-input>
+			</div>
+  
+			<footer class="slds-modal__footer">
+			  <button type="button" class="slds-button slds-button_neutral" onclick={closePopUpModal}>
+				Cancel
+			  </button>
+			  <button type="button" class="slds-button slds-button_brand" onclick={handleSave}>
+				Save
+			  </button>
+			</footer>
 		  </div>
-  
-		  <footer class="slds-modal__footer">
-			<button type="button" class="slds-button slds-button_neutral" onclick={closePopUpModal}>
-			  Cancel
-			</button>
-			<button type="button" class="slds-button slds-button_brand" onclick={handleSave}>
-			  Save
-			</button>
-		  </footer>
-		</div>
-	  </section>
-	  <div class="slds-backdrop slds-backdrop_open"></div>
-	</template>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open"></div>
+	  </template>
+	</div>
   </template>  
