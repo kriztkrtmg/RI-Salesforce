@@ -42,9 +42,9 @@ public class RI_SMSController_TEST {
         Test.stopTest();
         
         // Verify that an event was created
-        List<TwilioSF__Message__c> TwiloSMS = [SELECT Id, TwilioSF__Direction__c,TwilioSF__Body__c from TwilioSF__Message__c limit 1 ];
-        System.assertEquals('Test SMS message', TwiloSMS[0].TwilioSF__Body__c , 'Body of SMS should match');
-        System.assertEquals('outbound-api', TwiloSMS[0].TwilioSF__Direction__c ,'Direction Should be Outbound API' );
+        List<TwilioSF__Message__c> twiloSMS = [SELECT Id, TwilioSF__Direction__c,TwilioSF__Body__c from TwilioSF__Message__c limit 1 ];
+        System.assertEquals('Test SMS message', twiloSMS[0].TwilioSF__Body__c , 'Body of SMS should match');
+        System.assertEquals('outbound-api', twiloSMS[0].TwilioSF__Direction__c ,'Direction Should be Outbound API' );
         
     }
     
