@@ -577,8 +577,8 @@ public class RI_TestUtility {
 		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
 		return ledger;
 	}
-
-	@TestVisible
+    
+    @TestVisible
 	static AcctSeed__Billing__c createBilling(
 		Id accountId,
 		Id policyId,
@@ -891,7 +891,7 @@ public class RI_TestUtility {
 		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
 		quoteRequest.Transaction_Id__c = 'Trans12345';
 		return quoteRequest;
-	}
+    }
 
 	@TestVisible
 	static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
@@ -1200,5 +1200,15 @@ public class RI_TestUtility {
 		);
 		insert coverage;
 		return coverage;
+	}
+    @TestVisible
+	static SMS_Template__c createSMSTemplate() {
+		SMS_Template__c template = new SMS_Template__c(
+			Name__c = 'Test Template',
+			Body__c = 'Hello, this is a test Template.',
+			IsActive__c = true
+		);
+		insert template;
+		return template;
 	}
 }
