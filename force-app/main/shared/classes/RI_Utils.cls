@@ -1,9 +1,11 @@
 /**
  * @description       :
  * @author            : Binod M
+ * @last modified by  : Sandeep S
  * @group             :
- * @last modified on  : 09-30-2024
+ * @last modified on  : 22-04-2025
  **/
+
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
 	//Matches 0000-00-00 00:00:00
@@ -252,4 +254,43 @@ public with sharing class RI_Utils {
 
 		return sanitizedString;
 	}
+	
+    /**
+     * Retrieves the RecordTypeId for a given sObject type and record type **developer name**.
+     * This version uses the getRecordTypeInfosByDeveloperName() method available from API v58.0+.
+     *
+     * @param sObjectType The API name of the sObject (e.g., 'Account', 'VRNA__PL_Schedule__c')
+     * @param developerName The developer name of the record type (e.g., 'PL_Additional_Interest')
+     * @return The RecordTypeId for the specified sObject and developer name, or null if not found
+     * @example
+     * Id rtId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'PL_Additional_Interest');
+     * 
+     * @note This uses schema describe calls, which are governor-limited. Cache if needed.
+     * @apiNote Requires API version 58.0 or higher
+     */
+    public static Id getRecordTypeIdByDevName(String sObjectType, String developerName) {
+        // Get the global map of all sObjects
+        Map<String, Schema.SObjectType> globalDescribe = Schema.getGlobalDescribe();
+    
+        // Validate the provided sObjectType
+        if (!globalDescribe.containsKey(sObjectType)) {
+            System.debug(LoggingLevel.ERROR, 'getRecordTypeIdByDevName: sObject type not found: ' + sObjectType);
+            return null;
+        }
+    
+        // Describe the sObject
+        Schema.DescribeSObjectResult describeResult = globalDescribe.get(sObjectType).getDescribe();
+    
+        // Get map of record type infos by DeveloperName
+        Map<String, Schema.RecordTypeInfo> rtMap = describeResult.getRecordTypeInfosByDeveloperName();
+    
+        // Validate and return record type ID
+        if (!rtMap.containsKey(developerName)) {
+            System.debug(LoggingLevel.ERROR, 'getRecordTypeIdByDevName: RecordType developer name not found: ' + developerName + ' for sObject: ' + sObjectType);
+            return null;
+        }
+    
+        return rtMap.get(developerName).getRecordTypeId();
+    }
+
 }
