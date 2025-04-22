@@ -5,7 +5,6 @@ import { getRecord } from "lightning/uiRecordApi";
 
 export default class RiskReviewCall extends LightningElement {
 	@api recordId; // Policy Id from the record page
-	@track callPurpose;
 	@track isLoading = false;
 	@track showConfirmation = false;
 	@track errorMessage;
@@ -53,9 +52,9 @@ export default class RiskReviewCall extends LightningElement {
 	// Confirm and initiate the call
 	handleConfirm() {
 		this.isLoading = true;
-		this.callPurpose = "Risk Review Call";
+		const callPurpose = "Risk Review Call";
 
-		initiatePhoneCallToCustomer({ recordId: this.recordId, callPurpose: this.callPurpose })
+		initiatePhoneCallToCustomer({ recordId: this.recordId, callPurpose: callPurpose })
 			.then(() => {
 				this.dispatchEvent(
 					new ShowToastEvent({
@@ -65,7 +64,6 @@ export default class RiskReviewCall extends LightningElement {
 						variant: "success"
 					})
 				);
-				this.isLoading = false;
 			})
 			.catch((error) => {
 				this.errorMessage = this.extractErrorMessage(error);
@@ -76,9 +74,9 @@ export default class RiskReviewCall extends LightningElement {
 						variant: "error"
 					})
 				);
-				this.isLoading = false;
 			})
 			.finally(() => {
+				this.isLoading = false;
 				this.showConfirmation = false;
 			});
 	}
