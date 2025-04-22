@@ -323,6 +323,7 @@
     &apos;PreRenewalTruckingSMS_1&apos;, &apos;Pre-Renewal Trucking SMS - 1 Day&apos;,
     &apos;PreRenewalMortgageePaySMS&apos;, &apos;Pre-Renewal Mortgagee Pay SMS&apos;,
     &apos;PreRenewalAutoPaySMS&apos;, &apos;Pre-Renewal Auto Pay SMS&apos;,
+    &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, &apos;Non Payment Mortgagee Follow-up SMS&apos;,
     {!PolicyRecord.SMS_To_Be_Sent__c}
 )</expression>
     </formulas>
@@ -355,6 +356,7 @@
             &apos;PreRenewalTruckingSMS_1&apos;, {!PreRenewalTruckingSMS_1_Template},
             &apos;PreRenewalMortgageePaySMS&apos;, {!PreRenewalMortgageePaySMSTemplate},
             &apos;PreRenewalAutoPaySMS&apos;, {!PreRenewalAutoPaySMSTemplate},
+            &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
             &apos;&apos;
         )</expression>
     </formulas>
@@ -634,6 +636,12 @@
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
 		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Please call {!PolicyRecord.Agency_Phones__c} to ensure coverage. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Non_Payment_Mortgagee_Follow_Up_SMSTemplate</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text
+		>&lt;p&gt;Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, may cancel on {!PolicyRecord.VRNA__Cancellation_Date__c} due to a payment issue. &lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt; &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Please check with your mortgage company to ensure payment is sent. -Renegade Ins&lt;/span&gt;&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
