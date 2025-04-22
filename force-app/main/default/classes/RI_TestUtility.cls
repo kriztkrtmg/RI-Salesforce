@@ -711,47 +711,51 @@ public class RI_TestUtility {
 		);
 		return location;
 	}
-    
-    @TestVisible
-    public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
-        Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
-        Map<String, String> lobMapper = new Map<String, String>{
-            'Homeowners' => 'HOME',
-            'Personal Auto' => 'AUTO',
-            'Flood' => 'FLOOD'
-        };
-        record.DeveloperName = 'TEST_MAPPER';
-        record.MasterLabel = 'Test Mapper';
-        record.Policy_Type__c = policyType;
-        
-        if (lobMapper.containsKey(policyType)) {
-        	record.Line_of_Business__c = lobMapper.get(policyType);
-    	}
-        return record;
-    }
 
 	@TestVisible
-    public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
-        
-		Set<String> validLobs = new Set<String>{'HOME', 'AUTO', 'FLOOD'};
+	public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
+		Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
+		Map<String, String> lobMapper = new Map<String, String>{
+			'Homeowners' => 'HOME',
+			'Personal Auto' => 'AUTO',
+			'Flood' => 'FLOOD'
+		};
+		record.DeveloperName = 'TEST_MAPPER';
+		record.MasterLabel = 'Test Mapper';
+		record.Policy_Type__c = policyType;
+
+		if (lobMapper.containsKey(policyType)) {
+			record.Line_of_Business__c = lobMapper.get(policyType);
+		}
+		return record;
+	}
+
+	@TestVisible
+	public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
+		Set<String> validLobs = new Set<String>{ 'HOME', 'AUTO', 'FLOOD' };
 		if (!validLobs.contains(lob)) {
 			return null;
 		}
-		
+
 		Question_Display_Screen__mdt record = new Question_Display_Screen__mdt();
-        record.DeveloperName = 'TEST_HEADER';
-        record.MasterLabel = 'Test Header';
-        record.API_Name__c = 'FIRST_HEADER';
+		record.DeveloperName = 'TEST_HEADER';
+		record.MasterLabel = 'Test Header';
+		record.API_Name__c = 'FIRST_HEADER';
 		record.Priority__c = 1;
 		record.LOB__c = lob;
 		record.Quick_Quote__c = true;
-        return record;
-    }
-    
-    @TestVisible
-    public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String quotingCarrierCode, String policyType, String quotingState){
-        Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
-        carrierAttribute.Carrier__c = accountId;
+		return record;
+	}
+
+	@TestVisible
+	public static Carrier_Attribute__c createCarrierAttribute(
+		Id accountId,
+		String quotingCarrierCode,
+		String policyType,
+		String quotingState
+	) {
+		Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
+		carrierAttribute.Carrier__c = accountId;
 		carrierAttribute.Quoting_Carrier_Code__c = quotingCarrierCode;
 		carrierAttribute.Appointed_LOBs__c = policyType;
 		carrierAttribute.State__c = quotingState;
@@ -1200,5 +1204,17 @@ public class RI_TestUtility {
 		);
 		insert coverage;
 		return coverage;
+	}
+
+	@TestVisible
+	static VRNA__Change_Request_Endorsement__c createEndorsement(Id policyId) {
+		return new VRNA__Change_Request_Endorsement__c(
+			VRNA__Policy__c = policyId,
+			VRNA__Status__c = 'Finished',
+			VRNA__Is_Pushed__c = true,
+			VRNA__Type__c = 'Cancellation',
+			VRNA__Cancellation_Reason__c = 'Non-Payment',
+			VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
+		);
 	}
 }
