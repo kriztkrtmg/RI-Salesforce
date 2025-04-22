@@ -1,0 +1,7 @@
+.sms-body-preview {
+    max-height: 100px; /* Limit the height to 100px */
+    overflow-y: auto;  /* Add vertical scrolling */
+    padding: 1rem;     /* Optional: add some padding */
+    border: 1px solid #dcdcdc; /* Optional: a subtle border for better visibility */
+    background-color: #f3f3f3; /* Optional: light background color */
+}
