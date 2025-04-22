@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -53,8 +53,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -99,8 +98,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -2674,6 +2672,80 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>OneTime</value>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealTemplateBuilder</componentName>
+                <identifier>c_ri_DocuSealTemplateBuilder</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-5b8b2952-4bec-4da6-ab79-51b8c361ee50</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>folderName</name>
+                    <value>Waivers</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetIcon</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetTitle</name>
+                </componentInstanceProperties>
+                <componentName>ri_DocuSealSubmissionHandler</componentName>
+                <identifier>c_ri_DocuSealSubmissionHandler</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-051e2ecb-053e-422d-a0b9-ecd3d87748a2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-5b8b2952-4bec-4da6-ab79-51b8c361ee50</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>eSign Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-051e2ecb-053e-422d-a0b9-ecd3d87748a2</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Waiver Requests</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>name</name>
+                    <value>accordionSection2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-37e7d137-bbaa-44a4-b09c-441c81edacd8</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage</identifier>
             </componentInstance>
@@ -2681,11 +2753,11 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>folderName</name>
-                    <value>OneTime</value>
+                    <name>accordionSections</name>
+                    <value>Facet-37e7d137-bbaa-44a4-b09c-441c81edacd8</value>
                 </componentInstanceProperties>
-                <componentName>ri_DocuSealTemplateBuilder</componentName>
-                <identifier>c_ri_DocuSealTemplateBuilder</identifier>
+                <componentName>flexipage:accordion</componentName>
+                <identifier>flexipage_accordion</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
