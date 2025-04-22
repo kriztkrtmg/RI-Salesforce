@@ -60,7 +60,7 @@ export default class CarrierAttributeSearch extends LightningElement {
         { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
         // { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
-        { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
+        // { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
         { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
         { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
         { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true},
