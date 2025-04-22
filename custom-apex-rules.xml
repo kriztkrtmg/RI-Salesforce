@@ -60,7 +60,17 @@
    </rule>
 
    <!-- PERFORMANCE -->
-   <rule ref="category/apex/performance.xml/OperationWithLimitsInLoop" message="Avoid operations with limits in loops">
+   <rule ref="category/apex/performance.xml/AvoidSoqlInLoops" message="Avoid Soql queries inside loops">
+      <priority>3</priority>
+      <properties>
+      </properties>
+   </rule>
+   <rule ref="category/apex/performance.xml/AvoidSoslInLoops" message="Avoid Sosl queries inside loops">
+      <priority>3</priority>
+      <properties>
+      </properties>
+   </rule>
+   <rule ref="category/apex/performance.xml/AvoidDmlStatementsInLoops" message="Avoid DML Statements inside loops">
       <priority>3</priority>
       <properties>
       </properties>
@@ -106,7 +116,7 @@
       <properties>
       </properties>
    </rule>
-   <rule ref="category/apex/codestyle.xml/FieldNamingConventions" message="{0} variable {1} should begin with {2}">
+   <rule ref="category/apex/codestyle.xml/VariableNamingConventions" message="{0} variable {1} should begin with {2}">
       <priority>3</priority>
       <properties>
       </properties>
@@ -141,7 +151,7 @@
       <properties>
       </properties>
    </rule>
-   <rule ref="category/apex/errorprone.xml/ApexCSRF" message="Avoid making DML operations in Apex class constructor/init method">
+   <rule ref="category/apex/security.xml/ApexCSRF" message="Avoid making DML operations in Apex class constructor/init method">
       <priority>3</priority>
       <properties>
       </properties>
@@ -244,11 +254,11 @@
    </rule>
 
   <!-- Visual Force -->
-  <rule ref="category/visualforce/security.xml/VfCsrf" >
+  <rule ref="category/vf/security.xml/VfCsrf" >
 		<priority>3</priority>
 	</rule>
 
-	<rule ref="category/visualforce/security.xml/VfUnescapeEl" >
+	<rule ref="category/vf/security.xml/VfUnescapeEl" >
 		<priority>3</priority>
 	</rule>
 </ruleset>
