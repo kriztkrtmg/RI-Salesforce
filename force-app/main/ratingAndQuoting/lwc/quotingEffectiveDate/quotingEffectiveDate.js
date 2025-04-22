@@ -1,4 +1,4 @@
-import { LightningElement, api, wire } from 'lwc';
+import { LightningElement, api } from 'lwc';
 import savePolicyEffectiveDate from '@salesforce/apex/RI_RNQ_Controller.savePolicyEffectiveDate';
 
 const AUTO_WARNING = "Carriers do not quote for effective dates far in the future. For AUTO it is usually 1 month(s).";
