@@ -9,10 +9,10 @@ pipelines:
                   deployment: Validation
                   script:
                       # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.12.0/pmd-dist-7.12.0-bin.zip
+                      - unzip pmd-dist-7.12.0-bin.zip
                       # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex                 
+                      - pmd-bin-7.12.0/bin/pmd check -d force-app -R custom-apex-rules.xml -f text --use-version apex
             - step:
                   name: Validate Pull Request
                   script:
