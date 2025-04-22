@@ -822,65 +822,35 @@ public class RI_TestUtility {
         return bankAccount;
     }
 
-    /**
-     * @description Creates a ledger record for testing
-     * @param billingFormat The ID of the billing format
-     * @param bankAccount The ID of the bank account
-     * @return AcctSeed__Ledger__c The created ledger record
-     */
+	@TestVisible
+	static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
+		AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
+		ledger.Name = 'Test';
+		ledger.AcctSeed__Type__c = 'Transactional';
+		ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
+		ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
+		ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
+		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
+		return ledger;
+	}
+    
     @TestVisible
-    static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
-        AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
-        ledger.Name = 'Test';
-        ledger.AcctSeed__Type__c = 'Transactional';
-        ledger.AcctSeed__Billing_Activity_Statement_Format__c = billingFormat;
-        ledger.AcctSeed__Billing_Outstanding_Statement_Format__c = billingFormat;
-        ledger.AcctSeed__Default_Bank_Account__c = bankAccount;
-        ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
-        return ledger;
-    }
-
-    /**
-     * @description Creates an accounting variable record for testing
-     * @param name The name of the variable
-     * @param type The type of the variable
-     * @return AcctSeed__Accounting_Variable__c The created accounting variable record
-     */
-    @TestVisible
-    static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
-        AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
-        av.Name = name;
-        av.AcctSeed__Active__c = true;
-        av.AcctSeed__Type__c = type;
-        return av;
-    }
-
-    /**
-     * @description Creates a billing record for testing
-     * @param accountId The ID of the account
-     * @param policyId The ID of the policy
-     * @param accountingPeriod The ID of the accounting period
-     * @param billingFormat The ID of the billing format
-     * @param ledger The ID of the ledger
-     * @return AcctSeed__Billing__c The created billing record
-     */
-    @TestVisible
-    static AcctSeed__Billing__c createBilling(
-        Id accountId,
-        Id policyId,
-        Id accountingPeriod,
-        Id billingFormat,
-        Id ledger
-    ) {
-        AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
-        billing.AcctSeed__Customer__c = accountId;
-        billing.VRAS__Policy__c = policyId;
-        billing.AcctSeed__Accounting_Period__c = accountingPeriod;
-        billing.AcctSeed__Status__c = 'Approved';
-        billing.AcctSeed__Billing_Format__c = billingFormat;
-        billing.AcctSeed__Ledger__c = ledger;
-        return billing;
-    }
+	static AcctSeed__Billing__c createBilling(
+		Id accountId,
+		Id policyId,
+		Id accountingPeriod,
+		Id billingFormat,
+		Id ledger
+	) {
+		AcctSeed__Billing__c billing = new AcctSeed__Billing__c();
+		billing.AcctSeed__Customer__c = accountId;
+		billing.VRAS__Policy__c = policyId;
+		billing.AcctSeed__Accounting_Period__c = accountingPeriod;
+		billing.AcctSeed__Status__c = 'Approved';
+		billing.AcctSeed__Billing_Format__c = billingFormat;
+		billing.AcctSeed__Ledger__c = ledger;
+		return billing;
+	}
 
     /**
      * @description Creates a payable record for testing
@@ -1326,17 +1296,13 @@ public class RI_TestUtility {
         return product;
     }
 
-    /**
-     * @description Creates a quote request record for testing
-     * @return Quote_Request__c The created quote request record
-     */
-    @TestVisible
-    static Quote_Request__c createQuoteRequest() {
-        Quote_Request__c quoteRequest = new Quote_Request__c();
-        quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
-        quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
-        quoteRequest.Transaction_Id__c = 'Trans12345';
-        return quoteRequest;
+	@TestVisible
+	static Quote_Request__c createQuoteRequest() {
+		Quote_Request__c quoteRequest = new Quote_Request__c();
+		quoteRequest.Carrier_Codes__c = 'ABC,XYZ';
+		quoteRequest.Line_of_Business_Type__c = RI_LineOfBusinessType.AUTO.name();
+		quoteRequest.Transaction_Id__c = 'Trans12345';
+		return quoteRequest;
     }
 
     /**
@@ -1789,88 +1755,25 @@ public class RI_TestUtility {
         return logs;
     }
 
-    /**
-     * @description Creates a proposed coverage record for testing
-     * @param quoteId The ID of the quote
-     * @return Proposed_Coverage__c The created proposed coverage record
-     */
+	@TestVisible
+	static Proposed_Coverage__c createProposedCoverage(Id quoteId) {
+		Proposed_Coverage__c coverage = new Proposed_Coverage__c(
+			Proposed_Carrier__c = quoteId,
+			Coverage_Type__c = 'Other',
+			Coverage_Value__c = '50000',
+			Option__c = 'Coverage'
+		);
+		insert coverage;
+		return coverage;
+	}
     @TestVisible
-    static Proposed_Coverage__c createProposedCoverage(Id quoteId) {
-        Proposed_Coverage__c coverage = new Proposed_Coverage__c(
-            Proposed_Carrier__c = quoteId,
-            Coverage_Type__c = 'Other',
-            Coverage_Value__c = '50000',
-            Option__c = 'Coverage'
-        );
-        insert coverage;
-        return coverage;
-    }
-
-    /**
-     * @description Creates an opportunity record for testing
-     * @return Opportunity The created opportunity record
-     */
-    @TestVisible
-    static Opportunity createOpportunity() {
-        Opportunity opp = new Opportunity(
-            Name = 'Test Opportunity',
-            StageName = 'Prospecting',
-            CloseDate = Date.today().addDays(30)
-        );
-        insert opp;
-        return opp;
-    }
-
-    /**
-     * @description Creates an endorsement record for testing
-     * @param policyId The ID of the policy
-     * @return VRNA__Change_Request_Endorsement__c The created endorsement record
-     */
-    @TestVisible
-    static VRNA__Change_Request_Endorsement__c createEndorsement(Id policyId) {
-        return new VRNA__Change_Request_Endorsement__c(
-            VRNA__Policy__c = policyId,
-            VRNA__Status__c = 'Finished',
-            VRNA__Is_Pushed__c = true,
-            VRNA__Type__c = 'Cancellation',
-            VRNA__Cancellation_Reason__c = 'Non-Payment',
-            VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
-        );
-    }
-
-    /**
-     * @description Creates PL coverage options for testing
-     * @param policyId The ID of the policy
-     * @return VRNA__PL_Coverage_Options__c The created PL coverage options record
-     */
-    @TestVisible
-    public static VRNA__PL_Coverage_Options__c createPLCoverageOptions(Id policyId) {
-        return new VRNA__PL_Coverage_Options__c(
-            VRNA__Policy__c = policyId,
-            VRNA__Medical_Expenses_Each_Person__c = 100000,
-            VRNA__Bodily_Injury_Liability_Each_Person__c = 100000,
-            VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
-        );
-    }
-
-    /**
-     * @description Create a policy download detail record
-     * @param policyId The ID of the policy to create the download detail for
-     * @param transactionCode The transaction code to use for the download detail
-     * @param status The status to use for the download detail
-     * @return VRNA__Policy_Download_Detail__c The created policy download detail record
-     */
-    @TestVisible
-    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(
-        Id policyId,
-        String transactionCode,
-        String status
-    ) {
-        VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
-            VRNA__System_Policy__c = policyId,
-            VRNA__Transaction_Code__c = transactionCode,
-            VRNA__Status__c = status
-        );
-        return downloadDetail;
-    }
+	static SMS_Template__c createSMSTemplate() {
+		SMS_Template__c template = new SMS_Template__c(
+			Name__c = 'Test Template',
+			Body__c = 'Hello, this is a test Template.',
+			IsActive__c = true
+		);
+		insert template;
+		return template;
+	}
 }

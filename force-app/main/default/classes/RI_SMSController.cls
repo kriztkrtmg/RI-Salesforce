@@ -22,7 +22,7 @@ public with sharing class RI_SMSController {
     public static List<SMS_Template__c> getSMSTemplates() {
         try {
             // Query all active SMS templates from the database
-            List<SMS_Template__c> templates = [SELECT Id, Name__c, Body__c, IsActive__c ,Category__c 
+            List<SMS_Template__c> templates = [SELECT Id, Name__c, Body__c, IsActive__c 
                                                FROM SMS_Template__c 
                                                WHERE IsActive__c = true];
             
@@ -43,37 +43,14 @@ public with sharing class RI_SMSController {
     * @throws Exception - If there's an error during SMS sending
     */
     @AuraEnabled
-    public static void sendTwilioSMS(String toNumber, String messageBody, id policyId) {
-        try {
-            // Validate input parameters
-            if (String.isBlank(toNumber)) {
-                throw new AuraHandledException('Phone number cannot be empty');
-            }
-            if (String.isBlank(messageBody)) {
-                throw new AuraHandledException('Message body cannot be empty');
-            }
-            if (policyId == null) {
-                throw new AuraHandledException('Policy Id cannot be null');
-            }
-
-            // Initialize list to hold SMS details
-            List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
-            // Create SMS detail object with recipient info and message
-            smsMessagesToSend.add(new TwilioSF.TwilioSendSMS.SmsDetail(toNumber, messageBody, policyId));
-
-            // Send SMS if there are messages to send
-            if (!smsMessagesToSend.isEmpty()) {
-                // Call the invocable method which returns void
-                TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
-            } else {
-                throw new AuraHandledException('No messages to send');
-            }
-        } catch (Exception e) {
-            // Log the error for debugging
-            System.debug(LoggingLevel.ERROR, 'Error sending SMS: ' + e.getMessage() + '\n' + e.getStackTraceString());
-
-            // Throw a user-friendly error message
-            throw new AuraHandledException('Failed to send SMS: ' + e.getMessage());
+    public static void sendSMS(String toNumber, String messageBody, Id accountId) {
+        // Initialize list to hold SMS details
+        List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
+        // Create SMS detail object with recipient info and message
+        smsMessagesToSend.add(new TwilioSF.TwilioSendSMS.SmsDetail(toNumber, messageBody, accountId));
+        // Send SMS if there are messages to send
+        if (!smsMessagesToSend.isEmpty()) {
+            TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
         }
     }
     
@@ -87,12 +64,12 @@ public with sharing class RI_SMSController {
     * @return Event - The created Event record
     */
     @AuraEnabled
-    public static Event createTwilioEvent(Id whatId, String messageBody) {
+    public static Event createEvent(Id whatId, String messageBody) {
         // Create new Event record
         Event event = new Event();
         // Set event properties
         event.WhatId = whatId;              // Link to related record
-        event.Subject = 'SMS in Queue';         // Set event subject
+        event.Subject = 'SMS Sent';         // Set event subject
         event.StartDateTime = System.now(); // Set start time to current time
         event.EndDateTime = System.now();   // Set end time to current time
         event.Description = messageBody;    // Store SMS content
