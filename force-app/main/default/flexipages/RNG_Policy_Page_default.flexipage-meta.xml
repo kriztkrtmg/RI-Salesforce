@@ -3355,6 +3355,18 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>sendSms</componentName>
+                <identifier>c_sendSms</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>

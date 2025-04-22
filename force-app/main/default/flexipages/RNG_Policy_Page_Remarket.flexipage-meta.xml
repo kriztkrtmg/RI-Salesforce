@@ -7355,15 +7355,8 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_NAICSLookupHandler</componentName>
-                <identifier>c_ri_NAICSLookupHandler</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.Name}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>CL</rightValue>
-                    </criteria>
-                </visibilityRule>
+                <componentName>sendSms</componentName>
+                <identifier>c_sendSms</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
