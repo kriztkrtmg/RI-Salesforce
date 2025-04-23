@@ -133,6 +133,13 @@
                     <stringValue>Mortgagee Pay</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.Pay_Mode__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Autopay</stringValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Assign_SMS_To_Be_Sent_Mortgagee_Pay</targetReference>
             </connector>

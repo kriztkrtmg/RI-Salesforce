@@ -703,13 +703,13 @@
     </textTemplates>
     <textTemplates>
         <name>PreRenewalMortgageePaySMS_1_Template</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews tomorrow. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.&lt;/span&gt;&lt;/p&gt;</text>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews tomorrow. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalMortgageePaySMS_7_Template</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.&lt;/span&gt;&lt;/p&gt;</text>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalPersonalSMS_15_Template</name>
