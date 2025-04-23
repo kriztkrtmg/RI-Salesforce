@@ -34,18 +34,16 @@ export default class PolicyPipelineTable extends LightningElement {
 
     @api
     set policies(value) {
-        console.log('policies setter', value);
-
         this._policies = value.map((policy) => ({
             ...policy,
             accountLink: `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`,
             accountName: policy.VRNA__Account__r.Name,
-            policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`
+            policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
+            tag: policy.Tag__c, 
         }));
     }
     
     get policies() {
-        console.log("getter policies", this._policies);
         return this._policies;
     }
     

@@ -21,6 +21,7 @@ The conditions are prioritized in the above order. If none match, the field retu
         
         IF(
             AND(
+                ISBLANK(VRNA__Superseded_By__c),
                 ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
                 NOT(ISBLANK(VRNA__Next_X_Date__c)),
                 VRNA__Next_X_Date__c &gt;= TODAY(),

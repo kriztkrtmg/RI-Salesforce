@@ -4,6 +4,7 @@ public with sharing class RI_PolicyPipelineExtractor {
     };
 
     private static final List<String> VALID_RECORD_TYPES = new List<String>{'Prospective_PL', 'Prospective_P_C'};
+    private static final List<String> VALID_TAG_TYPES = new List<String>{'Fresh','Cross-sell', 'Win-back'};
 
     @AuraEnabled(cacheable=true)
     public static List<VRNA__Policy__c> getPolicyPipelineData() {
@@ -18,9 +19,11 @@ public with sharing class RI_PolicyPipelineExtractor {
                 VRNA__Account__r.Id,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.VRNA__Email__c,
-                VRNA__Account__r.Phone
+                VRNA__Account__r.Phone,
+                Tag__c
             FROM VRNA__Policy__c
             WHERE RecordType.DeveloperName IN :VALID_RECORD_TYPES
+            AND Tag__c IN :VALID_TAG_TYPES
             AND VRNA__Status__c IN :VALID_STATUSES
             AND CCV_Policy__c = false
             ORDER BY CreatedDate DESC
