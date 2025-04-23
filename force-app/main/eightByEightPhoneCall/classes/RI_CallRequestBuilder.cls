@@ -44,7 +44,10 @@ public with sharing class RI_CallRequestBuilder {
 		// Get agent ID for current user
 		User currentUser = [SELECT Eightx8_Agent_ID__c FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 		if (String.isBlank(currentUser.Eightx8_Agent_ID__c)) {
-			throw new AuraHandledException('Agent ID not found. Please contact Product Support Team.');
+			String msg = 'Agent ID not found. Please contact Product Support Team.';
+			AuraHandledException e = new AuraHandledException(msg);
+			e.setMessage(msg);
+			throw e;
 		}
 		request.agentId = currentUser.Eightx8_Agent_ID__c;
 
@@ -78,7 +81,10 @@ public with sharing class RI_CallRequestBuilder {
 		request.callSource = callSource;
 
 		if (String.isBlank(policy.VRNA__Account__r.Normalized_Phone_Number__c)) {
-			throw new AuraHandledException('Phone number not found for the account. Call cannot be initiated.');
+			String msg = 'Phone number not found for the account. Call cannot be initiated.';
+			AuraHandledException e = new AuraHandledException(msg);
+			e.setMessage(msg);
+			throw e;
 		}
 		request.contactNumber = policy.VRNA__Account__r.Normalized_Phone_Number__c;
 		request.accountName = policy.VRNA__Account__r.Name;
@@ -86,7 +92,10 @@ public with sharing class RI_CallRequestBuilder {
 		// Get queue ID based on branch
 		String queueId = BRANCH_TO_QUEUE_MAP.get(policy.VRNA__Branch__c);
 		if (String.isBlank(queueId)) {
-			throw new AuraHandledException('This functionality is only available for users on the 8x8 platform.');
+			String msg = 'This functionality is only available for users on the 8x8 platform.';
+			AuraHandledException e = new AuraHandledException(msg);
+			e.setMessage(msg);
+			throw e;
 		}
 		request.queueId = queueId;
 

@@ -111,7 +111,12 @@ public with sharing class RI_EightByEightCallService {
 			return response;
 		} catch (System.CalloutException e) {
 			Logger.error('Callout failed: ' + e.getMessage());
-			throw new AuraHandledException('Network error while initiating the call. Please try again later.');
+			Logger.saveLog();
+
+			String msg = 'Network error while initiating the call. Please try again later.';
+			AuraHandledException ahe = new AuraHandledException(msg);
+			ahe.setMessage(msg);
+			throw ahe;
 		}
 	}
 
@@ -137,14 +142,22 @@ public with sharing class RI_EightByEightCallService {
 					RI_CallServiceHelper.updateCallStatusOnPolicy(callRequest.policyId, false);
 				}
 				Logger.error('Failed to initiate call. Response: ' + response.getBody());
-				throw new AuraHandledException('Please mark yourself available on 8x8 Contact Center and try again.');
+				Logger.saveLog();
+
+				String msg = 'Please mark yourself available on 8x8 Contact Center and try again.';
+				AuraHandledException ahe = new AuraHandledException(msg);
+				ahe.setMessage(msg);
+				throw ahe;
 			}
 		} else {
 			String errorMsg = 'Status code: ' + response.getStatusCode() + ' - Response: ' + response.getBody();
 			Logger.error('Callout failed with ' + errorMsg);
-			throw new AuraHandledException(
-				'Call service unavailable. Please mark yourself available on 8x8 Contact Center and try again.'
-			);
+			Logger.saveLog();
+
+			String msg = 'Call service unavailable. Please mark yourself available on 8x8 Contact Center and try again.';
+			AuraHandledException ahe = new AuraHandledException(msg);
+			ahe.setMessage(msg);
+			throw ahe;
 		}
 	}
 }

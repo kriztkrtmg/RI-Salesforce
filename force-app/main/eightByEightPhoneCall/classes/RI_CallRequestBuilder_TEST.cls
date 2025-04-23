@@ -95,7 +95,7 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assert(true, e.getMessage().contains('Agent ID not found'));
+				System.assertEquals(true, e.getMessage().contains('Agent ID not found'), 'Exception message mismatch: ' + e.getMessage());
 			}
 		}
 	}
@@ -119,7 +119,7 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assert(true, e.getMessage().contains('Phone number not found'));
+				System.assertEquals(true, e.getMessage().contains('Phone number not found'), 'Exception message mismatch: ' + e.getMessage());
 			}
 		}
 	}
@@ -143,7 +143,7 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assert(true, e.getMessage().contains('only available for users on the 8x8 platform'));
+				System.assertEquals(true, e.getMessage().contains('only available for users on the 8x8 platform'), 'Exception message mismatch : ' + e.getMessage());
 			}
 		}
 	}

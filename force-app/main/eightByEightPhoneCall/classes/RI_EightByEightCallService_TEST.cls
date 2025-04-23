@@ -79,7 +79,7 @@ private class RI_EightByEightCallService_TEST {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException due to missing interactionGuid');
 		} catch (AuraHandledException e) {
-			System.assert(true, e.getMessage().contains('Please mark yourself available'));
+			System.assertEquals(true, e.getMessage().contains('Please mark yourself available'), 'Exception message mismatch : ' + e.getMessage());
 		}
 		Test.stopTest();
 	}
@@ -95,7 +95,7 @@ private class RI_EightByEightCallService_TEST {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException due to 500 error');
 		} catch (AuraHandledException e) {
-			System.assert(true, e.getMessage().contains('Call service unavailable'));
+			System.assertEquals(true, e.getMessage().contains('Call service unavailable'), 'Exception message mismatch : ' + e.getMessage());
 		}
 		Test.stopTest();
 	}
@@ -111,7 +111,7 @@ private class RI_EightByEightCallService_TEST {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException from CalloutException');
 		} catch (AuraHandledException e) {
-			System.assert(true, e.getMessage().contains('Network error while initiating the call'));
+			System.assertEquals(true, e.getMessage().contains('Network error while initiating the call'), 'Exception message mismatch : ' + e.getMessage());
 		}
 		Test.stopTest();
 	}

@@ -26,10 +26,6 @@ public with sharing class RI_EightByEightCallController {
 			RI_EightByEightCallService.makeCallout(callRequest);
 
 			Logger.saveLog();
-		} catch (AuraHandledException e) {
-			Logger.error('Call to customer initiation failed: ' + e.getMessage());
-			Logger.saveLog();
-			throw e;
 		} catch (Exception e) {
 			Logger.error(
 				'Unexpected error while initiating call to the customer: ' +
@@ -38,7 +34,11 @@ public with sharing class RI_EightByEightCallController {
 					e.getStackTraceString()
 			);
 			Logger.saveLog();
-			throw new AuraHandledException('An unexpected error occurred. Please contact support.');
+
+			String msg = 'An unexpected error occurred. Please contact support.';
+			AuraHandledException ahe = new AuraHandledException(msg);
+			ahe.setMessage(msg);
+			throw ahe;
 		}
 	}
 }
