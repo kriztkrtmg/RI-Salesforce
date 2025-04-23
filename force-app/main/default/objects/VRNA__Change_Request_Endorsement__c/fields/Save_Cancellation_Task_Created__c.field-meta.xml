@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Save_Cancellation_Task_Created__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Used to track if this PCH triggered the save cancellation or save pending cancellation task.</description>
+    <externalId>false</externalId>
+    <label>Save Cancellation Task Created?</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
