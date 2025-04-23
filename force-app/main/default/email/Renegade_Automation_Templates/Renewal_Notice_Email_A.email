@@ -99,8 +99,14 @@
                                         0)} days on {!relatedTo.VRNA__Expiration_Date__c}.
                                     </p>
                                     <br/>
-                                    <p class="email-text">Since your premium is paid by your lender, they are responsible for making the payment. We have reached out to your current mortgagee, regarding the renewal payment.
-                                    </p>
+                                        <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.Mortgagee_Full_Name__c))}">
+                                            <p class="email-text">Since your premium is paid by your lender, they are responsible for making the payment. We will be reaching out to your current mortgagee, {!relatedTo.Mortgagee_Full_Name__c}, located at {!relatedTo.Mortgagee_Street_Address__c}, {!relatedTo.Mortgagee_City__c}, {!relatedTo.Mortgagee_State__c}, {!relatedTo.Mortgagee_Zip__c} regarding the renewal payment.
+                                            </p>
+                                        </apex:outputPanel>
+                                        <apex:outputPanel rendered="{!ISBLANK(relatedTo.Mortgagee_Full_Name__c)}">
+                                            <p class="email-text">Since your premium is paid by your lender, they are responsible for making the payment.
+                                            </p>
+                                        </apex:outputPanel>
                                 </apex:outputPanel>
                                 <apex:outputPanel rendered="{!AND(relatedTo.Pay_Mode__c == 'Autopay', relatedTo.Payment_Type__c != 'Mortgagee Pay')}">
                                     <p class="email-text"> This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c}
