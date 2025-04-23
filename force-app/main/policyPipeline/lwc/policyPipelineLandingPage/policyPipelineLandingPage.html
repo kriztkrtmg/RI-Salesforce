@@ -1,22 +1,40 @@
 <template>
-        
-        <!-- Loader -->
-        <template if:true={loading}>
-            <div class="slds-p-around_medium slds-align_absolute-center">
-                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
-            </div>
-        </template>
 
-        <!-- Table -->
-        <template if:true={policies}>
-            <c-policy-pipeline-table policies={policies}></c-policy-pipeline-table>
-        </template>
+    <!-- Loader -->
+    <template if:true={loading}>
+        <div class="slds-p-around_medium slds-align_absolute-center">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
 
-        <!-- Error -->
-        <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-                Error loading policies: {error.body.message}
-            </div>
-        </template>
+    <!-- Table + Pagination -->
+    <template if:true={policies}>
+        <c-policy-pipeline-table policies={policies}></c-policy-pipeline-table>
+
+        <div class="slds-p-around_medium slds-align_absolute-center">
+            <lightning-button
+                label="Previous"
+                onclick={handlePreviousPage}
+                disabled={isPreviousPageDisabled}
+                class="slds-m-right_small"
+            ></lightning-button>
+
+            <span>Page {pageNumber} of {totalPages}</span>
+
+            <lightning-button
+                label="Next"
+                onclick={handleNextPage}
+                disabled={isNextPageDisabled}
+                class="slds-m-left_small"
+            ></lightning-button>
+        </div>
+    </template>
+
+    <!-- Error -->
+    <template if:true={error}>
+        <div class="slds-text-color_error slds-p-around_medium">
+            Error loading policies: {error.body.message}
+        </div>
+    </template>
 
 </template>

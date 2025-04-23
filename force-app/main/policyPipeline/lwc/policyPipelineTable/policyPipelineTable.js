@@ -1,4 +1,4 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api } from 'lwc';
 
 const COLUMNS = [
     {
@@ -30,26 +30,13 @@ const COLUMNS = [
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
-    @track _policies = [];
-
-    @api
-    set policies(value) {
-        this._policies = value.map((policy) => ({
-            ...policy,
-            accountLink: `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`,
-            accountName: policy.VRNA__Account__r.Name,
-            policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-            tag: policy.Tag__c, 
-        }));
-    }
-    
-    get policies() {
-        return this._policies;
-    }
-    
+    @api policies
     columns = COLUMNS;
-    
+
     handleRowAction(event) {
         console.log('Row action triggered', event.detail.row);
     }
+  
 }
+
+
