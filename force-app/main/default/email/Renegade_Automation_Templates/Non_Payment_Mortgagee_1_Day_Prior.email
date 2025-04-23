@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Your Coverage Cancels Tomorrow"
+<messaging:emailTemplate subject="Urgent Action Required: Last Chance to Save Your Policy⚠️"
    recipientType="Contact" relatedToType="VRNA__Policy__c">
    <messaging:htmlEmailBody>
       <html>
@@ -65,6 +65,10 @@
             <div>
                <c:riEmailHeader />
             </div>
+            <!-- Header Section -->
+            <div class="header">
+               <h2>Your Coverage Cancels Tomorrow</h2>
+            </div>
             <!-- Email Body-->
             <div class="email-container">
                <table role="presentation" class="email-table">
@@ -76,7 +80,7 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__c}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
+                           <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
                            <p class="email-text">Please reach out to your Mortgage Company today to ensure payment is processed. If your payment has already been processed, no action is needed.
                            </p>
                            <p class="email-text">If you need assistance with the payment process, feel free to reach out to us.

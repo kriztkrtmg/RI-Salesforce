@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Non Payment Mortgagee Follow-Up</name>
     <style>none</style>
-    <subject>Your Insurance Coverage is at Risk</subject>
+    <subject>Action Needed: Your Insurance Coverage is at Risk ⚠️</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
