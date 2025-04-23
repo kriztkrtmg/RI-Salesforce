@@ -3,22 +3,24 @@ public class RI_CallRequestBuilder_TEST {
 	@TestSetup
 	static void setupTestData() {
 		// Standard test setup
-		AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
-		insert billingFormat;
-
-		AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
-		insert bank;
-
-		AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
-		ledger.Name = 'Renegade Insurance';
-		insert ledger;
-
-		Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
-		insert billingCompany;
-
 		User userWithAgentId = RI_TestUtility.createAdminUser();
 		userWithAgentId.Eightx8_Agent_ID__c = 'AGENT_123';
 		update userWithAgentId;
+
+		System.runAs(userWithAgentId) {
+			AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+			insert billingFormat;
+
+			AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
+			insert bank;
+
+			AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
+			ledger.Name = 'Renegade Insurance';
+			insert ledger;
+
+			Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
+			insert billingCompany;
+		}
 	}
 
 	@IsTest
@@ -84,7 +86,11 @@ public class RI_CallRequestBuilder_TEST {
 
 	@IsTest
 	static void testMissingAgentIdThrowsException() {
-		User user = RI_TestUtility.createAdminUser(); // no agent ID
+		Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
+		User user = RI_TestUtility.createUser('Test', 'User', profileId); // no agent ID
+		user.Id = null;
+		insert user;
+
 		System.runAs(user) {
 			Account acc = RI_TestUtility.createAccount('Test Account');
 			acc.Agency__c = 'Renegade Insurance';
