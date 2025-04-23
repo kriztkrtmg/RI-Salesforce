@@ -33,17 +33,17 @@ public class RI_SMSController_TEST {
     static void testSendSMS() {
         Account testAccount = [SELECT Id FROM Account where name = 'Test Account' limit 1];
         String testPhoneNumber = '1234567890';
-        String testMessage = 'Test SMS message';
+        String testMessage = 'Test message';
         
     
     
         Test.startTest();
-        RI_SMSController.sendSMS(testPhoneNumber, testMessage, testAccount.Id);
+        RI_SMSController.sendTwilioSMS(testPhoneNumber, testMessage, testAccount.Id);
         Test.stopTest();
         
         // Verify that an event was created
         List<TwilioSF__Message__c> twiloSMS = [SELECT Id, TwilioSF__Direction__c,TwilioSF__Body__c from TwilioSF__Message__c limit 1 ];
-        System.assertEquals('Test SMS message', twiloSMS[0].TwilioSF__Body__c , 'Body of SMS should match');
+        System.assertEquals('Test message', twiloSMS[0].TwilioSF__Body__c , 'Body of SMS should match');
         System.assertEquals('outbound-api', twiloSMS[0].TwilioSF__Direction__c ,'Direction Should be Outbound API' );
         
     }
@@ -55,12 +55,12 @@ public class RI_SMSController_TEST {
         String testMessage = 'Test event message';
         
         Test.startTest();
-        Event createdEvent = RI_SMSController.createEvent(testPolicy.Id, testMessage);
+        Event createdEvent = RI_SMSController.createTwilioEvent(testPolicy.Id, testMessage);
         Test.stopTest();
         
         // Verify the created event
         System.assertEquals(testPolicy.Id, createdEvent.WhatId, 'Event should be linked to Policy');
-        System.assertEquals('SMS Sent', createdEvent.Subject, 'Event subject should be SMS Sent');
+        System.assertEquals('SMS in Queue', createdEvent.Subject, 'Event subject should be SMS in Queue');
         System.assertEquals(testMessage, createdEvent.Description, 'Event description should match message');
         System.assertEquals('SMS', createdEvent.Type, 'Event type should be SMS');
     }

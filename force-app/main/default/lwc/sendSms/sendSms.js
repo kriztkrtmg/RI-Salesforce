@@ -1,7 +1,7 @@
 import { LightningElement,track ,api, wire} from 'lwc';
 import getSMSTemplates from '@salesforce/apex/RI_SMSController.getSMSTemplates';
-import sendSMS from '@salesforce/apex/RI_SMSController.sendSMS';
-import createEvent from '@salesforce/apex/RI_SMSController.createEvent';
+import sendTwilioSMS from '@salesforce/apex/RI_SMSController.sendTwilioSMS';
+import createTwilioEvent from '@salesforce/apex/RI_SMSController.createTwilioEvent';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getRecord } from 'lightning/uiRecordApi';
 import ACCOUNT_PHONE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.Phone';
@@ -16,6 +16,9 @@ export default class SendSms extends LightningElement {
     @track selectedSMSTemplateId = '';
     @track smsTemplateOptions = [];
     @track selectedContactPhone = '';
+    @track selectedCategory = 'All';
+    @track categoryOptions = [];
+    @track allTemplates = [];
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_PHONE_FIELD] })
     wiredPolicy({ error, data }) {
@@ -34,21 +37,48 @@ export default class SendSms extends LightningElement {
     fetchSMSTemplates() {
         getSMSTemplates()
             .then(templates => {
-                this.smsTemplateOptions = [
-                    { label: 'None', value: '' },
-                    ...templates.map(template => ({
-                        label: template.Name__c,
-                        value: template.Id,
-                        body: template.Body__c,
+                this.allTemplates = templates;
+                const categories = new Set(templates.map(template => template.Category__c));
+                this.categoryOptions = [
+                    { label: 'All', value: 'All' },
+                    ...Array.from(categories).map(category => ({
+                        label: category,
+                        value: category
                     }))
                 ];
-                this.resetForm();
+                
+                this.updateTemplateOptions();
             })
             .catch(error => {
                 console.error('Error fetching SMS templates:', error);
                 this.smsTemplateOptions = [{ label: 'None', value: '' }];
+                this.categoryOptions = [{ label: 'All', value: 'All' }];
             });
-    } 
+    }
+
+    updateTemplateOptions() {
+        const filteredTemplates = this.selectedCategory === 'All' 
+            ? this.allTemplates 
+            : this.allTemplates.filter(template => template.Category__c === this.selectedCategory);
+
+        this.smsTemplateOptions = [
+            { label: 'None', value: '' },
+            ...filteredTemplates.map(template => ({
+                label: template.Name__c,
+                value: template.Id,
+                body: template.Body__c,
+            }))
+        ];
+    }
+
+    handleSMSCategoryChange(event) {
+        this.selectedCategory = event.target.value;
+        this.updateTemplateOptions();
+        this.selectedSMSTemplateId = '';
+        this.isTemplateNone = true;
+        this.isTemplateSelected = false;
+        this.smsBodyPreview = '';
+    }
 
     handleSMSTemplateChange(event) {
         this.selectedSMSTemplateId = event.target.value;
@@ -71,10 +101,12 @@ export default class SendSms extends LightningElement {
                 this.smsBodyPreview = '';
             }
         }
+    }
 
-        setTimeout(() => {
+    renderedCallback() {
+        if (this.smsBodyPreview) {
             this.renderEmailBodyPreview();
-        }, 0);
+        }
     }
 
     resetForm() {
@@ -82,6 +114,8 @@ export default class SendSms extends LightningElement {
         this.smsBodyPreview = '';
         this.isTemplateNone = true;
         this.isTemplateSelected = false;
+        this.selectedCategory = 'All';
+        this.updateTemplateOptions();
         this.renderEmailBodyPreview();
     }
 
@@ -116,7 +150,7 @@ export default class SendSms extends LightningElement {
         }
     }
 
-    async _sendSMS() {
+    async sendTwiloSMS() {
         if (!this.selectedContactPhone) {
             this.showToast('Error', 'Please select a contact with a phone number', 'error');
             return;
@@ -129,13 +163,13 @@ export default class SendSms extends LightningElement {
 
         this.isLoading = true;
 
-        sendSMS({
+        sendTwilioSMS({
             toNumber: this.selectedContactPhone,
             messageBody: this.smsBodyPreview,
-            contactId: this.recordId
+            policyId: this.recordId
         })
         .then(result => {
-            this._createEvent();
+            this.createTwilioEvent();
             this.showToast('Success', 'SMS sent successfully!', 'success');
             this.closeModal();
         })
@@ -147,16 +181,16 @@ export default class SendSms extends LightningElement {
         });
     }
 
-    async _createEvent() {
-        createEvent({
+    async createTwilioEvent() {
+        createTwilioEvent({
             whatId: this.recordId,
             messageBody: this.smsBodyPreview
         })
         .then(result => {
         })
         .catch(error => {
-            console.error('Error creting evenet SMS:', error);
-            this.showToast('Error', error.body?.message || 'Failed to send SMS', 'error');
+            console.error('Error creating Twilio event:', error);
+            this.showToast('Error', error.body?.message || 'Failed to create Twilio event', 'error');
         }).finally(() => {
             this.isLoading = false;
         });

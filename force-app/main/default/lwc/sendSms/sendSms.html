@@ -35,10 +35,10 @@
                     <div class="slds-grid slds-gutters">
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
-                                label="Select Template:"
-                                options={smsTemplateOptions}
-                                value={selectedSMSTemplateId}
-                                onchange={handleSMSTemplateChange}>
+                                label="Select Category:"
+                                options={categoryOptions}
+                                value={selectedCategory}
+                                onchange={handleSMSCategoryChange}>
                             </lightning-combobox>
                         </div>
                         <div class="slds-col slds-size_1-of-2">
@@ -50,9 +50,19 @@
                             </lightning-input>
                         </div>
                     </div>
+                    <div class="slds-grid slds-gutters slds-m-top_small">
+                        <div class="slds-col slds-size_1-of-1">
+                            <lightning-combobox
+                                label="Select Template:"
+                                options={smsTemplateOptions}
+                                value={selectedSMSTemplateId}
+                                onchange={handleSMSTemplateChange}>
+                            </lightning-combobox>
+                        </div>
+                    </div>
 
                     <template if:true={isTemplateSelected}>
-                        <lightning-card title="Formatted SMS Body">
+                        <lightning-card title="SMS Preview">
                             <div class="sms-body-preview" lwc:dom="manual"></div>
                         </lightning-card>  
                     </template>
@@ -62,7 +72,7 @@
                 <footer class="slds-modal__footer">
                     <lightning-button label="Cancel" onclick={closeModal} style="margin-right: 10px;"></lightning-button>
                     <lightning-button label="Clear" onclick={clearForm} style="margin-right: 10px;"></lightning-button>
-                    <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={_sendSMS}></lightning-button>
+                    <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={sendTwiloSMS}></lightning-button>
                 </footer>
                 
             </div>
