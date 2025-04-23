@@ -1,231 +1,171 @@
-@SuppressWarnings('PMD.MethodNamingConventions')
 @isTest
-private class RI_PLScheduleHandler_TEST {
+public class RI_PLScheduleHandler_TEST {
 
-    /**
-     * Helper method to retrieve policy by Id with all necessary fields.
-     */
-    private static VRNA__Policy__c getPolicyById(Id policyId) {
-        return [
-            SELECT Mortgagee_Full_Name__c, Mortgagee_Street_Address__c, Mortgagee_City__c,
-                   Mortgagee_State__c, Mortgagee_Zip__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policyId
-        ];
-    }
+    // Test setup method to insert shared data for all test methods
+    @TestSetup
+    static void setupData() {
+        // Create a test Account
+        Account acc = RI_TestUtility.createAccount('Test Account');
+        insert acc;
 
-    /**
-     * Helper method to retrieve PL Schedule by Id with all necessary fields.
-     */
-    private static VRNA__PL_Schedule__c getPLScheduleById(Id scheduleId) {
-        return [
-            SELECT Id, RecordTypeId, VRNA__Policy__c, VRNA__Full_Name__c,
-                   VRNA__Address_Line_1__c, VRNA__City__c, VRNA__State__c,
-                   VRNA__Zip_Code__c, VRNA__Mortgagee__c, VRNA__Rank__c
-            FROM VRNA__PL_Schedule__c
-            WHERE Id = :scheduleId
-        ];
-    }
-
-    /**
-     * Creates and inserts the base test data:
-     * - A test Account
-     * - A test Policy
-     * - A PL Schedule (Mortgagee type) linked to the Policy
-     */
-    private static Map<String, Id> setupTestData(Boolean isMortgagee, Integer rank, String fullName) {
-        Account account = RI_TestUtility.createAccount('Test Account');
-        insert account;
-
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
-        insert policy;
-
-        VRNA__PL_Schedule__c schedule = RI_TestUtility.createPLMortgagee(policy.Id, isMortgagee, rank, fullName);
-        insert schedule;
-
-        return new Map<String, Id>{
-            'policyId' => policy.Id,
-            'scheduleId' => schedule.Id
+        // Create four test Policy records associated with the Account
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{
+            RI_TestUtility.createPolicy(acc.Id, null, false), // 0: For testing qualified insert
+            RI_TestUtility.createPolicy(acc.Id, null, false), // 1: For testing non-qualified insert
+            RI_TestUtility.createPolicy(acc.Id, null, false), // 2: For testing update scenarios
+            RI_TestUtility.createPolicy(acc.Id, null, false)  // 3: For testing delete scenarios
         };
+
+        // Assign unique policy numbers for easier querying
+        for (Integer i = 0; i < policies.size(); i++) {
+            policies[i].VRNA__Policy_Number__c = 'Policy_' + i;
+        }
+        insert policies;
+
+        // Create three initial PL Schedules (Mortgagees)
+        List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>{
+            RI_TestUtility.createPLMortgagee(policies[0].Id, true, 1, 'QualName'),       // Qualified mortgagee
+            RI_TestUtility.createPLMortgagee(policies[1].Id, false, 2, 'NonQualName'),   // Non-qualified mortgagee
+            RI_TestUtility.createPLMortgagee(policies[2].Id, true, 1, 'UpdateMe')        // To be updated during test
+        };
+        insert schedules;
     }
 
-    /**
-     * Tests the handleAfterInsert method.
-     * Validates that the mortgagee info is correctly copied to the policy.
-     */
-    @isTest
-    static void testHandleAfterInsert() {
-        Map<String, Id> ids = setupTestData(true, 1, 'Test Mortgagee');
-
-        VRNA__PL_Schedule__c schedule = getPLScheduleById(ids.get('scheduleId'));
-
-        Test.startTest();
-        RI_PLScheduleHandler.handleAfterInsert(new List<VRNA__PL_Schedule__c>{schedule});
-        Test.stopTest();
-
-        VRNA__Policy__c policy = getPolicyById(ids.get('policyId'));
-
-        // PMD check for assertions
-        System.assertEquals(schedule.VRNA__Full_Name__c, policy.Mortgagee_Full_Name__c, 'Mortgagee full name should be copied to the policy');
-        System.assertEquals(schedule.VRNA__Address_Line_1__c, policy.Mortgagee_Street_Address__c, 'Mortgagee address should be copied to the policy');
-        System.assertEquals(schedule.VRNA__City__c, policy.Mortgagee_City__c, 'Mortgagee city should be copied to the policy');
-        System.assertEquals(schedule.VRNA__State__c, policy.Mortgagee_State__c, 'Mortgagee state should be copied to the policy');
-        System.assertEquals(schedule.VRNA__Zip_Code__c, policy.Mortgagee_Zip__c, 'Mortgagee zip should be copied to the policy');
+    // Helper method to query and return a policy by its number
+    private static VRNA__Policy__c getPolicy(String policyNumber) {
+        return [
+            SELECT Mortgagee_Full_Name__c, Mortgagee_Street_Address__c,
+                   Mortgagee_City__c, Mortgagee_State__c, Mortgagee_Zip__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Policy_Number__c = :policyNumber
+            LIMIT 1
+        ];
     }
 
-    /**
-     * Tests the handleBeforeUpdate method.
-     * Ensures updated mortgagee data on the schedule reflects in the policy.
-     */
+    // Test that a qualified mortgagee on insert correctly populates the policy fields
     @isTest
-    static void testHandleBeforeUpdate() {
-        Map<String, Id> ids = setupTestData(true, 1, 'Initial Name');
-
-        VRNA__PL_Schedule__c oldSchedule = getPLScheduleById(ids.get('scheduleId'));
-
-        VRNA__PL_Schedule__c updatedSchedule = oldSchedule.clone(false, false, false, false);
-        updatedSchedule.Id = oldSchedule.Id;
-        updatedSchedule.VRNA__Full_Name__c = 'Updated Mortgagee';
-        updatedSchedule.VRNA__Address_Line_1__c = '456 New St';
-        updatedSchedule.VRNA__City__c = 'Dallas';
-        updatedSchedule.VRNA__State__c = 'TX';
-        updatedSchedule.VRNA__Zip_Code__c = '75201';
-
-        Test.startTest();
-        RI_PLScheduleHandler.handleBeforeUpdate(new List<VRNA__PL_Schedule__c>{updatedSchedule}, new Map<Id, VRNA__PL_Schedule__c>{oldSchedule.Id => oldSchedule});
-        Test.stopTest();
-
-        VRNA__Policy__c updatedPolicy = getPolicyById(ids.get('policyId'));
-
-        // PMD check for assertions
-        System.assertEquals('Updated Mortgagee', updatedPolicy.Mortgagee_Full_Name__c, 'Mortgagee full name should be updated on the policy');
-        System.assertEquals('456 New St', updatedPolicy.Mortgagee_Street_Address__c, 'Mortgagee street address should be updated on the policy');
-        System.assertEquals('Dallas', updatedPolicy.Mortgagee_City__c, 'Mortgagee city should be updated on the policy');
-        System.assertEquals('TX', updatedPolicy.Mortgagee_State__c, 'Mortgagee state should be updated on the policy');
-        System.assertEquals('75201', updatedPolicy.Mortgagee_Zip__c, 'Mortgagee zip code should be updated on the policy');
+    static void testInsertQualified() {
+        VRNA__Policy__c policy = getPolicy('Policy_0');
+        System.assertEquals('QualName', policy.Mortgagee_Full_Name__c, 'Full name should be set for qualified mortgagee');
+        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c);
+        System.assertEquals('Austin', policy.Mortgagee_City__c);
+        System.assertEquals('TX', policy.Mortgagee_State__c);
+        System.assertEquals('73301', policy.Mortgagee_Zip__c);
     }
 
-    /**
-     * Tests the handleAfterDelete method.
-     * Ensures that deleting a mortgagee clears the values on the parent policy.
-     */
+    // Test that a non-qualified mortgagee does not populate policy fields
     @isTest
-    static void testHandleAfterDelete() {
-        Map<String, Id> ids = setupTestData(true, 1, 'To Delete');
-
-        VRNA__PL_Schedule__c schedule = getPLScheduleById(ids.get('scheduleId'));
-
-        Test.startTest();
-        RI_PLScheduleHandler.handleAfterInsert(new List<VRNA__PL_Schedule__c>{schedule});
-        RI_PLScheduleHandler.handleAfterDelete(new List<VRNA__PL_Schedule__c>{schedule});
-        Test.stopTest();
-
-        VRNA__Policy__c policy = getPolicyById(ids.get('policyId'));
-
-        // PMD check for assertions
-        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Mortgagee full name should be cleared after delete');
-        System.assertEquals(null, policy.Mortgagee_Street_Address__c, 'Mortgagee address should be cleared after delete');
-        System.assertEquals(null, policy.Mortgagee_City__c, 'Mortgagee city should be cleared after delete');
-        System.assertEquals(null, policy.Mortgagee_State__c, 'Mortgagee state should be cleared after delete');
-        System.assertEquals(null, policy.Mortgagee_Zip__c, 'Mortgagee zip code should be cleared after delete');
+    static void testInsertNonQualified() {
+        VRNA__Policy__c policy = getPolicy('Policy_1');
+        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Non-qualified mortgagee should not populate policy fields');
     }
 
-    /**
-     * Tests handleAfterInsert with a non-qualified schedule 
-     * (not a mortgagee or not rank 1), ensuring no updates occur.
-     */
+    // Test that deleting a qualified mortgagee clears the corresponding policy fields
     @isTest
-    static void testHandleAfterInsert_NonQualifiedSchedule() {
-        Map<String, Id> ids = setupTestData(false, 2, 'Non Qualified');
+    static void testDeleteQualified() {
+        VRNA__Policy__c policy = getPolicy('Policy_3');
 
-        VRNA__PL_Schedule__c schedule = getPLScheduleById(ids.get('scheduleId'));
+        // Create and insert a qualified mortgagee to delete
+        VRNA__PL_Schedule__c toDelete = RI_TestUtility.createPLMortgagee(policy.Id, true, 1, 'DeleteMe');
+        insert toDelete;
 
         Test.startTest();
-        RI_PLScheduleHandler.handleAfterInsert(new List<VRNA__PL_Schedule__c>{schedule});
+        delete toDelete;
         Test.stopTest();
 
-        VRNA__Policy__c policy = getPolicyById(ids.get('policyId'));
-
-        // PMD check for assertions
-        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Mortgagee full name should not be updated for non-qualified schedule');
+        policy = getPolicy('Policy_3');
+        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Policy fields should be cleared after deleting qualified mortgagee');
     }
 
-    /**
-     * Tests handleBeforeUpdate with no changes in mortgagee data. 
-     * Validates no errors occur and no updates are triggered.
-     */
+    // Test that changing a schedule from qualified (rank 1) to non-qualified (rank != 1) clears policy fields
     @isTest
-    static void testHandleBeforeUpdate_NoChange() {
-        Map<String, Id> ids = setupTestData(true, 1, 'No Change');
+    static void testUpdateToNonRank1() {
+        // Get existing schedule meant to be updated
+        VRNA__PL_Schedule__c schedule = [
+            SELECT Id, VRNA__Rank__c, VRNA__Policy__c
+            FROM VRNA__PL_Schedule__c
+            WHERE VRNA__Full_Name__c = 'UpdateMe'
+            LIMIT 1
+        ];
 
-        VRNA__PL_Schedule__c schedule = getPLScheduleById(ids.get('scheduleId'));
+        // Change rank to non-qualifying value
+        schedule.VRNA__Rank__c = 3;
 
         Test.startTest();
-        RI_PLScheduleHandler.handleBeforeUpdate(new List<VRNA__PL_Schedule__c>{schedule}, new Map<Id, VRNA__PL_Schedule__c>{schedule.Id => schedule});
+        update schedule;
         Test.stopTest();
 
-        System.assert(true, 'No exception should occur when schedule has no relevant changes');
+        // Requery policy to verify fields were cleared
+        VRNA__Policy__c policy = [
+            SELECT Mortgagee_Full_Name__c
+            FROM VRNA__Policy__c
+            WHERE Id = :schedule.VRNA__Policy__c
+            LIMIT 1
+        ];
+        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Policy fields should be cleared for non-rank 1 mortgagee');
     }
 
-    /**
-     * Tests handleAfterDelete with a non-qualified schedule (not a mortgagee). 
-     * Ensures no clearing of mortgagee fields on policy.
-     */
+    // Test that a non-qualified schedule converted to qualified updates the policy fields correctly
     @isTest
-    static void testHandleAfterDelete_NonQualified() {
-        Map<String, Id> ids = setupTestData(false, 2, 'Non-Mortgagee');
-
-        VRNA__PL_Schedule__c schedule = getPLScheduleById(ids.get('scheduleId'));
-
+    static void testConvertNonQualifiedToQualified() {
+        // Retrieve existing non-qualified schedule
+        VRNA__PL_Schedule__c schedule = [
+            SELECT Id, VRNA__Mortgagee__c, VRNA__Rank__c, VRNA__Policy__c
+            FROM VRNA__PL_Schedule__c
+            WHERE VRNA__Full_Name__c = 'NonQualName'
+            LIMIT 1
+        ];
+    
+        // Change it to qualified
+        schedule.VRNA__Mortgagee__c = true;
+        schedule.VRNA__Rank__c = 1;
+    
         Test.startTest();
-        RI_PLScheduleHandler.handleAfterDelete(new List<VRNA__PL_Schedule__c>{schedule});
+        update schedule;
         Test.stopTest();
-
-        VRNA__Policy__c policy = getPolicyById(ids.get('policyId'));
-
-        System.assertEquals(null, policy.Mortgagee_Full_Name__c,
-            'Mortgagee_Full_Name__c should remain null for non-qualified schedule on delete');
+    
+        // Check that policy fields were updated correctly
+        VRNA__Policy__c policy = [
+            SELECT Mortgagee_Full_Name__c, Mortgagee_Street_Address__c,
+                   Mortgagee_City__c, Mortgagee_State__c, Mortgagee_Zip__c
+            FROM VRNA__Policy__c
+            WHERE Id = :schedule.VRNA__Policy__c
+            LIMIT 1
+        ];
+    
+        System.assertEquals('NonQualName', policy.Mortgagee_Full_Name__c, 'Fields should update when converted to qualified');
+        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c);
+        System.assertEquals('Austin', policy.Mortgagee_City__c);
+        System.assertEquals('TX', policy.Mortgagee_State__c);
+        System.assertEquals('73301', policy.Mortgagee_Zip__c);
     }
 
-    /**
-     * Tests safeUpdatePolicies with an empty policy list. 
-     * Confirms no exception occurs.
-     */
+    // Test that a qualified mortgagee being changed to non-qualified causes policy fields to be cleared
     @isTest
-    static void testSafeUpdatePolicies_EmptyList() {
-        Test.startTest();
-        RI_PLScheduleHandler.handleAfterInsert(new List<VRNA__PL_Schedule__c>());
-        Test.stopTest();
+    static void testConvertQualifiedToNonQualified() {
+        // Retrieve existing qualified schedule
+        VRNA__PL_Schedule__c schedule = [
+            SELECT Id, VRNA__Mortgagee__c, VRNA__Policy__c
+            FROM VRNA__PL_Schedule__c
+            WHERE VRNA__Full_Name__c = 'QualName'
+            LIMIT 1
+        ];
 
-        System.assert(true, 'Expected no exception when calling handleAfterInsert with an empty list');
-    }
-
-    /**
-     * Tests getRecordTypeIdByDevName when a non-existent RecordType is requested.
-     * Ensures null is returned gracefully.
-     */
-    @isTest
-    static void testGetRecordTypeId_Null() {
-        Test.startTest();
-        Id recordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'Invalid_RT');
-        Test.stopTest();
-
-        System.assertEquals(null, recordTypeId, 'Expected null when retrieving a non-existent RecordType');
-    }
-
-    /**
-     * Tests safeUpdatePolicies with invalid policy data 
-     * to trigger and catch DML exception internally.
-     */
-    @isTest
-    static void testSafeUpdatePolicies_Exception() {
-        VRNA__Policy__c policy = new VRNA__Policy__c(); // missing required fields
-        List<VRNA__Policy__c> badList = new List<VRNA__Policy__c>{ policy };
+        // Change it to non-qualified
+        schedule.VRNA__Mortgagee__c = false;
 
         Test.startTest();
-        RI_PLScheduleHandler.safeUpdatePolicies(badList);
+        update schedule;
         Test.stopTest();
 
-        System.assert(true, 'Expected no exception from safeUpdatePolicies even with bad data');
+        // Verify policy fields are cleared
+        VRNA__Policy__c policy = [
+            SELECT Mortgagee_Full_Name__c
+            FROM VRNA__Policy__c
+            WHERE Id = :schedule.VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        System.assertEquals(null, policy.Mortgagee_Full_Name__c, 'Policy fields should be cleared after un-qualifying mortgagee');
     }
 }

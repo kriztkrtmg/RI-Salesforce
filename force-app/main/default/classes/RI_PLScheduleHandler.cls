@@ -2,29 +2,17 @@
  * @description       :
  * @author            : Sandeep S
  * @group             :
- * @last modified on  : 22-04-2025
+ * @last modified on  : 23-04-2025
  **/
 public with sharing class RI_PLScheduleHandler {
 
-    /**
-     * Constants for identifying:
-     *      record type by API name
-     *      object by API name
-     */
+    // Constants for RecordType Developer Name and Object API name
     private static final String RECORD_TYPE_DEV_NAME = 'PL_Additional_Interest';
     private static final String OBJECT_NAME = 'VRNA__PL_Schedule__c';
-    
+
     /**
-     * Handles trigger logic for VRNA__PL_Schedule__c records based on the DML operation type.
-     *
-     * @param newList      The list of new or updated VRNA__PL_Schedule__c records (Trigger.new).
-     * @param oldMap       A map of old VRNA__PL_Schedule__c records keyed by Id (Trigger.oldMap).
-     * @param operationType The type of trigger operation (AFTER_INSERT, BEFORE_UPDATE, AFTER_DELETE).
-     *
-     * Delegates processing to appropriate handler methods based on the operation:
-     * - AFTER_INSERT → Processes newly inserted records.
-     * - BEFORE_UPDATE → Handles logic before records are updated, with access to previous values.
-     * - AFTER_DELETE → Performs post-deletion logic using the old record values.
+     * Entry point for trigger handler. Delegates to specific methods
+     * based on trigger operation type (insert, update, delete).
      */
     public static void handle(List<VRNA__PL_Schedule__c> newList, Map<Id, VRNA__PL_Schedule__c> oldMap, System.TriggerOperation operationType) {
         switch on operationType {
@@ -39,13 +27,12 @@ public with sharing class RI_PLScheduleHandler {
             }
         }
     }
-    
-    // Cached RecordType Id to avoid repeated queries
+
+    // Cached RecordType Id for PL_Additional_Interest to avoid repeated SOQL
     private static Id cachedRecordTypeId;
 
     /**
-     * Lazily fetches and caches the RecordType Id for PL_Additional_Interest.
-     * @return RecordType Id for the given dev name
+     * Retrieves and caches the RecordType Id for the target RecordType.
      */
     private static Id getRecordTypeId() {
         if (cachedRecordTypeId == null) {
@@ -55,11 +42,9 @@ public with sharing class RI_PLScheduleHandler {
         }
         return cachedRecordTypeId;
     }
-    
+
     /**
-     * Checks if the given PL Schedule record is a qualified mortgagee schedule.
-     * @param sched PL Schedule record
-     * @return true if it matches record type, is mortgagee, rank = 1, and has a parent policy
+     * Determines if a PL Schedule is "qualified" for processing.
      */
     private static Boolean isQualifiedSchedule(VRNA__PL_Schedule__c sched) {
         Boolean isQualified = sched != null &&
@@ -72,9 +57,7 @@ public with sharing class RI_PLScheduleHandler {
     }
 
     /**
-     * Maps a qualified PL Schedule to a Policy update object.
-     * @param sched Qualified PL Schedule
-     * @return A VRNA__Policy__c object with mortgagee fields populated
+     * Maps a qualified PL Schedule to a corresponding Policy update.
      */
     private static VRNA__Policy__c mapScheduleToPolicy(VRNA__PL_Schedule__c sched) {
         Logger.info('Mapping Schedule to Policy for Schedule Id: ' + sched.Id);
@@ -89,8 +72,7 @@ public with sharing class RI_PLScheduleHandler {
     }
 
     /**
-     * Clears mortgagee fields in the given list of policies.
-     * @param policies List of policies whose mortgagee fields should be nulled
+     * Clears mortgagee-related fields on the provided Policy records.
      */
     private static void clearMortgageeFields(List<VRNA__Policy__c> policies) {
         Logger.info('Clearing mortgagee fields for ' + policies.size() + ' policies');
@@ -104,10 +86,9 @@ public with sharing class RI_PLScheduleHandler {
     }
 
     /**
-     * Safely updates Policy records and logs any errors.
-     * @param policiesToUpdate List of policies to update
+     * Safely updates Policy records, logging any errors without halting execution.
      */
-	@testVisible
+    @testVisible
     private static void safeUpdatePolicies(List<VRNA__Policy__c> policiesToUpdate) {
         if (policiesToUpdate.isEmpty()){
             return;
@@ -126,11 +107,10 @@ public with sharing class RI_PLScheduleHandler {
 
         Logger.saveLog();
     }
-    
+
     /**
-     * Handles AFTER INSERT logic for PL Schedules.
-     * Updates related Policy mortgagee fields if inserted record is qualified.
-     * @param newSchedules List of newly inserted PL Schedule records
+     * Handles AFTER INSERT trigger for PL Schedules.
+     * Updates the related Policy fields if the inserted record is qualified.
      */
     public static void handleAfterInsert(List<VRNA__PL_Schedule__c> newSchedules) {
         Logger.info('handleAfterInsert called with ' + newSchedules.size() + ' records');
@@ -152,10 +132,15 @@ public with sharing class RI_PLScheduleHandler {
     }
 
     /**
-     * Handles BEFORE UPDATE logic for PL Schedules.
-     * Updates mortgagee fields in parent policies when relevant fields change and record is qualified.
-     * @param newList List of new (updated) PL Schedule records
-     * @param oldMap Map of old PL Schedule records keyed by Id
+     * Utility method for null-safe comparison between two values.
+     */
+    private static Boolean valueChanged(Object a, Object b) {
+        return (a == null && b != null) || (a != null && a != b);
+    }
+
+    /**
+     * Handles BEFORE UPDATE trigger for PL Schedules.
+     * Updates or clears policy mortgagee fields based on changes in qualification.
      */
     public static void handleBeforeUpdate(List<VRNA__PL_Schedule__c> newList, Map<Id, VRNA__PL_Schedule__c> oldMap) {
         Logger.info('handleBeforeUpdate called with ' + newList.size() + ' records');
@@ -166,54 +151,78 @@ public with sharing class RI_PLScheduleHandler {
         }
 
         Map<Id, VRNA__PL_Schedule__c> changedQualified = new Map<Id, VRNA__PL_Schedule__c>();
+        Set<Id> policiesToClear = new Set<Id>();
 
         for (VRNA__PL_Schedule__c sched : newList) {
             VRNA__PL_Schedule__c oldSched = oldMap.get(sched.Id);
 
-            Boolean hasChanged =
-                sched.VRNA__Full_Name__c       != oldSched.VRNA__Full_Name__c ||
-                sched.VRNA__Address_Line_1__c  != oldSched.VRNA__Address_Line_1__c ||
-                sched.VRNA__City__c            != oldSched.VRNA__City__c ||
-                sched.VRNA__State__c           != oldSched.VRNA__State__c ||
-                sched.VRNA__Zip_Code__c        != oldSched.VRNA__Zip_Code__c;
+            Boolean wasQualified = isQualifiedSchedule(oldSched);
+            Boolean isNowQualified = isQualifiedSchedule(sched);
 
-            if (hasChanged && isQualifiedSchedule(sched)) {
+            Boolean hasChanged =
+                valueChanged(sched.VRNA__Full_Name__c, oldSched.VRNA__Full_Name__c) ||
+                valueChanged(sched.VRNA__Address_Line_1__c, oldSched.VRNA__Address_Line_1__c) ||
+                valueChanged(sched.VRNA__City__c, oldSched.VRNA__City__c) ||
+                valueChanged(sched.VRNA__State__c, oldSched.VRNA__State__c) ||
+                valueChanged(sched.VRNA__Zip_Code__c, oldSched.VRNA__Zip_Code__c);
+
+            if (!wasQualified && isNowQualified) {
+                // Became qualified → update policy
+                changedQualified.put(sched.VRNA__Policy__c, sched);
+            } else if (wasQualified && !isNowQualified) {
+                // No longer qualified → clear policy fields
+                policiesToClear.add(oldSched.VRNA__Policy__c);
+            } else if (isNowQualified && hasChanged) {
+                // Still qualified and values changed → update policy
                 changedQualified.put(sched.VRNA__Policy__c, sched);
             }
         }
 
-        if (changedQualified.isEmpty()) {
-            Logger.info('No qualified schedule changes found');
-            return;
+        // Perform updates
+        if (!changedQualified.isEmpty()) {
+            List<VRNA__Policy__c> updates = [
+                SELECT Id,
+                       Mortgagee_Full_Name__c,
+                       Mortgagee_Street_Address__c,
+                       Mortgagee_City__c,
+                       Mortgagee_State__c,
+                       Mortgagee_Zip__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :changedQualified.keySet()
+            ];
+
+            for (VRNA__Policy__c policy : updates) {
+                VRNA__PL_Schedule__c sched = changedQualified.get(policy.Id);
+                policy.Mortgagee_Full_Name__c       = sched.VRNA__Full_Name__c;
+                policy.Mortgagee_Street_Address__c  = sched.VRNA__Address_Line_1__c;
+                policy.Mortgagee_City__c            = sched.VRNA__City__c;
+                policy.Mortgagee_State__c           = sched.VRNA__State__c;
+                policy.Mortgagee_Zip__c             = sched.VRNA__Zip_Code__c;
+            }
+
+            safeUpdatePolicies(updates);
         }
 
-        List<VRNA__Policy__c> updates = [
-            SELECT Id,
-                   Mortgagee_Full_Name__c,
-                   Mortgagee_Street_Address__c,
-                   Mortgagee_City__c,
-                   Mortgagee_State__c,
-                   Mortgagee_Zip__c
-            FROM VRNA__Policy__c
-            WHERE Id IN :changedQualified.keySet()
-        ];
-
-        for (VRNA__Policy__c policy : updates) {
-            VRNA__PL_Schedule__c sched = changedQualified.get(policy.Id);
-            policy.Mortgagee_Full_Name__c       = sched.VRNA__Full_Name__c;
-            policy.Mortgagee_Street_Address__c  = sched.VRNA__Address_Line_1__c;
-            policy.Mortgagee_City__c            = sched.VRNA__City__c;
-            policy.Mortgagee_State__c           = sched.VRNA__State__c;
-            policy.Mortgagee_Zip__c             = sched.VRNA__Zip_Code__c;
+        // Perform clears
+        if (!policiesToClear.isEmpty()) {
+            List<VRNA__Policy__c> policiesToUpdate = [
+                SELECT Id,
+                       Mortgagee_Full_Name__c,
+                       Mortgagee_Street_Address__c,
+                       Mortgagee_City__c,
+                       Mortgagee_State__c,
+                       Mortgagee_Zip__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :policiesToClear
+            ];
+            clearMortgageeFields(policiesToUpdate);
+            safeUpdatePolicies(policiesToUpdate);
         }
-
-        safeUpdatePolicies(updates);
     }
 
     /**
-     * Handles AFTER DELETE logic for PL Schedules.
-     * Clears mortgagee fields in parent policies if deleted record was qualified.
-     * @param oldSchedules List of PL Schedule records being deleted
+     * Handles AFTER DELETE trigger for PL Schedules.
+     * Clears the mortgagee fields from policies if a qualified schedule is deleted.
      */
     public static void handleAfterDelete(List<VRNA__PL_Schedule__c> oldSchedules) {
         Logger.info('handleAfterDelete called with ' + oldSchedules.size() + ' records');
