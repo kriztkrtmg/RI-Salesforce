@@ -639,7 +639,7 @@
     </textTemplates>
     <textTemplates>
         <name>Non_Payment_Mortgagee_Follow_Up_SMSTemplate</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
 		>&lt;p&gt;Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, may cancel on {!PolicyRecord.VRNA__Cancellation_Date__c} due to a payment issue. &lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt; &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Please check with your mortgage company to ensure payment is sent. -Renegade Ins&lt;/span&gt;&lt;/p&gt;</text>
     </textTemplates>
