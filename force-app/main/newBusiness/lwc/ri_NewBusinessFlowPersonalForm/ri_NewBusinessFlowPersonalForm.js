@@ -315,26 +315,26 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             createAccountOrPolicy({ accountData })
                 .then((result) => {
                     this.policyId = result;
-                    // Call Apex method to create Property and Schedule
-                        createPropertyFromAccount({ 
-                        policyId: this.policyId, 
-                        })
-                        .then(() => {
-                            if (this.isOutreach) {
-                                this.handleOutreach();
-                                this.policyType = this.formData.policyCoverageType;
-                                this.emailParameter = this.formData.email;
-                            } else {
-                                this.showToast("Success", "Account, Policy and Property created successfully", "success");
-                                this.isSaved = true;
-                            }
-                        })
-                        .catch((error) => {
-                            this.showToast("Error", `Property creation failed: ${error.body.message}`, "error");
-                        });
+
+                    // Set outreach-related data before creating the property
+                    if (this.isOutreach) {
+                        this.handleOutreach();
+                        this.policyType = this.formData.policyCoverageType;
+                        this.emailParameter = this.formData.email;
+                    }
+
+                    // Return the promise so we can chain the next .then()
+                    return createPropertyFromAccount({ policyId: this.policyId });
+                })
+                .then(() => {
+                    if (!this.isOutreach) {
+                        this.showToast("Success", "Account, Policy and Property created successfully", "success");
+                    }
+                    this.isSaved = true;
                 })
                 .catch((error) => {
-                    this.showToast("Error", error.body.message, "error");
+                    const message = error?.body?.message || 'An unexpected error occurred';
+                    this.showToast("Error", message, "error");
                 })
                 .finally(() => {
                     this.isLoading = false;
