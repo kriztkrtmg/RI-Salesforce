@@ -1,0 +1,157 @@
+@IsTest
+public class RI_CallRequestBuilder_TEST {
+	@TestSetup
+	static void setupTestData() {
+		// Standard test setup
+		AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+		insert billingFormat;
+
+		AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
+		insert bank;
+
+		AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
+		ledger.Name = 'Renegade Insurance';
+		insert ledger;
+
+		Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
+		insert billingCompany;
+	}
+
+	@IsTest
+	static void testBuildCallRequestFromPolicy() {
+		User user = createUserWithAgentId();
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
+
+			Test.startTest();
+			RI_CallRequestDTO result = RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
+			Test.stopTest();
+
+			System.assertEquals(policy.Id, result.policyId, 'Policy Id mismatch');
+			System.assertEquals(null, result.taskId, 'Task Id must be empty');
+			System.assertEquals(acc.Id, result.accountId, 'Account Id mismatch');
+			System.assertEquals('237', result.queueId, 'Queue Id mismatch');
+			System.assertEquals('TestSource', result.callSource, 'Call Source mismatch');
+			System.assertEquals('9876543210', result.contactNumber, 'Contat Number mismatch');
+		}
+	}
+
+	@IsTest
+	static void testBuildCallRequestFromTask() {
+		User user = createUserWithAgentId();
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
+
+			Task task = new Task(Subject = 'Call', WhatId = policy.Id);
+			insert task;
+
+			Test.startTest();
+			RI_CallRequestDTO result = RI_CallRequestBuilder.buildCallRequest(task.Id, 'FromTask');
+			Test.stopTest();
+
+			System.assertEquals(task.Id, result.taskId, 'Task Id mismatch');
+			System.assertEquals(policy.Id, result.policyId, 'Policy Id mismatch');
+			System.assertEquals(acc.Id, result.accountId, 'Account Id mismatch');
+			System.assertEquals('237', result.queueId, 'Queue Id mismatch');
+			System.assertEquals('FromTask', result.callSource, 'Call Source mismatch');
+			System.assertEquals('9876543210', result.contactNumber, 'Contat Number mismatch');
+		}
+	}
+
+	@IsTest
+	static void testMissingAgentIdThrowsException() {
+		User user = RI_TestUtility.createAdminUser(); // no agent ID
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
+
+			try {
+				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
+				System.assert(false, 'Expected AuraHandledException');
+			} catch (AuraHandledException e) {
+				System.assert(true, e.getMessage().contains('Agent ID not found'));
+			}
+		}
+	}
+
+	@IsTest
+	static void testMissingAccountPhoneThrowsException() {
+		User user = createUserWithAgentId();
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = null;
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
+
+			try {
+				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
+				System.assert(false, 'Expected AuraHandledException');
+			} catch (AuraHandledException e) {
+				System.assert(true, e.getMessage().contains('Phone number not found'));
+			}
+		}
+	}
+
+	@IsTest
+	static void testMissingQueueIdThrowsException() {
+		User user = createUserWithAgentId();
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'Morning Star Insurance Agency'; // Not in map
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'Morning Star Insurance Agency';
+			insert policy;
+
+			try {
+				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
+				System.assert(false, 'Expected AuraHandledException');
+			} catch (AuraHandledException e) {
+				System.assert(true, e.getMessage().contains('only available for users on the 8x8 platform'));
+			}
+		}
+	}
+
+	private static User createUserWithAgentId() {
+		User user = RI_TestUtility.createAdminUser();
+		user.Eightx8_Agent_ID__c = 'AGENT_123';
+		update user;
+		return user;
+	}
+}

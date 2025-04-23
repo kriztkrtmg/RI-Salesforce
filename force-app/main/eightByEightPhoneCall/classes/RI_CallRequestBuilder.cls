@@ -73,10 +73,6 @@ public with sharing class RI_CallRequestBuilder {
 			LIMIT 1
 		];
 
-		if (policy == null) {
-			throw new AuraHandledException('Policy not found or you don\'t have access to it.');
-		}
-
 		request.accountId = policy.VRNA__Account__c;
 		request.callerId = '1' + policy.Agency_Phones__c;
 		request.callSource = callSource;
