@@ -324,10 +324,9 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
                         this.policyType = this.formData.policyCoverageType;
                         this.emailParameter = this.formData.email;
                     } else {
-                        this.showToast("Success", "Account, Policy and Property created successfully", "success");
+                        this.showToast("Success", "Account and Policy created successfully", "success");
                         this.isSaved = true;
                     }
-                    console.log("Proceeding to create property.");
                     this.createProperty();
                 })
                 .catch((error) => {
@@ -343,7 +342,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
         if (!this.policyId) {
             return;
         }
-        console.log("createProperty section.");
         createPropertyFromAccount({policyId: this.policyId})
         .catch((error) => {
             console.error("Error creating Property__c record:", error);
