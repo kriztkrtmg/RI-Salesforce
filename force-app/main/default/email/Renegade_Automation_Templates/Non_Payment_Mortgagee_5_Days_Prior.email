@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Your Coverage Cancels in 5 Days"
+<messaging:emailTemplate subject="Reminder: 5 Days Left to Avoid Policy Cancellation ⚠️"
    recipientType="Contact" relatedToType="VRNA__Policy__c">
    <messaging:htmlEmailBody>
       <html>
@@ -65,6 +65,10 @@
             <div>
                <c:riEmailHeader />
             </div>
+            <!-- Header Section -->
+            <div class="header">
+               <h2>Your Coverage Cancels in 5 Days</h2>
+            </div>
             <!-- Email Body-->
             <div class="email-container">
                <table role="presentation" class="email-table">
@@ -76,7 +80,7 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__c}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} is at risk of cancellation in 5 days due to an outstanding payment.</p>
+                           <p class="email-text">This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} is at risk of cancellation in 5 days due to an outstanding payment.</p>
                            <p class="email-text">Please reach out to your Mortgage Company before {!relatedTo.VRNA__Cancellation_Date__c} to ensure payment is processed. If your payment has already been processed, no action is needed. 
                            </p>
                            <p class="email-text">If you have any questions or need help with the payment process, feel free to reach out to us.

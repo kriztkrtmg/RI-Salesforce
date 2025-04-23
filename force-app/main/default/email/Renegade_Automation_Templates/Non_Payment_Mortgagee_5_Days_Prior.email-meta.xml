@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Non Payment Mortgagee Follow-Up 5 Days Prior</name>
     <style>none</style>
-    <subject>Your Coverage Cancels in 5 Days</subject>
+    <subject>Reminder: 5 Days Left to Avoid Policy Cancellation ⚠️</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
