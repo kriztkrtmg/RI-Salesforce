@@ -32,7 +32,6 @@ export default class PolicyPipelineLandingPage extends LightningElement {
 
     async fetchTotalCount() {
         const count = await getPolicyPipelineCount();
-        console.log('NEW totalRecords', count);
         this.totalRecords = count;
         this.totalPages = Math.ceil(count / this.pageSize);
     }
@@ -43,9 +42,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             const data = await getPolicyPipelineData({
                 limitSize: this.pageSize,
                 offsetSize: offset
-            });
-            console.log('Fetched Data:', data); // Add a console log to see what you're receiving
-    
+            });    
             this.policies = data.map(policy => {
                 return {
                     ...policy,
@@ -57,10 +54,8 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     tag: policy.Tag__c, 
                 };
             });
-    
-            console.log('Transformed Policies:', this.policies); // Ensure the transformation logic is working
         } catch (error) {
-            console.error('Error fetching data:', error); // Log any error that occurs
+            console.error('Error fetching data:', error); 
         }
     }
     

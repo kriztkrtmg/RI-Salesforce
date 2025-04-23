@@ -34,7 +34,7 @@ export default class PolicyPipelineTable extends LightningElement {
     columns = COLUMNS;
 
     handleRowAction(event) {
-        console.log('Row action triggered', event.detail.row);
+		//To be implemented
     }
   
 }
