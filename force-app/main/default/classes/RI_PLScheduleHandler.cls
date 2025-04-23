@@ -14,6 +14,20 @@ public with sharing class RI_PLScheduleHandler {
     private static final String RECORD_TYPE_DEV_NAME = 'PL_Additional_Interest';
     private static final String OBJECT_NAME = 'VRNA__PL_Schedule__c';
     
+    public static void handle(List<VRNA__PL_Schedule__c> newList, Map<Id, VRNA__PL_Schedule__c> oldMap, System.TriggerOperation operationType) {
+        switch on operationType {
+            when AFTER_INSERT {
+                handleAfterInsert(newList);
+            }
+            when BEFORE_UPDATE {
+                handleBeforeUpdate(newList, oldMap);
+            }
+            when AFTER_DELETE {
+                handleAfterDelete((List<VRNA__PL_Schedule__c>) Trigger.old);
+            }
+        }
+    }
+    
     // Cached RecordType Id to avoid repeated queries
     private static Id cachedRecordTypeId;
 
