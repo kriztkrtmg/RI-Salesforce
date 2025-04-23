@@ -16,8 +16,6 @@ export default class SendSms extends LightningElement {
     @track selectedSMSTemplateId = '';
     @track smsTemplateOptions = [];
     @track selectedContactPhone = '';
-    @track emailBody = '';
-    @track characterCount = 0;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_PHONE_FIELD] })
     wiredPolicy({ error, data }) {
@@ -58,7 +56,6 @@ export default class SendSms extends LightningElement {
             this.isTemplateNone = true;
             this.isTemplateSelected = false;
             this.smsBodyPreview = '';
-            this.emailBody = '';
         } else {
             const selectedTemplate = this.smsTemplateOptions.find(
                 option => option.value === this.selectedSMSTemplateId
@@ -68,40 +65,23 @@ export default class SendSms extends LightningElement {
                 this.isTemplateNone = false;
                 this.isTemplateSelected = true;
                 this.smsBodyPreview = selectedTemplate.body;
-                this.emailBody = '';
             } else {
                 this.isTemplateNone = true;
                 this.isTemplateSelected = false;
                 this.smsBodyPreview = '';
-                this.emailBody = '';
             }
         }
-        this.updateCharacterCount();
-        
 
         setTimeout(() => {
             this.renderEmailBodyPreview();
         }, 0);
     }
 
-    handleInputChange(event) {
-        this.emailBody = event.target.value;
-        this.smsBodyPreview = this.emailBody;
-        this.updateCharacterCount();
-    }
-
-    updateCharacterCount() {
-        this.characterCount = this.smsBodyPreview.length;
-    }
-
     resetForm() {
         this.selectedSMSTemplateId = '';
         this.smsBodyPreview = '';
-        this.emailBody = '';
         this.isTemplateNone = true;
         this.isTemplateSelected = false;
-        this.characterCount = 0;
-        this.updateCharacterCount();
         this.renderEmailBodyPreview();
     }
 
@@ -143,7 +123,7 @@ export default class SendSms extends LightningElement {
         }
 
         if (!this.smsBodyPreview) {
-            this.showToast('Error', 'Please enter a message body', 'error');
+            this.showToast('Error', 'Please select a template', 'error');
             return;
         }
 

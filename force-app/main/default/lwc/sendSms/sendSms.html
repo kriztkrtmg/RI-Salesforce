@@ -51,21 +51,6 @@
                         </div>
                     </div>
 
-                    <template if:true={isTemplateNone}>
-                        <div class="slds-m-top_medium">
-                            <lightning-textarea
-                                label="Message"
-                                value={emailBody}
-                                onchange={handleInputChange}
-                                maxlength="160"
-                                message-when-over-limit="Maximum 160 characters allowed"
-                                data-id="emailBody">
-                            </lightning-textarea>
-                            <div class="slds-text-align_right slds-text-color_weak">
-                                {characterCount}/160 characters
-                            </div>
-                        </div>
-                    </template>
                     <template if:true={isTemplateSelected}>
                         <lightning-card title="Formatted SMS Body">
                             <div class="sms-body-preview" lwc:dom="manual"></div>
