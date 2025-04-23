@@ -160,6 +160,15 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
             picker.reportValidity(); // Reset picker validity
             }
         });
+
+        // Reset lightning-input-address
+		const addressInputs = this.template.querySelectorAll('lightning-input-address');
+        addressInputs.forEach((address) => {
+            if (typeof address.setCustomValidity === 'function') {
+                address.setCustomValidity('');
+                address.reportValidity();
+            }
+        });
 	}
 
 	// Method to show error message next to the field
