@@ -45,6 +45,10 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 			}
 		}
 
+		/**
+		 * Initializes a map of template developer names to EmailTemplate records.
+		 * Used to dynamically select the appropriate email template based on policy conditions.
+		 */
 		private void initializeTemplateMap() {
 			templateNameToTemplateMap = new Map<String, EmailTemplate>();
 			for (EmailTemplate template : [
@@ -55,7 +59,9 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 						'UW_Cancellation_Notice_Follow_Up',
 						'IR_Cancellation_Notice_Follow_Up',
 						'NonPayment_Cancellation_Notice_Followup',
-						'BlankOther_Cancellation_Notice_Follow_Up'
+						'BlankOther_Cancellation_Notice_Follow_Up',
+						'Non_Payment_Mortgagee_5_Days_Prior',
+						'Non_Payment_Mortgagee_1_Day_Prior'
 					)
 					AND IsActive = TRUE
 			]) {
@@ -243,6 +249,17 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		return result;
 	}
 
+	/**
+	 * Retrieves the appropriate EmailTemplate based on the policy type and how many days
+	 * are left until cancellation. The template name is constructed dynamically using
+	 * a naming convention that includes the policy type and timing.
+	 *
+	 * @param policyType The type of policy (e.g., "Auto", "Home").
+	 * @param daysUntilCancellation Days between today and the cancellation date (1 or 5).
+	 * @param templateMap A map of DeveloperName to EmailTemplate, preloaded for efficiency.
+	 * @return The matching EmailTemplate, or null if none found.
+	 */
+
 	private EmailTemplate getEmailTemplate(
 		VRNA__Change_Request_Endorsement__c record,
 		Integer daysUntilCancellation,
@@ -255,7 +272,13 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				record.VRNA__Policy__r.Payment_Type__c != 'Mortgagee Pay' &&
 				record.VRNA__Policy__r.Pay_Mode__c != 'Autopay')
 				? 'NonPayment_Cancellation_Notice_Followup'
-				: null
+				: (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct' &&
+						record.VRNA__Policy__r.Payment_Type__c == 'Mortgagee Pay' &&
+						record.VRNA__Policy__r.Pay_Mode__c == 'Autopay')
+						? (daysUntilCancellation == 5
+								? 'Non_Payment_Mortgagee_5_Days_Prior'
+								: (daysUntilCancellation == 1 ? 'Non_Payment_Mortgagee_1_Day_Prior' : null))
+						: null
 		};
 		String cancellationReason = record.VRNA__Cancellation_Reason__c;
 		String templateName = (cancellationReason == null ||
@@ -265,6 +288,16 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 
 		return templateMap.get(templateName);
 	}
+
+	/**
+	 * Generates the SMS message body to be sent to the insured, based on the
+	 * policy type and days until cancellation. The messages are pre-defined and vary
+	 * based on how soon the cancellation is scheduled.
+	 *
+	 * @param policyType The type of policy (e.g., "Auto", "Home").
+	 * @param daysUntilCancellation Days remaining until the policy is canceled.
+	 * @return A formatted string containing the SMS message to be sent.
+	 */
 
 	private String getSMSBody(VRNA__Change_Request_Endorsement__c record, Integer daysUntilCancellation) {
 		Map<String, Map<Integer, String>> smsTemplates = new Map<String, Map<Integer, String>>{
@@ -282,7 +315,14 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 						1 => 'Hi {0}, your {1} insurance, {2}, will cancel tomorrow. Please call {6} to ensure coverage. Ignore if paid.',
 						5 => 'Hi {0}, your {3} {1} insurance will cancel on {5}. Pay online @ {4} or call {6} for continuous protection. Ignore if paid.'
 				  }
-				: null
+				: (record.VRNA__Policy__r.VRNA__Billing_Type__c == 'Direct' &&
+						record.VRNA__Policy__r.Payment_Type__c == 'Mortgagee Pay' &&
+						record.VRNA__Policy__r.Pay_Mode__c == 'Autopay')
+						? new Map<Integer, String>{
+								1 => 'Hi {0}, your {1} insurance may be cancelled tomorrow due to an outstanding payment. Please call 770-723-3933 to ensure coverage. Ignore if paid.',
+								5 => 'Hi {0}, your {1} insurance may cancel on {5}. Please check with your mortgage company or call 770-723-3933 for continuous protection. Ignore if paid.'
+						  }
+						: null
 		};
 
 		// Default template for 'Other' or null cancellation reason

@@ -73,7 +73,15 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_CallService</apexClass>
+        <apexClass>RI_CallRequestBuilder</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CallRequestDTO</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CallServiceHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -194,6 +202,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_DriverSelector</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_EightByEightCallController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_EightByEightCallService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -6134,6 +6150,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Change_Request_Endorsement__c.Lapse_in_Coverage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Change_Request_Endorsement__c.Save_Cancellation_Task_Created__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

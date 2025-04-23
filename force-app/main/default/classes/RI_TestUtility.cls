@@ -1219,4 +1219,16 @@ public class RI_TestUtility {
 		insert coverage;
 		return coverage;
 	}
+
+	@TestVisible
+	static VRNA__Change_Request_Endorsement__c createEndorsement(Id policyId) {
+		return new VRNA__Change_Request_Endorsement__c(
+			VRNA__Policy__c = policyId,
+			VRNA__Status__c = 'Finished',
+			VRNA__Is_Pushed__c = true,
+			VRNA__Type__c = 'Cancellation',
+			VRNA__Cancellation_Reason__c = 'Non-Payment',
+			VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
+		);
+	}
 }
