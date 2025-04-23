@@ -1,7 +1,6 @@
-// riskReviewCall.js
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import initiateRiskReviewCall from "@salesforce/apex/RI_CallService.initiateRiskReviewCall";
+import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallController.initiatePhoneCallToCustomer";
 import { getRecord } from "lightning/uiRecordApi";
 
 export default class RiskReviewCall extends LightningElement {
@@ -16,7 +15,11 @@ export default class RiskReviewCall extends LightningElement {
 	// Wire the policy record to get additional information
 	@wire(getRecord, {
 		recordId: "$recordId",
-		fields: ["VRNA__Policy__c.VRNA__Account__r.Name", "VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c", "VRNA__Policy__c.Risk_Review_Contact_Attempted__c"]
+		fields: [
+			"VRNA__Policy__c.VRNA__Account__r.Name",
+			"VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c",
+			"VRNA__Policy__c.Risk_Review_Contact_Attempted__c"
+		]
 	})
 	policyRecord({ error, data }) {
 		if (data) {
@@ -49,8 +52,9 @@ export default class RiskReviewCall extends LightningElement {
 	// Confirm and initiate the call
 	handleConfirm() {
 		this.isLoading = true;
+		const callPurpose = "Risk Review Call";
 
-		initiateRiskReviewCall({ policyId: this.recordId })
+		initiatePhoneCallToCustomer({ recordId: this.recordId, callPurpose: callPurpose })
 			.then(() => {
 				this.dispatchEvent(
 					new ShowToastEvent({
@@ -60,7 +64,6 @@ export default class RiskReviewCall extends LightningElement {
 						variant: "success"
 					})
 				);
-				this.isLoading = false;
 			})
 			.catch((error) => {
 				this.errorMessage = this.extractErrorMessage(error);
@@ -71,9 +74,9 @@ export default class RiskReviewCall extends LightningElement {
 						variant: "error"
 					})
 				);
-				this.isLoading = false;
 			})
 			.finally(() => {
+				this.isLoading = false;
 				this.showConfirmation = false;
 			});
 	}
