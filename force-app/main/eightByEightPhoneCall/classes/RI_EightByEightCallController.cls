@@ -15,30 +15,15 @@ public with sharing class RI_EightByEightCallController {
 	 */
 	@AuraEnabled
 	public static void initiatePhoneCallToCustomer(Id recordId, String callPurpose) {
-		try {
-			Logger.info('Initiating Phone Call To Customer for Record ID: ' + recordId);
-			Logger.info('Purpose Of The Phone Call: ' + callPurpose);
+		Logger.info('Initiating Phone Call To Customer for Record ID: ' + recordId);
+		Logger.info('Purpose Of The Phone Call: ' + callPurpose);
 
-			// Build the call request
-			RI_CallRequestDTO callRequest = RI_CallRequestBuilder.buildCallRequest(recordId, callPurpose);
+		// Build the call request
+		RI_CallRequestDTO callRequest = RI_CallRequestBuilder.buildCallRequest(recordId, callPurpose);
 
-			// Make the callout to 8x8
-			RI_EightByEightCallService.makeCallout(callRequest);
+		// Make the callout to 8x8
+		RI_EightByEightCallService.makeCallout(callRequest);
 
-			Logger.saveLog();
-		} catch (Exception e) {
-			Logger.error(
-				'Unexpected error while initiating call to the customer: ' +
-					e.getMessage() +
-					'\n' +
-					e.getStackTraceString()
-			);
-			Logger.saveLog();
-
-			String msg = 'An unexpected error occurred. Please contact support.';
-			AuraHandledException ahe = new AuraHandledException(msg);
-			ahe.setMessage(msg);
-			throw ahe;
-		}
+		Logger.saveLog();
 	}
 }

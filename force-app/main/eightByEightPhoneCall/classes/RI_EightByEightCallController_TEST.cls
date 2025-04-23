@@ -17,7 +17,7 @@ public class RI_EightByEightCallController_TEST {
 	}
 
 	// Mock for successful response
-	private class EightByEightSuccessMock implements HttpCalloutMock {
+	private class EightByEightResponseMock implements HttpCalloutMock {
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 			res.setStatusCode(200);
@@ -27,19 +27,9 @@ public class RI_EightByEightCallController_TEST {
 		}
 	}
 
-	// Mock for AuraHandledException response
-	private class EightByEightAuraErrorMock implements HttpCalloutMock {
-		public HttpResponse respond(HttpRequest req) {
-			HttpResponse res = new HttpResponse();
-			res.setStatusCode(200);
-			res.setBody(JSON.serialize(new Map<String, Object>{ 'message' => 'No interactionGuid' }));
-			return res;
-		}
-	}
-
 	@IsTest
-	static void testInitiatePhoneCallToCustomerSuccess() {
-		Test.setMock(HttpCalloutMock.class, new EightByEightSuccessMock());
+	static void testInitiatePhoneCallToCustomer() {
+		Test.setMock(HttpCalloutMock.class, new EightByEightResponseMock());
 
 		User user = createUserWithAgentId();
 		System.runAs(user) {
@@ -65,26 +55,6 @@ public class RI_EightByEightCallController_TEST {
 
 			Test.stopTest();
 		}
-	}
-
-	@IsTest
-	static void testInitiatePhoneCallToCustomerUnexpectedException() {
-		Test.startTest();
-
-		try {
-			// Use a syntactically valid but non-existent Id
-			Id fakePolicyId = 'a0B000000000000AAA';
-			RI_EightByEightCallController.initiatePhoneCallToCustomer(fakePolicyId, 'Risk Review Call');
-			System.assert(false, 'Expected AuraHandledException to be thrown');
-		} catch (AuraHandledException e) {
-			System.assertEquals(
-				true,
-				e.getMessage().contains('An unexpected error occurred. Please contact support.'),
-				'Exception message mismatch : ' + e.getMessage()
-			);
-		}
-
-		Test.stopTest();
 	}
 
 	private static User createUserWithAgentId() {
