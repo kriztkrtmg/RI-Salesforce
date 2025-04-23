@@ -353,7 +353,7 @@ private class RI_Utils_TEST {
         String sObjectType = 'Invalid_Object';
         String recordTypeName = 'PL_Additional_Interest';
         // Act
-        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectTyxpe, recordTypeName);
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
 
         // Assert
         System.assertEquals(null, rtId, 'Expected null for an invalid sObject type.');
