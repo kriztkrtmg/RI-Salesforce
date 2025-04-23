@@ -15,11 +15,16 @@ public class RI_CallRequestBuilder_TEST {
 
 		Account billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
 		insert billingCompany;
+
+		User userWithAgentId = RI_TestUtility.createAdminUser();
+		userWithAgentId.Eightx8_Agent_ID__c = 'AGENT_123';
+		update userWithAgentId;
 	}
 
 	@IsTest
 	static void testBuildCallRequestFromPolicy() {
-		User user = createUserWithAgentId();
+		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
+
 		System.runAs(user) {
 			Account acc = RI_TestUtility.createAccount('Test Account');
 			acc.Agency__c = 'Renegade Insurance';
@@ -47,7 +52,8 @@ public class RI_CallRequestBuilder_TEST {
 
 	@IsTest
 	static void testBuildCallRequestFromTask() {
-		User user = createUserWithAgentId();
+		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
+
 		System.runAs(user) {
 			Account acc = RI_TestUtility.createAccount('Test Account');
 			acc.Agency__c = 'Renegade Insurance';
@@ -95,14 +101,19 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assertEquals(true, e.getMessage().contains('Agent ID not found'), 'Exception message mismatch: ' + e.getMessage());
+				System.assertEquals(
+					true,
+					e.getMessage().contains('Agent ID not found'),
+					'Exception message mismatch: ' + e.getMessage()
+				);
 			}
 		}
 	}
 
 	@IsTest
 	static void testMissingAccountPhoneThrowsException() {
-		User user = createUserWithAgentId();
+		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
+
 		System.runAs(user) {
 			Account acc = RI_TestUtility.createAccount('Test Account');
 			acc.Agency__c = 'Renegade Insurance';
@@ -119,14 +130,19 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assertEquals(true, e.getMessage().contains('Phone number not found'), 'Exception message mismatch: ' + e.getMessage());
+				System.assertEquals(
+					true,
+					e.getMessage().contains('Phone number not found'),
+					'Exception message mismatch: ' + e.getMessage()
+				);
 			}
 		}
 	}
 
 	@IsTest
 	static void testMissingQueueIdThrowsException() {
-		User user = createUserWithAgentId();
+		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
+
 		System.runAs(user) {
 			Account acc = RI_TestUtility.createAccount('Test Account');
 			acc.Agency__c = 'Renegade Insurance';
@@ -143,15 +159,12 @@ public class RI_CallRequestBuilder_TEST {
 				RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
 				System.assert(false, 'Expected AuraHandledException');
 			} catch (AuraHandledException e) {
-				System.assertEquals(true, e.getMessage().contains('only available for users on the 8x8 platform'), 'Exception message mismatch : ' + e.getMessage());
+				System.assertEquals(
+					true,
+					e.getMessage().contains('only available for users on the 8x8 platform'),
+					'Exception message mismatch : ' + e.getMessage()
+				);
 			}
 		}
-	}
-
-	private static User createUserWithAgentId() {
-		User user = RI_TestUtility.createAdminUser();
-		user.Eightx8_Agent_ID__c = 'AGENT_123';
-		update user;
-		return user;
 	}
 }

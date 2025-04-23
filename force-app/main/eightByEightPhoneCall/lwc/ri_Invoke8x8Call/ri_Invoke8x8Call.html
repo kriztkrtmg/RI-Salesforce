@@ -1,5 +1,5 @@
 <template>
-    <lightning-card title="Call To Insured" icon-name="standard:voice_call">
+    <lightning-card title="Call Insured" icon-name="standard:voice_call">
         <div class="slds-m-around_medium">
             <template if:true={isLoading}>
                 <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
@@ -8,7 +8,7 @@
             <template if:false={showConfirmation}>
                 <template if:true={phoneAvailable}>
                     <p class="slds-m-bottom_medium">
-                        Click here to initiate call to
+                        Click here to connect via phone with
                         <strong> {accountName}</strong>.
                     </p>
                     <lightning-button variant="brand" label="Initiate Call To Insured" icon-name="utility:outbound_call"

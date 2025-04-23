@@ -37,7 +37,7 @@ private class RI_EightByEightCallService_TEST {
 		}
 	}
 
-	private static RI_CallRequestDTO createSampleRequest(String source) {
+	private static RI_CallRequestDTO createSampleRequest() {
 		User user = new User();
 		Account acc = new Account();
 		VRNA__Policy__c policy = new VRNA__Policy__c();
@@ -58,7 +58,7 @@ private class RI_EightByEightCallService_TEST {
 	static void testMakeCalloutSuccess() {
 		Test.setMock(HttpCalloutMock.class, new EightByEightSuccessMock());
 
-		RI_CallRequestDTO request = createSampleRequest('Risk Review Call');
+		RI_CallRequestDTO request = createSampleRequest();
 
 		Test.startTest();
 		RI_EightByEightCallService.makeCallout(request);
@@ -72,14 +72,18 @@ private class RI_EightByEightCallService_TEST {
 	static void testMakeCalloutNoInteractionGuid() {
 		Test.setMock(HttpCalloutMock.class, new EightByEightNoGuidMock());
 
-		RI_CallRequestDTO request = createSampleRequest('Risk Review Call');
+		RI_CallRequestDTO request = createSampleRequest();
 
 		Test.startTest();
 		try {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException due to missing interactionGuid');
 		} catch (AuraHandledException e) {
-			System.assertEquals(true, e.getMessage().contains('Please mark yourself available'), 'Exception message mismatch : ' + e.getMessage());
+			System.assertEquals(
+				true,
+				e.getMessage().contains('Please mark yourself available'),
+				'Exception message mismatch : ' + e.getMessage()
+			);
 		}
 		Test.stopTest();
 	}
@@ -88,14 +92,18 @@ private class RI_EightByEightCallService_TEST {
 	static void testMakeCalloutServerError() {
 		Test.setMock(HttpCalloutMock.class, new EightByEightErrorMock());
 
-		RI_CallRequestDTO request = createSampleRequest('Risk Review Call');
+		RI_CallRequestDTO request = createSampleRequest();
 
 		Test.startTest();
 		try {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException due to 500 error');
 		} catch (AuraHandledException e) {
-			System.assertEquals(true, e.getMessage().contains('Call service unavailable'), 'Exception message mismatch : ' + e.getMessage());
+			System.assertEquals(
+				true,
+				e.getMessage().contains('Call service unavailable'),
+				'Exception message mismatch : ' + e.getMessage()
+			);
 		}
 		Test.stopTest();
 	}
@@ -104,14 +112,18 @@ private class RI_EightByEightCallService_TEST {
 	static void testMakeCalloutCalloutException() {
 		Test.setMock(HttpCalloutMock.class, new EightByEightCalloutExceptionMock());
 
-		RI_CallRequestDTO request = createSampleRequest('Risk Review Call');
+		RI_CallRequestDTO request = createSampleRequest();
 
 		Test.startTest();
 		try {
 			RI_EightByEightCallService.makeCallout(request);
 			System.assert(false, 'Expected AuraHandledException from CalloutException');
 		} catch (AuraHandledException e) {
-			System.assertEquals(true, e.getMessage().contains('Network error while initiating the call'), 'Exception message mismatch : ' + e.getMessage());
+			System.assertEquals(
+				true,
+				e.getMessage().contains('Network error while initiating the call'),
+				'Exception message mismatch : ' + e.getMessage()
+			);
 		}
 		Test.stopTest();
 	}
