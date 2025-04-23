@@ -4,15 +4,15 @@
  * @group             :
  * @last modified on  : 22-04-2025
  **/
-public class RI_PLScheduleHandler {
+public with sharing class RI_PLScheduleHandler {
 
     /**
      * Constants for identifying:
      *      record type by API name
      *      object by API name
      */
-    private static final String recordTypeDevName = 'PL_Additional_Interest';
-    private static final String objectName = 'VRNA__PL_Schedule__c';
+    private static final String RECORD_TYPE_DEV_NAME = 'PL_Additional_Interest';
+    private static final String OBJECT_NAME = 'VRNA__PL_Schedule__c';
     
     // Cached RecordType Id to avoid repeated queries
     private static Id cachedRecordTypeId;
@@ -23,8 +23,8 @@ public class RI_PLScheduleHandler {
      */
     private static Id getRecordTypeId() {
         if (cachedRecordTypeId == null) {
-            Logger.info('Fetching RecordType Id for: ' + recordTypeDevName);
-            cachedRecordTypeId = RI_Utils.getRecordTypeIdByDevName(objectName, recordTypeDevName);
+            Logger.info('Fetching RecordType Id for: ' + RECORD_TYPE_DEV_NAME);
+            cachedRecordTypeId = RI_Utils.getRecordTypeIdByDevName(OBJECT_NAME, RECORD_TYPE_DEV_NAME);
             Logger.info('Cached RecordType Id: ' + cachedRecordTypeId);
         }
         return cachedRecordTypeId;
@@ -83,7 +83,9 @@ public class RI_PLScheduleHandler {
      */
 	@testVisible
     private static void safeUpdatePolicies(List<VRNA__Policy__c> policiesToUpdate) {
-        if (policiesToUpdate.isEmpty()) return;
+        if (policiesToUpdate.isEmpty()){
+            return;
+        }
 
         Logger.info('Updating ' + policiesToUpdate.size() + ' policy records');
         Database.SaveResult[] results = Database.update(policiesToUpdate, false);
