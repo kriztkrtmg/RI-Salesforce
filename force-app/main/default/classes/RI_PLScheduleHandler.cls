@@ -14,6 +14,18 @@ public with sharing class RI_PLScheduleHandler {
     private static final String RECORD_TYPE_DEV_NAME = 'PL_Additional_Interest';
     private static final String OBJECT_NAME = 'VRNA__PL_Schedule__c';
     
+    /**
+     * Handles trigger logic for VRNA__PL_Schedule__c records based on the DML operation type.
+     *
+     * @param newList      The list of new or updated VRNA__PL_Schedule__c records (Trigger.new).
+     * @param oldMap       A map of old VRNA__PL_Schedule__c records keyed by Id (Trigger.oldMap).
+     * @param operationType The type of trigger operation (AFTER_INSERT, BEFORE_UPDATE, AFTER_DELETE).
+     *
+     * Delegates processing to appropriate handler methods based on the operation:
+     * - AFTER_INSERT → Processes newly inserted records.
+     * - BEFORE_UPDATE → Handles logic before records are updated, with access to previous values.
+     * - AFTER_DELETE → Performs post-deletion logic using the old record values.
+     */
     public static void handle(List<VRNA__PL_Schedule__c> newList, Map<Id, VRNA__PL_Schedule__c> oldMap, System.TriggerOperation operationType) {
         switch on operationType {
             when AFTER_INSERT {
