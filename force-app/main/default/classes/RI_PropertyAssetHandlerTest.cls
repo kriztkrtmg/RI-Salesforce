@@ -1,11 +1,11 @@
 /**
- * @description       : Test class for RI_PropertyScheduleService
+ * @description       : Test class for RI_PropertyAssetHandler
  * @author            : Sumee
- * @last modified on  : 04-21-2025
+ * @last modified on  : 04-23-2025
  * @last modified by  : Sumee
 **/
 @IsTest
-public class RI_PropertyScheduleServiceTest {
+public class RI_PropertyAssetHandlerTest {
 
     @TestSetup
     static void setupTestData() {
@@ -36,7 +36,7 @@ public class RI_PropertyScheduleServiceTest {
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :acc.Id LIMIT 1];
 
         Test.startTest();
-        RI_PropertyScheduleService.createPropertyFromAccount(policy.Id);
+        RI_PropertyAssetHandler.createPropertyFromAccount(policy.Id);
         Test.stopTest();
 
         List<Property__c> props = [
@@ -52,7 +52,7 @@ public class RI_PropertyScheduleServiceTest {
     @IsTest
     static void testCreatePropertyNullPolicyId() {
         Test.startTest();
-        RI_PropertyScheduleService.createPropertyFromAccount(null);
+        RI_PropertyAssetHandler.createPropertyFromAccount(null);
         Test.stopTest();
 
         System.assert(true, 'Handled null policyId without exception.');
@@ -64,7 +64,7 @@ public class RI_PropertyScheduleServiceTest {
         insert policy;
 
         Test.startTest();
-        RI_PropertyScheduleService.createPropertyFromAccount(policy.Id);
+        RI_PropertyAssetHandler.createPropertyFromAccount(policy.Id);
         Test.stopTest();
 
         List<Property__c> props = [
@@ -83,7 +83,7 @@ public class RI_PropertyScheduleServiceTest {
         // Temporarily mock the Property__c object with required fields missing if applicable
         Test.startTest();
         try {
-            RI_PropertyScheduleService.createPropertyFromAccount(policy.Id);
+            RI_PropertyAssetHandler.createPropertyFromAccount(policy.Id);
             System.assert(true, 'DML completed without exception.');
         } catch (Exception ex) {
             System.assert(false, 'Unexpected exception during DML: ' + ex.getMessage());

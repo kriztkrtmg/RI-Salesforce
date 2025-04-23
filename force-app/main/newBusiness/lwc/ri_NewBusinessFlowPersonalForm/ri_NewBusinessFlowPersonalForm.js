@@ -4,10 +4,10 @@ import { getPicklistValues } from "lightning/uiObjectInfoApi";
 import getPolicyRecordTypeId from "@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId";
 import getAccountRecordTypeId from "@salesforce/apex/RI_QuickProposal.getAccountRecordTypeIdForLOB";
 import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccountOrPolicy";
-import createPropertyFromAccount from "@salesforce/apex/RI_PropertyScheduleService.createPropertyFromAccount";
 import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+import createPropertyFromAccount from "@salesforce/apex/RI_PropertyAssetHandler.createPropertyFromAccount";
 
 export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     @track Is_Quoting_Property__c = true;
@@ -282,13 +282,13 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.Phone = this.formData.homePhone;
             accountData.VRNA__Cell_Phone__c = this.formData.mobilePhone;
             accountData.VRNA__Email__c = this.formData.email;
-            accountData.Name = this.formData.firstName + " " + this.formData.lastName;
+			accountData.Name = this.formData.firstName + " " + this.formData.lastName;
             accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
             accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
             accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
             accountData.Partner__c = this.formData.selectedPartnerId;
-            accountData.Customer_Name__c = this.formData.selectedCustomerId;
-            accountData.BillingStreet = this.street;
+			accountData.Customer_Name__c = this.formData.selectedCustomerId;
+			accountData.BillingStreet = this.street;
             accountData.BillingCity = this.city;
             accountData.BillingStateCode = this.state;
             accountData.BillingPostalCode = this.zip;
@@ -297,49 +297,57 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.AccountId = this.selectedAccountId;
             accountData.Lob = "Personal";
             accountData.Creation_Source__c = "New Business Flow";
-    
+            // Address mapping logic
             if (this.Is_Quoting_Property__c) {
+                // When checkbox is checked (default) - use main address for both billing and shipping
                 accountData.ShippingStreet = this.street;
                 accountData.ShippingCity = this.city;
                 accountData.ShippingStateCode = this.state;
                 accountData.ShippingPostalCode = this.zip;
                 accountData.ShippingCountry = this.country;
             } else {
+                // When checkbox is unchecked - main address goes to billing, coverage address to shipping
                 accountData.ShippingStreet = this.coverageStreet;
                 accountData.ShippingCity = this.coverageCity;
                 accountData.ShippingStateCode = this.coverageState;
                 accountData.ShippingPostalCode = this.coveragePostalCode;
                 accountData.ShippingCountry = this.coverageCountry;
             }
-    
+
             createAccountOrPolicy({ accountData })
                 .then((result) => {
                     this.policyId = result;
 
-                    // Set outreach-related data before creating the property
+					// Check if outreach should be sent
                     if (this.isOutreach) {
                         this.handleOutreach();
                         this.policyType = this.formData.policyCoverageType;
                         this.emailParameter = this.formData.email;
-                    }
-
-                    // Return the promise so we can chain the next .then()
-                    return createPropertyFromAccount({ policyId: this.policyId });
-                })
-                .then(() => {
-                    if (!this.isOutreach) {
+                    } else {
                         this.showToast("Success", "Account, Policy and Property created successfully", "success");
+                        this.isSaved = true;
                     }
-                    this.isSaved = true;
+                    console.log("Proceeding to create property.");
+                    this.createProperty();
                 })
                 .catch((error) => {
-                    const message = error?.body?.message || 'An unexpected error occurred';
-                    this.showToast("Error", message, "error");
+                    this.showToast("Error", error.body.message, "error");
                 })
                 .finally(() => {
                     this.isLoading = false;
                 });
         }
+    }
+
+    createProperty() {
+        if (!this.policyId) {
+            return;
+        }
+        console.log("createProperty section.");
+        createPropertyFromAccount({policyId: this.policyId})
+        .catch((error) => {
+            console.error("Error creating Property__c record:", error);
+        });
     }
 
 	handleSendOutreach() {
@@ -421,10 +429,27 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
         this.dispatchEvent(event);
     }
     resetFieldErrors() {
+        // Reset lightning-input fields
         const fields = this.template.querySelectorAll("lightning-input");
         fields.forEach((field) => {
             field.setCustomValidity("");
 			field.reportValidity(); // Reset field validity
+        });
+
+        // Reset lightning-combobox fields
+        const comboBoxes = this.template.querySelectorAll('lightning-combobox');
+        comboBoxes.forEach((combo) => {
+            combo.setCustomValidity('');
+            combo.reportValidity(); // Reset combobox validity
+        });
+
+        // Reset lightning-record-picker
+        const recordPickers = this.template.querySelectorAll('lightning-record-picker, c-record-picker');
+        recordPickers.forEach((picker) => {
+            if (typeof picker.setCustomValidity === 'function') {  // Ensure method exists to avoid runtime error
+            picker.setCustomValidity('');
+            picker.reportValidity(); // Reset picker validity
+            }
         });
     }
 

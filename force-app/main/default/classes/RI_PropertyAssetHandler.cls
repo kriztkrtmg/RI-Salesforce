@@ -1,12 +1,12 @@
 /**
- * @description       : Service class to handle Property Schedule creation for New Business flows
+ * @description       : Service class to handle Property creation for New Business flows
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 04-21-2025
+ * @last modified on  : 04-23-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
-public with sharing class RI_PropertyScheduleService {
+public with sharing class RI_PropertyAssetHandler {
 
     /**
      * Creates a Property record based on the shipping address from the related Account of the given Policy.
@@ -16,9 +16,9 @@ public with sharing class RI_PropertyScheduleService {
      */
 
     @AuraEnabled
-    public static void createPropertyFromAccount( Id policyId) {
+    public static void createPropertyFromAccount( String policyId) {
         // start of method execution
-        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyFromAccount] - START');
+        System.debug(LoggingLevel.DEBUG, '[RI_PropertyAssetHandler.createPropertyFromAccount] - START');
 
         if ( policyId == null) {
             return;
@@ -37,13 +37,13 @@ public with sharing class RI_PropertyScheduleService {
                 LIMIT 1
             ];
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, '[RI_PropertyScheduleService] - Query failed: ' + e.getMessage());
+            System.debug(LoggingLevel.ERROR, '[RI_PropertyAssetHandler] - Query failed: ' + e.getMessage());
             return;
         }
 
         // Step 2: Null check on fetched data
         if (policy == null || policy.VRNA__Account__r == null) {
-            System.debug(LoggingLevel.WARN, '[RI_PropertyScheduleService] - Null policy or related Account for policyId: ' + policyId);
+            System.debug(LoggingLevel.WARN, '[RI_PropertyAssetHandler] - Null policy or related Account for policyId: ' + policyId);
             return;
         }
 
@@ -60,12 +60,12 @@ public with sharing class RI_PropertyScheduleService {
         // Step 4: Insert the location record
         try {
             insert location;
-            System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService] - Successfully inserted location schedule for policyId: ' + policyId);
+            System.debug(LoggingLevel.DEBUG, '[RI_PropertyAssetHandler] - Successfully inserted location property for policyId: ' + policyId);
         } catch (DmlException dmlEx) {
-            System.debug(LoggingLevel.ERROR, '[RI_PropertyScheduleService] - Insert failed: ' + dmlEx.getMessage());
+            System.debug(LoggingLevel.ERROR, '[RI_PropertyAssetHandler] - Insert failed: ' + dmlEx.getMessage());
         }
 
         // Debug log: end of method execution
-        System.debug(LoggingLevel.DEBUG, '[RI_PropertyScheduleService.createPropertyFromAccount] - END');
+        System.debug(LoggingLevel.DEBUG, '[RI_PropertyAssetHandler.createPropertyFromAccount] - END');
     }
 }
