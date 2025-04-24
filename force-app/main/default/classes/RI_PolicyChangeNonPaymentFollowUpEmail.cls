@@ -52,7 +52,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		private void initializeTemplateMap() {
 			templateNameToTemplateMap = new Map<String, EmailTemplate>();
 			for (EmailTemplate template : [
-				SELECT Id, DeveloperName
+				SELECT Id, DeveloperName, Name
 				FROM EmailTemplate
 				WHERE
 					DeveloperName IN (
@@ -97,10 +97,12 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	private class NotificationResult {
 		public List<Messaging.SingleEmailMessage> emails;
 		public List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessages;
+		public List<RI_SMSEventBody> smsEventsBody;
 
 		public NotificationResult() {
 			this.emails = new List<Messaging.SingleEmailMessage>();
 			this.smsMessages = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
+			this.smsEventsBody = new List<RI_SMSEventBody>();
 		}
 	}
 
@@ -172,6 +174,8 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	) {
 		List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
 		List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
+		List<RI_SMSEventBody> smsEventsBody = new List<RI_SMSEventBody>();
+
 		for (VRNA__Change_Request_Endorsement__c record : recordsMap.values()) {
 			Integer daysUntilCancellation = Date.today().daysBetween(record.VRNA__Policy__r.VRNA__Cancellation_Date__c);
 
@@ -190,6 +194,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 					);
 					emailsToSend.addAll(notificationResult.emails);
 					smsMessagesToSend.addAll(notificationResult.smsMessages);
+					smsEventsBody.addAll(notificationResult.smsEventsBody);
 				}
 			}
 		}
@@ -202,6 +207,10 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		// Bulk send SMS
 		if (!smsMessagesToSend.isEmpty()) {
 			TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
+		}
+		// Bulk event create
+		if (!smsEventsBody.isEmpty()) {
+			createSMSEvent(smsEventsBody);
 		}
 	}
 
@@ -245,6 +254,13 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		// Send SMS
 		if (smsBody != null && phone != null && contact != null) {
 			result.smsMessages.add(new TwilioSF.TwilioSendSMS.SmsDetail(phone, smsBody, contact.Id));
+			result.smsEventsBody.add(
+				new RI_SMSEventBody(
+					smsBody,
+					record.VRNA__Policy__c,
+					template != null ? template.Name + ' - SMS - Phone: ' + phone : 'SMS - Phone: ' + phone
+				)
+			);
 		}
 		return result;
 	}
@@ -376,5 +392,22 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 				formattedPhone
 			}
 		);
+	}
+
+	private static void createSMSEvent(List<RI_SMSEventBody> eventsBody) {
+		List<Event> events = new List<Event>();
+		for (RI_SMSEventBody eventBody : eventsBody) {
+			Event event = new Event();
+			event.WhatId = eventBody.whatId;
+			event.Subject = eventBody.subject + ' SMS';
+			event.StartDateTime = System.now();
+			event.EndDateTime = System.now();
+			event.Description = eventBody.description;
+			event.Type = 'SMS';
+			events.add(event);
+		}
+		if (!events.isEmpty()) {
+			Database.insert(events);
+		}
 	}
 }

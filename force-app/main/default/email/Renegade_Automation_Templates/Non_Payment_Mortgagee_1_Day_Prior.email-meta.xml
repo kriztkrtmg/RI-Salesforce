@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Non Payment Mortgagee Follow-Up 1 Day Prior</name>
     <style>none</style>
-    <subject>Your Coverage Cancels Tomorrow</subject>
+    <subject>Urgent Action Required: Last Chance to Save Your Policy⚠️</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

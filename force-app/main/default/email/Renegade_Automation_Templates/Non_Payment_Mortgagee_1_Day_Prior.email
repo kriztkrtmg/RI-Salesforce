@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Your Coverage Cancels Tomorrow"
+<messaging:emailTemplate subject="Urgent Action Required: Last Chance to Save Your Policy⚠️"
    recipientType="Contact" relatedToType="VRNA__Policy__c">
    <messaging:htmlEmailBody>
       <html>
@@ -65,10 +65,18 @@
             <div>
                <c:riEmailHeader />
             </div>
+            <!-- Header Section -->
             <!-- Email Body-->
             <div class="email-container">
                <table role="presentation" class="email-table">
                   <tbody>
+                     <tr>
+                        <td>
+                           <p class="email-title">
+                              Your Coverage Cancels Tomorrow
+                           </p>
+                        </td>
+                     </tr>
                      <tr>
                         <td class="email-content">
                            <p class="email-text"> Dear {!relatedTo.VRNA__Account__r.VRNA__First_Name__c}, </p>
@@ -76,7 +84,7 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__c}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
+                           <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
                            <p class="email-text">Please reach out to your Mortgage Company today to ensure payment is processed. If your payment has already been processed, no action is needed.
                            </p>
                            <p class="email-text">If you need assistance with the payment process, feel free to reach out to us.
@@ -85,22 +93,24 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                        <p class="email-text">
-                           ({!relatedTo.Agency_Timings__c})
-                           <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
+                           <p class="email-text">
+                           <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              Submit an Online Request </a> |
+                              <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
                            </p>
-                           <p>
+                           <p class="email-text"> ({!relatedTo.Agency_Timings__c})</p>
+                           <p class="email-text">
                               For quick answers, check out our Cancellations FAQ.
                            </p>
                         </td>
                      </tr>
-                                             <tr>
-                            <td class="email-content">
-                                <p class="email-text">
-                                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
-                                </p>
-                            </td>
-                        </tr>
+                     <tr>
+                        <td class="email-content">
+                           <p class="email-text">
+                              <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                           </p>
+                        </td>
+                     </tr>
                   </tbody>
                </table>
             </div>
