@@ -94,10 +94,12 @@
                      <tr>
                         <td class="email-content">
                            <p class="email-text">
-                              ({!relatedTo.Agency_Timings__c})
+                           <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              Submit an Online Request </a> |
                               <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
                            </p>
-                           <p>
+                           <p class="email-text"> ({!relatedTo.Agency_Timings__c})</p>
+                           <p class="email-text">
                               For quick answers, check out our Cancellations FAQ.
                            </p>
                         </td>
