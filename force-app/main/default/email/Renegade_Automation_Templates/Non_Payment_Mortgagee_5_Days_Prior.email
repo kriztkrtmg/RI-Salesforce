@@ -65,14 +65,17 @@
             <div>
                <c:riEmailHeader />
             </div>
-            <!-- Header Section -->
-            <div class="header">
-               <h2>Your Coverage Cancels in 5 Days</h2>
-            </div>
             <!-- Email Body-->
             <div class="email-container">
                <table role="presentation" class="email-table">
                   <tbody>
+                     <tr>
+                        <td>
+                           <p class="email-title">
+                              Your Coverage Cancels in 5 Days
+                           </p>
+                        </td>
+                     </tr>
                      <tr>
                         <td class="email-content">
                            <p class="email-text"> Dear {!relatedTo.VRNA__Account__r.VRNA__First_Name__c}, </p>
