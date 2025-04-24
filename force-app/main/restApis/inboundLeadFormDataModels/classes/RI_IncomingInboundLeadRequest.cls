@@ -1,9 +1,9 @@
-// This is a wrapper for the Incoming Inbound Lead Request coming from
-// Insured API
-@SuppressWarnings(
+	// This is a wrapper for the Incoming Inbound Lead Request coming from
+	// Insured API
+	@SuppressWarnings(
 	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine'
-)
-public without sharing class RI_IncomingInboundLeadRequest {
+	)
+	public without sharing class RI_IncomingInboundLeadRequest {
 	private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
 	private static final String INSURANCE_TYPE_COMMERCIAL = 'COMMERCIAL';
 	private static final String INSURANCE_TYPE_TRUCKING = 'TRUCKING';
@@ -113,15 +113,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		}
 
 		/**
-         * Need to decide if we update contact or not
-        List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(new List<Id>{leadId});
-        Contact vrnaContact;
-        if (!contacts.isEmpty()) {
-            vrnaContact = contacts.get(0);
-        } else {
-            vrnaContact = new Contact();
-        }
-        */
+		 * Need to decide if we update contact or not
+		List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(new List<Id>{leadId});
+		Contact vrnaContact;
+		if (!contacts.isEmpty()) {
+			vrnaContact = contacts.get(0);
+		} else {
+			vrnaContact = new Contact();
+		}
+		*/
 
 		Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
 		User agentUser = mapAccountOwner(account, inboundLeadForm);
@@ -389,7 +389,28 @@ public without sharing class RI_IncomingInboundLeadRequest {
 						}
 						when 'TRUCKING' {
 							if (opportunityDetail.trucking != null) {
+								if (
+								opportunityDetail.trucking.drivers != null &&
+								!opportunityDetail.trucking.drivers.isEmpty()
+							) {
+								for (RI_Driver truckDriver : opportunityDetail.trucking.drivers) {
+									Driver__c driver = mapDriver(truckDriver);
+									driver.Account__c = account.Id;
+									objectsToInsert.add(driver);
+								}
 								hasAssets = true;
+							}
+							if (
+								opportunityDetail.trucking.vehicles != null &&
+								!opportunityDetail.trucking.vehicles.isEmpty()
+							) {
+								for (RI_Vehicle truck : opportunityDetail.trucking.vehicles) {
+									Vehicle__c vehicle = mapVehicle(truck);
+									vehicle.Account__c = account.Id;
+									objectsToInsert.add(vehicle);
+								}
+								hasAssets = true;
+							}
 							}
 						}
 						when 'BUSINESS_OWNERS_POLICY',
@@ -427,6 +448,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		}
 	}
 
+	/*
+	* @description : maps Driver and saves
+	*/
+
 	private Driver__c mapDriver(RI_Driver autoDriver) {
 		Driver__c driver = new Driver__c();
 		if (String.isNotBlank(autoDriver.dob)) {
@@ -449,6 +474,13 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			: false;
 		driver.First_Name__c = String.isNotBlank(autoDriver.firstName) ? autoDriver.firstName : '';
 		driver.Last_Name__c = String.isNotBlank(autoDriver.lastName) ? autoDriver.lastName : '';
+		if (autoDriver.yearsOfExperience != null) {
+			driver.Years_Experience__c = autoDriver.yearsOfExperience;
+		}
+		if (String.isNotBlank(autoDriver.hiredDate)) {
+			driver.Date_of_Hire__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.hiredDate);
+		}
+		
 		return driver;
 	}
 
@@ -473,6 +505,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			? autoVehicle.garageAddressIndicator
 			: false;
 		vehicle.VIN__c = String.isNotBlank(autoVehicle.vin) ? autoVehicle.vin : '';
+		vehicle.Vehicle_Cost__c = autoVehicle.value != null
+		? autoVehicle.value
+		: 0;
 
 		if (autoVehicle.oneWayDistance != null) {
 			vehicle.One_Way_Distance__c = autoVehicle.oneWayDistance;
@@ -771,4 +806,4 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
 	public class InboundLeadRequestException extends Exception {
 	}
-}
+	}

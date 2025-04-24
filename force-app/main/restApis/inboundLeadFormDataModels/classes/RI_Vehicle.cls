@@ -12,6 +12,8 @@ public with sharing class RI_Vehicle {
 	public VehicleAttributes attributes;
 	public String primaryDriverId;
 	public String vehicleId;
+	public Integer value;
+	public Integer yearsOfExperience;
 
 	public class VehicleAddress {
 		public String line1, line2, city, county, stateCode, zipCode, formattedAddress, countryCode;

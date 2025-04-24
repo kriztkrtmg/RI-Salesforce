@@ -8,4 +8,6 @@ public with sharing class RI_Driver {
 	public Integer ageAtFirstLicense;
 	public Boolean primaryDriverIndicator;
 	public String driverId;
+	public String hiredDate;
+	public Integer yearsOfExperience;
 }
