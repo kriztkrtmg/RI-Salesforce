@@ -65,14 +65,17 @@
             <div>
                <c:riEmailHeader />
             </div>
-            <!-- Header Section -->
-                <div class="header">
-                    <h2>Your Insurance Coverage is at Risk</h2>
-                </div>
             <!-- Email Body-->
             <div class="email-container">
                <table role="presentation" class="email-table">
                   <tbody>
+                     <tr>
+                        <td>
+                           <p class="email-title">
+                              Your Insurance Coverage is at Risk
+                           </p>
+                        </td>
+                     </tr>
                      <tr>
                         <td class="email-content">
                            <p class="email-text"> Dear {!relatedTo.VRNA__Account__r.VRNA__First_Name__c}, </p>
@@ -80,7 +83,7 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">We’ve received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}. This is an automated reminder that it is at risk of cancellation due to an outstanding payment of ${!relatedTo.VRNA__Target_Premium__c}. Since this policy is typically paid by your mortgage company, there may be a delay in processing the payment.</p>
+                           <p class="email-text">We’ve received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}. This is an automated reminder that it is at risk of cancellation due to an outstanding payment. Since this policy is typically paid by your mortgage company, there may be a delay in processing the payment.</p>
                            <p class="email-text"> To ensure your coverage remains active, please reach out to your mortgage company before {!relatedTo.VRNA__Cancellation_Date__c} and confirm the payment status. If your mortgage company has already submitted the payment, no further action is required. 
                            </p>
                            <p class="email-text">If you have any questions or need help with the payment process, feel free to reach out to us.
@@ -90,11 +93,11 @@
                      <tr>
                         <td class="email-content">
                            <p class="email-text">
-                               <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
-                               Submit an Online Request </a> |
-                              ({!relatedTo.Agency_Timings__c})
+                              <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              Submit an Online Request </a> |
                               <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
                            </p>
+                           <p> ({!relatedTo.Agency_Timings__c})</p>
                            <p>
                               For quick answers, check out our Cancellations FAQ.
                            </p>
