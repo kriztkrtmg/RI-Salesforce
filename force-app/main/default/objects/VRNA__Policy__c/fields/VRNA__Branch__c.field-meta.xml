@@ -112,6 +112,11 @@
                 <default>false</default>
                 <label>Harun Ciplak</label>
             </value>
+            <value>
+                <fullName>Robert Brownlie Agency</fullName>
+                <default>false</default>
+                <label>Robert Brownlie Agency</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -192,6 +197,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Robert Brownlie Agency</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
