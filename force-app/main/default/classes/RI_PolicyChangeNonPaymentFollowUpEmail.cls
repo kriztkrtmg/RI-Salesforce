@@ -399,7 +399,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		for (RI_SMSEventBody eventBody : eventsBody) {
 			Event event = new Event();
 			event.WhatId = eventBody.whatId;
-			event.Subject = eventBody.subject + ' SMS';
+			event.Subject = eventBody.subject;
 			event.StartDateTime = System.now();
 			event.EndDateTime = System.now();
 			event.Description = eventBody.description;
