@@ -7,6 +7,7 @@ import createAccountOrPolicy from "@salesforce/apex/RI_QuickProposal.createAccou
 import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutreach";
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import REFFERAL_TYPE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
+import createPropertyFromAccount from "@salesforce/apex/RI_PropertyAssetHandler.createPropertyFromAccount";
 
 export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     @track Is_Quoting_Property__c = true;
@@ -306,21 +307,21 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
             accountData.Creation_Source__c = "New Business Flow";
             this.effectiveDate = accountData.VRNA__Effective_Date__c;
             // Address mapping logic
-        if (this.Is_Quoting_Property__c) {
-            // When checkbox is checked (default) - use main address for both billing and shipping
-            accountData.ShippingStreet = this.street;
-            accountData.ShippingCity = this.city;
-            accountData.ShippingStateCode = this.state;
-            accountData.ShippingPostalCode = this.zip;
-            accountData.ShippingCountry = this.country;
-        } else {
-            // When checkbox is unchecked - main address goes to billing, coverage address to shipping
-            accountData.ShippingStreet = this.coverageStreet;
-            accountData.ShippingCity = this.coverageCity;
-            accountData.ShippingStateCode = this.coverageState;
-            accountData.ShippingPostalCode = this.coveragePostalCode;
-            accountData.ShippingCountry = this.coverageCountry;
-        }
+            if (this.Is_Quoting_Property__c) {
+                // When checkbox is checked (default) - use main address for both billing and shipping
+                accountData.ShippingStreet = this.street;
+                accountData.ShippingCity = this.city;
+                accountData.ShippingStateCode = this.state;
+                accountData.ShippingPostalCode = this.zip;
+                accountData.ShippingCountry = this.country;
+            } else {
+                // When checkbox is unchecked - main address goes to billing, coverage address to shipping
+                accountData.ShippingStreet = this.coverageStreet;
+                accountData.ShippingCity = this.coverageCity;
+                accountData.ShippingStateCode = this.coverageState;
+                accountData.ShippingPostalCode = this.coveragePostalCode;
+                accountData.ShippingCountry = this.coverageCountry;
+            }
 
             createAccountOrPolicy({ accountData })
                 .then((result) => {
@@ -335,6 +336,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
                         this.showToast("Success", "Account and Policy created successfully", "success");
                         this.isSaved = true;
                     }
+                    this.createProperty();
                 })
                 .catch((error) => {
                     this.showToast("Error", error.body.message, "error");
@@ -343,6 +345,16 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
                     this.isLoading = false;
                 });
         }
+    }
+
+    createProperty() {
+        if (!this.policyId) {
+            return;
+        }
+        createPropertyFromAccount({policyId: this.policyId})
+        .catch((error) => {
+            console.error("Error creating Property__c record:", error);
+        });
     }
 
 	handleSendOutreach() {
