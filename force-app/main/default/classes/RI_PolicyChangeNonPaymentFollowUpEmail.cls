@@ -97,12 +97,12 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	private class NotificationResult {
 		public List<Messaging.SingleEmailMessage> emails;
 		public List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessages;
-		public List<SMSEventBody> smsEventsBody;
+		public List<RI_SMSEventBody> smsEventsBody;
 
 		public NotificationResult() {
 			this.emails = new List<Messaging.SingleEmailMessage>();
 			this.smsMessages = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
-			this.smsEventsBody = new List<SMSEventBody>();
+			this.smsEventsBody = new List<RI_SMSEventBody>();
 		}
 	}
 
@@ -174,7 +174,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 	) {
 		List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
 		List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
-		List<SMSEventBody> smsEventsBody = new List<SMSEventBody>();
+		List<RI_SMSEventBody> smsEventsBody = new List<RI_SMSEventBody>();
 
 		for (VRNA__Change_Request_Endorsement__c record : recordsMap.values()) {
 			Integer daysUntilCancellation = Date.today().daysBetween(record.VRNA__Policy__r.VRNA__Cancellation_Date__c);
@@ -255,7 +255,7 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		if (smsBody != null && phone != null && contact != null) {
 			result.smsMessages.add(new TwilioSF.TwilioSendSMS.SmsDetail(phone, smsBody, contact.Id));
 			result.smsEventsBody.add(
-				new SMSEventBody(
+				new RI_SMSEventBody(
 					smsBody,
 					record.VRNA__Policy__c,
 					template != null ? template.Name + ' - SMS - Phone: ' + phone : 'SMS - Phone: ' + phone
@@ -394,21 +394,9 @@ public without sharing class RI_PolicyChangeNonPaymentFollowUpEmail implements S
 		);
 	}
 
-	private class SMSEventBody {
-		private String description;
-		private Id whatId;
-		private String subject;
-
-		private SMSEventBody(String description, Id whatId, String subject) {
-			this.description = description;
-			this.whatId = whatId;
-			this.subject = subject;
-		}
-	}
-
-	private static void createSMSEvent(List<SMSEventBody> eventsBody) {
+	private static void createSMSEvent(List<RI_SMSEventBody> eventsBody) {
 		List<Event> events = new List<Event>();
-		for (SMSEventBody eventBody : eventsBody) {
+		for (RI_SMSEventBody eventBody : eventsBody) {
 			Event event = new Event();
 			event.WhatId = eventBody.whatId;
 			event.Subject = eventBody.subject + ' SMS';
