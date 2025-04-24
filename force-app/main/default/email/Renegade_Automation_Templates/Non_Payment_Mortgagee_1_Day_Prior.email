@@ -85,8 +85,10 @@
                      <tr>
                         <td class="email-content">
                            <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
+                           <br />
                            <p class="email-text">Please reach out to your Mortgage Company today to ensure payment is processed. If your payment has already been processed, no action is needed.
                            </p>
+                           <br />
                            <p class="email-text">If you need assistance with the payment process, feel free to reach out to us.
                            </p>
                         </td>

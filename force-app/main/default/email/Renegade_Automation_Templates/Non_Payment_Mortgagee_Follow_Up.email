@@ -84,8 +84,10 @@
                      <tr>
                         <td class="email-content">
                            <p class="email-text">We’ve received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}. This is an automated reminder that it is at risk of cancellation due to an outstanding payment. Since this policy is typically paid by your mortgage company, there may be a delay in processing the payment.</p>
+                           <br />
                            <p class="email-text"> To ensure your coverage remains active, please reach out to your mortgage company before {!relatedTo.VRNA__Cancellation_Date__c} and confirm the payment status. If your mortgage company has already submitted the payment, no further action is required. 
                            </p>
+                           <br />
                            <p class="email-text">If you have any questions or need help with the payment process, feel free to reach out to us.
                            </p>
                         </td>
