@@ -2,8 +2,7 @@
     <!-- Loading until we get carrier credential info from enigma service -->
     <template if:true={isCarrierListLoading}>
         <c-loading-status
-            is-loading={isCarrierListLoading}
-            message="Launching Rater...">
+            is-loading={isCarrierListLoading}>
         </c-loading-status>
     </template>
     <!-- loginDataSet will be true after we populated login info in providerData -->

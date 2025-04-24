@@ -72,6 +72,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     }
     set providerOptions(value){
         this.providerData = value.map(provider => ({...provider}));
+        if (Array.isArray(this.providerData) && this.providerData.length > 0){
+            this.loadCarrierData();
+        }
     }
 
     @api selectedProviders; // selectedCarrierCodes from quotingCarriers lwc
@@ -81,17 +84,12 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.dispatchEvent(new CustomEvent('selected', {detail: selectedRows}));
     }
 
-    // The component is now on the page. Do some initial process.
-    connectedCallback(){
-        this.isCarrierListLoading = true;
-        this.loadCarrierData();
-    }
-
     /**
      * To summarize, this function is responsible for getting credential information from enigma service.
      * We just reused the existing code since we're planning to discontinue enigma service soon.
      */
     loadCarrierData(){
+        this.isCarrierListLoading = true;
         // Get all the credentials for carriers from enigma service of logged in user
         getCarriersListForCredentials()
         .then(result => {

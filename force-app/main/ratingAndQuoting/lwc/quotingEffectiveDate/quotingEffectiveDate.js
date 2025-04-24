@@ -1,4 +1,5 @@
 import { LightningElement, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import savePolicyEffectiveDate from '@salesforce/apex/RI_RNQ_Controller.savePolicyEffectiveDate';
 
 const AUTO_WARNING = "Carriers do not quote for effective dates far in the future. For AUTO it is usually 1 month(s).";
@@ -40,12 +41,12 @@ export default class QuotingEffectiveDate extends LightningElement {
 
     // Calls this function after Confirm button is clicked 
     confirmDate(event){
-        this.dispatchEvent(new CustomEvent('setloading'));
         let dateInput = this.template.querySelector('[data-id="dateInput"]');
         let valid = false;
         valid = dateInput.checkValidity();
         dateInput.reportValidity();
         if(valid){
+            this.dispatchEvent(new CustomEvent('setloading'));
             // Update effective date of policy.
             savePolicyEffectiveDate({policyId: this.policyId, effectiveDate: this.effectiveDate})
             .then(() => {
@@ -54,6 +55,8 @@ export default class QuotingEffectiveDate extends LightningElement {
             .catch(error => {
                 console.error('Error saving policy effective date.', error);
             });
+        } else {
+            this.showToast('Error', 'Please select a valid effective date.', 'error');
         }
     }
 
@@ -66,6 +69,18 @@ export default class QuotingEffectiveDate extends LightningElement {
         if(valid){
             this.effectiveDate = event.detail.value;
         }
+    }
+
+    // Helper method to show toast messages
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant,
+                mode: "dismissable"
+            })
+        );
     }
 
 }

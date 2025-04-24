@@ -1,13 +1,11 @@
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_RNQ_QueryHelper {
 
-	@AuraEnabled(cacheable=true)
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
 			' FROM Carrier_Attribute__c WHERE ';
 	}
 
-	@AuraEnabled
 	public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
 		if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
 			throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
