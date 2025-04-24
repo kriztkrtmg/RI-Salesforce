@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 03-27-2025
+ * @last modified on  : 04-24-2025
  * @last modified by  : Sumee
 **/
 @IsTest
@@ -178,4 +178,58 @@ public class RI_OutreachFormService_TEST {
         System.assertEquals('Personal', outreachRecord.Insurance_Type__c, 'Insurance Type should be Personal.');
         System.assertEquals(testPolicy.VRNA__Account__c, outreachRecord.Account__c, 'Account ID should match.');
     }
+
+	@isTest
+	static void testCreateOutreachAndGetLatestContactEmail() {
+    // Step 1: Create test data
+    Account testAccount = RI_TestUtility.createAccount('Test Account');
+    insert testAccount;
+
+    // Create an older contact first
+    Contact oldContact = new Contact(
+        FirstName = 'Old',
+        LastName = 'Contact',
+        Email = 'old@example.com',
+        AccountId = testAccount.Id
+    );
+    insert oldContact;
+
+    // Create the newer contact after
+    Contact newContact = new Contact(
+        FirstName = 'New',
+        LastName = 'Contact',
+        Email = 'test@country.com1',
+        AccountId = testAccount.Id
+    );
+    insert newContact;
+
+    // Create a Policy linked to the Account
+    VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+    insert testPolicy;
+
+    // Step 2: Call createOutreach
+    Test.startTest();
+    RI_OutreachFormService.createOutreach('HOME', 'Personal', testPolicy.Id);
+	String latestEmail = RI_OutreachFormService.getLatestContactEmail(testAccount.Id);
+    Test.stopTest();
+
+    // Step 3: Verify the Outreach record was created
+    Outreach__c outreachRecord = [
+        SELECT Id, Account__c, Product_Type__c, Insurance_Type__c, Contact__c 
+        FROM Outreach__c 
+        WHERE Account__c = :testPolicy.VRNA__Account__c 
+        LIMIT 1
+    ];
+
+    System.assertNotEquals(null, outreachRecord, 'Outreach record should be created.');
+	System.assertEquals('HOME', outreachRecord.Product_Type__c, 'Product Type should be HOME.');
+	System.assertEquals('Personal', outreachRecord.Insurance_Type__c, 'Insurance Type should be Personal.');
+	System.assertEquals(testPolicy.VRNA__Account__c, outreachRecord.Account__c, 'Account ID should match.');
+
+	// Not asserting exact contact ID — just verifying one that was linked
+	System.assertNotEquals(null, outreachRecord.Contact__c, 'Outreach should be linked to a contact.');
+
+    // Assert that the latest email is correct
+    System.assertEquals('test@country.com1', latestEmail, 'The latest contact email should match the one provided.');
+	}
 }
