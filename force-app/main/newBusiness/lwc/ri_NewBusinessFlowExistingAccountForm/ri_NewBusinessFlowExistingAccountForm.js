@@ -8,6 +8,8 @@ import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutrea
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import { getRecord } from "lightning/uiRecordApi";
 import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
+import getLatestContactEmail from "@salesforce/apex/RI_OutreachFormService.getLatestContactEmail";
+
 
 const FIELDS = [
 	"Account.Phone",
@@ -40,6 +42,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     @track showOutreachSucess = false;
     isOutreach = false;
     isSaved = false;
+    @track emailParameter = "";
     @track policyType = "";
     sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png"
 
@@ -126,6 +129,16 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             }
         } catch (error) {
             console.error("Unexpected error in wiredPicklistValues:", error);
+        }
+    }
+
+    @wire(getLatestContactEmail, { accountId: "$selectedAccountId" })
+        wiredContactEmail({ data, error }) {
+        if (data) {
+        this.emailParameter = data;
+        } else if (error) {
+        console.error("Error fetching contact email:", error);
+        this.emailParameter = "N/A";
         }
     }
 
