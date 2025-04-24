@@ -140,6 +140,10 @@ public class RI_PolicyChangeNonPayFollowUpEmail_TEST {
 		List<TwilioSF__Message__c> sentSMS = [SELECT Id FROM TwilioSF__Message__c];
 		System.assertEquals(3, sentSMS.size(), 'Three SMS should have been sent.');
 
+		// Verify that events were created
+		List<Event> createdEvents = [SELECT Id FROM Event];
+		System.assertEquals(3, createdEvents.size(), 'Three Events should have been created.');
+
 		Test.stopTest();
 	}
 }
