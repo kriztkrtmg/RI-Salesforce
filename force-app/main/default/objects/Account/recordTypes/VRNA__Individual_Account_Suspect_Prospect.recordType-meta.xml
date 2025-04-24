@@ -125,6 +125,41 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Assets_Owned__c</picklist>
+        <values>
+            <fullName>Car</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Jewelry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Second Home</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tenants%2FEmployees</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Valuable Items</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Watercraft or Toys</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Business</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Branch__c</picklist>
         <values>
             <fullName>Active Auto Insurance</fullName>
@@ -255,6 +290,10 @@
         </values>
         <values>
             <fullName>QuickCreate_utility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Onboarding Flow</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -401,6 +440,41 @@
         </values>
         <values>
             <fullName>Utilities</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Onboarding_Status__c</picklist>
+        <values>
+            <fullName>assets</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>confirmation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>introduction</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>policy-select</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>price_alert</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>questions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>why_price_alert</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -169,6 +169,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CustomerProfileSelector</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_DocuSealHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1474,6 +1478,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Assets_Owned__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Automated_Insured_Communication__c</field>
         <readable>true</readable>
@@ -1616,6 +1625,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Customer_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Customer_Profile__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1879,6 +1893,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Onboarding_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Other_Specify__c</field>
         <readable>true</readable>
@@ -1886,6 +1905,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Other__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Owned_Policies__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4406,6 +4430,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Contact.VRNA__Secondary_Role__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Customer_Profile__c.Has_Dependents_or_Financial_Obligations__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Customer_Profile__c.Has_Mortgage_or_Any_Loans__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Customer_Profile__c.Policies_Owned__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7931,6 +7970,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Post_Binding_Follow_Up_Task_Created__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Price_Alert_Set__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

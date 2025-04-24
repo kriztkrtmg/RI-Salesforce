@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Onboarding_Status__c</fullName>
+    <label>Onboarding Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>introduction</fullName>
+                <default>false</default>
+                <label>Introduction</label>
+            </value>
+            <value>
+                <fullName>assets</fullName>
+                <default>false</default>
+                <label>Assets</label>
+            </value>
+            <value>
+                <fullName>questions</fullName>
+                <default>false</default>
+                <label>Questions</label>
+            </value>
+            <value>
+                <fullName>policy-select</fullName>
+                <default>false</default>
+                <label>Policy Select</label>
+            </value>
+            <value>
+                <fullName>why-price-alert</fullName>
+                <default>false</default>
+                <label>Why Price Alert</label>
+            </value>
+            <value>
+                <fullName>price-alert</fullName>
+                <default>false</default>
+                <label>Price Alert</label>
+            </value>
+            <value>
+                <fullName>confirmation</fullName>
+                <default>false</default>
+                <label>Confirmation</label>
+            </value>
+            <value>
+                <fullName>completed</fullName>
+                <default>false</default>
+                <label>Completed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

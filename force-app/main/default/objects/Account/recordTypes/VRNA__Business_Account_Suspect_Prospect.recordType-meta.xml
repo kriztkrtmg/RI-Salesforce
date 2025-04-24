@@ -119,10 +119,6 @@
             <fullName>Renegade Insurance LLC</fullName>
             <default>false</default>
         </values>
-        <values>
-            <fullName>Renegade Insurance Franchising LLC</fullName>
-            <default>false</default>
-        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Branch__c</picklist>
@@ -255,6 +251,10 @@
         </values>
         <values>
             <fullName>QuickCreate_utility</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Onboarding Flow</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -412,6 +412,41 @@
         </values>
         <values>
             <fullName>SALESFORCE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Onboarding_Status__c</picklist>
+        <values>
+            <fullName>assets</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>confirmation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>introduction</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>policy-select</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>price-alert</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>questions</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>why-price-alert</fullName>
             <default>false</default>
         </values>
     </picklistValues>

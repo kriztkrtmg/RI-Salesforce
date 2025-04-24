@@ -214,6 +214,15 @@ public without sharing class RI_PolicySelector {
 		return queryData(query);
 	}
 
+
+	public static List<VRNA__Policy__c> getPoliciesWithFields(Set<String> fields, Set<String> conditions) {
+		String query = 'SELECT ' + String.join(fields, ',') + ' FROM VRNA__Policy__c';
+		if (!conditions.isEmpty()) {
+			query += ' WHERE ' + String.join(conditions, ' AND ');
+		}
+		return queryData(query);
+	}
+
 	static List<VRNA__Policy__c> queryData(String query) {
 		if (Test.isRunningTest() && mockedData != null) {
 			return mockedData;
