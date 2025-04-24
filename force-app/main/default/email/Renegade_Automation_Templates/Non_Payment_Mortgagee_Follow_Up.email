@@ -92,16 +92,21 @@
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">
+                           <p class="email-text" style="text-align: center;">
+                              <a href="tel:770-723-3933" class="email-button"
+                                 style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                              Call Us
+                              </a>
+                              ({!relatedTo.Agency_Timings__c})
+                              <br />
+                              Or 
                               <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
-                              Submit an Online Request </a> |
-                              <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
+                              Submit an Online Request </a>
                            </p>
-                           <p class="email-text"> ({!relatedTo.Agency_Timings__c})</p>
+                           <br />
                            <p class="email-text">
                               For quick answers, check out our Cancellations FAQ.
                            </p>
-                           
                         </td>
                      </tr>
                      <tr>
