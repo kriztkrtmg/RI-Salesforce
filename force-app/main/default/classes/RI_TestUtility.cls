@@ -712,6 +712,24 @@ public class RI_TestUtility {
 		return location;
 	}
     
+	/*
+	Creation of schedules containing mortgagee information
+	*/
+    @TestVisible
+    static VRNA__PL_Schedule__c createPLMortgagee(Id policyId, Boolean mortgagee, Integer rank, String name) {
+        return new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyId,
+            RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'PL_Additional_Interest'),
+            VRNA__Mortgagee__c = mortgagee,
+            VRNA__Rank__c = rank,
+            VRNA__Full_Name__c = name,
+            VRNA__Address_Line_1__c = '123 Main St',
+            VRNA__City__c = 'Austin',
+            VRNA__State__c = 'TX',
+            VRNA__Zip_Code__c = '73301'
+        );
+    }
+    
     @TestVisible
     public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
         Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
