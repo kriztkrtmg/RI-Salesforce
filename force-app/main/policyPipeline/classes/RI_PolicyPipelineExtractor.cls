@@ -46,7 +46,7 @@ public with sharing class RI_PolicyPipelineExtractor {
     }
 
     // Flattened group-by implementation
-    private static List<VRNA__Policy__c> groupAndFlattenByTag(List<VRNA__Policy__c> policies) {
+    public static List<VRNA__Policy__c> groupAndFlattenByTag(List<VRNA__Policy__c> policies) {
         Map<String, List<VRNA__Policy__c>> grouped = new Map<String, List<VRNA__Policy__c>>();
         
         // Initialize buckets for tags in desired order
