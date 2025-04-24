@@ -9,6 +9,7 @@ import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expi
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(LightningElement) {
     @api policyId;
+    @api effectiveDate;
 	@track quoteId;
 
     isAddQuotes = false;
@@ -35,16 +36,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 			this.showToast(
 				'Warning', 
 				'Please select at least one quote to be quoted ',
-				'warning',
-				'sticky'
+				'warning'
 			);
         }
         else {
 			this.showToast(
 				'Invalid Status', 
 				'Only quotes with "Received from Carrier" or "Denied by Carrier" status can be quoted.',
-				'warning',
-				'sticky'
+				'warning'
 			);
 		}
     }
@@ -106,15 +105,39 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
         }
     }
 
+    validateFields() {
+        let isValid = true;
+        let missingFields = [];
+        this.resetFieldErrors();
+    
+        if (!this.effectiveDate) {
+            isValid = false;
+            missingFields.push("Effective Date");
+        }
+    
+        if (!this.expirationDate) {
+            isValid = false;
+            missingFields.push("Expiration Date");
+        }
+
+        if (!isValid) {
+            this.showToast(
+                "Error",
+                `Please fill in the following fields: ${missingFields.join(", ")}`,
+                "error"
+            );
+            return false;
+        }
+    
+        return true;
+    }
+
     async handleSave() {
         if (this.isSaving) return;
 
 		await Promise.resolve();
         
-        if (!this.effectiveDate || !this.expirationDate) {
-            this.showToast('Error', 'Both Effective and Expiration Dates are required', 'error');
-            return;
-        }
+        if (!this.validateFields()) return;
     
         this.isSaving = true;
         
@@ -147,5 +170,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             mode: mode
         });
         this.dispatchEvent(event);
+    }
+
+    resetFieldErrors() {
+        // Reset lightning-input fields
+        const fields = this.template.querySelectorAll("lightning-input");
+        fields.forEach((field) => {
+            field.setCustomValidity("");
+			field.reportValidity(); // Reset field validity
+        });
     }
 }
