@@ -1,4 +1,4 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import createPolicy from '@salesforce/apex/RI_TruckingIntakeService.createPolicy';
 
@@ -6,53 +6,53 @@ export default class RiTruckingIntakeForm extends LightningElement {
     @api recordId; // Account Id
     
     // Business & Contact Information
-    submissionDate = new Date().toISOString().split('T')[0];
-    businessName = '';
-    dba = '';
-    phoneNumber = '';
-    terminalAddress = '';
-    mailingAddress = '';
-    yearsInBusiness = '';
+    @track submissionDate = new Date().toISOString().split('T')[0];
+    @track businessName = '';
+    @track dba = '';
+    @track phoneNumber = '';
+    @track terminalAddress = '';
+    @track mailingAddress = '';
+    @track yearsInBusiness = '';
 
     // Owner & Identification Details
-    dotNumber = '';
-    mcNumber = '';
-    ownerName = '';
-    ownerDob = '';
-    feinTaxId = '';
-    ownerPhoneNumber = '';
-    ownerAddress = '';
-    ownerYearsExperience = '';
-    ownerLicenseNumber = '';
-    ownerLicenseState = '';
+    @track dotNumber = '';
+    @track mcNumber = '';
+    @track ownerName = '';
+    @track ownerDob = '';
+    @track feinTaxId = '';
+    @track ownerPhoneNumber = '';
+    @track ownerAddress = '';
+    @track ownerYearsExperience = '';
+    @track ownerLicenseNumber = '';
+    @track ownerLicenseState = '';
 
     // Vehicle Information
-    selectedVehicleType = '';
-    showVehicleForm = false;
-    vehicleYear = '';
-    vehicleMake = '';
-    vehicleModel = '';
-    vehicleVin = '';
-    vehicleValue = '';
-    vehicles = [];
+    @track selectedVehicleType = '';
+    @track showVehicleForm = false;
+    @track vehicleYear = '';
+    @track vehicleMake = '';
+    @track vehicleModel = '';
+    @track vehicleVin = '';
+    @track vehicleValue = '';
+    @track vehicles = [];
 
     // Driver Information
-    driverName = '';
-    driverDob = '';
-    driverDoh = '';
-    driverLicenseNumber = '';
-    driverLicenseState = '';
-    driverYearsExperience = '';
-    drivers = [];
+    @track driverName = '';
+    @track driverDob = '';
+    @track driverDoh = '';
+    @track driverLicenseNumber = '';
+    @track driverLicenseState = '';
+    @track driverYearsExperience = '';
+    @track drivers = [];
 
     // Coverage & Insurance Details
-    radiusOfOperation = '';
-    unlimitedCoverage = false;
-    motorTruckCargoLimit = '';
-    commoditiesHauled = '';
-    trailerInterchangeLimit = '';
-    nonOwnedTrailerLimit = '';
-    generalLiabilityCoverage = '';
+    @track radiusOfOperation = '';
+    @track unlimitedCoverage = false;
+    @track motorTruckCargoLimit = '';
+    @track commoditiesHauled = '';
+    @track trailerInterchangeLimit = '';
+    @track nonOwnedTrailerLimit = '';
+    @track generalLiabilityCoverage = '';
 
     // State options for dropdowns
     stateOptions = [

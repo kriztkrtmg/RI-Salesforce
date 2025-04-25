@@ -8,59 +8,78 @@
     <lightning-card title="Trucking Intake Form" icon-name="custom:custom14">
         <div class="slds-p-around_medium">
             <lightning-record-edit-form object-api-name="Account" record-id={recordId}>
-                <!-- Business Information Section -->
-                <div class="slds-text-heading_medium slds-p-bottom_small">Business Information</div>
-                <lightning-input-field field-name="Business_Name__c" required></lightning-input-field>
-                <lightning-input-field field-name="DBA__c"></lightning-input-field>
-                <lightning-input-field field-name="Phone" required></lightning-input-field>
-                <lightning-input-field field-name="ShippingStreet" label="Terminal Address" required></lightning-input-field>
-                <lightning-input-field field-name="BillingStreet" label="Mailing Address" required></lightning-input-field>
-                <lightning-input-field field-name="Years_in_Business__c" required></lightning-input-field>
+                <lightning-accordion allow-multiple-sections-open>
+                    <!-- Business Information Section -->
+                    <lightning-accordion-section name="businessInfo" label="Business Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-input-field field-name="Business_Name__c" required></lightning-input-field>
+                            <lightning-input-field field-name="DBA__c"></lightning-input-field>
+                            <lightning-input-field field-name="Phone" required></lightning-input-field>
+                            <lightning-input-field field-name="ShippingStreet" label="Terminal Address" required></lightning-input-field>
+                            <lightning-input-field field-name="BillingStreet" label="Mailing Address" required></lightning-input-field>
+                            <lightning-input-field field-name="Years_in_Business__c" required></lightning-input-field>
+                        </div>
+                    </lightning-accordion-section>
 
-                <!-- Owner Information Section -->
-                <div class="slds-text-heading_medium slds-p-bottom_small slds-p-top_medium">Owner Information</div>
-                <lightning-input-field field-name="DOT_Number__c" required></lightning-input-field>
-                <lightning-input-field field-name="MC_Number__c" required></lightning-input-field>
-                <lightning-input-field field-name="VRNA__First_Named_Insured__c" required></lightning-input-field>
-                <lightning-input-field field-name="VRNA__Date_of_Birth__c" required></lightning-input-field>
-                <lightning-input-field field-name="FEIN_Tax_ID__c" required></lightning-input-field>
-                <lightning-input-field field-name="VRNA__Phone__c" required></lightning-input-field>
-                <lightning-input-field field-name="VRNA__Address_1__c" required></lightning-input-field>
-                <lightning-input-field field-name="Years_of_Experience__c" required></lightning-input-field>
-                <lightning-input-field field-name="License_Number__c" required></lightning-input-field>
-                <lightning-input-field field-name="License_State__c" required></lightning-input-field>
+                    <!-- Owner Information Section -->
+                    <lightning-accordion-section name="ownerInfo" label="Owner Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-input-field field-name="DOT_Number__c" required></lightning-input-field>
+                            <lightning-input-field field-name="MC_Number__c" required></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__First_Named_Insured__c" required></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Date_of_Birth__c" required></lightning-input-field>
+                            <lightning-input-field field-name="FEIN_Tax_ID__c" required></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Phone__c" required></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Address_1__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Years_of_Experience__c" required></lightning-input-field>
+                            <lightning-input-field field-name="License_Number__c" required></lightning-input-field>
+                            <lightning-input-field field-name="License_State__c" required></lightning-input-field>
+                        </div>
+                    </lightning-accordion-section>
 
-                <!-- Coverage Information Section -->
-                <div class="slds-text-heading_medium slds-p-bottom_small slds-p-top_medium">Coverage Information</div>
-                <lightning-input-field field-name="Radius_of_Operation__c" required></lightning-input-field>
-                <lightning-input-field field-name="Unlimited_Coverage__c"></lightning-input-field>
-                <lightning-input-field field-name="Motor_Truck_Cargo_Limit__c" required></lightning-input-field>
-                <lightning-input-field field-name="Commodities_Hauled__c" required></lightning-input-field>
-                <lightning-input-field field-name="Trailer_Interchange_Limit__c" required></lightning-input-field>
-                <lightning-input-field field-name="Non_Owned_Trailer_Limit__c" required></lightning-input-field>
-                <lightning-input-field field-name="General_Liability_Coverage__c" required></lightning-input-field>
+                    <!-- Coverage Information Section -->
+                    <lightning-accordion-section name="coverageInfo" label="Coverage Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-input-field field-name="Radius_of_Operation__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Unlimited_Coverage__c"></lightning-input-field>
+                            <lightning-input-field field-name="Motor_Truck_Cargo_Limit__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Commodities_Hauled__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Trailer_Interchange_Limit__c" required></lightning-input-field>
+                            <lightning-input-field field-name="Non_Owned_Trailer_Limit__c" required></lightning-input-field>
+                            <lightning-input-field field-name="General_Liability_Coverage__c" required></lightning-input-field>
+                        </div>
+                    </lightning-accordion-section>
 
-                <!-- Vehicle Information Section -->
-                <div class="slds-text-heading_medium slds-p-bottom_small slds-p-top_medium">Vehicle Information</div>
-                <lightning-record-edit-form object-api-name="Vehicles__c">
-                    <lightning-input-field field-name="Type__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Year__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Make__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Model__c" required></lightning-input-field>
-                    <lightning-input-field field-name="VIN__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Value__c" required></lightning-input-field>
-                </lightning-record-edit-form>
+                    <!-- Vehicle Information Section -->
+                    <lightning-accordion-section name="vehicleInfo" label="Vehicle Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-record-edit-form object-api-name="Vehicles__c">
+                                <lightning-input-field field-name="Type__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Year__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Make__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Model__c" required></lightning-input-field>
+                                <lightning-input-field field-name="VIN__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Value__c" required></lightning-input-field>
+                            </lightning-record-edit-form>
+                            <lightning-button label="Add More Vehicles" onclick={addVehicleForm} class="slds-m-top_small"></lightning-button>
+                        </div>
+                    </lightning-accordion-section>
 
-                <!-- Driver Information Section -->
-                <div class="slds-text-heading_medium slds-p-bottom_small slds-p-top_medium">Driver Information</div>
-                <lightning-record-edit-form object-api-name="Driver__c">
-                    <lightning-input-field field-name="Name" required></lightning-input-field>
-                    <lightning-input-field field-name="Date_of_Birth__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Date_of_Hire__c" required></lightning-input-field>
-                    <lightning-input-field field-name="License_Number__c" required></lightning-input-field>
-                    <lightning-input-field field-name="License_State__c" required></lightning-input-field>
-                    <lightning-input-field field-name="Years_of_Experience__c" required></lightning-input-field>
-                </lightning-record-edit-form>
+                    <!-- Driver Information Section -->
+                    <lightning-accordion-section name="driverInfo" label="Driver Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-record-edit-form object-api-name="Driver__c">
+                                <lightning-input-field field-name="Name" required></lightning-input-field>
+                                <lightning-input-field field-name="Date_of_Birth__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Date_of_Hire__c" required></lightning-input-field>
+                                <lightning-input-field field-name="License_Number__c" required></lightning-input-field>
+                                <lightning-input-field field-name="License_State__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Years_of_Experience__c" required></lightning-input-field>
+                            </lightning-record-edit-form>
+                            <lightning-button label="Add More Drivers" onclick={addDriverForm} class="slds-m-top_small"></lightning-button>
+                        </div>
+                    </lightning-accordion-section>
+                </lightning-accordion>
 
                 <div class="slds-m-top_medium">
                     <lightning-button

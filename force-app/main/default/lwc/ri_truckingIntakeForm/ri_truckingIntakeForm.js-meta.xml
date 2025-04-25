@@ -3,11 +3,9 @@
     <apiVersion>58.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Trucking Intake Form</masterLabel>
-    <description>Form for collecting trucking business information and creating policies</description>
+    <description>Form for collecting trucking business information and creating policies and associated assets</description>
     <targets>
         <target>lightning__RecordPage</target>
-        <target>lightning__AppPage</target>
-        <target>lightning__HomePage</target>
     </targets>
     <targetConfigs>
         <targetConfig targets="lightning__RecordPage">
