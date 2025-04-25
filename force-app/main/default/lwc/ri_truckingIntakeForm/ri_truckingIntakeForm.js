@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import createPolicy from '@salesforce/apex/RI_TruckingIntakeController.createPolicy';
+import createPolicy from '@salesforce/apex/RI_TruckingIntakeService.createPolicy';
 
 export default class RiTruckingIntakeForm extends LightningElement {
     @api recordId; // Account Id
