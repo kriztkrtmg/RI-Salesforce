@@ -2,7 +2,7 @@
 private class RI_SR_TaskController_TEST {
     
     @isTest
-    static void testGetRemovedVehicleIds_success() {
+    static void testGetRemovedVehicleIdsSuccess() {
         Task task = new Task(
             Subject = 'Test Vehicle Removal',
             Removed_Vehicle_Ids__c = 'a1B123456789XYZ,a1B123456789ABC'
@@ -17,7 +17,7 @@ private class RI_SR_TaskController_TEST {
     }
 
     @isTest
-    static void testGetRemovedDriverIds_success() {
+    static void testGetRemovedDriverIdsSuccess() {
         Task task = new Task(
             Subject = 'Test Driver Removal',
             Removed_Driver_Ids__c = 'a1C987654321XYZ,a1C987654321ABC'
@@ -33,7 +33,7 @@ private class RI_SR_TaskController_TEST {
 
     
     @isTest
-    static void testGetRemovedVehicleIds_nullId() {
+    static void testGetRemovedVehicleIdsNullId() {
         Test.startTest();
         try {
             RI_SR_TaskController.getRemovedVehicleIds(null);
@@ -44,7 +44,7 @@ private class RI_SR_TaskController_TEST {
     }
 
     @isTest
-    static void testGetRemovedDriverIds_nullId() {
+    static void testGetRemovedDriverIdsNullId() {
         Test.startTest();
         try {
             RI_SR_TaskController.getRemovedDriverIds(null);
@@ -55,7 +55,7 @@ private class RI_SR_TaskController_TEST {
     }
 
     @isTest
-    static void testGetRemovedVehicleIds_invalidId() {
+    static void testGetRemovedVehicleIdsInvalidId() {
         Test.startTest();
         try {
             // This ID doesn't exist
@@ -69,7 +69,7 @@ private class RI_SR_TaskController_TEST {
     }
 
     @isTest
-    static void testGetRemovedDriverIds_invalidId() {
+    static void testGetRemovedDriverIdsInvalidId() {
         Test.startTest();
         try {
             // This ID doesn't exist
