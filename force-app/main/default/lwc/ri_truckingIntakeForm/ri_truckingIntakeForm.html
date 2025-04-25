@@ -1,0 +1,92 @@
+<!--
+  @description       : 
+  @author            : Arijeet
+  @group             : 
+  @last modified on  : 04-25-2025
+-->
+<template>
+    <lightning-card title="Policy Application Form">
+        <div class="slds-p-around_medium">
+            <lightning-accordion allow-multiple-sections-open>
+                <!-- Business & Contact Information Section -->
+                <lightning-accordion-section name="businessInfo" label="Business & Contact Information">
+                    <div class="slds-form slds-form_stacked">
+                        <lightning-input type="date" label="Date of Submission" value={submissionDate} disabled></lightning-input>
+                        <lightning-input type="text" label="Business Name" required value={businessName}></lightning-input>
+                        <lightning-input type="text" label="DBA (Doing Business As)" value={dba}></lightning-input>
+                        <lightning-input type="tel" label="Phone Number" required value={phoneNumber} pattern="[0-9]{10}"></lightning-input>
+                        <lightning-input type="text" label="Terminal Address" value={terminalAddress}></lightning-input>
+                        <lightning-input type="text" label="Mailing Address" required value={mailingAddress}></lightning-input>
+                        <lightning-input type="number" label="Years in Business" required value={yearsInBusiness}></lightning-input>
+                    </div>
+                </lightning-accordion-section>
+
+                <!-- Owner & Identification Details Section -->
+                <lightning-accordion-section name="ownerInfo" label="Owner & Identification Details">
+                    <div class="slds-form slds-form_stacked">
+                        <lightning-input type="number" label="DOT Number" required value={dotNumber}></lightning-input>
+                        <lightning-input type="number" label="MC Number" required value={mcNumber}></lightning-input>
+                        <lightning-input type="text" label="Owner Name" required value={ownerName}></lightning-input>
+                        <lightning-input type="date" label="Date of Birth" value={ownerDob}></lightning-input>
+                        <lightning-input type="number" label="FEIN/TAX ID" required value={feinTaxId}></lightning-input>
+                        <lightning-input type="tel" label="Owner's Phone Number" value={ownerPhoneNumber} pattern="[0-9]{10}"></lightning-input>
+                        <lightning-input type="text" label="Owner's Address" required value={ownerAddress}></lightning-input>
+                        <lightning-input type="number" label="Years of Experience" value={ownerYearsExperience}></lightning-input>
+                        <lightning-input type="text" label="Driver's License Number" value={ownerLicenseNumber}></lightning-input>
+                        <lightning-combobox label="Driver's License State" value={ownerLicenseState} options={stateOptions}></lightning-combobox>
+                    </div>
+                </lightning-accordion-section>
+
+                <!-- Vehicle Information Section -->
+                <lightning-accordion-section name="vehicleInfo" label="Vehicle Information">
+                    <div class="slds-form slds-form_stacked">
+                        <lightning-combobox label="Vehicle Type" value={selectedVehicleType} options={vehicleTypeOptions} onchange={handleVehicleTypeChange}></lightning-combobox>
+                        <template if:true={showVehicleForm}>
+                            <div class="slds-p-around_medium slds-border_bottom">
+                                <lightning-input type="number" label="Year" required value={vehicleYear}></lightning-input>
+                                <lightning-input type="text" label="Make" required value={vehicleMake}></lightning-input>
+                                <lightning-input type="text" label="Model" required value={vehicleModel}></lightning-input>
+                                <lightning-input type="text" label="VIN" required value={vehicleVin}></lightning-input>
+                                <lightning-input type="number" label="Value" required value={vehicleValue} formatter="currency"></lightning-input>
+                            </div>
+                        </template>
+                        <lightning-button label="Add More Vehicles" onclick={addVehicleForm}></lightning-button>
+                    </div>
+                </lightning-accordion-section>
+
+                <!-- Driver Information Section -->
+                <lightning-accordion-section name="driverInfo" label="Driver Information">
+                    <div class="slds-form slds-form_stacked">
+                        <div class="slds-p-around_medium slds-border_bottom">
+                            <lightning-input type="text" label="Name" required value={driverName}></lightning-input>
+                            <lightning-input type="date" label="Date of Birth" required value={driverDob}></lightning-input>
+                            <lightning-input type="date" label="Date of Hire" required value={driverDoh}></lightning-input>
+                            <lightning-input type="text" label="License Number" required value={driverLicenseNumber}></lightning-input>
+                            <lightning-combobox label="State" required value={driverLicenseState} options={stateOptions}></lightning-combobox>
+                            <lightning-input type="number" label="Years of Experience" required value={driverYearsExperience}></lightning-input>
+                        </div>
+                        <lightning-button label="Add More Drivers" onclick={addDriverForm}></lightning-button>
+                    </div>
+                </lightning-accordion-section>
+
+                <!-- Coverage & Insurance Details Section -->
+                <lightning-accordion-section name="coverageInfo" label="Coverage & Insurance Details">
+                    <div class="slds-form slds-form_stacked">
+                        <lightning-input type="number" label="Radius of Operation" value={radiusOfOperation}></lightning-input>
+                        <lightning-input type="checkbox" label="Unlimited Coverage" checked={unlimitedCoverage}></lightning-input>
+                        <lightning-input type="number" label="Motor Truck Cargo Limit" required value={motorTruckCargoLimit} formatter="currency"></lightning-input>
+                        <lightning-textarea label="Commodities Hauled" value={commoditiesHauled}></lightning-textarea>
+                        <lightning-input type="number" label="Trailer Interchange Limit" value={trailerInterchangeLimit} formatter="currency"></lightning-input>
+                        <lightning-input type="number" label="Non-Owned Trailer Limit" value={nonOwnedTrailerLimit} formatter="currency"></lightning-input>
+                        <lightning-input type="number" label="General Liability Coverage" required value={generalLiabilityCoverage} formatter="currency"></lightning-input>
+                    </div>
+                </lightning-accordion-section>
+            </lightning-accordion>
+
+            <div class="slds-m-top_medium">
+                <lightning-button label="Submit" variant="brand" onclick={handleSubmit}></lightning-button>
+                <lightning-button label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>
