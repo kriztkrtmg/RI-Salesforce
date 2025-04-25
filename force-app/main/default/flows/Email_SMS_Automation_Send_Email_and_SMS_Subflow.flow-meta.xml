@@ -321,8 +321,11 @@
     &apos;PreRenewalTruckingSMS_30&apos;, &apos;Pre-Renewal Trucking SMS - 30 Days&apos;,
     &apos;PreRenewalTruckingSMS_7&apos;, &apos;Pre-Renewal Trucking SMS - 7 Days&apos;,
     &apos;PreRenewalTruckingSMS_1&apos;, &apos;Pre-Renewal Trucking SMS - 1 Day&apos;,
-    &apos;PreRenewalMortgageePaySMS&apos;, &apos;Pre-Renewal Mortgagee Pay SMS&apos;,
+    &apos;PreRenewalMortgageePaySMS_1_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 1 day&apos;,
+    &apos;PreRenewalMortgageePaySMS_7_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 7 days&apos;,
+    &apos;PreRenewalMortgageePaySMS_15_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 15 days&apos;,
     &apos;PreRenewalAutoPaySMS&apos;, &apos;Pre-Renewal Auto Pay SMS&apos;,
+    &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, &apos;Non Payment Mortgagee Follow-up SMS&apos;,
     {!PolicyRecord.SMS_To_Be_Sent__c}
 )</expression>
     </formulas>
@@ -353,8 +356,11 @@
             &apos;PreRenewalTruckingSMS_30&apos;, {!PreRenewalTruckingSMS_30_Template},
             &apos;PreRenewalTruckingSMS_7&apos;, {!PreRenewalTruckingSMS_7_Template},
             &apos;PreRenewalTruckingSMS_1&apos;, {!PreRenewalTruckingSMS_1_Template},
-            &apos;PreRenewalMortgageePaySMS&apos;, {!PreRenewalMortgageePaySMSTemplate},
+            &apos;PreRenewalMortgageePaySMS_15&apos;, {!PreRenewalMortgageePaySMS_15_Template},
+            &apos;PreRenewalMortgageePaySMS_7&apos;, {!PreRenewalMortgageePaySMS_7_Template},
+            &apos;PreRenewalMortgageePaySMS_1&apos;, {!PreRenewalMortgageePaySMS_1_Template},
             &apos;PreRenewalAutoPaySMS&apos;, {!PreRenewalAutoPaySMSTemplate},
+            &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
             &apos;&apos;
         )</expression>
     </formulas>
@@ -636,6 +642,12 @@
 		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Please call {!PolicyRecord.Agency_Phones__c} to ensure coverage. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
+        <name>Non_Payment_Mortgagee_Follow_Up_SMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, may cancel on {!PolicyRecord.VRNA__Cancellation_Date__c} due to a payment issue. Please check with your mortgage company to ensure payment is sent. -Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
@@ -714,10 +726,22 @@
 		>Hi {!clientName}, your {!carrierShortName} home insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalMortgageePaySMSTemplate</name>
+        <name>PreRenewalMortgageePaySMS_15_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
-		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Your lender handles payment. Call {!PolicyRecord.Agency_Phones__c} if needed. Ignore if paid. - Renegade Ins</text>
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 15 days. Your lender handles payment. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalMortgageePaySMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews tomorrow. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalMortgageePaySMS_7_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalPersonalSMS_15_Template</name>
