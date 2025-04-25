@@ -57,6 +57,47 @@ public class RI_EightByEightCallController_TEST {
 		}
 	}
 
+	@isTest
+	static void testGetPolicyIdFromTaskId() {
+		Account acc = RI_TestUtility.createAccount('Test Account');
+		acc.Agency__c = 'Renegade Insurance';
+		acc.Branch__c = 'HIG Insurance';
+		acc.Phone = '9877654321';
+		insert acc;
+
+		VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+		policy.VRNA__Agency__c = 'Renegade Insurance';
+		policy.VRNA__Branch__c = 'HIG Insurance';
+		insert policy;
+
+		// Create a Task related to the policy
+		Task task = RI_TestUtility.createTask(policy.Id);
+		insert task;
+
+		// Call the method under test
+		Test.startTest();
+		Id returnedWhatId = RI_EightByEightCallController.getPolicyIdFromTaskId(task.Id);
+		Test.stopTest();
+
+		// Verify the result
+		System.assertEquals(policy.Id, returnedWhatId, 'The returned WhatId should match the test Policy Id.');
+	}
+
+	@isTest
+	static void testWithInvalidTaskId() {
+		// This test expects an exception for a non-existent Task ID
+		Test.startTest();
+		Task task = new Task();
+
+		try {
+			RI_EightByEightCallController.getPolicyIdFromTaskId(task.Id);
+			System.assert(false, 'Expected exception for invalid Task Id');
+		} catch (QueryException e) {
+			System.assert(e.getMessage().contains('List has no rows'), 'Expected QueryException for missing Task');
+		}
+		Test.stopTest();
+	}
+
 	private static User createUserWithAgentId() {
 		User user = RI_TestUtility.createAdminUser();
 		user.Eightx8_Agent_ID__c = 'AGENT_X123';

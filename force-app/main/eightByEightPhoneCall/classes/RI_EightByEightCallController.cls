@@ -26,4 +26,16 @@ public with sharing class RI_EightByEightCallController {
 
 		Logger.saveLog();
 	}
+
+	/**
+	 * Retrieves the Policy record Id associated with a given Task's WhatId.
+	 *
+	 * @param taskId The Id of the Task whose related Policy Id is to be retrieved.
+	 * @return The WhatId of the Task if available; otherwise, null.
+	 * @throws QueryException if the Task record is not found.
+	 */
+	@AuraEnabled
+	public static Id getPolicyIdFromTaskId(Id taskId) {
+		return [SELECT Id, WhatId FROM Task WHERE Id = :taskId].WhatId;
+	}
 }
