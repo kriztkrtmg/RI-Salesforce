@@ -1231,4 +1231,12 @@ public class RI_TestUtility {
 			VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
 		);
 	}
+	@TestVisible
+    static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
+        AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
+        av.Name = name;
+        av.AcctSeed__Active__c = true;
+        av.AcctSeed__Type__c = type;
+        return av;
+    }
 }
