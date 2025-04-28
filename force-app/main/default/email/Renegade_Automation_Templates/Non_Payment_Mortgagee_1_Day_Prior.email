@@ -85,20 +85,28 @@
                      <tr>
                         <td class="email-content">
                            <p class="email-text">This is a final automated reminder that {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} insurance policy with policy number {!relatedTo.VRNA__Policy_Number__c} will cancel tomorrow due to an outstanding payment.</p>
+                           <br />
                            <p class="email-text">Please reach out to your Mortgage Company today to ensure payment is processed. If your payment has already been processed, no action is needed.
                            </p>
+                           <br />
                            <p class="email-text">If you need assistance with the payment process, feel free to reach out to us.
                            </p>
                         </td>
                      </tr>
                      <tr>
                         <td class="email-content">
-                           <p class="email-text">
-                           <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
-                              Submit an Online Request </a> |
-                              <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
+                           <p class="email-text" style="text-align: center;">
+                              <a href="tel:770-723-3933" class="email-button"
+                                 style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                              Call Us
+                              </a>
+                              ({!relatedTo.Agency_Timings__c})
+                              <br />
+                              Or 
+                              <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              Submit an Online Request </a>
                            </p>
-                           <p class="email-text"> ({!relatedTo.Agency_Timings__c})</p>
+                           <br />
                            <p class="email-text">
                               For quick answers, check out our Cancellations FAQ.
                            </p>

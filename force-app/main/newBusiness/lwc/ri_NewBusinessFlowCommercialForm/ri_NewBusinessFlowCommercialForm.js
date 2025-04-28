@@ -265,6 +265,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			isValid = false;
 			missingFields.push("Zip Code");
 		}
+		if (!this.country) {
+			isValid = false;
+			missingFields.push("Country");
+		}
 		if (!this.formData.companyName) {
 			isValid = false;
 			missingFields.push("Company Name");
@@ -287,6 +291,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			if (!this.coveragePostalCode) {
 				isValid = false;
 				missingFields.push("Coverage Postal Code");
+			}
+			if (!this.coverageCountry) {
+				isValid = false;
+				missingFields.push("Coverage Country");
 			}
 		}
 
@@ -332,6 +340,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Lob = "Commercial";
 			accountData.Creation_Source__c = "New Business Flow";
+			this.effectiveDate = accountData.VRNA__Effective_Date__c;
 			// Address mapping logic
 			if (this.Is_Quoting_Property__c) {
 				// When checkbox is checked (default) - use main address for both billing and shipping
