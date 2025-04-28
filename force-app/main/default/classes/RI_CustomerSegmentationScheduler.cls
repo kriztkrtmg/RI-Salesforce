@@ -1,0 +1,326 @@
+/**
+ * Batch class to update customer segmentation fields on Account records.
+ * Calculates average premium, policy density, cross-sell count, and lifetime value.
+ */
+public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObject>, Database.Stateful {
+	// Variables to store total values across all accounts for averaging
+	Decimal totalRetentionYears = 0;
+	Decimal totalPremiums = 0;
+	Integer totalAccounts = 0;
+	List<Account> finalAccountsToUpdate = new List<Account>();
+
+	/**
+	 * Prepares the query to fetch Accounts with active policies.
+	 */
+	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
+		System.debug('Batch Start - Preparing query to retrieve Account records');
+
+		// Query Accounts with either CL (Commercial Lines) or PL (Personal Lines) policies in force
+		return Database.getQueryLocator(
+			[
+				SELECT Id, Customer_Segmentation_Cross_Sell_Count__c
+				FROM Account
+				WHERE VRNA__Total_In_Force_CL_Policies__c > 0 OR VRNA__Total_In_Force_PL_Policies__c > 0
+			]
+		);
+	}
+
+	/**
+	 * Processes a batch of Accounts at a time.
+	 */
+	public void execute(Database.BatchableContext batchableContext, List<SObject> scope) {
+		System.debug('Executing batch chunk - scope size: ' + scope.size());
+
+		// Convert scope to Map<Id, Account> for easier lookup
+		Map<Id, Account> accountMap = new Map<Id, Account>((List<Account>) scope);
+
+		// Retrieve policies marked as Cross-Sell
+		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap = getCrossSellPolicies(accountMap.keySet());
+
+		// Group active policies by Account and Policy Number
+		Map<Id, Map<String, List<VRNA__Policy__c>>> groupedPolicies = groupPoliciesByAccountAndNumber(
+			getActivePolicies(accountMap.keySet())
+		);
+
+		// Process each account
+		processAccount(accountMap, groupedPolicies, crossSellPolicyMap);
+	}
+
+	/**
+	 * Returns all active policies for given Accounts.
+	 */
+	private List<VRNA__Policy__c> getActivePolicies(Set<Id> accountIds) {
+		return [
+			SELECT
+				Id,
+				VRNA__Account__c,
+				VRNA__Current_Annual_Premium__c,
+				VRNA__Effective_Date__c,
+				VRNA__Expiration_Date__c,
+				VRNA__Date_First_Written__c,
+				VRNA__Policy_Number__c,
+				RecordType.Name,
+				VRNA__Status__c
+			FROM VRNA__Policy__c
+			WHERE
+				VRNA__Account__c IN :accountIds
+				AND RecordType.Name LIKE '%Written%'
+				AND VRNA__Status__c IN ('New', 'Renewal')
+				AND VRNA__Effective_Date__c <= :Date.today()
+				AND VRNA__Expiration_Date__c >= :Date.today()
+				AND VRNA__Policy_Number__c != NULL
+		];
+	}
+
+	/**
+	 * Returns cross-sell policies mapped by Account Id.
+	 */
+	private Map<Id, List<VRNA__Policy__c>> getCrossSellPolicies(Set<Id> accountIds) {
+		Map<Id, List<VRNA__Policy__c>> crossSellMap = new Map<Id, List<VRNA__Policy__c>>();
+		List<VRNA__Policy__c> crossSellPolicies = [
+			SELECT
+				Id,
+				VRNA__Account__c,
+				VRNA__Current_Annual_Premium__c,
+				VRNA__Effective_Date__c,
+				VRNA__Expiration_Date__c,
+				VRNA__Date_First_Written__c,
+				VRNA__Policy_Number__c,
+				RecordType.Name,
+				VRNA__Status__c
+			FROM VRNA__Policy__c
+			WHERE VRNA__Account__c IN :accountIds AND Cross_Sell__c = TRUE
+		];
+
+		// Group cross-sell policies by account
+		for (VRNA__Policy__c policy : crossSellPolicies) {
+			if (!crossSellMap.containsKey(policy.VRNA__Account__c)) {
+				crossSellMap.put(policy.VRNA__Account__c, new List<VRNA__Policy__c>());
+			}
+			crossSellMap.get(policy.VRNA__Account__c).add(policy);
+		}
+		return crossSellMap;
+	}
+
+	/**
+	 * Groups active policies by Account and then by Policy Number.
+	 */
+	private Map<Id, Map<String, List<VRNA__Policy__c>>> groupPoliciesByAccountAndNumber(
+		List<VRNA__Policy__c> policies
+	) {
+		Map<Id, Map<String, List<VRNA__Policy__c>>> grouped = new Map<Id, Map<String, List<VRNA__Policy__c>>>();
+
+		for (VRNA__Policy__c p : policies) {
+			if (!grouped.containsKey(p.VRNA__Account__c)) {
+				grouped.put(p.VRNA__Account__c, new Map<String, List<VRNA__Policy__c>>());
+			}
+			Map<String, List<VRNA__Policy__c>> policyMap = grouped.get(p.VRNA__Account__c);
+
+			if (!policyMap.containsKey(p.VRNA__Policy_Number__c)) {
+				policyMap.put(p.VRNA__Policy_Number__c, new List<VRNA__Policy__c>());
+			}
+			policyMap.get(p.VRNA__Policy_Number__c).add(p);
+		}
+		return grouped;
+	}
+
+	/**
+	 * Processes accounts and calculates segmentation fields.
+	 */
+	private void processAccount(
+		Map<Id, Account> accountMap,
+		Map<Id, Map<String, List<VRNA__Policy__c>>> groupedPolicies,
+		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap
+	) {
+		for (Id accountId : groupedPolicies.keySet()) {
+			Map<String, List<VRNA__Policy__c>> policyGroups = groupedPolicies.get(accountId);
+			Decimal totalYears = 0;
+			Decimal totalPremium = 0;
+			Integer policyCount = 0;
+
+			// Calculate metrics for each policy group
+			for (String policyNumber : policyGroups.keySet()) {
+				PolicyMetrics metrics = calculatePolicyMetrics(policyGroups.get(policyNumber));
+				totalYears += metrics.retentionYears;
+				totalPremium += metrics.totalPremium;
+				policyCount++;
+			}
+
+			totalRetentionYears += totalYears;
+			totalAccounts++;
+
+			Decimal avgPremium = policyCount > 0 ? totalPremium / policyCount : 0;
+			totalPremiums += avgPremium;
+
+			// Update account fields
+			Account acc = accountMap.get(accountId);
+			acc.Customer_Segmentation_Annual_Premium__c = avgPremium.setScale(2);
+			acc.Customer_Segmentation_Policy_Density__c = policyCount;
+			acc.Customer_Segmentation_Cross_Sell_Count__c = crossSellPolicyMap.containsKey(accountId)
+				? crossSellPolicyMap.get(accountId).size()
+				: 0;
+
+			finalAccountsToUpdate.add(acc);
+		}
+	}
+
+	/**
+	 * Calculates retention years and total premium from policies.
+	 */
+	private PolicyMetrics calculatePolicyMetrics(List<VRNA__Policy__c> policies) {
+		Date earliestWritten = null;
+		Date latestExpiration = null;
+		Decimal totalPremium = 0;
+		Integer validPolicies = 0;
+
+		for (VRNA__Policy__c p : policies) {
+			earliestWritten = getEarlierDate(earliestWritten, p.VRNA__Date_First_Written__c);
+			latestExpiration = getLaterDate(latestExpiration, p.VRNA__Expiration_Date__c);
+
+			if (p.VRNA__Current_Annual_Premium__c != null) {
+				totalPremium += p.VRNA__Current_Annual_Premium__c;
+				validPolicies++;
+			}
+		}
+
+		Decimal retentionYears = (earliestWritten != null &&
+			latestExpiration != null)
+			? Decimal.valueOf(earliestWritten.daysBetween(latestExpiration)) / 365
+			: 0;
+
+		Decimal averagePremium = validPolicies > 0 ? totalPremium / validPolicies : 0;
+
+		return new PolicyMetrics(retentionYears, averagePremium);
+	}
+
+	/**
+	 * Helper to get the earlier of two dates.
+	 */
+	private Date getEarlierDate(Date current, Date candidate) {
+		return (candidate != null && (current == null || candidate < current)) ? candidate : current;
+	}
+
+	/**
+	 * Helper to get the later of two dates.
+	 */
+	private Date getLaterDate(Date current, Date candidate) {
+		return (candidate != null && (current == null || candidate > current)) ? candidate : current;
+	}
+
+	/**
+	 * Class to hold policy metrics.
+	 */
+	private class PolicyMetrics {
+		public Decimal retentionYears;
+		public Decimal totalPremium;
+
+		public PolicyMetrics(Decimal retentionYears, Decimal totalPremium) {
+			this.retentionYears = retentionYears;
+			this.totalPremium = totalPremium;
+		}
+	}
+
+	/**
+	 * Called once all batches are finished. Calculates and updates final fields.
+	 */
+	public void finish(Database.BatchableContext batchableContext) {
+		System.debug('Batch Finish - Total Accounts Processed: ' + totalAccounts);
+
+		if (totalAccounts == 0 || totalPremiums == 0) {
+			return;
+		}
+
+		Decimal averageRetentionPeriod = calculateAverageRetentionPeriod();
+		Decimal averageTotalPremium = calculateAverageTotalPremium();
+
+		logAverages(averageRetentionPeriod, averageTotalPremium);
+		updateAccounts(averageRetentionPeriod);
+
+		// Perform DML update for accounts
+		if (!finalAccountsToUpdate.isEmpty()) {
+			List<Database.SaveResult> results = Database.update(finalAccountsToUpdate, false);
+			logResults(results);
+		} else {
+			logger.warn('No account to update');
+		}
+
+		Logger.saveLog();
+	}
+
+	private void logResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('Failed to update record. Errors: ' + result.getErrors());
+			}
+		}
+	}
+
+	/**
+	 * Calculates average retention period.
+	 */
+	private Decimal calculateAverageRetentionPeriod() {
+		return totalRetentionYears / totalAccounts;
+	}
+
+	/**
+	 * Calculates average total premium.
+	 */
+	private Decimal calculateAverageTotalPremium() {
+		return totalPremiums / totalAccounts;
+	}
+
+	/**
+	 * Logs calculated averages.
+	 */
+	private void logAverages(Decimal averageRetentionPeriod, Decimal averageTotalPremium) {
+		Logger.info(
+			'Total Retention Years: ' +
+				totalRetentionYears +
+				' Average Retention Period: ' +
+				averageRetentionPeriod +
+				', Average Total Premium: ' +
+				averageTotalPremium
+		);
+	}
+
+	/**
+	 * Updates each account with calculated segmentation values.
+	 */
+	private void updateAccounts(Decimal averageRetentionPeriod) {
+		for (Account acc : finalAccountsToUpdate) {
+			Decimal avgPremium = acc.Customer_Segmentation_Annual_Premium__c != null
+				? acc.Customer_Segmentation_Annual_Premium__c
+				: 0;
+			Decimal policyDensity = acc.Customer_Segmentation_Policy_Density__c != null
+				? acc.Customer_Segmentation_Policy_Density__c
+				: 0;
+
+			Decimal ltv = calculateLifeTimeValue(avgPremium, averageRetentionPeriod);
+			String policyDensityCategory = getCategory(policyDensity);
+			String crossSellCategory = getCategory(acc.Customer_Segmentation_Cross_Sell_Count__c);
+
+			acc.Customer_Segmentation_Life_Time_Value__c = ltv.setScale(2);
+			acc.Customer_Segmentation_PolicyDensity_Cate__c = policyDensityCategory;
+			acc.Customer_Segmentation_Crosssell_Category__c = crossSellCategory;
+		}
+	}
+
+	/**
+	 * Calculates Lifetime Value (LTV) based on premium and retention.
+	 */
+	private Decimal calculateLifeTimeValue(Decimal avgPremium, Decimal averageRetentionPeriod) {
+		return avgPremium * averageRetentionPeriod * 0.1064;
+	}
+
+	/**
+	 * Categorizes based on the number.
+	 */
+	private String getCategory(Decimal policyDensity) {
+		if (policyDensity >= 4) {
+			return 'High';
+		} else if (policyDensity >= 2) {
+			return 'Moderate';
+		}
+		return 'Low';
+	}
+}
