@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 04-24-2025
+ * @last modified on  : 04-28-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -99,13 +99,13 @@ public with sharing class RI_OutreachFormService {
 
     @AuraEnabled(cacheable=true)
     public static String getLatestContactEmail(Id accountId) {
-    Contact c = [
-        SELECT Email 
-        FROM Contact 
-        WHERE AccountId = :accountId AND Email != null 
-        ORDER BY CreatedDate DESC 
-        LIMIT 1
-    ];
-    return c.Email;
+        Contact latestContact = [
+            SELECT Email 
+            FROM Contact 
+            WHERE AccountId = :accountId AND Email != null 
+            ORDER BY CreatedDate DESC 
+            LIMIT 1
+        ];
+        return latestContact.Email;
     }
 }

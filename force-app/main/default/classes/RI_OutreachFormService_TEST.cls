@@ -186,14 +186,14 @@ public class RI_OutreachFormService_TEST {
     	insert testAccount;
 
     	// Step 2: Create contacts using the test utility
-    	Contact oldContact = RI_TestUtility.createContact(); // Create old contact
+    	Contact oldContact = RI_TestUtility.createContact(); // old contact
     	oldContact.FirstName = 'Old';
     	oldContact.LastName = 'Contact';
     	oldContact.Email = 'old@example.com';
     	oldContact.AccountId = testAccount.Id;
     	insert oldContact; // Insert old contact
 
-    	Contact newContact = RI_TestUtility.createContact(); // Create new contact
+    	Contact newContact = RI_TestUtility.createContact(); // new contact
     	newContact.FirstName = 'New';
     	newContact.LastName = 'Contact';
     	newContact.Email = 'test@country.com1';
