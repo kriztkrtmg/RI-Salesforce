@@ -2,38 +2,42 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Tag__c</fullName>
     <description>Returns a tag (&quot;Cross-sell&quot;, &quot;Fresh&quot;, or &quot;Win-back&quot;) based on key engagement conditions:
-1. Cross-sell: Record was created within the last 24 hours and Cross_sell__c = TRUE, for all statuses other than &apos;Not Written (Not Sold)&apos;
-2. Fresh: Record was created within the last 24 hours (but not a cross-sell), for all statuses other than &apos;Not Written (Not Sold)&apos;
-3. Win-back: VRNA__Status__c = &quot;Not Written (Not Sold)&quot; and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
+
+1. For records created within the last 24 hours with status &apos;Pre-Qualification&apos;, &apos;Quoting&apos;, &apos;Submission to Carrier&apos;, &apos;Proposal&apos;, or &apos;Pending&apos;:
+   - If Cross_sell__c = TRUE, returns &quot;Cross-sell&quot;
+   - If Cross_sell__c = FALSE, returns &quot;Fresh&quot;
+
+2. Win-back: VRNA__Status__c = &quot;Not Written (Not Sold)&quot; and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
 
 The conditions are prioritized in the above order. If none match, the field returns a blank value.</description>
     <externalId>false</externalId>
     <formula>IF(
     AND(
         CreatedDate &gt;= (NOW() - 1),
-        Cross_Sell__c = TRUE,
-        NOT(ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;))
+        OR(
+            ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+        )
     ),
-    &quot;Cross-sell&quot;,
+    IF(
+        Cross_Sell__c = TRUE,
+        &quot;Cross-sell&quot;,
+        &quot;Fresh&quot;
+    ),
     
     IF(
         AND(
-            CreatedDate &gt;= (NOW() - 1),
-            NOT(ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;))
+            ISBLANK(VRNA__Superseded_By__c),
+            ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
+            NOT(ISBLANK(VRNA__Next_X_Date__c)),
+            VRNA__Next_X_Date__c &gt;= TODAY(),
+            VRNA__Next_X_Date__c &lt;= (TODAY() + 7)
         ),
-        &quot;Fresh&quot;,
-        
-        IF(
-            AND(
-                ISBLANK(VRNA__Superseded_By__c),
-                ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
-                NOT(ISBLANK(VRNA__Next_X_Date__c)),
-                VRNA__Next_X_Date__c &gt;= TODAY(),
-                VRNA__Next_X_Date__c &lt;= (TODAY() + 7)
-            ),
-            &quot;Win-back&quot;,
-            &quot;&quot;
-        )
+        &quot;Win-back&quot;,
+        &quot;&quot;
     )
 )</formula>
     <label>Tag</label>
