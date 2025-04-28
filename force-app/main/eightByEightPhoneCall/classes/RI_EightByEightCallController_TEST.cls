@@ -58,7 +58,7 @@ public class RI_EightByEightCallController_TEST {
 	}
 
 	@isTest
-	static void testGgetTaskInfo() {
+	static void testGetTaskInfo() {
 		Account acc = RI_TestUtility.createAccount('Test Account');
 		acc.Agency__c = 'Renegade Insurance';
 		acc.Branch__c = 'HIG Insurance';
@@ -75,7 +75,8 @@ public class RI_EightByEightCallController_TEST {
 		taskOne.Type = 'Test Task Type';
 		insert taskOne;
 
-		Task taskTwo = new Task(WhatId = acc.Id, Type = 'Test Task Type');
+		Task taskTwo = RI_TestUtility.createTask(acc.Id);
+		taskTwo.Type = 'Test Task Type';
 		insert taskTwo;
 
 		// Call the method under test
@@ -112,7 +113,10 @@ public class RI_EightByEightCallController_TEST {
 			RI_EightByEightCallController.getTaskInfo(task.Id);
 			System.assert(false, 'Expected exception for invalid Task Id');
 		} catch (Exception e) {
-			System.assert(e.getMessage().contains('Error Fetching Task Information'), 'Expected Exception for missing Task');
+			System.assert(
+				e.getMessage().contains('Error Fetching Task Information'),
+				'Expected Exception for missing Task'
+			);
 		}
 		Test.stopTest();
 	}

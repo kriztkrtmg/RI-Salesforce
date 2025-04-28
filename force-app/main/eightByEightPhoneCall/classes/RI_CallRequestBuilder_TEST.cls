@@ -95,7 +95,7 @@ public class RI_CallRequestBuilder_TEST {
 			acc.Phone = '9876543210';
 			insert acc;
 
-			Task task = new Task(Subject = 'Call', WhatId = acc.Id);
+			Task task = RI_TestUtility.createTask(acc.Id);
 			insert task;
 
 			try {
