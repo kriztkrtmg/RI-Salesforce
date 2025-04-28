@@ -43,7 +43,7 @@ public without sharing class RI_AddVehicleHandler extends RI_ServiceRequestHandl
             for (RI_ServiceRequestDto.VehicleWrapper v : vehicles) {
                 if (v != null) {
                     // Build vehicle record using builder pattern
-                    SR_Vehicle__c vehicle = new SR_VehicleBuilder(taskId)
+                    SR_Vehicle__c vehicle = new RI_SR_VehicleBuilder(taskId)
                         .withVin(v.vin)
                         .withYear(v.year)
                         .withMake(v.make)

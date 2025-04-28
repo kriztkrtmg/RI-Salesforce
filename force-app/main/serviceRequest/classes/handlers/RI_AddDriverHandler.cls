@@ -42,7 +42,7 @@ public without sharing class RI_AddDriverHandler extends RI_ServiceRequestHandle
 			for (RI_ServiceRequestDto.DriverWrapper d : drivers) {
 				if (d != null) {
 					// Build driver record using builder pattern
-					SR_Driver__c driver = new SR_DriverBuilder(taskId)
+					SR_Driver__c driver = new RI_SR_DriverBuilder(taskId)
 						.withFirstName(d.firstName)
 						.withLastName(d.lastName)
 						.withDateOfBirth(d.dateOfBirth)
