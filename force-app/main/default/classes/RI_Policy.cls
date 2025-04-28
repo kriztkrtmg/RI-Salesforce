@@ -27,6 +27,7 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			updateParentPackageIdOnChildPolicies(current);
+            updatePolicyLostDate(current, null);
 			RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
 		}
 	}
@@ -50,6 +51,7 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
 			updatePolicyStatus(history, current);
+            updatePolicyLostDate(current, historyMap);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			RI_Policy_CCV.handleCCVPolicy(current, historyMap);
 			RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
@@ -128,6 +130,24 @@ public with sharing class RI_Policy {
 				policy.VRNA__Cancellation_Date__c <= policy.VRNA__Effective_Date__c
 			) {
 				policy.VRNA__Status__c = 'Flat Cancelled';
+			}
+		}
+	}
+     /**
+	 * Method to update the Policy Lost Date based on the policy status change
+	 * Only updates Lost Date if the status has changed from previous value
+	 * Business Rules:
+	 * - If policy status is 'Cancelled', Lost Date is set to Cancellation Date
+	 * - If policy status is 'Not Written (Not Sold)' or 'Flat Cancelled', Lost Date is set to Expiration Date
+	 */
+	public static void updatePolicyLostDate(VRNA__Policy__c[] policies, Map<Id, VRNA__Policy__c> oldMap) {
+		for (VRNA__Policy__c policy : policies) {
+			if (oldmap == null || (policy.VRNA__Status__c != oldMap.get(policy.Id).VRNA__Status__c)) {
+				if (policy.VRNA__Status__c == 'Cancelled') {
+					policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+				} else if (policy.VRNA__Status__c == 'Not Written (Not Sold)' || policy.VRNA__Status__c == 'Flat Cancelled') {
+					policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+				}
 			}
 		}
 	}
