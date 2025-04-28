@@ -1,0 +1,78 @@
+<template>
+  <!-- showHeaderInfo will be true only if we have carriers available for rater -->
+  <template if:true={showHeaderInfo}>
+    <div class="carrier-available-info">
+      <div>
+        <strong>{validCarriers.length} carriers Available on the Rater</strong> - Start Quoting!
+      </div>
+      <div>
+        <lightning-button-icon
+          icon-name={toggleIconClass}
+          alternative-text="toggle"
+          onclick={handleToggleIcon}
+          class="toggle-icon-button">
+        </lightning-button-icon>
+      </div>
+    </div>
+  </template>
+  <div class={showCarriersClass}>
+    <div class="slds-form-element slds-p-left_medium quick-quote">
+      <label class="slds-checkbox_toggle slds-grid">
+        <span class="slds-form-element__label slds-m-bottom_none">Quick Quote</span>
+          <input type="checkbox" name="checkbox-toggle-16" onclick={toggleQuickQuote} value="checkbox-toggle-16" aria-describedby="checkbox-toggle-16" checked={quickQuote} />
+          <span id="checkbox-toggle-16" 
+              class="slds-checkbox_faux_container quick-quote-button"  
+              aria-live="assertive">
+              <span class="slds-checkbox_faux"></span>
+              <span class="quoting-disclaimer">
+                  <template if:true={quickQuote}>
+                      {quickQuoteInfo}
+                  </template>
+                  <template if:false={quickQuote}>Inactive</template>
+              </span>
+          </span>
+      </label>
+    </div>
+    <div>
+      <c-quoting-carrier-selection-controller
+        class="carrierSelector"
+        provider-options={validCarriers}
+        selected-providers={selectedCarrierCodes}
+        onselected={handleCarrierSelection}>
+      </c-quoting-carrier-selection-controller>
+    </div>
+    <div class="launch-rater">
+      <lightning-button variant="brand" label="Launch Rater" onclick={selectCarriers}></lightning-button>
+    </div>
+  </div>
+  <!-- confirmEffectiveDate will be true after we clicked Launch Rater button -->
+  <template if:true={confirmEffectiveDate}>
+    <c-quoting-effective-date
+      policy-id={policyId}
+      lob-type={lineOfBusiness}
+      effective-date={policyEffectiveDate}
+      ondateconfirmed={proceedToQuoteRequestCreation}
+      onclosemodal={handleEffectiveDateModalClose}
+      onsetloading={handleSetLoading}>
+    </c-quoting-effective-date>
+  </template>
+  <!-- loading animation after effective date is confirmed -->
+  <template if:true={isLoading}>
+    <div class="loading-overlay">
+      <c-loading-status
+        is-loading={isLoading}
+        message="Launching Rater..."
+      ></c-loading-status>
+    </div>
+  </template>
+  <!-- quoteRequestId will be true only after we created Quote_Request__c record -->
+  <template if:true={quoteRequestId}>
+    <c-quote-wizard 
+      class="quoteWizard" 
+      record-id={policyId}
+      quote-request-id={quoteRequestId}
+      line-of-business={lineOfBusiness}
+      onfinishtool={handleFinishTool}>
+    </c-quote-wizard>
+  </template>
+</template>

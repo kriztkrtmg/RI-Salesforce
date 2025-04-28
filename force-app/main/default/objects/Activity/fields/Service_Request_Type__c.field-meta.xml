@@ -90,6 +90,16 @@
                 <default>false</default>
                 <label>ID Cards / Proof of Insurance</label>
             </value>
+            <value>
+                <fullName>Add / Remove Vehicles</fullName>
+                <default>false</default>
+                <label>Add / Remove Vehicles</label>
+            </value>
+            <value>
+                <fullName>Add / Remove Drivers</fullName>
+                <default>false</default>
+                <label>Add / Remove Drivers</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
