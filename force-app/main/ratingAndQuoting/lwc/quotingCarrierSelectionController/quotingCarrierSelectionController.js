@@ -93,27 +93,28 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         // Get all the credentials for carriers from enigma service of logged in user
         getCarriersListForCredentials()
         .then(result => {
-            let setLoginArray = [];
             if(result){
+                let setLoginMap = new Map();
                 result.forEach(logindata => {
-                    // Filling setLoginArray with information in object type
-                    setLoginArray.push({'carrierCode': logindata.carriercode, 'setLogin' : logindata.setlogin, 'id': logindata.id, 'subCodeLabel': logindata.subCodeLabel});
+                    // Filling setLoginMap with information in object type
+                    setLoginMap.set(logindata.carriercode, {
+                        setLogin: logindata.setlogin,
+                        id: logindata.id,
+                        subCodeLabel: logindata.subCodeLabel
+                    });
                 });
 
                 // Since providerData is the validCarriers, we only need credential info for these carriers
                 this.providerData.forEach(provider => {
-                    const index = setLoginArray.findIndex(setLogin => setLogin.carrierCode === provider.carrierCode);
-                    /**
-                     * If providerData record is not found in setLoginArray, it returns -1
-                     * This index !== -1 means we found the record in setLoginArray
-                     */
-                    if(index !== -1){
-                        // Filling setlogin, id, subCodeLabel info for each of the providerData records that are found in setLoginArray
-                        provider.setlogin = setLoginArray[index].setLogin;
-                        provider.id = setLoginArray[index].id;
-                        provider.subCodeLabel = setLoginArray[index].subCodeLabel
+                    const loginInfo = setLoginMap.get(provider.carrierCode);
+                    // Filling setlogin, id, subCodeLabel info for each of the providerData records that are found in setLoginMap
+                    if (loginInfo) {
+                        provider.setlogin = loginInfo.setLogin;
+                        provider.id = loginInfo.id;
+                        provider.subCodeLabel = loginInfo.subCodeLabel;
                     }
                 });
+
                 // Now we have credential information for providerData records.
                 this.loginDataSet = true;
             }
@@ -121,13 +122,12 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         .catch(error => {
             this.dispatchEvent(new ShowToastEvent({
                 title: "Error",
-                message: error.body.message,
+                message: error?.body?.message || 'An unexpected error occurred',
                 variant: "error",
                 mode: "sticky",
                 duration: 3000
             }));
         }).finally(() => {
-            this.providerData = JSON.parse(JSON.stringify(this.providerData));
             // Now we are okay to show the carrier table, so loading is set to false.
             this.isCarrierListLoading = false;
         });

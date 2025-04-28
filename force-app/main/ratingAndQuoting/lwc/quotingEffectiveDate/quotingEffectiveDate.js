@@ -43,8 +43,7 @@ export default class QuotingEffectiveDate extends LightningElement {
     confirmDate(event){
         let dateInput = this.template.querySelector('[data-id="dateInput"]');
         let valid = false;
-        valid = dateInput.checkValidity();
-        dateInput.reportValidity();
+        valid = this.checkDateValidity(dateInput);
         if(valid){
             this.dispatchEvent(new CustomEvent('setloading'));
             // Update effective date of policy.
@@ -63,12 +62,18 @@ export default class QuotingEffectiveDate extends LightningElement {
     // Effective date change handler
     handleDateChange(event){
         event.stopPropagation();
-        let dateInput = event.target;
-        let valid = dateInput.checkValidity();
-        dateInput.reportValidity();
+        let valid = false;
+        valid = this.checkDateValidity(event.target);
         if(valid){
             this.effectiveDate = event.detail.value;
         }
+    }
+
+    // Helper method to check if the date is valid
+    checkDateValidity(dateInput) {
+        let valid = dateInput.checkValidity();
+        dateInput.reportValidity();
+        return valid;
     }
 
     // Helper method to show toast messages

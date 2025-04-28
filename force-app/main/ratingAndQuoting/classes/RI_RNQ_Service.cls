@@ -1,6 +1,6 @@
 public class RI_RNQ_Service {
-	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 
+	private static Renegade_Org_Settings__c settings;
 	/**
 	 * Retrieves all the documents from md_line_of_business collection based on lineOfBusinessCode and stateCode
 	 * @param lineOfBusinessCode - HOME/AUTO/FLOOD, stateCode - GA/FL/TX etc
@@ -8,7 +8,7 @@ public class RI_RNQ_Service {
 	 */
 	public static List<RI_LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String stateCode) {
 		String carriersEndpoint =
-			settings.Renegade_Base_URL__c +
+			getSettings().Renegade_Base_URL__c + 
 			String.format(RI_RNQ_Config.PHOENIX_LOB_URL, new List<Object>{ lineOfBusinessCode });
 
 		if (String.isNotBlank(stateCode)) {
@@ -17,6 +17,10 @@ public class RI_RNQ_Service {
 
 		// Reused code from RI_LOBCarrierService.cls > getLOBCarriers > performGetRequest
 		String response = performGetRequest(carriersEndpoint);
+
+		if (String.isBlank(response)) {
+			return new List<RI_LOBCarrier>();
+		}
 
 		List<RI_LOBCarrier> responseCarriers = (List<RI_LOBCarrier>) JSON.deserialize(
 			response,
@@ -35,9 +39,16 @@ public class RI_RNQ_Service {
 		String response = (String) RI_HttpCalloutUtility.doGet(params);
 		return response;
 	}
-    
-    public static Quote_Request__c quoteRequestRecordBuilder(RI_RNQ_QuoteRequestDto requestData, string accountId){
-        Quote_Request__c quoteRequest = new Quote_Request__c();
+
+	private static Renegade_Org_Settings__c getSettings() {
+		if (settings == null) {
+			settings = Renegade_Org_Settings__c.getOrgDefaults();
+		}
+		return settings;
+	}
+
+	public static Quote_Request__c quoteRequestRecordBuilder(RI_RNQ_QuoteRequestDto requestData, string accountId) {
+		Quote_Request__c quoteRequest = new Quote_Request__c();
 		quoteRequest.Policy__c = requestData.policyId;
 		quoteRequest.Policy_Type__c = requestData.policyType;
 		quoteRequest.Line_of_Business_Type__c = requestData.lobType;
