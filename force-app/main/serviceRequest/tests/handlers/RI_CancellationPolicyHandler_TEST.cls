@@ -59,6 +59,6 @@ private class RI_CancellationPolicyHandler_TEST {
         System.assertEquals('SR - Cancellation/Insured Request : ' + policy.Name, createdTask.Subject, 'Subject should be correctly set');
         System.assertEquals('Service Request - Cancellation', createdTask.Type, 'Type should be correctly set');
         System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy ID should match');
-        System.assertTrue(createdTask.OwnerId != null, 'Owner should be assigned');
+        System.assertNotEquals(null, createdTask.OwnerId, 'Owner should be assigned');
     }
 }

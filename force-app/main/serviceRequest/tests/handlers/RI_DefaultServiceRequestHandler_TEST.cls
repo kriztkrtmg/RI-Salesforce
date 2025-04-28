@@ -53,7 +53,7 @@ private class RI_DefaultServiceRequestHandler_TEST {
 
         Task createdTask = [SELECT Id, Type, WhatId, Subject FROM Task WHERE Id = :taskId];
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should be linked to the correct policy');
-        System.assertTrue(createdTask.Subject.contains('General Inquiry'), 'Task subject should reference the subtype');
+        System.assert(createdTask.Subject.contains('General Inquiry'), 'Task subject should reference the subtype');
         System.assertEquals('Service Request - General Inquiry', createdTask.Type, 'Task type should reflect general inquiry');
     }
 }
