@@ -28,14 +28,14 @@ public class RI_Policy_TEST {
         insert individualAccount;
         
         AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
-		insert billingFormat;
+        insert billingFormat;
         
         AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
-		insert bankAccount;
+        insert bankAccount;
         
         AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
         ledger.Name = 'Renegade Insurance LLC';
-		insert ledger;
+        insert ledger;
         
         AcctSeed__Accounting_Variable__c av1 = RI_TestUtility.createAccountingVariable('Renegade Insurance LLC', 'GL Account Variable 1');
         AcctSeed__Accounting_Variable__c av2 = RI_TestUtility.createAccountingVariable('Platform', 'GL Account Variable 2');
@@ -172,22 +172,22 @@ public class RI_Policy_TEST {
 	}
 
     @isTest
-	static void testUpdatePolicyLostDateNotWritten() {
-		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+    static void testUpdatePolicyLostDateNotWritten() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id,VRNA__Status__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
-		Test.startTest();
-		policy.VRNA__Status__c = 'Not Written (Not Sold)';
+        Test.startTest();
+        policy.VRNA__Status__c = 'Not Written (Not Sold)';
         policy.Lost_Reason__c = 'Agents Licensing Issue';
-		update policy;
-		Test.stopTest();
+        update policy;
+        Test.stopTest();
 
-		// Query the updated policy
-		VRNA__Policy__c updatedPolicy = [SELECT Id,VRNA__Status__c, Lost_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+        // Query the updated policy
+        VRNA__Policy__c updatedPolicy = [SELECT Id,VRNA__Status__c, Lost_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
 
-		// Assert that Lost Date is set to Expiration Date
-		System.assertEquals(policy.VRNA__Expiration_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Expiration Date.');
-	}
+        // Assert that Lost Date is set to Expiration Date
+        System.assertEquals(policy.VRNA__Expiration_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Expiration Date.');
+    }
     @isTest
     static void testNotWrittenWithoutLostReason() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
@@ -205,22 +205,22 @@ public class RI_Policy_TEST {
     }
 
     @isTest
-	static void testUpdatePolicyStatusFlatCancel() {
-		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+    static void testUpdatePolicyStatusFlatCancel() {
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id, VRNA__Expiration_Date__c, VRNA__Cancellation_Date__c,VRNA__Status__c  FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
-		Test.startTest();
+        Test.startTest();
         policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
-		policy.VRNA__Status__c = 'Flat Cancelled';
-		update policy;
-		Test.stopTest();
+        policy.VRNA__Status__c = 'Flat Cancelled';
+        update policy;
+        Test.stopTest();
 
-		// Query the updated policy
-		VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+       // Query the updated policy
+        VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
 
-		// Assert that Lost Date is set to Expiration Date
-		System.assertEquals(policy.VRNA__Expiration_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Expiration Date.');
-	}
+       // Assert that Lost Date is set to Expiration Date
+        System.assertEquals(policy.VRNA__Expiration_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Expiration Date.');
+    }
     @isTest
     static void testFlatCancelWithoutCancellationDate() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
@@ -238,21 +238,21 @@ public class RI_Policy_TEST {
     }
 
     @isTest
-	static void testUpdatePolicyStatusCancel() {
-		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
+    static void testUpdatePolicyStatusCancel() {
+       Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [SELECT Id, VRNA__Cancellation_Date__c,VRNA__Status__c  FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
-		Test.startTest();
+        Test.startTest();
         policy.VRNA__Cancellation_Date__c = Date.today().addDays(70);
-		policy.VRNA__Status__c = 'Cancelled';
-		update policy;
-		Test.stopTest();
+        policy.VRNA__Status__c = 'Cancelled';
+        update policy;
+        Test.stopTest();
 
-		// Query the updated policy
-		VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+       // Query the updated policy
+       VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
 
-		// Assert that Lost Date is set to Cancellation Date
-		System.assertEquals(policy.VRNA__Cancellation_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Cancellation date.');
-	}
+       // Assert that Lost Date is set to Cancellation Date
+       System.assertEquals(policy.VRNA__Cancellation_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Cancellation date.');
+    }
        
 }
