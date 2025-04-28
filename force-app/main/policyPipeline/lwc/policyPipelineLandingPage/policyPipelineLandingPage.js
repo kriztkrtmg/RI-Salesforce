@@ -6,10 +6,12 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
-    pageSize = 10;
+    pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
+    selectedFilter = null;
+    isModalOpen = false;
 
     connectedCallback() {
         this.init();
@@ -17,8 +19,9 @@ export default class PolicyPipelineLandingPage extends LightningElement {
 
     async init() {
         this.loading = true;
+        this.error = null;
         try {
-            await  Promise.all([
+            await Promise.all([
                 this.fetchTotalCount(),
                 this.loadData()
             ]);
@@ -31,7 +34,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     async fetchTotalCount() {
-        const count = await getPolicyPipelineCount();
+        const count = await getPolicyPipelineCount({ tagFilter: this.selectedFilter });
         this.totalRecords = count;
         this.totalPages = Math.ceil(count / this.pageSize);
     }
@@ -41,7 +44,8 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         try {
             const data = await getPolicyPipelineData({
                 limitSize: this.pageSize,
-                offsetSize: offset
+                offsetSize: offset,
+                tagFilter: this.selectedFilter
             });    
             this.policies = data.map(policy => {
                 return {
@@ -51,34 +55,65 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     accountLink: `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`,
                     accountName: policy.VRNA__Account__r.Name,
                     policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-                    tag: policy.Tag__c, 
+                    tag: policy.Tag__c
                 };
             });
-        } catch (error) {
-            console.error('Error fetching data:', error); 
+        } catch (err) {
+            throw err;
         }
     }
-    
+
+    async handleFilterChange(event) {
+        this.selectedFilter = event.detail.filter;
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    handleOpenModal() {
+        this.isModalOpen = true;
+    }
+
+    handleCloseModal() {
+        this.isModalOpen = false;
+    }
+
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1 || this.loading;
+    }
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages || this.loading;
+    }
 
     async handlePreviousPage() {
-        if (this.pageNumber > 1) {
-            this.pageNumber--;
-            await this.loadData();
+        if (!this.isPreviousPageDisabled) {
+            this.loading = true;
+            this.error = null;
+            try {
+                this.pageNumber--;
+                await this.loadData();
+            } catch (err) {
+                this.error = err;
+                this.policies = [];
+            } finally {
+                this.loading = false;
+            }
         }
     }
 
     async handleNextPage() {
-        if (this.pageNumber < this.totalPages) {
-            this.pageNumber++;
-            await this.loadData();
+        if (!this.isNextPageDisabled) {
+            this.loading = true;
+            this.error = null;
+            try {
+                this.pageNumber++;
+                await this.loadData();
+            } catch (err) {
+                this.error = err;
+                this.policies = [];
+            } finally {
+                this.loading = false;
+            }
         }
-    }
-
-    get isPreviousPageDisabled() {
-        return this.pageNumber <= 1;
-    }
-
-    get isNextPageDisabled() {
-        return this.pageNumber >= this.totalPages;
     }
 }

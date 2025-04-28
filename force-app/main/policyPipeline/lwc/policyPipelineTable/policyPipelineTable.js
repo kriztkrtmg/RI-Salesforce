@@ -31,6 +31,7 @@ const COLUMNS = [
 
 export default class PolicyPipelineTable extends LightningElement {
     @api policies
+    @api loading
     columns = COLUMNS;
 
     handleRowAction(event) {
