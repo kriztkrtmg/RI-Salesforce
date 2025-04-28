@@ -1,4 +1,4 @@
-import { LightningElement, api, wire } from "lwc";
+import { LightningElement, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallController.initiatePhoneCallToCustomer";
 import getTaskInfo from "@salesforce/apex/RI_EightByEightCallController.getTaskInfo";
@@ -45,57 +45,48 @@ export default class EightByEightCall extends LightningElement {
 	async connectedCallback() {
 		this.callPurposeOptions = this.objectApiName === "VRNA__Policy__c" ? POLICY_CALL_PURPOSES : TASK_CALL_PURPOSES;
 
-		if (this.objectApiName === "VRNA__Policy__c") {
-			this.policyId = this.recordId;
-		} else {
-			try {
+		try {
+			if (this.objectApiName === "VRNA__Policy__c") {
+				this.policyId = this.recordId;
+			} else {
 				const taskInfo = await getTaskInfo({ taskId: this.recordId });
 				this.policyId = taskInfo.policyId;
 				this.taskType = taskInfo.taskType;
-			} catch (error) {
-				this.handleError(error, "Error retrieving policy ID");
 			}
-		}
-	}
 
-	@wire(getRecord, { recordId: "$policyId", fields: POLICY_FIELDS })
-	handlePolicyData({ error, data }) {
-		if (data) {
-			this.processPolicyData(data);
-		} else if (error) {
-			this.handleError(error, "Error loading policy data");
+			const policyRecord = await getRecord({ recordId: this.policyId, fields: POLICY_FIELDS });
+			this.processPolicyData(policyRecord);
+		} catch (error) {
+			this.handleError(error, "Initialization Error");
 		}
 	}
 
 	processPolicyData(data) {
-		const accountData = data.fields.VRNA__Account__r.value.fields;
-		this.contactNumber = accountData.Normalized_Phone_Number__c.value;
-		this.accountName = accountData.Name.value;
-		this.policyStatus = data.fields.VRNA__Status__c.value;
+		const accountData = data.fields.VRNA__Account__r?.value?.fields || {};
+
+		this.contactNumber = accountData.Normalized_Phone_Number__c?.value || "";
+		this.accountName = accountData.Name?.value || "";
+		this.policyStatus = data.fields.VRNA__Status__c?.value || "";
+
 		this.prefillCallPurpose();
 	}
 
 	prefillCallPurpose() {
+		const statusToPurposeMap = {
+			quoting: "Quoting Call",
+			proposal: "Proposal Call",
+			renewal: "Renewal Review Call",
+			cancelled: "Cancellation Call",
+			"save cancellation": "Save Cancellation Call",
+			"non renewal": "Non Renewal Followup Call"
+		};
+
 		const status =
 			this.objectApiName === "VRNA__Policy__c"
 				? this.policyStatus?.toLowerCase() || ""
 				: this.taskType?.toLowerCase() || "";
 
-		if (status === "quoting") {
-			this.callPurpose = "Quoting Call";
-		} else if (status === "proposal") {
-			this.callPurpose = "Proposal Call";
-		} else if (status === "renewal") {
-			this.callPurpose = "Renewal Review Call";
-		} else if (status === "cancelled") {
-			this.callPurpose = "Cancellation Call";
-		} else if (status === "save cancellation") {
-			this.callPurpose = "Save Cancellation Call";
-		} else if (status === "non renewal") {
-			this.callPurpose = "Non Renewal Followup Call";
-		} else {
-			this.callPurpose = "Others Call";
-		}
+		this.callPurpose = statusToPurposeMap[status] || "Others Call";
 	}
 
 	handleCallClick() {
@@ -125,7 +116,7 @@ export default class EightByEightCall extends LightningElement {
 				"success"
 			);
 		} catch (error) {
-			this.handleError(error);
+			this.handleError(error, "Call Initiation Failed");
 		} finally {
 			this.isLoading = false;
 			this.showConfirmation = false;
