@@ -55,9 +55,17 @@ public with sharing class RI_CallRequestBuilder {
 		if (recordId.getSObjectType() == Schema.Task.SObjectType) {
 			request.taskId = recordId;
 
-			// Retrieve Policy ID from Task
-			Task taskRecord = [SELECT WhatId FROM Task WHERE Id = :recordId LIMIT 1];
-			request.policyId = taskRecord.WhatId;
+			// Retrieve WhatId from Task
+			Id whatId = [SELECT WhatId FROM Task WHERE Id = :recordId].WhatId;
+
+			if (whatId.getSObjectType() == Schema.VRNA__Policy__c.SObjectType) {
+				request.policyId = whatId;
+			} else {
+				String msg = 'Call initiation failed: the selected task is not related to a policy.';
+				AuraHandledException e = new AuraHandledException(msg);
+				e.setMessage(msg);
+				throw e;
+			}
 		} else {
 			request.policyId = recordId;
 		}
