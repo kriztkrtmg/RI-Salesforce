@@ -283,7 +283,7 @@
     <platformActionList>
         <actionListContext>Record</actionListContext>
         <platformActionListItems>
-            <actionName>Account.RI_Send_Insured_App_Link</actionName>
+            <actionName>Account.RI_Send_Customer_Portal_Link</actionName>
             <actionType>QuickAction</actionType>
             <sortOrder>0</sortOrder>
         </platformActionListItems>
