@@ -140,17 +140,24 @@ public with sharing class RI_Policy {
 	 * - If policy status is 'Cancelled', Lost Date is set to Cancellation Date
 	 * - If policy status is 'Not Written (Not Sold)' or 'Flat Cancelled', Lost Date is set to Expiration Date
 	 */
-	public static void updatePolicyLostDate(VRNA__Policy__c[] policies, Map<Id, VRNA__Policy__c> oldMap) {
-		for (VRNA__Policy__c policy : policies) {
-			if (oldmap == null || (policy.VRNA__Status__c != oldMap.get(policy.Id).VRNA__Status__c)) {
-				if (policy.VRNA__Status__c == 'Cancelled') {
-					policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
-				} else if (policy.VRNA__Status__c == 'Not Written (Not Sold)' || policy.VRNA__Status__c == 'Flat Cancelled') {
-					policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
-				}
-			}
-		}
-	}
+    public static void updatePolicyLostDate(VRNA__Policy__c[] policies, Map<Id, VRNA__Policy__c> oldMap) {
+        if (policies == null || policies.isEmpty()) {
+            return;
+        }
+        for (VRNA__Policy__c policy : policies) {
+            VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
+            if (oldMap == null || (oldPolicy != null && policy.VRNA__Status__c != oldPolicy.VRNA__Status__c)) {
+                switch on policy.VRNA__Status__c {
+                    when 'Cancelled' {
+                        policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
+                    }
+                    when 'Not Written (Not Sold)', 'Flat Cancelled' {
+                        policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
+                    }
+                }
+            }
+        }
+    }
 
 	/**
 	 * Method to create product offerings for the current policy.
