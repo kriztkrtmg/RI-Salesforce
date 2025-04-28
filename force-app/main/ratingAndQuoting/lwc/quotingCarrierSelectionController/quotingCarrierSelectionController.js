@@ -1,5 +1,6 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
 import getCarriersListForCredentials from "@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentials";
 
 const COLUMNS = [
@@ -54,9 +55,33 @@ const COLUMNS = [
     
 ];
 
+const APPOINTMENT_COLUMN = {
+    label: 'Appointment Status',
+    fieldName: 'appointmentAction',
+    type: 'appointmentActionButton',
+    typeAttributes: {
+        action: { fieldName: 'setAppointment'},
+        recordid : { fieldName : 'carrierAccountId'},
+        recordstatus : { fieldName : 'appointmentStatus'}
+    },
+    cellAttributes: {
+        style: "background-color: #FFFFFF",
+    },
+    hideDefaultActions: true
+}
+
 export default class QuotingCarrierSelectionController extends LightningElement {
-    columns = COLUMNS; // Fully customized column properties configuration
     loginDataSet = false;
+
+    get columns() {
+        console.log("We are here in columns section: ", this.hideAppointment);
+        let cols = [...COLUMNS];
+        // Use custom criteria for showing APPOINTMENT_COLUMN
+        if (!this.hideAppointment) {
+            cols.splice(1, 0, APPOINTMENT_COLUMN);
+        }
+        return cols;
+    }
 
     @track providerData = []; // validCarriers from quotingCarriers lwc
 
@@ -66,13 +91,24 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     openSetLogin = false;
     isCarrierListLoading;
 
+    @api policyType;
+    @api quotingState;
+    @api hideAppointment;
+
     @api
     get providerOptions(){
         return this.providerData;
     }
     set providerOptions(value){
+        console.log('Setting providerOptions, hideAppointment:', this.hideAppointment);
         this.providerData = value.map(provider => ({...provider}));
         if (Array.isArray(this.providerData) && this.providerData.length > 0){
+            if(!this.hideAppointment){
+                console.log('Loading carrier appointment requests - hideAppointment is false');
+                this.loadCarrierAppointmentRequests();
+            } else {
+                console.log('Skipping carrier appointment requests - hideAppointment is true');
+            }
             this.loadCarrierData();
         }
     }
@@ -82,6 +118,37 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     getSelectedRow(event){
         const selectedRows = event.detail.selectedRows;
         this.dispatchEvent(new CustomEvent('selected', {detail: selectedRows}));
+    }
+
+    loadCarrierAppointmentRequests(){
+        getCarrierAppointmentRequests({
+            carrierAccountIds: this.providerData.map(provider => provider.carrierAccountId),
+            policyType: this.policyType,
+            quotingState: this.quotingState
+        })
+        .then(result => {
+            // Create a map of carrierAccountId to appointment info for easier lookup
+            const appointmentMap = new Map();
+            result.forEach(appointment => {
+                appointmentMap.set(appointment.carrierAccountId, appointment);
+            });
+
+            // Update providerData with appointment information
+            this.providerData = this.providerData.map(provider => {
+                const appointmentInfo = appointmentMap.get(provider.carrierAccountId);
+                if (appointmentInfo) {
+                    return {
+                        ...provider,
+                        appointmentStatus: appointmentInfo.appointmentStatus,
+                        setAppointment: appointmentInfo.setAppointment
+                    };
+                }
+                return provider;
+            });
+        })
+        .catch(error => {
+            console.error('Error loading carrier requests:', error);
+        });
     }
 
     /**
@@ -130,6 +197,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         }).finally(() => {
             // Now we are okay to show the carrier table, so loading is set to false.
             this.isCarrierListLoading = false;
+            console.log("Final stage : ", this.providerData);
         });
         
     }

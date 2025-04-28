@@ -36,6 +36,9 @@
     <div>
       <c-quoting-carrier-selection-controller
         class="carrierSelector"
+        policy-type={policyType}
+        quoting-state={quotingState}
+        hide-appointment={hideAppointment}
         provider-options={validCarriers}
         selected-providers={selectedCarrierCodes}
         onselected={handleCarrierSelection}>

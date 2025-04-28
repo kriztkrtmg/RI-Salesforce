@@ -6,6 +6,7 @@ import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAt
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
+import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -31,6 +32,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records
     @track selectedCarrierCodes = []; // Stores list of carrierCodes
     @track confirmEffectiveDate = false;
+    @track hideAppointment = true; // Default to true (hide column) until we know for sure
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -55,6 +57,21 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
 
         } else if (error) {
             console.error('Error loading policy record.', error);
+        }
+    }
+
+    @wire(hasBackOfficePermission)
+    wiredBackOfficePermission({ error, data }) {
+        console.log('wiredBackOfficePermission - data:', data);
+        console.log('wiredBackOfficePermission - error:', error);
+        
+        // Only update if we have a definitive value
+        if (data !== undefined) {
+            this.hideAppointment = data;
+            console.log('Setting hideAppointment to:', this.hideAppointment);
+        } else if (error) {
+            this.hideAppointment = false; // Show column on error
+            console.log('Error occurred, setting hideAppointment to false');
         }
     }
 
