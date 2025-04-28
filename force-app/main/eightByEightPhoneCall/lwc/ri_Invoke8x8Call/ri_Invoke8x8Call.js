@@ -1,4 +1,4 @@
-import { LightningElement, api } from "lwc";
+import { LightningElement, api, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallController.initiatePhoneCallToCustomer";
 import getTaskInfo from "@salesforce/apex/RI_EightByEightCallController.getTaskInfo";
@@ -45,19 +45,25 @@ export default class EightByEightCall extends LightningElement {
 	async connectedCallback() {
 		this.callPurposeOptions = this.objectApiName === "VRNA__Policy__c" ? POLICY_CALL_PURPOSES : TASK_CALL_PURPOSES;
 
-		try {
-			if (this.objectApiName === "VRNA__Policy__c") {
-				this.policyId = this.recordId;
-			} else {
+		if (this.objectApiName === "VRNA__Policy__c") {
+			this.policyId = this.recordId;
+		} else {
+			try {
 				const taskInfo = await getTaskInfo({ taskId: this.recordId });
 				this.policyId = taskInfo.policyId;
 				this.taskType = taskInfo.taskType;
+			} catch (error) {
+				this.handleError(error, "Error retrieving policy ID");
 			}
+		}
+	}
 
-			const policyRecord = await getRecord({ recordId: this.policyId, fields: POLICY_FIELDS });
-			this.processPolicyData(policyRecord);
-		} catch (error) {
-			this.handleError(error, "Initialization Error");
+	@wire(getRecord, { recordId: "$policyId", fields: POLICY_FIELDS })
+	handlePolicyData({ error, data }) {
+		if (data) {
+			this.processPolicyData(data);
+		} else if (error) {
+			this.handleError(error, "Error loading policy data");
 		}
 	}
 
