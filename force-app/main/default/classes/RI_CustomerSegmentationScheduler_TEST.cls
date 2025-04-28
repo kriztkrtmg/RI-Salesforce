@@ -9,9 +9,20 @@ public class RI_CustomerSegmentationScheduler_TEST {
 
 	@testSetup
 	static void setupData() {
-		List<Account> accounts = new List<Account>();
 		List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
-		Integer policyCount = 0;
+
+		// Create Users
+		createUsers();
+
+		// Create Accounts ac
+		policies = createAccountsAndPolicies();
+
+		// Create Proposed Carriers
+		createProposedCarriers(policies);
+	}
+
+	// Helper methods
+	static void createUsers() {
 		Map<String, Id> profileMap = new Map<String, Id>();
 		for (Profile p : [SELECT Id, Name FROM Profile WHERE Name IN ('RNG Producer', 'RNG Account Manager')]) {
 			profileMap.put(p.Name, p.Id);
@@ -29,7 +40,10 @@ public class RI_CustomerSegmentationScheduler_TEST {
 		accountManagerUser.VRNA__Account_Manager__c = true;
 
 		insert new List<User>{ producerUser, accountManagerUser };
+	}
 
+	static List<VRNA__Policy__c> createAccountsAndPolicies() {
+		List<Account> accounts = new List<Account>();
 		for (Integer i = 0; i < 10; i++) {
 			String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
 			Account acc = RI_TestUtility.createAccount('Test Account ' + i);
@@ -100,6 +114,8 @@ public class RI_CustomerSegmentationScheduler_TEST {
 			Date.today().addYears(3)
 		};
 
+		List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+
 		for (Integer i = 0; i < 10; i++) {
 			Account acc = accounts[i];
 			String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
@@ -128,7 +144,11 @@ public class RI_CustomerSegmentationScheduler_TEST {
 			}
 			if (i == 3 || i == 6 || i == 9) {
 				for (Integer j = 0; j < 3; j++) {
-					policies.add(createExtraPolicy(acc.Id, j, effectiveDates[i], expirationDates[i], premiums[i]));
+					VRNA__Policy__c extraPolicy = RI_TestUtility.createPolicy(acc.Id, null, false);
+					extraPolicy.VRNA__Effective_Date__c = effectiveDates[i].addYears(j);
+					extraPolicy.VRNA__Expiration_Date__c = expirationDates[i].addYears(j);
+					extraPolicy.VRNA__Date_First_Written__c = effectiveDates[i].addYears(j).addDays(13);
+					policies.add(createExtraPolicy(extraPolicy, effectiveDates[i], premiums[i]));
 				}
 			}
 
@@ -138,6 +158,11 @@ public class RI_CustomerSegmentationScheduler_TEST {
 
 		update accounts;
 		insert policies;
+
+		return policies;
+	}
+
+	static void createProposedCarriers(List<VRNA__Policy__c> policies) {
 		List<Proposed_Carrier__c> proposedCarriers = new List<Proposed_Carrier__c>();
 		for (VRNA__Policy__c policy : policies) {
 			Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(
@@ -150,23 +175,14 @@ public class RI_CustomerSegmentationScheduler_TEST {
 			policy.VRNA__Status__c = 'New';
 			policy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
 		}
+
 		insert proposedCarriers;
 		update policies;
 	}
 
-	static VRNA__Policy__c createExtraPolicy(
-		Id accId,
-		Integer j,
-		Date effectiveDate,
-		Date expirationDate,
-		Decimal premium
-	) {
-		VRNA__Policy__c policy = RI_TestUtility.createPolicy(accId, null, false);
+	static VRNA__Policy__c createExtraPolicy(VRNA__Policy__c policy, Date effectiveDate, Decimal premium) {
 		String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
 		policy.VRNA__Policy_Number__c = 'EXTRA-POL-' + String.valueOf(10001 + randomSuffix);
-		policy.VRNA__Effective_Date__c = effectiveDate.addYears(j);
-		policy.VRNA__Expiration_Date__c = expirationDate.addYears(j);
-		policy.VRNA__Date_First_Written__c = effectiveDate.addYears(j).addDays(13);
 		policy.Date_Bound__c = effectiveDate.addYears(1).addDays(13);
 		policy.VRNA__Initial_Premium_Amount__c = premium + 200;
 		policy.VRNA__Account_Manager__c = accountManagerUser.Id;
