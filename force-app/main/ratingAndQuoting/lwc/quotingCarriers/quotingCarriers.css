@@ -1,0 +1,48 @@
+.carrier-available-info{
+  background-color: #ecf0fe;
+  font-size: 1.4rem;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+:host .toggle-icon-button{
+  --slds-c-button-radius-border: 50%;
+}
+
+.quick-quote{
+  margin: 0.75rem 0rem;
+}
+
+.quoting-disclaimer{
+  display: flex; 
+  align-items: center;
+  padding-left: 0.75rem;
+  font-size: 0.75rem;
+  flex: 1;
+}
+
+.quick-quote-button{
+  display: flex;
+}
+
+.loading-overlay{
+  position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000; /* Ensure it stays on top */
+	backdrop-filter: blur(5px); /* Blur effect */
+}
+
+.launch-rater{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.25rem 0rem;
+}

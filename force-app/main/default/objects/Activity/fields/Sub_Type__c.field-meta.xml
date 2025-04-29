@@ -86,13 +86,23 @@
                 <default>false</default>
                 <label>Request to Reinstate</label>
             </value>
+            <value>
+                <fullName>Remove Vehicle</fullName>
+                <default>false</default>
+                <label>Remove Vehicle</label>
+            </value>
+            <value>
+                <fullName>Remove Driver</fullName>
+                <default>false</default>
+                <label>Remove Driver</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
-            <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
             <controllingFieldValue>New Policy Inquiry</controllingFieldValue>
-            <controllingFieldValue>General Inquiry</controllingFieldValue>
             <controllingFieldValue>Inspection Related</controllingFieldValue>
+            <controllingFieldValue>General Inquiry</controllingFieldValue>
+            <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
             <controllingFieldValue>Mortgagee Change</controllingFieldValue>
             <controllingFieldValue>Billing Inquiry</controllingFieldValue>
             <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
@@ -113,6 +123,22 @@
         <valueSettings>
             <controllingFieldValue>Renewals Related</controllingFieldValue>
             <valueName>Changes to Renewal Terms</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Vehicles</controllingFieldValue>
+            <valueName>Add Vehicle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Vehicles</controllingFieldValue>
+            <valueName>Remove Vehicle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Drivers</controllingFieldValue>
+            <valueName>Add Driver</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Drivers</controllingFieldValue>
+            <valueName>Remove Driver</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Cancellation</controllingFieldValue>
@@ -141,14 +167,6 @@
         <valueSettings>
             <controllingFieldValue>Change Request</controllingFieldValue>
             <valueName>Update Coverage / Deductible</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Change Request</controllingFieldValue>
-            <valueName>Add Driver</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Change Request</controllingFieldValue>
-            <valueName>Add Vehicle</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Certificates</controllingFieldValue>
