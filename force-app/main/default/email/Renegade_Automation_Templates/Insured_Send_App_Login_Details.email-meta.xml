@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Insured - Send App Login Details</name>
     <style>none</style>
-    <subject>Access Your Insured Portal Today</subject>
+    <subject>Access Your Customer Portal Today</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
