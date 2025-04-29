@@ -17,6 +17,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     connectedCallback() {
         this.init();
     }
+    
     // Component visible to only Beta Users
     get hasBetaPermission(){
         return hasPermission;
