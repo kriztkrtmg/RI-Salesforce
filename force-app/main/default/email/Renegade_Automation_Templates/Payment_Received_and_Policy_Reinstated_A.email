@@ -113,7 +113,7 @@
                       <p class="email-text" style="text-align: center;">
                         Choose a way to connect:
                         <br/>
-                        <a href="https://customer.renegadeinsurance.com" target="_blank">Submit an Online Request</a> |
+                        <a href="https://customer.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email" target="_blank">Submit an Online Request</a> |
                         <a href="tel:{!relatedTo.Agency_Phones__c}">Call Us</a>
                         <br/> ({!relatedTo.Agency_Timings__c})
                       </p>

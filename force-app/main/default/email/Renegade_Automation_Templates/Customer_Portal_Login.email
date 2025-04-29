@@ -91,7 +91,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text" style="text-align: center;">
-                                    <a href="https://customer.renegadeinsurance.com"
+                                    <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=email"
                                         class="email-button"
                                         style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
                                         Access Your Customer Portal

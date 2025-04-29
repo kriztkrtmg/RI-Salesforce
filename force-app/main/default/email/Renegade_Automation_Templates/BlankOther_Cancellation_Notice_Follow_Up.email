@@ -190,7 +190,7 @@
                                             <td class="email-content" align="left">
                                                     <p class="email-text" style="text-align: center;">
                                                         Or <a
-                                                            href="https://customer.renegadeinsurance.com"
+                                                            href="https://customer.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email"
                                                             target="_blank">Submit an Online Request</a>
                                                     </p>
                                             </td>
