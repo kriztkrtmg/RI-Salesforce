@@ -24,6 +24,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     expirationDate;
 	hasValidStatus;
     hasQuoteSelected = false;
+    showMarketAccess = true;
 
     handleGoToPolicyPage() {
         window.open(`/${this.policyId}`, "_blank");

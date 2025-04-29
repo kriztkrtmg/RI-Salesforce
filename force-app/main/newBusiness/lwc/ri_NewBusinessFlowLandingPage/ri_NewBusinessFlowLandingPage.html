@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-22-2025
+  @last modified on  : 04-29-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -121,5 +121,14 @@
 		</section>
 		<div class="slds-backdrop slds-backdrop_open"></div>
 	  </template>
+
+	  <!--Market Access Below -->
+	  <template if:true={showMarketAccess}>
+		<!-- Need to remove this. Used for development testing purpose -->
+		<c-ri-_-market-access-table 
+		record-id='a0WO1000002FmftMAC'>
+		</c-ri-_-market-access-table>
+	  </template>
+  
 	</div>
   </template>  
