@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 04-28-2025
+ * @last modified on  : 04-29-2025
  * @last modified by  : Sumee
 **/
 @IsTest
@@ -200,6 +200,21 @@ public class RI_OutreachFormService_TEST {
     	newContact.AccountId = testAccount.Id;
     	insert newContact; // Insert new contact
 
+		// Account has a VRNA__Email__c populated but no contact email
+		Account accountWithEmail = new Account(Name = 'Account with Email', VRNA__Email__c = 'accountemail@example.com');
+		insert accountWithEmail;
+		
+		// Simulate contacts but leave email null
+		Contact contactWithoutEmail = new Contact(FirstName = 'No', LastName = 'Email', AccountId = accountWithEmail.Id);
+		insert contactWithoutEmail;
+
+		// Account with no email
+		Account accountNoEmail = new Account(Name = 'No Email Account');
+		insert accountNoEmail;
+	
+		Contact contactNoEmail = new Contact(FirstName = 'No', LastName = 'Email', AccountId = accountNoEmail.Id);
+		insert contactNoEmail;
+
     	// Create a Policy linked to the Account
     	VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
     	insert testPolicy;
@@ -208,6 +223,8 @@ public class RI_OutreachFormService_TEST {
     	Test.startTest();
     	RI_OutreachFormService.createOutreach('HOME', 'Personal', testPolicy.Id);
 		String latestEmail = RI_OutreachFormService.getLatestContactEmail(testAccount.Id);
+		String latestEmailWithEmailAccount = RI_OutreachFormService.getLatestContactEmail(accountWithEmail.Id);
+		String latestEmailNoContact = RI_OutreachFormService.getLatestContactEmail(accountNoEmail.Id); // No email case
     	Test.stopTest();
 
     	// Step 3: Verify the Outreach record was created
@@ -228,5 +245,11 @@ public class RI_OutreachFormService_TEST {
 
     	// Assert that the latest email is correct
     	System.assertEquals('test@country.com1', latestEmail, 'The latest contact email should match the one provided.');
+
+		// Assert that the latest email with an account-specific email (VRNA__Email__c) is correct
+		System.assertEquals('accountemail@example.com', latestEmailWithEmailAccount, 'The account email should be returned when no contact email exists.');
+
+		// Assert that the latest email for a contact with no email (and no account email) is null
+		System.assertEquals(null, latestEmailNoContact, 'The latest contact email should be null when there is no contact email and no account email.');
 	}
 }

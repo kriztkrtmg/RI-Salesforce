@@ -138,7 +138,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
         this.emailParameter = data;
         } else if (error) {
         console.error("Error fetching contact email:", error);
-        this.emailParameter = "N/A";
+        this.emailParameter = "your name";
         }
     }
 
