@@ -1,0 +1,30 @@
+<template>
+    <!-- Loading until we get carrier credential info from enigma service -->
+    <template if:true={isCarrierListLoading}>
+        <c-loading-status
+            is-loading={isCarrierListLoading}>
+        </c-loading-status>
+    </template>
+    <!-- loginDataSet will be true after we populated login info in providerData -->
+    <template if:true={loginDataSet}>
+        <c-quoting-carrier-selection-table
+            key-field="carrierCode"
+            data={providerData}
+            selected-rows={selectedProviders}
+            columns={columns}
+            onrowselection={getSelectedRow}
+            onsetlogin={handleSetLoginControl}>
+        </c-quoting-carrier-selection-table>
+    </template>
+    <!-- openSetLogin will be true when any Set Login button is clicked in carrier table's Credentials column-->
+    <template if:true={openSetLogin}>
+        <c-quoting-credential
+            onclosemodal={handleCloseModal}
+            onsavecreds={loadCarrierData}
+            provider-id={selectedProviderId}
+            provider-name={selectedProviderName}
+            provider-sub-code-label={subCodeLabel}
+            createlogin=true>
+        </c-quoting-credential>
+    </template>
+</template>
