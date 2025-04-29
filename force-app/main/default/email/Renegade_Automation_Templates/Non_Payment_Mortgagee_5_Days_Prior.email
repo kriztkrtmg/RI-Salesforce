@@ -1,0 +1,132 @@
+<messaging:emailTemplate subject="Reminder: 5 Days Left to Avoid Policy Cancellation ⚠️"
+   recipientType="Contact" relatedToType="VRNA__Policy__c">
+   <messaging:htmlEmailBody>
+      <html>
+         <head>
+            <title>Your Coverage Cancels in 5 Days</title>
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <!-- CSS Style -->
+            <style type="text/css">
+               /* Main Container */
+               .email-container {
+               background-color: white;
+               max-width: 600px;
+               margin: 0 auto;
+               padding: 0;
+               }
+               /* Email Body Table */
+               .email-table {
+               width: 100%;
+               border-collapse: collapse;
+               }
+               /* Title */
+               .email-title {
+               font-family: 'NoirNo1', sans-serif;
+               font-size: 27px;
+               font-weight: bold;
+               line-height: 1.5;
+               color: #2b6cb0;
+               margin: 0;
+               text-align: center;
+               }
+               /* Email Body Content */
+               .email-content {
+               padding: 10px 25px;
+               word-break: break-word;
+               }
+               /* Text Content */
+               .email-text {
+               font-family: 'NoirNo1', sans-serif;
+               font-size: 14px;
+               font-weight: 400;
+               line-height: 1.6;
+               color: black;
+               text-align: left;
+               margin: 0;
+               /* Avoid removing if margin reset is critical */
+               }
+               /* Button styling */
+               .email-button {
+               display: block;
+               width: 80%;
+               max-width: 250px;
+               margin: 20px auto;
+               padding: 12px;
+               text-align: center;
+               text-decoration: none;
+               font-weight: bold;
+               border-radius: 5px;
+               }
+            </style>
+         </head>
+         <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+               <c:riEmailHeader />
+            </div>
+            <!-- Email Body-->
+            <div class="email-container">
+               <table role="presentation" class="email-table">
+                  <tbody>
+                     <tr>
+                        <td>
+                           <p class="email-title">
+                              Your Coverage Cancels in 5 Days
+                           </p>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td class="email-content">
+                           <p class="email-text"> Dear {!relatedTo.VRNA__Account__r.VRNA__First_Name__c}, </p>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td class="email-content">
+                           <p class="email-text">This is an automated reminder that your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c} is at risk of cancellation in 5 days due to an outstanding payment.</p>
+                           <br />
+                           <p class="email-text">Please reach out to your Mortgage Company before {!relatedTo.VRNA__Cancellation_Date__c} to ensure payment is processed. If your payment has already been processed, no action is needed. 
+                           </p>
+                           <br />
+                           <p class="email-text">If you have any questions or need help with the payment process, feel free to reach out to us.
+                           </p>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td class="email-content">
+                           <p class="email-text" style="text-align: center;">
+                              <a href="tel:770-723-3933" class="email-button"
+                                 style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
+                              Call Us
+                              </a>
+                              ({!relatedTo.Agency_Timings__c})
+                              <br />
+                              Or 
+                              <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              Submit an Online Request </a>
+                           </p>
+                           <br />
+                           <p class="email-text">
+                              For quick answers, check out our Cancellations FAQ.
+                           </p>
+                           <p class="email-text">We are here to assist you. </p>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td class="email-content">
+                           <p class="email-text">
+                              <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                           </p>
+                        </td>
+                     </tr>
+                  </tbody>
+               </table>
+            </div>
+            <!-- Renegade Footer -->
+            <div>
+               <c:riEmailFooter />
+            </div>
+         </body>
+      </html>
+   </messaging:htmlEmailBody>
+</messaging:emailTemplate>

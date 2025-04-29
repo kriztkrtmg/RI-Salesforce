@@ -43,6 +43,11 @@
                 <label>Florida United Insurance</label>
             </value>
             <value>
+                <fullName>Galaxy Quote LLC</fullName>
+                <default>false</default>
+                <label>Galaxy Quote LLC</label>
+            </value>
+            <value>
                 <fullName>Gary L Harrington Insurance</fullName>
                 <default>false</default>
                 <label>Gary L Harrington Insurance</label>
@@ -111,6 +116,11 @@
                 <fullName>Harun Ciplak</fullName>
                 <default>false</default>
                 <label>Harun Ciplak</label>
+            </value>
+            <value>
+                <fullName>Robert Brownlie Agency</fullName>
+                <default>false</default>
+                <label>Robert Brownlie Agency</label>
             </value>
         </valueSetDefinition>
         <valueSettings>
@@ -191,7 +201,15 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Galaxy Quote LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Robert Brownlie Agency</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
