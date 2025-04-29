@@ -1,0 +1,16 @@
+<template>
+    <template if:true={hasDrivers}>
+        <lightning-card title="Driver(s) Requested for Removal:">
+            <lightning-datatable
+                key-field="Id"
+                data={drivers}
+                columns={columns}
+                hide-checkbox-column>
+            </lightning-datatable>
+        </lightning-card>
+    </template>
+
+    <template if:true={error}>
+        <div class="slds-text-color_error">{error}</div>
+    </template>
+</template>
