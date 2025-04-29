@@ -3,7 +3,7 @@
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+      <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
       <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
       <title>Proposal Coverpage</title>
       <style>
@@ -411,7 +411,7 @@
                   <h3 class="card-heading">
                     <strong>Home + Auto</strong>
                   </h3>
-                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don’t worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
+                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don't worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
                 </div>
               </div>
             </div>

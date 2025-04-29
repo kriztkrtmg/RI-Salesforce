@@ -640,10 +640,10 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             margin: 13px 0;
         }
     &lt;/style&gt;
-    &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
+    &lt;link href=&quot;https://customer.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
     &lt;/link&gt;
     &lt;style type=&quot;text/css&quot;&gt;
-        @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
     &lt;/style&gt;
     &lt;!--&lt;![endif]--&gt;
     &lt;style type=&quot;text/css&quot;&gt;
@@ -704,9 +704,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     &lt;style type=&quot;text/css&quot;&gt;
         @font-face {
             font-family: &quot;NoirNo1&quot;;
-            src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+            src: url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
             font-weight: 400;
             font-style: normal;
             font-display: swap;
