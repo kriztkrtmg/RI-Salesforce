@@ -101,21 +101,30 @@ public class RI_PolicyPipelineExtractor_TEST {
         // Verify Fresh policies
         Integer freshCount = 0;
         for(VRNA__Policy__c pol : policies) {
-            if(pol.Tag__c == FRESH_TAG) freshCount++;
+            if(pol.Tag__c == FRESH_TAG) 
+            {
+                freshCount++;
+            }
         }
         System.assertEquals(2, freshCount, 'Should have 2 Fresh policies');
 
         // Verify Cross-sell policies
         Integer crossSellCount = 0;
         for(VRNA__Policy__c pol : policies) {
-            if(pol.Tag__c == CROSS_SELL_TAG) crossSellCount++;
+            if(pol.Tag__c == CROSS_SELL_TAG) 
+            {
+                crossSellCount++;
+            }
         }
         System.assertEquals(2, crossSellCount, 'Should have 2 Cross-sell policies');
 
         // Verify Win-back policies
         Integer winBackCount = 0;
         for(VRNA__Policy__c pol : policies) {
-            if(pol.Tag__c == WIN_BACK_TAG) winBackCount++;
+            if(pol.Tag__c == WIN_BACK_TAG) 
+            {
+                winBackCount++;
+            }
         }
         System.assertEquals(2, winBackCount, 'Should have 2 Win-back policies');
     }
