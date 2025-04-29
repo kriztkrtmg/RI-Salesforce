@@ -1,0 +1,141 @@
+<messaging:emailTemplate subject="Urgent: Immediate Action Required for Property Inspection" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody >
+        <html>
+
+        <head>
+            <title></title>
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #2b6cb0;
+                    margin: 0;
+                    text-align: center;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+
+                /* Link styling */
+                .doc-link {
+                    color: #2b6cb0;
+                    text-decoration: underline;
+                }
+
+                /* Closing text styling */
+                .closing-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    margin: 0;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Hi {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    I hope this message finds you well. This is a follow-up regarding the upcoming property inspection for your home insurance coverage.
+                                    <br /><br />
+                                    If you prefer an in-person inspection, don't hesitate to get in touch with Muller Reports at 800-565-6063, or you can conduct a self-inspection using the Orion180 mobile app. They may also call you from 800-875-8339.
+                                    <br /><br />
+                                    You can access the self-inspection help document using links below:
+                                    <br />
+                                    <a href="https://s3.us-east-1.amazonaws.com/ri.sage-image/email_template/Inspection+Requirements.pdf" class="doc-link">Inspection Requirements.pdf</a>
+                                    <br />
+                                    <a href="https://s3.us-east-1.amazonaws.com/ri.sage-image/email_template/Orion180+Self-Inspection+Guide.pdf" class="doc-link">Orion180 Self-Inspection Guide.pdf</a>
+                                </p>
+                                <p class="closing-text">
+                                    <br />
+                                    If the inspection has already been completed, kindly disregard this AUTOMATED reminder.
+                                    <br /><br />
+                                    Thank you for your prompt attention.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content" align="left">
+                                <p class="email-text">
+                                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
