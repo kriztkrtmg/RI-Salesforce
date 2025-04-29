@@ -41,6 +41,11 @@
         <label>AMWINS</label>
     </customValue>
     <customValue>
+        <fullName>ASIPROGRESSIVE</fullName>
+        <default>false</default>
+        <label>ASIPROGRESSIVE</label>
+    </customValue>
+    <customValue>
         <fullName>ASSURANCE</fullName>
         <default>false</default>
         <label>ASSURANCE</label>

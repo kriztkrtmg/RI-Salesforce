@@ -1,9 +1,10 @@
 /**
- * @description       : Binod M
- * @author            : 
- * @group             : 
- * @last modified on  : 09-30-2024
-**/
+ * @description       :
+ * @author            : Binod M
+ * @last modified by  : Sandeep S
+ * @group             :
+ * @last modified on  : 22-04-2025
+ **/
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 private class RI_Utils_TEST {
@@ -328,5 +329,59 @@ private class RI_Utils_TEST {
     static void testConvertStringMMYYYYToDate_Invalid() {
         Date result = RI_Utils.convertStringMMYYYYToDate('invalid');
         System.assertEquals(null, result, 'Expected null for invalid format');
+    }
+    
+    /*
+    Retrieve the Record Type Id based on record type api name and object api name
+    */
+    @isTest
+    static void testgetRecordTypeIdByDevName_Valid() {
+        // Arrange
+        String sObjectType = 'VRNA__PL_Schedule__c';
+        String recordTypeName = 'PL_Additional_Interest';
+
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertNotEquals(null, rtId, 'RecordTypeId should not be null for valid sObject and record type developer name.');
+    }
+    
+    @isTest
+    static void testgetRecordTypeIdByDevName_InvalidSObject() {
+        // Arrange
+        String sObjectType = 'Invalid_Object';
+        String recordTypeName = 'PL_Additional_Interest';
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null for an invalid sObject type.');
+    }
+
+    @isTest
+    static void testgetRecordTypeIdByDevName_InvalidRecordTypeDevName() {
+        // Arrange
+        String sObjectType = 'VRNA__PL_Schedule__c';
+        String recordTypeName = 'Nonexistent_RT';
+
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null for an invalid record type developer name.');
+    }
+    
+    @isTest
+    static void testgetRecordTypeIdByDevName_BothInvalid() {
+        // Arrange
+        String sObjectType = 'DoesNotExist__c';
+        String recordTypeName = 'NoSuchRT';
+    
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+    
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null when both sObject and record type name are invalid.');
     }
 }

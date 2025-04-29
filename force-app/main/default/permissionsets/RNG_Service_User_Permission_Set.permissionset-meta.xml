@@ -65,6 +65,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PropertyAssetHandler</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>VRAS__ManualEntryDirectBill</apexClass>
         <enabled>true</enabled>
     </classAccesses>

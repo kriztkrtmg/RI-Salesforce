@@ -252,7 +252,15 @@ export default class QuoteQuestion extends LightningElement {
 
     /* private helpers */
     _commitAnswer(answer){
-        if(answer !== null && answer !== undefined){
+        let isAnswerStringTypeAndHasValue = answer !== null &&
+            answer !== undefined &&
+            typeof answer === 'string' &&
+            answer.trim() !== '';
+        let isAnswerOtherTypeAndHasValue = answer !== null &&
+            answer !== undefined &&
+            typeof answer !== 'string';
+
+        if(isAnswerStringTypeAndHasValue || isAnswerOtherTypeAndHasValue){
             this._question.value = answer; // Needed to edit the questions again
             if(NUMBER_INPUT_TYPES.includes(this._question.inputType)){
                 answer = parseFloat(answer);

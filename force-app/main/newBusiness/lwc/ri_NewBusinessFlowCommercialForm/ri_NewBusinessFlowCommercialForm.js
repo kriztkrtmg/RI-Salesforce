@@ -140,11 +140,28 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 
 	// Method to reset the error messages for all fields
 	resetFieldErrors() {
+		// Reset lightning-input fields
 		const fields = this.template.querySelectorAll("lightning-input");
 		fields.forEach((field) => {
 			field.setCustomValidity("");
 			field.reportValidity(); // Reset field validity
 		});
+
+		// Reset lightning-combobox fields
+        const comboBoxes = this.template.querySelectorAll('lightning-combobox');
+        comboBoxes.forEach((combo) => {
+            combo.setCustomValidity('');
+            combo.reportValidity(); // Reset combobox validity
+        });
+
+        // Reset lightning-record-picker
+        const recordPickers = this.template.querySelectorAll('lightning-record-picker, c-record-picker');
+        recordPickers.forEach((picker) => {
+            if (typeof picker.setCustomValidity === 'function') {  // Ensure method exists to avoid runtime error
+            picker.setCustomValidity('');
+            picker.reportValidity(); // Reset picker validity
+            }
+        });
 	}
 
 	// Method to show error message next to the field
@@ -250,6 +267,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			isValid = false;
 			missingFields.push("Zip Code");
 		}
+		if (!this.country) {
+			isValid = false;
+			missingFields.push("Country");
+		}
 		if (!this.formData.companyName) {
 			isValid = false;
 			missingFields.push("Company Name");
@@ -272,6 +293,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			if (!this.coveragePostalCode) {
 				isValid = false;
 				missingFields.push("Coverage Postal Code");
+			}
+			if (!this.coverageCountry) {
+				isValid = false;
+				missingFields.push("Coverage Country");
 			}
 		}
 
@@ -317,6 +342,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Lob = "Commercial";
 			accountData.Creation_Source__c = "New Business Flow";
+			this.effectiveDate = accountData.VRNA__Effective_Date__c;
 			this.fullAccountName = accountData.Name;
 			this.policyType = accountData.VRNA__Policy_Type__c;
 			// Address mapping logic
