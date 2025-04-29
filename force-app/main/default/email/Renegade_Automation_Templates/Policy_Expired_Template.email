@@ -7,7 +7,7 @@
             <title>Action Required: Your {!relatedTo.VRNA__Policy_Type__c} Insurance Coverage Has Lapsed</title>
 
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <!-- CSS Style -->
             <style type="text/css">

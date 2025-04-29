@@ -6,7 +6,7 @@
             <title>Reminder: Your Customer Portal is Just a Click Away</title>
 
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <!-- CSS Style -->
             <style type="text/css">
@@ -91,7 +91,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text" style="text-align: center;">
-                                    <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=email"
+                                    <a href="https://customer.renegadeinsurance.com"
                                         class="email-button"
                                         style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
                                         Access Your Customer Portal

@@ -13,7 +13,7 @@
             <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <!-- CSS Style -->
             <style type="text/css">
@@ -190,7 +190,7 @@
                                             <td class="email-content" align="left">
                                                     <p class="email-text" style="text-align: center;">
                                                         Or <a
-                                                            href="https://insured.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email"
+                                                            href="https://customer.renegadeinsurance.com"
                                                             target="_blank">Submit an Online Request</a>
                                                     </p>
                                             </td>

@@ -10,7 +10,7 @@
             <meta name="viewport" content="width=device-width, initial-scale=1" />
 
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <style type="text/css">
                 /* Table and Image Styles */
@@ -64,9 +64,9 @@
                 /* Custom Font Face */
                 @font-face {
                     font-family: "NoirNo1";
-                    src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-                        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-                        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("truetype");
+                    src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("truetype");
                     font-weight: 400;
                     font-style: normal;
                     font-display: swap;

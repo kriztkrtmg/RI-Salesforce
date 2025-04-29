@@ -50,10 +50,10 @@
                margin: 13px 0;
                }
             </style>
-            <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css">
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css">
             </link>
             <style type="text/css">
-               @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+               @import url(https://customer.renegadeinsurance.com/fonts/index.css);
             </style>
             <style type="text/css">
                @media only screen and (min-width:480px) {
@@ -165,7 +165,7 @@
                                        </tr>
                                        <tr>
                                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">If you have any questions or need help getting started, we’re just a call or email away.</div>
+                                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">If you have any questions or need help getting started, we're just a call or email away.</div>
                                           </td>
                                        </tr>
                                        <tr>
