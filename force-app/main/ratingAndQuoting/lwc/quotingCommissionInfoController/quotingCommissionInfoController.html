@@ -1,0 +1,40 @@
+<template>
+    <div class="slds-p-around_medium">
+        <!-- If we have richTextContent value, we show clickable Quick Lookup text -->
+        <template if:true={richTextContent}>
+            <span class="clickable-text" onclick={handleClick}>Quick Lookup</span>
+        </template>
+        <!-- Else just normal text -->
+        <template if:false={richTextContent}>
+            Not Available
+        </template>
+    </div>
+    <!-- isModalOpen will be true if Quick Lookup text is clicked -->
+    <template if:true={isModalOpen}>
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <!-- Modal/Popup Box LWC header here -->
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseModal}>
+                        <lightning-icon icon-name="utility:close"
+                            alternative-text="close"
+                            variant="inverse"
+                            size="small" ></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Commission Structure</h2>
+                </header>
+                <!-- Modal/Popup Box LWC body starts here -->
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <!-- This is the method to show Rich Text Area value -->
+                    <lightning-formatted-rich-text value={richTextContent}></lightning-formatted-rich-text>
+                </div>
+                <!-- Modal/Popup Box LWC footer starts here -->
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_brand" onclick={handleCloseModal} title="Close">Close</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

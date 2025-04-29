@@ -661,6 +661,11 @@ export default class QuoteWizard extends LightningElement {
                 //window.location.reload();
                 this.dispatchEvent(new CustomEvent('resettool'));
                 this.dispatchEvent(new RefreshEvent());
+                /**
+                 * this is needed to close the lwc and route to policy page if
+                 * quoting tool is called from external pipeline (for example: New Business Flow).
+                */
+                this.dispatchEvent(new CustomEvent('finishtool'));
             })
             .catch(error => {
                 this._showError(error);
