@@ -25,8 +25,8 @@ const COLUMNS = [
     { label: 'Status', fieldName: 'VRNA__Status__c' },
     { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'date' },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency' },
-    { label: 'Email', fieldName: 'email' },
-    { label: 'Phone', fieldName: 'phone' }
+    { label: 'Email', fieldName: 'email', type:'email' },
+    { label: 'Phone', fieldName: 'phone', type:'phone' }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
