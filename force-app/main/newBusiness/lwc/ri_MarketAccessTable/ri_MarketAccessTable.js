@@ -27,11 +27,10 @@ const COLUMNS = [
     },
     {
         label: 'Carrier Portal Link',
-        fieldName: 'carrierUrl',
-        type: 'url',
+        fieldName: 'carrierPortalUrl',
+        type: 'carrierPortalUrlType',
         typeAttributes: {
-            label: 'Go to Carrier Portal',
-            target: '_blank'
+            carrierurlvalue: { fieldName: 'carrierUrl'}
         },
         cellAttributes: {
             style: "background-color: #FFFFFF",
@@ -65,7 +64,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 
     carrierData = [];
     
-    
+
     @wire(getRecord, {recordId : "$policyId", fields: POLICY_FIELDS})
     wiredPolicyRecord({error, data}){
         if(data){

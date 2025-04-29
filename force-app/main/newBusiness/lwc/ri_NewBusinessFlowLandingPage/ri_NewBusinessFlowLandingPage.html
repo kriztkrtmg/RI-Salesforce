@@ -122,11 +122,17 @@
 		<div class="slds-backdrop slds-backdrop_open"></div>
 	  </template>
 
+
 	  <!--Market Access Below -->
 	  <template if:true={showMarketAccess}>
 		<!-- Need to remove this. Used for development testing purpose -->
+
+		<c-quoting-carriers
+			policy-id={policyId}>
+		</c-quoting-carriers>
+		
 		<c-ri-_-market-access-table 
-		record-id='a0WO1000002FmftMAC'>
+			policy-id={policyId}>
 		</c-ri-_-market-access-table>
 	  </template>
   

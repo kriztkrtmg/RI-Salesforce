@@ -7,6 +7,7 @@
  **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public with sharing class FilteredCarrierLibraryController {
+
 	@AuraEnabled
 	public static List<CarrierAttributeWrapper> getAvailableCarriers(
 		String riskState,
@@ -33,13 +34,14 @@ public with sharing class FilteredCarrierLibraryController {
 		];
 
 		List<CarrierAttributeWrapper> results = new List<CarrierAttributeWrapper>();
+		
 		for (Carrier_Attribute__c ca : carrierAttributes) {
-            CarrierAttributeWrapper carrierWrapper = new CarrierAttributeWrapper();
-            carrierWrapper.carrierId = ca.Carrier__c;
-            carrierWrapper.carrierName = ca.Carrier__r != null ? ca.Carrier__r.Name : null;
-            carrierWrapper.commissionStatement = ca.Carrier__r != null ? ca.Carrier__r.Commission_Percentage__c : null;
-            carrierWrapper.carrierUrl = ca.Carrier__r != null ? ca.Carrier__r.Carrier_Portal_URL__c : null;
-            carrierWrapper.newBusiness = ca.Rating__c;
+			CarrierAttributeWrapper carrierWrapper = new CarrierAttributeWrapper();
+			carrierWrapper.carrierId = ca.Carrier__c;
+			carrierWrapper.carrierName = ca.Carrier__r?.Name;
+			carrierWrapper.commissionStatement = ca.Carrier__r?.Commission_Percentage__c;
+			carrierWrapper.carrierUrl = ca.Carrier__r?.Carrier_Portal_URL__c;
+			carrierWrapper.newBusiness = ca.Rating__c;
 			results.add(carrierWrapper);
 		}
 		return results;
@@ -55,6 +57,8 @@ public with sharing class FilteredCarrierLibraryController {
 		public String commissionStatement;
 		@AuraEnabled
 		public String carrierUrl;
+		@AuraEnabled
+		public String carrierUrlLabel;
 		@AuraEnabled
 		public String newBusiness;
 
