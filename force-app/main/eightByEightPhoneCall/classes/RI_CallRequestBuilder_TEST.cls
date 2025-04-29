@@ -85,6 +85,33 @@ public class RI_CallRequestBuilder_TEST {
 	}
 
 	@IsTest
+	static void testBuildCallRequestFromTaskRelatedToAccount() {
+		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
+
+		System.runAs(user) {
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			Task task = RI_TestUtility.createTask(acc.Id);
+			insert task;
+
+			try {
+				RI_CallRequestBuilder.buildCallRequest(task.Id, 'TestSource');
+				System.assert(false, 'Expected AuraHandledException');
+			} catch (AuraHandledException e) {
+				System.assertEquals(
+					true,
+					e.getMessage().contains('Call initiation failed'),
+					'Exception message mismatch: ' + e.getMessage()
+				);
+			}
+		}
+	}
+
+	@IsTest
 	static void testMissingAgentIdThrowsException() {
 		Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 		User user = RI_TestUtility.createUser('Test', 'User', profileId); // no agent ID

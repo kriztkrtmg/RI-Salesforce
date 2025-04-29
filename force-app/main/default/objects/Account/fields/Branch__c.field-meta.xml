@@ -49,6 +49,11 @@
                 <label>Florida United Insurance</label>
             </value>
             <value>
+                <fullName>Galaxy Quote LLC</fullName>
+                <default>false</default>
+                <label>Galaxy Quote LLC</label>
+            </value>
+            <value>
                 <fullName>Gary L Harrington Insurance</fullName>
                 <default>false</default>
                 <label>Gary L Harrington Insurance</label>
@@ -200,6 +205,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Galaxy Quote LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
