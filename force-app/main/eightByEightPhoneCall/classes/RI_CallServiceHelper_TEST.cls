@@ -31,6 +31,9 @@ public class RI_CallServiceHelper_TEST {
 		policy.VRNA__Branch__c = 'HIG Insurance';
 		insert policy;
 
+		Task task = RI_TestUtility.createTask(policy.Id);
+		insert Task;
+
 		// Simulate the DTO
 		RI_CallRequestDTO dto = new RI_CallRequestDTO();
 		dto.accountId = acc.Id;
@@ -39,6 +42,7 @@ public class RI_CallServiceHelper_TEST {
 		dto.contactNumber = acc.Phone;
 		dto.policyId = policy.Id;
 		dto.queueId = 'QUEUE123';
+		dto.taskId = task.Id;
 
 		// Simulated response from 8x8 API
 		Map<String, Object> responseMap = new Map<String, Object>{
@@ -51,7 +55,7 @@ public class RI_CallServiceHelper_TEST {
 		Test.stopTest();
 
 		Call_Interaction__c callInt = [
-			SELECT Interaction_ID__c, Customer_Account__c, Policy__c
+			SELECT Interaction_ID__c, Customer_Account__c, Policy__c, Related_Task__c
 			FROM Call_Interaction__c
 			WHERE Policy__c = :policy.Id
 			LIMIT 1
@@ -60,6 +64,7 @@ public class RI_CallServiceHelper_TEST {
 		System.assertEquals('guid_test_456', callInt.Interaction_ID__c, 'Interaction GUID mismatch');
 		System.assertEquals(acc.Id, callInt.Customer_Account__c, 'Account ID mismatch');
 		System.assertEquals(policy.Id, callInt.Policy__c, 'Policy ID mismatch');
+		System.assertEquals(task.Id, callInt.Related_Task__c, 'Task ID mismatch');
 	}
 
 	@IsTest
