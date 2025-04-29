@@ -11,12 +11,18 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     totalRecords = 0;
     totalPages = 0;
     selectedFilter = null;
-    isModalOpen = false;
+    // isModalOpen = false;  To be implemented Next Kanban
 
     connectedCallback() {
         this.init();
     }
 
+
+    /**
+     * @description Initializes component by loading policy data and count
+     * Handles loading state and error handling
+     * Fetches total count and policy data in parallel using Promise.all for better performance
+     */
     async init() {
         this.loading = true;
         this.error = null;
@@ -34,9 +40,13 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     async fetchTotalCount() {
-        const count = await getPolicyPipelineCount({ tagFilter: this.selectedFilter });
-        this.totalRecords = count;
-        this.totalPages = Math.ceil(count / this.pageSize);
+        try {
+            const count = await getPolicyPipelineCount({ tagFilter: this.selectedFilter });
+            this.totalRecords = count;
+            this.totalPages = Math.ceil(count / this.pageSize);
+        } catch(err) {
+            throw err;
+        }
     }
 
     async loadData() {
@@ -69,13 +79,15 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new filter
     }
 
-    handleOpenModal() {
-        this.isModalOpen = true;
-    }
 
-    handleCloseModal() {
-        this.isModalOpen = false;
-    }
+    // To be implemented Next Kanban
+    // handleOpenModal() {
+    //     this.isModalOpen = true;
+    // }
+
+    // handleCloseModal() {
+    //     this.isModalOpen = false;
+    // }
 
     get isPreviousPageDisabled() {
         return this.pageNumber <= 1 || this.loading;

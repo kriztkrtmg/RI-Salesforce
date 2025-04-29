@@ -34,8 +34,10 @@ export default class PolicyPipelineTable extends LightningElement {
     @api loading
     columns = COLUMNS;
 
+    //This is for bulk actions
     handleRowAction(event) {
 		//To be implemented
+        
     }
   
 }

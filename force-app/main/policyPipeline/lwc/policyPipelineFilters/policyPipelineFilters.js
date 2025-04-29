@@ -6,7 +6,7 @@ export default class PolicyPipelineFilters extends LightningElement {
     filters = [
         {
             label: 'Fresh',
-            value: 'Fresh',
+            value: 'Fresh', 
             color: tagColors['Fresh']
         },
         {
@@ -31,6 +31,10 @@ export default class PolicyPipelineFilters extends LightningElement {
         }
     ];
 
+    /**
+     * @description Getter that returns filter buttons with styling based on selection state
+     * @returns {Array} Array of filter objects with added style property
+     */
     get filterButtons() {
         return this.filters.map(filter => ({
             ...filter,
@@ -40,6 +44,11 @@ export default class PolicyPipelineFilters extends LightningElement {
         }));
     }
 
+    /**
+     * @description Handles filter button click events
+     * @param {Event} event - Click event from filter button
+     * Toggles filter on/off and dispatches filterchange event with new filter value
+     */
     handleFilterClick(event) {
         const selectedValue = event.currentTarget.dataset.value;
         const newFilter = this.selectedFilter === selectedValue ? null : selectedValue;
