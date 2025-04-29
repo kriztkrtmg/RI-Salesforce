@@ -3,7 +3,7 @@
     <apiVersion>61.0</apiVersion>
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
-    <name>Insured - Send App Login Details</name>
+    <name>Customer - Send App Login Details</name>
     <style>none</style>
     <subject>Access Your Customer Portal Today</subject>
     <type>visualforce</type>
