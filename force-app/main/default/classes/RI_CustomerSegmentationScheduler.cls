@@ -38,12 +38,10 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap = getCrossSellPolicies(accountMap.keySet());
 
 		// Group active policies by Account and Policy Number
-		Map<Id, Map<String, List<VRNA__Policy__c>>> groupedPolicies = groupPoliciesByAccountAndNumber(
-			getActivePolicies(accountMap.keySet())
-		);
+		Map<Id, List<VRNA__Policy__c>> policies = groupPoliciesByAccount(getActivePolicies(accountMap.keySet()));
 
 		// Process each account
-		processAccount(accountMap, groupedPolicies, crossSellPolicyMap);
+		processAccount(accountMap, policies, crossSellPolicyMap);
 	}
 
 	/**
@@ -65,7 +63,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			WHERE
 				VRNA__Account__c IN :accountIds
 				AND RecordType.Name LIKE '%Written%'
-				AND VRNA__Status__c IN ('New', 'Renewal')
+				AND VRNA__Status__c IN ('New', 'Renewal', 'Expired')
 				AND VRNA__Effective_Date__c <= :Date.today()
 				AND VRNA__Expiration_Date__c >= :Date.today()
 				AND VRNA__Policy_Number__c != NULL
@@ -105,23 +103,16 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	/**
 	 * Groups active policies by Account and then by Policy Number.
 	 */
-	private Map<Id, Map<String, List<VRNA__Policy__c>>> groupPoliciesByAccountAndNumber(
-		List<VRNA__Policy__c> policies
-	) {
-		Map<Id, Map<String, List<VRNA__Policy__c>>> grouped = new Map<Id, Map<String, List<VRNA__Policy__c>>>();
+	private Map<Id, List<VRNA__Policy__c>> groupPoliciesByAccount(List<VRNA__Policy__c> policies) {
+		Map<Id, List<VRNA__Policy__c>> accountVsPolicies = new Map<Id, List<VRNA__Policy__c>>();
 
-		for (VRNA__Policy__c p : policies) {
-			if (!grouped.containsKey(p.VRNA__Account__c)) {
-				grouped.put(p.VRNA__Account__c, new Map<String, List<VRNA__Policy__c>>());
+		for (VRNA__Policy__c policy : policies) {
+			if (!accountVsPolicies.containsKey(policy.VRNA__Account__c)) {
+				accountVsPolicies.put(policy.VRNA__Account__c, new List<VRNA__Policy__c>());
 			}
-			Map<String, List<VRNA__Policy__c>> policyMap = grouped.get(p.VRNA__Account__c);
-
-			if (!policyMap.containsKey(p.VRNA__Policy_Number__c)) {
-				policyMap.put(p.VRNA__Policy_Number__c, new List<VRNA__Policy__c>());
-			}
-			policyMap.get(p.VRNA__Policy_Number__c).add(p);
+			accountVsPolicies.get(policy.VRNA__Account__c).add(policy);
 		}
-		return grouped;
+		return accountVsPolicies;
 	}
 
 	/**
@@ -129,32 +120,29 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	 */
 	private void processAccount(
 		Map<Id, Account> accountMap,
-		Map<Id, Map<String, List<VRNA__Policy__c>>> groupedPolicies,
+		Map<Id, List<VRNA__Policy__c>> groupedPolicies,
 		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap
 	) {
 		for (Id accountId : groupedPolicies.keySet()) {
-			Map<String, List<VRNA__Policy__c>> policyGroups = groupedPolicies.get(accountId);
+			List<VRNA__Policy__c> policyGroups = groupedPolicies.get(accountId);
 			Decimal totalYears = 0;
 			Decimal totalPremium = 0;
 			Integer policyCount = 0;
 
 			// Calculate metrics for each policy group
-			for (String policyNumber : policyGroups.keySet()) {
-				PolicyMetrics metrics = calculatePolicyMetrics(policyGroups.get(policyNumber));
-				totalYears += metrics.retentionYears;
-				totalPremium += metrics.totalPremium;
-				policyCount++;
-			}
+			PolicyMetrics metrics = calculatePolicyMetrics(policyGroups);
+			totalYears = metrics.retentionYears;
+			totalPremium = metrics.totalPremium;
+			policyCount = metrics.policyCount;
 
 			totalRetentionYears += totalYears;
 			totalAccounts++;
 
-			Decimal avgPremium = policyCount > 0 ? totalPremium / policyCount : 0;
-			totalPremiums += avgPremium;
+			totalPremiums += totalPremium;
 
 			// Update account fields
 			Account acc = accountMap.get(accountId);
-			acc.Customer_Segmentation_Annual_Premium__c = avgPremium.setScale(2);
+			acc.Customer_Segmentation_Annual_Premium__c = totalPremium.setScale(2);
 			acc.Customer_Segmentation_Policy_Density__c = policyCount;
 			acc.Customer_Segmentation_Cross_Sell_Count__c = crossSellPolicyMap.containsKey(accountId)
 				? crossSellPolicyMap.get(accountId).size()
@@ -190,7 +178,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 
 		Decimal averagePremium = validPolicies > 0 ? totalPremium / validPolicies : 0;
 
-		return new PolicyMetrics(retentionYears, averagePremium);
+		return new PolicyMetrics(retentionYears, averagePremium, validPolicies);
 	}
 
 	/**
@@ -213,10 +201,12 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	private class PolicyMetrics {
 		public Decimal retentionYears;
 		public Decimal totalPremium;
+		public Integer policyCount;
 
-		public PolicyMetrics(Decimal retentionYears, Decimal totalPremium) {
+		public PolicyMetrics(Decimal retentionYears, Decimal totalPremium, Integer policyCount) {
 			this.retentionYears = retentionYears;
 			this.totalPremium = totalPremium;
+			this.policyCount = policyCount;
 		}
 	}
 
