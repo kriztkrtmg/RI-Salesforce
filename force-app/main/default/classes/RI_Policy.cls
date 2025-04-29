@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : 
+ * @last modified on  : 05-07-2025
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+**/
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_Policy {
 	public static Boolean bypassOfferingCreationTrigger = false;
@@ -28,6 +35,7 @@ public with sharing class RI_Policy {
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			updateParentPackageIdOnChildPolicies(current);
 			updatePolicyLostDate(current, null);
+			updatePolicyLostDate(current, null);
 			RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
 		}
 	}
@@ -51,6 +59,7 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
 			updatePolicyStatus(history, current);
+			updatePolicyLostDate(current, historyMap);
 			updatePolicyLostDate(current, historyMap);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			RI_Policy_CCV.handleCCVPolicy(current, historyMap);
@@ -148,10 +157,10 @@ public with sharing class RI_Policy {
             VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
             if (oldMap == null || (oldPolicy != null && policy.VRNA__Status__c != oldPolicy.VRNA__Status__c)) {
                 switch on policy.VRNA__Status__c {
-                    when 'Cancelled', 'Flat Cancelled' {
+                    when 'Cancelled' {
                         policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
                     }
-                    when 'Not Written (Not Sold)' {
+                    when 'Not Written (Not Sold)', 'Flat Cancelled' {
                         policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
                     }
                 }
