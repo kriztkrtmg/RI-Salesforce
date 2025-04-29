@@ -1,6 +1,7 @@
 import { LightningElement } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class PolicyPipelineLandingPage extends LightningElement {
     policies = [];
@@ -16,8 +17,10 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     connectedCallback() {
         this.init();
     }
-
-
+    // Component visible to only Beta Users
+    get hasBetaPermission(){
+        return hasPermission;
+    }
     /**
      * @description Initializes component by loading policy data and count
      * Handles loading state and error handling

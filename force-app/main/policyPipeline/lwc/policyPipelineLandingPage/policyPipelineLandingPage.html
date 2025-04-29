@@ -6,6 +6,7 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
+    <template if:true={hasBetaPermission}>
      <!-- Action Button: To be implmented next kanban -->
         <!-- <div class="slds-p-around_medium">
             <lightning-button
@@ -62,5 +63,13 @@
                 <p>This is where you can add your modal content.</p>
             </div>
         </c-sliding-modal> -->
-
+    </template>
+    <template if:false={hasBetaPermission}>
+        <div class="slds-align_absolute-center slds-p-around_large">
+            <div class="slds-text-align_center">
+                <h1 class="slds-text-heading_large slds-text-color_default slds-p-bottom_small">Stay Tuned!</h1>
+                <p class="slds-text-heading_medium slds-text-color_weak">Coming Soon!</p>
+            </div>
+        </div>
+    </template>
 </template>
