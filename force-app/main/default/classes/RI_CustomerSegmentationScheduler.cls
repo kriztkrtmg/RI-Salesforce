@@ -38,7 +38,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap = getCrossSellPolicies(accountMap.keySet());
 
 		// Group active policies by Account and Policy Number
-		Map<Id, List<VRNA__Policy__c>> policies = groupPoliciesByAccount(getActivePolicies(accountMap.keySet()));
+		Map<Id, List<VRNA__Policy__c>> policies = groupPoliciesByAccount(getAssociatedPolicies(accountMap.keySet()));
 
 		// Process each account
 		processAccount(accountMap, policies, crossSellPolicyMap);
@@ -47,7 +47,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	/**
 	 * Returns all active policies for given Accounts.
 	 */
-	private List<VRNA__Policy__c> getActivePolicies(Set<Id> accountIds) {
+	private List<VRNA__Policy__c> getAssociatedPolicies(Set<Id> accountIds) {
 		return [
 			SELECT
 				Id,
@@ -64,9 +64,11 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 				VRNA__Account__c IN :accountIds
 				AND RecordType.Name LIKE '%Written%'
 				AND VRNA__Status__c IN ('New', 'Renewal', 'Expired')
-				AND VRNA__Effective_Date__c <= :Date.today()
-				AND VRNA__Expiration_Date__c >= :Date.today()
+				AND VRNA__Effective_Date__c != NULL
+				AND VRNA__Expiration_Date__c != NULL
+				AND VRNA__Date_First_Written__c != NULL
 				AND VRNA__Policy_Number__c != NULL
+				AND VRNA__LOBs_Parent_Policy__c = NULL
 		];
 	}
 
