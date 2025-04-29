@@ -201,7 +201,7 @@ public class RI_SendServiceOutageNotification implements Database.Batchable<sObj
 			'<p>We are currently experiencing inbound call issues with our main phone number (770-723-3933) due to a service outage from our phone provider. While they work to resolve this, you can reach us at our temporary number:</p>' +
 			'<p style="font-weight: bold;">📞 470-239-0814</p>' +
 			'<p>We apologize for any inconvenience and appreciate your patience.<br/>' +
-			'If you prefer, you can also connect with us via our <a href="https://insured.renegadeinsurance.com" style="color: #0066cc;">customer portal</a></p>' +
+			'If you prefer, you can also connect with us via our <a href="https://customer.renegadeinsurance.com" style="color: #0066cc;">customer portal</a></p>' +
 			'<p>Thank you for your understanding!</p>' +
 			'<p>Best regards,<br/>' +
 			'Arpit Jain,<br/>' +

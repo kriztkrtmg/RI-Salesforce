@@ -7,7 +7,7 @@
             <title>{!recipient.FirstName}, {!ROUND(relatedTo.VRNA__Days_Until_Expired__c, 0)} Days Left Until Your {!relatedTo.VRNA__Policy_Type__c} Insurance Renews</title>
 
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <!-- CSS Style -->
             <style type="text/css">

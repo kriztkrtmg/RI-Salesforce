@@ -65,10 +65,10 @@ private class RI_Account_SetInsuredUrl_TEST {
 		System.assertEquals(2, updatedAccounts.size(), 'Expected 2 accounts to be updated');
 
 		for (Account acc : updatedAccounts) {
-			System.assertNotEquals(null, acc.Insured_App_Link__c, 'Insured App Link should not be null');
+			System.assertNotEquals(null, acc.Insured_App_Link__c, 'Customer App Link should not be null');
 			System.assert(
 				acc.Insured_App_Link__c.startsWith(Label.Insured_App_Base_URL),
-				'Insured App Link should start with the base URL'
+				'Customer App Link should start with the base URL'
 			);
 		}
 	}
@@ -91,7 +91,7 @@ private class RI_Account_SetInsuredUrl_TEST {
 		System.assertNotEquals(
 			null,
 			updatedAcc.Insured_App_Link__c,
-			'Insured App Link should not be null for account with Primary Producer'
+			'Customer App Link should not be null for account with Primary Producer'
 		);
 	}
 
@@ -113,7 +113,7 @@ private class RI_Account_SetInsuredUrl_TEST {
 		System.assertNotEquals(
 			null,
 			updatedAcc.Insured_App_Link__c,
-			'Insured App Link should not be null for account with Account Manager'
+			'Customer App Link should not be null for account with Account Manager'
 		);
 	}
 
@@ -137,7 +137,7 @@ private class RI_Account_SetInsuredUrl_TEST {
 		System.assertNotEquals(
 			null,
 			updatedAcc.Insured_App_Link__c,
-			'Insured App Link should not be null for account with only Owner'
+			'Customer App Link should not be null for account with only Owner'
 		);
 	}
 }
