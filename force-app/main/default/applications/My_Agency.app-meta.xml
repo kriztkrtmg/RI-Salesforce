@@ -977,6 +977,7 @@
         <profile>RNG Producer</profile>
     </profileActionOverrides>
     <tabs>standard-home</tabs>
+<tabs>Policy_Pipeline</tabs>
     <tabs>New_Business_Flow</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
     <tabs>standard-Account</tabs>
