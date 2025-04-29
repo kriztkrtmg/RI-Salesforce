@@ -10,7 +10,7 @@
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>Orion_180</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>(1 OR 3 ) AND 2</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Name</leftValueReference>
                 <operator>EqualTo</operator>
@@ -23,6 +23,13 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Name</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Orion180 Select Ins Co</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -233,7 +240,7 @@
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2025-04-28</startDate>
-            <startTime>00:15:00.000Z</startTime>
+            <startTime>00:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
