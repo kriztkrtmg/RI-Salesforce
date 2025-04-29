@@ -333,7 +333,8 @@
         <name>smsTemplate</name>
         <dataType>String</dataType>
         <expression>CASE(
-            {!PolicyRecord.SMS_To_Be_Sent__c}, 
+            {!PolicyRecord.SMS_To_Be_Sent__c},
+            &apos;OrionInspectionSMS&apos;, {!OrionInspectionSMSTemplate},
             &apos;NonRenewalSMS&apos;, {!NonRenewalSMSTemplate}, 
             &apos;SuccessfulRenewalSMS&apos;, {!SuccessfulRenewalSMSTemplate},
             &apos;PolicyLapseSMS&apos;, {!PolicyLapseSMSTemplate},
@@ -650,8 +651,12 @@
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-		>Hi {!clientName}, {!carrierShortName} has decided not to renew your policy, {!PolicyRecord.VRNA__Policy_Number__c}. Pls check your email to review your options. - Renegade Ins</text>
+        <text>Hi {!clientName}, {!carrierShortName} has decided not to renew your policy, {!PolicyRecord.VRNA__Policy_Number__c}. Pls check your email to review your options. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>OrionInspectionSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Dear {!clientName}, This is an AUTOMATED reminder to complete your self-inspection for Orion Insurance using their Orion 180 mobile app. You can also schedule an in-person inspection by calling Muller Reports at 800-565-6063. Please complete this inspection within the next week.</text>
     </textTemplates>
     <textTemplates>
         <name>PolicyLapseSMSTemplate</name>
@@ -785,6 +790,13 @@
         <text
 		>Hi {!clientName}, thank you for renewing your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance ({!PolicyRecord.VRNA__Policy_Number__c}); we&apos;re here to support you with any questions or additional coverage needs. - Renegade Ins</text>
     </textTemplates>
+    <variables>
+        <name>ccEmailAddress</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>PolicyRecord</name>
         <dataType>SObject</dataType>
