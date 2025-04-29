@@ -17,6 +17,7 @@
     display: flex;
     gap: 0.5rem;
     justify-content: flex-start;
+    align-items: center;
 }
 
 .filter-button {
@@ -37,4 +38,69 @@
 .filter-button:hover {
     opacity: 0.9;
     transform: translateY(-1px);
+}
+
+/* Info icon and tooltip styles */
+.icon-wrapper {
+    position: relative;
+    margin-left: 0.5rem;
+    display: flex;
+    align-items: center;
+    height: 24px;
+}
+
+.info-icon {
+    cursor: help;
+    color: #706e6b;
+}
+
+.tooltip {
+    visibility: hidden;
+    position: absolute;
+    width: 320px;
+    background-color: #505968;
+    color: white;
+    border-radius: 0.25rem;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transition: opacity 0.3s;
+    padding: 1rem;
+    z-index: 5;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.icon-wrapper:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+.tooltip h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: white;
+}
+
+.tooltip p {
+    font-size: 0.8rem;
+    margin: 0.75rem 0;
+    line-height: 1.4;
+}
+
+.tooltip p strong {
+    font-weight: 800;
+}
+
+.tooltip::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent transparent #505968 transparent;
 } 

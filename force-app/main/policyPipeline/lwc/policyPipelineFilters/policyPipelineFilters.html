@@ -2,7 +2,7 @@
   @description       : Quick filters component for policy pipeline
   @author            : Sankalpa KC
   @group             : Policy Pipeline
-  @last modified on  : 04-28-2025
+  @last modified on  : 04-29-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -22,6 +22,22 @@
                             {filter.label}
                         </button>
                     </template>
+                    <div class="icon-wrapper">
+                        <lightning-icon 
+                            icon-name="utility:info" 
+                            alternative-text="Info" 
+                            size="x-small" 
+                            class="info-icon"
+                        ></lightning-icon>
+                        <div class="tooltip">
+                            <h3>How do Tags work?</h3>
+                            <p><strong>Fresh:</strong> Policies added within the last 24 hours.</p>
+                            <p><strong>Follow-up:</strong> Policies with a follow-up task within the due date.</p>
+                            <p><strong>Late:</strong> Policies abandoned without follow-up for over 24 hours or with a past-due follow-up.</p>
+                            <p><strong>Cross-sell:</strong> Cross-sell opportunities with an existing customer logged by a service professional through the account or policy page.</p>
+                            <p><strong>Win-back:</strong> Lost opportunities from last year reappearing in the pipeline, staying for 7 days after the X-date.</p>
+                        </div>
+                    </div>
             </div>
     </div>
 </template> 
