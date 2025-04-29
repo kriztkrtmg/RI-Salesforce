@@ -89,7 +89,7 @@ public class RI_PolicyPipelineExtractor_TEST {
     }
 
     @isTest
-    static void testGetPolicyPipelineData_NoFilter() {
+    static void testGetPolicyPipelineDataNoFilter() {
         // Act
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, null);
@@ -130,7 +130,7 @@ public class RI_PolicyPipelineExtractor_TEST {
     }
 
     @isTest
-    static void testGetPolicyPipelineData_WithFilter() {
+    static void testGetPolicyPipelineDataWithFilter() {
         // Act
         Test.startTest();
         List<VRNA__Policy__c> freshPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, FRESH_TAG);
@@ -156,7 +156,7 @@ public class RI_PolicyPipelineExtractor_TEST {
     }
 
     @isTest
-    static void testGetPolicyPipelineData_Pagination() {
+    static void testGetPolicyPipelineDataPagination() {
         // Act
         Test.startTest();
         List<VRNA__Policy__c> firstPage = RI_PolicyPipelineExtractor.getPolicyPipelineData(3, 0, null);
