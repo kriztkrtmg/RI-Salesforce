@@ -157,13 +157,26 @@ public with sharing class RI_CallRequestBuilder {
 	private static void processAccountRecord(Id accountId, RI_CallRequestDTO request) {
 		request.accountId = accountId;
 
+		// Get valid record type ids once
+		Map<String, Schema.RecordTypeInfo> recordTypesByDevName = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName();
+		Set<Id> validAccountRecordTypeIds = new Set<Id>{
+			recordTypesByDevName.get('Business_Account_Customer').getRecordTypeId(),
+			recordTypesByDevName.get('Business_Account_Suspect_Prospect').getRecordTypeId(),
+			recordTypesByDevName.get('Individual_Account_Customer').getRecordTypeId(),
+			recordTypesByDevName.get('Individual_Account_Suspect_Prospect').getRecordTypeId()
+		};
+
 		// Query account details
 		Account account = [
-			SELECT Id, Branch_Phones__c, Branch__c, Name, Normalized_Phone_Number__c
+			SELECT Id, RecordTypeId, Branch_Phones__c, Branch__c, Name, Normalized_Phone_Number__c
 			FROM Account
 			WHERE Id = :accountId
 			LIMIT 1
 		];
+
+		if (!validAccountRecordTypeIds.contains(account.RecordTypeId)) {
+			throwException('Call Insured functionality is not available for this account type.');
+		}
 
 		request.callerId = '1' + account.Branch_Phones__c;
 		request.accountName = account.Name;

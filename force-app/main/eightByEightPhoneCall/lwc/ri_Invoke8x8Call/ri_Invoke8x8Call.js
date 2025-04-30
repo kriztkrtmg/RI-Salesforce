@@ -1,98 +1,147 @@
-import { LightningElement, api, wire } from "lwc";
+import { LightningElement, api, wire, track } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallController.initiatePhoneCallToCustomer";
 import getTaskInfo from "@salesforce/apex/RI_EightByEightCallController.getTaskInfo";
 import { getRecord } from "lightning/uiRecordApi";
 
-const POLICY_FIELDS = [
-	"VRNA__Policy__c.VRNA__Account__r.Name",
-	"VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c",
-	"VRNA__Policy__c.VRNA__Status__c"
-];
+const OBJECT_TYPES = {
+	ACCOUNT: "Account",
+	POLICY: "VRNA__Policy__c",
+	TASK: "Task"
+};
 
-// Define call purpose options as static constants
-const POLICY_CALL_PURPOSES = [
-	{ label: "Quoting", value: "Quoting Call" },
-	{ label: "Proposal", value: "Proposal Call" },
-	{ label: "Risk Review", value: "Risk Review Call" },
-	{ label: "Renewal Review", value: "Renewal Review Call" },
-	{ label: "Cancellation", value: "Cancellation Call" },
-	{ label: "Others", value: "Others Call" }
-];
+const FIELD_MAPPINGS = {
+	ACCOUNT: ["Account.Name", "Account.Normalized_Phone_Number__c"],
+	POLICY: [
+		"VRNA__Policy__c.VRNA__Account__r.Name",
+		"VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c",
+		"VRNA__Policy__c.VRNA__Status__c"
+	]
+};
 
-const TASK_CALL_PURPOSES = [
-	{ label: "Non Renewal Followup", value: "Non Renewal Followup Call" },
-	{ label: "Renewal Followup", value: "Renewal Review Call" },
-	{ label: "Save Cancellation", value: "Save Cancellation Call" },
-	{ label: "Others", value: "Others Call" }
-];
+const CALL_PURPOSES = {
+	ACCOUNT: [{ label: "Others", value: "Others Call" }],
+	POLICY: [
+		{ label: "Quoting", value: "Quoting Call" },
+		{ label: "Proposal", value: "Proposal Call" },
+		{ label: "Risk Review", value: "Risk Review Call" },
+		{ label: "Renewal Review", value: "Renewal Review Call" },
+		{ label: "Cancellation", value: "Cancellation Call" },
+		{ label: "Others", value: "Others Call" }
+	],
+	TASK: [{ label: "Others", value: "Others Call" }]
+};
 
-export default class EightByEightCall extends LightningElement {
+export default class RI_Invoke8x8Call extends LightningElement {
 	@api recordId;
 	@api objectApiName;
 
-	policyId;
-	isLoading = false;
-	showConfirmation = false;
-	contactNumber;
-	accountName;
-	policyStatus;
-	taskType;
-	callPurpose;
-	errorMessage;
-	callPurposeOptions = [];
+	@track accountId;
+	@track policyId;
+	@track contactNumber;
+	@track accountName;
+	@track policyStatus;
+	@track callPurpose;
+	@track errorMessage;
+	@track taskType;
+	@track callPurposeOptions = [];
+
+	@track isValidForCall = true;
+	@track isLoading = false;
+	@track showConfirmation = false;
 
 	async connectedCallback() {
-		this.callPurposeOptions = this.objectApiName === "VRNA__Policy__c" ? POLICY_CALL_PURPOSES : TASK_CALL_PURPOSES;
-
-		if (this.objectApiName === "VRNA__Policy__c") {
-			this.policyId = this.recordId;
-		} else {
-			try {
-				const taskInfo = await getTaskInfo({ taskId: this.recordId });
-				this.policyId = taskInfo.policyId;
-				this.taskType = taskInfo.taskType;
-			} catch (error) {
-				this.handleError(error, "Error retrieving policy ID");
-			}
+		try {
+			await this.initializeComponent();
+		} catch (error) {
+			this.handleError(error, "Error initializing component");
 		}
 	}
 
-	@wire(getRecord, { recordId: "$policyId", fields: POLICY_FIELDS })
-	handlePolicyData({ error, data }) {
+	async initializeComponent() {
+		switch (this.objectApiName) {
+			case OBJECT_TYPES.ACCOUNT:
+				this.accountId = this.recordId;
+				this.callPurposeOptions = CALL_PURPOSES.ACCOUNT;
+				break;
+
+			case OBJECT_TYPES.POLICY:
+				this.policyId = this.recordId;
+				this.callPurposeOptions = CALL_PURPOSES.POLICY;
+				break;
+
+			case OBJECT_TYPES.TASK:
+				await this.handleTaskRecord();
+				break;
+
+			default:
+				this.isValidForCall = false;
+		}
+	}
+
+	async handleTaskRecord() {
+		try {
+			const taskInfo = await getTaskInfo({ taskId: this.recordId });
+			this.taskType = taskInfo.taskType;
+			this.callPurposeOptions = CALL_PURPOSES.TASK;
+			this.callPurposeOptions.push({ label: this.taskType, value: this.taskType + " Call" });
+
+			if (taskInfo.whatType === OBJECT_TYPES.POLICY) {
+				this.policyId = taskInfo.whatId;
+			} else if (taskInfo.whatType === OBJECT_TYPES.ACCOUNT) {
+				this.accountId = taskInfo.whatId;
+				this.isValidForCall = taskInfo.isValidForCall;
+			} else {
+				this.isValidForCall = false;
+			}
+
+			this.prefillCallPurpose();
+		} catch (error) {
+			throw new Error(`Error retrieving task information: ${error.message}`);
+		}
+	}
+
+	@wire(getRecord, { recordId: "$accountId", fields: FIELD_MAPPINGS.ACCOUNT })
+	handleAccountRecord({ error, data }) {
 		if (data) {
-			this.processPolicyData(data);
+			this.contactNumber = data.fields.Normalized_Phone_Number__c?.value || "";
+			this.accountName = data.fields.Name?.value || "";
+			this.prefillCallPurpose();
+		} else if (error) {
+			this.handleError(error, "Error loading account data");
+		}
+	}
+
+	@wire(getRecord, { recordId: "$policyId", fields: FIELD_MAPPINGS.POLICY })
+	handlePolicyRecord({ error, data }) {
+		if (data) {
+			const accountData = data.fields.VRNA__Account__r?.value?.fields || {};
+			this.contactNumber = accountData.Normalized_Phone_Number__c?.value || "";
+			this.accountName = accountData.Name?.value || "";
+			this.policyStatus = data.fields.VRNA__Status__c?.value || "";
+			this.prefillCallPurpose();
 		} else if (error) {
 			this.handleError(error, "Error loading policy data");
 		}
 	}
 
-	processPolicyData(data) {
-		const accountData = data.fields.VRNA__Account__r?.value?.fields || {};
-
-		this.contactNumber = accountData.Normalized_Phone_Number__c?.value || "";
-		this.accountName = accountData.Name?.value || "";
-		this.policyStatus = data.fields.VRNA__Status__c?.value || "";
-
-		this.prefillCallPurpose();
-	}
-
 	prefillCallPurpose() {
-		const statusToPurposeMap = {
-			quoting: "Quoting Call",
-			proposal: "Proposal Call",
-			renewal: "Renewal Review Call",
-			cancelled: "Cancellation Call",
-			"save cancellation": "Save Cancellation Call",
-			"non renewal": "Non Renewal Followup Call"
-		};
+		if (this.objectApiName === OBJECT_TYPES.POLICY && this.policyStatus) {
+			const status = this.policyStatus.toLowerCase();
+			const statusMap = [
+				{ keyword: "quoting", purpose: "Quoting Call" },
+				{ keyword: "proposal", purpose: "Proposal Call" },
+				{ keyword: "renewal", purpose: "Renewal Review Call" },
+				{ keyword: "cancel", purpose: "Cancellation Call" }
+			];
 
-		const status =
-			this.objectApiName === "VRNA__Policy__c"
-				? this.policyStatus?.toLowerCase() || ""
-				: this.taskType?.toLowerCase() || "";
-
-		this.callPurpose = statusToPurposeMap[status] || "Others Call";
+			const match = statusMap.find(({ keyword }) => status.includes(keyword));
+			this.callPurpose = match?.purpose || "Others Call";
+		} else if (this.objectApiName === OBJECT_TYPES.TASK && this.taskType) {
+			this.callPurpose = `${this.taskType} Call`;
+		} else {
+			this.callPurpose = "Others Call";
+		}
 	}
 
 	handleCallClick() {
@@ -108,11 +157,14 @@ export default class EightByEightCall extends LightningElement {
 	}
 
 	async handleConfirm() {
-		this.isLoading = true;
+		if (!this.callPurpose) {
+			this.showToast("Error", "Please select a call purpose", "error");
+		}
 
+		this.isLoading = true;
 		try {
 			await initiatePhoneCallToCustomer({
-				recordId: this.policyId,
+				recordId: this.recordId,
 				callPurpose: this.callPurpose
 			});
 
@@ -122,7 +174,7 @@ export default class EightByEightCall extends LightningElement {
 				"success"
 			);
 		} catch (error) {
-			this.handleError(error, "Call Initiation Failed");
+			this.handleError(error, "Error initiating call");
 		} finally {
 			this.isLoading = false;
 			this.showConfirmation = false;
@@ -130,7 +182,7 @@ export default class EightByEightCall extends LightningElement {
 	}
 
 	get phoneAvailable() {
-		return this.contactNumber && this.contactNumber.trim() !== "";
+		return Boolean(this.contactNumber?.trim());
 	}
 
 	handleError(error, title = "Error") {
