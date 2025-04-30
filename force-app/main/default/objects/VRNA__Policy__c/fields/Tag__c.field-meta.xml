@@ -3,7 +3,7 @@
     <fullName>Tag__c</fullName>
     <description>Returns a tag (&quot;Cross-sell&quot;, &quot;Fresh&quot;, &quot;Late&quot;, or &quot;Win-back&quot;) based on key engagement conditions:
 
-1. For records created within the last 24 hours with status &apos;Pre-Qualification&apos;, &apos;Quoting&apos;, &apos;Submission to Carrier&apos;, &apos;Proposal&apos;, or &apos;Pending&apos;:
+1. For records created within the last 24 hours with status &apos;Pre-Qualification&apos;, &apos;Quoting&apos;, &apos;Submission to Carrier(s)&apos;, &apos;Proposal&apos;, or &apos;Pending&apos;:
    - If Cross_sell__c = TRUE, returns &quot;Cross-sell&quot;
    - If Cross_sell__c = FALSE, returns &quot;Fresh&quot;
 
@@ -17,7 +17,7 @@ The conditions are prioritized in the above order. If none match, the field retu
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
     ),
