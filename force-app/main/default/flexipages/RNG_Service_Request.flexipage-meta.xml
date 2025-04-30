@@ -44,6 +44,18 @@
                 <identifier>c_ri_ServiceRequestRelatedRecords</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_removedDriver</componentName>
+                <identifier>c_ri_removedDriver</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_removedVehicle</componentName>
+                <identifier>c_ri_removedVehicle</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>detailTabContent</name>
         <type>Facet</type>
