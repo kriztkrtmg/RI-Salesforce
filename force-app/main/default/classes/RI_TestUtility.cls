@@ -1259,6 +1259,17 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static Opportunity createOpportunity() {
+		Opportunity opp = new Opportunity(
+			Name = 'Test Opportunity',
+			StageName = 'Prospecting',
+			CloseDate = Date.today().addDays(30)
+		);
+		insert opp;
+		return opp;
+	}
+
+	@TestVisible
 	static VRNA__Change_Request_Endorsement__c createEndorsement(Id policyId) {
 		return new VRNA__Change_Request_Endorsement__c(
 			VRNA__Policy__c = policyId,

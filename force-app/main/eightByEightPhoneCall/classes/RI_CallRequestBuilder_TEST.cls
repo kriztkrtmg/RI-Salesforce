@@ -170,8 +170,7 @@ public class RI_CallRequestBuilder_TEST {
 
 		System.runAs(user) {
 			// Create related record of unsupported type
-			Opportunity opp = new Opportunity(Name = 'Test Opp', StageName = 'Prospecting', CloseDate = Date.today());
-			insert opp;
+			Opportunity opp = RI_TestUtility.createOpportunity();
 
 			// Create task with unsupported WhatId
 			Task task = new Task(Subject = 'Call', WhatId = opp.Id);
@@ -201,8 +200,7 @@ public class RI_CallRequestBuilder_TEST {
 
 		System.runAs(user) {
 			// Create a record of unsupported type
-			Opportunity opp = new Opportunity(Name = 'Test Opp', StageName = 'Prospecting', CloseDate = Date.today());
-			insert opp;
+			Opportunity opp = RI_TestUtility.createOpportunity();
 
 			try {
 				Test.startTest();
