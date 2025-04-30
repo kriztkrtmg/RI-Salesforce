@@ -29,7 +29,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false),
 
             // Cross-sell Policies  
-            RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier', false),
+            RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier(s)', false),
             RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false),
 
             // Win-back Policies
@@ -74,6 +74,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         policies[4].RecordTypeId = prospectivePL;
         policies[4].VRNA__House__c = true;
 		policies[4].VRNA__Expiration_Date__c = System.today().addDays(10);
+        policies[4].Lost_Reason__c = 'Failed Inspection';
 
 
 
@@ -82,6 +83,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         policies[5].RecordTypeId = prospectiveCL;
         policies[5].VRNA__House__c = true;
 		policies[5].VRNA__Expiration_Date__c = System.today().addDays(10);
+        policies[5].Lost_Reason__c = 'Failed Inspection';
 
 
 
