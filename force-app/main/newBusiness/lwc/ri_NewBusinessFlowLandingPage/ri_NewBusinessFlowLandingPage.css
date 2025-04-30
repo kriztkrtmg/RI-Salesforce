@@ -78,6 +78,13 @@ body {
 	border-radius: 15px;
 }
 
+
+.market-access-container{
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
 /* MEDIA QUERIES FOR RESPONSIVENESS */
 
 /* Tablets (768px - 1024px) */

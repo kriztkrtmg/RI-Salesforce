@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-29-2025
+  @last modified on  : 04-30-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -124,17 +124,16 @@
 
 
 	  <!--Market Access Below -->
-	  <template if:true={showMarketAccess}>
-		<!-- Need to remove this. Used for development testing purpose -->
-
-		<c-quoting-carriers
-			policy-id={policyId}>
-		</c-quoting-carriers>
-		
-		<c-ri-_-market-access-table 
-			policy-id={policyId}>
-		</c-ri-_-market-access-table>
-	  </template>
-  
+	  <div class="market-access-container">
+	  		<template if:true={showMarketAccess}>
+				<c-quoting-carriers
+					policy-id={policyId}>
+				</c-quoting-carriers>
+			
+				<c-ri-_-market-access-table 
+					policy-id={policyId}>
+				</c-ri-_-market-access-table>
+			</template>
+		</div>
 	</div>
   </template>  

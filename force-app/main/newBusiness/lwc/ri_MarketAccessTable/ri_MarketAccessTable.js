@@ -1,12 +1,12 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import getAvailableCarriers from '@salesforce/apex/FilteredCarrierLibraryController.getAvailableCarriers';
+import getAvailableCarriers from '@salesforce/apex/RI_FilteredCarrierLibraryController.getAvailableCarriers';
 import { getRecord } from 'lightning/uiRecordApi';
 
 const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c',
     'VRNA__Policy__c.VRNA__Policy_Type__c',
     'VRNA__Policy__c.VRNA__Department__c'
-]
+];
 
 const COLUMNS = [
     {
@@ -30,7 +30,7 @@ const COLUMNS = [
         fieldName: 'carrierPortalUrl',
         type: 'carrierPortalUrlType',
         typeAttributes: {
-            carrierurlvalue: { fieldName: 'carrierUrl'}
+            carrierurlvalue: { fieldName: 'carrierUrl' }
         },
         cellAttributes: {
             style: "background-color: #FFFFFF",
@@ -42,7 +42,7 @@ const COLUMNS = [
         fieldName: 'commissionStructure',
         type: 'commissionInfoType',
         typeAttributes: {
-            richTextContent: { fieldName: 'commissionStatement'}
+            richTextContent: { fieldName: 'commissionStatement' }
         },
         cellAttributes: {
             style: "background-color: #FFFFFF",
@@ -53,8 +53,10 @@ const COLUMNS = [
 
 export default class Ri_MarketAccessTable extends LightningElement {
 
-    @track carrierLibraryInfo = false;
     @api policyId;
+    @track carrierData = [];
+    @track showHeaderInfo = false;
+    @track showCarriers = false;
 
     columns = COLUMNS;
 
@@ -62,12 +64,9 @@ export default class Ri_MarketAccessTable extends LightningElement {
     riskState;
     policyType;
 
-    carrierData = [];
-    
-
-    @wire(getRecord, {recordId : "$policyId", fields: POLICY_FIELDS})
-    wiredPolicyRecord({error, data}){
-        if(data){
+    @wire(getRecord, { recordId: "$policyId", fields: POLICY_FIELDS })
+    wiredPolicyRecord({ error, data }) {
+        if (data) {
             this.policyDepartment = data.fields.VRNA__Department__c.value;
             this.riskState = data.fields.VRNA__Policy_Issuing_State_picklist__c.value;
             this.policyType = data.fields.VRNA__Policy_Type__c.value;
@@ -77,17 +76,30 @@ export default class Ri_MarketAccessTable extends LightningElement {
         }
     }
 
-    getCarrierAttributes(){
+    getCarrierAttributes() {
         getAvailableCarriers({
             riskState: this.riskState,
             policyType: this.policyType,
-            department: this.policyDepartment})
-        .then(result => {
-            this.carrierData = result;
-            console.log("Final data : ", this.carrierData);
+            department: this.policyDepartment
         })
-        .catch(error => {
-            console.error("Error loading carrier attributes : ", error);
-        });
+            .then(result => {
+                this.carrierData = result;
+                this.showHeaderInfo = this.carrierData.length > 0;
+            })
+            .catch(error => {
+                console.error("Error loading carrier attributes : ", error);
+            });
+    }
+
+    handleToggleIcon() {
+        this.showCarriers = !this.showCarriers;
+    }
+
+    get showCarriersClass() {
+        return this.showCarriers ? '' : 'slds-hide';
+    }
+
+    get toggleIconClass() {
+        return this.showCarriers ? 'utility:up' : 'utility:down';
     }
 }
