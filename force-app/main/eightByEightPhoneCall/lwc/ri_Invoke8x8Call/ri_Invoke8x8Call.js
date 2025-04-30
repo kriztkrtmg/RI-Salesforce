@@ -38,6 +38,8 @@ export default class RI_Invoke8x8Call extends LightningElement {
 
 	@track accountId;
 	@track policyId;
+	@track taskId;
+	
 	@track contactNumber;
 	@track accountName;
 	@track policyStatus;
@@ -50,9 +52,13 @@ export default class RI_Invoke8x8Call extends LightningElement {
 	@track isLoading = false;
 	@track showConfirmation = false;
 
-	async connectedCallback() {
+	connectedCallback() {
 		try {
-			await this.initializeComponent();
+			this.initializeComponent().then(() => {
+				if (this.taskId) {
+					this.fetchTaskInfo();
+				}
+			});
 		} catch (error) {
 			this.handleError(error, "Error initializing component");
 		}
@@ -71,7 +77,9 @@ export default class RI_Invoke8x8Call extends LightningElement {
 				break;
 
 			case OBJECT_TYPES.TASK:
-				await this.handleTaskRecord();
+				this.isValidForCall = false;
+				this.taskId = this.recordId;
+				this.callPurposeOptions = CALL_PURPOSES.TASK;
 				break;
 
 			default:
@@ -79,26 +87,29 @@ export default class RI_Invoke8x8Call extends LightningElement {
 		}
 	}
 
-	async handleTaskRecord() {
-		try {
-			const taskInfo = await getTaskInfo({ taskId: this.recordId });
-			this.taskType = taskInfo.taskType;
-			this.callPurposeOptions = CALL_PURPOSES.TASK;
-			this.callPurposeOptions.push({ label: this.taskType, value: this.taskType + " Call" });
+	fetchTaskInfo() {
+		getTaskInfo({ taskId: this.taskId })
+			.then((data) => {
+				this.taskType = data.taskType;
+				this.callPurposeOptions = [
+					...this.callPurposeOptions,
+					{ label: this.taskType, value: this.taskType + " Call" }
+				];
+				if (data.whatType === OBJECT_TYPES.POLICY) {
+					this.policyId = data.whatId;
+					this.isValidForCall = true;
+				} else if (data.whatType === OBJECT_TYPES.ACCOUNT) {
+					this.accountId = data.whatId;
+					this.isValidForCall = data.isValidForCall;
+				} else {
+					this.isValidForCall = false;
+				}
 
-			if (taskInfo.whatType === OBJECT_TYPES.POLICY) {
-				this.policyId = taskInfo.whatId;
-			} else if (taskInfo.whatType === OBJECT_TYPES.ACCOUNT) {
-				this.accountId = taskInfo.whatId;
-				this.isValidForCall = taskInfo.isValidForCall;
-			} else {
-				this.isValidForCall = false;
-			}
-
-			this.prefillCallPurpose();
-		} catch (error) {
-			throw new Error(`Error retrieving task information: ${error.message}`);
-		}
+				this.prefillCallPurpose();
+			})
+			.catch((error) => {
+				this.handleError(error, "Error retrieving task information");
+			});
 	}
 
 	@wire(getRecord, { recordId: "$accountId", fields: FIELD_MAPPINGS.ACCOUNT })
