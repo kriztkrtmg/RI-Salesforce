@@ -2,7 +2,7 @@
   @description       : Landing page for policy pipeline with quick filters and data table
   @author            : Sankalpa KC
   @group             : Policy Pipeline
-  @last modified on  : 04-29-2025
+  @last modified on  : 04-30-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -18,57 +18,64 @@
             ></lightning-button>
         </div>  -->
         <!-- Quick Filters -->
-        <c-policy-pipeline-filters 
-            selected-filter={selectedFilter}
-            onfilterchange={handleFilterChange}
-        ></c-policy-pipeline-filters>
-
-    <!-- Content -->
-
-        <!-- Table + Pagination -->
-        <template if:true={policies}>
-            <c-policy-pipeline-table policies={policies} loading={loading}></c-policy-pipeline-table>
-
-            <div class="slds-p-around_medium slds-align_absolute-center">
-                <lightning-button
-                    label="Previous"
-                    onclick={handlePreviousPage}
-                    disabled={isPreviousPageDisabled}
-                    class="slds-m-right_small"
-                ></lightning-button>
-
-                <span>Page {pageNumber} of {totalPages}</span>
-
-                <lightning-button
-                    label="Next"
-                    onclick={handleNextPage}
-                    disabled={isNextPageDisabled}
-                    class="slds-m-left_small"
-                ></lightning-button>
+        <div class="pipeline-container">
+            <div class="opportunities-heading">
+                <h1 class="heading-title">New Opportunities:</h1>
+                <p class="heading-description">All prospective policies you're working on!</p>
             </div>
-        </template>
+            <c-policy-pipeline-filters 
+                selected-filter={selectedFilter}
+                onfilterchange={handleFilterChange}
+            ></c-policy-pipeline-filters>
 
-        <!-- Error -->
-        <template if:true={error}>
-            <div class="slds-text-color_error slds-p-around_medium">
-                Error loading policies: {error.body.message}
-            </div>
-        </template>
+        <!-- Content -->
 
-        <!-- Modal: To be implemented next kanban -->
-        <!-- <c-sliding-modal is-open={isModalOpen} onclose={handleCloseModal}>
-            <div class="slds-p-around_medium">
-                <h3 class="slds-text-heading_small">Policy Information</h3>
-                <p>This is where you can add your modal content.</p>
-            </div>
-        </c-sliding-modal> -->
+            <!-- Table + Pagination -->
+            <template if:true={policies}>
+                <c-policy-pipeline-table policies={policies} loading={loading}></c-policy-pipeline-table>
+
+                <div class="slds-p-around_medium slds-align_absolute-center">
+                    <lightning-button
+                        label="Previous"
+                        onclick={handlePreviousPage}
+                        disabled={isPreviousPageDisabled}
+                        class="slds-m-right_small"
+                    ></lightning-button>
+
+                    <span>Page {pageNumber} of {totalPages}</span>
+
+                    <lightning-button
+                        label="Next"
+                        onclick={handleNextPage}
+                        disabled={isNextPageDisabled}
+                        class="slds-m-left_small"
+                    ></lightning-button>
+                </div>
+            </template>
+
+            <!-- Error -->
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-p-around_medium">
+                    Error loading policies: {error.body.message}
+                </div>
+            </template>
+
+            <!-- Modal: To be implemented next kanban -->
+            <!-- <c-sliding-modal is-open={isModalOpen} onclose={handleCloseModal}>
+                <div class="slds-p-around_medium">
+                    <h3 class="slds-text-heading_small">Policy Information</h3>
+                    <p>This is where you can add your modal content.</p>
+                </div>
+            </c-sliding-modal> -->
+        </div>
     </template>
     <template if:false={hasBetaPermission}>
-        <div class="slds-align_absolute-center slds-p-around_large">
-            <div class="slds-text-align_center">
-                <h1 class="slds-text-heading_large slds-text-color_default slds-p-bottom_small">Stay Tuned!</h1>
-                <p class="slds-text-heading_medium slds-text-color_weak">Coming Soon!</p>
-            </div>
+        <div class="image-container">
+            <img
+            src={stayTunedImageUrl}
+            alt="Stay Tuned!"
+            class="image-style"
+            />    
         </div>
     </template>
 </template>

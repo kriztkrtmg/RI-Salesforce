@@ -24,7 +24,9 @@ const COLUMNS = [
     { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
     { label: 'Status', fieldName: 'VRNA__Status__c' },
     { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'date' },
-    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency' },
+    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
+        alignment:'left'
+    } },
     { label: 'Email', fieldName: 'email', type:'email' },
     { label: 'Phone', fieldName: 'phone', type:'phone' }
 ];
