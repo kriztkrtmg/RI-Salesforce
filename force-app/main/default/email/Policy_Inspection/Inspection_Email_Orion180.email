@@ -130,9 +130,9 @@ To avoid any potential cancellation of your policy, please complete the inspecti
 If you need any help or have questions, feel free to reach us at
 <br/> <br/>
 <ul class="bullet-list">
-    <li>Email: {!relatedTo.VRNA__Primary_Producer__r.Email}</li>
+    <li>Email: {!IF(relatedTo.VRNA__House__c,relatedTo.VRNA__Account_Manager__r.Email, relatedTo.VRNA__Primary_Producer__r.Email)}</li>
     <li>Phone: {!relatedTo.Agency_Phones__c}</li>
-    <li>Website: <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website" class="doc-link">Customer Portal</a></li>
+    <li>Website: <a href="https://customer.renegadeinsurance.com" class="doc-link">Customer Portal</a></li>
 </ul>
                                 </p>
                                 <p class="closing-text">
