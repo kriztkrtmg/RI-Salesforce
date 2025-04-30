@@ -290,8 +290,16 @@
     <formulas>
         <name>SMS_Failed</name>
         <dataType>String</dataType>
-        <expression
-		>{!SMS_Title}  &amp; &apos; (Failed) Phone: &apos; &amp; {!PolicyRecord.VRNA__Account__r.Phone}</expression>
+        <expression>{!SMS_Title}  &amp; &apos; (Failed) Phone: &apos; &amp; {!PolicyRecord.VRNA__Account__r.Phone}</expression>
+    </formulas>
+    <formulas>
+        <name>SMS_Owner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    {!PolicyRecord.VRNA__House__c},
+    {!PolicyRecord.VRNA__Account_Manager__c},
+    {!PolicyRecord.VRNA__Primary_Producer__c}
+    )</expression>
     </formulas>
     <formulas>
         <name>SMS_Success</name>
@@ -415,7 +423,7 @@
         <inputAssignments>
             <field>OwnerId</field>
             <value>
-                <elementReference>PolicyRecord.VRNA__Primary_Producer__c</elementReference>
+                <elementReference>SMS_Owner</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
