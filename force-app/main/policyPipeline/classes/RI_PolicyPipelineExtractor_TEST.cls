@@ -29,7 +29,7 @@ public class RI_PolicyPipelineExtractor_TEST {
             RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false),
 
             // Cross-sell Policies  
-            RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier', false),
+            RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier(s)', false),
             RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false),
 
             // Win-back Policies
