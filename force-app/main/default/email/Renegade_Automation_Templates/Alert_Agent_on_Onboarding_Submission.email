@@ -4,7 +4,7 @@
       <head>
         <title>Renegade Insurance</title>
         <!-- External font import -->
-        <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+        <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
         <!-- CSS Style -->
         <style type="text/css">
           /* Main Container */
@@ -80,7 +80,7 @@
               </tr>
               <tr>
                 <td class="email-content">
-                  <p>Thank you for providing the necessary details for your onboarding. We’re pleased to confirm that your setup is now complete. Our Carrier Ops team will now apply for the required carrier appointments. You are officially part of the Renegade network!</p>
+                  <p>Thank you for providing the necessary details for your onboarding. We're pleased to confirm that your setup is now complete. Our Carrier Ops team will now apply for the required carrier appointments. You are officially part of the Renegade network!</p>
                   <p> If you have any questions or need support, feel free to reach out to us at compliance@renegadeinsurance.com .</p> We appreciate your time and look forward to working with you! <p> Best Regards, <br />Renegade Insurance </p>
                 </td>
               </tr>

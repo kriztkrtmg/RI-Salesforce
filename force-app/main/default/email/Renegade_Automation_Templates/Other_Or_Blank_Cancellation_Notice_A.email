@@ -7,7 +7,7 @@
             <title>Your Insurance Coverage is at Risk ⚠️</title>
 
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
 
             <!-- CSS Style -->
             <style type="text/css">
@@ -94,7 +94,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text"> 
-                                    We’ve received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}.
+                                    We've received a notice regarding your {!relatedTo.VRNA__Billing_Company__r.Name}'s {!relatedTo.VRNA__Policy_Type__c} policy with policy number {!relatedTo.VRNA__Policy_Number__c}.
                                     It is at risk of cancellation.
                                 </p>
                             </td>

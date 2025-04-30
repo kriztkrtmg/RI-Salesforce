@@ -8,7 +8,9 @@ NOT(ISNEW()),
 $Permission.Bypass_Object_Validation_Rules = FALSE,
 Contains(RecordType.Name, &quot;Welcome Insured Task&quot;),
 ISPICKVAL(Email_Sent__c, &apos;&apos;),
-ISPICKVAL(Called_Insured__c, &apos;&apos;)
+ISPICKVAL(Called_Insured__c, &apos;&apos;),
+ISCHANGED(Status), 
+ISPICKVAL(Status, &apos;Completed&apos;)
 )</errorConditionFormula>
     <errorMessage>Email Sent and Called Insured must be filled to complete the task. Please choose one of the options.</errorMessage>
 </ValidationRule>

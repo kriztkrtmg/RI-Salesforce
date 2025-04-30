@@ -5,7 +5,7 @@
          <head>
             <title>Your Coverage Cancels Tomorrow</title>
             <!-- External font import -->
-            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
             <!-- CSS Style -->
             <style type="text/css">
                /* Main Container */
@@ -103,7 +103,7 @@
                               ({!relatedTo.Agency_Timings__c})
                               <br />
                               Or 
-                              <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website">
+                              <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=website">
                               Submit an Online Request </a>
                            </p>
                            <br />

@@ -25,7 +25,8 @@ public with sharing class RI_CallServiceHelper {
 			Customer_Phone__c = callRequest.contactNumber,
 			Interaction_ID__c = (String) responseMap.get('interactionGuid'),
 			Policy__c = callRequest.policyId,
-			Queue_ID__c = callRequest.queueId
+			Queue_ID__c = callRequest.queueId,
+			Related_Task__c = callRequest.taskId
 		);
 
 		try {
