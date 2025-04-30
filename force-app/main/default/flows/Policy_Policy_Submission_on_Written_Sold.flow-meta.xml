@@ -9,7 +9,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 OR (2 AND 3) OR (2 AND 4)</conditionLogic>
+            <conditionLogic>1 OR 2</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>StartsWith</operator>
@@ -22,20 +22,6 @@
                 <operator>StartsWith</operator>
                 <rightValue>
                     <stringValue>Remarket</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Is_Rewrite_Policy__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -76,12 +62,6 @@
             <field>Approval_Status__c</field>
             <value>
                 <stringValue>Submitted</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Is_Rewrite_Policy__c</field>
-            <value>
-                <booleanValue>false</booleanValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>

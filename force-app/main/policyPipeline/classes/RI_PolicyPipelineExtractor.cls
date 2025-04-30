@@ -2,13 +2,13 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 04-29-2025
+ * @last modified on  : 04-30-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineExtractor {
     private static final List<String> VALID_STATUSES = new List<String>{
-        'Pre-Qualification', 'Quoting', 'Submission to Carrier', 'Proposal', 'Pending','Not Written (Not Sold)'
+        'Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending','Not Written (Not Sold)'
     };
     private static final List<String> VALID_RECORD_TYPES = new List<String>{'Prospective_PL', 'Prospective_P_C'};
     private static final List<String> VALID_TAG_TYPES = new List<String>{'Fresh','Cross-sell', 'Follow-up', 'Win-back', 'Late'};
