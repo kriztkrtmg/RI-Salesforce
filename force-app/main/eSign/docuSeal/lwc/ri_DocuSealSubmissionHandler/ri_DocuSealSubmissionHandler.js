@@ -1,4 +1,20 @@
+/**
+ * @description Lightning Web Component for handling DocuSeal document submissions.
+ * This component manages the process of creating and submitting documents for e-signature
+ * through the DocuSeal service. It handles template selection, submitter management,
+ * and document preview functionality.
+ * 
+ * @example
+ * <c-ri-docu-seal-submission-handler
+ *   record-id={recordId}
+ *   object-api-name={objectApiName}
+ *   folder-name={folderName}
+ *   widget-title={widgetTitle}
+ *   widget-icon={widgetIcon}>
+ * </c-ri-docu-seal-submission-handler>
+ */
 import { LightningElement, track , wire, api} from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
@@ -8,6 +24,8 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
 import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
+import userNameFIELD from '@salesforce/schema/User.Name';
+import userPhoneFIELD from '@salesforce/schema/User.Phone';
 
 export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @api recordId;
@@ -33,15 +51,24 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @track recordFields = [];
 
     currentUserEmail = '';
+    currentUserName = '';
+    currentUserPhone = '';
     msgBody = '';
     msgSubject = '';
     msgReplyTo = '';
     msgBccTo = '';
 
+    /**
+     * @description Initializes the component and updates record fields
+     */
     connectedCallback() {
         this.updateRecordFields();
     }
 
+    /**
+     * @description Updates the record fields based on the object type
+     * @returns {void}
+     */
     @api
     updateRecordFields() {
         // Update the fields when object type changes
@@ -53,13 +80,24 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 'VRNA__Policy__c.VRNA__Account__r.Phone',
                 'VRNA__Policy__c.VRNA__Account__r.VRNA__Email__c',
                 'VRNA__Policy__c.VRNA__Agency__c',
-                'VRNA__Policy__c.VRNA__Policy_Number__c'
+                'VRNA__Policy__c.VRNA__Policy_Number__c',
+                'VRNA__Policy__c.VRNA__Account__r.BillingStreet',
+                'VRNA__Policy__c.VRNA__Account__r.BillingCity',	
+                'VRNA__Policy__c.VRNA__Account__r.BillingState',
+                'VRNA__Policy__c.VRNA__Account__r.BillingCountry',
+                'VRNA__Policy__c.VRNA__Account__r.BillingPostalCode'
             ];
         } else {
             this.recordFields = [];
         }
     }
 
+    /**
+     * @description Wire service to get the current record data
+     * @param {Object} params - Parameters for the wire service
+     * @param {string} params.recordId - The ID of the record to fetch
+     * @param {Array} params.fields - The fields to retrieve
+     */
     @wire(getRecord, { 
         recordId: '$recordId', 
         fields: '$recordFields'
@@ -77,6 +115,17 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 this.recipientEmail = accountFields?.VRNA__Email__c?.value;
                 this.recipientName = accountFields?.Name?.value;
                 this.recipientPhone = this.getFormattedPhoneNumber(accountFields?.Phone?.value);
+                
+                // Merge billing address fields into a comma-separated string
+                const addressParts = [
+                    accountFields?.BillingStreet?.value,
+                    accountFields?.BillingCity?.value,
+                    accountFields?.BillingState?.value,
+                    accountFields?.BillingCountry?.value,
+                    accountFields?.BillingPostalCode?.value
+                ].filter(part => part); // Remove any undefined/null values
+                
+                this.garagingAddress = addressParts.join(', ');
 
                 // Get Policy specific fields
                 this.policyNumber = data.fields.VRNA__Policy_Number__c?.value;
@@ -89,10 +138,18 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
 
-    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD]}) 
+    /**
+     * @description Wire service to get the current user's information
+     * @param {Object} params - Parameters for the wire service
+     * @param {string} params.recordId - The current user's ID
+     * @param {Array} params.fields - The user fields to retrieve
+     */
+    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD, userPhoneFIELD]}) 
     currentUserInfo({error, data}) {
         if (data) {
             this.currentUserEmail = data.fields.Email.value;
+            this.currentUserName = data.fields.Name.value;
+            this.currentUserPhone = data.fields.Phone.value;
             this.msgReplyTo = this.currentUserEmail;
             this.msgBccTo = this.currentUserEmail;
         } else if (error) {
@@ -100,6 +157,11 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
     
+    /**
+     * @description Wire service to get available templates
+     * @param {Object} params - Parameters for the wire service
+     * @param {string} params.folder - The folder name to get templates from
+     */
     @wire(getTemplates, { folder: '$folderName' })
     wiredTemplates({ error, data }) {
         if (data) {
@@ -139,50 +201,56 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
 
-    //TODO make use of this for mapping data
-    @wire(getFieldMappings, { objectApiName: '$objectApiName' })
-    wiredFieldMappings({ error, data }) {
-        if (data) {
-            // Transform the list to a map for easier lookup
-            this.fieldMappingsFromMetadata = {};
-            data.forEach(mapping => {
-                // Use the template field name as the key (cleaned of spaces)
-                const cleanFieldName = mapping.Template_Field_Name__c.replace(/\s+/g, '');
-                this.fieldMappingsFromMetadata[cleanFieldName] = mapping.Salesforce_Field_API_Name__c;
-            });
-        } else if (error) {
-            console.error('Error loading field mappings:', error);
-        }
-    }
-
+    /**
+     * @description Checks if there are no template options available
+     * @returns {boolean} True if there are no template options
+     */
     get templateOptionsEmpty() {
         return !this.templateOptions || this.templateOptions.length === 0;
     }
 
-    // To filter out Roles which don't have any visible fields to show on the UI
+    /**
+     * @description Filters out roles that don't have any visible fields
+     * @returns {Array} Filtered list of submitters
+     */
     get filteredSubmitters() {
-        return this.submitters.filter(submitter => 
+        return this.submitters ? this.submitters.filter(submitter => 
             submitter.fields && 
             submitter.fields.length > 0 && 
             submitter.fields.some(field => field.visible)
-        );
+        ) : [];
     }
 
+    /**
+     * @description Formats a phone number to include country code if needed
+     * @param {string} phoneNumber - The phone number to format
+     * @returns {string} Formatted phone number
+     */
     getFormattedPhoneNumber(phoneNumber) {
         if (!phoneNumber) return '';
         const cleanNumber = phoneNumber.replace(/\D/g, '');
         return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
     }
 
+    /**
+     * @description Shows the preview modal
+     */
     handlePreview() {
         this.showPreviewModal = true;
     }
 
+    /**
+     * @description Updates the state of the submission button based on validation
+     */
     updateSubmissionButtonState() {
         // Check if all required validations pass
         this.disallowSubmission = !this.validateInputs(false);
     }
 
+    /**
+     * @description Handles template selection change
+     * @param {Event} event - The change event
+     */
     handleTemplateChange(event) {
         this.selectedTemplate = event.detail.value;        
         // Get full template details
@@ -205,7 +273,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                     id: field.id,
                     submitterId: submitter.id,
                     required: field.required,
-                    visible: field.visible
+                    visible: field.visible,
+                    type: field.type
                 })) || []
             }));
         } else {
@@ -217,32 +286,42 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         this.updateSubmissionButtonState();
     }
 
+    /**
+     * @description Handles policy template fields specific to the current object
+     */
     handlePolicyTemplateFields() {
-        this.submitters = this.submitters.map(submitter => ({
-            ...submitter,
-            fields: submitter.fields.map(field => {
-                let fieldValue = field.fieldValue;
-                if (field.label === 'Insured Name') {
-                    fieldValue = this.recipientName;
-                } else if (field.label === 'Policy Number') {
-                    fieldValue = this.policyNumber;
-                } else if (field.label === 'Agency Name') {
-                    fieldValue = this.agencyName;
-                } else if (field.label === 'Garaging Address') {
-                    fieldValue = this.garagingAddress;
-                } else if (field.label === 'DBA Name') {
-                    fieldValue = this.recipientName;
-                } else if (field.label === 'Agent Email') {
-                    fieldValue = this.currentUserEmail;
-                }
-                return {
-                    ...field,
-                    fieldValue
-                };
-            })
-        }));
+        if(this.objectApiName === 'VRNA__Policy__c' 
+            && this.folderName == 'Waivers') {
+            this.submitters = this.submitters.map(submitter => ({
+                ...submitter,
+                fields: submitter.fields.map(field => {
+                    let fieldValue = field.fieldValue;
+                    if (field.label === 'Insured Name') {
+                        fieldValue = this.recipientName;
+                    } else if (field.label === 'Policy Number') {
+                        fieldValue = this.policyNumber;
+                    } else if (field.label === 'Agency Name') {
+                        fieldValue = this.agencyName;
+                    } else if (field.label === 'Garaging Address') {
+                        fieldValue = this.garagingAddress;
+                    } else if (field.label === 'DBA Name') {
+                        fieldValue = this.recipientName;
+                    } else if (field.label === 'Agent Email') {
+                        fieldValue = this.currentUserEmail;
+                    }
+                    return {
+                        ...field,
+                        fieldValue
+                    };
+                })
+            }));
+        }
     }
 
+    /**
+     * @description Handles changes to submitter information
+     * @param {Event} event - The change event
+     */
     handleSubmitterChange(event) {
         const newValue = event.target.value;
         const index = parseInt(event.target.dataset.index, 10);
@@ -272,13 +351,46 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             return submitter;
         });
+
+        // Update recipient fields and Recipient submitter
+        if (['name', 'email', 'phone'].includes(field)) {
+            if (field === 'name') {
+                this.recipientName = newValue;
+            } else if (field === 'email') {
+                this.recipientEmail = newValue;
+            } else if (field === 'phone') {
+                this.recipientPhone = newValue;
+            }
+
+            // Update Recipient submitter with current recipient values
+            this.submitters = this.submitters.map(submitter => {
+                if (submitter.role === 'Recipient') {
+                    return {
+                        ...submitter,
+                        name: this.recipientName,
+                        email: this.recipientEmail,
+                        phone: this.recipientPhone
+                    };
+                }
+                return submitter;
+            });
+        }
+        
         this.updateSubmissionButtonState();
         this.overrideDetails();
     }
 
+    /**
+     * @description Creates a new submission
+     * @returns {Promise<void>}
+     */
     async createSubmission() {
-        if (!this.validateInputs(true)) return;
+        if (!this.validateInputs(true)) {
+            return;
+        }
+
         this.overrideDetails();
+
         const submitterDetails = this.submitters.map(submitter => ({
             email: submitter.email,
             name: submitter.name,
@@ -290,9 +402,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 name: field.label,
                 description: 'string',
                 default_value: field.fieldValue,
-                readonly: true
+                readonly: field.readonly
             }))
         }));
+
         try {
             const result = await createSubmission({
                 templateId: this.selectedTemplate,
@@ -301,7 +414,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 additionalConfig: { 
                     bcc_completed: this.msgBccTo,
                     reply_to: this.msgReplyTo,
-                    order: 'preserved',
+                    order: (this.folderName == 'Waivers'? 'preserved': 'random'),
                     message: {
                         subject: this.msgSubject,
                         body: this.msgBody
@@ -310,6 +423,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             });
 
             const parsedResult = JSON.parse(result)[0];
+            
             this.resetForm();
             this.showToast('Success', 
                 `eSign request ${parsedResult.status} successfully to ${parsedResult.email}`, 
@@ -322,14 +436,19 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
 
-    validateInputs(showToasts = true) {
+    /**
+     * @description Validates all inputs before submission
+     * @param {boolean} showToasts - Whether to show validation error toasts
+     * @returns {boolean} True if all validations pass
+     */
+    validateInputs(showToasts = true) {        
         let isValid = true;
 
         if (!this.selectedTemplate) {
             if (showToasts) {
                 this.showToast('Validation Error', 'Template ID is required', 'error');
             }
-            isValid =  false;
+            isValid = false;
         }
 
         if (!this.submitters || this.submitters.length === 0) {
@@ -338,7 +457,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
             isValid = false;
         }
-        for (let submitter of this.submitters) {
+
+        for (let submitter of this.submitters || []) {
             if (!submitter.name || submitter.name.trim() === '' || !submitter.email || submitter.email.trim() === '') {
                 if (showToasts) {
                     this.showToast('Validation Error', 'Name and email of submitters are required', 'error');
@@ -359,18 +479,24 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 }
                 isValid = false;
             }
-            for (let field of submitter.fields) {
-                if (field.required && (!field.fieldValue || field.fieldValue.trim() === '')) {
-                    if (showToasts) {
-                        this.showToast('Validation Error', `${field.label} is required`, 'error');
+
+            if (submitter.fields) {
+                for (let field of submitter.fields) {
+                    if (field.required && field.type !== 'date' && (!field.fieldValue || field.fieldValue.trim() === '')) {
+                        if (showToasts) {
+                            this.showToast('Validation Error', `${field.label} is required`, 'error');
+                        }
+                        isValid = false;
                     }
-                    isValid = false;
                 }
             }
         }        
         return isValid;
     }
 
+    /**
+     * @description Overrides details based on the folder type
+     */
     overrideDetails(){
         if(this.folderName == 'Agency') {
             this.overrideDetailsForAgency();
@@ -380,7 +506,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         }
     }
 
-    overrideDetailsForAgency(){
+    /**
+     * @description Overrides details specific to Agency folder type
+     */
+    overrideDetailsForAgency() {
         this.msgReplyTo = 'franchises@renegadeinsurance.com';
         this.msgBccTo = 'franchises@renegadeinsurance.com';
         this.msgSubject = 'Renegade {template.name} Signing Request';
@@ -407,38 +536,60 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         });
     }
 
-    overrideDetailsForWaivers(){
+    /**
+     * @description Overrides details specific to Waivers folder type
+     */
+    overrideDetailsForWaivers() {
         this.msgReplyTo = this.currentUserEmail;
         this.msgSubject = 'Renegade {template.name} Signing Request';
         this.msgBody = 'Hey {{submitter.first_name}}, ' +
                         '\n\nYou have been invited to sign the {template.name}.' +  
                         '\nPlease check it [here]({{submitter.link}}).' + 
                         '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
-                        '\n\nThanks,\n{{account.name}}';        
+                        '\n\nThanks,\n{{account.name}}';
+        this.submitters.forEach((submitter, index) => {            
+            // Set email based on role
+            if (submitter.role === 'Agent') {
+                submitter.email = this.currentUserEmail;
+                submitter.name = this.currentUserName;
+                submitter.phone = this.currentUserPhone;
+            } else if (submitter.role === 'Recipient') {
+                submitter.email = this.recipientEmail;
+                submitter.name = this.recipientName;
+                submitter.phone = this.recipientPhone;
+            }
 
-        // Set email based on role
-        if (submitter.role === 'Agent') {
-            submitter.email = this.currentUserEmail;
-        } else if (submitter.role === 'Recipient') {
-            submitter.email = this.recipientEmail;
-        }
-        this.submitters.forEach(submitter => {
-            submitter.fields.forEach(field => {
-                if (field.label.includes('Date')){
-                    if (field.label.startsWith('Agent')){
+            submitter.fields.forEach((field, fieldIndex) => {
+                
+                // Handle date fields
+                if (field.label.includes('Date')) {
+                    field.readonly = true; // All date fields are readonly by default
+                    if (submitter.role === 'Agent' && field.label.includes('Signature')) {
                         const today = new Date();
                         const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
                         field.fieldValue = today.toLocaleDateString('en-US', options);
-                    }
-                    else{
+                    } else {
                         field.fieldValue = '{{date}}';
                     }
+                }
+
+                // Handle optional fields for Agent role
+                if (submitter.role === 'Agent' && !field.required) {
+                    field.readonly = false;
+                }
+                else{
                     field.readonly = true;
                 }
             });
         });
     }
 
+    /**
+     * @description Shows a toast message
+     * @param {string} title - The toast title
+     * @param {string} message - The toast message
+     * @param {string} variant - The toast variant (success, error, warning, info)
+     */
     showToast(title, message, variant) {
         const evt = new ShowToastEvent({
             title: title,
@@ -448,17 +599,28 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
         this.dispatchEvent(evt);
     }
 
+    /**
+     * @description Resets the form to its initial state
+     */
     resetForm() {
         this.selectedTemplate = null;
         this.submitters = [];
         this.submissionResponse = null;
-        this.template.querySelectorAll('lightning-input, lightning-combobox').forEach(element => {
-            element.value = '';
-        });
+
+        if(this.folderName == 'Agency' || this.folderName == 'Waivers') {
+            this.template.querySelectorAll('lightning-combobox').forEach(element => {
+                element.value = '';
+            });
+        }
     }
 
+    /** @type {string} The ID of the enclosing utility bar */
     @wire(EnclosingUtilityId) utilityId;
 
+    /**
+     * @description Minimizes the utility bar
+     * @returns {Promise<void>}
+     */
     async handleMinimize() {
         try {
             if (!this.utilityId) {
