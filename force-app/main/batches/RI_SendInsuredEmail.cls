@@ -20,7 +20,7 @@ public class RI_SendInsuredEmail implements Database.Batchable<sObject> {
             accountIds.add(acc.Id);
         }
         
-        // Set the Insured App Link before processing emails
+        // Set the Customer App Link before processing emails
         RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
         
         // Query all required data upfront

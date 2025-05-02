@@ -3,7 +3,7 @@
     <apex:attribute name="policyIdentifier" description="Policy ID" type="Id" assignTo="{!policyId}" />
 
     <!-- External font import -->
-    <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+    <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
     <style type="text/css">
         .email-text {
             font-family: 'NoirNo1', sans-serif;

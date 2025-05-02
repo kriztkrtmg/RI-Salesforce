@@ -41,9 +41,9 @@
       margin: 13px 0;
     }
   </style>
-  <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+  <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"></link>
   <style type="text/css">
-    @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+    @import url(https://customer.renegadeinsurance.com/fonts/index.css);
   </style>
   <!--<![endif]-->
   <style type="text/css">
@@ -104,9 +104,9 @@
   <style type="text/css">
     @font-face {
       font-family: "NoirNo1";
-      src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+      src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
       font-weight: 400;
       font-style: normal;
       font-display: swap;

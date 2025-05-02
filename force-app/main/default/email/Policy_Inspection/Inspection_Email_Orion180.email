@@ -1,0 +1,161 @@
+<messaging:emailTemplate subject="Important: Complete Your Orion180 Virtual Home Assessment"
+    recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody >
+        <html>
+        <head>
+            <title></title>
+
+            <!-- External font import -->
+            <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #2b6cb0;
+                    margin: 0;
+                    text-align: center;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+                
+                /* Bullet list styling */
+                .bullet-list {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    margin: 10px 0;
+                    padding-left: 20px;
+                }
+                .bullet-list li {
+                    margin-bottom: 5px;
+                }
+                
+                /* Link styling */
+                .doc-link {
+                    color: #2b6cb0;
+                    text-decoration: underline;
+                }
+                
+                /* Closing text styling */
+                .closing-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    margin: 0;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Hi {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+We hope this message finds you well. As part of our commitment to ensure that your property is adequately covered under Orion180 insurance, we are requesting your participation in a Virtual Home Assessment. <br/> <br/>
+
+You have the option to conduct a self-inspection of your property using the Orion 180 mobile app within one week. Please refer to the attached instruction by Orion for further details on how to properly perform this self-inspection process.
+<br/> <br/>
+You can access the self-inspection help document using links below:
+<br/>
+<a href="https://s3.us-east-1.amazonaws.com/ri.sage-image/email_template/Inspection+Requirements.pdf" class="doc-link">Inspection Requirements.pdf</a>
+<br/>
+<a href="https://s3.us-east-1.amazonaws.com/ri.sage-image/email_template/Orion180+Self-Inspection+Guide.pdf" class="doc-link">Orion180 Self-Inspection Guide.pdf</a>
+<br/> <br/>
+To avoid any potential cancellation of your policy, please complete the inspection within one week. If you prefer an in-person inspection, please get in touch with Muller Reports at 800-565-6063. They may also call you from 800-875-8339.
+<br/> <br/>
+If you need any help or have questions, feel free to reach us at
+<br/> <br/>
+<ul class="bullet-list">
+    <li>Email: {!IF(relatedTo.VRNA__House__c,relatedTo.VRNA__Account_Manager__r.Email, relatedTo.VRNA__Primary_Producer__r.Email)}</li>
+    <li>Phone: {!relatedTo.Agency_Phones__c}</li>
+    <li>Website: <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=email" class="doc-link">Customer Portal</a></li>
+</ul>
+                                </p>
+                                <p class="closing-text">
+If the inspection has already been completed, kindly disregard this AUTOMATED reminder.
+<br/> <br/>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content" align="left">
+                                <p class="email-text">
+                                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
