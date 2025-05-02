@@ -34,9 +34,16 @@ public class RI_CallRequestBuilder_TEST {
 		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
 
 		System.runAs(user) {
-			// Create test data
-			Account acc = createTestAccount('HIG Insurance');
-			VRNA__Policy__c policy = createTestPolicy(acc.Id, 'HIG Insurance');
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
 
 			Test.startTest();
 			RI_CallRequestDTO result = RI_CallRequestBuilder.buildCallRequest(policy.Id, 'TestSource');
@@ -61,8 +68,11 @@ public class RI_CallRequestBuilder_TEST {
 		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
 
 		System.runAs(user) {
-			// Create test data
-			Account acc = createTestAccount('Charleston');
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'Charleston';
+			acc.Phone = '9876543210';
+			insert acc;
 
 			Test.startTest();
 			RI_CallRequestDTO result = RI_CallRequestBuilder.buildCallRequest(acc.Id, 'AccountSource');
@@ -86,11 +96,18 @@ public class RI_CallRequestBuilder_TEST {
 		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
 
 		System.runAs(user) {
-			// Create test data
-			Account acc = createTestAccount('HIG Insurance');
-			VRNA__Policy__c policy = createTestPolicy(acc.Id, 'HIG Insurance');
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
 
-			Task task = new Task(Subject = 'Call', WhatId = policy.Id);
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
+
+			Task task = RI_TestUtility.createTask(policy.Id);
 			insert task;
 
 			Test.startTest();
@@ -115,9 +132,13 @@ public class RI_CallRequestBuilder_TEST {
 		User user = [SELECT Id, Eightx8_Agent_ID__c FROM User WHERE Eightx8_Agent_ID__c != NULL LIMIT 1];
 
 		System.runAs(user) {
-			// Create test data
-			Account acc = createTestAccount('Charleston');
-			Task task = new Task(Subject = 'Call', WhatId = acc.Id);
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'Charleston';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			Task task = RI_TestUtility.createTask(acc.Id);
 			insert task;
 
 			Test.startTest();
@@ -143,7 +164,7 @@ public class RI_CallRequestBuilder_TEST {
 
 		System.runAs(user) {
 			// Create test data with no WhatId
-			Task task = new Task(Subject = 'Call');
+			Task task = RI_TestUtility.createTaskWithoutWhatId();
 			insert task;
 
 			try {
@@ -173,7 +194,7 @@ public class RI_CallRequestBuilder_TEST {
 			Opportunity opp = RI_TestUtility.createOpportunity();
 
 			// Create task with unsupported WhatId
-			Task task = new Task(Subject = 'Call', WhatId = opp.Id);
+			Task task = RI_TestUtility.createTask(opp.Id);
 			insert task;
 
 			try {
@@ -228,9 +249,16 @@ public class RI_CallRequestBuilder_TEST {
 		insert user;
 
 		System.runAs(user) {
-			// Create test data
-			Account acc = createTestAccount('HIG Insurance');
-			VRNA__Policy__c policy = createTestPolicy(acc.Id, 'HIG Insurance');
+			Account acc = RI_TestUtility.createAccount('Test Account');
+			acc.Agency__c = 'Renegade Insurance';
+			acc.Branch__c = 'HIG Insurance';
+			acc.Phone = '9876543210';
+			insert acc;
+
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
 
 			try {
 				Test.startTest();
@@ -262,7 +290,10 @@ public class RI_CallRequestBuilder_TEST {
 			acc.Phone = null; // No phone number
 			insert acc;
 
-			VRNA__Policy__c policy = createTestPolicy(acc.Id, 'HIG Insurance');
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'HIG Insurance';
+			insert policy;
 
 			try {
 				Test.startTest();
@@ -294,7 +325,10 @@ public class RI_CallRequestBuilder_TEST {
 			acc.Phone = '9876543210';
 			insert acc;
 
-			VRNA__Policy__c policy = createTestPolicy(acc.Id, 'Morning Star Insurance Agency');
+			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
+			policy.VRNA__Agency__c = 'Renegade Insurance';
+			policy.VRNA__Branch__c = 'Morning Star Insurance Agency';
+			insert policy;
 
 			try {
 				Test.startTest();
@@ -309,28 +343,5 @@ public class RI_CallRequestBuilder_TEST {
 				);
 			}
 		}
-	}
-
-	/**
-	 * @description Helper method to create a test Account
-	 */
-	private static Account createTestAccount(String branch) {
-		Account acc = RI_TestUtility.createAccount('Test Account');
-		acc.Agency__c = 'Renegade Insurance';
-		acc.Branch__c = branch;
-		acc.Phone = '9876543210';
-		insert acc;
-		return acc;
-	}
-
-	/**
-	 * @description Helper method to create a test Policy
-	 */
-	private static VRNA__Policy__c createTestPolicy(Id accountId, String branch) {
-		VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, null, false);
-		policy.VRNA__Agency__c = 'Renegade Insurance';
-		policy.VRNA__Branch__c = branch;
-		insert policy;
-		return policy;
 	}
 }
