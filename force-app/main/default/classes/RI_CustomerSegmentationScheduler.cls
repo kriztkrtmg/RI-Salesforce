@@ -2,12 +2,13 @@
  * Batch class to update customer segmentation fields on Account records.
  * Calculates average premium, policy density, cross-sell count, and lifetime value.
  */
-public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObject>, Database.Stateful {
+public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable {
 	// Variables to store total values across all accounts for averaging
 	Decimal totalRetentionYears = 0;
 	Decimal totalPremiums = 0;
 	Integer totalAccounts = 0;
 	List<Account> finalAccountsToUpdate = new List<Account>();
+	private static final Decimal AGENCY_COMMISSION = 0.1064;
 
 	/**
 	 * Prepares the query to fetch Accounts with active policies.
@@ -301,7 +302,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	 * Calculates Lifetime Value (LTV) based on premium and retention.
 	 */
 	private Decimal calculateLifeTimeValue(Decimal avgPremium, Decimal averageRetentionPeriod) {
-		return avgPremium * averageRetentionPeriod * 0.1064;
+		return avgPremium * averageRetentionPeriod * AGENCY_COMMISSION;
 	}
 
 	/**
@@ -314,5 +315,11 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			return 'Moderate';
 		}
 		return 'Low';
+	}
+
+	// Schedulable method
+	public void execute(SchedulableContext sc) {
+		RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler();
+		Database.executeBatch(batch, 200);
 	}
 }
