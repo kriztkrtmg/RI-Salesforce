@@ -13,12 +13,10 @@
  *   widget-icon={widgetIcon}>
  * </c-ri-docu-seal-submission-handler>
  */
-import { LightningElement, track , wire, api} from 'lwc';
-import { refreshApex } from '@salesforce/apex';
+import { LightningElement, track, wire, api } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.createSubmission';
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
-import getFieldMappings from '@salesforce/apex/RI_DocuSealTemplateController.getFieldMappings';
 
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
