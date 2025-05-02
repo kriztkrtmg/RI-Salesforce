@@ -874,6 +874,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>High_Premium_Value</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>High_Risk_Location</fullName>
             <default>false</default>
         </values>
