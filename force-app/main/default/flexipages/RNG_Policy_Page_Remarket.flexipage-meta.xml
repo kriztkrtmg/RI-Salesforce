@@ -291,16 +291,6 @@
                 <identifier>RecordRenewal_Offer_Reviewed_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Detailed_Operation_Descriptions__c</fieldItem>
-                <identifier>RecordDetailed_Operation_Descriptions__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-6f388584-4c8b-4f80-8612-9b7740cb0637</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1529,6 +1519,19 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Detailed_Operation_Descriptions__c</fieldItem>
                 <identifier>RecordDetailed_Operation_Descriptions_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Trucking</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4333,6 +4336,19 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Detailed_Operation_Descriptions__c</fieldItem>
                 <identifier>RecordDetailed_Operation_Descriptions_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Trucking</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3gu6ot19mmy</name>
